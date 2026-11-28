@@ -6,7 +6,7 @@
 // Khoá là trạng thái của phiên chỉnh sửa (không vào preset video, không vào lịch sử); ẩn/hiện, vị trí, cỡ, góc, neo, thứ tự lớp
 // và bắt dính đều là lệnh hoàn tác được (lib/commands.ts).
 import { Suspense, lazy, useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { ADDABLE_WIDGETS, COMP_SEP, IDENTITY_TIME, buildHud, chordTimeline, MAX_COMP_DEPTH, MAX_COMPS, MAX_FLAT_WIDGETS, canPlaceComp, compOf, newCompId, resolveCompPath, isKeyAnim, defaultScene, normalizeAngle, rotateGroup, type Animation, type Derived, type NoteNaming, type WidgetMotion, type Phase, type SceneDocument, type UnifiedProjectAST, type WidgetLayout, type WidgetSpec, type WidgetType, type WidgetVisibility, type BackgroundImageSpec } from '@dawviz/render-core';
+import { ADDABLE_WIDGETS, BLEND_MODES, type BlendMode, COMP_SEP, IDENTITY_TIME, buildHud, chordTimeline, MAX_COMP_DEPTH, MAX_COMPS, MAX_FLAT_WIDGETS, canPlaceComp, compOf, newCompId, resolveCompPath, isKeyAnim, defaultScene, normalizeAngle, rotateGroup, type Animation, type Derived, type NoteNaming, type WidgetMotion, type Phase, type SceneDocument, type UnifiedProjectAST, type WidgetLayout, type WidgetSpec, type WidgetType, type WidgetVisibility, type BackgroundImageSpec } from '@dawviz/render-core';
 import { startPaintDrag } from '../lib/paintDrag.ts';
 import { GestureContext } from '../lib/storeReact.ts';
 import { useI18n } from '../i18n/I18nProvider.tsx';
@@ -73,6 +73,7 @@ export interface EditorActions {
   visible(id: string, v: boolean): void;
   /** Đặt/bỏ widget cha (parenting). */
   parent(id: string, parent: string | null): void;
+  blend(id: string, blend: BlendMode): void;
   /** Kéo qua các mắt của Lớp: đặt giá trị cho từng lớp đi qua (gộp trong cử chỉ kéo). */
   paintVisible(id: string, v: boolean): void;
   /** Ô mắt ở hàng đầu Lớp: còn lớp ẩn thì hiện hết, không thì ẩn hết. */
@@ -762,6 +763,13 @@ function Properties({ background, scene, selected, locked, name, advanced, actio
             onChange={(e) => actions.parent(w.id, e.target.value || null)} data-testid="widget-parent">
             <option value="">{i18n.t('web.editor.parentNone')}</option>
             {parentCandidates(scene, w.id).map((id) => <option key={id} value={id}>{name(id)}</option>)}
+          </Select>
+        </label>
+        <label className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] items-center gap-2 text-xs text-muted">
+          <span className="min-w-0 break-words leading-tight">{i18n.t('web.editor.blend')}</span>
+          <Select wrapClassName="w-full" aria-label={i18n.t('web.editor.blend')} title={i18n.t('web.editor.blendHint')} value={w.blend ?? 'normal'} disabled={lk}
+            onChange={(e) => actions.blend(w.id, e.target.value as BlendMode)} data-testid="widget-blend">
+            {BLEND_MODES.map((b) => <option key={b} value={b}>{i18n.t(`web.blend.${b}`)}</option>)}
           </Select>
         </label>
         <TickField strong label={i18n.t('web.editor.visible')} checked={w.visible} onChange={(v) => actions.visible(w.id, v)} reference disabled={lk} />

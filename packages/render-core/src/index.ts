@@ -9,6 +9,7 @@ export * from './color.ts';
 export * from './music.ts';
 export * from './glow.ts';
 export * from './scene.ts';
+export * from './blend.ts';
 export * from './snap.ts';
 export * from './render.ts';
 export * from './prims.ts';

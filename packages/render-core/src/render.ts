@@ -12,6 +12,7 @@ import { barPosAt, gridLinesIn } from './hud.ts';
 import { DEFAULT_KEYBOARD_STYLE, DEFAULT_ROLL_GRID, mixHex, noteColor, resolveNoteStyle, scalePitchClasses, type KeyboardStyle } from './style.ts';
 import { rgbaOf } from './color.ts';
 import type { PianoRollProps, SceneDocument, WidgetSpec } from './scene.ts';
+import { compositeOf } from './blend.ts';
 import type { Derived, LayoutCtx, PolyPrim, Primitive, RectPrim, TextPrim, WidgetRenderer } from './prims.ts';
 import { HUD_RENDERERS, barPageAt, buildHud, hudOf, isDrumTrack, usesChordPlaceholder, type ChordProps, type HudData } from './hud.ts';
 import { INSIGHT_RENDERERS } from './insight.ts';
@@ -35,6 +36,8 @@ import { drawPathPrim } from './notation/draw.ts';
 /** Ngữ cảnh vẽ đủ cho renderFrame (Canvas 2D và OffscreenCanvas đều có). */
 export interface RenderCtx extends Ctx2D {
   save(): void; restore(): void;
+  /** Chế độ hoà trộn lớp (`WidgetSpec.blend`); đích vẽ không có thì mọi lớp vẽ thường. */
+  globalCompositeOperation?: string;
   setTransform(a: number, b: number, c: number, d: number, e: number, f: number): void;
   translate(x: number, y: number): void;
   rotate(rad: number): void;
@@ -455,6 +458,7 @@ export function renderFrame(scene0: SceneDocument, derived: Derived, ast: Unifie
     const prims = K >= 1 ? prims0 : prims0.map((p) => fadePrim(p, K)); // chuỗi cảnh: làm mờ cả cảnh
     const L = widget.layout;
     g.save();
+    if (widget.blend && widget.blend !== 'normal') g.globalCompositeOperation = compositeOf(widget.blend); // restore() trả về như cũ
     if (pm && !particlesInCanvasSpace(widget)) g.transform(pm[0], pm[1], pm[2], pm[3], pm[4], pm[5]); // parenting: theo thay đổi của cha
     if (particlesInCanvasSpace(widget)) { drawPrimitives(g, prims, { scale, rotation: 0, images: derived.images }); g.restore(); continue; }
     const rot = normalizeAngle(L.rotation) + (fx ? fx.rot : 0);

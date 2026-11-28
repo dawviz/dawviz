@@ -244,19 +244,20 @@ export function flattenScene(scene: SceneDocument): SceneDocument {
   const hit = flatMemo.get(scene); if (hit) return hit;
   const out: WidgetSpec[] = [];
   const byZ = (ws: readonly WidgetSpec[]) => ws.map((w, i) => ({ w, i })).sort((a, b) => a.w.zIndex - b.w.zIndex || a.i - b.i).map(({ w }) => w);
-  const walk = (ws: readonly WidgetSpec[], prefix: string, map: TimeMap, parentLayer: string | null, stack: readonly string[]) => {
+  const walk = (ws: readonly WidgetSpec[], prefix: string, map: TimeMap, parentLayer: string | null, stack: readonly string[], blend?: WidgetSpec['blend']) => {
     const ids = new Set(ws.map((w) => w.id));
     for (const w0 of byZ(ws)) {
       if (out.length >= MAX_FLAT_WIDGETS) return;
       const id = prefix + w0.id;
       const w = mapWidgetTime({ ...w0, id }, map);
+      if (blend && !w0.blend) w.blend = blend; // precomp hoà trộn: lớp con chưa đặt chế độ riêng thì theo precomp (gần đúng: không ghép nhóm trước)
       if (prefix) {
         if (w0.parent && ids.has(w0.parent)) w.parent = prefix + w0.parent;
         else if (parentLayer) w.parent = parentLayer; else delete w.parent;
       }
       out.push(w);
       const c = compOf(w0), spec = c && scene.comps?.[c.comp];
-      if (c && spec && !stack.includes(c.comp) && stack.length < MAX_COMP_DEPTH) walk(spec.widgets, id + COMP_SEP, composeTime(map, compTimeMap(c)), id, [...stack, c.comp]);
+      if (c && spec && !stack.includes(c.comp) && stack.length < MAX_COMP_DEPTH) walk(spec.widgets, id + COMP_SEP, composeTime(map, compTimeMap(c)), id, [...stack, c.comp], w.blend);
     }
   };
   walk(scene.widgets, '', IDENTITY_TIME, null, []);
