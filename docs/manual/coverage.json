@@ -347,9 +347,9 @@
         "apps/web/src/lib/animateFields.ts",
         "packages/render-core/src/parenting.ts"
       ],
-      "uiHash": "e77dcfdae48f",
-      "viHash": "6b202d84ba73",
-      "enHash": "76fbd8110ef8",
+      "uiHash": "bcb5417cacef",
+      "viHash": "ee36dd203320",
+      "enHash": "b22c33541423",
       "coverHashes": {
         "packages/render-core/src/insight.ts": "88f5abf8b663",
         "packages/render-core/src/naming.ts": "9a90045d7e7c",
@@ -360,8 +360,8 @@
         "packages/render-core/src/noteTransition.ts": "0ca2c2677905",
         "locales/en.json#web.motion.": "ab9500a2f7bb",
         "locales/en.json#web.ws.pianoTransition": "5f35625be938",
-        "packages/render-core/src/animation.ts": "ce0b7bdd210a",
-        "locales/en.json#web.anim.": "30297b2b6b1e",
+        "packages/render-core/src/animation.ts": "77cfe883741f",
+        "locales/en.json#web.anim.": "77fabb513347",
         "apps/web/src/components/KeyframeTimeline.tsx": "82277bf7d57f",
         "apps/web/src/components/AnimationInspector.tsx": "2994e9d6fe01",
         "apps/web/src/components/EaseGraph.tsx": "e6ee3b71d0b5",
@@ -374,7 +374,7 @@
         "apps/web/src/components/TimelinePanel.tsx": "04d0f077d57e",
         "locales/en.json#web.graph.": "d68685280d49",
         "apps/web/src/components/DiscreteValue.tsx": "df1fbdcba939",
-        "apps/web/src/lib/animateFields.ts": "71e0b17c7308",
+        "apps/web/src/lib/animateFields.ts": "e95733d10af6",
         "packages/render-core/src/parenting.ts": "bb2d8ca6371a"
       }
     },

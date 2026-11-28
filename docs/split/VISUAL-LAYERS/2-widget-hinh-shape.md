@@ -5,7 +5,7 @@ section: "2. Widget Hình (SHAPE)"
 path: "2. Widget Hình (SHAPE)"
 chunk: 2-widget-hinh-shape.md
 source_lines: 48-55
-source_sha1: e0fc3c73a7
+source_sha1: e14ee82405
 ids: []
 ---
 ## 2. Widget Hình (SHAPE)

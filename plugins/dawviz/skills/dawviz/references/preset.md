@@ -92,7 +92,7 @@ A colour is `#rrggbb`, or `#rrggbbaa` when it should be translucent (`aa` is the
 - `ease` (on the key you arrive at): a name — `linear`, `easeIn|Out|InOut` + `Sine|Quad|Cubic|Quart|Quint|Expo|Circ|Back|Elastic|Bounce` (e.g. `easeOutCubic`), `hold` — or an object: `{ "cubicBezier": [x1, y1, x2, y2] }`, `{ "steps": 4 }`, `{ "spring": { "stiffness": 170, "damping": 26 } }`. Anything else falls back to linear with a warning. `interp`: `linear` (default), `hold` (jump), `smooth`.
 - Up to 24 animated paths per layer, 256 keys each.
 
-**Follow the music** instead of keyframes: `{ "bind": "<source>", "from": [a, b], "to": [c, d] }` maps the source range to the value range. Sources: `beat.phase`, `bar.phase` (0→1 each beat/bar), `progress` (song 0→1), `notes.count`, `notes.velocity`, `note.hit` (jumps on each note then decays), `track.volume`, `track.pan`, `audio.level` (needs audio), and `track.automation.<id>` for any lane of the project (0→1 by lane kind; ids: `cc1`, `cc11`, `pitchBend` from MIDI, plus `volume`, `pan`, `mute`).
+**Follow the music** instead of keyframes: `{ "bind": "<source>", "from": [a, b], "to": [c, d] }` maps the source range to the value range. Sources: `beat.phase`, `bar.phase` (0→1 each beat/bar), `progress` (song 0→1), `notes.count`, `notes.velocity`, `note.hit` (jumps on each note then decays), `track.volume`, `track.pan`, `audio.level`, `audio.bass` (20–250 Hz), `audio.mid` (250 Hz–2 kHz), `audio.high` (2–16 kHz) (these four need audio), `note.hit.low` (below C3), `note.hit.mid` (C3–B4), `note.hit.high` (C5 and up), and `track.automation.<id>` for any lane of the project (0→1 by lane kind; ids: `cc1`, `cc11`, `pitchBend` from MIDI, plus `volume`, `pan`, `mute`).
 
 **Motion** (entrance, exit, loop) for any layer:
 

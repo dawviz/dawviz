@@ -5,7 +5,7 @@ section: "3. Ngôn ngữ biểu thức (AD-13)"
 path: "3. Ngôn ngữ biểu thức (AD-13)"
 chunk: 3-ngon-ngu-bieu-thuc-ad-13.md
 source_lines: 39-101
-source_sha1: 0045fe9aeb
+source_sha1: cfe645870a
 ids: [AD-07, AD-13]
 ---
 ## 3. Ngôn ngữ biểu thức (AD-13)

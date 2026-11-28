@@ -74,6 +74,7 @@ export const newKeyAnimation = (w: Pick<WidgetSpec, 'layout' | 'properties'>, pa
 
 export const SOURCE_RANGE: Record<typeof BIND_SOURCES[number], [number, number]> = {
   'beat.phase': [0, 1], 'bar.phase': [0, 1], progress: [0, 1], 'notes.count': [0, 8], 'notes.velocity': [0, 127], 'note.hit': [0, 1], 'track.volume': [0, 1], 'track.pan': [0, 1], 'audio.level': [0, 1],
+  'audio.bass': [0, 1], 'audio.mid': [0, 1], 'audio.high': [0, 1], 'note.hit.low': [0, 1], 'note.hit.mid': [0, 1], 'note.hit.high': [0, 1],
 };
 /** Binding mới: nguồn đi từ đầu tới cuối thang của nó; thuộc tính chạy từ giá trị hiện tại tới một giá trị khác (số: +20% miền; màu: trắng). */
 export function newBinding(w: Pick<WidgetSpec, 'layout' | 'properties'>, f: AnimField, source: BindSource = 'note.hit'): Binding {

@@ -5,7 +5,7 @@ section: "5. Phòng thủ nhiều lớp cho ứng dụng (AD-14)"
 path: "5. Phòng thủ nhiều lớp cho ứng dụng (AD-14)"
 chunk: 5-phong-thu-nhieu-lop-cho-ung-dung-ad-14.md
 source_lines: 129-141
-source_sha1: 0045fe9aeb
+source_sha1: cfe645870a
 ids: [AD-14, D-41, NFR-SEC-01, NFR-SEC-03]
 ---
 ## 5. Phòng thủ nhiều lớp cho ứng dụng (AD-14)

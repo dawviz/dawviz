@@ -1,11 +1,11 @@
 # Chỉ mục EXPRESSIONS.md — Biểu thức người dùng, mô hình bảo mật và kiểm duyệt cộng đồng
 
-nguồn: `EXPRESSIONS.md` (sha1 0045fe9aeb)
+nguồn: `EXPRESSIONS.md` (sha1 cfe645870a)
 
 | # | Mục | File | Ký tự | ID |
 |---|---|---|---|---|
 | 0 | Biểu thức người dùng, mô hình bảo mật và kiểm duyệt cộng đồng (mở đầu) | [bieu-thuc-nguoi-dung-mo-hinh-bao-mat-va-kiem-duy.md](bieu-thuc-nguoi-dung-mo-hinh-bao-mat-va-kiem-duy.md) | 785 | AD-13, AD-14, AD-15, D-39, D-41, D-43… |
-| 1 | 0. Trạng thái cài đặt (2026-11-22) | [0-trang-thai-cai-dat-2026-11-22.md](0-trang-thai-cai-dat-2026-11-22.md) | 1229 |  |
+| 1 | 0. Trạng thái cài đặt (2026-11-22) | [0-trang-thai-cai-dat-2026-11-22.md](0-trang-thai-cai-dat-2026-11-22.md) | 1268 |  |
 | 2 | 1. Nguyên tắc nền | [1-nguyen-tac-nen.md](1-nguyen-tac-nen.md) | 690 | AD-08 |
 | 3 | 2. "Mã độc" ở đây là gì | [2-ma-doc-o-day-la-gi.md](2-ma-doc-o-day-la-gi.md) | 2998 | AD-12, NFR-SEC-02, OI-17, REQ-PARSER-00 |
 | 4 | 3. Ngôn ngữ biểu thức (AD-13) | [3-ngon-ngu-bieu-thuc-ad-13.md](3-ngon-ngu-bieu-thuc-ad-13.md) | 3509 | AD-07, AD-13 |

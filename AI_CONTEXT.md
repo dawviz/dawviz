@@ -327,7 +327,7 @@ Nguồn: `docs/design/ANIMATION-CATALOG.md` · [thứ tự đọc](docs/split/AN
 Nguồn: `docs/design/EXPRESSIONS.md` · [thứ tự đọc](docs/split/EXPRESSIONS/_index.md)
 
 - [Biểu thức người dùng, mô hình bảo mật và kiểm duyệt cộng đồng (mở đầu)](docs/split/EXPRESSIONS/bieu-thuc-nguoi-dung-mo-hinh-bao-mat-va-kiem-duy.md) · 0.8k
-- [0. Trạng thái cài đặt (2026-11-22)](docs/split/EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md) · 1.2k
+- [0. Trạng thái cài đặt (2026-11-22)](docs/split/EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md) · 1.3k
 - [1. Nguyên tắc nền](docs/split/EXPRESSIONS/1-nguyen-tac-nen.md) · 0.7k
 - [2. "Mã độc" ở đây là gì](docs/split/EXPRESSIONS/2-ma-doc-o-day-la-gi.md) · 3.0k
 - [3. Ngôn ngữ biểu thức (AD-13)](docs/split/EXPRESSIONS/3-ngon-ngu-bieu-thuc-ad-13.md) · 3.5k
@@ -423,7 +423,7 @@ Nguồn: `docs/design/VISUAL-LAYERS.md` · [thứ tự đọc](docs/split/VISUAL
 - [1. Nạp PSD bằng ag-psd](docs/split/VISUAL-LAYERS/1-nap-psd-bang-ag-psd.md) · 3.9k
 - [2. Widget Hình (SHAPE)](docs/split/VISUAL-LAYERS/2-widget-hinh-shape.md) · 0.4k
 - [3. Phản ứng theo nhạc: cái đã có và cái cần thêm](docs/split/VISUAL-LAYERS/3-phan-ung-theo-nhac-cai-da-co-va-cai-can-them.md) · 1.0k
-- [4. Thứ tự đề xuất](docs/split/VISUAL-LAYERS/4-thu-tu-de-xuat.md) · 0.5k
+- [4. Thứ tự đề xuất](docs/split/VISUAL-LAYERS/4-thu-tu-de-xuat.md) · 0.6k
 
 ### PARSER-SRS.md — SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer
 
