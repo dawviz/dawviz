@@ -34,10 +34,10 @@ import { MAX_PARENT_DEPTH, resolveParents } from './parenting.ts';
 import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, type TextAnimator } from './textAnimator.ts';
 import { EASING_NAMES } from './motion.ts';
 import { ASSET_REF, DEFAULT_IMAGE, IMAGE_FITS, type ImageProps } from './image.ts';
-import { DEFAULT_SHAPE, SHAPE_KINDS, SHAPE_REPEATS, type ShapeProps } from './shape.ts';
+import { DEFAULT_SHAPE, SHAPE_KINDS, SHAPE_REPEATS, STROKE_CAPS, STROKE_JOINS, type ShapePath, type ShapeProps } from './shape.ts';
 import { COMP_SEP, MAX_COMPS, MAX_COMP_DEPTH, MAX_COMP_ID, MAX_COMP_NAME, MAX_FLAT_WIDGETS, canPlaceComp, compOf, flatCount, type CompProps, type CompSpec } from './comp.ts';
 
-export const SCENE_SCHEMA_VERSION = '0.9.0';
+export const SCENE_SCHEMA_VERSION = '0.10.0';
 
 export const WIDGET_TYPES = ['TRACK_INFO', 'PIANO_ROLL', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'TIME_BAR', 'CHORD_DETECTION', 'AUDIO_SPECTRUM', 'PROGRESS_BAR', 'TEXT', 'PARTICLES', 'NOTATION', ...INSIGHT_TYPES, ...DASHBOARD_TYPES, 'IMAGE', 'SHAPE', 'COMP'] as const;
 export type WidgetType = typeof WIDGET_TYPES[number];
@@ -330,7 +330,8 @@ const parseVersion = (v: unknown): [number, number, number] | null => {
  *  animate của Piano Roll (T-22, T-32). Preset cũ vẽ như cũ.
  *  0.7.x → 0.8.0: không đổi cấu trúc; thêm sổ precomp `comps` và loại lớp `COMP` (D-69). Preset cũ vẽ như cũ.
  *  0.8.x → 0.9.0: `DENSITY`, `ARRANGEMENT`, `DOTS` gộp thành `NOTE_GRID` (D-77). Việc đổi loại làm ở `readWidgets` (mọi phiên bản, cả trong comp)
- *  bằng `legacyGridProps`, nên ở đây chỉ nâng số phiên bản. Preset cũ vẽ như cũ. */
+ *  bằng `legacyGridProps`, nên ở đây chỉ nâng số phiên bản. Preset cũ vẽ như cũ.
+ *  0.9.x → 0.10.0: không đổi cấu trúc; thêm loại lớp `SHAPE` (D-74, T-134) và trường `blend` của lớp. Preset cũ vẽ như cũ. */
 export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   if (!isObj(raw)) throw new SceneError('preset không phải đối tượng JSON', '$');
   if (typeof raw.schemaVersion !== 'string') throw new SceneError('thiếu schemaVersion', '$.schemaVersion');
@@ -339,7 +340,7 @@ export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   const cur = parseVersion(SCENE_SCHEMA_VERSION)!;
   if (v[0] > cur[0] || (v[0] === cur[0] && v[1] > cur[1]))
     throw new SceneError(`preset phiên bản ${raw.schemaVersion} mới hơn ứng dụng (đọc được tới ${cur[0]}.${cur[1]}.x)`, '$.schemaVersion', 'ERR_SCHEMA_NEWER', { found: raw.schemaVersion, supported: SCENE_SCHEMA_VERSION });
-  if (v[0] !== 0 || v[1] < 3) throw new SceneError(`schemaVersion ${raw.schemaVersion} không đọc được (cần 0.3.x đến 0.9.x)`, '$.schemaVersion');
+  if (v[0] !== 0 || v[1] < 3) throw new SceneError(`schemaVersion ${raw.schemaVersion} không đọc được (cần 0.3.x đến 0.10.x)`, '$.schemaVersion');
   let out: Obj = structuredClone(raw);
   if (v[1] === 3) {
     if (Array.isArray(out.widgets)) for (const w of out.widgets) if (isObj(w) && isObj(w.layout) && w.layout.anchor === undefined) w.layout.anchor = { x: DEFAULT_ANCHOR.x, y: DEFAULT_ANCHOR.y };
@@ -350,6 +351,7 @@ export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   if (v[1] <= 6) out = { ...out, schemaVersion: '0.7.0' };
   if (v[1] <= 7) out = { ...out, schemaVersion: '0.8.0' };
   if (v[1] <= 8) out = { ...out, schemaVersion: '0.9.0' };
+  if (v[1] <= 9) out = { ...out, schemaVersion: '0.10.0' };
   return { raw: out, from: raw.schemaVersion };
 }
 
@@ -846,11 +848,29 @@ const HUD_SANITIZERS = {
   },
   SHAPE(P: Obj, p: string, S: Sanitizer): ShapeProps {
     const d = DEFAULT_SHAPE, col = (v: unknown, dv: string, path: string) => S.str(v, dv, path, (x) => x === '' || HEX.test(x)), int = (v: unknown, dv: number, lo: number, hi: number, path: string) => Math.round(S.num(v, dv, lo, hi, path));
+    const F = isObj(P.fill) ? P.fill : {}, K = isObj(P.stroke) ? P.stroke : {}, T = isObj(P.trim) ? P.trim : {};
+    let gradient: ShapeProps['fill']['gradient'] = null;
+    if (F.gradient !== undefined && F.gradient !== null) {
+      const g = F.gradient, stops = isObj(g) && Array.isArray(g.stops) ? g.stops.slice(0, 8).filter((x): x is Obj => isObj(x) && typeof x.at === 'number' && Number.isFinite(x.at) && typeof x.color === 'string' && HEX.test(x.color))
+        .map((x) => ({ at: Math.min(1, Math.max(0, x.at as number)), color: x.color as string })).sort((a, b) => a.at - b.at) : [];
+      if (stops.length >= 2) gradient = { kind: (g as Obj).kind === 'radial' ? 'radial' : 'linear', angle: S.num((g as Obj).angle, 0, -360, 360, `${p}.fill.gradient.angle`), stops };
+      else S.warn(`${p}.fill.gradient`, F.gradient, 'gradient cần ít nhất 2 điểm màu hợp lệ; bỏ');
+    }
+    const paths: ShapePath[] = [];
+    if (Array.isArray(P.paths)) for (const [i, q] of P.paths.slice(0, 64).entries()) {
+      const dd = isObj(q) && Array.isArray(q.d) ? q.d : null;
+      if (!dd || dd.length < 6 || dd.length % 6 || dd.length > 6 * 2000 || !dd.every((v) => typeof v === 'number' && Number.isFinite(v) && v >= -4 && v <= 5)) { S.warn(`${p}.paths[${i}]`, q, 'đường không hợp lệ (cần bội số 6 số trong khoảng −4…5); bỏ'); continue; }
+      paths.push({ d: dd as number[], closed: !!(q as Obj).closed });
+    }
+    const dash = Array.isArray(K.dash) ? K.dash.slice(0, 8).filter((v): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1000) : [];
     return {
-      shape: S.oneOf(P.shape, SHAPE_KINDS, d.shape, `${p}.shape`), sides: int(P.sides, d.sides, 3, 24, `${p}.sides`), inner: S.num(P.inner, d.inner, 0.05, 0.95, `${p}.inner`),
-      radius: S.num(P.radius, d.radius, 0, 2000, `${p}.radius`), arcStart: S.num(P.arcStart, d.arcStart, -360, 360, `${p}.arcStart`), arcSweep: S.num(P.arcSweep, d.arcSweep, 1, 360, `${p}.arcSweep`),
-      fillColor: col(P.fillColor, d.fillColor, `${p}.fillColor`), strokeColor: col(P.strokeColor, d.strokeColor, `${p}.strokeColor`), strokeWidth: S.num(P.strokeWidth, d.strokeWidth, 0, 200, `${p}.strokeWidth`),
-      dash: S.num(P.dash, d.dash, 0, 500, `${p}.dash`), glow: S.num(P.glow, d.glow, 0, 1, `${p}.glow`), glowRadius: S.num(P.glowRadius, d.glowRadius, 0, 200, `${p}.glowRadius`),
+      kind: S.oneOf(P.kind, SHAPE_KINDS, d.kind, `${p}.kind`), radius: S.num(P.radius, d.radius, 0, 2000, `${p}.radius`), sides: int(P.sides, d.sides, 3, 24, `${p}.sides`),
+      innerRatio: S.num(P.innerRatio, d.innerRatio, 0.05, 0.95, `${p}.innerRatio`), paths,
+      fill: { color: col(F.color, d.fill.color, `${p}.fill.color`), gradient },
+      stroke: { width: S.num(K.width, d.stroke.width, 0, 200, `${p}.stroke.width`), color: col(K.color, d.stroke.color, `${p}.stroke.color`),
+        cap: S.oneOf(K.cap, STROKE_CAPS, d.stroke.cap, `${p}.stroke.cap`), join: S.oneOf(K.join, STROKE_JOINS, d.stroke.join, `${p}.stroke.join`), dash },
+      trim: { start: S.num(T.start, d.trim.start, 0, 1, `${p}.trim.start`), end: S.num(T.end, d.trim.end, 0, 1, `${p}.trim.end`), offset: S.num(T.offset, d.trim.offset, -1, 1, `${p}.trim.offset`) },
+      glow: S.num(P.glow, d.glow, 0, 1, `${p}.glow`), glowColor: col(P.glowColor, d.glowColor, `${p}.glowColor`), glowRadius: S.num(P.glowRadius, d.glowRadius, 0, 200, `${p}.glowRadius`),
       repeat: S.oneOf(P.repeat, SHAPE_REPEATS, d.repeat, `${p}.repeat`), cols: int(P.cols, d.cols, 1, 32, `${p}.cols`), rows: int(P.rows, d.rows, 1, 32, `${p}.rows`), count: int(P.count, d.count, 1, 64, `${p}.count`),
       falloff: S.num(P.falloff, d.falloff, 0.5, 1, `${p}.falloff`),
     };

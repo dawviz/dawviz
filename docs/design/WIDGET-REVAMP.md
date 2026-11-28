@@ -93,7 +93,7 @@ Trả lời câu hỏi của chủ dự án: kiểu chữ dùng được **trong
 
 ### 4.1 Lớp Hình (`SHAPE`, T-134)
 
-Widget mới, lược đồ scene **0.9.0** (thêm loại, preset cũ không đổi):
+Widget mới, lược đồ scene **0.10.0** (thêm loại, preset cũ không đổi; 0.9.0 đã dùng cho Lưới nốt). **Đã làm 2026-11-28** đúng giao diện dưới đây, thêm `glowRadius` và phần lặp (`repeat` lưới/quanh tâm, `cols`, `rows`, `count`, `falloff`); `PATH` vẽ được từ preset, Bút/Cọ để tạo đường là T-135:
 
 ```ts
 interface ShapeProps {

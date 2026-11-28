@@ -396,7 +396,7 @@ Nguồn: `docs/design/WIDGET-REVAMP.md` · [thứ tự đọc](docs/split/WIDGET
 - [1. Nhóm thuộc tính và quy tắc bật/tắt (D-71, T-124)](docs/split/WIDGET-REVAMP/1-nhom-thuoc-tinh-va-quy-tac-bat-tat-d-71-t-124.md) · 4.4k
 - [2. Ẩn hẳn thuộc tính không áp dụng (D-72, T-125)](docs/split/WIDGET-REVAMP/2-an-han-thuoc-tinh-khong-ap-dung-d-72-t-125.md) · 0.6k
 - [3. Kiểu chữ dùng chung (D-73, T-126)](docs/split/WIDGET-REVAMP/3-kieu-chu-dung-chung-d-73-t-126.md) · 1.5k
-- [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)](docs/split/WIDGET-REVAMP/4-sang-tao-tu-do-hinh-but-gan-nhac-nhanh-d-74.md) · 5.2k
+- [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)](docs/split/WIDGET-REVAMP/4-sang-tao-tu-do-hinh-but-gan-nhac-nhanh-d-74.md) · 5.4k
 - [5. Gộp widget chữ (D-76, T-138)](docs/split/WIDGET-REVAMP/5-gop-widget-chu-d-76-t-138.md) · 1.9k
 - [5b. Lưới nốt: gộp Mật độ nốt, Tổng quan bản phối, Lưới chấm (D-77, T-139)](docs/split/WIDGET-REVAMP/5b-luoi-not-gop-mat-do-not-tong-quan-ban-phoi-lu.md) · 3.0k
 - [6. Cụm việc nhỏ của đợt này (T-127…T-133)](docs/split/WIDGET-REVAMP/6-cum-viec-nho-cua-dot-nay-t-127-t-133.md) · 2.5k
@@ -423,7 +423,7 @@ Nguồn: `docs/design/VISUAL-LAYERS.md` · [thứ tự đọc](docs/split/VISUAL
 - [1. Nạp PSD bằng ag-psd](docs/split/VISUAL-LAYERS/1-nap-psd-bang-ag-psd.md) · 3.9k
 - [2. Widget Hình (SHAPE)](docs/split/VISUAL-LAYERS/2-widget-hinh-shape.md) · 0.4k
 - [3. Phản ứng theo nhạc: cái đã có và cái cần thêm](docs/split/VISUAL-LAYERS/3-phan-ung-theo-nhac-cai-da-co-va-cai-can-them.md) · 1.0k
-- [4. Thứ tự đề xuất](docs/split/VISUAL-LAYERS/4-thu-tu-de-xuat.md) · 0.7k
+- [4. Thứ tự đề xuất](docs/split/VISUAL-LAYERS/4-thu-tu-de-xuat.md) · 0.8k
 
 ### PARSER-SRS.md — SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer
 

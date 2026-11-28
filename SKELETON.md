@@ -1733,16 +1733,21 @@ function sanitizePhases(S: Sanitizer, v: unknown, path: string): Phase[]   // Ph
 
 #### `packages/render-core/src/shape.ts`
 
-Widget Hình (SHAPE, VISUAL-LAYERS §2): chữ nhật bo góc, elip, đa giác đều, sao, vòng, cung, đường; lặp thành lưới hoặc toả tròn.
+Lớp Hình (SHAPE, D-74, T-134; WIDGET-REVAMP §4.1): chữ nhật bo góc, elip, đa giác đều, sao, đường thẳng và đường tự do (Bézier, do Bút/Cọ vẽ hoặc
 
 ```text
 const SHAPE_KINDS
 type ShapeKind
 const SHAPE_REPEATS
+const STROKE_CAPS
+const STROKE_JOINS
+interface ShapePath   // Một đường của PATH: điểm neo kèm tay nắm, toạ độ chuẩn hoá 0..1 theo khung widget: [x, y, inX, inY, outX, out…
 interface ShapeProps
 const DEFAULT_SHAPE
-function shapePts(p: ShapeProps, x: number, y: number, w: number, h: number):    // Điểm của hình trong hộp (x, y, w, h), đơn vị pt. `closed` = đa giác kín.
-function shapePrims(p: ShapeProps, W0: number, H0: number): Primitive[]   // Primitive của widget Hình trong khung W × H.
+function shapeContours(p: ShapeProps, x: number, y: number, w: number, h: number): Contour[]   // Các đường (đã chia nhỏ thành đoạn thẳng, tất định) của hình trong hộp (x, y, w, h).
+function flattenPath(q: ShapePath, x: number, y: number, w: number, h: number): number[]   // Bézier bậc ba của một đường PATH → điểm (pt).
+function trimContour(c: Contour, start: number, end: number, offset: number): Contour[]   // Cắt nét: phần [start, end] của đường theo độ dài (đường kín dời vòng theo offset). Trả các đoạn hở (đường kín…
+function shapePrims(p: ShapeProps, W0: number, H0: number): Primitive[]   // Primitive của lớp Hình trong khung W × H.
 const shapeRenderer
 ```
 
@@ -4338,4 +4343,4 @@ type SpectrumOut
 - `test/midi-alp.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 1994 ký hiệu công khai -->
+<!-- 11 thư mục src, 1999 ký hiệu công khai -->

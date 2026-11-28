@@ -53,8 +53,8 @@
       "name": "Analysis Dashboard 16:9",
       "author": "DAW Visualizer",
       "license": "CC0-1.0",
-      "bytes": 19230,
-      "sha256": "5424e65c9c66da908e43b3189bed0591bac1416266f6c00515be512e6ef65d7a"
+      "bytes": 19231,
+      "sha256": "c0ebb25575f92bd06af29e00f6d4447272e79f6fdfd6f33bcf3599c8820edeec"
     },
     {
       "path": "presets/scene/dark-score-16x9.json",
@@ -62,8 +62,8 @@
       "name": "Dark Score",
       "author": "DAW Visualizer",
       "license": "Apache-2.0",
-      "bytes": 8917,
-      "sha256": "f52730151de01c52d1eb84b4eacc11620a17f85f23ba862012b1e6ee24414e36"
+      "bytes": 8918,
+      "sha256": "1b645af8650088e58fbb40a02c1b63013d793127ca5e3726b85e347826ca380a"
     },
     {
       "path": "presets/scene/paper-16x9.json",
@@ -71,8 +71,8 @@
       "name": "Paper",
       "author": "DAW Visualizer",
       "license": "Apache-2.0",
-      "bytes": 6493,
-      "sha256": "f409e098bc1beaa0d0afa103202b321df9658c06467cf006307a8eee57de1403"
+      "bytes": 6494,
+      "sha256": "1010255393bf1d613bd3bac9087e0a4cc1d0f7273cd72d7cdecf2bbad4860dbd"
     },
     {
       "path": "presets/scene/paper-1x1.json",
@@ -80,8 +80,8 @@
       "name": "Paper",
       "author": "DAW Visualizer",
       "license": "Apache-2.0",
-      "bytes": 5005,
-      "sha256": "c74cb510cd24ae83d7dd47db68253747d59079fab57e8111a73057f05933fafb"
+      "bytes": 5006,
+      "sha256": "26ed2986db9653f8bc5b08b518bb1563d64231a12c7bff03fcdda151593c4952"
     },
     {
       "path": "presets/scene/paper-light-1x1.json",
@@ -89,8 +89,8 @@
       "name": "Paper Light",
       "author": "DAW Visualizer",
       "license": "Apache-2.0",
-      "bytes": 6780,
-      "sha256": "9466e58dbcfbfa586debdbadf13e871cd5ae1974871bd2299f886f22dea128d3"
+      "bytes": 6781,
+      "sha256": "f65b6bad6927aea205aa9465df10ece33fc3f7c3ca81f4996027bd6938ae60a2"
     }
   ]
 }
