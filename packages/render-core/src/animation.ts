@@ -12,6 +12,7 @@ import { activeNotes, notesInRange, type TrackIndex } from './notes.ts';
 import { barPosAt, hudOf, shown } from './hud.ts';
 import { isLaneId, laneUnit } from './glow.ts';
 import { frameAt, u8ToDb } from './audioFeatures.ts';
+import { poolBands, smoothedBands } from './spectrum.ts';
 import { compileTrack, sampleTrack, mixColor, type CompiledTrack, type Key, type KeyTime, type KeyValue, type LoopMode, type TrackSpec } from './keyframes.ts';
 import { DEFAULT_NOTE_STYLE, sanitizeStyle, type NoteStyle } from './style.ts';
 import { EASINGS, interpolate, parseEase, type EaseSpec } from './motion.ts';
@@ -24,8 +25,12 @@ import { widgetDefaults, silentSanitizer, sanitizeWidgetProps, type Sanitizer, t
 import type { Derived } from './prims.ts';
 import type { UnifiedProjectAST } from './types.ts';
 
-export const BIND_SOURCES = ['beat.phase', 'bar.phase', 'progress', 'notes.count', 'notes.velocity', 'note.hit', 'track.volume', 'track.pan', 'audio.level'] as const;
-/** Nguồn cố định (9 nguồn) hoặc một lane automation bất kỳ theo id: `track.automation.<id>` (T-66, REQ-AST-02), giá trị 0..1 như laneUnit. */
+export const BIND_SOURCES = ['beat.phase', 'bar.phase', 'progress', 'notes.count', 'notes.velocity', 'note.hit', 'track.volume', 'track.pan', 'audio.level',
+  'audio.bass', 'audio.mid', 'audio.high', 'note.hit.low', 'note.hit.mid', 'note.hit.high'] as const;
+/** Dải tần của \`audio.bass|mid|high\` (Hz) và dải cao độ của \`note.hit.low|mid|high\` (MIDI, gồm hai đầu). */
+export const AUDIO_BAND_HZ = { bass: [20, 250], mid: [250, 2000], high: [2000, 16000] } as const;
+export const NOTE_HIT_PITCH = { low: [0, 47], mid: [48, 71], high: [72, 127] } as const;
+/** Nguồn cố định hoặc một lane automation bất kỳ theo id: `track.automation.<id>` (T-66, REQ-AST-02), giá trị 0..1 như laneUnit. */
 export type BindSource = typeof BIND_SOURCES[number] | `track.automation.${string}`;
 export const LANE_BIND_PREFIX = 'track.automation.';
 /** Id lane của nguồn `track.automation.<id>`; nguồn khác → null. */
@@ -50,6 +55,7 @@ export const EXPR_VARS: ReadonlyMap<string, 'num' | 'bool'> = new Map<string, 'n
   ['beat.phase', 'num'], ['beat.index', 'num'], ['bar.phase', 'num'], ['bar.index', 'num'], ['bar.bpm', 'num'],
   ['notes.count', 'num'], ['note.velocity', 'num'], ['note.pitch', 'num'], ['note.hit', 'num'], ['note.active', 'bool'],
   ['track.volume', 'num'], ['track.pan', 'num'], ['audio.level', 'num'],
+  ['audio.bass', 'num'], ['audio.mid', 'num'], ['audio.high', 'num'], ['note.hit.low', 'num'], ['note.hit.mid', 'num'], ['note.hit.high', 'num'],
   ['value', 'num'], ['width', 'num'], ['height', 'num'], ['index', 'num'], ['count', 'num'], ['seed', 'num'],
 ]);
 const EASE_MAP: ReadonlyMap<string, (x: number) => number> = new Map(Object.entries(EASINGS));
@@ -209,10 +215,18 @@ export function bindSourceValue(src: BindSource, c: BindCtx): number {
     case 'progress': return derived.index.duration > 0 ? clamp01(t / derived.index.duration) : 0;
     case 'notes.count': { let n = 0; for (const ti of list) n += activeNotes(ti, t).length; return n; }
     case 'notes.velocity': { let v = 0; for (const ti of list) for (const x of activeNotes(ti, t)) if (x.velocity > v) v = x.velocity; return v; }
-    case 'note.hit': {
+    case 'note.hit': case 'note.hit.low': case 'note.hit.mid': case 'note.hit.high': {
+      const [lo, hi] = src === 'note.hit' ? [0, 127] : NOTE_HIT_PITCH[src.slice(9) as keyof typeof NOTE_HIT_PITCH];
       let v = 0;
-      for (const ti of list) for (const n of notesInRange(ti, t - HIT_DECAY, t)) { const age = t - n.startTimeSeconds; if (age >= 0 && age < HIT_DECAY) v = Math.max(v, (n.velocity / 127) * (1 - age / HIT_DECAY)); }
+      for (const ti of list) for (const n of notesInRange(ti, t - HIT_DECAY, t)) { const age = t - n.startTimeSeconds; if (age >= 0 && age < HIT_DECAY && n.pitch >= lo && n.pitch <= hi) v = Math.max(v, (n.velocity / 127) * (1 - age / HIT_DECAY)); }
       return v;
+    }
+    case 'audio.bass': case 'audio.mid': case 'audio.high': {
+      const a = derived.audio; if (!a) return 0;
+      const ft = a.features, f = frameAt(ft, t - a.offsetSec); if (f < 0) return 0;
+      const [lo, hi] = AUDIO_BAND_HZ[src.slice(6) as keyof typeof AUDIO_BAND_HZ];
+      const x = poolBands(smoothedBands(ft, f, 10, 180), ft, 1, lo, hi)[0]; // 0..255 ↔ −80..0 dBFS; bám lên nhanh, nhả chậm
+      return clamp01((x / 255 * 80 - 80 + 60) / 60);
     }
     case 'track.volume': case 'track.pan': {
       const name = src === 'track.volume' ? 'volume' : 'pan';
@@ -252,6 +266,7 @@ function exprVars(c: BindCtx, w: WidgetSpec, base: KeyValue): (name: string) => 
       case 'track.volume': return bindSourceValue('track.volume', c);
       case 'track.pan': return bindSourceValue('track.pan', c);
       case 'audio.level': return bindSourceValue('audio.level', c);
+      case 'audio.bass': case 'audio.mid': case 'audio.high': case 'note.hit.low': case 'note.hit.mid': case 'note.hit.high': return bindSourceValue(name, c);
       case 'value': return typeof base === 'number' ? base : 0;
       case 'width': return w.layout.width;
       case 'height': return w.layout.height;

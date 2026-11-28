@@ -5,7 +5,7 @@ section: "3. Phản ứng theo nhạc: cái đã có và cái cần thêm"
 path: "3. Phản ứng theo nhạc: cái đã có và cái cần thêm"
 chunk: 3-phan-ung-theo-nhac-cai-da-co-va-cai-can-them.md
 source_lines: 56-66
-source_sha1: e0fc3c73a7
+source_sha1: e14ee82405
 ids: []
 ---
 ## 3. Phản ứng theo nhạc: cái đã có và cái cần thêm

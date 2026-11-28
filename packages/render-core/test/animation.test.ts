@@ -89,6 +89,19 @@ test('binding: automation của track và âm thanh; không có dữ liệu thì
   const lv = (t: number) => bindSourceValue('audio.level', { ast: a2, derived: d2, tracks: d2.index.tracks, t }); near(lv(1), 1); assert.equal(lv(7), 0);
 });
 
+test('binding: dải tần bass/mid/high theo phổ; note.hit theo dải cao độ gộp lại đúng bằng note.hit', () => {
+  const a2 = synthAst({ duration: 20 }), frames = 100, hop = 0.1, B = 8;
+  const spec = new Uint8Array(frames * B); // dải 0–1 (trầm) to ở nửa đầu, dải 6–7 (cao) to ở nửa sau
+  for (let f = 0; f < frames; f++) for (let b = 0; b < B; b++) spec[f * B + b] = (f < 50 ? b <= 1 : b >= 6) ? 255 : 0;
+  const d2 = derivedOf(a2, { audio: { offsetSec: 0, features: { sampleRate: 44100, hopSamples: 4410, hop, frames, bands: B, minHz: 30, maxHz: 16000, spectrum: spec, peak: new Uint8Array(frames), rms: new Uint8Array(frames) } } });
+  const v = (s: 'audio.bass' | 'audio.mid' | 'audio.high', t: number) => bindSourceValue(s, { ast: a2, derived: d2, tracks: d2.index.tracks, t });
+  assert.ok(v('audio.bass', 2) > 0.9 && v('audio.high', 2) < 0.1, 'nửa đầu: trầm');
+  assert.ok(v('audio.high', 8) > 0.9 && v('audio.bass', 8) < 0.1, 'nửa sau: cao');
+  const d = derivedOf(ast), c = (s: (typeof BIND_SOURCES)[number], t: number) => bindSourceValue(s, { ast, derived: d, tracks: d.index.tracks, t });
+  for (const t of [0.1, 0.25, 0.4, 3, 7.7]) near(Math.max(c('note.hit.low', t), c('note.hit.mid', t), c('note.hit.high', t)), c('note.hit', t));
+  assert.equal(bindSourceValue('audio.bass', ctxAt(1)), 0, 'không có âm thanh → 0');
+});
+
 test('binding + layoutFrame: thuộc tính đổi theo nhạc, widget vẽ ra khác nhau theo t, tất định và độc lập thứ tự tua', () => {
   const sc = mk('TIME_BAR', { barLength: { bind: 'note.hit', from: [0, 1], to: [20, 300] }, opacity: { bind: 'progress', from: [0, 1], to: [1, 0.2] } }, { showBars: true }).scene;
   const widest = (t: number) => Math.max(0, ...(frame(sc, t)[0]?.prims ?? []).filter((p): p is RectPrim => p.kind === 'rect').map((p) => p.w));

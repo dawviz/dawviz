@@ -887,7 +887,9 @@ Hoạt hình thuộc tính (T-22, CUSTOMIZATION §3.1 và §3.3): MỌI thuộc 
 
 ```text
 const BIND_SOURCES
-type BindSource   // Nguồn cố định (9 nguồn) hoặc một lane automation bất kỳ theo id: `track.automation.<id>` (T-66, REQ-AST-02), …
+const AUDIO_BAND_HZ   // Dải tần của \`audio.bass|mid|high\` (Hz) và dải cao độ của \`note.hit.low|mid|high\` (MIDI, gồm hai đầu).
+const NOTE_HIT_PITCH
+type BindSource   // Nguồn cố định hoặc một lane automation bất kỳ theo id: `track.automation.<id>` (T-66, REQ-AST-02), giá trị 0.…
 const LANE_BIND_PREFIX
 const bindLaneId = (src: string) =>   // Id lane của nguồn `track.automation.<id>`; nguồn khác → null.
 const laneBindSource = (id: string) =>
@@ -4317,4 +4319,4 @@ type SpectrumOut
 - `test/midi-alp.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 1983 ký hiệu công khai -->
+<!-- 11 thư mục src, 1985 ký hiệu công khai -->

@@ -5,14 +5,14 @@ section: "4. Thứ tự đề xuất"
 path: "4. Thứ tự đề xuất"
 chunk: 4-thu-tu-de-xuat.md
 source_lines: 67-75
-source_sha1: e0fc3c73a7
+source_sha1: e14ee82405
 ids: []
 ---
 ## 4. Thứ tự đề xuất
 
 | Bước | Việc | Ước lượng | Phụ thuộc |
 |---|---|---|---|
-| 1 | `blend` cho WidgetSpec (**xong 2026-11-28**: 17 chế độ, ô Hoà trộn ở Sắp xếp, precomp truyền cho lớp con) + nguồn dải tần + nốt theo bộ lọc | 2–3 ngày | — |
+| 1 | `blend` cho WidgetSpec (**xong 2026-11-28**: 17 chế độ, ô Hoà trộn ở Sắp xếp, precomp truyền cho lớp con) + nguồn dải tần + nốt theo dải cao độ (**xong 2026-11-28**: `audio.bass|mid|high`, `note.hit.low|mid|high`; lọc theo track = tập track của widget) | 2–3 ngày | — |
 | 2 | Widget Hình | 3–4 ngày | — |
 | 3 | Phát sáng cấp widget | 1–2 ngày | đo hiệu năng |
 | 4 | Nạp PSD: tách lớp, blend, ẩn/độ đục, chữ giữ ảnh, ảnh ghép | 4–6 ngày | quyết định thêm ag-psd; bước 1 |
