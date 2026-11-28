@@ -423,7 +423,7 @@ Nguồn: `docs/design/VISUAL-LAYERS.md` · [thứ tự đọc](docs/split/VISUAL
 - [1. Nạp PSD bằng ag-psd](docs/split/VISUAL-LAYERS/1-nap-psd-bang-ag-psd.md) · 3.9k
 - [2. Widget Hình (SHAPE)](docs/split/VISUAL-LAYERS/2-widget-hinh-shape.md) · 0.4k
 - [3. Phản ứng theo nhạc: cái đã có và cái cần thêm](docs/split/VISUAL-LAYERS/3-phan-ung-theo-nhac-cai-da-co-va-cai-can-them.md) · 1.0k
-- [4. Thứ tự đề xuất](docs/split/VISUAL-LAYERS/4-thu-tu-de-xuat.md) · 0.6k
+- [4. Thứ tự đề xuất](docs/split/VISUAL-LAYERS/4-thu-tu-de-xuat.md) · 0.7k
 
 ### PARSER-SRS.md — SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer
 

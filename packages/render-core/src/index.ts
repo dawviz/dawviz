@@ -33,6 +33,7 @@ export * from './animation.ts';
 export * from './parenting.ts';
 export * from './textAnimator.ts';
 export * from './image.ts';
+export * from './shape.ts';
 export * from './naming.ts';
 export * from './insight.ts';
 export * from './degree.ts';

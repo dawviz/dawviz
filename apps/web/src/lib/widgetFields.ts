@@ -431,6 +431,26 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
     L(['grid', 'color'], 'color', 'prGridColor', { when: gridOn }),
     L(['grid', 'opacity'], 'num', 'prGridOpacity', { when: gridOn, num: { min: 0, max: 1, step: 0.05 } }),
   ],
+  // Hình (VISUAL-LAYERS §2): loại hình, tô/viền/phát sáng; lặp lưới hoặc toả tròn. Theo nhạc: mọi ô số/màu gắn binding được.
+  SHAPE: [
+    L(['shape'], 'select', 'shShape', { options: ['RECT', 'ELLIPSE', 'POLYGON', 'STAR', 'RING', 'ARC', 'LINE'], prefix: 'web.ws.shShape.', testId: 'ws-sh-shape' }),
+    L(['sides'], 'num', 'shSides', { when: (P) => P.shape === 'POLYGON' || P.shape === 'STAR', num: { min: 3, max: 24, step: 1 } }),
+    L(['inner'], 'num', 'shInner', { when: (P) => P.shape === 'STAR' || P.shape === 'RING' || P.shape === 'ARC', num: { min: 0.05, max: 0.95, step: 0.05 } }),
+    L(['radius'], 'num', 'shRadius', { when: (P) => P.shape === 'RECT', num: { min: 0, max: 2000, step: 1, range: [0, 200] } }),
+    L(['arcStart'], 'num', 'shArcStart', { when: (P) => P.shape === 'ARC', num: { min: -360, max: 360, step: 1 } }),
+    L(['arcSweep'], 'num', 'shArcSweep', { when: (P) => P.shape === 'ARC', num: { min: 1, max: 360, step: 1 } }),
+    L(['fillColor'], 'colorOpt', 'shFill', { when: (P) => P.shape !== 'LINE' && P.shape !== 'ARC' }),
+    L(['strokeColor'], 'colorOpt', 'shStroke'),
+    L(['strokeWidth'], 'num', 'shStrokeWidth', { num: { min: 0, max: 200, step: 0.5, range: [0, 40] } }),
+    L(['dash'], 'num', 'shDash', { adv: true, num: { min: 0, max: 500, step: 1, range: [0, 60] } }),
+    L(['glow'], 'num', 'shGlow', { num: { min: 0, max: 1, step: 0.05 } }),
+    L(['glowRadius'], 'num', 'shGlowRadius', { when: (P) => Number(P.glow) > 0, num: { min: 0, max: 200, step: 1, range: [0, 80] } }),
+    L(['repeat'], 'choice', 'shRepeat', { options: ['NONE', 'GRID', 'RADIAL'], prefix: 'web.ws.shRepeat.' }),
+    L(['cols'], 'num', 'shCols', { when: (P) => P.repeat === 'GRID', num: { min: 1, max: 32, step: 1 } }),
+    L(['rows'], 'num', 'shRows', { when: (P) => P.repeat === 'GRID', num: { min: 1, max: 32, step: 1 } }),
+    L(['count'], 'num', 'shCount', { when: (P) => P.repeat === 'RADIAL', num: { min: 1, max: 64, step: 1 } }),
+    L(['falloff'], 'num', 'shFalloff', { adv: true, when: (P) => P.repeat === 'RADIAL', num: { min: 0.5, max: 1, step: 0.01 } }),
+  ],
   // Ảnh của phiên (T-21): chọn ảnh/SVG, cách khớp; sprite sheet (lưới, số khung, tốc độ) ở Nâng cao.
   IMAGE: [
     L(['asset'], 'asset', 'imgAsset', { testId: 'ws-img-asset' }),
@@ -599,6 +619,12 @@ export const WIDGET_SECTIONS: Readonly<Partial<Record<WidgetType, readonly Secti
     ...LINES.map((k) => SEC(`line${k[0].toUpperCase()}${k.slice(1)}`, [`lines.${k}.enabled`, `lines.${k}.template`], { head: `lines.${k}.enabled` })),
     SEC('format', ['decimals', 'lineHeight']),
   ],
+  SHAPE: [
+    SEC('shape', ['shape', 'sides', 'inner', 'radius', 'arcStart', 'arcSweep']),
+    SEC('paint', ['fillColor', 'strokeColor', 'strokeWidth', 'dash']),
+    SEC('glow', ['glow', 'glowRadius']),
+    SEC('repeat', ['repeat', 'cols', 'rows', 'count', 'falloff']),
+  ],
   IMAGE: [
     SEC('sprite', ['cols', 'rows', 'frames', 'fps', 'loop']),
   ],
@@ -713,4 +739,4 @@ export function advancedEdited(widget: Pick<WidgetSpec, 'type' | 'trackMappingMo
   return adv || (widget.type !== 'TEXT' && widget.type !== 'NOTATION' && TRACK_WIDGETS.includes(widget.type) && widget.trackMappingMode === 'MANUAL');
 }
 /** Widget đọc số liệu từ các track nên có mục chọn track (Ô chữ ở Cơ bản, còn lại ở Nâng cao). */
-export const TRACK_WIDGETS: readonly string[] = ['TEXT', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'CHORD_DETECTION', 'PARTICLES', 'NOTATION', 'KEY_SCALE', 'VELOCITY', 'PITCH_WHEEL', 'DRUM_PAD', 'AUTOMATION', 'PANEL', 'DEGREE', 'NOTE_GRID'];
+export const TRACK_WIDGETS: readonly string[] = ['TEXT', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'CHORD_DETECTION', 'PARTICLES', 'NOTATION', 'KEY_SCALE', 'VELOCITY', 'PITCH_WHEEL', 'DRUM_PAD', 'AUTOMATION', 'PANEL', 'DEGREE', 'NOTE_GRID', 'SHAPE', 'IMAGE'];

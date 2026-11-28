@@ -95,6 +95,11 @@ export interface PolyPrim {
   fill: string; fillAlpha: number;
   stroke: string; width: number; alpha: number;
   dash?: readonly number[];
+  /** Đầu nét (mặc định butt) và phát sáng quanh hình (\`glowBlur\` pt, 0/vắng = không). */
+  cap?: 'butt' | 'round';
+  glowColor?: string; glowBlur?: number;
+  /** Lỗ khoét (vòng): đa giác thứ hai, tô theo quy tắc evenodd. */
+  holes?: readonly number[];
 }
 /** Hình học thuần, đơn vị pt trong toạ độ widget. */
 export type Primitive = RectPrim | TextPrim | PathPrim | ImagePrim | PolyPrim;

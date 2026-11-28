@@ -390,6 +390,7 @@ dawviz/
 │  │  │  ├─ prims.ts
 │  │  │  ├─ render.ts
 │  │  │  ├─ scene.ts
+│  │  │  ├─ shape.ts
 │  │  │  ├─ snap.ts
 │  │  │  ├─ spectrum.ts
 │  │  │  ├─ style.ts
@@ -437,6 +438,7 @@ dawviz/
 │  │  │  ├─ render-core.test.ts
 │  │  │  ├─ rotate.test.ts
 │  │  │  ├─ scene.test.ts
+│  │  │  ├─ shape.test.ts
 │  │  │  ├─ snap.test.ts
 │  │  │  ├─ spectrum.test.ts
 │  │  │  ├─ textAnimator.test.ts
@@ -1246,6 +1248,7 @@ re-export * from './animation.ts'
 re-export * from './parenting.ts'
 re-export * from './textAnimator.ts'
 re-export * from './image.ts'
+re-export * from './shape.ts'
 re-export * from './naming.ts'
 re-export * from './insight.ts'
 re-export * from './degree.ts'
@@ -1726,6 +1729,21 @@ function sanitizeWidgetProps(type: WidgetType, props: unknown, S: Sanitizer): Re
 function sanitizeVisibility(S: Sanitizer, v: unknown, path: string): WidgetVisibility | undefined   // Khoảng hiển thị: danh sách khoảng (≤ MAX_RANGES), mỗi khoảng from ≥ 0, to > from hoặc null (tới hết bài); kho…
 function sanitizeTrackRanges(S: Sanitizer, v: unknown, path: string): TrackRange[]   // Đoạn đổi tập track (T-52): tối đa MAX_TRACK_RANGES đoạn; mốc như khoảng hiển thị; chỉ số track nguyên ≥ 0, kh…
 function sanitizePhases(S: Sanitizer, v: unknown, path: string): Phase[]   // Phase: mảng {name, start}; tên 1–60 ký tự, start ≥ 0; sắp theo start; hai phase cùng start thì giữ phase đầu.
+```
+
+#### `packages/render-core/src/shape.ts`
+
+Widget Hình (SHAPE, VISUAL-LAYERS §2): chữ nhật bo góc, elip, đa giác đều, sao, vòng, cung, đường; lặp thành lưới hoặc toả tròn.
+
+```text
+const SHAPE_KINDS
+type ShapeKind
+const SHAPE_REPEATS
+interface ShapeProps
+const DEFAULT_SHAPE
+function shapePts(p: ShapeProps, x: number, y: number, w: number, h: number):    // Điểm của hình trong hộp (x, y, w, h), đơn vị pt. `closed` = đa giác kín.
+function shapePrims(p: ShapeProps, W0: number, H0: number): Primitive[]   // Primitive của widget Hình trong khung W × H.
+const shapeRenderer
 ```
 
 #### `packages/render-core/src/snap.ts`
@@ -4303,6 +4321,7 @@ type SpectrumOut
 - `packages/render-core/test/render-core.test.ts`
 - `packages/render-core/test/rotate.test.ts`
 - `packages/render-core/test/scene.test.ts`
+- `packages/render-core/test/shape.test.ts`
 - `packages/render-core/test/snap.test.ts`
 - `packages/render-core/test/spectrum.test.ts`
 - `packages/render-core/test/textAnimator.test.ts`
@@ -4319,4 +4338,4 @@ type SpectrumOut
 - `test/midi-alp.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 1985 ký hiệu công khai -->
+<!-- 11 thư mục src, 1994 ký hiệu công khai -->

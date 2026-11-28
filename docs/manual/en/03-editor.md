@@ -105,6 +105,8 @@ Each file can be up to 20 MB, images up to 8192 px on the long side, and the who
 
 **Sprite sheet** (Advanced): a picture made of several frames in a grid. Set **Sprite columns**, **Sprite rows**, **Frames used** and **Frames per second**; the widget steps through the frames (row by row) from when it starts showing, and **Loop**s or stops on the last frame. Turn off **Smooth when scaled** for pixel art.
 
+The **Shape** widget (also under **Add**) draws geometry without any file: **Rectangle** (with **Corner radius**), **Ellipse**, **Polygon**, **Star** (**Sides / points**), **Ring**, **Arc** (**Arc start**, **Arc length**) and **Line**. The **Fill and outline** section has **Fill colour**, **Outline colour**, **Outline width** and dashes; the **Glow** section makes the shape shine (the shape shrinks a little so the glow is not cut at the widget's edge). The **Repeat** section copies the shape into a **Grid** (columns, rows) or **Around the centre** (copies turned around the widget's centre, for patterns). Every number and colour of a Shape can **Follow the music**, for example glow following **Bass of the audio** or **Low note hit**; pair it with **Blend mode: Add** so light adds up on a dark background.
+
 ## Spectrum
 
 The **Spectrum** widget draws bars that jump with the sound. You need to load audio in the Preview tab (after loading, the app takes a few seconds to analyse it; until then, and when there is no audio, the bars rest at their lowest height so you can still see where the widget is). The spectrum follows the project's **Audio offset**.

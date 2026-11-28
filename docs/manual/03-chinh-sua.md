@@ -105,6 +105,8 @@ Mỗi tệp tối đa 20 MB, ảnh tối đa 8192 px ở cạnh dài, cả phiê
 
 **Sprite sheet** (Nâng cao): ảnh gồm nhiều khung xếp theo lưới. Đặt **Số cột sprite**, **Số hàng sprite**, **Số khung dùng** và **Khung mỗi giây**; widget chạy lần lượt các khung (đọc theo hàng) từ lúc widget bắt đầu hiện, **Lặp lại** hoặc dừng ở khung cuối. Tắt **Làm mượt khi phóng** cho ảnh pixel art.
 
+Widget **Hình** (cũng ở **Thêm**) vẽ hình học không cần tệp: **Chữ nhật** (có **Bo góc**), **Elip**, **Đa giác**, **Sao** (**Số cạnh / số cánh**), **Vòng**, **Cung** (**Góc bắt đầu cung**, **Độ dài cung**) và **Đường thẳng**. Mục **Tô và viền** có **Màu tô**, **Màu viền**, **Độ dày viền** và nét đứt; mục **Phát sáng** làm hình toả sáng (hình tự thu vào để quầng sáng không bị cắt ở mép). Mục **Lặp** nhân hình thành **Lưới** (số cột, số hàng) hoặc **Quanh tâm** (số bản quay quanh tâm widget, tạo hoa văn). Mọi ô số và màu của Hình gắn **Theo nhạc** được, ví dụ độ phát sáng theo **Âm trầm của âm thanh** hay **Nốt trầm vừa chạm**; kết hợp với **Hoà trộn: Cộng sáng** để ánh sáng cộng dồn trên nền tối.
+
 ## Phổ tần (Spectrum)
 
 Widget **Phổ tần** vẽ các cột nhảy theo âm thanh. Cần nạp âm thanh ở thẻ Xem trước (sau khi nạp, ứng dụng mất vài giây để phân tích; trong lúc đó và khi chưa có âm thanh, các cột nằm ở độ cao thấp nhất để bạn vẫn thấy chỗ đặt). Phổ đi theo **Offset âm thanh** của dự án.
