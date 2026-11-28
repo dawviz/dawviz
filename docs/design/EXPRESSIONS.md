@@ -80,7 +80,7 @@ Dấu chấm (`note.velocity`) **không phải truy cập thuộc tính JavaScri
 | Toán | `abs, sign, floor, ceil, round, fract, min, max, clamp, mix/lerp, step, smoothstep, sqrt, pow, exp, log, sin, cos, tan, asin, acos, atan, atan2, mod, PI, TAU` |
 | Ánh xạ | `map(v, a, b, c, d)`, `linear(v, a, b, c, d)`, `ease(x, "tên")`, `ease(v, a, b, c, d, "tên")` (giống `linear()` có easing) |
 | Ngẫu nhiên tất định | `random()`, `random(a, b)` theo `seed` của phần tử; `noise(x)`, `noise(x, y)` |
-| Thời gian | `wiggle(freq, amp)`, `oscillate(freq, amp, "sine\|triangle\|square\|saw")`, `loop("cycle\|pingpong\|offset")`, `valueAt(time)` (đọc keyframe của chính thuộc tính), `beatsToSec`, `secToBeats` |
+| Thời gian | `wiggle(freq, amp)`, `oscillate(freq, amp, "sine\|triangle\|square\|saw")`, `pick(i, a, b, …)` (phần tử thứ i, vòng lại, 2–8 số hoặc màu; T-137), `loop("cycle\|pingpong\|offset")`, `valueAt(time)` (đọc keyframe của chính thuộc tính), `beatsToSec`, `secToBeats` |
 | Màu | `rgb, hsl, oklch, mix, lighten, darken, saturate, alpha, hue` |
 | Vector | `vec(x, y)`, `length, normalize, dot, rotate` |
 

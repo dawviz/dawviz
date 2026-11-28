@@ -116,3 +116,11 @@ test('quét mã nguồn: không eval, new Function, with, Proxy, Reflect, import
   const pkg = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '../package.json'), 'utf8'));
   assert.equal(pkg.dependencies, undefined, 'phải zero-dependency');
 });
+
+test('pick(i, …): vòng lại theo chỉ số, số hoặc màu, 2–8 giá trị; trộn kiểu hoặc quá 8 giá trị là lỗi biên dịch', () => {
+  near(run('pick(0, 10, 20, 30)'), 10); near(run('pick(4, 10, 20, 30)'), 20); near(run('pick(-1, 10, 20, 30)'), 30); near(run('pick(1.9, 10, 20)'), 20);
+  assert.equal(colorToHex(run('pick(1, #ff0000, #00ff00, #0000ff)', 'color') as never), '#00ff00');
+  assert.notEqual(code('pick(1, 2, #ff0000)'), 'ok');
+  assert.notEqual(code('pick(1, 1, 2, 3, 4, 5, 6, 7, 8, 9)'), 'ok');
+  assert.notEqual(code('pick(1)'), 'ok');
+});

@@ -125,6 +125,8 @@ Thanh công cụ nhỏ ở góc sân khấu của thẻ Chỉnh sửa: **Chọn 
 
 ### 4.3 Gắn nhạc nhanh (T-137)
 
+**Đã làm 2026-11-28** ở Thiết lập (nút ♪ ở Timeline chưa làm). "Theo automation" để chọn ở form Theo nhạc; thêm "Theo âm trầm". Đổi màu dùng `pick()` với bốn màu quanh vòng sắc từ màu hiện tại.
+
 Binding và biểu thức đã làm được mọi thứ nhưng phải biết chọn nguồn, khoảng, easing. **Gắn nhạc nhanh** là menu một cú nhấp trên **mọi** ô số/màu (nút ♪ cạnh nút keyframe ở Thiết lập và ở dòng Timeline), mỗi mục là một công thức điền sẵn binding/biểu thức, sau đó chỉnh như binding thường:
 
 | Công thức | Kết quả (dữ liệu sinh ra) |

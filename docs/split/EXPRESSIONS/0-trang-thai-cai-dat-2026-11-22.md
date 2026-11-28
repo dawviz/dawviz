@@ -5,7 +5,7 @@ section: "0. Trạng thái cài đặt (2026-11-22)"
 path: "0. Trạng thái cài đặt (2026-11-22)"
 chunk: 0-trang-thai-cai-dat-2026-11-22.md
 source_lines: 5-11
-source_sha1: cfe645870a
+source_sha1: 984c5e80c5
 ids: []
 ---
 ## 0. Trạng thái cài đặt (2026-11-22)

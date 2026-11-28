@@ -74,6 +74,7 @@ dawviz/
 │     │  │  ├─ PalettePanel.tsx
 │     │  │  ├─ PanelChrome.tsx
 │     │  │  ├─ PitchField.tsx
+│     │  │  ├─ QuickMusic.tsx
 │     │  │  ├─ SceneCanvas.tsx
 │     │  │  ├─ SchemaPanel.tsx
 │     │  │  ├─ Select.tsx
@@ -209,6 +210,8 @@ dawviz/
 │     │  │  ├─ problems.ts
 │     │  │  ├─ projectPack.test.ts
 │     │  │  ├─ projectPack.ts
+│     │  │  ├─ quickMusic.test.ts
+│     │  │  ├─ quickMusic.ts
 │     │  │  ├─ sectionState.ts
 │     │  │  ├─ session.test.ts
 │     │  │  ├─ session.ts
@@ -2330,6 +2333,14 @@ function Rail({ side, label, title, onOpen, testId }: { side: 'left' | 'right'; 
 function PitchField({ id, label, value, onChange }: { id: string; label: string; value: number; onChange(v: number): void })
 ```
 
+#### `apps/web/src/components/QuickMusic.tsx`
+
+Nút ♪ "Gắn nhạc nhanh" (T-137) cạnh một ô số/màu: mở danh sách công thức; chọn một công thức là gắn hoạt hình cho ô đó (một bước hoàn tác).
+
+```text
+function QuickMusicButton({ widget, field, label, disabled, onAnimate }: { widget: WidgetSpec; field: AnimField; label: string; disabled?: boolean; onAnimate(path: string, anim: Animation | null): void; })
+```
+
 #### `apps/web/src/components/SceneCanvas.tsx`
 
 Canvas xem trước: chỉ lo kích thước điểm ảnh/DPR và gọi renderFrame (T-05). Mọi bố cục và vẽ nằm ở Render Core,
@@ -2533,7 +2544,7 @@ const hasWidgetSettings   // Widget nào có mục Thiết lập.
 const placeholderNames = (type: string) =>   // Tên chỗ giữ dùng được trong mẫu của widget: riêng của widget trước, rồi chỗ giữ chung (T-73).
 interface TrackChoice
 interface WidgetSettingsProps
-function WidgetSettings({ widget, advanced, disabled, reference, onProps, tracks, onTracks, lanes = [] }: WidgetSettingsProps)
+function WidgetSettings({ widget, advanced, disabled, reference, onProps, tracks, onTracks, lanes = [], onAnimate }: WidgetSettingsProps)
 ```
 
 #### `apps/web/src/i18n/I18nProvider.tsx`
@@ -3670,6 +3681,18 @@ async function buildPack(input: PackInput): Promise<Uint8Array>
 async function readPack(bytes: Uint8Array, limitsIn: Partial<PackLimits> = {}): Promise<PackContents>
 ```
 
+#### `apps/web/src/lib/quickMusic.ts`
+
+Gắn nhạc nhanh (T-137, D-74, WIDGET-REVAMP §4.3): mỗi công thức sinh một hoạt hình (binding hoặc biểu thức) cho MỘT ô số/màu, rồi người dùng
+
+```text
+const QUICK_RECIPES
+type QuickRecipe
+const recipesFor = (f: Pick<AnimField, 'kind'>) =>   // Công thức dùng được cho một ô: số hoặc màu (bật/tắt, lựa chọn, chữ không có).
+function quickAnimation(w: Pick<WidgetSpec, 'layout' | 'properties'>, f: AnimField, recipe: QuickRecipe): Animation | null   // Hoạt hình của một công thức cho ô `f` của widget `w`; null nếu công thức không hợp với ô.
+const currentValue   // Giá trị tĩnh hiện tại (để kiểm và hiển thị).
+```
+
 #### `apps/web/src/lib/sectionState.ts`
 
 Mục nào của inspector đang thu gọn (theo id mục, dùng chung Xem trước và Editor), nhớ qua localStorage (lib/prefs.ts).
@@ -4270,6 +4293,7 @@ type SpectrumOut
 - `apps/web/src/lib/presetPack.test.ts`
 - `apps/web/src/lib/problems.test.ts`
 - `apps/web/src/lib/projectPack.test.ts`
+- `apps/web/src/lib/quickMusic.test.ts`
 - `apps/web/src/lib/session.test.ts`
 - `apps/web/src/lib/sessionAssets.test.ts`
 - `apps/web/src/lib/settingsSearch.test.ts`
@@ -4343,4 +4367,4 @@ type SpectrumOut
 - `test/midi-alp.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 1999 ký hiệu công khai -->
+<!-- 11 thư mục src, 2005 ký hiệu công khai -->

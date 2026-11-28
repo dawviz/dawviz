@@ -5,7 +5,7 @@ section: "Tu sửa widget và mở rộng sáng tạo (đợt 2026-11-26) (mở 
 path: "Tu sửa widget và mở rộng sáng tạo (đợt 2026-11-26) (mở đầu)"
 chunk: tu-sua-widget-va-mo-rong-sang-tao-dot-2026-11-26.md
 source_lines: 1-4
-source_sha1: 4e0ee7626f
+source_sha1: 923ae788dc
 ids: [D-71, D-78]
 ---
 # Tu sửa widget và mở rộng sáng tạo (đợt 2026-11-26)

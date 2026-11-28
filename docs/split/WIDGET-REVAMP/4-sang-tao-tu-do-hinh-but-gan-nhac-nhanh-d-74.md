@@ -4,8 +4,8 @@ doc_title: "Tu sửa widget và mở rộng sáng tạo (đợt 2026-11-26)"
 section: "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)"
 path: "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)"
 chunk: 4-sang-tao-tu-do-hinh-but-gan-nhac-nhanh-d-74.md
-source_lines: 92-155
-source_sha1: 4e0ee7626f
+source_lines: 92-157
+source_sha1: 923ae788dc
 ids: [D-74, D-75, WARN_MATTE_]
 ---
 ## 4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)
@@ -43,6 +43,8 @@ Thanh công cụ nhỏ ở góc sân khấu của thẻ Chỉnh sửa: **Chọn 
 - Lựa chọn của thanh công cụ (màu tô, màu nét, độ dày) là mặc định cho đường tiếp theo, chỉnh ở cột phải như mọi thuộc tính.
 
 ### 4.3 Gắn nhạc nhanh (T-137)
+
+**Đã làm 2026-11-28** ở Thiết lập (nút ♪ ở Timeline chưa làm). "Theo automation" để chọn ở form Theo nhạc; thêm "Theo âm trầm". Đổi màu dùng `pick()` với bốn màu quanh vòng sắc từ màu hiện tại.
 
 Binding và biểu thức đã làm được mọi thứ nhưng phải biết chọn nguồn, khoảng, easing. **Gắn nhạc nhanh** là menu một cú nhấp trên **mọi** ô số/màu (nút ♪ cạnh nút keyframe ở Thiết lập và ở dòng Timeline), mỗi mục là một công thức điền sẵn binding/biểu thức, sau đó chỉnh như binding thường:
 
