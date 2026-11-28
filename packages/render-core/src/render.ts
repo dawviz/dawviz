@@ -31,6 +31,7 @@ import { particleRenderer, particlesInCanvasSpace } from './particles.ts';
 import { DEFAULT_BACKGROUND, placeImage, type BackgroundImage } from './background.ts';
 import { notationRenderer } from './notation/widget.ts';
 import { imageRenderer } from './image.ts';
+import { shapeRenderer } from './shape.ts';
 import { drawPathPrim } from './notation/draw.ts';
 
 /** Ngữ cảnh vẽ đủ cho renderFrame (Canvas 2D và OffscreenCanvas đều có). */
@@ -337,7 +338,7 @@ export function keyLabels(f: FlowFrame, keys: KeyRect[], ks: KeyboardStyle, kb: 
 }
 
 /** Bảng renderer theo loại. Widget chưa có renderer được bỏ qua khi vẽ (vẫn giữ trong Scene). */
-export const WIDGET_RENDERERS: Partial<Record<WidgetSpec['type'], WidgetRenderer<any>>> = { IMAGE: imageRenderer, PIANO_ROLL: pianoRollRenderer, AUDIO_SPECTRUM: spectrumRenderer, PARTICLES: particleRenderer, NOTATION: notationRenderer, ...INSIGHT_RENDERERS, ...DASHBOARD_RENDERERS, ...HUD_RENDERERS };
+export const WIDGET_RENDERERS: Partial<Record<WidgetSpec['type'], WidgetRenderer<any>>> = { IMAGE: imageRenderer, SHAPE: shapeRenderer, PIANO_ROLL: pianoRollRenderer, AUDIO_SPECTRUM: spectrumRenderer, PARTICLES: particleRenderer, NOTATION: notationRenderer, ...INSIGHT_RENDERERS, ...DASHBOARD_RENDERERS, ...HUD_RENDERERS };
 
 /** Bố cục toàn khung (thuần): danh sách widget đã sắp theo zIndex kèm primitive của từng widget. Dùng để test tất định. */
 /** HudData cho một scene: số đếm, lưới ô nhịp và hợp âm của mọi widget Chord Detection. Gọi ở bước derived (một lần cho mỗi dự án × scene). */
@@ -496,7 +497,7 @@ export function drawPrimitives(g: RenderCtx, prims: Primitive[], env0: DrawEnv =
   for (const p of prims) {
     if (p.kind === 'text') { if (p.rich) drawRichText(g, p, p.rich, env); else drawText(g, p, env); continue; }
     if (p.kind === 'path') { drawPathPrim(g, p, env.scale); continue; }
-    if (p.kind === 'poly') { drawPoly(g, p); continue; }
+    if (p.kind === 'poly') { drawPoly(g, p, env.scale); continue; }
     if (p.kind === 'image') {
       const img = env.images?.get(p.asset);
       if (img && p.alpha > 0 && p.w > 0 && p.h > 0 && p.sw > 0 && p.sh > 0) {
@@ -521,18 +522,26 @@ export function drawPrimitives(g: RenderCtx, prims: Primitive[], env0: DrawEnv =
 }
 
 /** Đa giác/đường gấp khúc: tô (nếu có) rồi viền (nếu có). Độ đục tô = alpha × fillAlpha. */
-function drawPoly(g: RenderCtx, p: PolyPrim): void {
+function drawPoly(g: RenderCtx, p: PolyPrim, scale = 1): void {
   const n = p.pts.length >> 1; if (n < 2 || !(p.alpha > 0)) return;
   g.shadowBlur = 0; g.beginPath(); g.moveTo(p.pts[0], p.pts[1]);
   for (let i = 1; i < n; i++) g.lineTo(p.pts[2 * i], p.pts[2 * i + 1]);
   if (p.closed) g.closePath();
-  if (p.fill && n >= 3 && p.fillAlpha > 0) { g.globalAlpha = Math.min(1, p.alpha * p.fillAlpha); g.fillStyle = p.fill; g.fill(); }
+  const hn = p.holes ? p.holes.length >> 1 : 0;
+  if (hn >= 3) { g.moveTo(p.holes![0], p.holes![1]); for (let i = 1; i < hn; i++) g.lineTo(p.holes![2 * i], p.holes![2 * i + 1]); g.closePath(); }
+  // Phát sáng (widget Hình): shadowBlur tính theo điểm ảnh thiết bị nên nhân tỉ lệ vẽ, để Preview và Export cùng cỡ so với khung.
+  const glow = p.glowColor && p.glowBlur && p.glowBlur > 0 ? p.glowBlur * scale : 0;
+  if (glow) { g.shadowColor = p.glowColor!; g.shadowBlur = glow; }
+  if (p.fill && n >= 3 && p.fillAlpha > 0) { g.globalAlpha = Math.min(1, p.alpha * p.fillAlpha); g.fillStyle = p.fill; if (hn >= 3) (g.fill as (r: string) => void)('evenodd'); else g.fill(); }
   if (p.stroke && p.width > 0) {
     g.globalAlpha = Math.min(1, p.alpha); g.strokeStyle = p.stroke; g.lineWidth = p.width; g.lineJoin = 'round';
+    if (p.cap === 'round') (g as unknown as { lineCap: string }).lineCap = 'round';
     if (p.dash?.length) g.setLineDash?.([...p.dash]);
     g.stroke();
     if (p.dash?.length) g.setLineDash?.([]);
+    if (p.cap === 'round') (g as unknown as { lineCap: string }).lineCap = 'butt';
   }
+  if (glow) g.shadowBlur = 0;
 }
 
 /** Gán `g.font` chỉ khi khác giá trị đang đặt (xem DrawEnv.font). */

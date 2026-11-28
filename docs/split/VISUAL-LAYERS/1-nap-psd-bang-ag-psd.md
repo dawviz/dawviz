@@ -5,7 +5,7 @@ section: "1. Nạp PSD bằng ag-psd"
 path: "1. Nạp PSD bằng ag-psd"
 chunk: 1-nap-psd-bang-ag-psd.md
 source_lines: 5-47
-source_sha1: e14ee82405
+source_sha1: 0593a8c576
 ids: [ERR_PSD_TOO_MANY_LAYERS, ERR_PSD_UNSUPPORTED, REQ-PARSER-00, WARN_PSD_BLEND, WARN_PSD_FLATTENED]
 ---
 ## 1. Nạp PSD bằng ag-psd
