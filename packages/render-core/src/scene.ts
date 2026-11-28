@@ -2,6 +2,7 @@
 // Mô hình hiện tại là "canvas + textStyles + widgets" của preset 0.5.0 (0.4.0 thêm `layout.anchor` theo REQ-GRAPHICS-03; 0.5.0 thêm bộ kiểu chữ
 // `textStyles` và chữ dạng TextRef theo REQ-GRAPHICS-18). Đọc được 0.3.x/0.4.x qua `migrateScene`.
 // Lớp/phần tử storyboard (T-22) sẽ là schemaVersion mới, có hàm di trú từ 0.4.0; vì vậy mọi trường ở đây giữ đúng tên trong SRS.
+import { BLEND_MODES, type BlendMode } from './blend.ts';
 import {
   DEFAULT_CHORD, DEFAULT_EVENT_COUNTER, DEFAULT_LIVE_TRIGGER, DEFAULT_PROGRESS_BAR, DEFAULT_TEXT_BOX, DEFAULT_TIME_BAR, DEFAULT_TRACK_INFO, TEMPLATE_KEYS, TEXT_FIELDS,
   type Align, type ChordProps, type EventCounterProps, type LineCfg, type LiveTriggerProps, type ProgressBarProps, type TextBoxProps, type TimeBarProps, type TrackInfoProps,
@@ -70,6 +71,8 @@ export interface WidgetSpec<P = unknown> {
    * `trackMappingMode`; ngoài mọi đoạn thì theo `trackMappingMode`. Đoạn chồng nhau: đoạn bắt đầu trước thắng. Bản nhạc (NOTATION) bỏ qua trường này.
    */
   trackRanges?: TrackRange[];
+  /** Chế độ hoà trộn với những gì vẽ bên dưới (VISUAL-LAYERS §1.3). Vắng = `normal`. Lớp precomp truyền cho lớp con chưa đặt chế độ riêng. */
+  blend?: BlendMode;
   properties: P;
 }
 
@@ -440,6 +443,7 @@ export function sanitizeScene(input: unknown, opts: { fonts?: readonly string[] 
       visible: bool(rw.visible, true, `${p}.visible`), layout, trackMappingMode: mode, assignedTrackIndices: idx,
     };
     if (rw.motion !== undefined) { const mo = sanitizeMotion(S, rw.motion, `${p}.motion`); if (mo) base.motion = mo; }
+    if (rw.blend !== undefined) { const bl = oneOf(rw.blend, BLEND_MODES, 'normal', `${p}.blend`); if (bl !== 'normal') base.blend = bl; }
     if (rw.animate !== undefined) { const an = sanitizeAnimate(S, rw.animate, `${p}.animate`, rw.type as WidgetType); if (an) base.animate = an; }
     if (rw.parent !== undefined) { if (typeof rw.parent === 'string' && rw.parent && rw.parent.length <= 64 && rw.parent !== id) base.parent = rw.parent; else w('WARN_PRESET_VALUE', `${p}.parent`, rw.parent, 'widget cha không hợp lệ; bỏ'); }
     if (rw.visibility !== undefined) { const vis = sanitizeVisibility(S, rw.visibility, `${p}.visibility`); if (vis) base.visibility = vis; }

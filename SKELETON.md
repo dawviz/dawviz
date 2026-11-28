@@ -358,6 +358,7 @@ dawviz/
 │  │  │  ├─ animation.ts
 │  │  │  ├─ audioFeatures.ts
 │  │  │  ├─ background.ts
+│  │  │  ├─ blend.ts
 │  │  │  ├─ brightness.ts
 │  │  │  ├─ color.ts
 │  │  │  ├─ comp.ts
@@ -409,6 +410,7 @@ dawviz/
 │  │  │  ├─ automation-lanes.test.ts
 │  │  │  ├─ background.test.ts
 │  │  │  ├─ barpages.test.ts
+│  │  │  ├─ blend.test.ts
 │  │  │  ├─ color.test.ts
 │  │  │  ├─ comp.test.ts
 │  │  │  ├─ dashboard.test.ts
@@ -947,6 +949,16 @@ interface ImagePlacement
 function placeImage(fit: BackgroundFit, iw: number, ih: number, W: number, H: number): ImagePlacement   // Cách vẽ ảnh `iw × ih` vào khung `W × H`: COVER phủ kín khung và cắt phần thừa ở giữa; CONTAIN nằm gọn trong k…
 ```
 
+#### `packages/render-core/src/blend.ts`
+
+Chế độ hoà trộn lớp (VISUAL-LAYERS §1.3): tên như Photoshop/After Effects, vẽ bằng globalCompositeOperation của Canvas 2D.
+
+```text
+const BLEND_MODES   // `add` = Linear Dodge (cộng sáng, `lighter`).
+type BlendMode
+const compositeOf = (b: BlendMode | undefined) =>   // Tên `globalCompositeOperation` cho một chế độ hoà trộn; vắng hoặc `normal` = `source-over`.
+```
+
 #### `packages/render-core/src/brightness.ts`
 
 Độ sáng track theo automation (SRS REQ-GRAPHICS-06, BRD D-33). Hàm thuần của (track, t, cấu hình): tất định giữa Preview và Export.
@@ -1208,6 +1220,7 @@ re-export * from './color.ts'
 re-export * from './music.ts'
 re-export * from './glow.ts'
 re-export * from './scene.ts'
+re-export * from './blend.ts'
 re-export * from './snap.ts'
 re-export * from './render.ts'
 re-export * from './prims.ts'
@@ -2818,6 +2831,7 @@ const addWidgets = (d: Doc, ws: WidgetSpec[], refs: Doc['propsRef'] = {}, comps:
 const removeWidgets = (d: Doc, ids: readonly string[]) =>   // Xoá widget (T-68). Hoàn tác trả widget về đúng chỗ trong tài liệu (giữ thứ tự và zIndex). Con của widget bị x…
 function parentCandidates(scene: SceneDocument, id: string): string[]   // Widget có thể làm cha của `id`: mọi widget khác trừ chính nó và con cháu của nó (tránh vòng lặp).
 const setWidgetParent = (d: Doc, widgetId: string, parent: string | null) =>   // Đặt (hoặc bỏ, `null`) widget cha (parenting, 0.7.0). Cha tạo vòng lặp hoặc không tồn tại → không làm gì. Hoàn…
+const setWidgetBlend = (d: Doc, widgetId: string, blend: BlendMode) =>   // Chế độ hoà trộn của một lớp (`normal` = bỏ trường). Hoàn tác được.
 const setWidgetVisible = (d: Doc, widgetId: string, visible: boolean) =>
 const paintWidgetVisible = (d: Doc, widgetId: string, visible: boolean) =>   // Kéo qua các mắt của danh sách Lớp: đặt thẳng giá trị (không đảo). Lệnh nắm toàn bộ bảng hiện/ẩn nên gộp cả lầ…
 const toggleAllWidgetsVisible = (d: Doc) =>   // Ô mắt ở hàng đầu danh sách Lớp: còn lớp ẩn thì hiện hết trước, đã hiện hết thì ẩn hết. Một bước hoàn tác.
@@ -4261,6 +4275,7 @@ type SpectrumOut
 - `packages/render-core/test/automation-lanes.test.ts`
 - `packages/render-core/test/background.test.ts`
 - `packages/render-core/test/barpages.test.ts`
+- `packages/render-core/test/blend.test.ts`
 - `packages/render-core/test/color.test.ts`
 - `packages/render-core/test/comp.test.ts`
 - `packages/render-core/test/dashboard.test.ts`
@@ -4302,4 +4317,4 @@ type SpectrumOut
 - `test/midi-alp.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 1978 ký hiệu công khai -->
+<!-- 11 thư mục src, 1983 ký hiệu công khai -->

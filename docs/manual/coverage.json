@@ -137,14 +137,14 @@
         "locales/en.json#web.layers.",
         "locales/en.json#web.comp."
       ],
-      "uiHash": "56fbc04507bc",
-      "viHash": "ac2e84564b29",
-      "enHash": "809d2152e00c",
+      "uiHash": "a3aa12bf9310",
+      "viHash": "521b74287f5f",
+      "enHash": "45ef9e2cd909",
       "coverHashes": {
-        "apps/web/src/components/Editor.tsx": "072bbbe7aceb",
+        "apps/web/src/components/Editor.tsx": "34f5adaf0238",
         "apps/web/src/components/EditorOverlay.tsx": "04ec8c01c587",
         "apps/web/src/components/StylePanel.tsx": "2315a68da217",
-        "locales/en.json#web.editor.": "d19edd6798fb",
+        "locales/en.json#web.editor.": "4cafbc0f94c7",
         "locales/en.json#web.style.": "8d0ea4d4a6ca",
         "locales/en.json#web.glow.": "a02382b4889a",
         "locales/en.json#web.keyboard.": "e1b6968f1e6b",
@@ -229,7 +229,7 @@
         "apps/web/src/components/Splitter.tsx",
         "apps/web/src/components/LayerTimeline.tsx"
       ],
-      "uiHash": "30dd7f87bb87",
+      "uiHash": "cf59523b1f08",
       "viHash": "042d62c4befa",
       "enHash": "16cf1409e9b4",
       "coverHashes": {
@@ -237,7 +237,7 @@
         "apps/web/src/lib/undoKeys.ts": "07c2c99f5cf4",
         "apps/web/src/components/EditorOverlay.tsx": "04ec8c01c587",
         "apps/web/src/lib/numberInput.ts": "8e27c53523c3",
-        "apps/web/src/components/Editor.tsx": "072bbbe7aceb",
+        "apps/web/src/components/Editor.tsx": "34f5adaf0238",
         "apps/web/src/components/KeyframeTimeline.tsx": "82277bf7d57f",
         "apps/web/src/components/Splitter.tsx": "7ae82f8548cb",
         "apps/web/src/components/LayerTimeline.tsx": "7ab2276816da"

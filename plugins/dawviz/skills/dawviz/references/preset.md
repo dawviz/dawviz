@@ -37,6 +37,7 @@ The preset is the whole video design. The app reads it with a forgiving checker:
 - `trackMappingMode`: `ALL` (every visible track), `MANUAL` with `assignedTrackIndices` (track numbers from the project, 0-based), or `AUTO_ASSIGN_FIRST_MELODIC` (first visible non-drum track; `CHORD_DETECTION` prefers a track named piano/keys/guitar).
 - `trackRanges` (optional, max 32): change the track set over time. `[{ "from": 0, "to": 30, "tracks": [0, 2] }]` makes the widget use exactly those track numbers in [from, to) seconds (`to` null or missing = to the end). Outside every range the widget follows `trackMappingMode`; overlapping ranges: the earlier `from` wins. Sheet music ignores it.
 - `parent`: id of another layer in the same list; the child follows the parent's movement, rotation, scale and opacity changes.
+- `blend`: how the layer mixes with what is below: `normal` (default), `multiply`, `screen`, `overlay`, `darken`, `lighten`, `color-dodge`, `color-burn`, `hard-light`, `soft-light`, `difference`, `exclusion`, `hue`, `saturation`, `color`, `luminosity`, `add` (light adds up). A COMP layer passes its mode to inner layers that have none.
 
 ### Layer types and the properties worth knowing
 

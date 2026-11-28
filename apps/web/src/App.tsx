@@ -660,6 +660,7 @@ export function App() {
     canvasSize: (w, h) => run((d) => Cmds.setCanvasSize(d, w, h)),
     visible: (id, v) => erun((d) => Cmds.setWidgetVisible(d, id, v)),
     parent: (id, p) => erun((d) => Cmds.setWidgetParent(d, id, p)),
+    blend: (id, b) => erun((d) => Cmds.setWidgetBlend(d, id, b)),
     paintVisible: (id, v) => erun((d) => Cmds.paintWidgetVisible(d, id, v)),
     rename: (id, name) => erun((d) => Cmds.renameWidget(d, id, name)),
     allVisible: () => erun((d) => Cmds.toggleAllWidgetsVisible(d)),

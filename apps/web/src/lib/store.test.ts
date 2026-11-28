@@ -344,6 +344,14 @@ test('hasCanvasFrame: chỉ hạt "Tại nốt" bị ẩn khung trên khung hìn
   assert.equal(hasCanvasFrame({ type: 'PIANO_ROLL', properties: { originX: 'NOTE' } }), true);
 });
 
+roundTrip('setWidgetBlend', (d) => C.setWidgetBlend(d, d.scene.widgets[0].id, 'screen'));
+test('setWidgetBlend: normal bỏ trường; chế độ lạ bị từ chối', () => {
+  const s = mk(), id = s.get().scene.widgets[0].id;
+  assert.equal(C.setWidgetBlend(s.get(), 'không-có', 'add'), null);
+  assert.equal(C.setWidgetBlend(s.get(), id, 'lạ' as never), null);
+  run(s, (d) => C.setWidgetBlend(d, id, 'add')); assert.equal(s.get().scene.widgets[0].blend, 'add');
+  run(s, (d) => C.setWidgetBlend(d, id, 'normal')); assert.equal('blend' in s.get().scene.widgets[0], false);
+});
 roundTrip('setWidgetParent', (d) => C.setWidgetParent(d, d.scene.widgets[1].id, d.scene.widgets[0].id));
 test('parenting: chặn vòng lặp và cha không tồn tại; bỏ cha; xoá cha thì con thôi có cha trong cùng một bước', () => {
   const s = mk(), [a, b, c] = s.get().scene.widgets.map((w) => w.id);

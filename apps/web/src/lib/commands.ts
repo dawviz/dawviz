@@ -1,7 +1,7 @@
 // Tài liệu có hoàn tác và các lệnh (T-07, Technical Design §6.4). Hàm dựng lệnh nhận `doc` hiện tại để lấy giá trị "trước";
 // trả null khi không có gì đổi (không ghi mục lịch sử rỗng). `redo`/`undo` là hàm thuần trên Doc bất biến.
 import type { Animation, BrightnessConfig, CompSpec, NoteNaming, WidgetMotion, NoteStyle, KeyboardStyle, PianoRollProps, Phase, SceneDocument, TextRef, TextStyleSet, WidgetLayout, WidgetSpec, WidgetVisibility } from '@dawviz/render-core';
-import { ASPECTS, DEFAULT_BACKGROUND, hasMotion, widgetDefaults, type BackgroundImageSpec } from '@dawviz/render-core';
+import { ASPECTS, BLEND_MODES, DEFAULT_BACKGROUND, hasMotion, widgetDefaults, type BackgroundImageSpec, type BlendMode } from '@dawviz/render-core';
 import type { Command } from './store.ts';
 import { clampOffsetMs } from './audioMap.ts';
 import { sceneForStyle, videoStyleBase, videoStyleKeyboard, withTrackOverrides } from './videoScenes.ts';
@@ -330,6 +330,13 @@ export const setWidgetParent = (d: Doc, widgetId: string, parent: string | null)
   const get = (x: Doc): string | null => x.scene.widgets.find((q) => q.id === widgetId)!.parent ?? null;
   const set = (x: Doc, v: string | null) => withWidget(x, widgetId, (q) => { const { parent: _p, ...rest } = q; return v === null ? rest : { ...rest, parent: v }; });
   return slice(d, 'setWidgetParent', 'web.cmd.widgetParent', get, set, parent, undefined, { widget: widgetId, parent });
+};
+/** Chế độ hoà trộn của một lớp (`normal` = bỏ trường). Hoàn tác được. */
+export const setWidgetBlend = (d: Doc, widgetId: string, blend: BlendMode): Cmd | null => {
+  if (!d.scene.widgets.some((x) => x.id === widgetId) || !(BLEND_MODES as readonly string[]).includes(blend)) return null;
+  const get = (x: Doc): BlendMode => x.scene.widgets.find((q) => q.id === widgetId)!.blend ?? 'normal';
+  const set = (x: Doc, v: BlendMode) => withWidget(x, widgetId, (q) => { const { blend: _b, ...rest } = q; return v === 'normal' ? rest : { ...rest, blend: v }; });
+  return slice(d, 'setWidgetBlend', 'web.cmd.widgetBlend', get, set, blend, undefined, { widget: widgetId, blend });
 };
 export const setWidgetVisible = (d: Doc, widgetId: string, visible: boolean): Cmd | null => {
   const w = d.scene.widgets.find((x) => x.id === widgetId);
