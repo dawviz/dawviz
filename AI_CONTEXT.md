@@ -330,7 +330,7 @@ Nguồn: `docs/design/EXPRESSIONS.md` · [thứ tự đọc](docs/split/EXPRESSI
 - [0. Trạng thái cài đặt (2026-11-22)](docs/split/EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md) · 1.3k
 - [1. Nguyên tắc nền](docs/split/EXPRESSIONS/1-nguyen-tac-nen.md) · 0.7k
 - [2. "Mã độc" ở đây là gì](docs/split/EXPRESSIONS/2-ma-doc-o-day-la-gi.md) · 3.0k
-- [3. Ngôn ngữ biểu thức (AD-13)](docs/split/EXPRESSIONS/3-ngon-ngu-bieu-thuc-ad-13.md) · 3.5k
+- [3. Ngôn ngữ biểu thức (AD-13)](docs/split/EXPRESSIONS/3-ngon-ngu-bieu-thuc-ad-13.md) · 3.6k
 - [4. Trình thông dịch an toàn](docs/split/EXPRESSIONS/4-trinh-thong-dich-an-toan.md) · 2.0k
 - [5. Phòng thủ nhiều lớp cho ứng dụng (AD-14)](docs/split/EXPRESSIONS/5-phong-thu-nhieu-lop-cho-ung-dung-ad-14.md) · 1.6k
 - [6. Kiểm duyệt template và preset qua cộng đồng (AD-15)](docs/split/EXPRESSIONS/6-kiem-duyet-template-va-preset-qua-cong-dong-ad.md) · 3.2k
@@ -396,7 +396,7 @@ Nguồn: `docs/design/WIDGET-REVAMP.md` · [thứ tự đọc](docs/split/WIDGET
 - [1. Nhóm thuộc tính và quy tắc bật/tắt (D-71, T-124)](docs/split/WIDGET-REVAMP/1-nhom-thuoc-tinh-va-quy-tac-bat-tat-d-71-t-124.md) · 4.4k
 - [2. Ẩn hẳn thuộc tính không áp dụng (D-72, T-125)](docs/split/WIDGET-REVAMP/2-an-han-thuoc-tinh-khong-ap-dung-d-72-t-125.md) · 0.6k
 - [3. Kiểu chữ dùng chung (D-73, T-126)](docs/split/WIDGET-REVAMP/3-kieu-chu-dung-chung-d-73-t-126.md) · 1.5k
-- [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)](docs/split/WIDGET-REVAMP/4-sang-tao-tu-do-hinh-but-gan-nhac-nhanh-d-74.md) · 5.4k
+- [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)](docs/split/WIDGET-REVAMP/4-sang-tao-tu-do-hinh-but-gan-nhac-nhanh-d-74.md) · 5.6k
 - [5. Gộp widget chữ (D-76, T-138)](docs/split/WIDGET-REVAMP/5-gop-widget-chu-d-76-t-138.md) · 1.9k
 - [5b. Lưới nốt: gộp Mật độ nốt, Tổng quan bản phối, Lưới chấm (D-77, T-139)](docs/split/WIDGET-REVAMP/5b-luoi-not-gop-mat-do-not-tong-quan-ban-phoi-lu.md) · 3.0k
 - [6. Cụm việc nhỏ của đợt này (T-127…T-133)](docs/split/WIDGET-REVAMP/6-cum-viec-nho-cua-dot-nay-t-127-t-133.md) · 2.5k

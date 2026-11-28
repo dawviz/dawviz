@@ -4,8 +4,8 @@ doc_title: "Tu sửa widget và mở rộng sáng tạo (đợt 2026-11-26)"
 section: "5b. Lưới nốt: gộp Mật độ nốt, Tổng quan bản phối, Lưới chấm (D-77, T-139)"
 path: "5b. Lưới nốt: gộp Mật độ nốt, Tổng quan bản phối, Lưới chấm (D-77, T-139)"
 chunk: 5b-luoi-not-gop-mat-do-not-tong-quan-ban-phoi-lu.md
-source_lines: 169-193
-source_sha1: 4e0ee7626f
+source_lines: 171-195
+source_sha1: 923ae788dc
 ids: [D-77]
 ---
 ## 5b. Lưới nốt: gộp Mật độ nốt, Tổng quan bản phối, Lưới chấm (D-77, T-139)

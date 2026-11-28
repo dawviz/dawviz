@@ -4541,7 +4541,7 @@
   },
   "EXPRESSIONS.md": {
    "title": "Biểu thức người dùng, mô hình bảo mật và kiểm duyệt cộng đồng",
-   "sha1": "cfe645870a",
+   "sha1": "984c5e80c5",
    "chunks": [
     {
      "n": 0,
@@ -4622,7 +4622,7 @@
      "path": [
       "3. Ngôn ngữ biểu thức (AD-13)"
      ],
-     "chars": 3509,
+     "chars": 3579,
      "lines": [
       39,
       101
@@ -5309,7 +5309,7 @@
   },
   "WIDGET-REVAMP.md": {
    "title": "Tu sửa widget và mở rộng sáng tạo (đợt 2026-11-26)",
-   "sha1": "4e0ee7626f",
+   "sha1": "923ae788dc",
    "chunks": [
     {
      "n": 0,
@@ -5403,10 +5403,10 @@
      "path": [
       "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)"
      ],
-     "chars": 5408,
+     "chars": 5603,
      "lines": [
       92,
-      155
+      157
      ],
      "ids": [
       "D-74",
@@ -5423,8 +5423,8 @@
      ],
      "chars": 1852,
      "lines": [
-      156,
-      168
+      158,
+      170
      ],
      "ids": [
       "AD-08",
@@ -5441,8 +5441,8 @@
      ],
      "chars": 3044,
      "lines": [
-      169,
-      193
+      171,
+      195
      ],
      "ids": [
       "D-77"
@@ -5457,8 +5457,8 @@
      ],
      "chars": 2523,
      "lines": [
-      194,
-      205
+      196,
+      207
      ],
      "ids": []
     },
@@ -5471,8 +5471,8 @@
      ],
      "chars": 768,
      "lines": [
-      206,
-      218
+      208,
+      220
      ],
      "ids": [
       "D-77",
@@ -5488,8 +5488,8 @@
      ],
      "chars": 388,
      "lines": [
-      219,
-      224
+      221,
+      226
      ],
      "ids": []
     }

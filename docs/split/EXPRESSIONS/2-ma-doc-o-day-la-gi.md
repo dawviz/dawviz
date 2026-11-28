@@ -5,7 +5,7 @@ section: "2. \"Mã độc\" ở đây là gì"
 path: "2. \"Mã độc\" ở đây là gì"
 chunk: 2-ma-doc-o-day-la-gi.md
 source_lines: 18-38
-source_sha1: cfe645870a
+source_sha1: 984c5e80c5
 ids: [AD-12, NFR-SEC-02, OI-17, REQ-PARSER-00]
 ---
 ## 2. "Mã độc" ở đây là gì

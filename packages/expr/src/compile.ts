@@ -121,6 +121,9 @@ const BUILTINS: ReadonlyMap<string, readonly Sig[]> = new Map<string, Sig[]>([
   ['hue', [{ args: ['color', 'num'], ret: 'color', fn: (a) => { const [L, Ch, H] = toLch(C(a[0])); return fromLch(L, Ch, H + N(a[1]), C(a[0]).a); } }]],
   ['alpha', [{ args: ['color', 'num'], ret: 'color', fn: (a) => color(C(a[0]).r, C(a[0]).g, C(a[0]).b, N(a[1])) }]],
   ['vec', [{ args: ['num', 'num'], ret: 'vec', fn: (a) => vec(N(a[0]), N(a[1])) }]],
+  // pick(i, a, b, …): phần tử thứ i (vòng lại, i làm tròn xuống) của 2–8 giá trị cùng kiểu số hoặc màu; dùng cho "Đổi màu theo phách" (T-137).
+  ['pick', ([2, 3, 4, 5, 6, 7, 8] as const).flatMap((k) => (['num', 'color'] as const).map((t): Sig => ({ args: ['num', ...Array<Type>(k).fill(t)], ret: t,
+    fn: (a) => { const i = Math.floor(N(a[0])); return a[1 + (Number.isFinite(i) ? ((i % k) + k) % k : 0)]; } })))],
   ['length', [{ args: ['vec'], ret: 'num', fn: (a) => Math.hypot(V(a[0]).x, V(a[0]).y) }]],
   ['normalize', [{ args: ['vec'], ret: 'vec', fn: (a) => { const v = V(a[0]), l = Math.hypot(v.x, v.y); return l > 0 ? vec(v.x / l, v.y / l) : vec(0, 0); } }]],
   ['dot', [{ args: ['vec', 'vec'], ret: 'num', fn: (a) => V(a[0]).x * V(a[1]).x + V(a[0]).y * V(a[1]).y }]],

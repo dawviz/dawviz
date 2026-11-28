@@ -5,12 +5,13 @@
 // mỗi lần khôi phục là một bước hoàn tác riêng. Chữ của mẫu chỉ áp khi Enter hoặc rời ô.
 import { useContext, useEffect, useId, useRef, useState } from 'react';
 import { ColorField } from './ColorField.tsx';
-import { GLOBAL_KEYS, INSIGHT_TEMPLATE_KEYS, TEMPLATE_KEYS, type WidgetSpec } from '@dawviz/render-core';
+import { GLOBAL_KEYS, INSIGHT_TEMPLATE_KEYS, TEMPLATE_KEYS, type Animation, type WidgetSpec } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { radioKeys, radioTab } from '../lib/a11y.ts';
 import { clickIsKeyboard, startPaintDrag } from '../lib/paintDrag.ts';
 import { GestureContext } from '../lib/storeReact.ts';
-import { laneLabel, type LaneChoice } from '../lib/animateFields.ts';
+import { animFields, laneLabel, type LaneChoice } from '../lib/animateFields.ts';
+import { QuickMusicButton } from './QuickMusic.tsx';
 import { TRACK_WIDGETS, fieldChanged, fieldGroups, getIn, hasWidgetFields, resetPatch, sectionOn, setIn, withNestedDefaults, type FieldDef, type FieldGroup } from '../lib/widgetFields.ts';
 import { useSectionOpen } from '../lib/sectionState.ts';
 import { ChevronRight } from './Icons.tsx';
@@ -41,9 +42,11 @@ export interface WidgetSettingsProps {
   onTracks?(mode: 'ALL' | 'MANUAL', indices: number[]): void;
   /** Lane automation của dự án (T-66): ô chọn lane của widget Automation liệt kê theo tên. */
   lanes?: readonly LaneChoice[];
+  /** Gắn nhạc nhanh (T-137): gắn (hoặc bỏ, null) hoạt hình cho một ô. Thiếu thì không có nút ♪. */
+  onAnimate?(path: string, anim: Animation | null): void;
 }
 
-export function WidgetSettings({ widget, advanced, disabled, reference, onProps, tracks, onTracks, lanes = [] }: WidgetSettingsProps) {
+export function WidgetSettings({ widget, advanced, disabled, reference, onProps, tracks, onTracks, lanes = [], onAnimate }: WidgetSettingsProps) {
   const { i18n } = useI18n();
   const gesture = useContext(GestureContext);
   const P = withNestedDefaults(widget.type, widget.properties as Obj), groups = fieldGroups(widget.type);
@@ -63,6 +66,10 @@ export function WidgetSettings({ widget, advanced, disabled, reference, onProps,
   const reset = (f: FieldDef) => { if (!reference) return; gesture.begin(); onProps(resetPatch(f, P, reference)); gesture.end(); };
   const resetBtn = (f: FieldDef) => <ResetButton label={name(f)} changed={changed(f)} disabled={disabled} onReset={() => reset(f)} />;
   const set = (f: FieldDef) => (v: unknown) => onProps({ [f.path[0]]: setIn(P, f.path, v)[f.path[0]] });
+  // ♪ Gắn nhạc nhanh: chỉ ô số/màu animate được của loại widget này.
+  const animByPath = new Map(onAnimate ? animFields(widget.type).map((a) => [a.path, a] as const) : []);
+  const music = (f: FieldDef, label: string) => { const a = animByPath.get(f.path.join('.')); return a && onAnimate ? <QuickMusicButton widget={widget} field={a} label={label} disabled={disabled} onAnimate={onAnimate} /> : null; };
+  const labelCell = (f: FieldDef, label: string) => <span className="flex min-w-0 items-center justify-between gap-1"><span className="min-w-0 break-words leading-tight">{T(f.label)}</span>{music(f, label)}</span>;
 
   const control = (f: FieldDef) => {
     const v = getIn(P, f.path);
@@ -77,7 +84,7 @@ export function WidgetSettings({ widget, advanced, disabled, reference, onProps,
         </div>);
       case 'num': return (
         <div key={f.path.join('.')} className={numRow}>
-          <span className="min-w-0 break-words leading-tight">{T(f.label)}</span>
+          {labelCell(f, label)}
           <NumberField label={label} value={Number(v)} spec={f.num!} range={f.num!.range} disabled={disabled} onChange={set(f)} />
           {resetBtn(f)}
         </div>);
@@ -107,7 +114,7 @@ export function WidgetSettings({ widget, advanced, disabled, reference, onProps,
         const opt = f.kind === 'colorOpt', s = String(v ?? '');
         return (
           <div key={f.path.join('.')} className={numRow}>
-            <span className="min-w-0 break-words leading-tight">{T(f.label)}</span>
+            {labelCell(f, label)}
             <span className="flex items-center gap-1.5">
               {opt && <input type="checkbox" aria-label={i18n.t('web.ws.show', { name: label })} checked={!!s} disabled={disabled} onChange={(e) => set(f)(e.target.checked ? '#E4E4E4' : '')} />}
               {(!opt || s) && <ColorField label={label} value={s || '#000000'} disabled={disabled} onChange={set(f)} testId={f.testId} />}
