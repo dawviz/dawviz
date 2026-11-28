@@ -433,17 +433,20 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
   ],
   // Hình (VISUAL-LAYERS §2): loại hình, tô/viền/phát sáng; lặp lưới hoặc toả tròn. Theo nhạc: mọi ô số/màu gắn binding được.
   SHAPE: [
-    L(['shape'], 'select', 'shShape', { options: ['RECT', 'ELLIPSE', 'POLYGON', 'STAR', 'RING', 'ARC', 'LINE'], prefix: 'web.ws.shShape.', testId: 'ws-sh-shape' }),
-    L(['sides'], 'num', 'shSides', { when: (P) => P.shape === 'POLYGON' || P.shape === 'STAR', num: { min: 3, max: 24, step: 1 } }),
-    L(['inner'], 'num', 'shInner', { when: (P) => P.shape === 'STAR' || P.shape === 'RING' || P.shape === 'ARC', num: { min: 0.05, max: 0.95, step: 0.05 } }),
-    L(['radius'], 'num', 'shRadius', { when: (P) => P.shape === 'RECT', num: { min: 0, max: 2000, step: 1, range: [0, 200] } }),
-    L(['arcStart'], 'num', 'shArcStart', { when: (P) => P.shape === 'ARC', num: { min: -360, max: 360, step: 1 } }),
-    L(['arcSweep'], 'num', 'shArcSweep', { when: (P) => P.shape === 'ARC', num: { min: 1, max: 360, step: 1 } }),
-    L(['fillColor'], 'colorOpt', 'shFill', { when: (P) => P.shape !== 'LINE' && P.shape !== 'ARC' }),
-    L(['strokeColor'], 'colorOpt', 'shStroke'),
-    L(['strokeWidth'], 'num', 'shStrokeWidth', { num: { min: 0, max: 200, step: 0.5, range: [0, 40] } }),
-    L(['dash'], 'num', 'shDash', { adv: true, num: { min: 0, max: 500, step: 1, range: [0, 60] } }),
+    L(['kind'], 'select', 'shShape', { options: ['RECT', 'ELLIPSE', 'POLYGON', 'STAR', 'LINE', 'PATH'], prefix: 'web.ws.shShape.', testId: 'ws-sh-shape' }),
+    L(['sides'], 'num', 'shSides', { when: (P) => P.kind === 'POLYGON' || P.kind === 'STAR', num: { min: 3, max: 24, step: 1 } }),
+    L(['innerRatio'], 'num', 'shInnerRatio', { when: (P) => P.kind === 'STAR', num: { min: 0.05, max: 0.95, step: 0.05 } }),
+    L(['radius'], 'num', 'shRadius', { when: (P) => P.kind === 'RECT', num: { min: 0, max: 2000, step: 1, range: [0, 200] } }),
+    L(['fill', 'color'], 'colorOpt', 'shFill', { when: (P) => P.kind !== 'LINE' }),
+    L(['stroke', 'color'], 'colorOpt', 'shStroke'),
+    L(['stroke', 'width'], 'num', 'shStrokeWidth', { num: { min: 0, max: 200, step: 0.5, range: [0, 40] } }),
+    L(['stroke', 'cap'], 'choice', 'shCap', { adv: true, when: (P) => Number((P.stroke as { width?: number })?.width) > 0, options: ['butt', 'round', 'square'], prefix: 'web.ws.shCap.' }),
+    L(['stroke', 'join'], 'choice', 'shJoin', { adv: true, when: (P) => Number((P.stroke as { width?: number })?.width) > 0, options: ['miter', 'round', 'bevel'], prefix: 'web.ws.shJoin.' }),
+    L(['trim', 'start'], 'num', 'shTrimStart', { num: { min: 0, max: 1, step: 0.01 } }),
+    L(['trim', 'end'], 'num', 'shTrimEnd', { num: { min: 0, max: 1, step: 0.01 } }),
+    L(['trim', 'offset'], 'num', 'shTrimOffset', { adv: true, num: { min: -1, max: 1, step: 0.01 } }),
     L(['glow'], 'num', 'shGlow', { num: { min: 0, max: 1, step: 0.05 } }),
+    L(['glowColor'], 'colorOpt', 'shGlowColor', { adv: true, when: (P) => Number(P.glow) > 0 }),
     L(['glowRadius'], 'num', 'shGlowRadius', { when: (P) => Number(P.glow) > 0, num: { min: 0, max: 200, step: 1, range: [0, 80] } }),
     L(['repeat'], 'choice', 'shRepeat', { options: ['NONE', 'GRID', 'RADIAL'], prefix: 'web.ws.shRepeat.' }),
     L(['cols'], 'num', 'shCols', { when: (P) => P.repeat === 'GRID', num: { min: 1, max: 32, step: 1 } }),
@@ -620,9 +623,10 @@ export const WIDGET_SECTIONS: Readonly<Partial<Record<WidgetType, readonly Secti
     SEC('format', ['decimals', 'lineHeight']),
   ],
   SHAPE: [
-    SEC('shape', ['shape', 'sides', 'inner', 'radius', 'arcStart', 'arcSweep']),
-    SEC('paint', ['fillColor', 'strokeColor', 'strokeWidth', 'dash']),
-    SEC('glow', ['glow', 'glowRadius']),
+    SEC('shape', ['kind', 'sides', 'innerRatio', 'radius']),
+    SEC('paint', ['fill.color', 'stroke.color', 'stroke.width', 'stroke.cap', 'stroke.join']),
+    SEC('trim', ['trim.start', 'trim.end', 'trim.offset']),
+    SEC('glow', ['glow', 'glowColor', 'glowRadius']),
     SEC('repeat', ['repeat', 'cols', 'rows', 'count', 'falloff']),
   ],
   IMAGE: [
@@ -686,6 +690,7 @@ export function sectionOn(s: SectionDef, P: Obj): boolean {
 /** Thuộc tính KHÔNG nằm ở mục Thiết lập (kiểu chữ, căn lề ở mục Chữ; vài thuộc tính chưa có giao diện). Test dùng để bắt thiết lập bị bỏ sót. */
 export const SETTINGS_EXEMPT: Readonly<Record<string, readonly string[]>> = {
   TRACK_INFO: ['align', 'titleStyle', 'artistStyle'],
+  SHAPE: ['paths'], // đường do Bút/Cọ vẽ (T-135); nét đứt và gradient tô hiện chỉ qua preset (khoá cấp trên stroke/fill đã có ô)
   EVENT_COUNTER: ['align', 'style', 'valueStyle'],
   LIVE_TRIGGER: ['align', 'style', 'valueStyle'],
   TIME_BAR: ['style', 'labelStyle'],

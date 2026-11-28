@@ -1,4 +1,4 @@
-# Writing a DawViz preset (scene JSON, schemaVersion 0.9.0)
+# Writing a DawViz preset (scene JSON, schemaVersion 0.10.0)
 
 The preset is the whole video design. The app reads it with a forgiving checker: wrong values fall back to defaults **with a warning**, unknown fields are dropped, and only broken structure is an error. Your goal is a preset with **no warnings**. The full JSON Schema is `presets/schema/scene.schema.json` in the repo; the examples in `../examples/` pass the repo's checker (`npm run preset:check -- --community file.json`).
 
@@ -6,7 +6,7 @@ The preset is the whole video design. The app reads it with a forgiving checker:
 
 ```json
 {
-  "schemaVersion": "0.9.0",
+  "schemaVersion": "0.10.0",
   "presetName": "My video",
   "author": "",
   "canvas": { "aspectRatio": "9:16", "designWidth": 1080, "designHeight": 1920, "backgroundColor": "#0c0e16", "backgroundImageData": null,
@@ -60,7 +60,7 @@ The preset is the whole video design. The app reads it with a forgiving checker:
 | `PITCH_WHEEL` extras | the wheel can show degrees, circles, a progress ring | `labels` `NAMES`/`DEGREES`, `nodeShape` `TILE`/`CIRCLE`, `polygon` (join sounding notes) with `polygonColor`/`polygonAlpha`, `progress` `OFF`/`BAR`/`SONG` with `progressColor`/`progressWidth`, `beatMarks`, `rootColor` (ring on the bass note), `glow` 0–1 (halo on lit cells; not the polygon or ring) with `glowColor` (empty = lit colour), `chordAs` `NAME`/`DEGREE`, `romanStyle`, `subTemplate` (line under the chord, placeholders ok, e.g. `"BAR {bar}"`) |
 | `AUTOMATION` property `lane` takes a lane id (`volume`, `pan`, `cc1`, `pitchBend`…); see below. | `SECTION`, `LYRICS`, `TEMPO_INFO`, `BAR_BEAT`, `KEY_SCALE`, `VELOCITY`, `PITCH_WHEEL`, `DRUM_PAD`, `AUTOMATION` | analysis widgets | leave properties out at first |
 
-`IMAGE` needs an image file the user adds in the app; do not use it in a preset you write. `SHAPE` needs no file: `shape` `RECT|ELLIPSE|POLYGON|STAR|RING|ARC|LINE`, `sides` (3–24), `inner` (0.05–0.95, star/ring/arc thickness), `radius`, `arcStart`, `arcSweep`, `fillColor` and `strokeColor` (`''` = none), `strokeWidth`, `dash`, `glow` (0–1), `glowRadius`, `repeat` `NONE|GRID|RADIAL` with `cols`, `rows`, `count`, `falloff`. Text styles available as `styleId`: `title`, `subtitle`, `heading`, `body`, `caption`, `label`, `counter`, `clock`, `tiny`. On a dark background always set a light `color`.
+`IMAGE` needs an image file the user adds in the app; do not use it in a preset you write. `SHAPE` needs no file: `kind` `RECT|ELLIPSE|POLYGON|STAR|LINE|PATH`, `radius` (rect corners), `sides` (3–24), `innerRatio` (star), `paths` (PATH: `[{ d: [x, y, inX, inY, outX, outY, …], closed }]`, 0..1 of the layer box), `fill: { color, gradient }` (`color: ''` = no fill; gradient like text: `{ kind: 'linear'|'radial', angle, stops: [{ at, color }…] }` or `null`), `stroke: { width, color, cap, join, dash: [] }`, `trim: { start, end, offset }` (0..1; animate `trim.end` with `progress` for a progress bar/ring), `glow` (0–1), `glowColor`, `glowRadius`, `repeat` `NONE|GRID|RADIAL` with `cols`, `rows`, `count`, `falloff`.
 
 **Placeholders** in any text: `{title}` `{artist}` `{time}` `{elapsed}` `{remaining}` `{total_time}` `{bpm}` `{bar}` `{beat}` `{sig}` `{chord}` `{bass}` `{notes}` `{played}` `{total}` `{pct}` `{events}` `{phase}` `{next_phase}` `{phase_elapsed}` `{phase_remaining}` `{phase_no}` `{degree}` `{next_chord}` `{next_degree}` `{chord_count}` `{key}` `{lows}` `{mids}` `{highs}` `{level}` `{level_avg}` `{peak_db}`. Notes: `{degree}`/`{key}` use `tonic` if set, else the key detected over 16 s; `{lows}` (< 250 Hz), `{mids}`, `{highs}` (> 4 kHz) and the level values need audio and show "—" without it; the level is dBFS from RMS over 400 ms, **not LUFS**. Formats: `{bpm:0}`, `{remaining:m:ss}`. Unknown names give a warning.
 
@@ -127,7 +127,7 @@ A precomp is a list of layers stored once in `comps` and placed on the timeline 
 
 ## Checklist before handing over
 
-1. `schemaVersion` is `"0.9.0"`, `canvas` matches the shape the user wants.
+1. `schemaVersion` is `"0.10.0"`, `canvas` matches the shape the user wants.
 2. Every `id` is unique in its list and has no `/`; every `parent` and every COMP `properties.comp` exists.
 3. Every layer box is inside the canvas (unless it slides in on purpose); nothing important overlaps.
 4. Text has a size and a colour that reads on the background; placeholders are from the list above.

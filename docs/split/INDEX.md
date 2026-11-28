@@ -286,7 +286,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [1. Nhóm thuộc tính và quy tắc bật/tắt (D-71, T-124)](WIDGET-REVAMP/1-nhom-thuoc-tinh-va-quy-tac-bat-tat-d-71-t-124.md) · 4419 ký tự
 - [2. Ẩn hẳn thuộc tính không áp dụng (D-72, T-125)](WIDGET-REVAMP/2-an-han-thuoc-tinh-khong-ap-dung-d-72-t-125.md) · 574 ký tự
 - [3. Kiểu chữ dùng chung (D-73, T-126)](WIDGET-REVAMP/3-kieu-chu-dung-chung-d-73-t-126.md) · 1489 ký tự
-- [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)](WIDGET-REVAMP/4-sang-tao-tu-do-hinh-but-gan-nhac-nhanh-d-74.md) · 5183 ký tự
+- [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)](WIDGET-REVAMP/4-sang-tao-tu-do-hinh-but-gan-nhac-nhanh-d-74.md) · 5408 ký tự
 - [5. Gộp widget chữ (D-76, T-138)](WIDGET-REVAMP/5-gop-widget-chu-d-76-t-138.md) · 1852 ký tự
 - [5b. Lưới nốt: gộp Mật độ nốt, Tổng quan bản phối, Lưới chấm (D-77, T-139)](WIDGET-REVAMP/5b-luoi-not-gop-mat-do-not-tong-quan-ban-phoi-lu.md) · 3044 ký tự
 - [6. Cụm việc nhỏ của đợt này (T-127…T-133)](WIDGET-REVAMP/6-cum-viec-nho-cua-dot-nay-t-127-t-133.md) · 2523 ký tự
@@ -309,7 +309,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [1. Nạp PSD bằng ag-psd](VISUAL-LAYERS/1-nap-psd-bang-ag-psd.md) · 3934 ký tự
 - [2. Widget Hình (SHAPE)](VISUAL-LAYERS/2-widget-hinh-shape.md) · 413 ký tự
 - [3. Phản ứng theo nhạc: cái đã có và cái cần thêm](VISUAL-LAYERS/3-phan-ung-theo-nhac-cai-da-co-va-cai-can-them.md) · 1034 ký tự
-- [4. Thứ tự đề xuất](VISUAL-LAYERS/4-thu-tu-de-xuat.md) · 724 ký tự
+- [4. Thứ tự đề xuất](VISUAL-LAYERS/4-thu-tu-de-xuat.md) · 850 ký tự
 
 ## PARSER-SRS.md — SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer
 

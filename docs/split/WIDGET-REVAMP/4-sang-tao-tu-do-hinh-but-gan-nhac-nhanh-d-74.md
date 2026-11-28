@@ -5,14 +5,14 @@ section: "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)"
 path: "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)"
 chunk: 4-sang-tao-tu-do-hinh-but-gan-nhac-nhanh-d-74.md
 source_lines: 92-155
-source_sha1: faa5b53b06
+source_sha1: 4e0ee7626f
 ids: [D-74, D-75, WARN_MATTE_]
 ---
 ## 4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)
 
 ### 4.1 Lớp Hình (`SHAPE`, T-134)
 
-Widget mới, lược đồ scene **0.9.0** (thêm loại, preset cũ không đổi):
+Widget mới, lược đồ scene **0.10.0** (thêm loại, preset cũ không đổi; 0.9.0 đã dùng cho Lưới nốt). **Đã làm 2026-11-28** đúng giao diện dưới đây, thêm `glowRadius` và phần lặp (`repeat` lưới/quanh tâm, `cols`, `rows`, `count`, `falloff`); `PATH` vẽ được từ preset, Bút/Cọ để tạo đường là T-135:
 
 ```ts
 interface ShapeProps {

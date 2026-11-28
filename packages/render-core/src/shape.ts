@@ -1,63 +1,107 @@
-// Widget Hình (SHAPE, VISUAL-LAYERS §2): chữ nhật bo góc, elip, đa giác đều, sao, vòng, cung, đường; lặp thành lưới hoặc toả tròn.
-// Thuần theo props và kích thước; theo nhạc bằng keyframe/binding như mọi widget (mọi thuộc tính số và màu animate được).
-import { arcPts, type LayoutCtx, type PolyPrim, type Primitive, type WidgetRenderer } from './prims.ts';
+// Lớp Hình (SHAPE, D-74, T-134; WIDGET-REVAMP §4.1): chữ nhật bo góc, elip, đa giác đều, sao, đường thẳng và đường tự do (Bézier, do Bút/Cọ vẽ hoặc
+// viết trong preset); tô màu hoặc gradient, nét (độ dày, đầu nét, góc nối, nét đứt), **cắt nét** start/end/offset kiểu After Effects (thanh/vòng tiến độ,
+// nét hiện dần), phát sáng; phần mở rộng: lặp lưới hoặc quanh tâm. Thuần theo props và kích thước; theo nhạc bằng keyframe/binding như mọi widget.
+import type { LayoutCtx, PolyPrim, Primitive, WidgetRenderer } from './prims.ts';
 import type { WidgetSpec } from './scene.ts';
+import type { TextGradient } from './typography.ts';
 
-export const SHAPE_KINDS = ['RECT', 'ELLIPSE', 'POLYGON', 'STAR', 'RING', 'ARC', 'LINE'] as const;
+export const SHAPE_KINDS = ['RECT', 'ELLIPSE', 'POLYGON', 'STAR', 'LINE', 'PATH'] as const;
 export type ShapeKind = typeof SHAPE_KINDS[number];
 export const SHAPE_REPEATS = ['NONE', 'GRID', 'RADIAL'] as const;
+export const STROKE_CAPS = ['butt', 'round', 'square'] as const;
+export const STROKE_JOINS = ['miter', 'round', 'bevel'] as const;
+/** Một đường của PATH: điểm neo kèm tay nắm, toạ độ chuẩn hoá 0..1 theo khung widget: [x, y, inX, inY, outX, outY]… (tay nắm tuyệt đối). */
+export interface ShapePath { d: number[]; closed: boolean }
 export interface ShapeProps {
-  shape: ShapeKind;
-  /** Số cạnh của đa giác / số cánh của sao (3–24). */
-  sides: number;
-  /** Sao: bán kính trong / ngoài; Vòng, Cung: độ dày / bán kính (0,05–0,95). */
-  inner: number;
-  /** Chữ nhật: bo góc (pt). */
-  radius: number;
-  /** Cung: góc bắt đầu và độ rộng (độ, 0 = đỉnh, chiều kim đồng hồ). */
-  arcStart: number; arcSweep: number;
-  /** Màu tô ('' = không tô) và viền ('' hoặc độ dày 0 = không viền); nét đứt: độ dài vạch (0 = liền). */
-  fillColor: string; strokeColor: string; strokeWidth: number; dash: number;
-  /** Phát sáng quanh hình: 0..1 và bán kính (pt). Màu theo viền, không có thì theo màu tô. */
-  glow: number; glowRadius: number;
-  /** Lặp: NONE; GRID = cols × rows ô; RADIAL = `count` bản quay quanh tâm widget. */
-  repeat: (typeof SHAPE_REPEATS)[number]; cols: number; rows: number; count: number;
-  /** Mỗi bản lặp nhỏ dần (RADIAL) theo tỉ lệ này: 1 = bằng nhau. */
-  falloff: number;
+  kind: ShapeKind;
+  /** RECT: bo góc (pt). POLYGON/STAR: số cạnh/cánh (3–24); STAR: bán kính trong / ngoài. */
+  radius: number; sides: number; innerRatio: number;
+  paths: ShapePath[];
+  /** Màu rỗng và không gradient = không tô. */
+  fill: { color: string; gradient: TextGradient | null };
+  /** width 0 hoặc màu rỗng = không nét. dash: [vạch, khoảng, …] (pt), rỗng = liền. */
+  stroke: { width: number; color: string; cap: (typeof STROKE_CAPS)[number]; join: (typeof STROKE_JOINS)[number]; dash: number[] };
+  /** Cắt nét: chỉ vẽ phần [start, end] (0..1 theo độ dài đường), dời vòng theo offset (đường kín). */
+  trim: { start: number; end: number; offset: number };
+  /** Phát sáng 0..1; màu rỗng = theo màu nét, không có thì theo màu tô; glowRadius = độ toả (pt). */
+  glow: number; glowColor: string; glowRadius: number;
+  /** Lặp (mở rộng): GRID = cols × rows ô; RADIAL = count bản quay quanh tâm, mỗi bản nhân falloff. */
+  repeat: (typeof SHAPE_REPEATS)[number]; cols: number; rows: number; count: number; falloff: number;
 }
 export const DEFAULT_SHAPE: Readonly<ShapeProps> = Object.freeze({
-  shape: 'ELLIPSE', sides: 6, inner: 0.45, radius: 12, arcStart: 0, arcSweep: 270,
-  fillColor: '#4f7cff', strokeColor: '', strokeWidth: 4, dash: 0, glow: 0, glowRadius: 24,
+  kind: 'ELLIPSE', radius: 12, sides: 6, innerRatio: 0.45, paths: [],
+  fill: { color: '#4f7cff', gradient: null }, stroke: { width: 0, color: '#ffffff', cap: 'round', join: 'round', dash: [] },
+  trim: { start: 0, end: 1, offset: 0 }, glow: 0, glowColor: '', glowRadius: 24,
   repeat: 'NONE', cols: 3, rows: 3, count: 8, falloff: 1,
-});
+} as ShapeProps);
 
-/** Điểm của hình trong hộp (x, y, w, h), đơn vị pt. `closed` = đa giác kín. */
-export function shapePts(p: ShapeProps, x: number, y: number, w: number, h: number): { pts: number[]; closed: boolean; holes?: number[] } {
+type Contour = { pts: number[]; closed: boolean };
+const BEZ_STEPS = 16;
+/** Các đường (đã chia nhỏ thành đoạn thẳng, tất định) của hình trong hộp (x, y, w, h). */
+export function shapeContours(p: ShapeProps, x: number, y: number, w: number, h: number): Contour[] {
   const cx = x + w / 2, cy = y + h / 2, rx = w / 2, ry = h / 2;
-  const ring = (n: number, rIn: (i: number) => number, a0 = 0) => { const out: number[] = []; for (let i = 0; i < n; i++) { const a = (a0 + (360 * i) / n) * Math.PI / 180, k = rIn(i); out.push(cx + rx * k * Math.sin(a), cy - ry * k * Math.cos(a)); } return out; };
-  const ell = (k: number, a0 = 0, a1 = 360) => { const pts = arcPts(cx, cy, 1, a0, a1, 96), out: number[] = []; for (let i = 0; i < pts.length; i += 2) out.push(cx + (pts[i] - cx) * rx * k, cy + (pts[i + 1] - cy) * ry * k); return out; };
-  switch (p.shape) {
+  const ring = (n: number, k: (i: number) => number) => { const out: number[] = []; for (let i = 0; i < n; i++) { const a = ((360 * i) / n) * Math.PI / 180; out.push(cx + rx * k(i) * Math.sin(a), cy - ry * k(i) * Math.cos(a)); } return out; };
+  switch (p.kind) {
     case 'RECT': {
       const r = Math.max(0, Math.min(p.radius, w / 2, h / 2));
-      if (r < 0.01) return { pts: [x, y, x + w, y, x + w, y + h, x, y + h], closed: true };
+      if (r < 0.01) return [{ pts: [x, y, x + w, y, x + w, y + h, x, y + h], closed: true }];
       const out: number[] = [], seg = 8;
       const corner = (ccx: number, ccy: number, a0: number) => { for (let i = 0; i <= seg; i++) { const a = (a0 + (90 * i) / seg) * Math.PI / 180; out.push(ccx + r * Math.cos(a), ccy + r * Math.sin(a)); } };
       corner(x + w - r, y + r, -90); corner(x + w - r, y + h - r, 0); corner(x + r, y + h - r, 90); corner(x + r, y + r, 180);
-      return { pts: out, closed: true };
+      return [{ pts: out, closed: true }];
     }
-    case 'POLYGON': return { pts: ring(Math.round(p.sides), () => 1), closed: true };
-    case 'STAR': { const n = Math.round(p.sides); return { pts: ring(2 * n, (i) => (i % 2 ? p.inner : 1)), closed: true }; }
-    case 'RING': { const outer = ell(1), inner = ell(1 - p.inner).reverse(); return { pts: outer, closed: true, holes: inner }; }
-    case 'ARC': return { pts: ell(1 - p.inner / 2, p.arcStart, p.arcStart + p.arcSweep), closed: false };
-    case 'LINE': return { pts: [x, cy, x + w, cy], closed: false };
-    default: return { pts: ell(1), closed: true };
+    case 'POLYGON': return [{ pts: ring(Math.round(p.sides), () => 1), closed: true }];
+    case 'STAR': { const n = Math.round(p.sides); return [{ pts: ring(2 * n, (i) => (i % 2 ? p.innerRatio : 1)), closed: true }]; }
+    case 'LINE': return [{ pts: [x, cy, x + w, cy], closed: false }];
+    case 'PATH': return p.paths.map((q) => ({ pts: flattenPath(q, x, y, w, h), closed: q.closed })).filter((c) => c.pts.length >= 4);
+    default: return [{ pts: ring(96, () => 1), closed: true }];
   }
 }
+/** Bézier bậc ba của một đường PATH → điểm (pt). */
+export function flattenPath(q: ShapePath, x: number, y: number, w: number, h: number): number[] {
+  const d = q.d, n = Math.floor(d.length / 6), out: number[] = [];
+  if (n < 1) return out;
+  const X = (u: number) => x + u * w, Y = (v: number) => y + v * h;
+  out.push(X(d[0]), Y(d[1]));
+  const seg = (i: number, j: number) => {
+    const [x0, y0, ox, oy] = [d[i * 6], d[i * 6 + 1], d[i * 6 + 4], d[i * 6 + 5]], [ix, iy, x1, y1] = [d[j * 6 + 2], d[j * 6 + 3], d[j * 6], d[j * 6 + 1]];
+    for (let s = 1; s <= BEZ_STEPS; s++) { const t = s / BEZ_STEPS, u = 1 - t, a = u * u * u, b = 3 * u * u * t, c = 3 * u * t * t, e = t * t * t;
+      out.push(X(a * x0 + b * ox + c * ix + e * x1), Y(a * y0 + b * oy + c * iy + e * y1)); }
+  };
+  for (let i = 0; i + 1 < n; i++) seg(i, i + 1);
+  if (q.closed && n > 1) seg(n - 1, 0);
+  return out;
+}
 
-/** Primitive của widget Hình trong khung W × H. */
+/** Cắt nét: phần [start, end] của đường theo độ dài (đường kín dời vòng theo offset). Trả các đoạn hở (đường kín bị cắt có thể thành hai đoạn). */
+export function trimContour(c: Contour, start: number, end: number, offset: number): Contour[] {
+  let a = Math.min(start, end), b = Math.max(start, end);
+  if (a <= 0 && b >= 1) return [c];
+  if (b - a <= 1e-6) return [];
+  const pts = c.closed ? [...c.pts, c.pts[0], c.pts[1]] : c.pts, n = pts.length >> 1, cum = [0];
+  for (let i = 1; i < n; i++) cum.push(cum[i - 1] + Math.hypot(pts[2 * i] - pts[2 * i - 2], pts[2 * i + 1] - pts[2 * i - 1]));
+  const L = cum[n - 1]; if (!(L > 0)) return [];
+  const at = (s: number): [number, number] => { let i = 1; while (i < n - 1 && cum[i] < s) i++; const k = cum[i] > cum[i - 1] ? (s - cum[i - 1]) / (cum[i] - cum[i - 1]) : 0; return [pts[2 * i - 2] + (pts[2 * i] - pts[2 * i - 2]) * k, pts[2 * i - 1] + (pts[2 * i + 1] - pts[2 * i - 1]) * k]; };
+  const piece = (s0: number, s1: number): Contour => { const out = [...at(s0)]; for (let i = 0; i < n; i++) if (cum[i] > s0 && cum[i] < s1) out.push(pts[2 * i], pts[2 * i + 1]); out.push(...at(s1)); return { pts: out, closed: false }; };
+  if (!c.closed) return [piece(Math.max(0, a) * L, Math.min(1, b) * L)];
+  const o = ((offset % 1) + 1) % 1; a += o; b += o;
+  if (b <= 1) return [piece(a * L, b * L)];
+  if (a >= 1) return [piece((a - 1) * L, (b - 1) * L)];
+  return [piece(a * L, L), piece(0, (b - 1) * L)];
+}
+
+const rotPts = (pts: number[], deg: number, ox: number, oy: number) => {
+  if (!deg) return pts;
+  const a = deg * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+  return pts.map((v, i) => (i % 2 ? oy + (pts[i - 1] - ox) * s + (v - oy) * c : ox + (v - ox) * c - (pts[i + 1] - oy) * s));
+};
+
+/** Primitive của lớp Hình trong khung W × H. */
 export function shapePrims(p: ShapeProps, W0: number, H0: number): Primitive[] {
   // Có phát sáng thì thu hình vào trong một khoảng bằng độ toả, để quầng sáng không bị cắt ở mép widget.
-  const pad = p.glow > 0 && p.glowRadius > 0 ? Math.min(p.glowRadius * Math.min(1, p.glow), Math.min(W0, H0) / 4) : 0;
+  // Nét cũng nằm giữa mép hình nên thu thêm nửa độ dày nét.
+  const half = p.stroke.color && p.stroke.width > 0 ? p.stroke.width / 2 : 0;
+  const pad = Math.min((p.glow > 0 && p.glowRadius > 0 ? p.glowRadius * Math.min(1, p.glow) : 0) + half, Math.min(W0, H0) / 4);
   const W = Math.max(1, W0 - 2 * pad), H = Math.max(1, H0 - 2 * pad);
   const boxes: { x: number; y: number; w: number; h: number; rot: number }[] = [];
   if (p.repeat === 'GRID') {
@@ -67,29 +111,26 @@ export function shapePrims(p: ShapeProps, W0: number, H0: number): Primitive[] {
     const n = Math.max(1, Math.round(p.count)), s = Math.min(W, H) / 4;
     for (let i = 0; i < n; i++) { const k = Math.pow(Math.max(0.05, p.falloff), i); boxes.push({ x: W / 2 - (s * k) / 2, y: H / 2 - Math.min(W, H) / 2 + (s * (1 - k)) / 2, w: s * k, h: s * k, rot: (360 * i) / n }); }
   } else boxes.push({ x: 0, y: 0, w: W, h: H, rot: 0 });
-  const stroke = p.strokeColor && p.strokeWidth > 0 ? p.strokeColor : '';
-  const line = p.shape === 'LINE' || p.shape === 'ARC';
-  const glowColor = p.glow > 0 && p.glowRadius > 0 ? (stroke || p.fillColor) : '';
+  const sw = p.stroke.color && p.stroke.width > 0 ? p.stroke.width : 0;
+  const fillOn = !!(p.fill.color || p.fill.gradient) && p.kind !== 'LINE';
+  const glowColor = p.glow > 0 && p.glowRadius > 0 ? (p.glowColor || (sw ? p.stroke.color : p.fill.color || p.fill.gradient?.stops[0]?.color || '')) : '';
+  const dash = p.stroke.dash.filter((v) => v >= 0);
   const out: Primitive[] = [];
-  for (const b of boxes) {
-    const g = shapePts(p, b.x, b.y, b.w, b.h);
-    let pts = g.pts;
-    if (b.rot) { const a = b.rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), ox = W / 2, oy = H / 2; pts = pts.map((v, i) => (i % 2 ? oy + (pts[i - 1] - ox) * s + (v - oy) * c : ox + (v - ox) * c - (pts[i + 1] - oy) * s)); }
-    if (pad) pts = pts.map((v) => v + pad);
-    const base: PolyPrim = { kind: 'poly', pts, closed: g.closed, fill: line ? '' : p.fillColor, fillAlpha: 1, stroke: line ? (stroke || p.fillColor) : stroke, width: line ? Math.max(1, p.strokeWidth) : stroke ? p.strokeWidth : 0, alpha: 1,
-      ...(p.dash > 0 ? { dash: [p.dash, p.dash * 0.8] } : {}), ...(line ? { cap: 'round' as const } : {}),
-      ...(glowColor ? { glowColor, glowBlur: p.glowRadius * Math.min(1, p.glow) } : {}) };
-    if (g.holes) {
-      let holes = g.holes;
-      if (b.rot) { const a = b.rot * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), ox = W / 2, oy = H / 2; holes = holes.map((v, i) => (i % 2 ? oy + (holes[i - 1] - ox) * s + (v - oy) * c : ox + (v - ox) * c - (holes[i + 1] - oy) * s)); }
-      if (pad) holes = holes.map((v) => v + pad);
-      out.push({ ...base, holes });
-    } else out.push(base);
+  for (const b of boxes) for (const c0 of shapeContours(p, b.x, b.y, b.w, b.h)) {
+    for (const c of trimContour(c0, p.trim.start, p.trim.end, p.trim.offset)) {
+      const pts = rotPts(c.pts, b.rot, W / 2, H / 2).map((v) => v + pad);
+      const prim: PolyPrim = { kind: 'poly', pts, closed: c.closed, fill: fillOn ? p.fill.color : '', fillAlpha: 1, stroke: sw ? p.stroke.color : '', width: sw, alpha: 1,
+        cap: p.stroke.cap, join: p.stroke.join,
+        ...(dash.length && dash.some((v) => v > 0) ? { dash } : {}),
+        ...(fillOn && p.fill.gradient ? { fillGradient: { ...p.fill.gradient, box: [b.x + pad, b.y + pad, b.w, b.h] as [number, number, number, number] } } : {}),
+        ...(glowColor ? { glowColor, glowBlur: p.glowRadius * Math.min(1, p.glow) } : {}) };
+      out.push(prim);
+    }
   }
   return out;
 }
 
 export const shapeRenderer: WidgetRenderer<ShapeProps> = {
   type: 'SHAPE',
-  layout(_ctx: LayoutCtx, spec: WidgetSpec<ShapeProps>) { return shapePrims({ ...DEFAULT_SHAPE, ...spec.properties }, spec.layout.width, spec.layout.height); },
+  layout(_ctx: LayoutCtx, spec: WidgetSpec<ShapeProps>) { return shapePrims(spec.properties, spec.layout.width, spec.layout.height); },
 };

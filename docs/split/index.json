@@ -5309,7 +5309,7 @@
   },
   "WIDGET-REVAMP.md": {
    "title": "Tu sửa widget và mở rộng sáng tạo (đợt 2026-11-26)",
-   "sha1": "faa5b53b06",
+   "sha1": "4e0ee7626f",
    "chunks": [
     {
      "n": 0,
@@ -5403,7 +5403,7 @@
      "path": [
       "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)"
      ],
-     "chars": 5183,
+     "chars": 5408,
      "lines": [
       92,
       155
@@ -5611,7 +5611,7 @@
   },
   "VISUAL-LAYERS.md": {
    "title": "Lớp đồ hoạ: nạp PSD, hình học, phát sáng theo nhạc **[ĐỀ XUẤT, chưa chốt]**",
-   "sha1": "0593a8c576",
+   "sha1": "7e3e55b2bf",
    "chunks": [
     {
      "n": 0,
@@ -5683,7 +5683,7 @@
      "path": [
       "4. Thứ tự đề xuất"
      ],
-     "chars": 724,
+     "chars": 850,
      "lines": [
       67,
       75

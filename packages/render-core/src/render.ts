@@ -527,23 +527,30 @@ function drawPoly(g: RenderCtx, p: PolyPrim, scale = 1): void {
   g.shadowBlur = 0; g.beginPath(); g.moveTo(p.pts[0], p.pts[1]);
   for (let i = 1; i < n; i++) g.lineTo(p.pts[2 * i], p.pts[2 * i + 1]);
   if (p.closed) g.closePath();
-  const hn = p.holes ? p.holes.length >> 1 : 0;
-  if (hn >= 3) { g.moveTo(p.holes![0], p.holes![1]); for (let i = 1; i < hn; i++) g.lineTo(p.holes![2 * i], p.holes![2 * i + 1]); g.closePath(); }
   // Phát sáng (widget Hình): shadowBlur tính theo điểm ảnh thiết bị nên nhân tỉ lệ vẽ, để Preview và Export cùng cỡ so với khung.
   const glow = p.glowColor && p.glowBlur && p.glowBlur > 0 ? p.glowBlur * scale : 0;
   if (glow) { g.shadowColor = p.glowColor!; g.shadowBlur = glow; }
-  if (p.fill && n >= 3 && p.fillAlpha > 0) { g.globalAlpha = Math.min(1, p.alpha * p.fillAlpha); g.fillStyle = p.fill; if (hn >= 3) (g.fill as (r: string) => void)('evenodd'); else g.fill(); }
+  if ((p.fill || p.fillGradient) && n >= 3 && p.fillAlpha > 0) { g.globalAlpha = Math.min(1, p.alpha * p.fillAlpha); g.fillStyle = p.fillGradient ? boxGradient(g, p.fillGradient) : p.fill; g.fill(); }
   if (p.stroke && p.width > 0) {
-    g.globalAlpha = Math.min(1, p.alpha); g.strokeStyle = p.stroke; g.lineWidth = p.width; g.lineJoin = 'round';
-    if (p.cap === 'round') (g as unknown as { lineCap: string }).lineCap = 'round';
+    g.globalAlpha = Math.min(1, p.alpha); g.strokeStyle = p.stroke; g.lineWidth = p.width; g.lineJoin = p.join ?? 'round';
+    if (p.cap && p.cap !== 'butt') (g as unknown as { lineCap: string }).lineCap = p.cap;
     if (p.dash?.length) g.setLineDash?.([...p.dash]);
     g.stroke();
     if (p.dash?.length) g.setLineDash?.([]);
-    if (p.cap === 'round') (g as unknown as { lineCap: string }).lineCap = 'butt';
+    if (p.cap && p.cap !== 'butt') (g as unknown as { lineCap: string }).lineCap = 'butt';
   }
   if (glow) g.shadowBlur = 0;
 }
 
+/** Gradient tô của lớp Hình trên hộp [x, y, w, h]: thẳng theo góc (0 = trái → phải) hoặc tròn từ tâm. */
+function boxGradient(g: RenderCtx, f: NonNullable<PolyPrim['fillGradient']>): CanvasGradientLike {
+  const [x, y, w, h] = f.box, cx = x + w / 2, cy = y + h / 2;
+  let gr: CanvasGradientLike;
+  if (f.kind === 'radial') gr = g.createRadialGradient(cx, cy, 0, cx, cy, Math.hypot(w, h) / 2);
+  else { const a = f.angle * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a), half = (Math.abs(w * dx) + Math.abs(h * dy)) / 2; gr = g.createLinearGradient(cx - dx * half, cy - dy * half, cx + dx * half, cy + dy * half); }
+  for (const s of f.stops) gr.addColorStop(s.at, s.color);
+  return gr;
+}
 /** Gán `g.font` chỉ khi khác giá trị đang đặt (xem DrawEnv.font). */
 function setFont(g: Ctx2D, env: DrawEnv, f: string): void { const st = env.font; if (st) { if (st.v === f) return; st.v = f; } g.font = f; }
 
