@@ -4,7 +4,7 @@
  "docs": {
   "BRD.md": {
    "title": "TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)",
-   "sha1": "43fdf0aa05",
+   "sha1": "cf4e7106c4",
    "chunks": [
     {
      "n": 0,
@@ -31,10 +31,10 @@
       "DỰ ÁN: TRÌNH TRỰC QUAN HÓA DỮ LIỆU DỰ ÁN ÂM NHẠC & XUẤT VIDEO TRÊN TRÌNH DUYỆT (BROWSER-BASED DAW VISUALIZER STUDIO)",
       "Lịch sử phiên bản"
      ],
-     "chars": 5465,
+     "chars": 5620,
      "lines": [
       6,
-      25
+      26
      ],
      "ids": [
       "BR-09",
@@ -73,6 +73,7 @@
       "D-62",
       "D-63",
       "D-79",
+      "D-80",
       "OI-09",
       "OI-10",
       "OI-11",
@@ -83,6 +84,7 @@
       "OI-17",
       "OI-18",
       "OI-20",
+      "OI-21",
       "P-01",
       "P-13",
       "REQ-GRAPHICS-02",
@@ -99,8 +101,8 @@
      ],
      "chars": 426,
      "lines": [
-      26,
-      34
+      27,
+      35
      ],
      "ids": []
     },
@@ -113,8 +115,8 @@
      ],
      "chars": 1753,
      "lines": [
-      35,
-      49
+      36,
+      50
      ],
      "ids": [
       "D-54"
@@ -129,8 +131,8 @@
      ],
      "chars": 4778,
      "lines": [
-      50,
-      88
+      51,
+      89
      ],
      "ids": [
       "BR-01",
@@ -165,8 +167,8 @@
      ],
      "chars": 1453,
      "lines": [
-      89,
-      108
+      90,
+      109
      ],
      "ids": [
       "D-62"
@@ -182,8 +184,8 @@
      ],
      "chars": 3226,
      "lines": [
-      111,
-      137
+      112,
+      138
      ],
      "ids": [
       "BR-09",
@@ -212,8 +214,8 @@
      ],
      "chars": 892,
      "lines": [
-      138,
-      147
+      139,
+      148
      ],
      "ids": [
       "AT-05",
@@ -230,8 +232,8 @@
      ],
      "chars": 2924,
      "lines": [
-      148,
-      159
+      149,
+      160
      ],
      "ids": [
       "D-14",
@@ -266,8 +268,8 @@
      ],
      "chars": 1202,
      "lines": [
-      160,
-      174
+      161,
+      175
      ],
      "ids": [
       "D-12",
@@ -291,8 +293,8 @@
      ],
      "chars": 4347,
      "lines": [
-      175,
-      195
+      176,
+      196
      ],
      "ids": [
       "D-01",
@@ -317,8 +319,8 @@
      ],
      "chars": 554,
      "lines": [
-      196,
-      204
+      197,
+      205
      ],
      "ids": [
       "D-01"
@@ -331,10 +333,10 @@
      "path": [
       "7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)"
      ],
-     "chars": 46454,
+     "chars": 47516,
      "lines": [
-      205,
-      293
+      206,
+      295
      ],
      "ids": [
       "AD-07",
@@ -424,6 +426,7 @@
       "D-77",
       "D-78",
       "D-79",
+      "D-80",
       "KPI-04",
       "NFR-ACC-02",
       "NFR-SEC-01",
@@ -470,10 +473,10 @@
      "path": [
       "8. CÁC VẤN ĐỀ CÒN MỞ (OPEN ISSUES)"
      ],
-     "chars": 7775,
+     "chars": 8146,
      "lines": [
-      294,
-      317
+      296,
+      320
      ],
      "ids": [
       "D-01",
@@ -488,6 +491,7 @@
       "D-60",
       "D-62",
       "D-63",
+      "D-80",
       "KPI-01",
       "KPI-06",
       "OI-01",
@@ -510,8 +514,10 @@
       "OI-18",
       "OI-19",
       "OI-20",
+      "OI-21",
       "P-01",
       "P-13",
+      "REQ-FMT-09",
       "WARN_NOTATION_OFFGRID"
      ]
     }
@@ -5815,7 +5821,7 @@
   },
   "PARSER-SRS.md": {
    "title": "SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer",
-   "sha1": "8be9e3d77f",
+   "sha1": "70ff5221d4",
    "chunks": [
     {
      "n": 0,
@@ -5853,12 +5859,13 @@
      "path": [
       "2. Định dạng hỗ trợ"
      ],
-     "chars": 1643,
+     "chars": 2301,
      "lines": [
       12,
-      24
+      27
      ],
      "ids": [
+      "D-80",
       "REQ-FMT-01",
       "REQ-FMT-02",
       "REQ-FMT-03",
@@ -5866,7 +5873,11 @@
       "REQ-FMT-05",
       "REQ-FMT-06",
       "REQ-FMT-07",
-      "REQ-FMT-08"
+      "REQ-FMT-08",
+      "REQ-FMT-09",
+      "REQ-FMT-10",
+      "REQ-FMT-11",
+      "WARN_CPR_NO_NOTES"
      ]
     },
     {
@@ -5879,8 +5890,8 @@
      ],
      "chars": 651,
      "lines": [
-      27,
-      33
+      30,
+      36
      ],
      "ids": [
       "REQ-CORE-01",
@@ -5900,8 +5911,8 @@
      ],
      "chars": 778,
      "lines": [
-      34,
-      40
+      37,
+      43
      ],
      "ids": [
       "ERR_ARCHIVE_INVALID",
@@ -5924,8 +5935,8 @@
      ],
      "chars": 723,
      "lines": [
-      41,
-      47
+      44,
+      50
      ],
      "ids": [
       "REQ-TEMPO-01",
@@ -5948,8 +5959,8 @@
      ],
      "chars": 746,
      "lines": [
-      48,
-      52
+      51,
+      55
      ],
      "ids": [
       "ERR_NO_NOTES",
@@ -5969,8 +5980,8 @@
      ],
      "chars": 6061,
      "lines": [
-      53,
-      77
+      56,
+      80
      ],
      "ids": [
       "ERR_ARCHIVE_INVALID",
@@ -6006,8 +6017,8 @@
      ],
      "chars": 4641,
      "lines": [
-      78,
-      89
+      81,
+      92
      ],
      "ids": [
       "ERR_NO_NOTES",
@@ -6041,8 +6052,8 @@
      ],
      "chars": 741,
      "lines": [
-      90,
-      96
+      93,
+      99
      ],
      "ids": [
       "ERR_ARCHIVE_INVALID",
@@ -6064,8 +6075,8 @@
      ],
      "chars": 419,
      "lines": [
-      97,
-      101
+      100,
+      104
      ],
      "ids": [
       "ERR_UNSUPPORTED_FORMAT",
@@ -6084,13 +6095,14 @@
       "3. Yêu cầu chức năng",
       "3.9 Binary theo schema"
      ],
-     "chars": 1642,
+     "chars": 2089,
      "lines": [
-      102,
-      109
+      105,
+      113
      ],
      "ids": [
       "D-62",
+      "D-80",
       "ERR_SCHEMA_INVALID",
       "ERR_UNSUPPORTED_FORMAT",
       "REQ-BIN-01",
@@ -6099,6 +6111,7 @@
       "REQ-BIN-04",
       "REQ-BIN-05",
       "REQ-BIN-06",
+      "REQ-BIN-07",
       "REQ-FMT-08"
      ]
     },
@@ -6112,8 +6125,8 @@
      ],
      "chars": 287,
      "lines": [
-      110,
-      112
+      114,
+      116
      ],
      "ids": [
       "KPI-01",
@@ -6129,8 +6142,8 @@
      ],
      "chars": 1033,
      "lines": [
-      113,
-      128
+      117,
+      132
      ],
      "ids": [
       "ERR_ARCHIVE_INVALID",
@@ -6168,8 +6181,8 @@
      ],
      "chars": 310,
      "lines": [
-      129,
-      133
+      133,
+      137
      ],
      "ids": [
       "REQ-NFR-01",
@@ -6184,10 +6197,10 @@
      "path": [
       "6. Câu hỏi mở / cần dữ liệu"
      ],
-     "chars": 507,
+     "chars": 615,
      "lines": [
-      134,
-      136
+      138,
+      140
      ],
      "ids": [
       "KPI-01",
@@ -6196,7 +6209,9 @@
       "OI-03",
       "OI-04",
       "OI-05",
-      "OI-06"
+      "OI-06",
+      "OI-21",
+      "REQ-FMT-09"
      ]
     },
     {
@@ -6208,8 +6223,8 @@
      ],
      "chars": 379,
      "lines": [
-      137,
-      138
+      141,
+      142
      ],
      "ids": [
       "ERR_NO_SUPPORTED_ENV",
@@ -6702,6 +6717,131 @@
       101
      ],
      "ids": []
+    }
+   ]
+  },
+  "CLOSED-DAW-FORMATS.md": {
+   "title": "Logic Pro, Pro Tools, Cubase: định dạng đóng và kế hoạch đọc bằng schema **[ĐỀ XUẤT, D-80]**",
+   "sha1": "f3f6514134",
+   "chunks": [
+    {
+     "n": 0,
+     "file": "CLOSED-DAW-FORMATS/logic-pro-pro-tools-cubase-dinh-dang-dong-va-ke.md",
+     "title": "Logic Pro, Pro Tools, Cubase: định dạng đóng và kế hoạch đọc bằng schema **[ĐỀ XUẤT, D-80]** (mở đầu)",
+     "path": [],
+     "chars": 573,
+     "lines": [
+      1,
+      4
+     ],
+     "ids": [
+      "D-28",
+      "D-62",
+      "D-80"
+     ]
+    },
+    {
+     "n": 1,
+     "file": "CLOSED-DAW-FORMATS/1-nguyen-tac-d-80.md",
+     "title": "1. Nguyên tắc (D-80)",
+     "path": [
+      "1. Nguyên tắc (D-80)"
+     ],
+     "chars": 1293,
+     "lines": [
+      5,
+      13
+     ],
+     "ids": [
+      "D-28",
+      "D-62",
+      "D-80",
+      "WARN_TEMPO_FALLBACK"
+     ]
+    },
+    {
+     "n": 2,
+     "file": "CLOSED-DAW-FORMATS/2-nguon-da-kiem-2026-11-29.md",
+     "title": "2. Nguồn đã kiểm (2026-11-29)",
+     "path": [
+      "2. Nguồn đã kiểm (2026-11-29)"
+     ],
+     "chars": 2260,
+     "lines": [
+      14,
+      32
+     ],
+     "ids": []
+    },
+    {
+     "n": 3,
+     "file": "CLOSED-DAW-FORMATS/3-tom-tat-dinh-dang.md",
+     "title": "3. Tóm tắt định dạng",
+     "path": [
+      "3. Tóm tắt định dạng"
+     ],
+     "chars": 5028,
+     "lines": [
+      33,
+      62
+     ],
+     "ids": []
+    },
+    {
+     "n": 4,
+     "file": "CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md",
+     "title": "4. Ánh xạ vào AST",
+     "path": [
+      "4. Ánh xạ vào AST"
+     ],
+     "chars": 838,
+     "lines": [
+      63,
+      75
+     ],
+     "ids": [
+      "WARN_CPR_NO_NOTES",
+      "WARN_LOGIC_ALTERNATIVES",
+      "WARN_LOGIC_EVENT_UNKNOWN",
+      "WARN_PTX_TEMPO_UNKNOWN",
+      "WARN_TEMPO_FALLBACK"
+     ]
+    },
+    {
+     "n": 5,
+     "file": "CLOSED-DAW-FORMATS/5-engine-nhi-phan-phan-can-them-t-150.md",
+     "title": "5. Engine nhị phân: phần cần thêm (T-150)",
+     "path": [
+      "5. Engine nhị phân: phần cần thêm (T-150)"
+     ],
+     "chars": 1482,
+     "lines": [
+      76,
+      89
+     ],
+     "ids": [
+      "REQ-BIN-02"
+     ]
+    },
+    {
+     "n": 6,
+     "file": "CLOSED-DAW-FORMATS/6-ke-hoach.md",
+     "title": "6. Kế hoạch",
+     "path": [
+      "6. Kế hoạch"
+     ],
+     "chars": 1140,
+     "lines": [
+      90,
+      99
+     ],
+     "ids": [
+      "REQ-BIN-07",
+      "REQ-FMT-09",
+      "REQ-FMT-10",
+      "REQ-FMT-11",
+      "WARN_CPR_NO_NOTES"
+     ]
     }
    ]
   },
@@ -7870,6 +8010,8 @@
    "SRS/1-gioi-thieu-muc-tieu-he-thong.md",
    "SRS/2-1-kien-truc-phan-tang-he-thong.md",
    "SRS/req-parser-05-parser-json-khai-bao-d-18-d-28-r-0.md",
+   "CLOSED-DAW-FORMATS/logic-pro-pro-tools-cubase-dinh-dang-dong-va-ke.md",
+   "CLOSED-DAW-FORMATS/1-nguyen-tac-d-80.md",
    "SPIKE-3-FLP/spike-3-doc-flp-fl-studio-bang-json-schema-mo-da.md",
    "SPIKE-3-FLP/3-dieu-json-chua-lam-duoc-va-bon-bo-sung-cho-eng.md",
    "SPIKE-3-FLP/7-phuong-an-da-can-nhac.md"
@@ -8048,6 +8190,8 @@
    "SRS/phu-luc-b-ghi-chu-ra-soat.md",
    "PARSER-SRS/3-9-binary-theo-schema.md",
    "PARSER-SDD/7-package-binary-req-bin.md",
+   "CLOSED-DAW-FORMATS/logic-pro-pro-tools-cubase-dinh-dang-dong-va-ke.md",
+   "CLOSED-DAW-FORMATS/1-nguyen-tac-d-80.md",
    "SPIKE-3-FLP/spike-3-doc-flp-fl-studio-bang-json-schema-mo-da.md"
   ],
   "D-63": [
@@ -8073,6 +8217,15 @@
    "SRS/phu-luc-a-ma-loi.md",
    "SRS/phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md",
    "VISUAL-LAYERS/1-nap-psd-bang-ag-psd.md"
+  ],
+  "D-80": [
+   "BRD/lich-su-phien-ban.md",
+   "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
+   "BRD/8-cac-van-de-con-mo-open-issues.md",
+   "PARSER-SRS/2-dinh-dang-ho-tro.md",
+   "PARSER-SRS/3-9-binary-theo-schema.md",
+   "CLOSED-DAW-FORMATS/logic-pro-pro-tools-cubase-dinh-dang-dong-va-ke.md",
+   "CLOSED-DAW-FORMATS/1-nguyen-tac-d-80.md"
   ],
   "OI-09": [
    "BRD/lich-su-phien-ban.md",
@@ -8141,6 +8294,11 @@
    "SRS/req-widget-09-ban-nhac-notation-d-63-da-lam-2026.md",
    "SPIKE-4-NOTATION/spike-4-ban-nhac-notation-bang-vexflow-phat-sang.md",
    "SPIKE-4-NOTATION/8-con-lai.md"
+  ],
+  "OI-21": [
+   "BRD/lich-su-phien-ban.md",
+   "BRD/8-cac-van-de-con-mo-open-issues.md",
+   "PARSER-SRS/6-cau-hoi-mo-can-du-lieu.md"
   ],
   "P-01": [
    "BRD/lich-su-phien-ban.md",
@@ -9069,6 +9227,12 @@
    "TECHNICAL-DESIGN/12-bao-mat-va-quyen-rieng-tu.md",
    "PUBLISHING/1-giay-phep-da-chon-va-ly-do.md"
   ],
+  "REQ-FMT-09": [
+   "BRD/8-cac-van-de-con-mo-open-issues.md",
+   "PARSER-SRS/2-dinh-dang-ho-tro.md",
+   "PARSER-SRS/6-cau-hoi-mo-can-du-lieu.md",
+   "CLOSED-DAW-FORMATS/6-ke-hoach.md"
+  ],
   "WARN_NOTATION_OFFGRID": [
    "BRD/8-cac-van-de-con-mo-open-issues.md",
    "SRS/req-notation-01-luong-tu-hoa-de-ve-ban-nhac-d-63.md",
@@ -9723,6 +9887,8 @@
    "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
    "PARSER-SRS/3-3-tempo-va-thoi-gian.md",
    "PARSER-SRS/4-ma-loi.md",
+   "CLOSED-DAW-FORMATS/1-nguyen-tac-d-80.md",
+   "CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md",
    "SPIKE-2-PARSER/5-trang-thai-hien-tai-tai-lieu-v1-1.md"
   ],
   "WARN_ALP_MULTIPLE_ALS": [
@@ -10274,6 +10440,19 @@
    "PARSER-SRS/3-9-binary-theo-schema.md",
    "PARSER-TDD/3-5b-flp-test-js-8-1-tu-bo-qua-khi-thieu-tep-tha.md"
   ],
+  "REQ-FMT-10": [
+   "PARSER-SRS/2-dinh-dang-ho-tro.md",
+   "CLOSED-DAW-FORMATS/6-ke-hoach.md"
+  ],
+  "REQ-FMT-11": [
+   "PARSER-SRS/2-dinh-dang-ho-tro.md",
+   "CLOSED-DAW-FORMATS/6-ke-hoach.md"
+  ],
+  "WARN_CPR_NO_NOTES": [
+   "PARSER-SRS/2-dinh-dang-ho-tro.md",
+   "CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md",
+   "CLOSED-DAW-FORMATS/6-ke-hoach.md"
+  ],
   "REQ-CORE-01": [
    "PARSER-SRS/3-1-chung-core.md"
   ],
@@ -10430,7 +10609,8 @@
    "PARSER-SRS/3-9-binary-theo-schema.md"
   ],
   "REQ-BIN-02": [
-   "PARSER-SRS/3-9-binary-theo-schema.md"
+   "PARSER-SRS/3-9-binary-theo-schema.md",
+   "CLOSED-DAW-FORMATS/5-engine-nhi-phan-phan-can-them-t-150.md"
   ],
   "REQ-BIN-03": [
    "PARSER-SRS/3-9-binary-theo-schema.md",
@@ -10445,6 +10625,10 @@
   ],
   "REQ-BIN-06": [
    "PARSER-SRS/3-9-binary-theo-schema.md"
+  ],
+  "REQ-BIN-07": [
+   "PARSER-SRS/3-9-binary-theo-schema.md",
+   "CLOSED-DAW-FORMATS/6-ke-hoach.md"
   ],
   "REQ-CMP-01": [
    "PARSER-SRS/3-10-so-sanh-kiem-chung-kpi-01.md",
@@ -10507,6 +10691,15 @@
   ],
   "PD-18": [
    "PARSER-SDD/10-quyet-dinh-thiet-ke-va-danh-doi.md"
+  ],
+  "WARN_LOGIC_ALTERNATIVES": [
+   "CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md"
+  ],
+  "WARN_LOGIC_EVENT_UNKNOWN": [
+   "CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md"
+  ],
+  "WARN_PTX_TEMPO_UNKNOWN": [
+   "CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md"
   ]
  }
 }

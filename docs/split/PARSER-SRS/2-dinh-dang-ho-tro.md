@@ -4,9 +4,9 @@ doc_title: "SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer"
 section: "2. Định dạng hỗ trợ"
 path: "2. Định dạng hỗ trợ"
 chunk: 2-dinh-dang-ho-tro.md
-source_lines: 12-24
-source_sha1: 8be9e3d77f
-ids: [REQ-FMT-01, REQ-FMT-02, REQ-FMT-03, REQ-FMT-04, REQ-FMT-05, REQ-FMT-06, REQ-FMT-07, REQ-FMT-08]
+source_lines: 12-27
+source_sha1: 70ff5221d4
+ids: [D-80, REQ-FMT-01, REQ-FMT-02, REQ-FMT-03, REQ-FMT-04, REQ-FMT-05, REQ-FMT-06, REQ-FMT-07, REQ-FMT-08, REQ-FMT-09, REQ-FMT-10, REQ-FMT-11, WARN_CPR_NO_NOTES]
 ---
 ## 2. Định dạng hỗ trợ
 
@@ -20,3 +20,6 @@ ids: [REQ-FMT-01, REQ-FMT-02, REQ-FMT-03, REQ-FMT-04, REQ-FMT-05, REQ-FMT-06, RE
 | REQ-FMT-06 | binary theo schema | JSON schema mô tả byte → AST (cho `.bwproject` khi có mẫu) | DONE (schema demo); `.bwproject` TODO |
 | REQ-FMT-07 | `.bwproject` (không schema); `.flp` sai magic | Báo "chưa hỗ trợ"/sai nội dung kèm hướng dẫn (xuất `.dawproject`) | DONE |
 | REQ-FMT-08 | `.flp` | FL Studio ≥ 12 (cả dạng ZIP): schema dựng sẵn `schemas/flp.schema.json`; track = kênh, nốt = nốt Pattern trên Playlist; tick @PPQ header → 960 | DONE (9 tệp thật: FL 12.3, 20.8, 21.2.1, 24.1.2, 25.2.3, 25.2.5, 26.1.6, 26.1.7, 26.1.99; kèm automation volume/pan của track; FL 22–23 và ranh giới 20.99 chưa có tệp thật **[VERIFY]**) |
+| REQ-FMT-09 | `.logicx` (gói) / `ProjectData` | Logic Pro: schema dựng sẵn trên engine nhị phân (D-80); nhận `ProjectData` theo magic `23 47 C0 AB` hoặc ZIP chứa gói; track, nốt, tempo, nhịp, marker, fader/pan tĩnh. Thiết kế: [CLOSED-DAW-FORMATS](../../parser/CLOSED-DAW-FORMATS.md) | TODO (T-151) |
+| REQ-FMT-10 | `.ptx` / `.ptf` | Pro Tools 7–12 little-endian: giải XOR khai báo, track MIDI, nốt; tempo chưa giải mã → tempo dự phòng có cảnh báo (D-80) | TODO (T-152) |
+| REQ-FMT-11 | `.cpr` | Cubase/Nuendo giai đoạn 1: phiên bản, tên kênh, tempo đầu, nhịp đầu, fader/pan tĩnh; chưa có nốt (`WARN_CPR_NO_NOTES`, hướng dẫn xuất DAWproject/MIDI) (D-80) | TODO (T-153) |

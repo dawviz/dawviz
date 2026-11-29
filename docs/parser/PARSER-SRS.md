@@ -21,6 +21,9 @@ Ngoài phạm vi: audio clip, plugin/automation ngoài tempo và nhịp, ghi fil
 | REQ-FMT-06 | binary theo schema | JSON schema mô tả byte → AST (cho `.bwproject` khi có mẫu) | DONE (schema demo); `.bwproject` TODO |
 | REQ-FMT-07 | `.bwproject` (không schema); `.flp` sai magic | Báo "chưa hỗ trợ"/sai nội dung kèm hướng dẫn (xuất `.dawproject`) | DONE |
 | REQ-FMT-08 | `.flp` | FL Studio ≥ 12 (cả dạng ZIP): schema dựng sẵn `schemas/flp.schema.json`; track = kênh, nốt = nốt Pattern trên Playlist; tick @PPQ header → 960 | DONE (9 tệp thật: FL 12.3, 20.8, 21.2.1, 24.1.2, 25.2.3, 25.2.5, 26.1.6, 26.1.7, 26.1.99; kèm automation volume/pan của track; FL 22–23 và ranh giới 20.99 chưa có tệp thật **[VERIFY]**) |
+| REQ-FMT-09 | `.logicx` (gói) / `ProjectData` | Logic Pro: schema dựng sẵn trên engine nhị phân (D-80); nhận `ProjectData` theo magic `23 47 C0 AB` hoặc ZIP chứa gói; track, nốt, tempo, nhịp, marker, fader/pan tĩnh. Thiết kế: [CLOSED-DAW-FORMATS](CLOSED-DAW-FORMATS.md) | TODO (T-151) |
+| REQ-FMT-10 | `.ptx` / `.ptf` | Pro Tools 7–12 little-endian: giải XOR khai báo, track MIDI, nốt; tempo chưa giải mã → tempo dự phòng có cảnh báo (D-80) | TODO (T-152) |
+| REQ-FMT-11 | `.cpr` | Cubase/Nuendo giai đoạn 1: phiên bản, tên kênh, tempo đầu, nhịp đầu, fader/pan tĩnh; chưa có nốt (`WARN_CPR_NO_NOTES`, hướng dẫn xuất DAWproject/MIDI) (D-80) | TODO (T-153) |
 
 ## 3. Yêu cầu chức năng
 
@@ -105,6 +108,7 @@ Ngoài phạm vi: audio clip, plugin/automation ngoài tempo và nhịp, ghi fil
 - **REQ-BIN-03** Biểu thức do bộ phân tích riêng đánh giá; hàm trắng `min max floor ceil round abs len beatsToTicks clamp`; tên `__proto__`, `constructor`, `prototype` bị cấm; có ngân sách phép tính (5e7), nút, độ sâu.
 - **REQ-BIN-04** Schema sai → `ERR_SCHEMA_INVALID`; file không khớp `magic` → `ERR_UNSUPPORTED_FORMAT`; schema được chọn theo `extensions` + `magic`; schema người dùng nạp được ưu tiên hơn schema dựng sẵn.
 - **REQ-BIN-05** (D-62) Hỗ trợ định dạng dòng sự kiện có trạng thái ngầm: `$last` trong phần tử mảng (phần tử liền trước); `ast.index` dựng bảng tra một lần (`list` | `collect` | khoá → giá trị cuối) dùng như biến `tên[khoá]`; `inner` lồng trong `each` (flatMap, `inner` không phải mảng = rỗng); `ast.warnings[]` `{when, code: WARN_*, message}`; `ast.sourceFormat`, `ast.sourceVersion`; hàm trắng `splitNum(chuỗi, ngăn, i)` và `basename(đường_dẫn)`; `tracks.let` (biến riêng của track) và `tracks.automation[]` (`kind` volume|pan|mute, `each/inner`, `tick`, `value`) cho lane `{kind, points}` đã sắp theo tick (trùng tick: điểm sau thắng) kèm `timeSeconds` theo TempoMap. Không nới lỏng ràng buộc an toàn của REQ-BIN-02/03.
+- **REQ-BIN-07** (D-80, kế hoạch T-150) Mở rộng engine cho định dạng đóng, mọi mục là khai báo có giới hạn: `transform: xorKeystream` (một lần, cùng cỡ), mảng `scan` (byte dẫn + biểu thức kiểm, lần thử hụt tính vào `maxBinaryNodes`), hàm `find`, kiểu `uint` 1–6 byte, schema chỉ theo magic, chọn một entry trong ZIP (`container.zip`), hàm `rtfText`; sau đó bảng lớp `classRef` cho Cubase. Chi tiết: [CLOSED-DAW-FORMATS §5](CLOSED-DAW-FORMATS.md).
 - **REQ-BIN-06** (D-62) Schema dựng sẵn `schemas/flp.schema.json` (sinh sang `packages/binary/src/builtin-schemas.js` bằng `node scripts/gen-builtin-schemas.mjs`; test kiểm hai bên khớp). Xem REQ-FMT-08.
 
 ### 3.10 So sánh kiểm chứng (KPI-01)
@@ -132,7 +136,7 @@ Cảnh báo: `WARN_TEMPO_FALLBACK`, `WARN_TEMPO_MIDI_DEFAULT`, `WARN_TEMPO_OVERR
 - **REQ-NFR-03** Đầu vào không tin cậy: không đệ quy không giới hạn, không vòng lặp vô hạn (mọi vòng lặp loop/mảng có chốt chặn).
 
 ## 6. Câu hỏi mở / cần dữ liệu
-- OI-01 (đã giải quyết một phần: 2 dự án Reaper thật có MIDI nhúng và 1 dự án có `.mid` ngoài thật; `IGNTEMPO 1` đã có dự án thật (BigProject4b), thiếu đối chứng độc lập từng nốt; còn thiếu envelope cong; HASDATA ≠ QN đã xử lý bằng guard clause, không cần mẫu); OI-02 `.dawproject` xuất thật từ Bitwig; OI-03 clip Ableton có `StartRelative ≠ 0`; OI-04 cặp (dự án, MIDI xuất từ DAW) cho KPI-01; OI-05 file `.bwproject` mẫu; OI-06 nhịp Ableton ≠ 4/4 để xác nhận công thức enum.
+- OI-01 (đã giải quyết một phần: 2 dự án Reaper thật có MIDI nhúng và 1 dự án có `.mid` ngoài thật; `IGNTEMPO 1` đã có dự án thật (BigProject4b), thiếu đối chứng độc lập từng nốt; còn thiếu envelope cong; HASDATA ≠ QN đã xử lý bằng guard clause, không cần mẫu); OI-02 `.dawproject` xuất thật từ Bitwig; OI-03 clip Ableton có `StartRelative ≠ 0`; OI-04 cặp (dự án, MIDI xuất từ DAW) cho KPI-01; OI-05 file `.bwproject` mẫu; OI-06 nhịp Ableton ≠ 4/4 để xác nhận công thức enum; OI-21 tệp Logic, Pro Tools, Cubase thật cho REQ-FMT-09…11 ([CLOSED-DAW-FORMATS §6](CLOSED-DAW-FORMATS.md)).
 
 ## 7. Lệch so với SRS gốc v0.2
 Mốc clip = `LoopStart + StartRelative`; AST thêm `sourcePPQ`, `tempoSource`, `note.channel`, `track.sourceId`, `sourceFormat` thêm `alp`/`custom_binary`; `maxUnzippedBytes` 300 MB thay vì 500 MB (giới hạn chuỗi V8); thêm `ERR_SCHEMA_INVALID`, `ERR_NO_SUPPORTED_ENV`; `.als` Session View bị bỏ qua (có đếm và cảnh báo `WARN_SESSION_CLIPS_IGNORED`).

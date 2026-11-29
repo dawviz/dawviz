@@ -84,14 +84,14 @@ node plugins/dawviz/skills/dawviz/scripts/dawviz.mjs --help   # điều khiển 
 <!-- sync:begin docs-index -->
 <!-- Khối này do scripts/sync-docs.mjs sinh ra; đừng sửa tay. -->
 
-Có 27 tài liệu, 381 mảnh. Mỗi mục là **một tệp nhỏ**; chỉ mở mảnh cần dùng. Mọi heading (kể cả cấp thấp) và neo `#…`: [docs/split/HEADINGS.md](docs/split/HEADINGS.md). Tìm nhanh: `node scripts/sync-docs.mjs --find "từ khóa"`.
+Có 28 tài liệu, 388 mảnh. Mỗi mục là **một tệp nhỏ**; chỉ mở mảnh cần dùng. Mọi heading (kể cả cấp thấp) và neo `#…`: [docs/split/HEADINGS.md](docs/split/HEADINGS.md). Tìm nhanh: `node scripts/sync-docs.mjs --find "từ khóa"`.
 
 ### BRD.md — TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)
 
 Nguồn: `docs/product/BRD.md` · [thứ tự đọc](docs/split/BRD/_index.md)
 
 - [DỰ ÁN: TRÌNH TRỰC QUAN HÓA DỮ LIỆU DỰ ÁN ÂM NHẠC & XUẤT VIDEO TRÊN TRÌNH DUYỆT (BROWSER-BASED DAW VISUALIZER STUDIO)](docs/split/BRD/du-an-trinh-truc-quan-hoa-du-lieu-du-an-am-nhac.md) · 0.5k
-- [DỰ ÁN: TRÌNH TRỰC QUAN HÓA DỮ LIỆU DỰ ÁN ÂM NHẠC & XUẤT VIDEO TRÊN TRÌNH DUYỆT (BROWSER-BASED DAW VISUALIZER STUDIO) › Lịch sử phiên bản](docs/split/BRD/lich-su-phien-ban.md) · 5.5k
+- [DỰ ÁN: TRÌNH TRỰC QUAN HÓA DỮ LIỆU DỰ ÁN ÂM NHẠC & XUẤT VIDEO TRÊN TRÌNH DUYỆT (BROWSER-BASED DAW VISUALIZER STUDIO) › Lịch sử phiên bản](docs/split/BRD/lich-su-phien-ban.md) · 5.6k
 - [DỰ ÁN: TRÌNH TRỰC QUAN HÓA DỮ LIỆU DỰ ÁN ÂM NHẠC & XUẤT VIDEO TRÊN TRÌNH DUYỆT (BROWSER-BASED DAW VISUALIZER STUDIO) › Quy ước nhãn trong tài liệu](docs/split/BRD/quy-uoc-nhan-trong-tai-lieu.md) · 0.4k
 - [1. THÔNG TIN CHUNG & BỐI CẢNH DỰ ÁN](docs/split/BRD/1-thong-tin-chung-boi-canh-du-an.md) · 1.8k
 - [2. MỤC TIÊU KINH DOANH, CHỈ SỐ ĐO LƯỜNG & YÊU CẦU NGHIỆP VỤ](docs/split/BRD/2-muc-tieu-kinh-doanh-chi-so-do-luong-yeu-cau-ng.md) · 4.8k
@@ -102,8 +102,8 @@ Nguồn: `docs/product/BRD.md` · [thứ tự đọc](docs/split/BRD/_index.md)
 - [4. PHẠM VI DỰ ÁN (PROJECT SCOPE) › 4.2. Ngoài phạm vi phiên bản 1.0 (Out-of-Scope)](docs/split/BRD/4-2-ngoai-pham-vi-phien-ban-1-0-out-of-scope.md) · 1.2k
 - [5. PHÂN TÍCH RỦI RO & PHƯƠNG ÁN GIẢM THIỂU (RISK MANAGEMENT)](docs/split/BRD/5-phan-tich-rui-ro-phuong-an-giam-thieu-risk-man.md) · 4.3k
 - [6. GIẢ ĐỊNH (ASSUMPTIONS)](docs/split/BRD/6-gia-dinh-assumptions.md) · 0.6k
-- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](docs/split/BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 46.5k
-- [8. CÁC VẤN ĐỀ CÒN MỞ (OPEN ISSUES)](docs/split/BRD/8-cac-van-de-con-mo-open-issues.md) · 7.8k
+- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](docs/split/BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 47.5k
+- [8. CÁC VẤN ĐỀ CÒN MỞ (OPEN ISSUES)](docs/split/BRD/8-cac-van-de-con-mo-open-issues.md) · 8.1k
 
 ### SRS.md — ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)
 
@@ -437,7 +437,7 @@ Nguồn: `docs/parser/PARSER-SRS.md` · [thứ tự đọc](docs/split/PARSER-SR
 
 - [SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer (mở đầu)](docs/split/PARSER-SRS/srs-dac-ta-yeu-cau-thu-vien-parser-daw-visualize.md) · 0.4k
 - [1. Mục đích và phạm vi](docs/split/PARSER-SRS/1-muc-dich-va-pham-vi.md) · 0.5k
-- [2. Định dạng hỗ trợ](docs/split/PARSER-SRS/2-dinh-dang-ho-tro.md) · 1.6k
+- [2. Định dạng hỗ trợ](docs/split/PARSER-SRS/2-dinh-dang-ho-tro.md) · 2.3k
 - [3. Yêu cầu chức năng › 3.1 Chung (core)](docs/split/PARSER-SRS/3-1-chung-core.md) · 0.7k
 - [3. Yêu cầu chức năng › 3.2 Giới hạn và an toàn (REQ-PARSER-00)](docs/split/PARSER-SRS/3-2-gioi-han-va-an-toan-req-parser-00.md) · 0.8k
 - [3. Yêu cầu chức năng › 3.3 Tempo và thời gian](docs/split/PARSER-SRS/3-3-tempo-va-thoi-gian.md) · 0.7k
@@ -446,11 +446,11 @@ Nguồn: `docs/parser/PARSER-SRS.md` · [thứ tự đọc](docs/split/PARSER-SR
 - [3. Yêu cầu chức năng › 3.6 Reaper (.rpp) — VERIFY](docs/split/PARSER-SRS/3-6-reaper-rpp-verify.md) · 4.6k
 - [3. Yêu cầu chức năng › 3.7 DAWproject](docs/split/PARSER-SRS/3-7-dawproject.md) · 0.7k
 - [3. Yêu cầu chức năng › 3.8 MIDI](docs/split/PARSER-SRS/3-8-midi.md) · 0.4k
-- [3. Yêu cầu chức năng › 3.9 Binary theo schema](docs/split/PARSER-SRS/3-9-binary-theo-schema.md) · 1.6k
+- [3. Yêu cầu chức năng › 3.9 Binary theo schema](docs/split/PARSER-SRS/3-9-binary-theo-schema.md) · 2.1k
 - [3. Yêu cầu chức năng › 3.10 So sánh kiểm chứng (KPI-01)](docs/split/PARSER-SRS/3-10-so-sanh-kiem-chung-kpi-01.md) · 0.3k
 - [4. Mã lỗi](docs/split/PARSER-SRS/4-ma-loi.md) · 1.0k
 - [5. Yêu cầu phi chức năng](docs/split/PARSER-SRS/5-yeu-cau-phi-chuc-nang.md) · 0.3k
-- [6. Câu hỏi mở / cần dữ liệu](docs/split/PARSER-SRS/6-cau-hoi-mo-can-du-lieu.md) · 0.5k
+- [6. Câu hỏi mở / cần dữ liệu](docs/split/PARSER-SRS/6-cau-hoi-mo-can-du-lieu.md) · 0.6k
 - [7. Lệch so với SRS gốc v0.2](docs/split/PARSER-SRS/7-lech-so-voi-srs-goc-v0-2.md) · 0.4k
 
 ### PARSER-SDD.md — SDD — Thiết kế phần mềm: Thư viện parser DAW Visualizer
@@ -491,6 +491,18 @@ Nguồn: `docs/parser/PARSER-TDD.md` · [thứ tự đọc](docs/split/PARSER-TD
 - [6. Kiểm thử thủ công trình duyệt](docs/split/PARSER-TDD/6-kiem-thu-thu-cong-trinh-duyet.md) · 0.4k
 - [7. Quy ước viết test mới](docs/split/PARSER-TDD/7-quy-uoc-viet-test-moi.md) · 0.4k
 - [8. Tiêu chí chấp nhận](docs/split/PARSER-TDD/8-tieu-chi-chap-nhan.md) · 0.2k
+
+### CLOSED-DAW-FORMATS.md — Logic Pro, Pro Tools, Cubase: định dạng đóng và kế hoạch đọc bằng schema **[ĐỀ XUẤT, D-80]**
+
+Nguồn: `docs/parser/CLOSED-DAW-FORMATS.md` · [thứ tự đọc](docs/split/CLOSED-DAW-FORMATS/_index.md)
+
+- [Logic Pro, Pro Tools, Cubase: định dạng đóng và kế hoạch đọc bằng schema **[ĐỀ XUẤT, D-80]** (mở đầu)](docs/split/CLOSED-DAW-FORMATS/logic-pro-pro-tools-cubase-dinh-dang-dong-va-ke.md) · 0.6k
+- [1. Nguyên tắc (D-80)](docs/split/CLOSED-DAW-FORMATS/1-nguyen-tac-d-80.md) · 1.3k
+- [2. Nguồn đã kiểm (2026-11-29)](docs/split/CLOSED-DAW-FORMATS/2-nguon-da-kiem-2026-11-29.md) · 2.3k
+- [3. Tóm tắt định dạng](docs/split/CLOSED-DAW-FORMATS/3-tom-tat-dinh-dang.md) · 5.0k
+- [4. Ánh xạ vào AST](docs/split/CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md) · 0.8k
+- [5. Engine nhị phân: phần cần thêm (T-150)](docs/split/CLOSED-DAW-FORMATS/5-engine-nhi-phan-phan-can-them-t-150.md) · 1.5k
+- [6. Kế hoạch](docs/split/CLOSED-DAW-FORMATS/6-ke-hoach.md) · 1.1k
 
 ### I18N.md — Đa ngôn ngữ (i18n) và đóng góp bản dịch / Localization & translation guide
 
