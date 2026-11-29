@@ -1,6 +1,6 @@
 # Chỉ mục WIDGET-REVAMP.md — Tu sửa widget và mở rộng sáng tạo (đợt 2026-11-26)
 
-nguồn: `WIDGET-REVAMP.md` (sha1 92081d1003)
+nguồn: `WIDGET-REVAMP.md` (sha1 810575b174)
 
 | # | Mục | File | Ký tự | ID |
 |---|---|---|---|---|
@@ -10,7 +10,7 @@ nguồn: `WIDGET-REVAMP.md` (sha1 92081d1003)
 | 3 | 2. Ẩn hẳn thuộc tính không áp dụng (D-72, T-125) | [2-an-han-thuoc-tinh-khong-ap-dung-d-72-t-125.md](2-an-han-thuoc-tinh-khong-ap-dung-d-72-t-125.md) | 574 | D-72 |
 | 4 | 3. Kiểu chữ dùng chung (D-73, T-126) | [3-kieu-chu-dung-chung-d-73-t-126.md](3-kieu-chu-dung-chung-d-73-t-126.md) | 1489 | D-73, REQ-GRAPHICS-18 |
 | 5 | 4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) > 4.1 Lớp Hình (`SHAPE`, T-134) | [4-1-lop-hinh-shape-t-134.md](4-1-lop-hinh-shape-t-134.md) | 1748 |  |
-| 6 | 4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) > 4.2 Bút và Cọ trên sân khấu (T-135) | [4-2-but-va-co-tren-san-khau-t-135.md](4-2-but-va-co-tren-san-khau-t-135.md) | 869 |  |
+| 6 | 4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) > 4.2 Bút và Cọ trên sân khấu (T-135) | [4-2-but-va-co-tren-san-khau-t-135.md](4-2-but-va-co-tren-san-khau-t-135.md) | 1437 |  |
 | 7 | 4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) > 4.3 Gắn nhạc nhanh (T-137) | [4-3-gan-nhac-nhanh-t-137.md](4-3-gan-nhac-nhanh-t-137.md) | 1447 |  |
 | 8 | 4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) > 4.4 Mặt nạ lớp (D-75, T-136) | [4-4-mat-na-lop-d-75-t-136.md](4-4-mat-na-lop-d-75-t-136.md) | 1463 | D-75, WARN_MATTE_ |
 | 9 | 4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) > 4.5 Không làm trong DawViz (dùng phần mềm dựng hình) | [4-5-khong-lam-trong-dawviz-dung-phan-mem-dung-hi.md](4-5-khong-lam-trong-dawviz-dung-phan-mem-dung-hi.md) | 566 |  |

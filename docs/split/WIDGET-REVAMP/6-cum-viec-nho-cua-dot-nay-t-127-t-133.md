@@ -4,8 +4,8 @@ doc_title: "Tu sửa widget và mở rộng sáng tạo (đợt 2026-11-26)"
 section: "6. Cụm việc nhỏ của đợt này (T-127…T-133)"
 path: "6. Cụm việc nhỏ của đợt này (T-127…T-133)"
 chunk: 6-cum-viec-nho-cua-dot-nay-t-127-t-133.md
-source_lines: 198-209
-source_sha1: 92081d1003
+source_lines: 200-211
+source_sha1: 810575b174
 ids: []
 ---
 ## 6. Cụm việc nhỏ của đợt này (T-127…T-133)

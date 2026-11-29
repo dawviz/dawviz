@@ -236,6 +236,10 @@ Mọi component dùng token màu qua lớp Tailwind (`bg-surface`, `text-muted`,
 - **Nút bật/tắt nhỏ** (`.tog`, 24 px): bật = nền `selection` + vòng `line-strong` + chữ đậm. Dùng cho mắt, khoá, S, lọc Timeline, "vừa cả bài". **Ngoại lệ có chủ ý:** đồng hồ animate và ◆ tại vạch phát trên Timeline *không* dùng kiểu bật này (quá nặng khi lặp mỗi dòng): bật = biểu tượng `text` (tắt: `text-faint`), ◆ tô kín khi có keyframe tại vạch phát.
 - **Nút chia đoạn** (`.seg` / `.seg-btn`, vai trò radio): ô đang chọn nền `surface-raised` + vòng `line-strong` + chữ đậm; màu trung tính, không màu nhấn.
 
+### Thanh công cụ vẽ và lớp vẽ (`DrawToolbar`, `DrawLayer`, T-135)
+- **Thanh công cụ** ở dòng thông số trên khung, trước bộ chọn tỉ lệ: một `.seg` vai trò radio gồm năm nút chỉ biểu tượng 14 px (Chọn, Bút, Cọ, Chữ nhật, Elip), tên và phím tắt ở `title`/`aria-label`; đang dùng công cụ vẽ thì thêm `ColorField` kiểu `compact` cho màu nét, màu tô, `NumberField` rộng 64 px cho độ dày, và nút ghost **Lớp mới** khi nét sẽ thêm vào lớp đang chọn. Không màu nhấn (One Signal).
+- **Lớp vẽ** là SVG phủ khung theo toạ độ thiết kế như `EditorOverlay`, không vào video. Mọi nét phụ (khung kéo, đường nối tới con trỏ, đường của lớp đang sửa điểm, tay nắm) dùng token `guide`; nét đang vẽ xem trước bằng chính màu và độ dày sẽ lưu. Điểm neo vuông 8 px, tay nắm tròn 8 px, nền trắng viền `guide` (như tay nắm co giãn); điểm đang chọn tô `guide`.
+
 ### Ô nhập
 - **Ô số** (`NumberField`): nền `surface-raised`, viền `line-control`, chữ số đều căn phải, cao 24 px; kéo trên ô để đổi (Shift ×10, Alt ×0,1), gõ phép tính/đơn vị; lỗi hiện chữ + biểu tượng, viền `danger`.
 - **Ô cao độ** (`PitchField`, T-129): chính là `NumberField` với `format`/`parse` riêng: lưu số MIDI 0–127 nhưng hiện và nhận tên nốt (`C#3`), kéo theo nửa cung; dùng mẫu này cho mọi ô số cần hiện giá trị bằng chữ.

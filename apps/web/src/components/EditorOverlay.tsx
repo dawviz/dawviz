@@ -21,6 +21,8 @@ interface Props {
   name(id: string): string;
   /** Nâng cao: điểm neo kéo được trên khung. Ở Cơ bản điểm neo chỉ để nhìn, để cú nắm giữa widget luôn là "di chuyển". */
   advanced: boolean;
+  /** Nhấp đúp một lớp: vào chế độ sửa điểm (lớp Hình vẽ bằng Bút/Cọ, T-135). Editor quyết định lớp nào sửa được. */
+  onEditPoints?(id: string): void;
 }
 
 type Drag =
@@ -45,7 +47,7 @@ const frac = (h: Handle): [number, number] => [h.includes('w') ? 0 : h.includes(
 /** Neo hút về 9 điểm chuẩn (góc, cạnh giữa, tâm) khi cách dưới ngưỡng; Alt tắt. */
 const snapFrac = (v: number, th: number) => { for (const k of [0, 0.5, 1]) if (Math.abs(v - k) <= th) return k; return v; };
 
-export function EditorOverlay({ scene, cssWidth, selected, locked, onSelect, onLayouts, name, advanced }: Props) {
+export function EditorOverlay({ scene, cssWidth, selected, locked, onSelect, onLayouts, name, advanced, onEditPoints }: Props) {
   const { i18n } = useI18n();
   const gesture = useContext(GestureContext);
   const svg = useRef<SVGSVGElement>(null);
@@ -192,7 +194,9 @@ export function EditorOverlay({ scene, cssWidth, selected, locked, onSelect, onL
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={end} onPointerCancel={end} onPointerLeave={() => { if (!drag.current) setHover(null); }}
         onDoubleClick={(e) => {
           const t = (e.target as Element).getAttribute('data-handle');
-          if (t === 'rotate' && sel.length) { gesture.begin(); onLayouts(Object.fromEntries(sel.map((w) => [w.id, { rotation: 0 }]))); gesture.end(); }
+          if (t === 'rotate' && sel.length) { gesture.begin(); onLayouts(Object.fromEntries(sel.map((w) => [w.id, { rotation: 0 }]))); gesture.end(); return; }
+          const hit = !t && onEditPoints ? hitTest(framed, toPt(e), locked) : null;
+          if (hit) onEditPoints!(hit.id);
         }}>
         <g fill="none" stroke="rgb(var(--guide))" vectorEffect="non-scaling-stroke">
           {/* Khung mờ của mọi widget: widget chưa có dữ liệu vẫn thấy chỗ của nó ở Edit Mode (SRS 3.4). */}

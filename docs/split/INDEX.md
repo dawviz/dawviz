@@ -287,7 +287,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [2. Ẩn hẳn thuộc tính không áp dụng (D-72, T-125)](WIDGET-REVAMP/2-an-han-thuoc-tinh-khong-ap-dung-d-72-t-125.md) · 574 ký tự
 - [3. Kiểu chữ dùng chung (D-73, T-126)](WIDGET-REVAMP/3-kieu-chu-dung-chung-d-73-t-126.md) · 1489 ký tự
 - [4.1 Lớp Hình (`SHAPE`, T-134)](WIDGET-REVAMP/4-1-lop-hinh-shape-t-134.md) · 1748 ký tự
-- [4.2 Bút và Cọ trên sân khấu (T-135)](WIDGET-REVAMP/4-2-but-va-co-tren-san-khau-t-135.md) · 869 ký tự
+- [4.2 Bút và Cọ trên sân khấu (T-135)](WIDGET-REVAMP/4-2-but-va-co-tren-san-khau-t-135.md) · 1437 ký tự
 - [4.3 Gắn nhạc nhanh (T-137)](WIDGET-REVAMP/4-3-gan-nhac-nhanh-t-137.md) · 1447 ký tự
 - [4.4 Mặt nạ lớp (D-75, T-136)](WIDGET-REVAMP/4-4-mat-na-lop-d-75-t-136.md) · 1463 ký tự
 - [4.5 Không làm trong DawViz (dùng phần mềm dựng hình)](WIDGET-REVAMP/4-5-khong-lam-trong-dawviz-dung-phan-mem-dung-hi.md) · 566 ký tự

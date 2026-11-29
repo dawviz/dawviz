@@ -17,6 +17,7 @@ import { TextPanel } from '../src/components/TextPanel.tsx';
 import { ExportDialog } from '../src/components/ExportDialog.tsx';
 import { DeviceLatency } from '../src/components/DeviceLatency.tsx';
 import { BackgroundSection } from '../src/components/BackgroundSection.tsx';
+import { DrawToolbar, DEFAULT_DRAW_OPTS, type DrawTool } from '../src/components/DrawLayer.tsx';
 import { summarize, addProfile, DEFAULT_DEVICE_PREFS, serializeProfile, type DevicePrefs } from '../src/lib/latencyCalibration.ts';
 import type { Calibration, CalStatus } from '../src/lib/calibrationRunner.ts';
 import { synthAst } from '../../../packages/render-core/test/helpers.ts';
@@ -1119,5 +1120,22 @@ describe('useFlip (T-127): hàng trượt khi đổi thứ tự', () => {
       rerender(<List order={['b', 'a']} />);
       expect(calls).toHaveLength(0);
     } finally { restore(); }
+  });
+});
+
+describe('Thanh công cụ vẽ (T-135)', () => {
+  it('năm công cụ là radio có phím tắt; ô màu/độ dày chỉ hiện khi đang vẽ; Lớp mới chỉ với Bút/Cọ khi có lớp nhận nét', () => {
+    const picked: DrawTool[] = [];
+    const ui = (tool: DrawTool, canNewLayer = false) => <I18nProvider><DrawToolbar tool={tool} onTool={(t) => picked.push(t)} opts={DEFAULT_DRAW_OPTS} onOpts={() => {}} canNewLayer={canNewLayer} onNewLayer={() => {}} /></I18nProvider>;
+    const r = render(ui('select'));
+    expect(screen.getAllByRole('radio')).toHaveLength(5);
+    expect(screen.getByTestId('tool-pen').getAttribute('aria-keyshortcuts')).toBe('P');
+    expect(screen.queryByTestId('draw-width')).toBeNull();
+    fireEvent.click(screen.getByTestId('tool-brush')); expect(picked).toEqual(['brush']);
+    r.rerender(ui('brush', true));
+    expect(screen.getByTestId('tool-brush').getAttribute('aria-checked')).toBe('true');
+    expect(screen.getByTestId('draw-width')).toBeTruthy(); expect(screen.getByTestId('draw-new-layer')).toBeTruthy();
+    r.rerender(ui('rect', true));
+    expect(screen.queryByTestId('draw-new-layer')).toBeNull();
   });
 });

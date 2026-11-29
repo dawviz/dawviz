@@ -105,7 +105,19 @@ Mỗi tệp tối đa 20 MB, ảnh tối đa 8192 px ở cạnh dài, cả phiê
 
 **Sprite sheet** (Nâng cao): ảnh gồm nhiều khung xếp theo lưới. Đặt **Số cột sprite**, **Số hàng sprite**, **Số khung dùng** và **Khung mỗi giây**; widget chạy lần lượt các khung (đọc theo hàng) từ lúc widget bắt đầu hiện, **Lặp lại** hoặc dừng ở khung cuối. Tắt **Làm mượt khi phóng** cho ảnh pixel art.
 
-Lớp **Hình** (cũng ở **Thêm**) vẽ hình học không cần tệp: **Chữ nhật** (có **Bo góc**), **Elip**, **Đa giác**, **Sao** (**Số cạnh / số cánh**, **Bán kính trong**), **Đường thẳng** và **Đường tự do (Bút)** (đường do công cụ Bút vẽ; bản này mới mở được từ preset). Mục **Tô và viền** có **Màu tô**, **Màu viền**, **Độ dày viền** và ở Nâng cao **Đầu nét**, **Góc nối**. Mục **Cắt nét** chỉ vẽ một phần đường viền: **Cắt nét · Đầu** và **Cắt nét · Cuối** từ 0 tới 1 theo độ dài đường, **Cắt nét · Dời** quay phần được vẽ quanh hình kín. Ví dụ: Elip chỉ có viền, gắn **Cắt nét · Cuối** **Theo nhạc** vào **Tiến độ bài** là một vòng tiến độ; Đường thẳng làm vậy là thanh tiến độ. Mục **Phát sáng** làm hình toả sáng (hình tự thu vào để nét và quầng sáng không bị cắt ở mép). Mục **Lặp** nhân hình thành **Lưới** hoặc **Quanh tâm** (hoa văn). Mọi ô số và màu của Hình gắn **Theo nhạc** được, ví dụ độ phát sáng theo **Âm trầm của âm thanh** hay **Nốt trầm vừa chạm**; kết hợp với **Hoà trộn: Cộng sáng** để ánh sáng cộng dồn trên nền tối.
+Lớp **Hình** (cũng ở **Thêm**) vẽ hình học không cần tệp: **Chữ nhật** (có **Bo góc**), **Elip**, **Đa giác**, **Sao** (**Số cạnh / số cánh**, **Bán kính trong**), **Đường thẳng** và **Đường tự do (Bút)** (đường vẽ bằng Bút hoặc Cọ, xem mục dưới). Mục **Tô và viền** có **Màu tô**, **Màu viền**, **Độ dày viền** và ở Nâng cao **Đầu nét**, **Góc nối**. Mục **Cắt nét** chỉ vẽ một phần đường viền: **Cắt nét · Đầu** và **Cắt nét · Cuối** từ 0 tới 1 theo độ dài đường, **Cắt nét · Dời** quay phần được vẽ quanh hình kín. Ví dụ: Elip chỉ có viền, gắn **Cắt nét · Cuối** **Theo nhạc** vào **Tiến độ bài** là một vòng tiến độ; Đường thẳng làm vậy là thanh tiến độ. Mục **Phát sáng** làm hình toả sáng (hình tự thu vào để nét và quầng sáng không bị cắt ở mép). Mục **Lặp** nhân hình thành **Lưới** hoặc **Quanh tâm** (hoa văn). Mọi ô số và màu của Hình gắn **Theo nhạc** được, ví dụ độ phát sáng theo **Âm trầm của âm thanh** hay **Nốt trầm vừa chạm**; kết hợp với **Hoà trộn: Cộng sáng** để ánh sáng cộng dồn trên nền tối.
+
+### Bút và Cọ
+
+Thanh công cụ ở trên khung (cạnh nút đổi tỉ lệ) có **Chọn** (V), **Bút** (P), **Cọ** (B), **Chữ nhật** (M) và **Elip** (L). Khi đang dùng một công cụ vẽ, cạnh thanh có **Màu nét**, **Màu tô** (để độ trong suốt 0 thì không tô) và **Độ dày nét** cho hình vẽ tiếp theo; vẽ xong thì đổi màu, độ dày và mọi thứ khác ở cột phải như mọi lớp Hình.
+
+- **Cọ:** kéo chuột để vẽ tự do. Thả chuột thì nét được làm gọn và làm trơn. Vẽ một vòng về gần điểm đầu thì đường tự khép.
+- **Bút:** nhấp để đặt điểm; nhấp rồi kéo để uốn cong (kéo ra tay nắm). Nhấp lại điểm đầu để khép đường. Enter, Esc hoặc nhấp đúp để kết thúc đường hở; Backspace bỏ điểm vừa đặt.
+- **Chữ nhật**, **Elip:** kéo để vẽ (giữ Shift cho hình vuông, hình tròn). Vẽ xong thì về công cụ **Chọn**.
+- Đang chọn một lớp **Đường tự do** thì nét mới được thêm vào lớp đó, khung lớp tự nới cho vừa. Bấm **Lớp mới** trên thanh công cụ để nét tiếp theo thành một lớp riêng (ví dụ mắt trái, mắt phải), rồi gom bằng Ctrl+G nếu muốn. Lớp đang xoay, có widget cha, có chuyển động hoặc có hoạt hình vị trí, cỡ, tỉ lệ thì nét mới luôn thành lớp mới.
+- **Sửa điểm:** nhấp đúp một lớp Đường tự do. Kéo điểm vuông để dời điểm (tay nắm đi theo), kéo điểm tròn để uốn (giữ Alt để chỉ kéo một bên tay nắm), Delete xoá điểm đang chọn, Esc hoặc nhấp ra ngoài để thoát.
+
+Mỗi nét, mỗi hình và mỗi lần kéo điểm là một bước hoàn tác (Ctrl+Z).
 
 ## Phổ tần (Spectrum)
 

@@ -94,4 +94,11 @@ export const Precomp = (p: P) => <S {...p}><rect x="2.5" y="5" width="8.5" heigh
 /** Khung nét đứt chứa hai khung nhỏ: gỡ precomp. */
 export const PrecompRelease = (p: P) => <S {...p}><rect x="1.5" y="1.5" width="13" height="13" rx="1.5" strokeDasharray="2 1.6" /><rect x="4" y="4" width="3.6" height="3.6" rx=".6" /><rect x="8.4" y="8.4" width="3.6" height="3.6" rx=".6" /></S>;
 /** Cờ đánh dấu: phase. */
+// Bút/Cọ trên sân khấu (T-135)
+export const CursorTool = (p: P) => <S {...p}><path d="M4 2.5v10l2.8-2.6 1.9 4 1.6-.8-1.9-3.9 3.6-.2Z" /></S>;
+export const PenTool = (p: P) => <S {...p}><path d="M8 2 12.5 9.5 8 14 3.5 9.5Z" /><path d="M8 2v6.25" /><circle cx="8" cy="9.25" r="1" /></S>;
+export const BrushTool = (p: P) => <S {...p}><path d="M13.5 2.5 7.5 8.5" /><path d="M7.5 8.5c-2 0-3 1.2-3 2.8 0 1.2-.7 1.9-2 2.2 2.8 1 6.5.4 6.5-3Z" /></S>;
+export const RectTool = (p: P) => <S {...p}><rect x="2.5" y="3.5" width="11" height="9" rx="1" /></S>;
+export const EllipseTool = (p: P) => <S {...p}><ellipse cx="8" cy="8" rx="5.75" ry="4.75" /></S>;
+export const NewLayer = (p: P) => <S {...p}><rect x="2.5" y="4.5" width="9" height="9" rx="1" /><path d="M12.5 1.5v4M10.5 3.5h4" /></S>;
 export const Flag = (p: P) => <S {...p}><path d="M3.5 14.5V2M3.5 2.5h8l-1.8 2.8 1.8 2.7h-8" /></S>;

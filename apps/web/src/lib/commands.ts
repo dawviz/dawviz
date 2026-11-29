@@ -500,8 +500,8 @@ export const patchSnapping = (d: Doc, patch: Partial<SceneDocument['canvas']['sn
 
 // ── timeline lớp và precomp (D-69, T-112) ──
 /** Loại thao tác trên timeline lớp (tên lệnh và nhãn lịch sử). */
-export type LayerEdit = 'moveClips' | 'trimClip' | 'fadeClip' | 'splitLayer' | 'precompose' | 'uncompose' | 'compSpeed';
-const LAYER_LABEL: Record<LayerEdit, string> = { moveClips: 'web.cmd.moveClips', trimClip: 'web.cmd.trimClip', fadeClip: 'web.cmd.fadeClip', splitLayer: 'web.cmd.splitLayer', precompose: 'web.cmd.precompose', uncompose: 'web.cmd.uncompose', compSpeed: 'web.cmd.compSpeed' };
+export type LayerEdit = 'moveClips' | 'trimClip' | 'fadeClip' | 'splitLayer' | 'precompose' | 'uncompose' | 'compSpeed' | 'drawPath';
+const LAYER_LABEL: Record<LayerEdit, string> = { moveClips: 'web.cmd.moveClips', trimClip: 'web.cmd.trimClip', fadeClip: 'web.cmd.fadeClip', splitLayer: 'web.cmd.splitLayer', precompose: 'web.cmd.precompose', uncompose: 'web.cmd.uncompose', compSpeed: 'web.cmd.compSpeed', drawPath: 'web.cmd.drawPath' };
 type LayerState = { widgets: WidgetSpec[]; comps: Record<string, CompSpec> | null; layoutRef: Doc['layoutRef']; propsRef: Doc['propsRef'] };
 /**
  * Thay danh sách lớp (và sổ comp, mốc ↺ nếu có) trong MỘT lệnh: dời/cắt mép/tách thanh, gom precomp (lib/layerTimeline.ts tính danh sách mới).

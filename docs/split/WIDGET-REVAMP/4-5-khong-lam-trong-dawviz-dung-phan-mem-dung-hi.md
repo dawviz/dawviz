@@ -4,8 +4,8 @@ doc_title: "Tu sửa widget và mở rộng sáng tạo (đợt 2026-11-26)"
 section: "4.5 Không làm trong DawViz (dùng phần mềm dựng hình)"
 path: "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) > 4.5 Không làm trong DawViz (dùng phần mềm dựng hình)"
 chunk: 4-5-khong-lam-trong-dawviz-dung-phan-mem-dung-hi.md
-source_lines: 156-159
-source_sha1: 92081d1003
+source_lines: 158-161
+source_sha1: 810575b174
 ids: []
 ---
 ### 4.5 Không làm trong DawViz (dùng phần mềm dựng hình)
