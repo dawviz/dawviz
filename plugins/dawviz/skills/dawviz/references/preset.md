@@ -1,4 +1,4 @@
-# Writing a DawViz preset (scene JSON, schemaVersion 0.10.0)
+# Writing a DawViz preset (scene JSON, schemaVersion 0.11.0)
 
 The preset is the whole video design. The app reads it with a forgiving checker: wrong values fall back to defaults **with a warning**, unknown fields are dropped, and only broken structure is an error. Your goal is a preset with **no warnings**. The full JSON Schema is `presets/schema/scene.schema.json` in the repo; the examples in `../examples/` pass the repo's checker (`npm run preset:check -- --community file.json`).
 
@@ -6,7 +6,7 @@ The preset is the whole video design. The app reads it with a forgiving checker:
 
 ```json
 {
-  "schemaVersion": "0.10.0",
+  "schemaVersion": "0.11.0",
   "presetName": "My video",
   "author": "",
   "canvas": { "aspectRatio": "9:16", "designWidth": 1080, "designHeight": 1920, "backgroundColor": "#0c0e16", "backgroundImageData": null,
@@ -38,6 +38,7 @@ The preset is the whole video design. The app reads it with a forgiving checker:
 - `trackRanges` (optional, max 32): change the track set over time. `[{ "from": 0, "to": 30, "tracks": [0, 2] }]` makes the widget use exactly those track numbers in [from, to) seconds (`to` null or missing = to the end). Outside every range the widget follows `trackMappingMode`; overlapping ranges: the earlier `from` wins. Sheet music ignores it.
 - `parent`: id of another layer in the same list; the child follows the parent's movement, rotation, scale and opacity changes.
 - `blend`: how the layer mixes with what is below: `normal` (default), `multiply`, `screen`, `overlay`, `darken`, `lighten`, `color-dodge`, `color-burn`, `hard-light`, `soft-light`, `difference`, `exclusion`, `hue`, `saturation`, `color`, `luminosity`, `add` (light adds up). A COMP layer passes its mode to inner layers that have none.
+- `matte` (0.11.0): `{ "layer": "<id of a layer in the same list>", "mode": "ALPHA" | "ALPHA_INV" | "LUMA" | "LUMA_INV" }`. The layer only shows inside the matte layer (ALPHA: where it is opaque; LUMA: where it is bright; `_INV`: the opposite), and the matte layer is not drawn itself. Same list only (root or the same comp), no COMP layers on either side, no matte on a matte layer, at most 8 matted layers per frame.
 
 ### Layer types and the properties worth knowing
 
@@ -127,7 +128,7 @@ A precomp is a list of layers stored once in `comps` and placed on the timeline 
 
 ## Checklist before handing over
 
-1. `schemaVersion` is `"0.10.0"`, `canvas` matches the shape the user wants.
+1. `schemaVersion` is `"0.11.0"`, `canvas` matches the shape the user wants.
 2. Every `id` is unique in its list and has no `/`; every `parent` and every COMP `properties.comp` exists.
 3. Every layer box is inside the canvas (unless it slides in on purpose); nothing important overlaps.
 4. Text has a size and a colour that reads on the background; placeholders are from the list above.

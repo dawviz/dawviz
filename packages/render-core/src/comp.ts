@@ -254,6 +254,7 @@ export function flattenScene(scene: SceneDocument): SceneDocument {
       if (prefix) {
         if (w0.parent && ids.has(w0.parent)) w.parent = prefix + w0.parent;
         else if (parentLayer) w.parent = parentLayer; else delete w.parent;
+        if (w0.matte) { if (ids.has(w0.matte.layer)) w.matte = { ...w0.matte, layer: prefix + w0.matte.layer }; else delete w.matte; } // mặt nạ cùng cấp: id cùng tiền tố
       }
       out.push(w);
       const c = compOf(w0), spec = c && scene.comps?.[c.comp];

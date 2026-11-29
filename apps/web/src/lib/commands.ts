@@ -1,7 +1,7 @@
 // Tài liệu có hoàn tác và các lệnh (T-07, Technical Design §6.4). Hàm dựng lệnh nhận `doc` hiện tại để lấy giá trị "trước";
 // trả null khi không có gì đổi (không ghi mục lịch sử rỗng). `redo`/`undo` là hàm thuần trên Doc bất biến.
 import type { Animation, BrightnessConfig, CompSpec, NoteNaming, WidgetMotion, NoteStyle, KeyboardStyle, PianoRollProps, Phase, SceneDocument, TextRef, TextStyleSet, WidgetLayout, WidgetSpec, WidgetVisibility } from '@dawviz/render-core';
-import { ASPECTS, BLEND_MODES, DEFAULT_BACKGROUND, hasMotion, widgetDefaults, type BackgroundImageSpec, type BlendMode } from '@dawviz/render-core';
+import { ASPECTS, BLEND_MODES, DEFAULT_BACKGROUND, MATTE_MODES, hasMotion, matteCandidates, widgetDefaults, type BackgroundImageSpec, type BlendMode, type WidgetMatte } from '@dawviz/render-core';
 import type { Command } from './store.ts';
 import { clampOffsetMs } from './audioMap.ts';
 import { sceneForStyle, videoStyleBase, videoStyleKeyboard, withTrackOverrides } from './videoScenes.ts';
@@ -306,13 +306,18 @@ export const addWidgets = (d: Doc, ws: WidgetSpec[], refs: Doc['propsRef'] = {},
   const after = { comps: Object.keys(comps).length ? { ...(d.scene.comps ?? {}), ...comps } : d.scene.comps, widgets: [...d.scene.widgets, ...ws], propsRef: { ...d.propsRef, ...Object.fromEntries(ws.map((w) => [w.id, refs[w.id] ?? widgetDefaults(w.type)])) } };
   return slice(d, 'duplicateWidgets', 'web.cmd.duplicate', get, set, after, undefined, { n: ws.length, ...(ws.length === 1 ? { widget: ws[0].id } : {}) });
 };
-/** Xoá widget (T-68). Hoàn tác trả widget về đúng chỗ trong tài liệu (giữ thứ tự và zIndex). Con của widget bị xoá thôi có cha (cùng một bước). */
+/** Xoá widget (T-68). Hoàn tác trả widget về đúng chỗ trong tài liệu (giữ thứ tự và zIndex). Con của widget bị xoá thôi có cha, lớp dùng nó làm mặt nạ thôi có mặt nạ (cùng một bước). */
 export const removeWidgets = (d: Doc, ids: readonly string[]): Cmd | null => {
   const del = new Set(ids.filter((id) => d.scene.widgets.some((w) => w.id === id)));
   if (!del.size) return null;
   const get = (x: Doc) => x.scene.widgets;
   const set = (x: Doc, v: WidgetSpec[]) => ({ ...x, scene: { ...x.scene, widgets: v } });
-  const kept = d.scene.widgets.filter((w) => !del.has(w.id)).map((w) => { if (!w.parent || !del.has(w.parent)) return w; const { parent: _p, ...rest } = w; return rest; });
+  const kept = d.scene.widgets.filter((w) => !del.has(w.id)).map((w) => {
+    let o = w;
+    if (o.parent && del.has(o.parent)) { const { parent: _p, ...rest } = o; o = rest; }
+    if (o.matte && del.has(o.matte.layer)) { const { matte: _m, ...rest } = o; o = rest; }
+    return o;
+  });
   return slice(d, 'removeWidgets', 'web.cmd.removeWidget', get, set, kept, undefined, { n: del.size, names: [...del] });
 };
 /** Widget có thể làm cha của `id`: mọi widget khác trừ chính nó và con cháu của nó (tránh vòng lặp). */
@@ -330,6 +335,14 @@ export const setWidgetParent = (d: Doc, widgetId: string, parent: string | null)
   const get = (x: Doc): string | null => x.scene.widgets.find((q) => q.id === widgetId)!.parent ?? null;
   const set = (x: Doc, v: string | null) => withWidget(x, widgetId, (q) => { const { parent: _p, ...rest } = q; return v === null ? rest : { ...rest, parent: v }; });
   return slice(d, 'setWidgetParent', 'web.cmd.widgetParent', get, set, parent, undefined, { widget: widgetId, parent });
+};
+/** Mặt nạ lớp (T-136, D-75): `null` = bỏ. Lớp mặt nạ phải cùng cấp, không phải chính nó hay precomp, không tự có mặt nạ (`matteCandidates`). Hoàn tác được. */
+export const setWidgetMatte = (d: Doc, widgetId: string, matte: WidgetMatte | null): Cmd | null => {
+  if (!d.scene.widgets.some((x) => x.id === widgetId)) return null;
+  if (matte && (!matteCandidates(d.scene.widgets, widgetId).includes(matte.layer) || !(MATTE_MODES as readonly string[]).includes(matte.mode))) return null;
+  const get = (x: Doc): WidgetMatte | null => x.scene.widgets.find((q) => q.id === widgetId)!.matte ?? null;
+  const set = (x: Doc, v: WidgetMatte | null) => withWidget(x, widgetId, (q) => { const { matte: _m, ...rest } = q; return v === null ? rest : { ...rest, matte: { ...v } }; });
+  return slice(d, 'setWidgetMatte', 'web.cmd.widgetMatte', get, set, matte, undefined, { widget: widgetId, ...(matte ? { layer: matte.layer } : {}) });
 };
 /** Chế độ hoà trộn của một lớp (`normal` = bỏ trường). Hoàn tác được. */
 export const setWidgetBlend = (d: Doc, widgetId: string, blend: BlendMode): Cmd | null => {

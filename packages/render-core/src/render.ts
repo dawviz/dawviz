@@ -13,6 +13,7 @@ import { DEFAULT_KEYBOARD_STYLE, DEFAULT_ROLL_GRID, mixHex, noteColor, resolveNo
 import { rgbaOf } from './color.ts';
 import type { PianoRollProps, SceneDocument, WidgetSpec } from './scene.ts';
 import { compositeOf } from './blend.ts';
+import { MAX_MATTES, isInverted, isLuma, lumaToAlpha, resolveMattes, type MatteMode } from './matte.ts';
 import type { Derived, LayoutCtx, PolyPrim, Primitive, RectPrim, TextPrim, WidgetRenderer } from './prims.ts';
 import { HUD_RENDERERS, barPageAt, buildHud, hudOf, isDrumTrack, usesChordPlaceholder, type ChordProps, type HudData } from './hud.ts';
 import { INSIGHT_RENDERERS } from './insight.ts';
@@ -56,6 +57,9 @@ export interface RenderCtx extends Ctx2D {
   createRadialGradient(x0: number, y0: number, r0: number, x1: number, y1: number, r1: number): CanvasGradientLike;
   /** Ảnh nền (T-21): `image` là ImageBitmap/CanvasImageSource. */
   drawImage(image: unknown, sx: number, sy: number, sw: number, sh: number, dx: number, dy: number, dw: number, dh: number): void;
+  /** Mặt nạ độ sáng (LUMA, T-136): đọc/ghi điểm ảnh của canvas phụ. Đích không có thì LUMA dùng như ALPHA. */
+  getImageData?(x: number, y: number, w: number, h: number): { data: { length: number; [i: number]: number } };
+  putImageData?(img: unknown, x: number, y: number): void;
 }
 export interface CanvasGradientLike { addColorStop(offset: number, color: string): void }
 /** Phép biến đổi đang áp khi vẽ một widget: cần cho đổ bóng chữ, vì shadowOffset/shadowBlur của Canvas tính theo điểm ảnh thiết bị, không theo transform. */
@@ -70,7 +74,16 @@ export interface DrawEnv {
   font?: { v: string };
 }
 /** `width`/`height` theo điểm ảnh thật của đích vẽ. */
-export interface RenderTarget { ctx: RenderCtx; width: number; height: number }
+export interface RenderTarget {
+  ctx: RenderCtx; width: number; height: number;
+  /**
+   * Canvas phụ cỡ `width` × `height` cho mặt nạ lớp (T-136): `slot` 0 = nội dung lớp, 1 = mặt nạ; cùng slot trả lại cùng canvas (đã đổi cỡ nếu cần,
+   * nội dung cũ không quan trọng). Vắng hoặc trả `null` = lớp có mặt nạ vẽ như không có mặt nạ (Preview, Export và ảnh thu nhỏ của ứng dụng đều cấp).
+   */
+  scratch?: (slot: 0 | 1, width: number, height: number) => ScratchCanvas | null;
+}
+/** `canvas` là nguồn vẽ được bằng `drawImage` của đích chính (HTMLCanvasElement/OffscreenCanvas). */
+export interface ScratchCanvas { canvas: unknown; ctx: RenderCtx }
 
 export type { Derived, RectPrim, TextPrim, Primitive, LayoutCtx, WidgetRenderer } from './prims.ts';
 
@@ -361,12 +374,13 @@ function withHud(scene: SceneDocument, derived: Derived, ast: UnifiedProjectAST)
 }
 export function layoutFrame(scene0: SceneDocument, derived0: Derived, ast: UnifiedProjectAST, t: number, renderers = WIDGET_RENDERERS) {
   const scene = flattenScene(scene0); // precomp (D-69): trải cây comp thành danh sách phẳng; scene không có comp giữ nguyên
+  const M = resolveMattes(scene.widgets); // mặt nạ lớp (T-136): lớp làm mặt nạ được dựng cả khi mắt tắt, rồi gắn vào lớp dùng nó
   const derived: Derived = { ...withHud(scene, derived0, ast), phases: scene.phases, tonic: scene.tonic, naming: scene.noteNaming }; // phase thuộc scene: gắn mỗi khung (đối tượng nhỏ, không đệm)
   const dur = derived.index.duration;
-  const order = scene.widgets.map((w, i) => ({ w, i })).filter(({ w }) => w.visible && renderers[w.type])
+  const order = scene.widgets.map((w, i) => ({ w, i })).filter(({ w }) => (w.visible || M.layers.has(w.id)) && renderers[w.type])
     .sort((a, b) => a.w.zIndex - b.w.zIndex || a.i - b.i); // cùng zIndex: giữ thứ tự trong tài liệu
   const measure = derived.measure ?? measureText, textStyles = scene.textStyles ?? DEFAULT_TEXT_STYLES;
-  const out: { widget: WidgetSpec; prims: Primitive[]; fx?: WidgetFx; /** Phần thay đổi của chuỗi cha (parenting), áp trước biến đổi của chính widget. */ pm?: Mat }[] = [];
+  const out: FrameEntry[] = [];
   // Điểm chạm vạch phát của nốt (hạt `NOTE`): cùng hình học với Piano Roll nên khớp ở Preview và Export.
   const roll = order.map(({ w }) => w).find((w): w is WidgetSpec<PianoRollProps> => w.type === 'PIANO_ROLL');
   const emitter: LayoutCtx['emitter'] | undefined = roll && ((pitch, ts) => {
@@ -421,7 +435,30 @@ export function layoutFrame(scene0: SceneDocument, derived0: Derived, ast: Unifi
     if (fx && ka <= 0) continue; // vào/ra: đang ẩn hẳn
     out.push({ widget: we, prims: ka >= 1 ? prims : prims.map((p) => fadePrim(p, ka)), ...(fx ? { fx } : {}), ...(par && !isIdentity(par.m) ? { pm: par.m } : {}) });
   }
-  return out;
+  if (!M.layers.size) return out;
+  // Lớp mặt nạ không tự vẽ; lớp dùng mặt nạ mang theo bản dựng của mặt nạ. Tối đa MAX_MATTES lớp có mặt nạ mỗi khung (theo thứ tự vẽ), phần còn lại vẽ thường.
+  const matteOf = new Map<string, FrameEntry>();
+  for (const e of out) if (M.layers.has(e.widget.id)) matteOf.set(e.widget.id, e);
+  const res: FrameEntry[] = [];
+  let n = 0;
+  for (const e of out) {
+    if (M.layers.has(e.widget.id)) continue;
+    const m = M.mattes.get(e.widget.id);
+    if (!m || n >= MAX_MATTES) { res.push(e); continue; }
+    n++;
+    const me = matteOf.get(m.layer);
+    if (!me) { if (isInverted(m.mode)) res.push(e); continue; } // mặt nạ trống (ngoài khoảng hiện, độ đục 0): thường thì ẩn hết, đảo thì hiện hết
+    res.push({ ...e, matte: { entry: me, mode: m.mode } });
+  }
+  return res;
+}
+/** Một lớp đã dựng của khung: primitive (toạ độ trong widget), chuyển động cấp widget, phần thay đổi của chuỗi cha và mặt nạ (T-136). */
+export interface FrameEntry {
+  widget: WidgetSpec; prims: Primitive[]; fx?: WidgetFx;
+  /** Phần thay đổi của chuỗi cha (parenting), áp trước biến đổi của chính widget. */
+  pm?: Mat;
+  /** Mặt nạ lớp: bản dựng của lớp mặt nạ trong cùng khung và cách dùng. */
+  matte?: { entry: FrameEntry; mode: MatteMode };
 }
 const isIdentity = (m: Mat) => Math.abs(m[0] - 1) < 1e-12 && Math.abs(m[1]) < 1e-12 && Math.abs(m[2]) < 1e-12 && Math.abs(m[3] - 1) < 1e-12 && Math.abs(m[4]) < 1e-9 && Math.abs(m[5]) < 1e-9;
 /** Nhân độ đục của primitive với hệ số làm mờ `k` (0..1); phát sáng co theo để không còn quầng khi gần ẩn. */
@@ -454,26 +491,57 @@ export function renderFrame(scene0: SceneDocument, derived: Derived, ast: Unifie
   }
   // `layers` chứa id lớp cấp gốc; con của một lớp precomp thuộc lớp đó (id có tiền tố).
   const only0 = opts.layers, only = only0 && { has: (id: string) => only0.has(id) || only0.has(rootIdOf(id)) };
-  for (const { widget, prims: prims0, fx, pm } of layoutFrame(only ? { ...scene, widgets: scene.widgets.filter((w) => only.has(w.id) || scene.widgets.some((c) => c.parent === w.id && only.has(c.id))) } : scene, derived, ast, t, renderers)) {
-    if (only && !only.has(widget.id)) continue; // cha chỉ được giữ để dẫn con (parenting), không vẽ
-    const prims = K >= 1 ? prims0 : prims0.map((p) => fadePrim(p, K)); // chuỗi cảnh: làm mờ cả cảnh
+  const keep = only && ((w: WidgetSpec) => only.has(w.id) || scene.widgets.some((c) => (c.parent === w.id || c.matte?.layer === w.id) && only.has(c.id))); // cha dẫn con, lớp mặt nạ của lớp được giữ
+  const env = (): DrawEnv => ({ scale, rotation: 0, images: derived.images });
+  for (const e of layoutFrame(keep ? { ...scene, widgets: scene.widgets.filter(keep) } : scene, derived, ast, t, renderers)) {
+    if (only && !only.has(e.widget.id)) continue; // cha chỉ được giữ để dẫn con (parenting), không vẽ
+    const fe = K >= 1 ? e : { ...e, prims: e.prims.map((p) => fadePrim(p, K)) }; // chuỗi cảnh: làm mờ cả cảnh (mặt nạ giữ nguyên)
+    const A = fe.matte && target.scratch?.(0, target.width, target.height), B = A && target.scratch?.(1, target.width, target.height);
+    if (!fe.matte || !A || !B) { drawEntry(g, fe, true); continue; } // không có canvas phụ: vẽ như không có mặt nạ
+    // Mặt nạ (T-136): lớp vào canvas phụ A, mặt nạ vào B (cùng phép biến đổi khung), giữ/xoá phần A theo alpha (hoặc độ sáng) của B, rồi ghép A lên khung.
+    const { mode } = fe.matte;
+    for (const [s, en] of [[A, fe], [B, fe.matte.entry]] as const) {
+      const c = s.ctx;
+      c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.shadowBlur = 0; c.globalCompositeOperation = 'source-over';
+      c.clearRect(0, 0, target.width, target.height);
+      c.setTransform(scale, 0, 0, scale, 0, 0);
+      drawEntry(c, en, false);
+    }
+    const b = B.ctx, a = A.ctx;
+    if (isLuma(mode) && b.getImageData && b.putImageData) {
+      b.setTransform(1, 0, 0, 1, 0, 0);
+      const img = b.getImageData(0, 0, target.width, target.height);
+      if (img?.data) { lumaToAlpha(img.data); b.putImageData(img, 0, 0); }
+    }
+    a.setTransform(1, 0, 0, 1, 0, 0); a.globalAlpha = 1;
+    a.globalCompositeOperation = isInverted(mode) ? 'destination-out' : 'destination-in';
+    a.drawImage(B.canvas, 0, 0, target.width, target.height, 0, 0, target.width, target.height);
+    a.globalCompositeOperation = 'source-over';
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+    if (fe.widget.blend && fe.widget.blend !== 'normal') g.globalCompositeOperation = compositeOf(fe.widget.blend);
+    g.drawImage(A.canvas, 0, 0, target.width, target.height, 0, 0, target.width, target.height);
+    g.restore();
+  }
+
+  /** Vẽ một lớp đã dựng lên `c` (đang ở phép biến đổi của khung). `blend` = áp chế độ hoà trộn của lớp (tắt khi vẽ vào canvas phụ của mặt nạ). */
+  function drawEntry(c: RenderCtx, { widget, prims, fx, pm }: FrameEntry, blend: boolean): void {
     const L = widget.layout;
-    g.save();
-    if (widget.blend && widget.blend !== 'normal') g.globalCompositeOperation = compositeOf(widget.blend); // restore() trả về như cũ
-    if (pm && !particlesInCanvasSpace(widget)) g.transform(pm[0], pm[1], pm[2], pm[3], pm[4], pm[5]); // parenting: theo thay đổi của cha
-    if (particlesInCanvasSpace(widget)) { drawPrimitives(g, prims, { scale, rotation: 0, images: derived.images }); g.restore(); continue; }
+    c.save();
+    if (blend && widget.blend && widget.blend !== 'normal') c.globalCompositeOperation = compositeOf(widget.blend); // restore() trả về như cũ
+    if (pm && !particlesInCanvasSpace(widget)) c.transform(pm[0], pm[1], pm[2], pm[3], pm[4], pm[5]); // parenting: theo thay đổi của cha
+    if (particlesInCanvasSpace(widget)) { drawPrimitives(c, prims, env()); c.restore(); return; }
     const rot = normalizeAngle(L.rotation) + (fx ? fx.rot : 0);
     if (fx) { // chuyển động cấp widget: dời, xoay thêm và co giãn quanh điểm neo
       const ax = L.anchor.x * L.width, ay = L.anchor.y * L.height;
-      g.translate(L.x + ax + fx.dx * L.width, L.y + ay + fx.dy * L.height); g.rotate(rot * Math.PI / 180); g.scale(fx.sx, fx.sy); g.translate(-ax, -ay);
-    } else if (rot === 0) g.translate(L.x, L.y); // góc 0: đúng chuỗi lệnh trước T-68
+      c.translate(L.x + ax + fx.dx * L.width, L.y + ay + fx.dy * L.height); c.rotate(rot * Math.PI / 180); c.scale(fx.sx, fx.sy); c.translate(-ax, -ay);
+    } else if (rot === 0) c.translate(L.x, L.y); // góc 0: đúng chuỗi lệnh trước T-68
     else { // dời tới điểm neo, xoay (chiều kim đồng hồ, trục y xuống), dời ngược: toạ độ trong widget giữ nguyên, không co nội dung
       const ax = L.anchor.x * L.width, ay = L.anchor.y * L.height;
-      g.translate(L.x + ax, L.y + ay); g.rotate(rot * Math.PI / 180); g.translate(-ax, -ay);
+      c.translate(L.x + ax, L.y + ay); c.rotate(rot * Math.PI / 180); c.translate(-ax, -ay);
     }
-    g.beginPath(); g.rect(0, 0, L.width, L.height); g.clip();
-    drawPrimitives(g, derived.fontsReady === false ? prims.filter((p) => p.kind !== 'text') : prims, { scale, rotation: rot, images: derived.images }); // phông chưa nạp: không vẽ chữ (TECHNICAL-DESIGN 5.7)
-    g.restore();
+    c.beginPath(); c.rect(0, 0, L.width, L.height); c.clip();
+    drawPrimitives(c, derived.fontsReady === false ? prims.filter((p) => p.kind !== 'text') : prims, { scale, rotation: rot, images: derived.images }); // phông chưa nạp: không vẽ chữ (TECHNICAL-DESIGN 5.7)
+    c.restore();
   }
 }
 

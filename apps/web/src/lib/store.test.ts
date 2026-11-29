@@ -345,6 +345,18 @@ test('hasCanvasFrame: chỉ hạt "Tại nốt" bị ẩn khung trên khung hìn
 });
 
 roundTrip('setWidgetBlend', (d) => C.setWidgetBlend(d, d.scene.widgets[0].id, 'screen'));
+roundTrip('setWidgetMatte', (d) => C.setWidgetMatte(d, d.scene.widgets[0].id, { layer: d.scene.widgets[1].id, mode: 'LUMA' }));
+test('setWidgetMatte: lớp mặt nạ phải là ứng viên (không chính nó, không lồng); null bỏ trường; xoá lớp mặt nạ thì bỏ mặt nạ cùng bước', () => {
+  const s = mk(); const [a, b] = s.get().scene.widgets.map((w) => w.id);
+  assert.equal(C.setWidgetMatte(s.get(), a, { layer: a, mode: 'ALPHA' }), null);
+  assert.equal(C.setWidgetMatte(s.get(), a, { layer: 'không-có', mode: 'ALPHA' }), null);
+  assert.equal(C.setWidgetMatte(s.get(), a, { layer: b, mode: 'lạ' as never }), null);
+  run(s, (d) => C.setWidgetMatte(d, a, { layer: b, mode: 'ALPHA' })); assert.deepEqual(s.get().scene.widgets[0].matte, { layer: b, mode: 'ALPHA' });
+  assert.equal(C.setWidgetMatte(s.get(), b, { layer: a, mode: 'ALPHA' }), null); // b đang làm mặt nạ cho a: không lồng
+  run(s, (d) => C.removeWidgets(d, [b])); assert.equal('matte' in s.get().scene.widgets[0], false);
+  s.undo(); assert.deepEqual(s.get().scene.widgets[0].matte, { layer: b, mode: 'ALPHA' });
+  run(s, (d) => C.setWidgetMatte(d, a, null)); assert.equal('matte' in s.get().scene.widgets[0], false);
+});
 test('setWidgetBlend: normal bỏ trường; chế độ lạ bị từ chối', () => {
   const s = mk(), id = s.get().scene.widgets[0].id;
   assert.equal(C.setWidgetBlend(s.get(), 'không-có', 'add'), null);

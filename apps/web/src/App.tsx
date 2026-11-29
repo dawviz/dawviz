@@ -86,6 +86,7 @@ import { BUNDLED_FONTS } from '@dawviz/render-core';
 import { buildCollectionPack, buildPresetPack, presetFileName as packFileName, readCollectionPack, readPresetPack, PresetPackError } from './lib/presetPack.ts';
 import { EASE_LIBRARY_KEY, addSavedEase, parseEaseLibrary } from './lib/graphEditor.ts';
 import { referencedAssets } from './lib/sessionAssets.ts';
+import { createScratch } from './lib/scratchCanvas.ts';
 
 interface Loaded { name: string; ast: UnifiedProjectAST; warnings: ParseWarning[]; format: string; ms: number }
 type Tab = 'preview' | 'editor' | 'settings';
@@ -661,6 +662,7 @@ export function App() {
     visible: (id, v) => erun((d) => Cmds.setWidgetVisible(d, id, v)),
     parent: (id, p) => erun((d) => Cmds.setWidgetParent(d, id, p)),
     blend: (id, b) => erun((d) => Cmds.setWidgetBlend(d, id, b)),
+    matte: (id, m) => erun((d) => Cmds.setWidgetMatte(d, id, m)),
     paintVisible: (id, v) => erun((d) => Cmds.paintWidgetVisible(d, id, v)),
     rename: (id, name) => erun((d) => Cmds.renameWidget(d, id, name)),
     allVisible: () => erun((d) => Cmds.toggleAllWidgetsVisible(d)),
@@ -935,7 +937,7 @@ export function App() {
       const sc = store.get().scene, c = document.createElement('canvas'), k = width / sc.canvas.designWidth;
       c.width = width; c.height = Math.round(sc.canvas.designHeight * k);
       const g = c.getContext('2d'); if (!g) throw new Error('no 2d canvas');
-      renderFrame(sc, derived, renderAst, t, { ctx: g as unknown as RenderCtx, width: c.width, height: c.height }, k);
+      renderFrame(sc, derived, renderAst, t, { ctx: g as unknown as RenderCtx, width: c.width, height: c.height, scratch: createScratch() }, k);
       return c.toDataURL('image/png');
     },
     exportVideo: (o) => new Promise((ok, no) => {

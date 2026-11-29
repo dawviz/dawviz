@@ -84,7 +84,7 @@ node plugins/dawviz/skills/dawviz/scripts/dawviz.mjs --help   # điều khiển 
 <!-- sync:begin docs-index -->
 <!-- Khối này do scripts/sync-docs.mjs sinh ra; đừng sửa tay. -->
 
-Có 27 tài liệu, 376 mảnh. Mỗi mục là **một tệp nhỏ**; chỉ mở mảnh cần dùng. Mọi heading (kể cả cấp thấp) và neo `#…`: [docs/split/HEADINGS.md](docs/split/HEADINGS.md). Tìm nhanh: `node scripts/sync-docs.mjs --find "từ khóa"`.
+Có 27 tài liệu, 380 mảnh. Mỗi mục là **một tệp nhỏ**; chỉ mở mảnh cần dùng. Mọi heading (kể cả cấp thấp) và neo `#…`: [docs/split/HEADINGS.md](docs/split/HEADINGS.md). Tìm nhanh: `node scripts/sync-docs.mjs --find "từ khóa"`.
 
 ### BRD.md — TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)
 
@@ -396,7 +396,11 @@ Nguồn: `docs/design/WIDGET-REVAMP.md` · [thứ tự đọc](docs/split/WIDGET
 - [1. Nhóm thuộc tính và quy tắc bật/tắt (D-71, T-124)](docs/split/WIDGET-REVAMP/1-nhom-thuoc-tinh-va-quy-tac-bat-tat-d-71-t-124.md) · 4.4k
 - [2. Ẩn hẳn thuộc tính không áp dụng (D-72, T-125)](docs/split/WIDGET-REVAMP/2-an-han-thuoc-tinh-khong-ap-dung-d-72-t-125.md) · 0.6k
 - [3. Kiểu chữ dùng chung (D-73, T-126)](docs/split/WIDGET-REVAMP/3-kieu-chu-dung-chung-d-73-t-126.md) · 1.5k
-- [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)](docs/split/WIDGET-REVAMP/4-sang-tao-tu-do-hinh-but-gan-nhac-nhanh-d-74.md) · 5.6k
+- [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) › 4.1 Lớp Hình (`SHAPE`, T-134)](docs/split/WIDGET-REVAMP/4-1-lop-hinh-shape-t-134.md) · 1.7k
+- [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) › 4.2 Bút và Cọ trên sân khấu (T-135)](docs/split/WIDGET-REVAMP/4-2-but-va-co-tren-san-khau-t-135.md) · 0.9k
+- [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) › 4.3 Gắn nhạc nhanh (T-137)](docs/split/WIDGET-REVAMP/4-3-gan-nhac-nhanh-t-137.md) · 1.4k
+- [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) › 4.4 Mặt nạ lớp (D-75, T-136)](docs/split/WIDGET-REVAMP/4-4-mat-na-lop-d-75-t-136.md) · 1.5k
+- [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) › 4.5 Không làm trong DawViz (dùng phần mềm dựng hình)](docs/split/WIDGET-REVAMP/4-5-khong-lam-trong-dawviz-dung-phan-mem-dung-hi.md) · 0.6k
 - [5. Gộp widget chữ (D-76, T-138)](docs/split/WIDGET-REVAMP/5-gop-widget-chu-d-76-t-138.md) · 1.9k
 - [5b. Lưới nốt: gộp Mật độ nốt, Tổng quan bản phối, Lưới chấm (D-77, T-139)](docs/split/WIDGET-REVAMP/5b-luoi-not-gop-mat-do-not-tong-quan-ban-phoi-lu.md) · 3.0k
 - [6. Cụm việc nhỏ của đợt này (T-127…T-133)](docs/split/WIDGET-REVAMP/6-cum-viec-nho-cua-dot-nay-t-127-t-133.md) · 2.5k

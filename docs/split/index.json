@@ -5312,7 +5312,7 @@
   },
   "WIDGET-REVAMP.md": {
    "title": "Tu sửa widget và mở rộng sáng tạo (đợt 2026-11-26)",
-   "sha1": "923ae788dc",
+   "sha1": "92081d1003",
    "chunks": [
     {
      "n": 0,
@@ -5401,24 +5401,84 @@
     },
     {
      "n": 5,
-     "file": "WIDGET-REVAMP/4-sang-tao-tu-do-hinh-but-gan-nhac-nhanh-d-74.md",
-     "title": "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)",
+     "file": "WIDGET-REVAMP/4-1-lop-hinh-shape-t-134.md",
+     "title": "4.1 Lớp Hình (`SHAPE`, T-134)",
      "path": [
-      "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)"
+      "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)",
+      "4.1 Lớp Hình (`SHAPE`, T-134)"
      ],
-     "chars": 5603,
+     "chars": 1748,
      "lines": [
-      92,
-      157
+      94,
+      116
+     ],
+     "ids": []
+    },
+    {
+     "n": 6,
+     "file": "WIDGET-REVAMP/4-2-but-va-co-tren-san-khau-t-135.md",
+     "title": "4.2 Bút và Cọ trên sân khấu (T-135)",
+     "path": [
+      "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)",
+      "4.2 Bút và Cọ trên sân khấu (T-135)"
+     ],
+     "chars": 869,
+     "lines": [
+      117,
+      125
+     ],
+     "ids": []
+    },
+    {
+     "n": 7,
+     "file": "WIDGET-REVAMP/4-3-gan-nhac-nhanh-t-137.md",
+     "title": "4.3 Gắn nhạc nhanh (T-137)",
+     "path": [
+      "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)",
+      "4.3 Gắn nhạc nhanh (T-137)"
+     ],
+     "chars": 1447,
+     "lines": [
+      126,
+      145
+     ],
+     "ids": []
+    },
+    {
+     "n": 8,
+     "file": "WIDGET-REVAMP/4-4-mat-na-lop-d-75-t-136.md",
+     "title": "4.4 Mặt nạ lớp (D-75, T-136)",
+     "path": [
+      "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)",
+      "4.4 Mặt nạ lớp (D-75, T-136)"
+     ],
+     "chars": 1463,
+     "lines": [
+      146,
+      155
      ],
      "ids": [
-      "D-74",
       "D-75",
       "WARN_MATTE_"
      ]
     },
     {
-     "n": 6,
+     "n": 9,
+     "file": "WIDGET-REVAMP/4-5-khong-lam-trong-dawviz-dung-phan-mem-dung-hi.md",
+     "title": "4.5 Không làm trong DawViz (dùng phần mềm dựng hình)",
+     "path": [
+      "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)",
+      "4.5 Không làm trong DawViz (dùng phần mềm dựng hình)"
+     ],
+     "chars": 566,
+     "lines": [
+      156,
+      159
+     ],
+     "ids": []
+    },
+    {
+     "n": 10,
      "file": "WIDGET-REVAMP/5-gop-widget-chu-d-76-t-138.md",
      "title": "5. Gộp widget chữ (D-76, T-138)",
      "path": [
@@ -5426,8 +5486,8 @@
      ],
      "chars": 1852,
      "lines": [
-      158,
-      170
+      160,
+      172
      ],
      "ids": [
       "AD-08",
@@ -5436,7 +5496,7 @@
      ]
     },
     {
-     "n": 7,
+     "n": 11,
      "file": "WIDGET-REVAMP/5b-luoi-not-gop-mat-do-not-tong-quan-ban-phoi-lu.md",
      "title": "5b. Lưới nốt: gộp Mật độ nốt, Tổng quan bản phối, Lưới chấm (D-77, T-139)",
      "path": [
@@ -5444,15 +5504,15 @@
      ],
      "chars": 3044,
      "lines": [
-      171,
-      195
+      173,
+      197
      ],
      "ids": [
       "D-77"
      ]
     },
     {
-     "n": 8,
+     "n": 12,
      "file": "WIDGET-REVAMP/6-cum-viec-nho-cua-dot-nay-t-127-t-133.md",
      "title": "6. Cụm việc nhỏ của đợt này (T-127…T-133)",
      "path": [
@@ -5460,13 +5520,13 @@
      ],
      "chars": 2523,
      "lines": [
-      196,
-      207
+      198,
+      209
      ],
      "ids": []
     },
     {
-     "n": 9,
+     "n": 13,
      "file": "WIDGET-REVAMP/7-thu-tu-lam-va-cach-chia-pr.md",
      "title": "7. Thứ tự làm và cách chia PR",
      "path": [
@@ -5474,8 +5534,8 @@
      ],
      "chars": 768,
      "lines": [
-      208,
-      220
+      210,
+      222
      ],
      "ids": [
       "D-77",
@@ -5483,7 +5543,7 @@
      ]
     },
     {
-     "n": 10,
+     "n": 14,
      "file": "WIDGET-REVAMP/8-van-de-mo.md",
      "title": "8. Vấn đề mở",
      "path": [
@@ -5491,8 +5551,8 @@
      ],
      "chars": 388,
      "lines": [
-      221,
-      226
+      223,
+      228
      ],
      "ids": []
     }
@@ -8746,14 +8806,13 @@
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
    "CUSTOMIZATION/3-mo-hinh-du-lieu-storyboard-ad-08.md",
    "ANIMATION-CATALOG/7-hien-an-che-va-lo-reveal.md",
-   "WIDGET-REVAMP/0-muc-tieu-mot-cau.md",
-   "WIDGET-REVAMP/4-sang-tao-tu-do-hinh-but-gan-nhac-nhanh-d-74.md"
+   "WIDGET-REVAMP/0-muc-tieu-mot-cau.md"
   ],
   "D-75": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
    "ANIMATION-CATALOG/7-hien-an-che-va-lo-reveal.md",
    "WIDGET-REVAMP/0-muc-tieu-mot-cau.md",
-   "WIDGET-REVAMP/4-sang-tao-tu-do-hinh-but-gan-nhac-nhanh-d-74.md"
+   "WIDGET-REVAMP/4-4-mat-na-lop-d-75-t-136.md"
   ],
   "D-76": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
@@ -8924,7 +8983,7 @@
   ],
   "WARN_MATTE_": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
-   "WIDGET-REVAMP/4-sang-tao-tu-do-hinh-but-gan-nhac-nhanh-d-74.md"
+   "WIDGET-REVAMP/4-4-mat-na-lop-d-75-t-136.md"
   ],
   "WARN_NOTATION_": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",

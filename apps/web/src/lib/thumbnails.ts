@@ -2,6 +2,8 @@
 // Cùng renderFrame với khung xem trước, nên thấy gì ở ảnh thu nhỏ thì khung video ra thế đó. Không vẽ được (không có canvas) thì trả undefined.
 import { buildSceneHud, buildIndex, pianoRollGeometry, createThumbnailCache, DEFAULT_BRIGHTNESS, renderThumbnail, thumbnailKey, type Derived, type PianoRollProps, type RenderCtx, type SceneDocument, type UnifiedProjectAST } from '@dawviz/render-core';
 
+import { createScratch } from './scratchCanvas.ts';
+
 const cache = createThumbnailCache<string>();
 /** Khoá dự án cho bộ đệm: đổi tệp hoặc nội dung thì ảnh vẽ lại. */
 export const projectKey = (name: string, ast: UnifiedProjectAST) => `${name}|${ast.meta.totalDurationSeconds}|${ast.tracks.length}|${ast.tracks.reduce((n, t) => n + t.notes.length, 0)}`;
@@ -32,7 +34,7 @@ export function styleThumbnail(styleId: string, scene: SceneDocument, ast: Unifi
   const ctx = full.getContext('2d'); if (!ctx) return undefined;
   const index = buildIndex(ast.tracks, ast.meta.totalDurationSeconds);
   const derived: Derived = { index, brightness: Object.fromEntries(ast.tracks.map((t) => [t.id, { ...DEFAULT_BRIGHTNESS }])), hud: buildSceneHud(scene, ast, index), fontsReady: true };
-  renderThumbnail(scene, derived, ast, { ctx: ctx as unknown as RenderCtx }, fw);
+  renderThumbnail(scene, derived, ast, { ctx: ctx as unknown as RenderCtx, scratch: createScratch() }, fw);
   const k = full.width / W, c = playheadCenter(scene), cw = out.width, ch = out.height;
   const sx = Math.max(0, Math.min(Math.max(c.x * k - cw / 2, 0), full.width - cw)), sy = Math.max(0, Math.min(Math.max(c.y * k - ch / 2, 0), full.height - ch));
   octx.drawImage(full, sx, sy, Math.min(cw, full.width), Math.min(ch, full.height), 0, 0, Math.min(cw, full.width), Math.min(ch, full.height));

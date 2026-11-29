@@ -286,7 +286,11 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [1. Nhóm thuộc tính và quy tắc bật/tắt (D-71, T-124)](WIDGET-REVAMP/1-nhom-thuoc-tinh-va-quy-tac-bat-tat-d-71-t-124.md) · 4419 ký tự
 - [2. Ẩn hẳn thuộc tính không áp dụng (D-72, T-125)](WIDGET-REVAMP/2-an-han-thuoc-tinh-khong-ap-dung-d-72-t-125.md) · 574 ký tự
 - [3. Kiểu chữ dùng chung (D-73, T-126)](WIDGET-REVAMP/3-kieu-chu-dung-chung-d-73-t-126.md) · 1489 ký tự
-- [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)](WIDGET-REVAMP/4-sang-tao-tu-do-hinh-but-gan-nhac-nhanh-d-74.md) · 5603 ký tự
+- [4.1 Lớp Hình (`SHAPE`, T-134)](WIDGET-REVAMP/4-1-lop-hinh-shape-t-134.md) · 1748 ký tự
+- [4.2 Bút và Cọ trên sân khấu (T-135)](WIDGET-REVAMP/4-2-but-va-co-tren-san-khau-t-135.md) · 869 ký tự
+- [4.3 Gắn nhạc nhanh (T-137)](WIDGET-REVAMP/4-3-gan-nhac-nhanh-t-137.md) · 1447 ký tự
+- [4.4 Mặt nạ lớp (D-75, T-136)](WIDGET-REVAMP/4-4-mat-na-lop-d-75-t-136.md) · 1463 ký tự
+- [4.5 Không làm trong DawViz (dùng phần mềm dựng hình)](WIDGET-REVAMP/4-5-khong-lam-trong-dawviz-dung-phan-mem-dung-hi.md) · 566 ký tự
 - [5. Gộp widget chữ (D-76, T-138)](WIDGET-REVAMP/5-gop-widget-chu-d-76-t-138.md) · 1852 ký tự
 - [5b. Lưới nốt: gộp Mật độ nốt, Tổng quan bản phối, Lưới chấm (D-77, T-139)](WIDGET-REVAMP/5b-luoi-not-gop-mat-do-not-tong-quan-ban-phoi-lu.md) · 3044 ký tự
 - [6. Cụm việc nhỏ của đợt này (T-127…T-133)](WIDGET-REVAMP/6-cum-viec-nho-cua-dot-nay-t-127-t-133.md) · 2523 ký tự

@@ -3,6 +3,7 @@
 // `textStyles` và chữ dạng TextRef theo REQ-GRAPHICS-18). Đọc được 0.3.x/0.4.x qua `migrateScene`.
 // Lớp/phần tử storyboard (T-22) sẽ là schemaVersion mới, có hàm di trú từ 0.4.0; vì vậy mọi trường ở đây giữ đúng tên trong SRS.
 import { BLEND_MODES, type BlendMode } from './blend.ts';
+import { MATTE_MODES, MAX_MATTES, resolveMattes, type WidgetMatte } from './matte.ts';
 import {
   DEFAULT_CHORD, DEFAULT_EVENT_COUNTER, DEFAULT_LIVE_TRIGGER, DEFAULT_PROGRESS_BAR, DEFAULT_TEXT_BOX, DEFAULT_TIME_BAR, DEFAULT_TRACK_INFO, TEMPLATE_KEYS, TEXT_FIELDS,
   type Align, type ChordProps, type EventCounterProps, type LineCfg, type LiveTriggerProps, type ProgressBarProps, type TextBoxProps, type TimeBarProps, type TrackInfoProps,
@@ -37,7 +38,7 @@ import { ASSET_REF, DEFAULT_IMAGE, IMAGE_FITS, type ImageProps } from './image.t
 import { DEFAULT_SHAPE, SHAPE_KINDS, SHAPE_REPEATS, STROKE_CAPS, STROKE_JOINS, type ShapePath, type ShapeProps } from './shape.ts';
 import { COMP_SEP, MAX_COMPS, MAX_COMP_DEPTH, MAX_COMP_ID, MAX_COMP_NAME, MAX_FLAT_WIDGETS, canPlaceComp, compOf, flatCount, type CompProps, type CompSpec } from './comp.ts';
 
-export const SCENE_SCHEMA_VERSION = '0.10.0';
+export const SCENE_SCHEMA_VERSION = '0.11.0';
 
 export const WIDGET_TYPES = ['TRACK_INFO', 'PIANO_ROLL', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'TIME_BAR', 'CHORD_DETECTION', 'AUDIO_SPECTRUM', 'PROGRESS_BAR', 'TEXT', 'PARTICLES', 'NOTATION', ...INSIGHT_TYPES, ...DASHBOARD_TYPES, 'IMAGE', 'SHAPE', 'COMP'] as const;
 export type WidgetType = typeof WIDGET_TYPES[number];
@@ -74,6 +75,8 @@ export interface WidgetSpec<P = unknown> {
   trackRanges?: TrackRange[];
   /** Chế độ hoà trộn với những gì vẽ bên dưới (VISUAL-LAYERS §1.3). Vắng = `normal`. Lớp precomp truyền cho lớp con chưa đặt chế độ riêng. */
   blend?: BlendMode;
+  /** Mặt nạ lớp (0.11.0, D-75): lớp cùng cấp làm mặt nạ và cách dùng. Vắng = không có mặt nạ. Lớp được chọn làm mặt nạ không tự vẽ. */
+  matte?: WidgetMatte;
   properties: P;
 }
 
@@ -270,7 +273,7 @@ function sanitizeTextAnimator(S: Sanitizer, v: unknown, p: string): TextAnimator
 // ───────────────────────────── kiểm và sửa lược đồ (REQ-STORAGE-02) ─────────────────────────────
 // Trường lạ bị bỏ; giá trị sai về mặc định kèm cảnh báo; không đọc được thì ném ERR_PRESET_INVALID.
 
-export type SceneWarningCode = 'WARN_PRESET_FONT_MISSING' | 'WARN_PRESET_VALUE' | 'WARN_PRESET_WIDGET_UNKNOWN' | 'WARN_PRESET_UNSUPPORTED' | 'WARN_PRESET_VERSION' | 'WARN_PRESET_MIGRATED' | 'WARN_PRESET_UNSAFE_KEY';
+export type SceneWarningCode = 'WARN_PRESET_FONT_MISSING' | 'WARN_PRESET_VALUE' | 'WARN_PRESET_WIDGET_UNKNOWN' | 'WARN_PRESET_UNSUPPORTED' | 'WARN_PRESET_VERSION' | 'WARN_PRESET_MIGRATED' | 'WARN_PRESET_UNSAFE_KEY' | 'WARN_MATTE_INVALID' | 'WARN_MATTE_LIMIT';
 export interface SceneWarning { code: SceneWarningCode; message: string; details: { path: string; value?: unknown; from?: string; to?: string } }
 export type SceneErrorCode = 'ERR_PRESET_INVALID' | 'ERR_PRESET_TOO_LARGE' | 'ERR_SCHEMA_NEWER';
 export class SceneError extends Error {
@@ -331,7 +334,8 @@ const parseVersion = (v: unknown): [number, number, number] | null => {
  *  0.7.x → 0.8.0: không đổi cấu trúc; thêm sổ precomp `comps` và loại lớp `COMP` (D-69). Preset cũ vẽ như cũ.
  *  0.8.x → 0.9.0: `DENSITY`, `ARRANGEMENT`, `DOTS` gộp thành `NOTE_GRID` (D-77). Việc đổi loại làm ở `readWidgets` (mọi phiên bản, cả trong comp)
  *  bằng `legacyGridProps`, nên ở đây chỉ nâng số phiên bản. Preset cũ vẽ như cũ.
- *  0.9.x → 0.10.0: không đổi cấu trúc; thêm loại lớp `SHAPE` (D-74, T-134) và trường `blend` của lớp. Preset cũ vẽ như cũ. */
+ *  0.9.x → 0.10.0: không đổi cấu trúc; thêm loại lớp `SHAPE` (D-74, T-134) và trường `blend` của lớp. Preset cũ vẽ như cũ.
+ *  0.10.x → 0.11.0: không đổi cấu trúc; thêm trường `matte` của lớp (mặt nạ lớp, D-75, T-136). Preset cũ vẽ như cũ. */
 export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   if (!isObj(raw)) throw new SceneError('preset không phải đối tượng JSON', '$');
   if (typeof raw.schemaVersion !== 'string') throw new SceneError('thiếu schemaVersion', '$.schemaVersion');
@@ -340,7 +344,7 @@ export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   const cur = parseVersion(SCENE_SCHEMA_VERSION)!;
   if (v[0] > cur[0] || (v[0] === cur[0] && v[1] > cur[1]))
     throw new SceneError(`preset phiên bản ${raw.schemaVersion} mới hơn ứng dụng (đọc được tới ${cur[0]}.${cur[1]}.x)`, '$.schemaVersion', 'ERR_SCHEMA_NEWER', { found: raw.schemaVersion, supported: SCENE_SCHEMA_VERSION });
-  if (v[0] !== 0 || v[1] < 3) throw new SceneError(`schemaVersion ${raw.schemaVersion} không đọc được (cần 0.3.x đến 0.10.x)`, '$.schemaVersion');
+  if (v[0] !== 0 || v[1] < 3) throw new SceneError(`schemaVersion ${raw.schemaVersion} không đọc được (cần 0.3.x đến 0.11.x)`, '$.schemaVersion');
   let out: Obj = structuredClone(raw);
   if (v[1] === 3) {
     if (Array.isArray(out.widgets)) for (const w of out.widgets) if (isObj(w) && isObj(w.layout) && w.layout.anchor === undefined) w.layout.anchor = { x: DEFAULT_ANCHOR.x, y: DEFAULT_ANCHOR.y };
@@ -351,7 +355,7 @@ export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   if (v[1] <= 6) out = { ...out, schemaVersion: '0.7.0' };
   if (v[1] <= 7) out = { ...out, schemaVersion: '0.8.0' };
   if (v[1] <= 8) out = { ...out, schemaVersion: '0.9.0' };
-  if (v[1] <= 9) out = { ...out, schemaVersion: '0.10.0' };
+  if (v[1] <= 10) out = { ...out, schemaVersion: '0.11.0' };
   return { raw: out, from: raw.schemaVersion };
 }
 
@@ -447,6 +451,11 @@ export function sanitizeScene(input: unknown, opts: { fonts?: readonly string[] 
     };
     if (rw.motion !== undefined) { const mo = sanitizeMotion(S, rw.motion, `${p}.motion`); if (mo) base.motion = mo; }
     if (rw.blend !== undefined) { const bl = oneOf(rw.blend, BLEND_MODES, 'normal', `${p}.blend`); if (bl !== 'normal') base.blend = bl; }
+    if (rw.matte !== undefined) {
+      const M = isObj(rw.matte) ? rw.matte : null;
+      if (M && typeof M.layer === 'string' && M.layer && M.layer.length <= 64 && M.layer !== id) base.matte = { layer: M.layer, mode: oneOf(M.mode, MATTE_MODES, 'ALPHA', `${p}.matte.mode`) };
+      else w('WARN_MATTE_INVALID', `${p}.matte`, rw.matte, 'mặt nạ không hợp lệ; bỏ');
+    }
     if (rw.animate !== undefined) { const an = sanitizeAnimate(S, rw.animate, `${p}.animate`, rw.type as WidgetType); if (an) base.animate = an; }
     if (rw.parent !== undefined) { if (typeof rw.parent === 'string' && rw.parent && rw.parent.length <= 64 && rw.parent !== id) base.parent = rw.parent; else w('WARN_PRESET_VALUE', `${p}.parent`, rw.parent, 'widget cha không hợp lệ; bỏ'); }
     if (rw.visibility !== undefined) { const vis = sanitizeVisibility(S, rw.visibility, `${p}.visibility`); if (vis) base.visibility = vis; }
@@ -546,6 +555,14 @@ export function sanitizeScene(input: unknown, opts: { fonts?: readonly string[] 
     delete widgets[i].parent;
     w('WARN_PRESET_VALUE', `${at}[${i}].parent`, pr.parent, REASON[pr.reason]);
   }
+  // Mặt nạ lớp (0.11.0): lớp mặt nạ không có cùng cấp, là precomp hoặc tự có mặt nạ → bỏ `matte` kèm cảnh báo, lớp vẽ như không có mặt nạ.
+  const MREASON = { missing: 'lớp mặt nạ không có cùng cấp; bỏ', nested: 'lớp mặt nạ tự có mặt nạ (không lồng); bỏ', comp: 'mặt nạ không dùng với lớp precomp; bỏ' } as const;
+  for (const pr of resolveMattes(widgets).problems) {
+    const i = widgets.findIndex((x) => x.id === pr.id);
+    w('WARN_MATTE_INVALID', `${at}[${i}].matte`, widgets[i].matte, MREASON[pr.reason]);
+    delete widgets[i].matte;
+  }
+  { const n = widgets.filter((x) => x.matte).length; if (n > MAX_MATTES) w('WARN_MATTE_LIMIT', at, n, `hơn ${MAX_MATTES} lớp có mặt nạ; mỗi khung chỉ ${MAX_MATTES} lớp đầu (theo thứ tự vẽ) dùng mặt nạ`); }
   return widgets;
   };
   const widgets = readWidgets(raw.widgets, '$.widgets');

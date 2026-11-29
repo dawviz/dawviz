@@ -8,6 +8,7 @@ import { createStats, type ExportStats } from '../lib/exportStats.ts';
 import { loadFontBytes } from '../lib/assetsRuntime.ts';
 import { dirSink, pngName, wavBytes, zipSink, type DirTarget } from '../lib/pngSequence.ts';
 import { fitRect, frameCount } from '../lib/exportPlan.ts';
+import { createScratch } from '../lib/scratchCanvas.ts';
 
 const REPORT_EVERY_MS = 250; // gói số liệu cho giao diện ~4 lần/giây, không phải mỗi khung
 const THUMB_EVERY_MS = 500, THUMB_WIDTH = 240;
@@ -30,13 +31,13 @@ function makeDraw(job: ExportJob, c: DrawCtx, transparent: boolean): (t: number)
   const { width, height } = job, { designWidth: W, designHeight: H } = c.scene.canvas;
   const layers = job.layers ?? job.png?.layers;
   const opts = { transparent, ...(layers ? { layers: new Set(layers) } : {}) };
-  const fit = fitRect(W, H, width, height);
-  if (fit.fits) return (t) => renderFrame(c.scene, c.derived, c.ast, t, { ctx: c.ctx as unknown as RenderCtx, width, height }, width / W, undefined, opts);
+  const fit = fitRect(W, H, width, height), scratch = createScratch(); // canvas phụ cho mặt nạ lớp (T-136)
+  if (fit.fits) return (t) => renderFrame(c.scene, c.derived, c.ast, t, { ctx: c.ctx as unknown as RenderCtx, width, height, scratch }, width / W, undefined, opts);
   const inner = new OffscreenCanvas(fit.w, fit.h), ictx = inner.getContext('2d');
   if (!ictx) throw new Error('2D context unavailable');
   const bg = c.scene.canvas.backgroundColor;
   return (t) => {
-    renderFrame(c.scene, c.derived, c.ast, t, { ctx: ictx as unknown as RenderCtx, width: fit.w, height: fit.h }, fit.w / W, undefined, opts);
+    renderFrame(c.scene, c.derived, c.ast, t, { ctx: ictx as unknown as RenderCtx, width: fit.w, height: fit.h, scratch }, fit.w / W, undefined, opts);
     const g = c.ctx;
     g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.clearRect(0, 0, width, height);
     if (!transparent) { g.fillStyle = bg; g.fillRect(0, 0, width, height); }
