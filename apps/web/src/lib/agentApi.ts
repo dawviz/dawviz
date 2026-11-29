@@ -90,7 +90,7 @@ export function createAgentApi(host: () => AgentHost) {
     version: AGENT_API_VERSION,
     /** Trạng thái hiện tại (dự án, âm thanh, thẻ, vạch phát, phong cách, preset, lịch sử, cảnh báo đang hiện). */
     status: async () => host().status(),
-    /** Nạp tệp dự án DAW (.als .alp .rpp .flp .dawproject .mid); tệp phụ (MIDI ngoài, schema) đi kèm sau. Chờ phân tích xong. */
+    /** Nạp tệp dự án DAW (.als .alp .rpp .flp .logicx .dawproject .mid); tệp phụ (MIDI ngoài, schema) đi kèm sau. Chờ phân tích xong. */
     loadProject: async (main: FileLike, ...extras: FileLike[]) => { await host().loadProject([toFile(main), ...extras.map(toFile)]); await waitIdle(); return host().status(); },
     /** Nạp tệp âm thanh trộn sẵn (WAV, MP3, FLAC, OGG, M4A). */
     loadAudio: async (f: FileLike) => { await host().loadAudio(toFile(f)); return host().status(); },

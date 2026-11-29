@@ -7,7 +7,8 @@ import { test as nodeTest } from 'node:test';
 // Tệp mẫu của bên thứ ba (chưa xác nhận quyền phân phối) KHÔNG được commit: chúng nằm trong
 // test/fixtures/third-party/ (bị .gitignore). Thiếu tệp -> fx() trả Buffer rỗng và test dùng tệp đó bị bỏ qua.
 export const THIRD_PARTY = ['Demo.als', 'Oboe_MIDI_001.mid', 'ode_to_zb.RPP', 'prutypils.rpp', 'siderite_oneD-8.RPP',
-  'tmf-small.RPP', 'youdreamarked-midi.RPP', 'big roar.flp', '11-7-26 ambient vocal.flp', 'yawwapsy.zip', '3x OSC Abuse.flp', 'Ction_35.flp', 'HOUSE, TRANCE (SB, KS10, SIR)_21_NEW.flp', 'fun song.flp', 'TS404 Template_v20.8.flp', 'Promise.flp', 'TRANCECRAFTER_37.flp', 'mixer_vol_auto.flp', 'looped_pattern.flp', '1barpattern.flp', '4barpattern.flp', 'mixer_vol_auto2.flp', 'tempo_auto_2.flp', 'bitwig-5.0-example.project.xml', 'reaper-doc-sample.txt'];
+  'tmf-small.RPP', 'youdreamarked-midi.RPP', 'big roar.flp', '11-7-26 ambient vocal.flp', 'yawwapsy.zip', '3x OSC Abuse.flp', 'Ction_35.flp', 'HOUSE, TRANCE (SB, KS10, SIR)_21_NEW.flp', 'fun song.flp', 'TS404 Template_v20.8.flp', 'Promise.flp', 'TRANCECRAFTER_37.flp', 'mixer_vol_auto.flp', 'looped_pattern.flp', '1barpattern.flp', '4barpattern.flp', 'mixer_vol_auto2.flp', 'tempo_auto_2.flp', 'bitwig-5.0-example.project.xml', 'reaper-doc-sample.txt',
+  'logic-F1_tempo.ProjectData', 'logic-F10_sigs.ProjectData', 'logic-F11_markers.ProjectData', 'logic-F4b_midinotes.ProjectData', 'logic-F22_multimidi.ProjectData', 'logic-Simple.ProjectData'];
 // Tệp mẫu nằm trong thư mục con theo DAW (Reaper/, third-party/<DAW>/…): lập chỉ mục theo tên tệp.
 const index = new Map();
 (function walk(d) {

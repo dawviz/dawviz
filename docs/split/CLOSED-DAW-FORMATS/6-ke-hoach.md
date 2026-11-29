@@ -4,8 +4,8 @@ doc_title: "Logic Pro, Pro Tools, Cubase: định dạng đóng và kế hoạch
 section: "6. Kế hoạch"
 path: "6. Kế hoạch"
 chunk: 6-ke-hoach.md
-source_lines: 93-102
-source_sha1: 968bc1455a
+source_lines: 94-103
+source_sha1: 6424415b42
 ids: [REQ-BIN-07, REQ-FMT-09, REQ-FMT-10, REQ-FMT-11, WARN_CPR_NO_NOTES]
 ---
 ## 6. Kế hoạch

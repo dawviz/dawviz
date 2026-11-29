@@ -262,3 +262,28 @@ test('Pro Tools tổng hợp: header 20 byte + XOR page4k + khối 5A lồng nha
   await assert.rejects(parseBinaryWithSchema(enc.subarray(0, plain.length - 20), schema), (e) => /^ERR_/.test(e.code));
   await assert.rejects(parseBinaryWithSchema(enc.subarray(0, 10), schema), (e) => /^ERR_/.test(e.code));
 });
+
+// ---------- bổ sung cho T-151 (Logic): until + $item, container pick "name", ast.markers ----------
+test('array until: $item là phần tử vừa đọc (điều kiện dừng theo dữ liệu)', () => {
+  const r = read([{ name: 'a', type: 'array', of: 'u8', until: '$item == 0' }, { name: 'b', type: 'u8' }], [1, 2, 0, 5]);
+  assert.deepEqual(r.a, [1, 2, 0]); assert.equal(r.b, 5);
+  const ev = read([{ name: 'e', type: 'array', of: { type: 'struct', fields: [{ name: 'u', type: 'array', of: 'u8', until: '$item < 128' }] }, until: 'end' }], [0x81, 0x82, 3, 4, 0x85, 6]);
+  assert.deepEqual(ev.e.map((x) => x.u), [[0x81, 0x82, 3], [4], [0x85, 6]]);
+  assert.equal(read([{ name: 'a', type: 'array', of: 'u8', until: '$index == 1' }], [9, 9, 9]).a.length, 2);
+});
+test('container.zip: pick "name" lấy tên nhỏ nhất bất kể thứ tự trong ZIP', async () => {
+  const z = zip({ 'A/Alternatives/002/ProjectData': body('c'), 'A/Alternatives/000/ProjectData': body('a'), 'A/Alternatives/001/ProjectData': body('b') });
+  const r = await parseBinaryWithSchema(z, LOGIC({ match: '**/ProjectData', pick: 'name' }));
+  assert.equal(r.ast.tracks[0].name, 'a'); assert.deepEqual(r.warnings.map((w) => w.code), ['WARN_CONTAINER_MULTI']);
+});
+test('ast.markers: each/inner/filter, đổi theo ppq, lọc tick âm và tên rỗng; thiếu tick/name → ERR_SCHEMA_INVALID', async () => {
+  const base = (markers) => S([{ name: 'n', type: 'u8' }, { name: 'ms', type: 'array', of: { type: 'struct', fields: [{ name: 't', type: 'u16' }, { name: 'k', type: 'u8' }] }, count: 'n' }], {
+    ast: { ppq: 480, title: '"t"', tempo: { each: 'range(1)', as: 'q', bpm: '120' }, tracks: { each: 'range(1)', as: 'x', name: '"a"', notes: { each: 'range(1)', as: 'n', pitch: '60', startTick: '0', durationTick: '10' } }, markers },
+  });
+  const buf = Buffer.from([4, 240, 0, 1, 0, 0, 2, 100, 0, 1, 0xff, 0xff, 1]);
+  const r = await parseBinaryWithSchema(buf, base({ each: 'ms', as: 'm', filter: 'm.k == 1', tick: 'm.t', name: "'M' + m.t" }));
+  assert.deepEqual(r.ast.meta.markers.map((m) => [m.tick, m.name]), [[200, 'M100'], [480, 'M240'], [131070, 'M65535']], 'sắp theo tick, ppq 480 → 960');
+  const r2 = await parseBinaryWithSchema(buf, base({ each: 'ms', as: 'm', tick: 'm.t - 100', name: "m.k == 2 ? '' : 'x'" }));
+  assert.ok(r2.ast.meta.markers.every((m) => m.tick >= 0 && m.name === 'x'));
+  code(() => validateSchema(base({ each: 'ms', as: 'm', tick: 'm.t' })), 'ERR_SCHEMA_INVALID');
+});

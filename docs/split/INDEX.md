@@ -103,7 +103,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [Phụ lục A: Mã lỗi](SRS/phu-luc-a-ma-loi.md) · 3568 ký tự
 - [Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)](SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md) · 1962 ký tự
 - [Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)](SRS/phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md) · 920 ký tự
-- [Phụ lục A2: Mã cảnh báo của Parser Library](SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md) · 1421 ký tự
+- [Phụ lục A2: Mã cảnh báo của Parser Library](SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md) · 1591 ký tự
 - [Phụ lục B: Ghi chú rà soát](SRS/phu-luc-b-ghi-chu-ra-soat.md) · 2904 ký tự
 
 ## SDD.md — TÀI LIỆU THIẾT KẾ PHẦN MỀM (SDD) — ỨNG DỤNG DAW VISUALIZER
@@ -321,7 +321,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 
 - [SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer (mở đầu)](PARSER-SRS/srs-dac-ta-yeu-cau-thu-vien-parser-daw-visualize.md) · 436 ký tự
 - [1. Mục đích và phạm vi](PARSER-SRS/1-muc-dich-va-pham-vi.md) · 496 ký tự
-- [2. Định dạng hỗ trợ](PARSER-SRS/2-dinh-dang-ho-tro.md) · 3005 ký tự
+- [2. Định dạng hỗ trợ](PARSER-SRS/2-dinh-dang-ho-tro.md) · 3648 ký tự
 - [3.1 Chung (core)](PARSER-SRS/3-1-chung-core.md) · 651 ký tự
 - [3.2 Giới hạn và an toàn (REQ-PARSER-00)](PARSER-SRS/3-2-gioi-han-va-an-toan-req-parser-00.md) · 778 ký tự
 - [3.3 Tempo và thời gian](PARSER-SRS/3-3-tempo-va-thoi-gian.md) · 723 ký tự
@@ -330,9 +330,9 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [3.6 Reaper (.rpp) — VERIFY](PARSER-SRS/3-6-reaper-rpp-verify.md) · 4641 ký tự
 - [3.7 DAWproject](PARSER-SRS/3-7-dawproject.md) · 741 ký tự
 - [3.8 MIDI](PARSER-SRS/3-8-midi.md) · 419 ký tự
-- [3.9 Binary theo schema](PARSER-SRS/3-9-binary-theo-schema.md) · 3164 ký tự
+- [3.9 Binary theo schema](PARSER-SRS/3-9-binary-theo-schema.md) · 3395 ký tự
 - [3.10 So sánh kiểm chứng (KPI-01)](PARSER-SRS/3-10-so-sanh-kiem-chung-kpi-01.md) · 287 ký tự
-- [4. Mã lỗi](PARSER-SRS/4-ma-loi.md) · 1115 ký tự
+- [4. Mã lỗi](PARSER-SRS/4-ma-loi.md) · 1262 ký tự
 - [5. Yêu cầu phi chức năng](PARSER-SRS/5-yeu-cau-phi-chuc-nang.md) · 310 ký tự
 - [6. Câu hỏi mở / cần dữ liệu](PARSER-SRS/6-cau-hoi-mo-can-du-lieu.md) · 615 ký tự
 - [7. Lệch so với SRS gốc v0.2](PARSER-SRS/7-lech-so-voi-srs-goc-v0-2.md) · 379 ký tự
@@ -378,7 +378,9 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [Logic Pro, Pro Tools, Cubase: định dạng đóng và kế hoạch đọc bằng schema **[ĐỀ XUẤT, D-80]** (mở đầu)](CLOSED-DAW-FORMATS/logic-pro-pro-tools-cubase-dinh-dang-dong-va-ke.md) · 573 ký tự
 - [1. Nguyên tắc (D-80)](CLOSED-DAW-FORMATS/1-nguyen-tac-d-80.md) · 1293 ký tự
 - [2. Nguồn đã kiểm (2026-11-29)](CLOSED-DAW-FORMATS/2-nguon-da-kiem-2026-11-29.md) · 2260 ký tự
-- [3. Tóm tắt định dạng](CLOSED-DAW-FORMATS/3-tom-tat-dinh-dang.md) · 5903 ký tự
+- [3.1 Logic Pro (`.logicx`)](CLOSED-DAW-FORMATS/3-1-logic-pro-logicx.md) · 2620 ký tự
+- [3.2 Pro Tools (`.ptx` PT10+, `.ptf` PT7–9)](CLOSED-DAW-FORMATS/3-2-pro-tools-ptx-pt10-ptf-pt7-9.md) · 2537 ký tự
+- [3.3 Cubase / Nuendo (`.cpr`)](CLOSED-DAW-FORMATS/3-3-cubase-nuendo-cpr.md) · 1274 ký tự
 - [4. Ánh xạ vào AST](CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md) · 838 ký tự
 - [5. Engine nhị phân: phần cần thêm (T-150)](CLOSED-DAW-FORMATS/5-engine-nhi-phan-phan-can-them-t-150.md) · 1855 ký tự
 - [6. Kế hoạch](CLOSED-DAW-FORMATS/6-ke-hoach.md) · 1140 ký tự

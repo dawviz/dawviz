@@ -214,7 +214,7 @@ export function validateSchema(schema) {
     const z = schema.container && schema.container.zip;
     if (!z || typeof z !== 'object' || typeof z.match !== 'string' || !z.match || z.match.length > 256) sbad('container.zip.match phải là mẫu đường dẫn (1–256 ký tự)');
     if (z.exclude !== undefined && (!Array.isArray(z.exclude) || z.exclude.length > 16 || z.exclude.some((x) => typeof x !== 'string' || !x || x.length > 256))) sbad('container.zip.exclude phải là mảng ≤ 16 mẫu');
-    if (z.pick !== undefined && !['first', 'shortest'].includes(z.pick)) sbad('container.zip.pick phải là first|shortest');
+    if (z.pick !== undefined && !['first', 'shortest', 'name'].includes(z.pick)) sbad('container.zip.pick phải là first|shortest|name');
   }
   schema.root.fields.forEach((f, i) => checkField(f, `root.fields[${i}]`));
   for (const [k, t] of Object.entries(types)) t.fields.forEach((f, i) => checkField(f, `types.${k}.fields[${i}]`));
@@ -243,6 +243,7 @@ function validateMapping(a) {
     if (!r.list && r.key === undefined) sbad('index cần "key" (hoặc "list": true)', `ast.index.${name}`);
     rule(r, ['key', 'value'], `ast.index.${name}`);
   }
+  if (a.markers) { if (a.markers.tick === undefined || a.markers.name === undefined || a.markers.each === undefined) sbad('markers cần each, tick và name', 'ast.markers'); rule(a.markers, ['tick', 'name'], 'ast.markers'); }
   (a.warnings || []).forEach((w, i) => {
     if (!w || typeof w.code !== 'string' || !/^WARN_[A-Z0-9_]+$/.test(w.code) || w.when === undefined) sbad('warnings[] cần when + code (WARN_*)', `ast.warnings[${i}]`);
     compileExpr(w.when);
@@ -323,7 +324,7 @@ function readValue(c, spec, scope, end, endian, schema, depth) {
         if (f.until === 'end' && c.pos >= rEnd) break;
         const before = c.pos; out.push(item(i));
         if (c.pos === before) rbad(c, 'phần tử mảng không tiến con trỏ');
-        if (f.until !== 'end' && ev(f.until, { vars: { $item: out[out.length - 1] }, parent: scope, special: {} }, c.budget)) break;
+        if (f.until !== 'end' && ev(f.until, { vars: {}, parent: scope, special: { $item: out[out.length - 1], $index: out.length - 1 } }, c.budget)) break;
         if (c.pos > rEnd) rbad(c, 'mảng vượt quá vùng');
       }
     }
@@ -431,7 +432,7 @@ async function resolveContainer(u8, schema, limits) {
   if (!z || sniff(u8) !== 'zip') return { u8, matches: 0, entry: '' };
   const found = zipMatches(u8, z, limits);
   if (!found.length) fail('ERR_UNSUPPORTED_FORMAT', 'ZIP không có tệp khớp "' + z.match + '" cho schema "' + (schema.id || schema.name || '') + '"', { pattern: z.match });
-  const pick = z.pick === 'shortest' ? found.reduce((a, b) => (b.name.length < a.name.length ? b : a)) : found[0];
+  const pick = z.pick === 'shortest' ? found.reduce((a, b) => (b.name.length < a.name.length ? b : a)) : z.pick === 'name' ? found.reduce((a, b) => (b.name < a.name ? b : a)) : found[0];
   return { u8: await extractEntry(u8, pick, limits), matches: found.length, entry: pick.name };
 }
 
@@ -513,8 +514,14 @@ export async function parseBinaryWithSchema(buffer, schema, options = {}) {
     }
     tracks.push({ name: tr.name !== undefined ? String(E(tr.name, ts)) : '', muted: tr.muted !== undefined ? !!E(tr.muted, ts) : false, notes, ...(Object.keys(automation).length ? { automation } : {}) });
   });
+  // marker (P-10): mỗi luật {each, as, filter?, inner?, tick, name}; tick đổi theo ppq/timeUnit; buildAST lọc, sắp, cắt chữ
+  const markers = [];
+  if (a.markers) iter(a.markers, top, (s) => {
+    markers.push({ tick: toTicks(Number(E(a.markers.tick, s))), name: String(E(a.markers.name, s)) });
+    if (markers.length > limits.maxNotes) fail('ERR_AST_TOO_LARGE', `vượt ${limits.maxNotes} marker`);
+  });
   for (const w of a.warnings || []) if (E(w.when, top)) warn(warnings, w.code, w.message || w.code);
   const title = options.title || (a.title !== undefined ? String(E(a.title, top)) : schema.name || 'Binary project');
-  const { ast } = buildAST({ title, sourceFormat: a.sourceFormat || 'custom_binary', sourceVersion: a.sourceVersion !== undefined ? String(E(a.sourceVersion, top)) : `${schema.id || schema.name || 'schema'}@${schema.version || 1}`, sourcePPQ: ppq, tempoPoints, tempoSource, tracks, warnings }, { maxNotes: limits.maxNotes, showMuted: options.showMuted });
+  const { ast } = buildAST({ title, sourceFormat: a.sourceFormat || 'custom_binary', sourceVersion: a.sourceVersion !== undefined ? String(E(a.sourceVersion, top)) : `${schema.id || schema.name || 'schema'}@${schema.version || 1}`, sourcePPQ: ppq, tempoPoints, tempoSource, tracks, warnings, markers }, { maxNotes: limits.maxNotes, showMuted: options.showMuted });
   return { ast, warnings, info: { schema: schema.id || schema.name } };
 }

@@ -41,6 +41,7 @@ Hai repo trong ghi chú ban đầu không tồn tại hoặc sai: `francois-le-k
 * **Nối:** sự kiện đặt vùng (0x20, 80 byte, trong danh sách sắp xếp): +0x10 id đối tượng kênh (`ivnE`, tên ở off 194), +0x20 id `qeSM` của vùng; nốt nằm ở `qSvE` cùng idx với `qeSM`. Bỏ vùng tên bắt đầu `*` (vùng automation).
 * **Mixer tĩnh:** `OCuA` fader u8 (90 = 0 dB, gain = (v/90)²), pan u8 (64 = giữa).
 * **Đã kiểm trên byte thật** (6 tệp MIT, Logic 11.2.2 và 12.0.1): đi hết khung bản ghi; 3 nốt biết trước đúng tuyệt đối; tempo 137,5; nhịp 4/4 → 5/8 → 9/16 → 11/2; 3 marker và tên; 4 vùng → 4 track.
+* **Trạng thái T-151 (2026-11-29, PARTIAL):** `schemas/logic.schema.json` đã đọc track, nốt vùng MIDI đặt trên timeline, tempo, nhịp, marker; nhận `ProjectData` không đuôi và ZIP chứa gói (chọn `Alternatives/*/ProjectData` có tên nhỏ nhất, cảnh báo `WARN_LOGIC_ALTERNATIVES`). Đã đối chiếu trên 6 tệp mẫu MIT (3 nốt F4b, tempo 137,5, nhịp F10, 3 marker F11, 4 track F22). Chưa làm: fader/pan tĩnh (nối track ↔ `OCuA` chưa chắc), vùng lặp (đặt một lần + `WARN_LOGIC_REGION_LOOP`), `content_start`, tắt tiếng, kênh MIDI khác 0, thả thẳng thư mục `.logicx`.
 * **Chưa có:** automation theo thời gian (chưa ai ánh xạ lane → tham số), màu track (chỉ có chỉ số bảng màu), nốt mở rộng/sysex, take folder, dấu của `content_start`, kênh MIDI khác 0.
 
 ### 3.2 Pro Tools (`.ptx` PT10+, `.ptf` PT7–9)
