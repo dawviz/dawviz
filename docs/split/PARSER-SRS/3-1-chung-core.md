@@ -5,7 +5,7 @@ section: "3.1 Chung (core)"
 path: "3. Yêu cầu chức năng > 3.1 Chung (core)"
 chunk: 3-1-chung-core.md
 source_lines: 30-36
-source_sha1: 70ff5221d4
+source_sha1: 84d03af5ab
 ids: [REQ-CORE-01, REQ-CORE-02, REQ-CORE-03, REQ-CORE-04, REQ-CORE-05]
 ---
 ### 3.1 Chung (core)

@@ -330,7 +330,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [3.6 Reaper (.rpp) — VERIFY](PARSER-SRS/3-6-reaper-rpp-verify.md) · 4641 ký tự
 - [3.7 DAWproject](PARSER-SRS/3-7-dawproject.md) · 741 ký tự
 - [3.8 MIDI](PARSER-SRS/3-8-midi.md) · 419 ký tự
-- [3.9 Binary theo schema](PARSER-SRS/3-9-binary-theo-schema.md) · 2089 ký tự
+- [3.9 Binary theo schema](PARSER-SRS/3-9-binary-theo-schema.md) · 3164 ký tự
 - [3.10 So sánh kiểm chứng (KPI-01)](PARSER-SRS/3-10-so-sanh-kiem-chung-kpi-01.md) · 287 ký tự
 - [4. Mã lỗi](PARSER-SRS/4-ma-loi.md) · 1033 ký tự
 - [5. Yêu cầu phi chức năng](PARSER-SRS/5-yeu-cau-phi-chuc-nang.md) · 310 ký tự
@@ -379,7 +379,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [2. Nguồn đã kiểm (2026-11-29)](CLOSED-DAW-FORMATS/2-nguon-da-kiem-2026-11-29.md) · 2260 ký tự
 - [3. Tóm tắt định dạng](CLOSED-DAW-FORMATS/3-tom-tat-dinh-dang.md) · 5028 ký tự
 - [4. Ánh xạ vào AST](CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md) · 838 ký tự
-- [5. Engine nhị phân: phần cần thêm (T-150)](CLOSED-DAW-FORMATS/5-engine-nhi-phan-phan-can-them-t-150.md) · 1482 ký tự
+- [5. Engine nhị phân: phần cần thêm (T-150)](CLOSED-DAW-FORMATS/5-engine-nhi-phan-phan-can-them-t-150.md) · 1855 ký tự
 - [6. Kế hoạch](CLOSED-DAW-FORMATS/6-ke-hoach.md) · 1140 ký tự
 
 ## I18N.md — Đa ngôn ngữ (i18n) và đóng góp bản dịch / Localization & translation guide

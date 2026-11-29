@@ -75,6 +75,8 @@ Hai repo trong ghi chú ban đầu không tồn tại hoặc sai: `francois-le-k
 
 ## 5. Engine nhị phân: phần cần thêm (T-150)
 
+**Đã làm 2026-11-29** mục 1–6 (cú pháp JSON cuối cùng ở `schemas/README.md`, mục "Mở rộng cho định dạng đóng"; test `test/binary-closed.test.js`). Khác đề xuất: `transform` cần mục `header` riêng (đọc trên byte gốc); `check` của `scan` dùng mảng `$peek` (≤ 16 byte) thay vì hàm đọc số; không khớp entry ZIP nào thì báo `ERR_UNSUPPORTED_FORMAT`. Mục 7 (bảng lớp) chưa làm.
+
 Mỗi mục là khai báo có giới hạn, không có mã tuỳ ý, giữ REQ-BIN-02/03:
 
 1. **`transform: xorKeystream`** (Pro Tools): chạy một lần sau khi đọc header, tham số là biểu thức trên trường header (`from`, `delta`, `keyIndex: byte | page4k`). Đầu ra cùng cỡ đầu vào, ≤ `maxFileBytes`. Hàm trắng `modInv256(mul, seed)`.

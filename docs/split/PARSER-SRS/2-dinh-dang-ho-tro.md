@@ -5,7 +5,7 @@ section: "2. Định dạng hỗ trợ"
 path: "2. Định dạng hỗ trợ"
 chunk: 2-dinh-dang-ho-tro.md
 source_lines: 12-27
-source_sha1: 70ff5221d4
+source_sha1: 84d03af5ab
 ids: [D-80, REQ-FMT-01, REQ-FMT-02, REQ-FMT-03, REQ-FMT-04, REQ-FMT-05, REQ-FMT-06, REQ-FMT-07, REQ-FMT-08, REQ-FMT-09, REQ-FMT-10, REQ-FMT-11, WARN_CPR_NO_NOTES]
 ---
 ## 2. Định dạng hỗ trợ
