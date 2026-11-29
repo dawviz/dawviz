@@ -1,0 +1,519 @@
+{
+  "schemaVersion": 1,
+  "id": "logic",
+  "name": "Apple Logic Pro (ProjectData, .logicx)",
+  "version": 1,
+  "extensions": [],
+  "magic": {
+    "hex": "2347c0ab",
+    "offset": 0
+  },
+  "container": {
+    "zip": {
+      "match": "**/Alternatives/*/ProjectData",
+      "exclude": [
+        "**/Project File Backups/**",
+        "**/Undo Data.nosync/**"
+      ],
+      "pick": "name"
+    }
+  },
+  "endian": "little",
+  "root": {
+    "fields": [
+      {
+        "type": "skip",
+        "length": "4"
+      },
+      {
+        "name": "v0",
+        "type": "u8"
+      },
+      {
+        "name": "v1",
+        "type": "u8"
+      },
+      {
+        "name": "version",
+        "type": "computed",
+        "expr": "v0 + v1 * 256"
+      },
+      {
+        "type": "skip",
+        "length": "18"
+      },
+      {
+        "name": "recs",
+        "type": "array",
+        "of": "Rec",
+        "until": "end"
+      }
+    ]
+  },
+  "types": {
+    "Rec": {
+      "fields": [
+        {
+          "name": "tag",
+          "type": "ascii",
+          "length": "4"
+        },
+        {
+          "type": "skip",
+          "length": "2"
+        },
+        {
+          "name": "cls",
+          "type": "u16"
+        },
+        {
+          "name": "idx",
+          "type": "u32"
+        },
+        {
+          "name": "id",
+          "type": "computed",
+          "expr": "floor(idx / 65536)"
+        },
+        {
+          "type": "skip",
+          "length": "16"
+        },
+        {
+          "name": "size",
+          "type": "u32"
+        },
+        {
+          "type": "skip",
+          "length": "4"
+        },
+        {
+          "name": "body",
+          "type": "switch",
+          "on": "tag",
+          "length": "size",
+          "cases": {
+            "qSvE": "EvSeq",
+            "qeSM": "SeqInfo",
+            "ivnE": "Env",
+            "qSxT": "Txt"
+          },
+          "default": {
+            "type": "bytes",
+            "length": "size"
+          }
+        }
+      ]
+    },
+    "EvSeq": {
+      "fields": [
+        {
+          "name": "ev",
+          "type": "array",
+          "of": "Event",
+          "until": "end"
+        }
+      ]
+    },
+    "Event": {
+      "fields": [
+        {
+          "name": "u",
+          "type": "array",
+          "of": "Unit",
+          "until": "!$item.more"
+        },
+        {
+          "name": "n",
+          "type": "computed",
+          "expr": "len(u)"
+        },
+        {
+          "name": "st",
+          "type": "computed",
+          "expr": "u[0].w0 & 255"
+        },
+        {
+          "name": "pos",
+          "type": "computed",
+          "expr": "u[0].w1"
+        },
+        {
+          "name": "tk",
+          "type": "computed",
+          "expr": "max(0, u[0].w1 - 38400)"
+        },
+        {
+          "name": "flags",
+          "type": "computed",
+          "expr": "u[0].w3"
+        },
+        {
+          "name": "k0b",
+          "type": "computed",
+          "expr": "(u[0].w2 >> 24) & 255"
+        },
+        {
+          "name": "k0c",
+          "type": "computed",
+          "expr": "u[0].w3 & 255"
+        },
+        {
+          "name": "a10",
+          "type": "computed",
+          "expr": "u[1].w0"
+        },
+        {
+          "name": "a1c",
+          "type": "computed",
+          "expr": "u[1].w3"
+        },
+        {
+          "name": "a20",
+          "type": "computed",
+          "expr": "u[2].w0"
+        }
+      ]
+    },
+    "Unit": {
+      "fields": [
+        {
+          "name": "w0",
+          "type": "u32"
+        },
+        {
+          "name": "w1",
+          "type": "u32"
+        },
+        {
+          "name": "w2",
+          "type": "u32"
+        },
+        {
+          "name": "w3",
+          "type": "u32"
+        },
+        {
+          "name": "nx",
+          "type": "u8",
+          "offset": "$pos + 7",
+          "peek": true,
+          "when": "$remaining >= 16"
+        },
+        {
+          "name": "more",
+          "type": "computed",
+          "expr": "nx >= 128"
+        }
+      ]
+    },
+    "SeqInfo": {
+      "fields": [
+        {
+          "name": "ok",
+          "type": "computed",
+          "expr": "$remaining >= 18"
+        },
+        {
+          "type": "skip",
+          "length": "16",
+          "when": "ok"
+        },
+        {
+          "name": "nl",
+          "type": "u16",
+          "when": "ok"
+        },
+        {
+          "name": "nameOk",
+          "type": "computed",
+          "expr": "ok && nl <= $remaining"
+        },
+        {
+          "name": "c0",
+          "type": "u8",
+          "offset": "$pos",
+          "peek": true,
+          "when": "nameOk && nl > 0"
+        },
+        {
+          "name": "name",
+          "type": "utf8",
+          "length": "nl",
+          "when": "nameOk"
+        },
+        {
+          "name": "auto",
+          "type": "computed",
+          "expr": "c0 == 42"
+        }
+      ]
+    },
+    "Env": {
+      "fields": [
+        {
+          "name": "ok",
+          "type": "computed",
+          "expr": "$remaining >= 160"
+        },
+        {
+          "type": "skip",
+          "length": "158",
+          "when": "ok"
+        },
+        {
+          "name": "nl",
+          "type": "u16",
+          "when": "ok"
+        },
+        {
+          "name": "nameOk",
+          "type": "computed",
+          "expr": "ok && nl <= $remaining"
+        },
+        {
+          "name": "name",
+          "type": "utf8",
+          "length": "nl",
+          "when": "nameOk"
+        }
+      ]
+    },
+    "Txt": {
+      "fields": [
+        {
+          "name": "p",
+          "type": "computed",
+          "expr": "find(\"7b5c72746631\", $pos, $pos + $remaining)"
+        },
+        {
+          "name": "rtf",
+          "type": "bytes",
+          "offset": "p",
+          "length": "$remaining",
+          "when": "p >= 0"
+        },
+        {
+          "name": "name",
+          "type": "computed",
+          "expr": "rtfText(rtf)"
+        }
+      ]
+    }
+  },
+  "ast": {
+    "sourceFormat": "logic",
+    "sourceVersion": "'ProjectData ' + v0 + '.' + v1",
+    "ppq": "960",
+    "timeUnit": "ticks",
+    "index": {
+      "seqInfo": {
+        "each": "recs",
+        "as": "r",
+        "filter": "r.tag == 'qeSM'",
+        "key": "r.id",
+        "value": "r.body"
+      },
+      "envName": {
+        "each": "recs",
+        "as": "r",
+        "filter": "r.tag == 'ivnE'",
+        "key": "r.id",
+        "value": "r.body.name"
+      },
+      "txtName": {
+        "each": "recs",
+        "as": "r",
+        "filter": "r.tag == 'qSxT'",
+        "key": "r.id",
+        "value": "r.body.name"
+      },
+      "noteBy": {
+        "each": "recs",
+        "as": "r",
+        "filter": "r.tag == 'qSvE'",
+        "inner": {
+          "each": "r.body.ev",
+          "as": "e",
+          "filter": "(e.st & 240) == 144 && e.n >= 2 && e.k0b >= 1 && e.k0b <= 127 && e.k0c <= 127 && e.a1c > 0"
+        },
+        "collect": true,
+        "key": "r.id",
+        "value": "e"
+      },
+      "places": {
+        "each": "recs",
+        "as": "r",
+        "filter": "r.tag == 'qSvE'",
+        "inner": {
+          "each": "r.body.ev",
+          "as": "e",
+          "filter": "e.st == 32 && e.n >= 3 && seqInfo[e.a20] && !seqInfo[e.a20].auto"
+        },
+        "list": true,
+        "value": "e"
+      },
+      "placedEnv": {
+        "each": "places",
+        "as": "p",
+        "key": "p.a10",
+        "value": "1"
+      },
+      "tempoEv": {
+        "each": "recs",
+        "as": "r",
+        "filter": "r.tag == 'qSvE' && r.cls == 3",
+        "inner": {
+          "each": "r.body.ev",
+          "as": "e",
+          "filter": "e.st == 96 && e.n >= 2 && e.a10 > 0"
+        },
+        "list": true,
+        "value": "e"
+      },
+      "sigEv": {
+        "each": "recs",
+        "as": "r",
+        "filter": "r.tag == 'qSvE' && r.cls == 1",
+        "inner": {
+          "each": "r.body.ev",
+          "as": "e",
+          "filter": "e.st == 48 && e.k0c >= 1 && e.k0b <= 7"
+        },
+        "list": true,
+        "value": "e"
+      },
+      "oddEv": {
+        "each": "recs",
+        "as": "r",
+        "filter": "r.tag == 'qSvE' && r.cls != 1 && r.cls != 3 && r.cls != 22",
+        "inner": {
+          "each": "r.body.ev",
+          "as": "e",
+          "filter": "!(e.st == 241 || ((e.st & 240) == 144 && e.n >= 2 && e.k0b >= 1 && e.k0b <= 127 && e.k0c <= 127 && e.a1c > 0) || (e.st >= 160 && e.st <= 224 && (e.st & 15) == 0) || (e.st >= 80 && e.st <= 87) || e.st == 32 || e.st == 36)"
+        },
+        "list": true,
+        "value": "1"
+      },
+      "loopPl": {
+        "each": "places",
+        "as": "p",
+        "filter": "(p.flags & 512) != 0 || p.a1c != 1073741823",
+        "list": true,
+        "value": "1"
+      },
+      "early": {
+        "each": "places",
+        "as": "p",
+        "inner": {
+          "each": "noteBy[p.a20]",
+          "as": "n",
+          "filter": "p.pos - 34560 + n.pos - 38400 < 0"
+        },
+        "list": true,
+        "value": "1"
+      }
+    },
+    "tempo": [
+      {
+        "each": "tempoEv",
+        "as": "t",
+        "inner": {
+          "each": "range(len(sigEv))",
+          "as": "k",
+          "filter": "sigEv[k].tk <= t.tk && (k + 1 >= len(sigEv) || sigEv[k + 1].tk > t.tk)"
+        },
+        "tick": "t.tk",
+        "bpm": "t.a10 / 10000",
+        "num": "sigEv[k].k0c",
+        "den": "1 << sigEv[k].k0b"
+      },
+      {
+        "each": "tempoEv",
+        "as": "t",
+        "filter": "len(sigEv) == 0",
+        "tick": "t.tk",
+        "bpm": "t.a10 / 10000",
+        "num": "4",
+        "den": "4"
+      },
+      {
+        "each": "sigEv",
+        "as": "s",
+        "inner": {
+          "each": "range(len(tempoEv))",
+          "as": "k",
+          "filter": "tempoEv[k].tk <= s.tk && (k + 1 >= len(tempoEv) || tempoEv[k + 1].tk > s.tk)"
+        },
+        "tick": "s.tk",
+        "bpm": "tempoEv[k].a10 / 10000",
+        "num": "s.k0c",
+        "den": "1 << s.k0b"
+      }
+    ],
+    "markers": {
+      "each": "recs",
+      "as": "r",
+      "filter": "r.tag == 'qSvE' && r.cls == 22",
+      "inner": {
+        "each": "r.body.ev",
+        "as": "e",
+        "filter": "e.st == 18 && e.n >= 2"
+      },
+      "tick": "e.tk",
+      "name": "txtName[e.a10] || ''"
+    },
+    "tracks": {
+      "each": "recs",
+      "as": "r",
+      "filter": "r.tag == 'ivnE' && placedEnv[r.id]",
+      "name": "r.body.name || ''",
+      "notes": {
+        "each": "places",
+        "as": "p",
+        "filter": "p.a10 == r.id",
+        "inner": {
+          "each": "noteBy[p.a20]",
+          "as": "n",
+          "filter": "p.pos - 34560 + n.pos - 38400 >= 0"
+        },
+        "pitch": "n.k0c",
+        "startTick": "p.pos - 34560 + n.pos - 38400",
+        "durationTick": "n.a1c",
+        "velocity": "n.k0b"
+      }
+    },
+    "warnings": [
+      {
+        "when": "$containerMatches > 1",
+        "code": "WARN_LOGIC_ALTERNATIVES",
+        "message": "The package has several Alternatives; the first by name was read."
+      },
+      {
+        "when": "!(version == 1710 || version == 2500 || version == 2502 || version == 2507 || version == 2509 || version == 2510 || version == 2511 || version == 2000 || version == 2512 || version == 1750 || version == 1756 || version == 1761 || version == 1766 || version == 1771)",
+        "code": "WARN_LOGIC_VERSION_UNKNOWN",
+        "message": "This ProjectData version code has not been seen before; the result may be incomplete."
+      },
+      {
+        "when": "len(oddEv) > 0",
+        "code": "WARN_LOGIC_EVENT_UNKNOWN",
+        "message": "Events of unknown kind were skipped."
+      },
+      {
+        "when": "len(loopPl) > 0",
+        "code": "WARN_LOGIC_REGION_LOOP",
+        "message": "Looped regions are placed once; repeats are not expanded."
+      },
+      {
+        "when": "len(early) > 0",
+        "code": "WARN_LOGIC_NOTES_BEFORE_START",
+        "message": "Notes that start before bar 1 were skipped."
+      },
+      {
+        "when": "len(tempoEv) > 4096 || len(sigEv) > 4096",
+        "code": "WARN_LOGIC_TEMPO_LIMIT",
+        "message": "Only the first 4096 tempo/time signature points are used when merging."
+      }
+    ]
+  }
+}

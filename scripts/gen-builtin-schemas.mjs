@@ -1,10 +1,10 @@
-// Sinh packages/binary/src/builtin-schemas.js từ schemas/*.schema.json dựng sẵn (hiện: flp).
+// Sinh packages/binary/src/builtin-schemas.js từ schemas/*.schema.json dựng sẵn (hiện: flp, logic).
 // Nguồn chuẩn là tệp JSON; module JS chỉ để bundler/worker nạp được mà không cần import JSON.
 // Chạy: node scripts/gen-builtin-schemas.mjs   (test/flp.test.js kiểm hai bên luôn khớp)
 import fs from 'node:fs';
 import path from 'node:path';
 const root = path.resolve(import.meta.dirname, '..');
-const BUILTIN = ['flp', 'protools'];
+const BUILTIN = ['flp', 'protools', 'logic'];
 let out = '// GENERATED bởi scripts/gen-builtin-schemas.mjs từ schemas/*.schema.json — không sửa tay.\n// Schema nhị phân dựng sẵn; schema do người dùng nạp (options.schemas) được ưu tiên hơn.\n';
 const names = [];
 for (const id of BUILTIN) {

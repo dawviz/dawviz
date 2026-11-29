@@ -1,6 +1,6 @@
 # Chỉ mục SRS.md — ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)
 
-nguồn: `SRS.md` (sha1 b997696803)
+nguồn: `SRS.md` (sha1 0818235e5e)
 
 | # | Mục | File | Ký tự | ID |
 |---|---|---|---|---|
@@ -86,5 +86,5 @@ nguồn: `SRS.md` (sha1 b997696803)
 | 79 | 9. PHỤ LỤC > Phụ lục A: Mã lỗi | [phu-luc-a-ma-loi.md](phu-luc-a-ma-loi.md) | 3568 | D-79, ERR_ARCHIVE_INVALID, ERR_ARCHIVE_TOO_LARGE, ERR_AST_INVALID, ERR_AST_TOO_LARGE, ERR_AUDIO_DECODE… |
 | 80 | 9. PHỤ LỤC > Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02) | [phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md](phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md) | 1962 | D-75, NFR-SEC-04, REQ-STORAGE-02, WARN_MATTE_INVALID, WARN_MATTE_LIMIT, WARN_PACK_AUDIO_MISSING… |
 | 81 | 9. PHỤ LỤC > Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79) | [phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md](phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md) | 920 | D-79, WARN_PSD_ADJUSTMENT, WARN_PSD_BLEND, WARN_PSD_EFFECTS, WARN_PSD_FLATTENED, WARN_PSD_LAYER_SKIPPED… |
-| 82 | 9. PHỤ LỤC > Phụ lục A2: Mã cảnh báo của Parser Library | [phu-luc-a2-ma-canh-bao-cua-parser-library.md](phu-luc-a2-ma-canh-bao-cua-parser-library.md) | 1421 | REQ-AUDIO-01, REQ-WIDGET-07, WARN_ALP_MULTIPLE_ALS, WARN_AUDIO_LENGTH, WARN_CLIP_SKIPPED, WARN_DAWPROJECT_NO_ARRANGEMENT… |
+| 82 | 9. PHỤ LỤC > Phụ lục A2: Mã cảnh báo của Parser Library | [phu-luc-a2-ma-canh-bao-cua-parser-library.md](phu-luc-a2-ma-canh-bao-cua-parser-library.md) | 1591 | REQ-AUDIO-01, REQ-WIDGET-07, WARN_ALP_MULTIPLE_ALS, WARN_AUDIO_LENGTH, WARN_CLIP_SKIPPED, WARN_DAWPROJECT_NO_ARRANGEMENT… |
 | 83 | 9. PHỤ LỤC > Phụ lục B: Ghi chú rà soát | [phu-luc-b-ghi-chu-ra-soat.md](phu-luc-b-ghi-chu-ra-soat.md) | 2904 | D-20, D-22, D-62, KPI-01, NFR-ACC-02, NFR-COMP-01… |

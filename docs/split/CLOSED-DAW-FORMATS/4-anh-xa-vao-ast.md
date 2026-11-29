@@ -4,8 +4,8 @@ doc_title: "Logic Pro, Pro Tools, Cubase: định dạng đóng và kế hoạch
 section: "4. Ánh xạ vào AST"
 path: "4. Ánh xạ vào AST"
 chunk: 4-anh-xa-vao-ast.md
-source_lines: 64-76
-source_sha1: 968bc1455a
+source_lines: 65-77
+source_sha1: 6424415b42
 ids: [WARN_CPR_NO_NOTES, WARN_LOGIC_ALTERNATIVES, WARN_LOGIC_EVENT_UNKNOWN, WARN_PTX_TEMPO_UNKNOWN, WARN_TEMPO_FALLBACK]
 ---
 ## 4. Ánh xạ vào AST

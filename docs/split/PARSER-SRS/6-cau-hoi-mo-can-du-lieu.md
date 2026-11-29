@@ -5,7 +5,7 @@ section: "6. Câu hỏi mở / cần dữ liệu"
 path: "6. Câu hỏi mở / cần dữ liệu"
 chunk: 6-cau-hoi-mo-can-du-lieu.md
 source_lines: 139-141
-source_sha1: 705cc42c1b
+source_sha1: 73efb92c4e
 ids: [KPI-01, OI-01, OI-02, OI-03, OI-04, OI-05, OI-06, OI-21, REQ-FMT-09]
 ---
 ## 6. Câu hỏi mở / cần dữ liệu

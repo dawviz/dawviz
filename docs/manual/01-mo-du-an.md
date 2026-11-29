@@ -13,6 +13,7 @@ Kéo tệp dự án thả vào giữa màn hình, hoặc bấm vào đó để c
 | Ableton Live | `.als`, gói `.alp` |
 | Reaper | `.rpp` |
 | FL Studio 12 trở lên | `.flp` |
+| Logic Pro | `ProjectData` (tệp bên trong gói `.logicx`) hoặc gói `.logicx` nén thành `.zip` |
 | Pro Tools (bản 8 trở lên) | `.ptx`, `.ptf` |
 | Bitwig Studio, Studio One và các phần mềm khác lưu được DAWproject | `.dawproject` |
 | Bất kỳ phần mềm nào xuất được MIDI | `.mid`, `.midi`, hoặc `.kar` (MIDI karaoke: cùng định dạng với `.mid`, lời bài hát nằm trong tệp) |
@@ -21,6 +22,7 @@ Chưa có tệp nhạc trong tay? Ở màn đầu tiên bấm **Thử với dự
 
 **FL Studio:** mở thẳng được tệp `.flp` của bản 12 trở lên. Mỗi nhạc cụ trong Channel Rack là một track, và chỉ hiện nốt của các Pattern đã được xếp lên Playlist. Clip âm thanh và plugin không được đọc, automation chỉ đọc phần âm lượng và pan của track (các loại khác bị bỏ, có cảnh báo). Tempo lấy từ tempo ban đầu của dự án; nếu bài đổi tempo giữa chừng, hãy nhập tempo ở ô **BPM** hoặc dùng bảng điểm tempo của chế độ Nâng cao (xem [Xem trước](02-xem-truoc.md)). Bản cũ hơn 12, hoặc khi muốn hiện cả Pattern chưa xếp lên Playlist: trong FL Studio chọn File → Export → MIDI file, rồi mở tệp `.mid` vừa xuất.
 
+**Logic Pro:** dự án Logic là một thư mục `.logicx` nên không thả thẳng được. Trong Finder bấm chuột phải vào dự án và chọn **Nén** rồi thả tệp `.zip`, hoặc chọn **Hiện nội dung gói**, mở `Alternatives`, một thư mục số và thả tệp `ProjectData`. Mỗi nhạc cụ có vùng MIDI là một track; hiện nốt của các vùng MIDI đã đặt lên timeline, tempo, nhịp và các marker. Chưa đọc: âm thanh, plugin, mixer, automation, vùng lặp (chỉ hiện một lần, có cảnh báo) và nốt đặt trước ô nhịp 1. Dự án có nhiều bản thay thế (Alternatives) thì chỉ đọc bản đầu tiên theo tên và có cảnh báo. Tệp này không có tài liệu công khai nên đọc theo cách dịch ngược và mới thử trên một số dự án Logic Pro 11 và 12; nếu kết quả sai, hãy xuất MIDI từ Logic (File → Export → Selection as MIDI File) rồi mở tệp `.mid`.
 **Pro Tools:** mở thẳng được tệp `.ptx` (bản 10 trở lên) và `.ptf` (bản 7 đến 9); chỉ đọc track MIDI và nốt của chúng. Ứng dụng chưa đọc được tempo và nhịp của Pro Tools nên dùng tempo dự phòng 120 BPM và có cảnh báo: hãy nhập tempo ở ô **BPM**. Audio, automation, marker và tệp `.pts` đời cũ (bản 5 và 6) chưa được đọc; khi cần, trong Pro Tools chọn File → Export → MIDI rồi mở tệp `.mid`. Bản đã thử là 8 và 12; các bản 2018 trở lên chưa có tệp để kiểm. DawViz không liên kết với Avid.
 
 **Bitwig:** tệp `.bwproject` chưa mở thẳng được. Hãy lưu thành `.dawproject` (File → Export → DAWproject).

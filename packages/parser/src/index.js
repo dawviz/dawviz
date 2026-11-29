@@ -20,6 +20,7 @@ export const SUPPORTED = [
   { format: 'alp', ext: ['.alp'], note: 'Ableton Live Pack (định dạng "pl-a": các .als gzip + manifest JSON + sample; cũng nhận ZIP)' },
   { format: 'flp', ext: ['.flp'], note: 'FL Studio 12 trở lên: chỉ nốt trong Pattern đặt lên Playlist (schema JSON dựng sẵn, schemas/flp.schema.json)' },
   { format: 'protools', ext: ['.ptx', '.ptf'], note: 'Avid Pro Tools (PT7 trở lên, little-endian): chỉ track MIDI và nốt; tempo chưa đọc được nên dùng tempo dự phòng có cảnh báo (schema JSON dựng sẵn, schemas/protools.schema.json)' },
+  { format: 'logic', ext: ['.logicx', 'ProjectData'], note: 'Apple Logic Pro: tệp ProjectData kéo thẳng (magic 23 47 C0 AB) hoặc ZIP chứa gói .logicx; nốt của vùng MIDI, tempo, nhịp, marker (schema JSON dựng sẵn, schemas/logic.schema.json)' },
   { format: 'rpp', ext: ['.rpp'], note: 'Reaper; MIDI nhúng hoặc file .mid đi kèm' },
   { format: 'dawproject', ext: ['.dawproject'], note: 'Bitwig Studio, Studio One, Cubase...' },
   { format: 'mid', ext: ['.mid', '.midi', '.kar'], note: 'Standard MIDI File (mọi DAW xuất được MIDI); .kar là MIDI karaoke, cùng định dạng, lời nằm trong sự kiện Text/Lyric' },

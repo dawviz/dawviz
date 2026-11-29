@@ -28,7 +28,7 @@ Dùng: `parseProject('x.dbin', buf, { schemas: [schemaJson] })` — schema đư�
 | `when` | chỉ đọc nếu biểu thức đúng |
 | `offset`, `peek` | nhảy tới offset tuyệt đối; `peek:true` quay lại vị trí cũ sau khi đọc |
 | `align` | căn con trỏ lên bội số N sau khi đọc |
-| `array` | `of` (kiểu phần tử) + một trong `count` / `size` (số byte) / `until` (`"end"` hoặc biểu thức, `$item` là phần tử vừa đọc) / `scan` (quét tìm phần tử, xem dưới) |
+| `array` | `of` (kiểu phần tử) + một trong `count` / `size` (số byte) / `until` (`"end"` hoặc biểu thức, `$item` là phần tử vừa đọc, `$index` là chỉ số của nó) / `scan` (quét tìm phần tử, xem dưới) |
 | `switch` | `on` (biểu thức), `cases` {giá trị: kiểu}, `default` |
 | `{ "assert": "expr", "message": "..." }` | dừng với lỗi nếu sai (kiểm version, v.v.) |
 
@@ -89,7 +89,7 @@ Chữ cuối cùng trước dấu `}` cuối của RTF Cocoa (bỏ control word 
 ```
 Khi tệp vào là ZIP, engine dùng `readZipDirectory` (giữ `maxZipEntries`, `maxUnzippedBytes`, chặn zip-slip), tìm entry (không phải thư mục) khớp `match` và không khớp `exclude` (≤ 16 mẫu), **chỉ giải nén một entry** rồi đọc nó bằng schema (`magic` áp lên tệp bên trong). Tệp không phải ZIP vẫn đọc thẳng (kéo thẳng `ProjectData`).
 - Mẫu đường dẫn: `*` = bất kỳ ký tự trừ `/`; `**` = bất kỳ ký tự kể cả `/`; `**/` = không hoặc nhiều thư mục; còn lại khớp nguyên văn, phân biệt hoa/thường; đường dẫn > 1024 ký tự không khớp. Không dùng regex.
-- `pick`: `"first"` (mặc định, thứ tự central directory) hoặc `"shortest"` (tên ngắn nhất). Nhiều entry khớp → biến `$containerMatches` (số entry khớp; 0 nếu tệp vào không phải ZIP) và `$containerEntry` (tên entry đã chọn) dùng được trong `ast.warnings[].when` và các biểu thức `ast`.
+- `pick`: `"first"` (mặc định, thứ tự central directory), `"shortest"` (tên ngắn nhất) hoặc `"name"` (tên nhỏ nhất theo thứ tự chữ, không phụ thuộc thứ tự trong ZIP). Nhiều entry khớp → biến `$containerMatches` (số entry khớp; 0 nếu tệp vào không phải ZIP) và `$containerEntry` (tên entry đã chọn) dùng được trong `ast.warnings[].when` và các biểu thức `ast`.
 - Không entry nào khớp → `ERR_UNSUPPORTED_FORMAT` (có `details.pattern`). Với schema `container` và tệp ZIP: khớp đuôi thì chọn ngay; schema không khai đuôi chỉ được chọn khi ZIP có entry khớp `match`. `readBinary` (đồng bộ) không xử lý `container`; dùng `parseBinaryWithSchema`/`parseProject`.
 
 ## Ánh xạ AST (`ast`)
@@ -109,6 +109,7 @@ Khi tệp vào là ZIP, engine dùng `readZipDirectory` (giữ `maxZipEntries`, 
 - **Trạng thái chạy:** trong phần tử mảng, thêm trường `computed` dùng `$last`, ví dụ `{ "name": "pat", "type": "computed", "expr": "id == 65 ? v : ($last.pat || 0)" }` — mỗi sự kiện mang theo "pattern hiện tại".
 - **`ast.index`** (dựng một lần, dùng như biến trong mọi biểu thức): `{ "tên": { "each", "as", "filter", "inner"?, "key", "value", "collect"? } }`. Mặc định `key → giá trị cuối`; `"collect": true` cho `key → mảng`; `"list": true` (không cần `key`) cho một mảng. Truy cập `tên[khoá]` (khoá thiếu → `undefined`).
 - **`inner`:** trong `each` (dùng được ở `tracks.notes`, `tempo`, `index`), `"inner": { "each", "as", "filter" }` duyệt lồng kiểu flatMap; biểu thức giá trị thấy cả biến ngoài lẫn trong; `inner.each` không trả mảng thì coi là rỗng.
+- **`ast.markers`:** `{ "each", "as", "filter"?, "inner"?, "tick", "name" }` — mỗi phần tử thành một marker `meta.markers` (tick đổi theo `ppq`/`timeUnit`; bản dựng AST bỏ tick âm, tên rỗng, sắp theo tick).
 - **`ast.warnings`:** `[ { "when": "biểu thức", "code": "WARN_XXX", "message": "..." } ]` — thêm cảnh báo khi `when` đúng (khoá dịch `warn.WARN_XXX` phải có trong `locales/`).
 - **`tracks.let`:** `{ "tên": "biểu thức" }` — biến riêng của mỗi track, đánh giá một lần (vd. insert mixer của kênh).
 - **`tracks.automation`:** `[ { "kind": "volume|pan|mute", "each", "as", "filter", "inner"?, "tick", "value" } ]` — mỗi luật góp điểm vào lane `kind` của track; engine sắp theo tick (trùng tick: điểm sau thắng), đổi tick theo `ppq`/`timeUnit`, điền `timeSeconds`. `volume` = gain tuyến tính (1 = 0 dB), `pan` ∈ [−1, 1].

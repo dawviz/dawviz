@@ -13,6 +13,7 @@ The app reads:
 | Ableton Live | `.als`, `.alp` packs |
 | Reaper | `.rpp` |
 | FL Studio 12 or newer | `.flp` |
+| Logic Pro | `ProjectData` (the file inside a `.logicx` package), or the `.logicx` compressed into a `.zip` |
 | Pro Tools (version 8 or newer) | `.ptx`, `.ptf` |
 | Bitwig Studio, Studio One and other software that saves DAWproject | `.dawproject` |
 | Any software that exports MIDI | `.mid`, `.midi`, or `.kar` (karaoke MIDI: the same format as `.mid`, with the lyrics stored in the file) |
@@ -21,6 +22,7 @@ Don't have a project at hand? On the first screen click **Try the sample project
 
 **FL Studio:** `.flp` files from version 12 or newer open directly. Each instrument in the Channel Rack becomes a track, and only the notes of Patterns placed on the Playlist are shown. Audio clips and plugins are not read, and automation is read only for track volume and pan (other kinds are skipped, with a warning). The tempo is the project's starting tempo; if the song changes tempo along the way, enter the tempo in the **BPM** box or use the tempo table in Advanced mode (see [Preview](02-preview.md)). For versions older than 12, or to show Patterns that aren't on the Playlist: in FL Studio choose File → Export → MIDI file, then open the `.mid` you exported.
 
+**Logic Pro:** a Logic project is a `.logicx` folder, so it can't be dropped as it is. In Finder, right-click the project and choose **Compress**, then drop the `.zip`; or choose **Show Package Contents**, open `Alternatives` and a numbered folder, and drop the `ProjectData` file. Each instrument with a MIDI region becomes a track; the notes of MIDI regions placed on the timeline, the tempo, the time signature and the markers are shown. Not read yet: audio, plugins, the mixer, automation, looped regions (shown once, with a warning) and notes placed before bar 1. If the project has several Alternatives, only the first one by name is read, with a warning. Apple doesn't publish this format, so it is read by reverse engineering and has only been tried on a few Logic Pro 11 and 12 projects; if the result looks wrong, export MIDI from Logic (File → Export → Selection as MIDI File) and open the `.mid`.
 **Pro Tools:** `.ptx` files (version 10 or newer) and `.ptf` files (versions 7 to 9) open directly; only MIDI tracks and their notes are read. The app cannot read Pro Tools tempo and time signature yet, so it uses a fallback of 120 BPM and shows a warning: enter the tempo in the **BPM** box. Audio, automation, markers and the old `.pts` files (versions 5 and 6) are not read; if you need them, use File → Export → MIDI in Pro Tools and open the `.mid` file. Versions 8 and 12 have been tested; versions from 2018 on have not been checked against a real file. DawViz is not affiliated with Avid.
 
 **Bitwig:** `.bwproject` files can't be opened directly yet. Save as `.dawproject` instead (File → Export → DAWproject).

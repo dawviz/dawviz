@@ -5,7 +5,7 @@ section: "3.10 So sánh kiểm chứng (KPI-01)"
 path: "3. Yêu cầu chức năng > 3.10 So sánh kiểm chứng (KPI-01)"
 chunk: 3-10-so-sanh-kiem-chung-kpi-01.md
 source_lines: 115-117
-source_sha1: 705cc42c1b
+source_sha1: 73efb92c4e
 ids: [KPI-01, REQ-CMP-01]
 ---
 ### 3.10 So sánh kiểm chứng (KPI-01)

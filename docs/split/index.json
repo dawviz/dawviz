@@ -525,7 +525,7 @@
   },
   "SRS.md": {
    "title": "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)",
-   "sha1": "b997696803",
+   "sha1": "0818235e5e",
    "chunks": [
     {
      "n": 0,
@@ -2726,7 +2726,7 @@
       "9. PHỤ LỤC",
       "Phụ lục A2: Mã cảnh báo của Parser Library"
      ],
-     "chars": 1421,
+     "chars": 1591,
      "lines": [
       1274,
       1279
@@ -2741,6 +2741,12 @@
       "WARN_DAWPROJECT_NO_METADATA",
       "WARN_DAWPROJECT_NO_NOTE_TRACKS",
       "WARN_FLP_CLIPS_SKIPPED",
+      "WARN_LOGIC_ALTERNATIVES",
+      "WARN_LOGIC_EVENT_UNKNOWN",
+      "WARN_LOGIC_NOTES_BEFORE_START",
+      "WARN_LOGIC_REGION_LOOP",
+      "WARN_LOGIC_TEMPO_LIMIT",
+      "WARN_LOGIC_VERSION_UNKNOWN",
       "WARN_MIDI_HANGING_NOTES",
       "WARN_MIDI_TRUNCATED",
       "WARN_PTX_NOTES_TRIMMED",
@@ -5824,7 +5830,7 @@
   },
   "PARSER-SRS.md": {
    "title": "SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer",
-   "sha1": "705cc42c1b",
+   "sha1": "73efb92c4e",
    "chunks": [
     {
      "n": 0,
@@ -5862,7 +5868,7 @@
      "path": [
       "2. Định dạng hỗ trợ"
      ],
-     "chars": 3005,
+     "chars": 3648,
      "lines": [
       12,
       27
@@ -5881,6 +5887,12 @@
       "REQ-FMT-10",
       "REQ-FMT-11",
       "WARN_CPR_NO_NOTES",
+      "WARN_LOGIC_ALTERNATIVES",
+      "WARN_LOGIC_EVENT_UNKNOWN",
+      "WARN_LOGIC_NOTES_BEFORE_START",
+      "WARN_LOGIC_REGION_LOOP",
+      "WARN_LOGIC_TEMPO_LIMIT",
+      "WARN_LOGIC_VERSION_UNKNOWN",
       "WARN_PTX_TEMPO_UNKNOWN",
       "WARN_TEMPO_FALLBACK"
      ]
@@ -6100,7 +6112,7 @@
       "3. Yêu cầu chức năng",
       "3.9 Binary theo schema"
      ],
-     "chars": 3164,
+     "chars": 3395,
      "lines": [
       105,
       114
@@ -6145,7 +6157,7 @@
      "path": [
       "4. Mã lỗi"
      ],
-     "chars": 1115,
+     "chars": 1262,
      "lines": [
       118,
       133
@@ -6163,6 +6175,8 @@
       "WARN_ALP_MULTIPLE_ALS",
       "WARN_CLIP_SKIPPED",
       "WARN_DAWPROJECT_",
+      "WARN_FLP_CLIPS_SKIPPED",
+      "WARN_LOGIC_",
       "WARN_MIDI_",
       "WARN_PTX_NOTES_TRIMMED",
       "WARN_PTX_PLACEMENT_SKIPPED",
@@ -6748,7 +6762,7 @@
   },
   "CLOSED-DAW-FORMATS.md": {
    "title": "Logic Pro, Pro Tools, Cubase: định dạng đóng và kế hoạch đọc bằng schema **[ĐỀ XUẤT, D-80]**",
-   "sha1": "968bc1455a",
+   "sha1": "6424415b42",
    "chunks": [
     {
      "n": 0,
@@ -6801,15 +6815,34 @@
     },
     {
      "n": 3,
-     "file": "CLOSED-DAW-FORMATS/3-tom-tat-dinh-dang.md",
-     "title": "3. Tóm tắt định dạng",
+     "file": "CLOSED-DAW-FORMATS/3-1-logic-pro-logicx.md",
+     "title": "3.1 Logic Pro (`.logicx`)",
      "path": [
-      "3. Tóm tắt định dạng"
+      "3. Tóm tắt định dạng",
+      "3.1 Logic Pro (`.logicx`)"
      ],
-     "chars": 5903,
+     "chars": 2620,
      "lines": [
-      33,
-      63
+      35,
+      46
+     ],
+     "ids": [
+      "WARN_LOGIC_ALTERNATIVES",
+      "WARN_LOGIC_REGION_LOOP"
+     ]
+    },
+    {
+     "n": 4,
+     "file": "CLOSED-DAW-FORMATS/3-2-pro-tools-ptx-pt10-ptf-pt7-9.md",
+     "title": "3.2 Pro Tools (`.ptx` PT10+, `.ptf` PT7–9)",
+     "path": [
+      "3. Tóm tắt định dạng",
+      "3.2 Pro Tools (`.ptx` PT10+, `.ptf` PT7–9)"
+     ],
+     "chars": 2537,
+     "lines": [
+      47,
+      56
      ],
      "ids": [
       "WARN_PTX_NOTES_TRIMMED",
@@ -6818,7 +6851,22 @@
      ]
     },
     {
-     "n": 4,
+     "n": 5,
+     "file": "CLOSED-DAW-FORMATS/3-3-cubase-nuendo-cpr.md",
+     "title": "3.3 Cubase / Nuendo (`.cpr`)",
+     "path": [
+      "3. Tóm tắt định dạng",
+      "3.3 Cubase / Nuendo (`.cpr`)"
+     ],
+     "chars": 1274,
+     "lines": [
+      57,
+      64
+     ],
+     "ids": []
+    },
+    {
+     "n": 6,
      "file": "CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md",
      "title": "4. Ánh xạ vào AST",
      "path": [
@@ -6826,8 +6874,8 @@
      ],
      "chars": 838,
      "lines": [
-      64,
-      76
+      65,
+      77
      ],
      "ids": [
       "WARN_CPR_NO_NOTES",
@@ -6838,7 +6886,7 @@
      ]
     },
     {
-     "n": 5,
+     "n": 7,
      "file": "CLOSED-DAW-FORMATS/5-engine-nhi-phan-phan-can-them-t-150.md",
      "title": "5. Engine nhị phân: phần cần thêm (T-150)",
      "path": [
@@ -6846,8 +6894,8 @@
      ],
      "chars": 1855,
      "lines": [
-      77,
-      92
+      78,
+      93
      ],
      "ids": [
       "ERR_UNSUPPORTED_FORMAT",
@@ -6855,7 +6903,7 @@
      ]
     },
     {
-     "n": 6,
+     "n": 8,
      "file": "CLOSED-DAW-FORMATS/6-ke-hoach.md",
      "title": "6. Kế hoạch",
      "path": [
@@ -6863,8 +6911,8 @@
      ],
      "chars": 1140,
      "lines": [
-      93,
-      102
+      94,
+      103
      ],
      "ids": [
       "REQ-BIN-07",
@@ -9207,6 +9255,7 @@
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
    "SRS/req-parser-08-fl-studio-flp-d-62.md",
    "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
+   "PARSER-SRS/4-ma-loi.md",
    "PARSER-TDD/3-5b-flp-test-js-8-1-tu-bo-qua-khi-thieu-tep-tha.md",
    "SPIKE-3-FLP/3-dieu-json-chua-lam-duoc-va-bon-bo-sung-cho-eng.md",
    "SPIKE-3-FLP/5-gioi-han-da-biet-can-tep-mau-hoac-quyet-dinh-d.md"
@@ -9921,7 +9970,7 @@
    "PARSER-SRS/3-3-tempo-va-thoi-gian.md",
    "PARSER-SRS/4-ma-loi.md",
    "CLOSED-DAW-FORMATS/1-nguyen-tac-d-80.md",
-   "CLOSED-DAW-FORMATS/3-tom-tat-dinh-dang.md",
+   "CLOSED-DAW-FORMATS/3-2-pro-tools-ptx-pt10-ptf-pt7-9.md",
    "CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md",
    "SPIKE-2-PARSER/5-trang-thai-hien-tai-tai-lieu-v1-1.md"
   ],
@@ -10382,6 +10431,34 @@
   "WARN_DAWPROJECT_NO_NOTE_TRACKS": [
    "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md"
   ],
+  "WARN_LOGIC_ALTERNATIVES": [
+   "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
+   "PARSER-SRS/2-dinh-dang-ho-tro.md",
+   "CLOSED-DAW-FORMATS/3-1-logic-pro-logicx.md",
+   "CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md"
+  ],
+  "WARN_LOGIC_EVENT_UNKNOWN": [
+   "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
+   "PARSER-SRS/2-dinh-dang-ho-tro.md",
+   "CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md"
+  ],
+  "WARN_LOGIC_NOTES_BEFORE_START": [
+   "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
+   "PARSER-SRS/2-dinh-dang-ho-tro.md"
+  ],
+  "WARN_LOGIC_REGION_LOOP": [
+   "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
+   "PARSER-SRS/2-dinh-dang-ho-tro.md",
+   "CLOSED-DAW-FORMATS/3-1-logic-pro-logicx.md"
+  ],
+  "WARN_LOGIC_TEMPO_LIMIT": [
+   "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
+   "PARSER-SRS/2-dinh-dang-ho-tro.md"
+  ],
+  "WARN_LOGIC_VERSION_UNKNOWN": [
+   "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
+   "PARSER-SRS/2-dinh-dang-ho-tro.md"
+  ],
   "WARN_MIDI_HANGING_NOTES": [
    "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
    "PARSER-SRS/3-8-midi.md"
@@ -10389,7 +10466,7 @@
   "WARN_PTX_NOTES_TRIMMED": [
    "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
    "PARSER-SRS/4-ma-loi.md",
-   "CLOSED-DAW-FORMATS/3-tom-tat-dinh-dang.md"
+   "CLOSED-DAW-FORMATS/3-2-pro-tools-ptx-pt10-ptf-pt7-9.md"
   ],
   "WARN_PTX_PLACEMENT_SKIPPED": [
    "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
@@ -10400,7 +10477,7 @@
    "PARSER-SRS/2-dinh-dang-ho-tro.md",
    "PARSER-SRS/4-ma-loi.md",
    "PARSER-TDD/3-5c-protools-test-js-11-2-tu-bo-qua-khi-thieu-t.md",
-   "CLOSED-DAW-FORMATS/3-tom-tat-dinh-dang.md",
+   "CLOSED-DAW-FORMATS/3-2-pro-tools-ptx-pt10-ptf-pt7-9.md",
    "CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md"
   ],
   "WARN_RPP_HANGING_NOTES": [
@@ -10690,6 +10767,9 @@
   "WARN_DAWPROJECT_": [
    "PARSER-SRS/4-ma-loi.md"
   ],
+  "WARN_LOGIC_": [
+   "PARSER-SRS/4-ma-loi.md"
+  ],
   "WARN_MIDI_": [
    "PARSER-SRS/4-ma-loi.md"
   ],
@@ -10743,12 +10823,6 @@
   ],
   "PD-18": [
    "PARSER-SDD/10-quyet-dinh-thiet-ke-va-danh-doi.md"
-  ],
-  "WARN_LOGIC_ALTERNATIVES": [
-   "CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md"
-  ],
-  "WARN_LOGIC_EVENT_UNKNOWN": [
-   "CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md"
   ]
  }
 }

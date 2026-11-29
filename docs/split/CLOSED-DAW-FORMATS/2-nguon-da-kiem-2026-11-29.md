@@ -5,7 +5,7 @@ section: "2. Nguồn đã kiểm (2026-11-29)"
 path: "2. Nguồn đã kiểm (2026-11-29)"
 chunk: 2-nguon-da-kiem-2026-11-29.md
 source_lines: 14-32
-source_sha1: 968bc1455a
+source_sha1: 6424415b42
 ids: []
 ---
 ## 2. Nguồn đã kiểm (2026-11-29)
