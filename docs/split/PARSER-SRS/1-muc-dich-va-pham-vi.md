@@ -5,7 +5,7 @@ section: "1. Mục đích và phạm vi"
 path: "1. Mục đích và phạm vi"
 chunk: 1-muc-dich-va-pham-vi.md
 source_lines: 6-11
-source_sha1: 73efb92c4e
+source_sha1: 55a232e96d
 ids: []
 ---
 ## 1. Mục đích và phạm vi

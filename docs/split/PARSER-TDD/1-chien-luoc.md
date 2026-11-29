@@ -5,7 +5,7 @@ section: "1. Chiến lược"
 path: "1. Chiến lược"
 chunk: 1-chien-luoc.md
 source_lines: 5-17
-source_sha1: 60de8e4ab8
+source_sha1: 315b1ea695
 ids: []
 ---
 ## 1. Chiến lược

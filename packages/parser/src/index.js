@@ -21,6 +21,7 @@ export const SUPPORTED = [
   { format: 'flp', ext: ['.flp'], note: 'FL Studio 12 trở lên: chỉ nốt trong Pattern đặt lên Playlist (schema JSON dựng sẵn, schemas/flp.schema.json)' },
   { format: 'protools', ext: ['.ptx', '.ptf'], note: 'Avid Pro Tools (PT7 trở lên, little-endian): chỉ track MIDI và nốt; tempo chưa đọc được nên dùng tempo dự phòng có cảnh báo (schema JSON dựng sẵn, schemas/protools.schema.json)' },
   { format: 'logic', ext: ['.logicx', 'ProjectData'], note: 'Apple Logic Pro: tệp ProjectData kéo thẳng (magic 23 47 C0 AB) hoặc ZIP chứa gói .logicx; nốt của vùng MIDI, tempo, nhịp, marker (schema JSON dựng sẵn, schemas/logic.schema.json)' },
+  { format: 'cubase', ext: ['.cpr'], note: 'Steinberg Cubase/Nuendo giai đoạn 1: phiên bản, tên kênh mixer, tempo và nhịp đầu, fader; chưa đọc nốt (schema JSON dựng sẵn, schemas/cubase.schema.json; hãy xuất DAWproject hoặc MIDI)' },
   { format: 'rpp', ext: ['.rpp'], note: 'Reaper; MIDI nhúng hoặc file .mid đi kèm' },
   { format: 'dawproject', ext: ['.dawproject'], note: 'Bitwig Studio, Studio One, Cubase...' },
   { format: 'mid', ext: ['.mid', '.midi', '.kar'], note: 'Standard MIDI File (mọi DAW xuất được MIDI); .kar là MIDI karaoke, cùng định dạng, lời nằm trong sự kiện Text/Lyric' },
@@ -44,6 +45,7 @@ export function detectFormat(name, buffer, options = {}) {
       return bad(`nội dung không bắt đầu bằng FLhd (nhận dạng: ${kind})`);
     }
     case 'pts': return bad('.pts (Pro Tools 5–6, big-endian) chưa hỗ trợ: hãy mở bằng Pro Tools và xuất MIDI (File > Export > MIDI), hoặc lưu lại thành .ptx');
+    case 'cpr': return bad(`nội dung không phải RIFF/NUND của Cubase (nhận dạng: ${kind}); biến thể RIF2 hoặc tệp hỏng chưa được hỗ trợ: hãy xuất DAWproject (Cubase 14.0.20 trở lên) hoặc MIDI`);
     case 'bwproject': return bad('.bwproject (Bitwig, nhị phân) chưa hỗ trợ trực tiếp vì chưa có schema: hãy xuất .dawproject (File > Export > DAWproject), hoặc nạp một schema nhị phân qua options.schemas');
     case 'als':
       if (kind === 'gzip' || kind === 'xml') return { format: 'als' };
@@ -62,7 +64,7 @@ export function detectFormat(name, buffer, options = {}) {
   }
 }
 
-const KNOWN_EXT = new Set(['als', 'alp', 'rpp', 'flp', 'ptx', 'ptf', 'pts', 'dawproject', 'mid', 'midi', 'kar']);
+const KNOWN_EXT = new Set(['als', 'alp', 'rpp', 'flp', 'ptx', 'ptf', 'pts', 'cpr', 'dawproject', 'mid', 'midi', 'kar']);
 
 /**
  * Dò nhanh xem file cần thêm đầu vào nào để giao diện chỉ hiện ô nạp khi thật sự cần (REQ-UI-08):

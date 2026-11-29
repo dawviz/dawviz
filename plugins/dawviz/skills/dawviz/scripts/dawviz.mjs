@@ -87,7 +87,7 @@ fs.mkdirSync(outDir, { recursive: true });
 const summary = { url: u.toString() };
 
 const project = opt('project');
-if (!project) fail('--project is required (a .als .alp .rpp .flp .ptx .ptf .dawproject .mid file, or a Logic Pro .logicx as .zip / its ProjectData)');
+if (!project) fail('--project is required (a .als .alp .rpp .flp .ptx .ptf .cpr .dawproject .mid file, or a Logic Pro .logicx as .zip / its ProjectData)');
 log(`loading ${project}`);
 let st = await api('loadProject', fileArg(project));
 if (!st.project) fail('project did not load', { problems: st.problems });

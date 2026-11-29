@@ -37,8 +37,11 @@ const CTX_FUNCS = {
     if (!u8 || !Number.isInteger(from) || !Number.isInteger(to)) return -1;
     const lo = Math.max(0, from), last = Math.min(to, u8.length) - pat.length;
     if (lo > last) return -1;
-    if ((budget.ops -= last - lo + 1) < 0) fail('ERR_AST_TOO_LARGE', 'vượt giới hạn số phép tính biểu thức (find)');
-    for (let i = lo; i <= last; i++) { let k = 0; while (k < pat.length && u8[i + k] === pat[k]) k++; if (k === pat.length) return i; }
+    // tính ngân sách theo số vị trí THỰC SỰ đã quét (không phải cả khoảng [from, to)): chuỗi find nối tiếp từng kết quả (Cubase: mỗi kênh một lần) chỉ tốn cỡ tệp
+    const cap = Math.min(last, lo + Math.max(0, budget.ops) - 1);
+    for (let i = lo; i <= cap; i++) { let k = 0; while (k < pat.length && u8[i + k] === pat[k]) k++; if (k === pat.length) { budget.ops -= i - lo + 1; return i; } }
+    if (cap < last) fail('ERR_AST_TOO_LARGE', 'vượt giới hạn số phép tính biểu thức (find)');
+    budget.ops -= last - lo + 1;
     return -1;
   },
 };
@@ -223,6 +226,7 @@ export function validateSchema(schema) {
 }
 function validateMapping(a) {
   for (const k of ['title', 'ppq', 'sourceVersion']) if (a[k] !== undefined) compileExpr(a[k]);
+  if (a.allowEmpty !== undefined && typeof a.allowEmpty !== 'boolean') sbad('ast.allowEmpty phải là true/false');
   if (a.sourceFormat !== undefined && !/^[a-z0-9_]{1,24}$/.test(a.sourceFormat)) sbad('ast.sourceFormat phải là [a-z0-9_]{1,24}');
   const rule = (r, keys, path) => {
     if (r.each !== undefined) compileExpr(r.each);
@@ -522,6 +526,6 @@ export async function parseBinaryWithSchema(buffer, schema, options = {}) {
   });
   for (const w of a.warnings || []) if (E(w.when, top)) warn(warnings, w.code, w.message || w.code);
   const title = options.title || (a.title !== undefined ? String(E(a.title, top)) : schema.name || 'Binary project');
-  const { ast } = buildAST({ title, sourceFormat: a.sourceFormat || 'custom_binary', sourceVersion: a.sourceVersion !== undefined ? String(E(a.sourceVersion, top)) : `${schema.id || schema.name || 'schema'}@${schema.version || 1}`, sourcePPQ: ppq, tempoPoints, tempoSource, tracks, warnings, markers }, { maxNotes: limits.maxNotes, showMuted: options.showMuted });
+  const { ast } = buildAST({ title, sourceFormat: a.sourceFormat || 'custom_binary', sourceVersion: a.sourceVersion !== undefined ? String(E(a.sourceVersion, top)) : `${schema.id || schema.name || 'schema'}@${schema.version || 1}`, sourcePPQ: ppq, ...(a.allowEmpty ? { allowEmpty: true } : {}), tempoPoints, tempoSource, tracks, warnings, markers }, { maxNotes: limits.maxNotes, showMuted: options.showMuted });
   return { ast, warnings, info: { schema: schema.id || schema.name } };
 }

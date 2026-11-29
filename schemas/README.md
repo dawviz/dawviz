@@ -4,7 +4,7 @@ Parser nhị phân (`@dawviz/parser-binary`) không chứa mã riêng cho từng
 
 Dùng: `parseProject('x.dbin', buf, { schemas: [schemaJson] })` — schema được chọn theo `extensions` + `magic`; schema **không khai đuôi** (`extensions` rỗng/vắng) vẫn được chọn khi `magic` khớp (đuôi khớp được xét trước). Schema do người dùng nạp được thử **trước** schema dựng sẵn.
 
-**Schema dựng sẵn:** `flp.schema.json` (FL Studio ≥ 12, D-62) là ví dụ đầy đủ cho định dạng dòng sự kiện TLV có trạng thái ngầm; sau khi sửa phải chạy `node scripts/gen-builtin-schemas.mjs` để cập nhật `packages/binary/src/builtin-schemas.js` (test báo nếu quên). Phân tích thiết kế: [docs/spikes/SPIKE-3-FLP.md](../docs/spikes/SPIKE-3-FLP.md).
+**Schema dựng sẵn:** `flp.schema.json` (FL Studio ≥ 12, D-62) là ví dụ đầy đủ cho định dạng dòng sự kiện TLV có trạng thái ngầm; `cubase.schema.json` (Cubase `.cpr` giai đoạn 1, D-80/T-153) là ví dụ đầy đủ cho định dạng đóng đọc bằng `find` (chuỗi `find` nối tiếp từng kết quả bằng `$last`, đọc tại vị trí tìm được bằng `offset` + `peek`, `ast.allowEmpty`); sau khi sửa phải chạy `node scripts/gen-builtin-schemas.mjs` để cập nhật `packages/binary/src/builtin-schemas.js` (test báo nếu quên). Phân tích thiết kế: [docs/spikes/SPIKE-3-FLP.md](../docs/spikes/SPIKE-3-FLP.md).
 
 ## Khung
 
@@ -74,7 +74,7 @@ Trong vùng của mảng (`length` nếu có, nếu không là vùng cha), ở m
 
 ### `find(hex, from, to)` — tìm mẫu byte
 
-`find("4d644e4c42", $pos, $pos + $remaining)` trả vị trí đầu tiên của mẫu trong `[from, to)` trên bộ đệm đang đọc (đã giải `transform`), hoặc -1 (không thấy, `from`/`to` không nguyên, hoặc rỗng; ngoài tệp thì kẹp vào `[0, cỡ tệp]`). Mẫu là hex hằng 1–32 byte (sai → `ERR_SCHEMA_INVALID` nếu viết thẳng trong biểu thức, `ERR_AST_INVALID` nếu tính lúc chạy); không regex. Mỗi vị trí quét trừ 1 vào ngân sách phép tính (5e7).
+`find("4d644e4c42", $pos, $pos + $remaining)` trả vị trí đầu tiên của mẫu trong `[from, to)` trên bộ đệm đang đọc (đã giải `transform`), hoặc -1 (không thấy, `from`/`to` không nguyên, hoặc rỗng; ngoài tệp thì kẹp vào `[0, cỡ tệp]`). Mẫu là hex hằng 1–32 byte (sai → `ERR_SCHEMA_INVALID` nếu viết thẳng trong biểu thức, `ERR_AST_INVALID` nếu tính lúc chạy); không regex. Mỗi vị trí **đã quét thật** (tới chỗ khớp, hoặc hết khoảng nếu không thấy) trừ 1 vào ngân sách phép tính (5e7): một chuỗi `find` nối tiếp từng kết quả chỉ tốn cỡ tệp. Mẫu mỗi kênh một lần: `{ "name": "p", "type": "computed", "expr": "$index == 0 ? find(\"…\", 0, 1e9) : ($last.p < 0 ? -1 : find(\"…\", $last.p + 1, 1e9))" }` trong mảng `count` cố định, rồi lọc `p >= 0` ở `ast.tracks.filter`.
 
 ### `rtfText(s)` — tên marker Logic
 
@@ -114,6 +114,7 @@ Khi tệp vào là ZIP, engine dùng `readZipDirectory` (giữ `maxZipEntries`, 
 - **`tracks.let`:** `{ "tên": "biểu thức" }` — biến riêng của mỗi track, đánh giá một lần (vd. insert mixer của kênh).
 - **`tracks.automation`:** `[ { "kind": "volume|pan|mute", "each", "as", "filter", "inner"?, "tick", "value" } ]` — mỗi luật góp điểm vào lane `kind` của track; engine sắp theo tick (trùng tick: điểm sau thắng), đổi tick theo `ppq`/`timeUnit`, điền `timeSeconds`. `volume` = gain tuyến tính (1 = 0 dB), `pan` ∈ [−1, 1].
 - **`ast.sourceFormat`** (`[a-z0-9_]{1,24}`) và **`ast.sourceVersion`** (biểu thức) ghi vào `meta`.
+- **`ast.allowEmpty`** (boolean, mặc định `false`): cho phép AST không có nốt (giữ track rỗng, `pitchRange` 60–60, thời lượng 0) thay vì `ERR_NO_NOTES`; chỉ dùng cho schema giai đoạn 1 của định dạng đóng chưa đọc được nốt (Cubase), kèm một `WARN_*` nói rõ điều chưa đọc.
 
 - `timeUnit: ticks` → chia cho `ppq` rồi đổi sang 960; `beats` → nhân 960.
 - `tempo` có thể là mảng nhiều luật. Không có tempo trong file → `tempoSource: "fallback"` + cảnh báo `WARN_TEMPO_FALLBACK`; truyền `options.tempoOverride` để thay.

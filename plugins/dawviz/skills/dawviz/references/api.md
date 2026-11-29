@@ -5,7 +5,7 @@ Available only when the app address has `?agent=1` (a banner says so). Every met
 | Method | Does | Returns |
 |---|---|---|
 | `status()` | current state | `{ version, busy, project: { name, duration, tracks: [{ id, name, notes }] } \| null, audio, tab, t, playing, videoStyle, styles, userPresets, history, problems }` |
-| `loadProject(main, ...extras)` | load a DAW project (`.als .alp .rpp .flp .ptx .ptf .dawproject .mid`, Logic Pro as a zipped `.logicx` or its `ProjectData`; extras: external MIDI, schema), waits until parsed | `status()` |
+| `loadProject(main, ...extras)` | load a DAW project (`.als .alp .rpp .flp .ptx .ptf .cpr .dawproject .mid` — `.cpr` gives channel names and tempo but no notes yet, Logic Pro as a zipped `.logicx` or its `ProjectData`; extras: external MIDI, schema), waits until parsed | `status()` |
 | `loadAudio(file)` | load the mixed audio (WAV, MP3, FLAC, OGG, M4A) | `status()` |
 | `getScene()` | the scene in use (preset JSON) | scene |
 | `validate(json)` | check a preset without applying it (object or JSON text) | `{ ok: true, warnings: [{ code, message, path }], scene }` or `{ ok: false, error: { code, message, path } }` |

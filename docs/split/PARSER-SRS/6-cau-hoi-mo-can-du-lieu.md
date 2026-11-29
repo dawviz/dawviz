@@ -4,8 +4,8 @@ doc_title: "SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer"
 section: "6. Câu hỏi mở / cần dữ liệu"
 path: "6. Câu hỏi mở / cần dữ liệu"
 chunk: 6-cau-hoi-mo-can-du-lieu.md
-source_lines: 139-141
-source_sha1: 73efb92c4e
+source_lines: 140-142
+source_sha1: 55a232e96d
 ids: [KPI-01, OI-01, OI-02, OI-03, OI-04, OI-05, OI-06, OI-21, REQ-FMT-09]
 ---
 ## 6. Câu hỏi mở / cần dữ liệu

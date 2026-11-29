@@ -5,7 +5,7 @@ section: "3.5 `binary.test.js` (9) — REQ-BIN-*"
 path: "3. Danh mục test (77 test, 8 file) > 3.5 `binary.test.js` (9) — REQ-BIN-*"
 chunk: 3-5-binary-test-js-9-req-bin.md
 source_lines: 54-56
-source_sha1: 60de8e4ab8
+source_sha1: 315b1ea695
 ids: []
 ---
 ### 3.5 `binary.test.js` (9) — REQ-BIN-*

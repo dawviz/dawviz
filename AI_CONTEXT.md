@@ -84,7 +84,7 @@ node plugins/dawviz/skills/dawviz/scripts/dawviz.mjs --help   # điều khiển 
 <!-- sync:begin docs-index -->
 <!-- Khối này do scripts/sync-docs.mjs sinh ra; đừng sửa tay. -->
 
-Có 28 tài liệu, 391 mảnh. Mỗi mục là **một tệp nhỏ**; chỉ mở mảnh cần dùng. Mọi heading (kể cả cấp thấp) và neo `#…`: [docs/split/HEADINGS.md](docs/split/HEADINGS.md). Tìm nhanh: `node scripts/sync-docs.mjs --find "từ khóa"`.
+Có 28 tài liệu, 392 mảnh. Mỗi mục là **một tệp nhỏ**; chỉ mở mảnh cần dùng. Mọi heading (kể cả cấp thấp) và neo `#…`: [docs/split/HEADINGS.md](docs/split/HEADINGS.md). Tìm nhanh: `node scripts/sync-docs.mjs --find "từ khóa"`.
 
 ### BRD.md — TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)
 
@@ -191,7 +191,7 @@ Nguồn: `docs/product/SRS.md` · [thứ tự đọc](docs/split/SRS/_index.md)
 - [9. PHỤ LỤC › Phụ lục A: Mã lỗi](docs/split/SRS/phu-luc-a-ma-loi.md) · 3.6k
 - [9. PHỤ LỤC › Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)](docs/split/SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md) · 2.0k
 - [9. PHỤ LỤC › Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)](docs/split/SRS/phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md) · 0.9k
-- [9. PHỤ LỤC › Phụ lục A2: Mã cảnh báo của Parser Library](docs/split/SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md) · 1.6k
+- [9. PHỤ LỤC › Phụ lục A2: Mã cảnh báo của Parser Library](docs/split/SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md) · 1.7k
 - [9. PHỤ LỤC › Phụ lục B: Ghi chú rà soát](docs/split/SRS/phu-luc-b-ghi-chu-ra-soat.md) · 2.9k
 
 ### SDD.md — TÀI LIỆU THIẾT KẾ PHẦN MỀM (SDD) — ỨNG DỤNG DAW VISUALIZER
@@ -437,7 +437,7 @@ Nguồn: `docs/parser/PARSER-SRS.md` · [thứ tự đọc](docs/split/PARSER-SR
 
 - [SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer (mở đầu)](docs/split/PARSER-SRS/srs-dac-ta-yeu-cau-thu-vien-parser-daw-visualize.md) · 0.4k
 - [1. Mục đích và phạm vi](docs/split/PARSER-SRS/1-muc-dich-va-pham-vi.md) · 0.5k
-- [2. Định dạng hỗ trợ](docs/split/PARSER-SRS/2-dinh-dang-ho-tro.md) · 3.6k
+- [2. Định dạng hỗ trợ](docs/split/PARSER-SRS/2-dinh-dang-ho-tro.md) · 4.4k
 - [3. Yêu cầu chức năng › 3.1 Chung (core)](docs/split/PARSER-SRS/3-1-chung-core.md) · 0.7k
 - [3. Yêu cầu chức năng › 3.2 Giới hạn và an toàn (REQ-PARSER-00)](docs/split/PARSER-SRS/3-2-gioi-han-va-an-toan-req-parser-00.md) · 0.8k
 - [3. Yêu cầu chức năng › 3.3 Tempo và thời gian](docs/split/PARSER-SRS/3-3-tempo-va-thoi-gian.md) · 0.7k
@@ -446,9 +446,9 @@ Nguồn: `docs/parser/PARSER-SRS.md` · [thứ tự đọc](docs/split/PARSER-SR
 - [3. Yêu cầu chức năng › 3.6 Reaper (.rpp) — VERIFY](docs/split/PARSER-SRS/3-6-reaper-rpp-verify.md) · 4.6k
 - [3. Yêu cầu chức năng › 3.7 DAWproject](docs/split/PARSER-SRS/3-7-dawproject.md) · 0.7k
 - [3. Yêu cầu chức năng › 3.8 MIDI](docs/split/PARSER-SRS/3-8-midi.md) · 0.4k
-- [3. Yêu cầu chức năng › 3.9 Binary theo schema](docs/split/PARSER-SRS/3-9-binary-theo-schema.md) · 3.4k
+- [3. Yêu cầu chức năng › 3.9 Binary theo schema](docs/split/PARSER-SRS/3-9-binary-theo-schema.md) · 4.0k
 - [3. Yêu cầu chức năng › 3.10 So sánh kiểm chứng (KPI-01)](docs/split/PARSER-SRS/3-10-so-sanh-kiem-chung-kpi-01.md) · 0.3k
-- [4. Mã lỗi](docs/split/PARSER-SRS/4-ma-loi.md) · 1.3k
+- [4. Mã lỗi](docs/split/PARSER-SRS/4-ma-loi.md) · 1.4k
 - [5. Yêu cầu phi chức năng](docs/split/PARSER-SRS/5-yeu-cau-phi-chuc-nang.md) · 0.3k
 - [6. Câu hỏi mở / cần dữ liệu](docs/split/PARSER-SRS/6-cau-hoi-mo-can-du-lieu.md) · 0.6k
 - [7. Lệch so với SRS gốc v0.2](docs/split/PARSER-SRS/7-lech-so-voi-srs-goc-v0-2.md) · 0.4k
@@ -485,6 +485,7 @@ Nguồn: `docs/parser/PARSER-TDD.md` · [thứ tự đọc](docs/split/PARSER-TD
 - [3. Danh mục test (77 test, 8 file) › 3.5 `binary.test.js` (9) — REQ-BIN-*](docs/split/PARSER-TDD/3-5-binary-test-js-9-req-bin.md) · 0.4k
 - [3. Danh mục test (77 test, 8 file) › 3.5c `protools.test.js` (11, 2 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-10](docs/split/PARSER-TDD/3-5c-protools-test-js-11-2-tu-bo-qua-khi-thieu-t.md) · 0.6k
 - [3. Danh mục test (77 test, 8 file) › 3.5b `flp.test.js` (8, 1 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-08, REQ-BIN-05/06](docs/split/PARSER-TDD/3-5b-flp-test-js-8-1-tu-bo-qua-khi-thieu-tep-tha.md) · 0.7k
+- [3. Danh mục test (77 test, 8 file) › 3.5c `cubase.test.js` (16: 11 tổng hợp + 5 tệp thật tự bỏ qua khi thiếu) — REQ-FMT-11, REQ-BIN-08](docs/split/PARSER-TDD/3-5c-cubase-test-js-16-11-tong-hop-5-tep-that-tu.md) · 0.6k
 - [3. Danh mục test (77 test, 8 file) › 3.6 `detect-bundle.test.js` (4) — REQ-CORE-02, REQ-CORE-05](docs/split/PARSER-TDD/3-6-detect-bundle-test-js-4-req-core-02-req-core.md) · 0.3k
 - [3. Danh mục test (77 test, 8 file) › 3.7 `i18n.test.js` (5) — REQ-I18N-*](docs/split/PARSER-TDD/3-7-i18n-test-js-5-req-i18n.md) · 0.6k
 - [4. Ma trận truy vết (rút gọn)](docs/split/PARSER-TDD/4-ma-tran-truy-vet-rut-gon.md) · 0.5k
@@ -502,10 +503,10 @@ Nguồn: `docs/parser/CLOSED-DAW-FORMATS.md` · [thứ tự đọc](docs/split/C
 - [2. Nguồn đã kiểm (2026-11-29)](docs/split/CLOSED-DAW-FORMATS/2-nguon-da-kiem-2026-11-29.md) · 2.3k
 - [3. Tóm tắt định dạng › 3.1 Logic Pro (`.logicx`)](docs/split/CLOSED-DAW-FORMATS/3-1-logic-pro-logicx.md) · 2.6k
 - [3. Tóm tắt định dạng › 3.2 Pro Tools (`.ptx` PT10+, `.ptf` PT7–9)](docs/split/CLOSED-DAW-FORMATS/3-2-pro-tools-ptx-pt10-ptf-pt7-9.md) · 2.5k
-- [3. Tóm tắt định dạng › 3.3 Cubase / Nuendo (`.cpr`)](docs/split/CLOSED-DAW-FORMATS/3-3-cubase-nuendo-cpr.md) · 1.3k
+- [3. Tóm tắt định dạng › 3.3 Cubase / Nuendo (`.cpr`)](docs/split/CLOSED-DAW-FORMATS/3-3-cubase-nuendo-cpr.md) · 3.2k
 - [4. Ánh xạ vào AST](docs/split/CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md) · 0.8k
-- [5. Engine nhị phân: phần cần thêm (T-150)](docs/split/CLOSED-DAW-FORMATS/5-engine-nhi-phan-phan-can-them-t-150.md) · 1.9k
-- [6. Kế hoạch](docs/split/CLOSED-DAW-FORMATS/6-ke-hoach.md) · 1.1k
+- [5. Engine nhị phân: phần cần thêm (T-150)](docs/split/CLOSED-DAW-FORMATS/5-engine-nhi-phan-phan-can-them-t-150.md) · 2.1k
+- [6. Kế hoạch](docs/split/CLOSED-DAW-FORMATS/6-ke-hoach.md) · 1.2k
 
 ### I18N.md — Đa ngôn ngữ (i18n) và đóng góp bản dịch / Localization & translation guide
 

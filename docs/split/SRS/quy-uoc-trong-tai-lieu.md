@@ -5,7 +5,7 @@ section: "Quy ước trong tài liệu"
 path: "DỰ ÁN: TRÌNH TRỰC QUAN HÓA DỮ LIỆU DỰ ÁN ÂM NHẠC & XUẤT VIDEO TRÊN TRÌNH DUYỆT (BROWSER-BASED DAW VISUALIZER STUDIO) > Quy ước trong tài liệu"
 chunk: quy-uoc-trong-tai-lieu.md
 source_lines: 27-35
-source_sha1: 0818235e5e
+source_sha1: 2f41b0b77c
 ids: [REQ-GRAPHICS-00]
 ---
 ### Quy ước trong tài liệu

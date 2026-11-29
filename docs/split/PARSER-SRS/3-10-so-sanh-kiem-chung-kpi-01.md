@@ -4,8 +4,8 @@ doc_title: "SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer"
 section: "3.10 So sánh kiểm chứng (KPI-01)"
 path: "3. Yêu cầu chức năng > 3.10 So sánh kiểm chứng (KPI-01)"
 chunk: 3-10-so-sanh-kiem-chung-kpi-01.md
-source_lines: 115-117
-source_sha1: 73efb92c4e
+source_lines: 116-118
+source_sha1: 55a232e96d
 ids: [KPI-01, REQ-CMP-01]
 ---
 ### 3.10 So sánh kiểm chứng (KPI-01)
