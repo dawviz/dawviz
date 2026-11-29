@@ -75,6 +75,19 @@ test('transform xorKeystream: key[k]=(k*delta)&FF, chỉ số theo byte hoặc p
     assert.notDeepEqual(Buffer.from(enc.subarray(from)), Buffer.from(plain.subarray(from))); // bản gốc không bị sửa tại chỗ
   }
 });
+test('transform keyIndexOn: chọn byte/page4k theo trường header; giá trị lạ -> ERR_AST_INVALID', () => {
+  const N = 9000, plain = Buffer.alloc(N); for (let i = 0; i < N; i++) plain[i] = (i * 5 + 3) & 0xff;
+  for (const kind of [1, 5]) {
+    const enc = Buffer.from(plain), delta = 0x2b;
+    for (let o = 2; o < N; o++) enc[o] ^= ((kind === 5 ? (o >> 12) & 0xff : o & 0xff) * delta) & 0xff;
+    enc[0] = kind; enc[1] = delta; const exp = Buffer.from(plain); exp[0] = kind; exp[1] = delta;
+    const s = S([{ type: 'skip', length: 0 }, { name: 'all', type: 'bytes', length: N }], { header: { fields: [{ name: 'k', type: 'u8' }, { name: 'd', type: 'u8' }] }, transform: { type: 'xorKeystream', from: 2, delta: 'header.d', keyIndexOn: "header.k == 5 ? 'page4k' : 'byte'" } });
+    assert.deepEqual(Buffer.from(readBinary(enc, s).root.all), exp, 'kiểu ' + kind);
+  }
+  const bad = S([], { header: { fields: [{ name: 'k', type: 'u8' }] }, transform: { type: 'xorKeystream', delta: 1, keyIndexOn: "'word'" } });
+  code(() => readBinary(Buffer.alloc(8), bad), 'ERR_AST_INVALID');
+  code(() => validateSchema(S([], { header: { fields: [{ name: 'k', type: 'u8' }] }, transform: { type: 'xorKeystream', delta: 1, keyIndexOn: '1 +' } })), 'ERR_SCHEMA_INVALID');
+});
 test('transform: schema thiếu header hoặc sai tham số -> ERR_SCHEMA_INVALID; dữ liệu sai -> ERR_AST_INVALID', () => {
   const tr = { type: 'xorKeystream', from: 1, delta: 5 };
   const h = { fields: [{ name: 'd', type: 'u8' }] };

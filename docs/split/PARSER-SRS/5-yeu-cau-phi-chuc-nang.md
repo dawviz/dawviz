@@ -5,7 +5,7 @@ section: "5. Yêu cầu phi chức năng"
 path: "5. Yêu cầu phi chức năng"
 chunk: 5-yeu-cau-phi-chuc-nang.md
 source_lines: 134-138
-source_sha1: 84d03af5ab
+source_sha1: 705cc42c1b
 ids: [REQ-NFR-01, REQ-NFR-02, REQ-NFR-03]
 ---
 ## 5. Yêu cầu phi chức năng

@@ -4,8 +4,8 @@ doc_title: "TDD — Tài liệu kiểm thử: Thư viện parser DAW Visualizer"
 section: "5. Khoảng trống kiểm thử (cần dữ liệu thật, xem SRS §6)"
 path: "5. Khoảng trống kiểm thử (cần dữ liệu thật, xem SRS §6)"
 chunk: 5-khoang-trong-kiem-thu-can-du-lieu-that-xem-srs.md
-source_lines: 77-84
-source_sha1: 714e1ad5ed
+source_lines: 80-87
+source_sha1: 60de8e4ab8
 ids: [KPI-01]
 ---
 ## 5. Khoảng trống kiểm thử (cần dữ liệu thật, xem SRS §6)

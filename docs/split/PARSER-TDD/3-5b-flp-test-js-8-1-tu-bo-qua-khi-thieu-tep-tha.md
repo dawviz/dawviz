@@ -4,8 +4,8 @@ doc_title: "TDD — Tài liệu kiểm thử: Thư viện parser DAW Visualizer"
 section: "3.5b `flp.test.js` (8, 1 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-08, REQ-BIN-05/06"
 path: "3. Danh mục test (77 test, 8 file) > 3.5b `flp.test.js` (8, 1 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-08, REQ-BIN-05/06"
 chunk: 3-5b-flp-test-js-8-1-tu-bo-qua-khi-thieu-tep-tha.md
-source_lines: 57-59
-source_sha1: 714e1ad5ed
+source_lines: 60-62
+source_sha1: 60de8e4ab8
 ids: [REQ-BIN-05, REQ-FMT-08, WARN_FLP_CLIPS_SKIPPED]
 ---
 ### 3.5b `flp.test.js` (8, 1 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-08, REQ-BIN-05/06

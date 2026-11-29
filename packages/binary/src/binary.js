@@ -208,6 +208,7 @@ export function validateSchema(schema) {
     if (t.delta === undefined) sbad('transform.delta là bắt buộc');
     compileExpr(t.delta); if (t.from !== undefined) compileExpr(t.from);
     if (t.keyIndex !== undefined && !['byte', 'page4k'].includes(t.keyIndex)) sbad('transform.keyIndex phải là byte|page4k');
+    if (t.keyIndexOn !== undefined) compileExpr(t.keyIndexOn); // biểu thức trên header, trả "byte" | "page4k" (Pro Tools: kiểu XOR 1 theo byte, kiểu 5 theo trang 4 KiB)
   }
   if (schema.container !== undefined) {
     const z = schema.container && schema.container.zip;
@@ -370,7 +371,9 @@ export function readBinary(buffer, schema, options = {}) {
       const from = t.from === undefined ? 0 : ev(t.from, hs, c.budget), delta = ev(t.delta, hs, c.budget);
       if (!Number.isInteger(from) || from < 0 || from > u8.length) fail('ERR_AST_INVALID', 'transform.from không hợp lệ: ' + from);
       if (!Number.isInteger(delta)) fail('ERR_AST_INVALID', 'transform.delta không hợp lệ: ' + delta);
-      const out = new Uint8Array(u8), page = t.keyIndex === 'page4k', d = delta & 0xff;
+      let mode = t.keyIndex;
+      if (t.keyIndexOn !== undefined) { mode = ev(t.keyIndexOn, hs, c.budget); if (mode !== 'byte' && mode !== 'page4k') fail('ERR_AST_INVALID', 'transform.keyIndexOn phải trả "byte" hoặc "page4k", nhận: ' + JSON.stringify(mode)); }
+      const out = new Uint8Array(u8), page = mode === 'page4k', d = delta & 0xff;
       for (let off = from; off < out.length; off++) out[off] ^= ((page ? (off >> 12) & 0xff : off & 0xff) * d) & 0xff;
       c.u8 = out; c.dv = new DataView(out.buffer); c.budget.u8 = out;
     }

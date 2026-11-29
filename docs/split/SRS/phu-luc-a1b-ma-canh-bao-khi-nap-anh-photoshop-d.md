@@ -5,7 +5,7 @@ section: "Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)"
 path: "9. PHỤ LỤC > Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)"
 chunk: phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md
 source_lines: 1263-1273
-source_sha1: 01ebba70bf
+source_sha1: b997696803
 ids: [D-79, WARN_PSD_ADJUSTMENT, WARN_PSD_BLEND, WARN_PSD_EFFECTS, WARN_PSD_FLATTENED, WARN_PSD_LAYER_SKIPPED, WARN_PSD_MASK_DROPPED]
 ---
 ### Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)

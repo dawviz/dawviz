@@ -5,7 +5,7 @@ section: "Logic Pro, Pro Tools, Cubase: định dạng đóng và kế hoạch �
 path: "Logic Pro, Pro Tools, Cubase: định dạng đóng và kế hoạch đọc bằng schema **[ĐỀ XUẤT, D-80]** (mở đầu)"
 chunk: logic-pro-pro-tools-cubase-dinh-dang-dong-va-ke.md
 source_lines: 1-4
-source_sha1: 7558ff47a7
+source_sha1: 968bc1455a
 ids: [D-28, D-62, D-80]
 ---
 # Logic Pro, Pro Tools, Cubase: định dạng đóng và kế hoạch đọc bằng schema **[ĐỀ XUẤT, D-80]**

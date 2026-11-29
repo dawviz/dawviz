@@ -1,6 +1,6 @@
 # Chỉ mục PARSER-TDD.md — TDD — Tài liệu kiểm thử: Thư viện parser DAW Visualizer
 
-nguồn: `PARSER-TDD.md` (sha1 714e1ad5ed)
+nguồn: `PARSER-TDD.md` (sha1 60de8e4ab8)
 
 | # | Mục | File | Ký tự | ID |
 |---|---|---|---|---|
@@ -12,11 +12,12 @@ nguồn: `PARSER-TDD.md` (sha1 714e1ad5ed)
 | 5 | 3. Danh mục test (77 test, 8 file) > 3.3 `rpp.test.js` (17) — REQ-RPP-* | [3-3-rpp-test-js-17-req-rpp.md](3-3-rpp-test-js-17-req-rpp.md) | 1699 | ERR_NO_NOTES, WARN_RPP_ENVELOPES_IGNORED, WARN_RPP_ENVELOPE_SHAPE_APPROX, WARN_RPP_SRC_UNIT |
 | 6 | 3. Danh mục test (77 test, 8 file) > 3.4 `dawproject.test.js` (7) — REQ-DAWP-* | [3-4-dawproject-test-js-7-req-dawp.md](3-4-dawproject-test-js-7-req-dawp.md) | 262 |  |
 | 7 | 3. Danh mục test (77 test, 8 file) > 3.5 `binary.test.js` (9) — REQ-BIN-* | [3-5-binary-test-js-9-req-bin.md](3-5-binary-test-js-9-req-bin.md) | 371 |  |
-| 8 | 3. Danh mục test (77 test, 8 file) > 3.5b `flp.test.js` (8, 1 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-08, REQ-BIN-05/06 | [3-5b-flp-test-js-8-1-tu-bo-qua-khi-thieu-tep-tha.md](3-5b-flp-test-js-8-1-tu-bo-qua-khi-thieu-tep-tha.md) | 731 | REQ-BIN-05, REQ-FMT-08, WARN_FLP_CLIPS_SKIPPED |
-| 9 | 3. Danh mục test (77 test, 8 file) > 3.6 `detect-bundle.test.js` (4) — REQ-CORE-02, REQ-CORE-05 | [3-6-detect-bundle-test-js-4-req-core-02-req-core.md](3-6-detect-bundle-test-js-4-req-core-02-req-core.md) | 299 | REQ-CORE-02, REQ-CORE-05 |
-| 10 | 3. Danh mục test (77 test, 8 file) > 3.7 `i18n.test.js` (5) — REQ-I18N-* | [3-7-i18n-test-js-5-req-i18n.md](3-7-i18n-test-js-5-req-i18n.md) | 622 |  |
-| 11 | 4. Ma trận truy vết (rút gọn) | [4-ma-tran-truy-vet-rut-gon.md](4-ma-tran-truy-vet-rut-gon.md) | 521 | REQ-ALS-02, REQ-AST-02, REQ-BIN-03, REQ-CMP-01, REQ-LIM-02, REQ-RPP-04… |
-| 12 | 5. Khoảng trống kiểm thử (cần dữ liệu thật, xem SRS §6) | [5-khoang-trong-kiem-thu-can-du-lieu-that-xem-srs.md](5-khoang-trong-kiem-thu-can-du-lieu-that-xem-srs.md) | 1135 | KPI-01 |
-| 13 | 6. Kiểm thử thủ công trình duyệt | [6-kiem-thu-thu-cong-trinh-duyet.md](6-kiem-thu-thu-cong-trinh-duyet.md) | 436 | ERR_NO_NOTES |
-| 14 | 7. Quy ước viết test mới | [7-quy-uoc-viet-test-moi.md](7-quy-uoc-viet-test-moi.md) | 383 |  |
-| 15 | 8. Tiêu chí chấp nhận | [8-tieu-chi-chap-nhan.md](8-tieu-chi-chap-nhan.md) | 189 |  |
+| 8 | 3. Danh mục test (77 test, 8 file) > 3.5c `protools.test.js` (11, 2 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-10 | [3-5c-protools-test-js-11-2-tu-bo-qua-khi-thieu-t.md](3-5c-protools-test-js-11-2-tu-bo-qua-khi-thieu-t.md) | 576 | REQ-FMT-10, WARN_PTX_TEMPO_UNKNOWN |
+| 9 | 3. Danh mục test (77 test, 8 file) > 3.5b `flp.test.js` (8, 1 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-08, REQ-BIN-05/06 | [3-5b-flp-test-js-8-1-tu-bo-qua-khi-thieu-tep-tha.md](3-5b-flp-test-js-8-1-tu-bo-qua-khi-thieu-tep-tha.md) | 731 | REQ-BIN-05, REQ-FMT-08, WARN_FLP_CLIPS_SKIPPED |
+| 10 | 3. Danh mục test (77 test, 8 file) > 3.6 `detect-bundle.test.js` (4) — REQ-CORE-02, REQ-CORE-05 | [3-6-detect-bundle-test-js-4-req-core-02-req-core.md](3-6-detect-bundle-test-js-4-req-core-02-req-core.md) | 299 | REQ-CORE-02, REQ-CORE-05 |
+| 11 | 3. Danh mục test (77 test, 8 file) > 3.7 `i18n.test.js` (5) — REQ-I18N-* | [3-7-i18n-test-js-5-req-i18n.md](3-7-i18n-test-js-5-req-i18n.md) | 622 |  |
+| 12 | 4. Ma trận truy vết (rút gọn) | [4-ma-tran-truy-vet-rut-gon.md](4-ma-tran-truy-vet-rut-gon.md) | 521 | REQ-ALS-02, REQ-AST-02, REQ-BIN-03, REQ-CMP-01, REQ-LIM-02, REQ-RPP-04… |
+| 13 | 5. Khoảng trống kiểm thử (cần dữ liệu thật, xem SRS §6) | [5-khoang-trong-kiem-thu-can-du-lieu-that-xem-srs.md](5-khoang-trong-kiem-thu-can-du-lieu-that-xem-srs.md) | 1135 | KPI-01 |
+| 14 | 6. Kiểm thử thủ công trình duyệt | [6-kiem-thu-thu-cong-trinh-duyet.md](6-kiem-thu-thu-cong-trinh-duyet.md) | 436 | ERR_NO_NOTES |
+| 15 | 7. Quy ước viết test mới | [7-quy-uoc-viet-test-moi.md](7-quy-uoc-viet-test-moi.md) | 383 |  |
+| 16 | 8. Tiêu chí chấp nhận | [8-tieu-chi-chap-nhan.md](8-tieu-chi-chap-nhan.md) | 189 |  |

@@ -729,6 +729,8 @@
     - [3.4 dawproject.test.js (7) — REQ-DAWP-](PARSER-TDD/3-4-dawproject-test-js-7-req-dawp.md#34-dawprojecttestjs-7--req-dawp-)
 - [3.5 `binary.test.js` (9) — REQ-BIN-*](PARSER-TDD/3-5-binary-test-js-9-req-bin.md)
     - [3.5 binary.test.js (9) — REQ-BIN-](PARSER-TDD/3-5-binary-test-js-9-req-bin.md#35-binarytestjs-9--req-bin-)
+- [3.5c `protools.test.js` (11, 2 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-10](PARSER-TDD/3-5c-protools-test-js-11-2-tu-bo-qua-khi-thieu-t.md)
+    - [3.5c protools.test.js (11, 2 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-10](PARSER-TDD/3-5c-protools-test-js-11-2-tu-bo-qua-khi-thieu-t.md#35c-protoolstestjs-11-2-tự-bỏ-qua-khi-thiếu-tệp-thật--req-fmt-10)
 - [3.5b `flp.test.js` (8, 1 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-08, REQ-BIN-05/06](PARSER-TDD/3-5b-flp-test-js-8-1-tu-bo-qua-khi-thieu-tep-tha.md)
     - [3.5b flp.test.js (8, 1 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-08, REQ-BIN-05/06](PARSER-TDD/3-5b-flp-test-js-8-1-tu-bo-qua-khi-thieu-tep-tha.md#35b-flptestjs-8-1-tự-bỏ-qua-khi-thiếu-tệp-thật--req-fmt-08-req-bin-0506)
 - [3.6 `detect-bundle.test.js` (4) — REQ-CORE-02, REQ-CORE-05](PARSER-TDD/3-6-detect-bundle-test-js-4-req-core-02-req-core.md)
