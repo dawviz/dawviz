@@ -5,7 +5,7 @@ section: "Lớp đồ hoạ: nạp PSD, hình học, phát sáng theo nhạc **[
 path: "Lớp đồ hoạ: nạp PSD, hình học, phát sáng theo nhạc **[ĐỀ XUẤT, chưa chốt]** (mở đầu)"
 chunk: lop-do-hoa-nap-psd-hinh-hoc-phat-sang-theo-nhac.md
 source_lines: 1-4
-source_sha1: 76c335c769
+source_sha1: 994a8ff39b
 ids: [AD-12, D-69]
 ---
 # Lớp đồ hoạ: nạp PSD, hình học, phát sáng theo nhạc **[ĐỀ XUẤT, chưa chốt]**

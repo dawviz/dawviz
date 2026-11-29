@@ -4,8 +4,8 @@ doc_title: "Lớp đồ hoạ: nạp PSD, hình học, phát sáng theo nhạc *
 section: "2. Widget Hình (SHAPE)"
 path: "2. Widget Hình (SHAPE)"
 chunk: 2-widget-hinh-shape.md
-source_lines: 48-55
-source_sha1: 76c335c769
+source_lines: 50-57
+source_sha1: 994a8ff39b
 ids: []
 ---
 ## 2. Widget Hình (SHAPE)

@@ -75,6 +75,7 @@ dawviz/
 │     │  │  ├─ PalettePanel.tsx
 │     │  │  ├─ PanelChrome.tsx
 │     │  │  ├─ PitchField.tsx
+│     │  │  ├─ PsdDialog.tsx
 │     │  │  ├─ QuickMusic.tsx
 │     │  │  ├─ SceneCanvas.tsx
 │     │  │  ├─ SchemaPanel.tsx
@@ -213,6 +214,11 @@ dawviz/
 │     │  │  ├─ problems.ts
 │     │  │  ├─ projectPack.test.ts
 │     │  │  ├─ projectPack.ts
+│     │  │  ├─ psdClient.ts
+│     │  │  ├─ psdDoc.ts
+│     │  │  ├─ psdImport.test.ts
+│     │  │  ├─ psdModel.ts
+│     │  │  ├─ psdRead.ts
 │     │  │  ├─ quickMusic.test.ts
 │     │  │  ├─ quickMusic.ts
 │     │  │  ├─ scratchCanvas.ts
@@ -271,6 +277,7 @@ dawviz/
 │     │  │  ├─ export.worker.ts
 │     │  │  ├─ notation.worker.ts
 │     │  │  ├─ parser.worker.ts
+│     │  │  ├─ psd.worker.ts
 │     │  │  └─ spectrum.worker.ts
 │     │  ├─ App.tsx
 │     │  ├─ index.css
@@ -2381,6 +2388,15 @@ function Rail({ side, label, title, onOpen, testId }: { side: 'left' | 'right'; 
 function PitchField({ id, label, value, onChange }: { id: string; label: string; value: number; onChange(v: number): void })
 ```
 
+#### `apps/web/src/components/PsdDialog.tsx`
+
+Hộp thoại Nạp ảnh Photoshop (D-79, VISUAL-LAYERS §1.3): chọn Tách lớp (mỗi lớp một lớp Ảnh trong một precomp) hoặc Một ảnh (ảnh ghép);
+
+```text
+interface PsdResult
+function PsdDialog({ fileName, onImport, onClose }: Props)
+```
+
 #### `apps/web/src/components/QuickMusic.tsx`
 
 Nút ♪ "Gắn nhạc nhanh" (T-137) cạnh một ô số/màu: mở danh sách công thức; chọn một công thức là gắn hoạt hình cho ô đó (một bước hoàn tác).
@@ -3753,6 +3769,56 @@ async function buildPack(input: PackInput): Promise<Uint8Array>
 async function readPack(bytes: Uint8Array, limitsIn: Partial<PackLimits> = {}): Promise<PackContents>
 ```
 
+#### `apps/web/src/lib/psdClient.ts`
+
+Nạp PSD trong Worker (D-79): mỗi lần nạp một Worker riêng, xong thì tắt (tệp PSD lớn giữ nhiều bộ nhớ). Tạo Worker qua Trusted Types như các Worker khác.
+
+```text
+function readPsdInWorker(bytes: Uint8Array, mode: PsdMode): Promise<PsdDoc>
+```
+
+#### `apps/web/src/lib/psdDoc.ts`
+
+Kiểu dữ liệu, giới hạn và lỗi của bộ nạp PSD (D-79), tách khỏi lib/psdRead.ts để giao diện dùng mà không kéo ag-psd vào gói chính
+
+```text
+interface PsdBox   // Kiểu dữ liệu, giới hạn và lỗi của bộ nạp PSD (D-79), tách khỏi lib/psdRead.ts để giao diện dùng mà không kéo …
+interface PsdNode
+interface PsdImage
+interface PsdDoc
+type PsdMode
+type Encode   // Ảnh RGBA 8 bit → bytes PNG.
+const PSD_LIMITS
+class PsdError extends Error
+  constructor(code: string, message: string, details?: Record<string, unknown>)
+function checkHeader(b: Uint8Array): void   // Chữ ký `8BPS`, phiên bản 1 (PSD). Phiên bản 2 là PSB (tệp lớn): chưa nhận.
+type Pixels
+function to8bit(p: Pixels): Uint8ClampedArray   // Điểm ảnh 8/16/32 bit của ag-psd → RGBA 8 bit.
+```
+
+#### `apps/web/src/lib/psdModel.ts`
+
+Ánh xạ cây lớp PSD (lib/psdRead.ts) sang lớp DawViz (D-79, VISUAL-LAYERS §1.3): cả tệp → MỘT lớp precomp cỡ khung; nhóm → precomp con;
+
+```text
+const blendOf = (psd: string) =>
+interface PsdWarning
+interface MapCtx
+interface MapResult
+function fitDoc(doc: Pick<PsdDoc, 'width' | 'height'>, canvas: { width: number; height: number })   // Đặt vừa khung và căn giữa (như ảnh nền "contain"): hệ số và độ dời.
+function mapPsd(doc: PsdDoc, ctx: MapCtx): MapResult   // Cây lớp → nội dung precomp của tệp (lớp đáy vẽ trước, như Photoshop).
+function flatLayout(doc: Pick<PsdDoc, 'width' | 'height'>, canvas: { width: number; height: number }): WidgetLayout   // Nạp "một ảnh": ảnh ghép của cả tệp, đặt vừa khung.
+```
+
+#### `apps/web/src/lib/psdRead.ts`
+
+Đọc tệp Photoshop (.psd) bằng ag-psd (D-79, VISUAL-LAYERS §1) thành cây lớp gọn `PsdDoc`: hộp của lớp, chế độ hoà trộn, độ đục, ẩn/hiện,
+
+```text
+re-export * from './psdDoc.ts'
+async function readPsdDoc(bytes: Uint8Array, mode: PsdMode, encode: Encode): Promise<PsdDoc>   // Đọc PSD → `PsdDoc`. `flat`: chỉ ảnh ghép của cả tệp; `layers`: cây lớp kèm ảnh từng lớp và mặt nạ.
+```
+
 #### `apps/web/src/lib/quickMusic.ts`
 
 Gắn nhạc nhanh (T-137, D-74, WIDGET-REVAMP §4.3): mỗi công thức sinh một hoạt hình (binding hoặc biểu thức) cho MỘT ô số/màu, rồi người dùng
@@ -4280,6 +4346,15 @@ interface ParseRequest
 type ParseResponse
 ```
 
+#### `apps/web/src/workers/psd.worker.ts`
+
+Worker nạp PSD (D-79): ag-psd đọc tệp và từng lớp được mã hoá PNG bằng OffscreenCanvas, ngoài luồng giao diện. Một yêu cầu một lần trả lời.
+
+```text
+type PsdIn
+type PsdOut
+```
+
 #### `apps/web/src/workers/spectrum.worker.ts`
 
 Worker phân tích phổ (T-53): nhận PCM mono theo khối, cộng dồn bảng đặc trưng (FFT 2048, dải log) rồi trả về một lần. Không giữ PCM.
@@ -4374,6 +4449,7 @@ type SpectrumOut
 - `apps/web/src/lib/presetPack.test.ts`
 - `apps/web/src/lib/problems.test.ts`
 - `apps/web/src/lib/projectPack.test.ts`
+- `apps/web/src/lib/psdImport.test.ts`
 - `apps/web/src/lib/quickMusic.test.ts`
 - `apps/web/src/lib/session.test.ts`
 - `apps/web/src/lib/sessionAssets.test.ts`
@@ -4449,4 +4525,4 @@ type SpectrumOut
 - `test/midi-alp.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2051 ký hiệu công khai -->
+<!-- 11 thư mục src, 2077 ký hiệu công khai -->

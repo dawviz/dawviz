@@ -35,13 +35,18 @@ import { ConfirmDialog } from './ConfirmDialog.tsx';
 import { useMenuPlacement } from '../lib/useMenuPlacement.ts';
 import { Select } from './Select.tsx';
 import { checkLayerName } from '../lib/layerName.ts';
-import { MAX_WIDGET_NAME } from '@dawviz/render-core';
+import { MAX_WIDGET_NAME, createWidget, flatCount } from '@dawviz/render-core';
 import { StatusIcon } from './StatusIcon.tsx';
 import { BackgroundSection, type BackgroundState } from './BackgroundSection.tsx';
 import { AnimationInspector, hasInspectorTarget } from './AnimationInspector.tsx';
 import { LiveLayout, LiveOverlay, type LiveCtx } from './LiveLayout.tsx';
 import { DEFAULT_DRAW_OPTS, DRAW_TOOLS, DrawLayer, DrawToolbar, TOOL_KEYS, type DrawOpts, type DrawTool } from './DrawLayer.tsx';
 import { canAppendTo } from '../lib/penPath.ts';
+import { PsdDialog, type PsdResult } from './PsdDialog.tsx';
+import { readPsdInWorker } from '../lib/psdClient.ts';
+import { flatLayout, mapPsd, type PsdWarning } from '../lib/psdModel.ts';
+import { PsdError, type PsdMode } from '../lib/psdDoc.ts';
+import { useAssets } from '../lib/assetsRuntime.ts';
 import { addKey, setKey } from '../lib/animateFields.ts';
 import { keyAt, keySecs, valueAt } from '../lib/timeline.ts';
 import { Splitter } from './Splitter.tsx';
@@ -259,6 +264,8 @@ export function Editor({ proof = true, styleName, scene, root, compPath, onCompP
   const addWidget = (type: WidgetType) => { setSelected([actions.add(type)]); setSay(i18n.t('web.editor.added', { name: i18n.t(`web.widget.${type}`) })); };
   // Hộp thoại Chữ (D-78, T-138): mọi widget chữ thêm qua đây.
   const [textDlg, setTextDlg] = useState(false);
+  const [psdFile, setPsdFile] = useState<File | null>(null);
+  const assets = useAssets();
   const addTemplate = (tpl: TextTemplate) => { setTextDlg(false); setSelected([actions.add(tpl.type, tpl.props)]); setSay(i18n.t('web.editor.added', { name: i18n.t(templateLabelKey(tpl)) })); };
 
   // ── tách lớp và gom precomp (D-69) ──
@@ -280,6 +287,40 @@ export function Editor({ proof = true, styleName, scene, root, compPath, onCompP
     actions.layers('splitLayer', { widgets: sc.widgets, layoutRef: lr, propsRef: pr });
     setSelected(copies.map((w) => w.id)); setTlNote('');
     setSay(i18n.t('web.layers.splitDone', { n: copies.length, time: formatClock(t) }));
+  };
+  // Nạp ảnh Photoshop (D-79): đọc trong Worker, mỗi ảnh lớp vào tài nguyên phiên (sha256), rồi một lệnh thêm lớp precomp của tệp (Tách lớp)
+  // hoặc một lớp Ảnh (Một ảnh) vào khung nhìn đang mở. Ảnh bị từ chối (quá cỡ, đầy phiên) thì bỏ lớp đó kèm cảnh báo.
+  const importPsd = async (file: File, mode: PsdMode): Promise<PsdResult> => {
+    const doc = await readPsdInWorker(new Uint8Array(await file.arrayBuffer()), mode);
+    const base = file.name.replace(/\.psd$/i, '').trim().slice(0, MAX_WIDGET_NAME) || 'PSD', warnings: PsdWarning[] = [];
+    const ids: (string | undefined)[] = [];
+    for (const [i, img] of doc.images.entries()) {
+      try { ids[i] = (await assets.add(new File([img.bytes.slice().buffer as ArrayBuffer], `${base}-${img.name}.png`.replace(/[\\/:*?"<>|]+/g, '_').slice(0, 120), { type: 'image/png' }))).id; }
+      catch (e) { warnings.push({ code: 'WARN_PSD_LAYER_SKIPPED', details: { name: img.name, reason: (e as { code?: string }).code ?? 'ERR_ASSET_DECODE' } }); }
+    }
+    const v = actions.view(), canvas = { width: v.scene.canvas.designWidth, height: v.scene.canvas.designHeight };
+    const taken = new Set(v.scene.widgets.map((w) => name(w.id).toLowerCase()));
+    let label = base; for (let i = 2; taken.has(label.toLowerCase()); i++) label = `${base.slice(0, MAX_WIDGET_NAME - 4)} ${i}`;
+    if (mode === 'flat') {
+      const asset = doc.composite !== undefined ? ids[doc.composite] : undefined;
+      if (!asset) throw new PsdError('ERR_PSD_EMPTY', 'composite image rejected');
+      const id = actions.add('IMAGE', { asset, fit: 'stretch' }, flatLayout(doc, canvas));
+      actions.rename(id, label); setSelected([id]);
+      return { layers: 1, warnings: [...doc.warnings, ...warnings] };
+    }
+    const comps0 = root.comps ?? {}, rootCid = newCompId(root);
+    const r = mapPsd(doc, { canvas, assetOf: (i) => ids[i], compIds: new Set([...Object.keys(comps0), rootCid]), compBudget: MAX_COMPS - Object.keys(comps0).length - 1,
+      depth: MAX_COMP_DEPTH - frames.length - 1, maskName: (n) => i18n.t('web.psd.maskOf', { name: n }), clipName: (n) => i18n.t('web.psd.clipOf', { name: n }) });
+    if (Object.keys(comps0).length >= MAX_COMPS || MAX_COMP_DEPTH - frames.length < 1) throw new PsdError('ERR_PSD_TOO_DEEP', 'no room for another precomp');
+    const layer: WidgetSpec = { ...createWidget(v.scene, 'COMP'), layout: { x: 0, y: 0, width: canvas.width, height: canvas.height, rotation: 0, anchor: { x: 0.5, y: 0.5 } }, properties: { comp: rootCid, start: 0 }, name: label };
+    const comps = { ...comps0, [rootCid]: { name: label, widgets: r.widgets }, ...r.comps };
+    const widgets = [...v.scene.widgets, layer];
+    const cur = frames.at(-1)?.comp; // đang mở một precomp: lớp mới vào comp đó
+    const after: SceneDocument = cur ? { ...root, comps: { ...comps, [cur]: { ...comps[cur], widgets } } } : { ...root, widgets, comps };
+    if (flatCount(after) > MAX_FLAT_WIDGETS) throw new PsdError('ERR_PSD_TOO_MANY_LAYERS', 'too many layers after import', { max: MAX_FLAT_WIDGETS });
+    actions.layers('importPsd', { widgets, comps });
+    setSelected([layer.id]);
+    return { layers: r.layers, warnings: [...r.warnings, ...warnings] };
   };
   const precomposeSel = () => {
     const ids = live.filter((id) => !locked.has(id));
@@ -423,6 +464,7 @@ export function Editor({ proof = true, styleName, scene, root, compPath, onCompP
         <ConfirmDialog title={i18n.t('web.comp.uncomposeAskTitle')} message={i18n.t('web.comp.uncomposeAsk', { name: name(askUncompose) })} confirmLabel={i18n.t('web.comp.uncomposeAskOk')} cancelLabel={i18n.t('web.confirm.cancel')} testId="uncompose-confirm"
           onCancel={() => setAskUncompose(null)} onConfirm={() => { const id = askUncompose; setAskUncompose(null); doUncompose(id); }} />
       )}
+      {psdFile && <PsdDialog fileName={psdFile.name} onImport={(m) => importPsd(psdFile, m)} onClose={() => setPsdFile(null)} />}
       {textDlg && <TextDialog scene={scene} fontsReady={fonts === 'ready'} onPick={addTemplate} onClose={() => setTextDlg(false)} />}
 
       <div ref={scrollerRef} className="relative min-h-0 min-w-0 overflow-y-auto bg-page p-3 max-lg:order-1 max-lg:h-[75svh] lg:col-start-1 lg:row-start-1 lg:p-6"
@@ -501,7 +543,7 @@ export function Editor({ proof = true, styleName, scene, root, compPath, onCompP
             <LayerTimeline scene={scene} order={order} duration={duration} tempoMap={ast.tempoMap} playback={playback} phases={root.phases ?? []} onPhases={actions.phases}
               selected={live} onSelect={setSelected} locked={locked} onLock={toggleLock} onLockAll={lockAll} name={name} onVisible={actions.visible} onAllVisible={actions.allVisible} onPaint={paintLayers}
               onMoveLayer={move} onLayers={(kind, next, key) => actions.layers(kind, next, key)} onOpenKeys={openKeys} onOpenComp={openComp} onSplit={splitSel} onPrecompose={precomposeSel}
-              bounds={bounds} music={music} markers={ast.meta.markers} trackLocks={trackLocks} onLockTrack={onLockTrack} trackEdit={trackEdit} tree={r.tree} onTree={(v) => panels.resize('tree', v)} onTreeReset={() => panels.reset('tree')} gesture={gestureCtx} addMenu={<AddMenu onAdd={addWidget} onText={() => setTextDlg(true)} />}
+              bounds={bounds} music={music} markers={ast.meta.markers} trackLocks={trackLocks} onLockTrack={onLockTrack} trackEdit={trackEdit} tree={r.tree} onTree={(v) => panels.resize('tree', v)} onTreeReset={() => panels.reset('tree')} gesture={gestureCtx} addMenu={<AddMenu onAdd={addWidget} onText={() => setTextDlg(true)} onPsd={setPsdFile} />}
               editing={editing} onEdit={setEditing}
               renameInput={(id) => <LayerNameInput initial={scene.widgets.find((w) => w.id === id)?.name ?? name(id)} label={i18n.t('web.editor.nameLabel')} onCommit={(v) => commitName(id, v)} onCancel={() => setEditing(null)} />} />
           )}
@@ -537,7 +579,7 @@ function LayerNameInput({ initial, label, onCommit, onCancel }: { initial: strin
 
 /** Nút "Thêm" ở đầu danh sách Lớp: mở danh sách loại widget (T-68). Phím: Enter/Space mở, ↑/↓ chọn, Esc đóng. */
 const MENU_WIDGETS = menuWidgets(ADDABLE_WIDGETS);
-function AddMenu({ onAdd, onText }: { onAdd(type: WidgetType): void; onText(): void }) {
+function AddMenu({ onAdd, onText, onPsd }: { onAdd(type: WidgetType): void; onText(): void; onPsd(f: File): void }) {
   const { i18n } = useI18n();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null), menuEl = useRef<HTMLDivElement>(null);
@@ -545,6 +587,7 @@ function AddMenu({ onAdd, onText }: { onAdd(type: WidgetType): void; onText(): v
   const place = useMenuPlacement(open, menuEl, { anchor: box, fixed: true });
   const items = () => [...(menuEl.current?.querySelectorAll<HTMLButtonElement>('[role=menuitem]') ?? [])];
   const pick = (t: WidgetType) => { setOpen(false); onAdd(t); };
+  const psdInput = useRef<HTMLInputElement>(null);
   return (
     <div ref={box} className="relative inline-block" onBlur={(e) => { const to = e.relatedTarget as Node | null; if (!box.current?.contains(to) && !menuEl.current?.contains(to)) setOpen(false); }}
       onKeyDown={(e) => {
@@ -553,11 +596,16 @@ function AddMenu({ onAdd, onText }: { onAdd(type: WidgetType): void; onText(): v
       }}>
       <button type="button" className="btn-ghost flex h-6 items-center gap-1" aria-haspopup="menu" aria-expanded={open} onClick={() => { setOpen((o) => !o); requestAnimationFrame(() => items()[0]?.focus()); }}
         data-testid="layers-add"><Plus className="h-3.5 w-3.5" />{i18n.t('web.editor.add')}</button>
+      <input ref={psdInput} type="file" accept=".psd,image/vnd.adobe.photoshop" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onPsd(f); }} data-testid="psd-file" />
       {open && createPortal(
         <div ref={menuEl} role="menu" aria-label={i18n.t('web.editor.add')} style={place.style ?? { position: 'fixed', visibility: 'hidden' }} className={`z-50 min-w-[11rem] max-h-[calc(10*2rem+0.5rem)] overflow-y-auto border border-line bg-surface py-1 shadow-sm`} data-testid="add-menu">
           {/* Mục đầu: Chữ… mở hộp thoại mẫu (D-78); các loại chữ không còn mục riêng. */}
           <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left text-xs text-fg hover:bg-raised focus:bg-raised focus:outline-none" onClick={() => { setOpen(false); onText(); }} data-testid="add-text">
             {i18n.t('web.editor.addText')}
+          </button>
+          {/* Ảnh Photoshop (D-79): chọn tệp rồi hộp thoại hỏi Tách lớp / Một ảnh. */}
+          <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left text-xs text-fg hover:bg-raised focus:bg-raised focus:outline-none" onClick={() => { setOpen(false); psdInput.current?.click(); }} data-testid="add-psd">
+            {i18n.t('web.editor.addPsd')}
           </button>
           {MENU_WIDGETS.map((t) => (
             <button key={t} type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left text-xs text-fg hover:bg-raised focus:bg-raised focus:outline-none" onClick={() => pick(t)} data-testid={`add-${t}`}>
