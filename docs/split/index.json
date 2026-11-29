@@ -4,7 +4,7 @@
  "docs": {
   "BRD.md": {
    "title": "TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)",
-   "sha1": "8a4bb92bff",
+   "sha1": "43fdf0aa05",
    "chunks": [
     {
      "n": 0,
@@ -31,10 +31,10 @@
       "DỰ ÁN: TRÌNH TRỰC QUAN HÓA DỮ LIỆU DỰ ÁN ÂM NHẠC & XUẤT VIDEO TRÊN TRÌNH DUYỆT (BROWSER-BASED DAW VISUALIZER STUDIO)",
       "Lịch sử phiên bản"
      ],
-     "chars": 5287,
+     "chars": 5465,
      "lines": [
       6,
-      24
+      25
      ],
      "ids": [
       "BR-09",
@@ -72,6 +72,7 @@
       "D-61",
       "D-62",
       "D-63",
+      "D-79",
       "OI-09",
       "OI-10",
       "OI-11",
@@ -98,8 +99,8 @@
      ],
      "chars": 426,
      "lines": [
-      25,
-      33
+      26,
+      34
      ],
      "ids": []
     },
@@ -112,8 +113,8 @@
      ],
      "chars": 1753,
      "lines": [
-      34,
-      48
+      35,
+      49
      ],
      "ids": [
       "D-54"
@@ -128,8 +129,8 @@
      ],
      "chars": 4778,
      "lines": [
-      49,
-      87
+      50,
+      88
      ],
      "ids": [
       "BR-01",
@@ -164,8 +165,8 @@
      ],
      "chars": 1453,
      "lines": [
-      88,
-      107
+      89,
+      108
      ],
      "ids": [
       "D-62"
@@ -181,8 +182,8 @@
      ],
      "chars": 3226,
      "lines": [
-      110,
-      136
+      111,
+      137
      ],
      "ids": [
       "BR-09",
@@ -211,8 +212,8 @@
      ],
      "chars": 892,
      "lines": [
-      137,
-      146
+      138,
+      147
      ],
      "ids": [
       "AT-05",
@@ -229,8 +230,8 @@
      ],
      "chars": 2924,
      "lines": [
-      147,
-      158
+      148,
+      159
      ],
      "ids": [
       "D-14",
@@ -265,8 +266,8 @@
      ],
      "chars": 1202,
      "lines": [
-      159,
-      173
+      160,
+      174
      ],
      "ids": [
       "D-12",
@@ -290,8 +291,8 @@
      ],
      "chars": 4347,
      "lines": [
-      174,
-      194
+      175,
+      195
      ],
      "ids": [
       "D-01",
@@ -316,8 +317,8 @@
      ],
      "chars": 554,
      "lines": [
-      195,
-      203
+      196,
+      204
      ],
      "ids": [
       "D-01"
@@ -330,10 +331,10 @@
      "path": [
       "7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)"
      ],
-     "chars": 45580,
+     "chars": 46454,
      "lines": [
-      204,
-      291
+      205,
+      293
      ],
      "ids": [
       "AD-07",
@@ -422,6 +423,7 @@
       "D-76",
       "D-77",
       "D-78",
+      "D-79",
       "KPI-04",
       "NFR-ACC-02",
       "NFR-SEC-01",
@@ -457,7 +459,8 @@
       "WARN_FLP_CLIPS_SKIPPED",
       "WARN_MATTE_",
       "WARN_NOTATION_",
-      "WARN_PRESET_VALUE"
+      "WARN_PRESET_VALUE",
+      "WARN_PSD_"
      ]
     },
     {
@@ -469,8 +472,8 @@
      ],
      "chars": 7775,
      "lines": [
-      292,
-      315
+      294,
+      317
      ],
      "ids": [
       "D-01",
@@ -5497,7 +5500,7 @@
   },
   "VIZ-REFERENCE.md": {
    "title": "Tham khảo vizz.fm: mẫu visualizer 3D và cách đưa vào DawViz **[ĐỀ XUẤT, chưa chốt]**",
-   "sha1": "1ee00dca1b",
+   "sha1": "7b09201f99",
    "chunks": [
     {
      "n": 0,
@@ -5598,20 +5601,41 @@
      "path": [
       "6. Đề xuất lộ trình"
      ],
-     "chars": 969,
+     "chars": 996,
      "lines": [
       71,
-      81
+      82
      ],
      "ids": [
       "D-47"
+     ]
+    },
+    {
+     "n": 7,
+     "file": "VIZ-REFERENCE/7-dac-ta-mau-va-task-chot-vao-ke-hoach-2026-11-2.md",
+     "title": "7. Đặc tả mẫu và task (chốt vào kế hoạch 2026-11-29)",
+     "path": [
+      "7. Đặc tả mẫu và task (chốt vào kế hoạch 2026-11-29)"
+     ],
+     "chars": 4435,
+     "lines": [
+      83,
+      110
+     ],
+     "ids": [
+      "AD-07",
+      "D-47",
+      "D-72",
+      "D-77",
+      "P-02",
+      "P-13"
      ]
     }
    ]
   },
   "VISUAL-LAYERS.md": {
    "title": "Lớp đồ hoạ: nạp PSD, hình học, phát sáng theo nhạc **[ĐỀ XUẤT, chưa chốt]**",
-   "sha1": "7e3e55b2bf",
+   "sha1": "76c335c769",
    "chunks": [
     {
      "n": 0,
@@ -5635,12 +5659,13 @@
      "path": [
       "1. Nạp PSD bằng ag-psd"
      ],
-     "chars": 3934,
+     "chars": 3920,
      "lines": [
       5,
       47
      ],
      "ids": [
+      "D-79",
       "ERR_PSD_TOO_MANY_LAYERS",
       "ERR_PSD_UNSUPPORTED",
       "REQ-PARSER-00",
@@ -7946,6 +7971,11 @@
    "SPIKE-4-NOTATION/spike-4-ban-nhac-notation-bang-vexflow-phat-sang.md",
    "SPIKE-4-NOTATION/7-quyet-dinh.md"
   ],
+  "D-79": [
+   "BRD/lich-su-phien-ban.md",
+   "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
+   "VISUAL-LAYERS/1-nap-psd-bang-ag-psd.md"
+  ],
   "OI-09": [
    "BRD/lich-su-phien-ban.md",
    "BRD/8-cac-van-de-con-mo-open-issues.md",
@@ -8033,7 +8063,8 @@
    "SRS/3-4b-de-xuat-widget-va-du-lieu-hien-thi-bo-sung.md",
    "SRS/7-dieu-kien-nghiem-thu-va-ban-giao.md",
    "SRS/8-cac-van-de-con-mo-cua-srs.md",
-   "VIZ-REFERENCE/3-tung-visualizer.md"
+   "VIZ-REFERENCE/3-tung-visualizer.md",
+   "VIZ-REFERENCE/7-dac-ta-mau-va-task-chot-vao-ke-hoach-2026-11-2.md"
   ],
   "REQ-GRAPHICS-02": [
    "BRD/lich-su-phien-ban.md",
@@ -8289,7 +8320,8 @@
    "ANIMATION-CATALOG/6-hieu-ung-bien-doi-co-ban-transform.md",
    "VIZ-REFERENCE/2-ba-muc-ve-trong-dawviz.md",
    "VIZ-REFERENCE/4-hieu-ung-chung-cua-vizz-fm-doi-chieu-voi-ta.md",
-   "VIZ-REFERENCE/6-de-xuat-lo-trinh.md"
+   "VIZ-REFERENCE/6-de-xuat-lo-trinh.md",
+   "VIZ-REFERENCE/7-dac-ta-mau-va-task-chot-vao-ke-hoach-2026-11-2.md"
   ],
   "D-48": [
    "BRD/4-4-phan-bo-theo-ban-phat-hanh-d-40-chot-o-tai-l.md",
@@ -8491,7 +8523,8 @@
    "ANIMATION-CATALOG/0-cach-doc-bang.md",
    "EXPRESSIONS/3-ngon-ngu-bieu-thuc-ad-13.md",
    "WIDGET-REVAMP/0-muc-tieu-mot-cau.md",
-   "VIZ-REFERENCE/5-rang-buoc-tat-dinh.md"
+   "VIZ-REFERENCE/5-rang-buoc-tat-dinh.md",
+   "VIZ-REFERENCE/7-dac-ta-mau-va-task-chot-vao-ke-hoach-2026-11-2.md"
   ],
   "AD-08": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
@@ -8702,7 +8735,8 @@
   "D-72": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
    "WIDGET-REVAMP/1-nhom-thuoc-tinh-va-quy-tac-bat-tat-d-71-t-124.md",
-   "WIDGET-REVAMP/2-an-han-thuoc-tinh-khong-ap-dung-d-72-t-125.md"
+   "WIDGET-REVAMP/2-an-han-thuoc-tinh-khong-ap-dung-d-72-t-125.md",
+   "VIZ-REFERENCE/7-dac-ta-mau-va-task-chot-vao-ke-hoach-2026-11-2.md"
   ],
   "D-73": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
@@ -8730,7 +8764,8 @@
    "SRS/3-4b-de-xuat-widget-va-du-lieu-hien-thi-bo-sung.md",
    "WIDGET-REVAMP/5b-luoi-not-gop-mat-do-not-tong-quan-ban-phoi-lu.md",
    "WIDGET-REVAMP/7-thu-tu-lam-va-cach-chia-pr.md",
-   "VIZ-REFERENCE/3-tung-visualizer.md"
+   "VIZ-REFERENCE/3-tung-visualizer.md",
+   "VIZ-REFERENCE/7-dac-ta-mau-va-task-chot-vao-ke-hoach-2026-11-2.md"
   ],
   "D-78": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
@@ -8902,6 +8937,9 @@
    "TECHNICAL-DESIGN/5-1-giao-dien-chinh.md",
    "TECHNICAL-DESIGN/5-9-kieu-chu-cho-moi-chu-trong-video-t-72-srs-re.md",
    "TECHNICAL-DESIGN/5-10-cho-giu-trong-chu-va-o-chu-t-73-srs-req-gra.md"
+  ],
+  "WARN_PSD_": [
+   "BRD/7-nhat-ky-quyet-dinh-decision-log.md"
   ],
   "OI-02": [
    "BRD/8-cac-van-de-con-mo-open-issues.md",
@@ -9692,7 +9730,8 @@
   "P-02": [
    "SRS/req-audio-01-am-thanh-theo-track-stem-ban-1-2.md",
    "SRS/3-4b-de-xuat-widget-va-du-lieu-hien-thi-bo-sung.md",
-   "VIZ-REFERENCE/3-tung-visualizer.md"
+   "VIZ-REFERENCE/3-tung-visualizer.md",
+   "VIZ-REFERENCE/7-dac-ta-mau-va-task-chot-vao-ke-hoach-2026-11-2.md"
   ],
   "WARN_STEM_LENGTH": [
    "SRS/req-audio-01-am-thanh-theo-track-stem-ban-1-2.md",

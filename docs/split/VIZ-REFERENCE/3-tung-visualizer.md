@@ -5,7 +5,7 @@ section: "3. Từng visualizer"
 path: "3. Từng visualizer"
 chunk: 3-tung-visualizer.md
 source_lines: 29-48
-source_sha1: 1ee00dca1b
+source_sha1: 7b09201f99
 ids: [D-77, P-02, P-13]
 ---
 ## 3. Từng visualizer

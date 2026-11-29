@@ -613,6 +613,11 @@
   - [5. Ràng buộc tất định](VIZ-REFERENCE/5-rang-buoc-tat-dinh.md#5-ràng-buộc-tất-định)
 - [6. Đề xuất lộ trình](VIZ-REFERENCE/6-de-xuat-lo-trinh.md)
   - [6. Đề xuất lộ trình](VIZ-REFERENCE/6-de-xuat-lo-trinh.md#6-đề-xuất-lộ-trình)
+- [7. Đặc tả mẫu và task (chốt vào kế hoạch 2026-11-29)](VIZ-REFERENCE/7-dac-ta-mau-va-task-chot-vao-ke-hoach-2026-11-2.md)
+  - [7. Đặc tả mẫu và task (chốt vào kế hoạch 2026-11-29)](VIZ-REFERENCE/7-dac-ta-mau-va-task-chot-vao-ke-hoach-2026-11-2.md#7-đặc-tả-mẫu-và-task-chốt-vào-kế-hoạch-2026-11-29)
+    - [7.1. Mức A (2D, Canvas 2D hiện có)](VIZ-REFERENCE/7-dac-ta-mau-va-task-chot-vao-ke-hoach-2026-11-2.md#71-mức-a-2d-canvas-2d-hiện-có)
+    - [7.2. Mức B (2.5D giả lập: Render Core tự chiếu 3D → 2D)](VIZ-REFERENCE/7-dac-ta-mau-va-task-chot-vao-ke-hoach-2026-11-2.md#72-mức-b-25d-giả-lập-render-core-tự-chiếu-3d--2d)
+    - [7.3. Mức C (WebGL2 và backend 3D)](VIZ-REFERENCE/7-dac-ta-mau-va-task-chot-vao-ke-hoach-2026-11-2.md#73-mức-c-webgl2-và-backend-3d)
 
 ## VISUAL-LAYERS.md
 

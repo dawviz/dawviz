@@ -5,7 +5,7 @@ section: "4. Thứ tự đề xuất"
 path: "4. Thứ tự đề xuất"
 chunk: 4-thu-tu-de-xuat.md
 source_lines: 67-75
-source_sha1: 7e3e55b2bf
+source_sha1: 76c335c769
 ids: []
 ---
 ## 4. Thứ tự đề xuất
