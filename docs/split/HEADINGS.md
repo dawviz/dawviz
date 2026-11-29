@@ -220,6 +220,8 @@
     - [Phụ lục A: Mã lỗi](SRS/phu-luc-a-ma-loi.md#phụ-lục-a-mã-lỗi)
 - [Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)](SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md)
     - [Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)](SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md#phụ-lục-a1-mã-cảnh-báo-khi-đọc-presetscene-req-storage-02)
+- [Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)](SRS/phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md)
+    - [Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)](SRS/phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md#phụ-lục-a1b-mã-cảnh-báo-khi-nạp-ảnh-photoshop-d-79)
 - [Phụ lục A2: Mã cảnh báo của Parser Library](SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md)
     - [Phụ lục A2: Mã cảnh báo của Parser Library](SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md#phụ-lục-a2-mã-cảnh-báo-của-parser-library)
 - [Phụ lục B: Ghi chú rà soát](SRS/phu-luc-b-ghi-chu-ra-soat.md)

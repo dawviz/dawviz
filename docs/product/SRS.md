@@ -1231,6 +1231,12 @@ Phiên bản đạt nghiệm thu khi vượt qua toàn bộ các kiểm thử sa
 | `ERR_SCHEMA_NEWER` | Dữ liệu từ phiên bản mới hơn (preset: phiên bản chính.phụ lớn hơn 0.4; Project Pack: phiên bản chính lớn hơn 1) | Cập nhật ứng dụng. |
 | `ERR_PACK_INVALID` | Project Pack thiếu `manifest.json`, thiếu tệp dự án nguồn, manifest sai dạng hoặc nêu tệp không có trong gói | Xuất lại gói từ ứng dụng. |
 | `ERR_PACK_HASH` | Một tệp trong Project Pack không khớp băm SHA-256 trong manifest (gói hỏng hoặc bị sửa) | Lấy lại bản gốc của gói. |
+| `ERR_PSD_INVALID` | Tệp không phải PSD (thiếu chữ ký `8BPS`) hoặc ag-psd không đọc được (D-79) | Mở lại tệp trong Photoshop và lưu thành .psd. |
+| `ERR_PSD_UNSUPPORTED` | Tệp PSB (Large Document Format, phiên bản 2) | Lưu lại thành .psd. |
+| `ERR_PSD_TOO_LARGE` | Tệp PSD lớn hơn 200 MB | Giảm cỡ hoặc gộp lớp. |
+| `ERR_PSD_TOO_MANY_LAYERS` | Hơn 512 lớp trong tệp, hoặc vượt `MAX_FLAT_WIDGETS` sau khi trải precomp | Gộp bớt lớp hoặc nạp Một ảnh. |
+| `ERR_PSD_EMPTY` | Tệp không có lớp (Tách lớp) hoặc không có ảnh ghép (Một ảnh) | Nạp theo cách còn lại. |
+| `ERR_PSD_TOO_DEEP` | Không còn chỗ cho thêm một precomp (đủ `MAX_COMPS` hoặc đang mở precomp sâu nhất) | Nạp Một ảnh, hoặc nạp ở cấp ngoài. |
 | `ERR_STORAGE_FAILED` | Không ghi được phiên vào IndexedDB (lỗi khác ngoài hết dung lượng) | Lưu Project Pack để giữ công việc. |
 | `ERR_NO_SUPPORTED_ENCODER` | Không có bộ mã hóa phù hợp (Tier 4) | Dùng Chrome/Edge bản mới trên Windows/macOS. |
 | `ERR_EXPORT_FAILED` | Export Worker lỗi bất ngờ | Thử lại; hạ độ phân giải hoặc dùng Export Range. |
@@ -1251,6 +1257,19 @@ Mọi cảnh báo có `details.path` (đường dẫn JSON, ví dụ `$.widgets[
 | `WARN_STORAGE_LOW` | Còn trống < 50 MB hoặc `QuotaExceededError`: chỉ lưu JSON, Blob cần nạp lại ở phiên sau | Giải phóng bộ nhớ hoặc lưu Project Pack. |
 | `WARN_PRESET_MIGRATED` | Preset 0.3.x được di trú lên 0.4.0 (thêm `layout.anchor` = tâm); `details.from`, `details.to` | Dùng bản đã di trú; lưu lại để giữ. Preset dựng sẵn đã ở 0.4.0 nên không báo |
 | `WARN_PRESET_UNSAFE_KEY` | Có khoá `__proto__`, `constructor` hoặc `prototype` ở bất kỳ độ sâu nào (NFR-SEC-04) | Bỏ khoá đó, giữ phần còn lại |
+| `WARN_MATTE_INVALID` | Mặt nạ lớp (0.11.0, D-75) trỏ tới lớp không có cùng cấp, lớp precomp, hoặc lớp tự có mặt nạ | Bỏ `matte`, vẽ lớp như không có mặt nạ |
+| `WARN_MATTE_LIMIT` | Hơn 8 lớp có mặt nạ trong một danh sách lớp | Giữ; mỗi khung chỉ 8 lớp đầu (theo thứ tự vẽ) dùng mặt nạ |
+
+### Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)
+
+| Mã | Khi nào | Xử lý |
+| :--- | :--- | :--- |
+| `WARN_PSD_BLEND` | Chế độ hoà trộn Photoshop không có trong Canvas 2D (dissolve, linear burn, vivid/linear/pin light, hard mix, darker/lighter color, subtract, divide) | Dùng chế độ gần nhất |
+| `WARN_PSD_EFFECTS` | Lớp có hiệu ứng lớp (bóng đổ, phát sáng, viền…) | Bỏ hiệu ứng; nạp Một ảnh nếu cần giữ |
+| `WARN_PSD_ADJUSTMENT` | Lớp điều chỉnh (Levels, Curves…) | Bỏ lớp |
+| `WARN_PSD_MASK_DROPPED` | Mặt nạ hoặc clipping không dựng được (lớp vừa clipping vừa có mặt nạ, nhóm có clipping, lớp nền không phải ảnh) | Bỏ mặt nạ, giữ lớp |
+| `WARN_PSD_FLATTENED` | Nhóm lồng quá `MAX_COMP_DEPTH` hoặc hết `MAX_COMPS` | Đặt lớp của nhóm vào nhóm cha, nhân độ đục và trạng thái ẩn của nhóm |
+| `WARN_PSD_LAYER_SKIPPED` | Ảnh lớp quá 8192 px hoặc bị kho tài nguyên phiên từ chối (20 MB/ảnh, 200 MB/phiên) | Bỏ lớp |
 
 ### Phụ lục A2: Mã cảnh báo của Parser Library
 

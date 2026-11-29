@@ -519,7 +519,7 @@
   },
   "SRS.md": {
    "title": "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)",
-   "sha1": "73016ec8ed",
+   "sha1": "01ebba70bf",
    "chunks": [
     {
      "n": 0,
@@ -2620,12 +2620,13 @@
       "9. PHỤ LỤC",
       "Phụ lục A: Mã lỗi"
      ],
-     "chars": 2864,
+     "chars": 3568,
      "lines": [
       1212,
-      1237
+      1243
      ],
      "ids": [
+      "D-79",
       "ERR_ARCHIVE_INVALID",
       "ERR_ARCHIVE_TOO_LARGE",
       "ERR_AST_INVALID",
@@ -2643,6 +2644,12 @@
       "ERR_PARSER_TIMEOUT",
       "ERR_PRESET_INVALID",
       "ERR_PRESET_TOO_LARGE",
+      "ERR_PSD_EMPTY",
+      "ERR_PSD_INVALID",
+      "ERR_PSD_TOO_DEEP",
+      "ERR_PSD_TOO_LARGE",
+      "ERR_PSD_TOO_MANY_LAYERS",
+      "ERR_PSD_UNSUPPORTED",
       "ERR_SCHEMA_INVALID",
       "ERR_SCHEMA_NEWER",
       "ERR_STORAGE_FAILED",
@@ -2659,14 +2666,17 @@
       "9. PHỤ LỤC",
       "Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)"
      ],
-     "chars": 1673,
+     "chars": 1962,
      "lines": [
-      1238,
-      1254
+      1244,
+      1262
      ],
      "ids": [
+      "D-75",
       "NFR-SEC-04",
       "REQ-STORAGE-02",
+      "WARN_MATTE_INVALID",
+      "WARN_MATTE_LIMIT",
       "WARN_PACK_AUDIO_MISSING",
       "WARN_PACK_NEWER_MINOR",
       "WARN_PACK_UNLISTED_FILE",
@@ -2681,6 +2691,29 @@
     },
     {
      "n": 81,
+     "file": "SRS/phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md",
+     "title": "Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)",
+     "path": [
+      "9. PHỤ LỤC",
+      "Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)"
+     ],
+     "chars": 920,
+     "lines": [
+      1263,
+      1273
+     ],
+     "ids": [
+      "D-79",
+      "WARN_PSD_ADJUSTMENT",
+      "WARN_PSD_BLEND",
+      "WARN_PSD_EFFECTS",
+      "WARN_PSD_FLATTENED",
+      "WARN_PSD_LAYER_SKIPPED",
+      "WARN_PSD_MASK_DROPPED"
+     ]
+    },
+    {
+     "n": 82,
      "file": "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
      "title": "Phụ lục A2: Mã cảnh báo của Parser Library",
      "path": [
@@ -2689,8 +2722,8 @@
      ],
      "chars": 1339,
      "lines": [
-      1255,
-      1260
+      1274,
+      1279
      ],
      "ids": [
       "REQ-AUDIO-01",
@@ -2728,7 +2761,7 @@
      ]
     },
     {
-     "n": 82,
+     "n": 83,
      "file": "SRS/phu-luc-b-ghi-chu-ra-soat.md",
      "title": "Phụ lục B: Ghi chú rà soát",
      "path": [
@@ -2737,8 +2770,8 @@
      ],
      "chars": 2904,
      "lines": [
-      1261,
-      1292
+      1280,
+      1311
      ],
      "ids": [
       "D-20",
@@ -5695,7 +5728,7 @@
   },
   "VISUAL-LAYERS.md": {
    "title": "Lớp đồ hoạ: nạp PSD, hình học, phát sáng theo nhạc **[ĐỀ XUẤT, chưa chốt]**",
-   "sha1": "76c335c769",
+   "sha1": "994a8ff39b",
    "chunks": [
     {
      "n": 0,
@@ -5719,12 +5752,13 @@
      "path": [
       "1. Nạp PSD bằng ag-psd"
      ],
-     "chars": 3920,
+     "chars": 4496,
      "lines": [
       5,
-      47
+      49
      ],
      "ids": [
+      "D-75",
       "D-79",
       "ERR_PSD_TOO_MANY_LAYERS",
       "ERR_PSD_UNSUPPORTED",
@@ -5742,8 +5776,8 @@
      ],
      "chars": 413,
      "lines": [
-      48,
-      55
+      50,
+      57
      ],
      "ids": []
     },
@@ -5756,8 +5790,8 @@
      ],
      "chars": 1034,
      "lines": [
-      56,
-      66
+      58,
+      68
      ],
      "ids": []
     },
@@ -5768,12 +5802,14 @@
      "path": [
       "4. Thứ tự đề xuất"
      ],
-     "chars": 850,
+     "chars": 964,
      "lines": [
-      67,
-      75
+      69,
+      77
      ],
-     "ids": []
+     "ids": [
+      "D-75"
+     ]
     }
    ]
   },
@@ -8034,6 +8070,8 @@
   "D-79": [
    "BRD/lich-su-phien-ban.md",
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
+   "SRS/phu-luc-a-ma-loi.md",
+   "SRS/phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md",
    "VISUAL-LAYERS/1-nap-psd-bang-ag-psd.md"
   ],
   "OI-09": [
@@ -8810,9 +8848,12 @@
   ],
   "D-75": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
+   "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md",
    "ANIMATION-CATALOG/7-hien-an-che-va-lo-reveal.md",
    "WIDGET-REVAMP/0-muc-tieu-mot-cau.md",
-   "WIDGET-REVAMP/4-4-mat-na-lop-d-75-t-136.md"
+   "WIDGET-REVAMP/4-4-mat-na-lop-d-75-t-136.md",
+   "VISUAL-LAYERS/1-nap-psd-bang-ag-psd.md",
+   "VISUAL-LAYERS/4-thu-tu-de-xuat.md"
   ],
   "D-76": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
@@ -10069,8 +10110,34 @@
   "SOI-15": [
    "SRS/8-cac-van-de-con-mo-cua-srs.md"
   ],
+  "ERR_PSD_EMPTY": [
+   "SRS/phu-luc-a-ma-loi.md"
+  ],
+  "ERR_PSD_INVALID": [
+   "SRS/phu-luc-a-ma-loi.md"
+  ],
+  "ERR_PSD_TOO_DEEP": [
+   "SRS/phu-luc-a-ma-loi.md"
+  ],
+  "ERR_PSD_TOO_LARGE": [
+   "SRS/phu-luc-a-ma-loi.md"
+  ],
+  "ERR_PSD_TOO_MANY_LAYERS": [
+   "SRS/phu-luc-a-ma-loi.md",
+   "VISUAL-LAYERS/1-nap-psd-bang-ag-psd.md"
+  ],
+  "ERR_PSD_UNSUPPORTED": [
+   "SRS/phu-luc-a-ma-loi.md",
+   "VISUAL-LAYERS/1-nap-psd-bang-ag-psd.md"
+  ],
   "ERR_STORAGE_FAILED": [
    "SRS/phu-luc-a-ma-loi.md"
+  ],
+  "WARN_MATTE_INVALID": [
+   "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"
+  ],
+  "WARN_MATTE_LIMIT": [
+   "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"
   ],
   "WARN_PACK_AUDIO_MISSING": [
    "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"
@@ -10081,6 +10148,26 @@
   ],
   "WARN_STORAGE_LOW": [
    "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"
+  ],
+  "WARN_PSD_ADJUSTMENT": [
+   "SRS/phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md"
+  ],
+  "WARN_PSD_BLEND": [
+   "SRS/phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md",
+   "VISUAL-LAYERS/1-nap-psd-bang-ag-psd.md"
+  ],
+  "WARN_PSD_EFFECTS": [
+   "SRS/phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md"
+  ],
+  "WARN_PSD_FLATTENED": [
+   "SRS/phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md",
+   "VISUAL-LAYERS/1-nap-psd-bang-ag-psd.md"
+  ],
+  "WARN_PSD_LAYER_SKIPPED": [
+   "SRS/phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md"
+  ],
+  "WARN_PSD_MASK_DROPPED": [
+   "SRS/phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md"
   ],
   "WARN_CLIP_SKIPPED": [
    "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
@@ -10159,18 +10246,6 @@
   "AD-14": [
    "EXPRESSIONS/bieu-thuc-nguoi-dung-mo-hinh-bao-mat-va-kiem-duy.md",
    "EXPRESSIONS/5-phong-thu-nhieu-lop-cho-ung-dung-ad-14.md"
-  ],
-  "ERR_PSD_TOO_MANY_LAYERS": [
-   "VISUAL-LAYERS/1-nap-psd-bang-ag-psd.md"
-  ],
-  "ERR_PSD_UNSUPPORTED": [
-   "VISUAL-LAYERS/1-nap-psd-bang-ag-psd.md"
-  ],
-  "WARN_PSD_BLEND": [
-   "VISUAL-LAYERS/1-nap-psd-bang-ag-psd.md"
-  ],
-  "WARN_PSD_FLATTENED": [
-   "VISUAL-LAYERS/1-nap-psd-bang-ag-psd.md"
   ],
   "REQ-FMT-01": [
    "PARSER-SRS/2-dinh-dang-ho-tro.md",

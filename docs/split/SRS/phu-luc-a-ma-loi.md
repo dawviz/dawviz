@@ -4,9 +4,9 @@ doc_title: "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICA
 section: "Phụ lục A: Mã lỗi"
 path: "9. PHỤ LỤC > Phụ lục A: Mã lỗi"
 chunk: phu-luc-a-ma-loi.md
-source_lines: 1212-1237
-source_sha1: 73016ec8ed
-ids: [ERR_ARCHIVE_INVALID, ERR_ARCHIVE_TOO_LARGE, ERR_AST_INVALID, ERR_AST_TOO_LARGE, ERR_AUDIO_DECODE, ERR_AUDIO_TOO_LONG, ERR_AUDIO_TOO_MANY, ERR_EXPORT_FAILED, ERR_FILE_TOO_LARGE, ERR_NO_NOTES, ERR_NO_SUPPORTED_ENCODER, ERR_NO_SUPPORTED_ENV, ERR_PACK_HASH, ERR_PACK_INVALID, ERR_PARSER_TIMEOUT, ERR_PRESET_INVALID, ERR_PRESET_TOO_LARGE, ERR_SCHEMA_INVALID, ERR_SCHEMA_NEWER, ERR_STORAGE_FAILED, ERR_UNSUPPORTED_FORMAT, NFR-SEC-04, REQ-AUDIO-01]
+source_lines: 1212-1243
+source_sha1: 01ebba70bf
+ids: [D-79, ERR_ARCHIVE_INVALID, ERR_ARCHIVE_TOO_LARGE, ERR_AST_INVALID, ERR_AST_TOO_LARGE, ERR_AUDIO_DECODE, ERR_AUDIO_TOO_LONG, ERR_AUDIO_TOO_MANY, ERR_EXPORT_FAILED, ERR_FILE_TOO_LARGE, ERR_NO_NOTES, ERR_NO_SUPPORTED_ENCODER, ERR_NO_SUPPORTED_ENV, ERR_PACK_HASH, ERR_PACK_INVALID, ERR_PARSER_TIMEOUT, ERR_PRESET_INVALID, ERR_PRESET_TOO_LARGE, ERR_PSD_EMPTY, ERR_PSD_INVALID, ERR_PSD_TOO_DEEP, ERR_PSD_TOO_LARGE, ERR_PSD_TOO_MANY_LAYERS, ERR_PSD_UNSUPPORTED, ERR_SCHEMA_INVALID, ERR_SCHEMA_NEWER, ERR_STORAGE_FAILED, ERR_UNSUPPORTED_FORMAT, NFR-SEC-04, REQ-AUDIO-01]
 ---
 ### Phụ lục A: Mã lỗi
 
@@ -30,6 +30,12 @@ ids: [ERR_ARCHIVE_INVALID, ERR_ARCHIVE_TOO_LARGE, ERR_AST_INVALID, ERR_AST_TOO_L
 | `ERR_SCHEMA_NEWER` | Dữ liệu từ phiên bản mới hơn (preset: phiên bản chính.phụ lớn hơn 0.4; Project Pack: phiên bản chính lớn hơn 1) | Cập nhật ứng dụng. |
 | `ERR_PACK_INVALID` | Project Pack thiếu `manifest.json`, thiếu tệp dự án nguồn, manifest sai dạng hoặc nêu tệp không có trong gói | Xuất lại gói từ ứng dụng. |
 | `ERR_PACK_HASH` | Một tệp trong Project Pack không khớp băm SHA-256 trong manifest (gói hỏng hoặc bị sửa) | Lấy lại bản gốc của gói. |
+| `ERR_PSD_INVALID` | Tệp không phải PSD (thiếu chữ ký `8BPS`) hoặc ag-psd không đọc được (D-79) | Mở lại tệp trong Photoshop và lưu thành .psd. |
+| `ERR_PSD_UNSUPPORTED` | Tệp PSB (Large Document Format, phiên bản 2) | Lưu lại thành .psd. |
+| `ERR_PSD_TOO_LARGE` | Tệp PSD lớn hơn 200 MB | Giảm cỡ hoặc gộp lớp. |
+| `ERR_PSD_TOO_MANY_LAYERS` | Hơn 512 lớp trong tệp, hoặc vượt `MAX_FLAT_WIDGETS` sau khi trải precomp | Gộp bớt lớp hoặc nạp Một ảnh. |
+| `ERR_PSD_EMPTY` | Tệp không có lớp (Tách lớp) hoặc không có ảnh ghép (Một ảnh) | Nạp theo cách còn lại. |
+| `ERR_PSD_TOO_DEEP` | Không còn chỗ cho thêm một precomp (đủ `MAX_COMPS` hoặc đang mở precomp sâu nhất) | Nạp Một ảnh, hoặc nạp ở cấp ngoài. |
 | `ERR_STORAGE_FAILED` | Không ghi được phiên vào IndexedDB (lỗi khác ngoài hết dung lượng) | Lưu Project Pack để giữ công việc. |
 | `ERR_NO_SUPPORTED_ENCODER` | Không có bộ mã hóa phù hợp (Tier 4) | Dùng Chrome/Edge bản mới trên Windows/macOS. |
 | `ERR_EXPORT_FAILED` | Export Worker lỗi bất ngờ | Thử lại; hạ độ phân giải hoặc dùng Export Range. |

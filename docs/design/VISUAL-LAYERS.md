@@ -26,6 +26,8 @@ Dựng một PSD 400×300 có lớp nền, nhóm, lớp chế độ hoà trộn 
 
 ### 1.3. Ánh xạ vào cảnh
 
+**Đã làm 2026-11-29** (T-149): `lib/psdRead.ts` (ag-psd trong `workers/psd.worker.ts`, ảnh lớp mã hoá PNG bằng OffscreenCanvas), `lib/psdModel.ts` (ánh xạ), `PsdDialog.tsx`, mục **Thêm › Ảnh Photoshop (PSD)…**. Khác thiết kế dưới đây: mặt nạ điểm ảnh thành mặt nạ lớp kiểu LUMA (D-75) trỏ tới một lớp Ảnh xám trải đúng hộp của lớp; clipping thành mặt nạ ALPHA trỏ tới bản sao ẩn của lớp nền (lớp mặt nạ tự ẩn nên phải có bản sao); độ đục là keyframe tĩnh `opacity`; hiệu ứng lớp chưa dựng lại bóng đổ/phát sáng ngoài (chỉ cảnh báo); quy ước tên lớp `@beat`… (§1.5) chưa làm.
+
 * Tệp PSD → **một precomp** cỡ khung, tên theo tệp. Nhóm → precomp con. Sâu quá `MAX_COMP_DEPTH` (4) thì làm phẳng nhóm sâu nhất và cảnh báo `WARN_PSD_FLATTENED`; quá `MAX_FLAT_WIDGETS` (512) lớp thì từ chối có mã `ERR_PSD_TOO_MANY_LAYERS`.
 * Lớp điểm ảnh → widget **Ảnh** (IMAGE) trỏ tới tài nguyên phiên `sha256:` (lưu PNG, đi vào Project Pack như ảnh thường). Toạ độ quy đổi theo tỉ lệ khung: PSD khác tỉ lệ với khung thì đặt vừa và căn giữa như ảnh nền.
 * Độ đục → `opacity`; ẩn → `visible: false`; tên lớp → tên lớp trên Timeline.
@@ -71,5 +73,5 @@ Hình vẽ bằng primitive sẵn có (`rect`, `poly`, `path`), không cần tà
 | 1 | `blend` cho WidgetSpec (**xong 2026-11-28**: 17 chế độ, ô Hoà trộn ở Sắp xếp, precomp truyền cho lớp con) + nguồn dải tần + nốt theo dải cao độ (**xong 2026-11-28**: `audio.bass|mid|high`, `note.hit.low|mid|high`; lọc theo track = tập track của widget) | 2–3 ngày | — |
 | 2 | Widget Hình (**xong 2026-11-28**, đúng thiết kế T-134 ở WIDGET-REVAMP §4.1: chữ nhật, elip, đa giác, sao, đường thẳng, đường tự do Bézier; tô màu/gradient, nét, **cắt nét**, phát sáng, lặp lưới/quanh tâm; lược đồ 0.10.0) | 3–4 ngày | — |
 | 3 | Phát sáng cấp widget | 1–2 ngày | đo hiệu năng |
-| 4 | Nạp PSD: tách lớp, blend, ẩn/độ đục, chữ giữ ảnh, ảnh ghép | 4–6 ngày | quyết định thêm ag-psd; bước 1 |
-| 5 | Mặt nạ, clipping mask, dựng lại bóng đổ/phát sáng ngoài | 3–4 ngày | bước 4 |
+| 4 | Nạp PSD: tách lớp, blend, ẩn/độ đục, chữ giữ ảnh, ảnh ghép (**xong 2026-11-29**, T-149; mặt nạ và clipping dùng mặt nạ lớp D-75) | 4–6 ngày | quyết định thêm ag-psd; bước 1 |
+| 5 | Mặt nạ, clipping mask (**xong 2026-11-29**: T-136 + T-149), dựng lại bóng đổ/phát sáng ngoài (chưa) | 3–4 ngày | bước 4 |

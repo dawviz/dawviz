@@ -4,8 +4,8 @@ doc_title: "Lớp đồ hoạ: nạp PSD, hình học, phát sáng theo nhạc *
 section: "3. Phản ứng theo nhạc: cái đã có và cái cần thêm"
 path: "3. Phản ứng theo nhạc: cái đã có và cái cần thêm"
 chunk: 3-phan-ung-theo-nhac-cai-da-co-va-cai-can-them.md
-source_lines: 56-66
-source_sha1: 76c335c769
+source_lines: 58-68
+source_sha1: 994a8ff39b
 ids: []
 ---
 ## 3. Phản ứng theo nhạc: cái đã có và cái cần thêm
