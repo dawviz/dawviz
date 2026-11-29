@@ -5,7 +5,7 @@ section: "3.1 Logic Pro (`.logicx`)"
 path: "3. Tóm tắt định dạng > 3.1 Logic Pro (`.logicx`)"
 chunk: 3-1-logic-pro-logicx.md
 source_lines: 35-46
-source_sha1: 6424415b42
+source_sha1: 73399ab951
 ids: [WARN_LOGIC_ALTERNATIVES, WARN_LOGIC_REGION_LOOP]
 ---
 ### 3.1 Logic Pro (`.logicx`)

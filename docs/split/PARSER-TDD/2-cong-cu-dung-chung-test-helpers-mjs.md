@@ -5,7 +5,7 @@ section: "2. Công cụ dùng chung (`test/helpers.mjs`)"
 path: "2. Công cụ dùng chung (`test/helpers.mjs`)"
 chunk: 2-cong-cu-dung-chung-test-helpers-mjs.md
 source_lines: 18-23
-source_sha1: 60de8e4ab8
+source_sha1: 315b1ea695
 ids: []
 ---
 ## 2. Công cụ dùng chung (`test/helpers.mjs`)

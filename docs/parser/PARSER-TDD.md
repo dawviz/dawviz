@@ -60,6 +60,9 @@ Pro Tools tổng hợp do test tự dựng (header 20 byte + XOR kiểu 5/kiểu
 ### 3.5b `flp.test.js` (8, 1 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-08, REQ-BIN-05/06
 FLP tổng hợp do `test/helpers.mjs` dựng (`flp`, `flpEv`, `flpNote`, `flpClip`): ánh xạ pattern→playlist (tick ×10, clip lặp, clip tắt, cắt cuối clip, `startoffset`, tên kênh không bị tên khe mixer đè); clip âm thanh + `WARN_FLP_CLIPS_SKIPPED` + tên dự phòng từ mẫu (cả bố cục clip 60 byte); phiên bản < 12, tệp cụt, blob khai khống, sai magic, không clip; `.flp` dạng ZIP; `probeProject`/ưu tiên schema người dùng; module dựng sẵn khớp JSON. Tệp thật `big roar.flp` (không commit, tự bỏ qua khi thiếu): 128 BPM, 7 kênh, 2.150 nốt, < 2 s. `binary.test.js` có thêm hai test engine (`$last`, `index`, `inner`, `warnings`, `splitNum`, `basename`).
 
+### 3.5c `cubase.test.js` (16: 11 tổng hợp + 5 tệp thật tự bỏ qua khi thiếu) — REQ-FMT-11, REQ-BIN-08
+CPR tổng hợp do test dựng (RIFF/NUND, bản ghi có tên, tên kiểu mới có NUL+BOM và kiểu cũ Cubase 4.5): nhận dạng + schema dựng sẵn khớp tệp JSON, phiên bản/tên kênh/kênh lặp/tempo (130 BPM qua f32, nhiều điểm, thiếu, vô lý)/nhịp/fader dB → gain (−∞, NaN), không mượn `Volume` của kênh sau, không có kênh, ≥ 2048 bản ghi, tệp 8 MB, tệp cụt/sai dạng/độ dài tên giả, 300 lần đột biến có hạt giống, `allowEmpty`. Tệp thật (5 dự án mẫu Steinberg 4.5–14, `test/fixtures/third-party/cubase/`, không commit).
+
 ### 3.6 `detect-bundle.test.js` (4) — REQ-CORE-02, REQ-CORE-05
 `detectFormat` theo đuôi + magic + hướng dẫn bwproject, nhận `.flp` dựng sẵn; `probeProject` (cần `.mid` ngoài / schema);  `parseProject` điều phối + schema đăng ký; **bundle** dựng xong chạy và `deepEqual` với bản nguồn trên Demo.als.
 

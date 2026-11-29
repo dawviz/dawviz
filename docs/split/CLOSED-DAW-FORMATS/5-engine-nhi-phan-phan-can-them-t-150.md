@@ -4,13 +4,13 @@ doc_title: "Logic Pro, Pro Tools, Cubase: định dạng đóng và kế hoạch
 section: "5. Engine nhị phân: phần cần thêm (T-150)"
 path: "5. Engine nhị phân: phần cần thêm (T-150)"
 chunk: 5-engine-nhi-phan-phan-can-them-t-150.md
-source_lines: 78-93
-source_sha1: 6424415b42
-ids: [ERR_UNSUPPORTED_FORMAT, REQ-BIN-02]
+source_lines: 80-95
+source_sha1: 73399ab951
+ids: [ERR_NO_NOTES, ERR_UNSUPPORTED_FORMAT, REQ-BIN-02, REQ-BIN-08]
 ---
 ## 5. Engine nhị phân: phần cần thêm (T-150)
 
-**Đã làm 2026-11-29** mục 1–6 (cú pháp JSON cuối cùng ở `schemas/README.md`, mục "Mở rộng cho định dạng đóng"; test `test/binary-closed.test.js`). Khác đề xuất: `transform` cần mục `header` riêng (đọc trên byte gốc); `check` của `scan` dùng mảng `$peek` (≤ 16 byte) thay vì hàm đọc số; không khớp entry ZIP nào thì báo `ERR_UNSUPPORTED_FORMAT`. Mục 7 (bảng lớp) chưa làm.
+**Đã làm 2026-11-29** mục 1–6 (cú pháp JSON cuối cùng ở `schemas/README.md`, mục "Mở rộng cho định dạng đóng"; test `test/binary-closed.test.js`). Khác đề xuất: `transform` cần mục `header` riêng (đọc trên byte gốc); `check` của `scan` dùng mảng `$peek` (≤ 16 byte) thay vì hàm đọc số; không khớp entry ZIP nào thì báo `ERR_UNSUPPORTED_FORMAT`. Mục 7 (bảng lớp) chưa làm. **Bổ sung T-153:** `find` trừ ngân sách theo số vị trí đã quét thật (trước đó trừ cả khoảng `[from, to)`, làm chuỗi `find` nối tiếp từng kết quả không dùng được trên tệp MB); thêm `ast.allowEmpty` (track không nốt, không `ERR_NO_NOTES`), xem REQ-BIN-08.
 
 Mỗi mục là khai báo có giới hạn, không có mã tuỳ ý, giữ REQ-BIN-02/03:
 

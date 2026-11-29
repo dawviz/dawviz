@@ -1,0 +1,298 @@
+{
+  "schemaVersion": 1,
+  "id": "cubase",
+  "name": "Steinberg Cubase project (.cpr), stage 1",
+  "version": 1,
+  "extensions": [
+    "cpr"
+  ],
+  "magic": {
+    "ascii": "RIFF",
+    "offset": 0
+  },
+  "endian": "big",
+  "root": {
+    "fields": [
+      {
+        "type": "skip",
+        "length": "4"
+      },
+      {
+        "name": "riffSize",
+        "type": "u32"
+      },
+      {
+        "name": "form",
+        "type": "ascii",
+        "length": "4"
+      },
+      {
+        "assert": "form == 'NUND'",
+        "message": "Cubase: không phải RIFF/NUND"
+      },
+      {
+        "assert": "riffSize <= $remaining",
+        "message": "Cubase: tệp bị cắt cụt (cỡ RIFF lớn hơn dữ liệu còn lại)"
+      },
+      {
+        "name": "pv",
+        "type": "computed",
+        "expr": "find('0000000c5041707056657273696f6e00', 12, 4096)"
+      },
+      {
+        "name": "vinfo",
+        "type": "struct",
+        "offset": "pv + 22",
+        "when": "pv >= 0",
+        "fields": [
+          {
+            "name": "n1",
+            "type": "u32"
+          },
+          {
+            "name": "app",
+            "type": "struct",
+            "length": "n1",
+            "when": "n1 > 0 && n1 <= 64",
+            "fields": [
+              {
+                "name": "s",
+                "type": "cstring"
+              }
+            ]
+          },
+          {
+            "name": "n2",
+            "type": "u32",
+            "when": "n1 > 0 && n1 <= 64"
+          },
+          {
+            "name": "ver",
+            "type": "struct",
+            "length": "n2",
+            "when": "n1 > 0 && n1 <= 64 && n2 > 0 && n2 <= 64",
+            "fields": [
+              {
+                "name": "pre",
+                "type": "ascii",
+                "length": "min(8, n2)",
+                "offset": "$pos",
+                "peek": true
+              },
+              {
+                "type": "skip",
+                "length": "pre == 'Version ' ? 8 : 0"
+              },
+              {
+                "name": "s",
+                "type": "cstring"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "tp",
+        "type": "computed",
+        "expr": "find('000000114d54656d706f547261636b4576656e7400', 12, 1000000000)"
+      },
+      {
+        "name": "tempo",
+        "type": "struct",
+        "offset": "tp + 21",
+        "when": "tp >= 0",
+        "fields": [
+          {
+            "name": "ver",
+            "type": "u16"
+          },
+          {
+            "name": "size",
+            "type": "u32"
+          },
+          {
+            "name": "cnt",
+            "type": "u32"
+          },
+          {
+            "name": "spb",
+            "type": "f32"
+          }
+        ]
+      },
+      {
+        "name": "sg",
+        "type": "computed",
+        "expr": "find('000000154d5369676e6174757265547261636b4576656e7400', 12, 1000000000)"
+      },
+      {
+        "name": "np",
+        "type": "computed",
+        "expr": "sg >= 0 ? find('0000000a4e756d657261746f72000001', sg, sg + 4096) : -1"
+      },
+      {
+        "name": "dp",
+        "type": "computed",
+        "expr": "np >= 0 ? find('0000000c44656e6f6d696e61746f72000001', np, np + 256) : -1"
+      },
+      {
+        "name": "sig",
+        "type": "struct",
+        "when": "np >= 0 && dp >= 0",
+        "fields": [
+          {
+            "name": "num",
+            "type": "i64",
+            "offset": "np + 16"
+          },
+          {
+            "name": "den",
+            "type": "i64",
+            "offset": "dp + 18"
+          }
+        ]
+      },
+      {
+        "name": "hits",
+        "type": "array",
+        "of": "Hit",
+        "count": 2048
+      },
+      {
+        "name": "vols",
+        "type": "array",
+        "of": "Vol",
+        "count": 2048
+      }
+    ]
+  },
+  "types": {
+    "Hit": {
+      "fields": [
+        {
+          "name": "p",
+          "type": "computed",
+          "expr": "$index == 0 ? find('000000054e616d6500000200060000000100000007537472696e67000008', 12, 1000000000) : ($last.p < 0 ? -1 : find('000000054e616d6500000200060000000100000007537472696e67000008', $last.p + 1, 1000000000))"
+        },
+        {
+          "name": "nlen",
+          "type": "u32",
+          "offset": "p + 30",
+          "peek": true,
+          "when": "p >= 0"
+        },
+        {
+          "name": "nm",
+          "type": "struct",
+          "offset": "p + 34",
+          "length": "nlen",
+          "peek": true,
+          "when": "p >= 0 && nlen >= 0 && nlen <= 1024",
+          "fields": [
+            {
+              "name": "tail",
+              "type": "bytes",
+              "length": "min(3, nlen)",
+              "offset": "$pos + nlen - min(3, nlen)",
+              "peek": true
+            },
+            {
+              "name": "bom",
+              "type": "computed",
+              "expr": "nlen >= 3 && tail[0] == 239 && tail[1] == 187 && tail[2] == 191 ? 3 : 0"
+            },
+            {
+              "name": "s",
+              "type": "utf8",
+              "length": "nlen - bom"
+            }
+          ]
+        }
+      ]
+    },
+    "Vol": {
+      "fields": [
+        {
+          "name": "nx",
+          "type": "computed",
+          "expr": "hits[$index + 1] && hits[$index + 1].p >= 0 ? hits[$index + 1].p : 1000000000"
+        },
+        {
+          "name": "vp",
+          "type": "computed",
+          "expr": "hits[$index].p < 0 ? -1 : find('00000007566f6c756d650000020006000000020000000656616c7565000004', hits[$index].p, nx)"
+        },
+        {
+          "name": "db",
+          "type": "f64",
+          "offset": "vp + 57",
+          "peek": true,
+          "when": "vp >= 0"
+        }
+      ]
+    }
+  },
+  "ast": {
+    "sourceFormat": "cubase",
+    "sourceVersion": "vinfo && vinfo.ver ? (vinfo.app ? vinfo.app.s + ' ' : '') + vinfo.ver.s : 'unknown'",
+    "ppq": "480",
+    "timeUnit": "ticks",
+    "index": {
+      "byName": {
+        "each": "hits",
+        "as": "h",
+        "filter": "h.p >= 0 && h.nm",
+        "collect": true,
+        "key": "h.nm.s",
+        "value": "$index"
+      }
+    },
+    "tempo": {
+      "tick": "0",
+      "bpm": "tempo && tempo.spb >= 0.0601 && tempo.spb <= 6 ? round(60 / tempo.spb * 1000) / 1000 : 0 / 0",
+      "num": "sig && sig.num >= 1 && sig.num <= 64 ? sig.num : 4",
+      "den": "sig && (sig.den == 1 || sig.den == 2 || sig.den == 4 || sig.den == 8 || sig.den == 16 || sig.den == 32 || sig.den == 64) ? sig.den : 4"
+    },
+    "tracks": {
+      "each": "hits",
+      "as": "h",
+      "filter": "h.p >= 0 && h.nm && byName[h.nm.s][0] == $index",
+      "name": "h.nm.s || 'Channel ' + ($index + 1)",
+      "let": {
+        "db": "vols[$index].db"
+      },
+      "automation": [
+        {
+          "kind": "volume",
+          "each": "range(db == undefined ? 0 : 1)",
+          "as": "k",
+          "tick": "0",
+          "value": "exp(db * 0.11512925464970229)"
+        }
+      ]
+    },
+    "warnings": [
+      {
+        "when": "true",
+        "code": "WARN_CPR_NO_NOTES",
+        "message": "Cubase .cpr: MIDI notes are not read. Export DAWproject (Cubase 14.0.20 or newer) or a MIDI file instead."
+      },
+      {
+        "when": "hits[0].p < 0",
+        "code": "WARN_CPR_NO_CHANNELS",
+        "message": "Cubase .cpr: no mixer channels were recognized (older or unsupported file layout), so no tracks were created."
+      },
+      {
+        "when": "tempo && tempo.cnt > 1",
+        "code": "WARN_CPR_TEMPO_CHANGES",
+        "message": "Cubase .cpr: the tempo track has more than one point; only the first tempo is read."
+      },
+      {
+        "when": "hits[2047].p >= 0",
+        "code": "WARN_CPR_TRACKS_TRUNCATED",
+        "message": "Cubase .cpr: 2048 or more channel records were found; the rest are not read."
+      }
+    ],
+    "allowEmpty": true
+  }
+}

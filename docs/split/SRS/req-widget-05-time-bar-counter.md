@@ -5,7 +5,7 @@ section: "REQ-WIDGET-05: Time & Bar Counter"
 path: "3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.4. Đặc tả 8 widget HUD (BR-02, BR-03, BR-04) > REQ-WIDGET-05: Time & Bar Counter"
 chunk: req-widget-05-time-bar-counter.md
 source_lines: 613-622
-source_sha1: 0818235e5e
+source_sha1: 2f41b0b77c
 ids: [REQ-AST-01, REQ-WIDGET-05]
 ---
 #### REQ-WIDGET-05: Time & Bar Counter

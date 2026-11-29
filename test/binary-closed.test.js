@@ -287,3 +287,15 @@ test('ast.markers: each/inner/filter, đổi theo ppq, lọc tick âm và tên r
   assert.ok(r2.ast.meta.markers.every((m) => m.tick >= 0 && m.name === 'x'));
   code(() => validateSchema(base({ each: 'ms', as: 'm', tick: 'm.t' })), 'ERR_SCHEMA_INVALID');
 });
+
+// find tính ngân sách theo số vị trí đã quét thật (T-153): chuỗi find nối tiếp từng kết quả chỉ tốn cỡ tệp, không phải cỡ tệp × số kết quả.
+test('find: ngân sách theo vị trí đã quét; chuỗi nhiều lần find trên tệp lớn không vượt ngân sách', () => {
+  const buf = Buffer.alloc(400000, 0x11); for (let i = 0; i < 400000; i += 200) { buf[i] = 0xaa; buf[i + 1] = 0xbb; } // 2000 điểm khớp
+  const chain = [{ name: 'xs', type: 'array', of: 'H', count: 2001 }];
+  const types = { H: { fields: [{ name: 'p', type: 'computed', expr: '$index == 0 ? find("aabb", 0, 99999999) : ($last.p < 0 ? -1 : find("aabb", $last.p + 1, 99999999))' }] } };
+  const r = readBinary(buf, S(chain, { types })).root;
+  assert.equal(r.xs[1999].p, 399800); assert.equal(r.xs[2000].p, -1);
+  // quét một lần hết cỡ tệp rồi lặp quá nhiều lần vẫn bị chặn bằng mã lỗi
+  const many = [{ name: 'xs', type: 'array', of: 'N', count: 200 }];
+  code(() => readBinary(Buffer.alloc(1e6, 0x11), S(many, { types: { N: { fields: [{ name: 'p', type: 'computed', expr: 'find("aabb", 0, 99999999)' }] } } })), 'ERR_AST_TOO_LARGE');
+});

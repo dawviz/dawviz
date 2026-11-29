@@ -563,6 +563,7 @@ dawviz/
 │  ├─ als.test.js
 │  ├─ binary-closed.test.js
 │  ├─ binary.test.js
+│  ├─ cubase.test.js
 │  ├─ cues-automation.test.js
 │  ├─ dawproject.test.js
 │  ├─ detect-bundle.test.js
@@ -641,6 +642,7 @@ GENERATED bởi scripts/gen-builtin-schemas.mjs từ schemas/*.schema.json — k
 const SCHEMA_FLP   // GENERATED bởi scripts/gen-builtin-schemas.mjs từ schemas/*.schema.json — không sửa tay. Schema nhị phân dựng …
 const SCHEMA_PROTOOLS
 const SCHEMA_LOGIC
+const SCHEMA_CUBASE
 const BUILTIN_SCHEMAS
 ```
 
@@ -4524,6 +4526,7 @@ type SpectrumOut
 - `test/als.test.js`
 - `test/binary-closed.test.js`
 - `test/binary.test.js`
+- `test/cubase.test.js`
 - `test/cues-automation.test.js`
 - `test/dawproject.test.js`
 - `test/detect-bundle.test.js`
@@ -4534,4 +4537,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2080 ký hiệu công khai -->
+<!-- 11 thư mục src, 2081 ký hiệu công khai -->

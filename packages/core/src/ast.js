@@ -32,6 +32,7 @@ function lanesWithTime(auto, tempoMap) {
 /**
  * @param {object} inp
  *  title, artist, sourceFormat, sourceVersion, sourcePPQ,
+ *  allowEmpty?: true → giữ track không có nốt và không ném ERR_NO_NOTES (schema nhị phân giai đoạn 1 của định dạng đóng, ví dụ Cubase)
  *  tempoPoints:[{tick,bpm,num,den}], tempoSource:'file'|'midi-default'|'fallback'|'user',
  *  markers?:[{tick,name}] (P-10), lyrics?:[{tick,text}] (P-11): tick @960; thành meta.markers / meta.lyrics
  *  tracks:[{name,muted,sourceId,mix?:{volumeDb,pan},automation?:{volume?,pan?,mute?,[id]:Lane}(Lane, xem automation.js; điểm thiếu timeSeconds được tính ở đây),notes:[{pitch,startTick,endTick,velocity,channel?}]}]
@@ -63,11 +64,12 @@ export function buildAST(inp, opts = {}) {
       notes.push(note);
       if (endTick > maxTick) maxTick = endTick;
     }
-    if (!notes.length) return;
+    if (!notes.length && !inp.allowEmpty) return;
     total += notes.length;
     if (total > maxNotes) fail('ERR_AST_TOO_LARGE', `vượt ${maxNotes} nốt`);
     notes.sort((a, b) => a.startTick - b.startTick || a.pitch - b.pitch);
     let min = 127, max = 0; for (const n of notes) { if (n.pitch < min) min = n.pitch; if (n.pitch > max) max = n.pitch; }
+    if (!notes.length) { min = 60; max = 60; } // allowEmpty: track chưa có nốt (định dạng đóng giai đoạn 1)
     const muted = !!rt.muted;
     const visible = !muted || !!opts.showMuted;
     (visible ? (visibleNotes += notes.length) : (hiddenNotes += notes.length));
@@ -77,8 +79,8 @@ export function buildAST(inp, opts = {}) {
   });
   // T-50: ẩn/hiện là việc của ứng dụng (Doc.hidden/solo, REQ-UI-12). Track tắt tiếng vẫn vào AST với isVisible=false (gợi ý "ẩn mặc định");
   // dự án chỉ có nốt ở track tắt tiếng KHÔNG còn là lỗi: báo WARN_ALL_TRACKS_MUTED để giao diện gợi ý bật mắt. Chỉ lỗi khi không có nốt nào.
-  if (!visibleNotes && !hiddenNotes) fail('ERR_NO_NOTES', 'không có nốt nào', { reason: 'empty' });
-  if (!visibleNotes) warn(warnings, 'WARN_ALL_TRACKS_MUTED', `mọi nốt (${hiddenNotes}) nằm ở track tắt tiếng trong DAW: các track này được đánh dấu ẩn (isVisible=false); hãy bật hiện trong ứng dụng hoặc dùng --show-muted`, { hiddenNotes });
+  if (!visibleNotes && !hiddenNotes && !inp.allowEmpty) fail('ERR_NO_NOTES', 'không có nốt nào', { reason: 'empty' });
+  if (!visibleNotes && !inp.allowEmpty) warn(warnings, 'WARN_ALL_TRACKS_MUTED', `mọi nốt (${hiddenNotes}) nằm ở track tắt tiếng trong DAW: các track này được đánh dấu ẩn (isVisible=false); hãy bật hiện trong ứng dụng hoặc dùng --show-muted`, { hiddenNotes });
   if (zeroLen) warn(warnings, 'WARN_ZERO_LENGTH_NOTES', `${zeroLen} nốt có độ dài 0 được nâng lên 1 tick`);
   if (inp.tempoSource === 'fallback') warn(warnings, 'WARN_TEMPO_FALLBACK', 'không đọc được tempo từ file: tạm dùng 120 BPM. Hãy truyền options.tempoOverride (hoặc nhập BPM thủ công) rồi phân tích lại.');
 

@@ -5,7 +5,7 @@ section: "3.2 Pro Tools (`.ptx` PT10+, `.ptf` PT7–9)"
 path: "3. Tóm tắt định dạng > 3.2 Pro Tools (`.ptx` PT10+, `.ptf` PT7–9)"
 chunk: 3-2-pro-tools-ptx-pt10-ptf-pt7-9.md
 source_lines: 47-56
-source_sha1: 6424415b42
+source_sha1: 73399ab951
 ids: [WARN_PTX_NOTES_TRIMMED, WARN_PTX_TEMPO_UNKNOWN, WARN_TEMPO_FALLBACK]
 ---
 ### 3.2 Pro Tools (`.ptx` PT10+, `.ptf` PT7–9)

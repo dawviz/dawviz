@@ -5,7 +5,7 @@ section: "1. Nguyên tắc (D-80)"
 path: "1. Nguyên tắc (D-80)"
 chunk: 1-nguyen-tac-d-80.md
 source_lines: 5-13
-source_sha1: 6424415b42
+source_sha1: 73399ab951
 ids: [D-28, D-62, D-80, WARN_TEMPO_FALLBACK]
 ---
 ## 1. Nguyên tắc (D-80)

@@ -525,7 +525,7 @@
   },
   "SRS.md": {
    "title": "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)",
-   "sha1": "0818235e5e",
+   "sha1": "2f41b0b77c",
    "chunks": [
     {
      "n": 0,
@@ -2726,7 +2726,7 @@
       "9. PHỤ LỤC",
       "Phụ lục A2: Mã cảnh báo của Parser Library"
      ],
-     "chars": 1591,
+     "chars": 1691,
      "lines": [
       1274,
       1279
@@ -2737,6 +2737,10 @@
       "WARN_ALP_MULTIPLE_ALS",
       "WARN_AUDIO_LENGTH",
       "WARN_CLIP_SKIPPED",
+      "WARN_CPR_NO_CHANNELS",
+      "WARN_CPR_NO_NOTES",
+      "WARN_CPR_TEMPO_CHANGES",
+      "WARN_CPR_TRACKS_TRUNCATED",
       "WARN_DAWPROJECT_NO_ARRANGEMENT",
       "WARN_DAWPROJECT_NO_METADATA",
       "WARN_DAWPROJECT_NO_NOTE_TRACKS",
@@ -5830,7 +5834,7 @@
   },
   "PARSER-SRS.md": {
    "title": "SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer",
-   "sha1": "73efb92c4e",
+   "sha1": "55a232e96d",
    "chunks": [
     {
      "n": 0,
@@ -5868,13 +5872,14 @@
      "path": [
       "2. Định dạng hỗ trợ"
      ],
-     "chars": 3648,
+     "chars": 4357,
      "lines": [
       12,
       27
      ],
      "ids": [
       "D-80",
+      "OI-21",
       "REQ-FMT-01",
       "REQ-FMT-02",
       "REQ-FMT-03",
@@ -5887,6 +5892,7 @@
       "REQ-FMT-10",
       "REQ-FMT-11",
       "WARN_CPR_NO_NOTES",
+      "WARN_CPR_TEMPO_CHANGES",
       "WARN_LOGIC_ALTERNATIVES",
       "WARN_LOGIC_EVENT_UNKNOWN",
       "WARN_LOGIC_NOTES_BEFORE_START",
@@ -6112,14 +6118,16 @@
       "3. Yêu cầu chức năng",
       "3.9 Binary theo schema"
      ],
-     "chars": 3395,
+     "chars": 4019,
      "lines": [
       105,
-      114
+      115
      ],
      "ids": [
       "D-62",
       "D-80",
+      "ERR_AST_TOO_LARGE",
+      "ERR_NO_NOTES",
       "ERR_SCHEMA_INVALID",
       "ERR_UNSUPPORTED_FORMAT",
       "REQ-BIN-01",
@@ -6129,6 +6137,7 @@
       "REQ-BIN-05",
       "REQ-BIN-06",
       "REQ-BIN-07",
+      "REQ-BIN-08",
       "REQ-FMT-08"
      ]
     },
@@ -6142,8 +6151,8 @@
      ],
      "chars": 287,
      "lines": [
-      115,
-      117
+      116,
+      118
      ],
      "ids": [
       "KPI-01",
@@ -6157,10 +6166,10 @@
      "path": [
       "4. Mã lỗi"
      ],
-     "chars": 1262,
+     "chars": 1362,
      "lines": [
-      118,
-      133
+      119,
+      134
      ],
      "ids": [
       "ERR_ARCHIVE_INVALID",
@@ -6174,6 +6183,10 @@
       "ERR_UNSUPPORTED_FORMAT",
       "WARN_ALP_MULTIPLE_ALS",
       "WARN_CLIP_SKIPPED",
+      "WARN_CPR_NO_CHANNELS",
+      "WARN_CPR_NO_NOTES",
+      "WARN_CPR_TEMPO_CHANGES",
+      "WARN_CPR_TRACKS_TRUNCATED",
       "WARN_DAWPROJECT_",
       "WARN_FLP_CLIPS_SKIPPED",
       "WARN_LOGIC_",
@@ -6203,8 +6216,8 @@
      ],
      "chars": 310,
      "lines": [
-      134,
-      138
+      135,
+      139
      ],
      "ids": [
       "REQ-NFR-01",
@@ -6221,8 +6234,8 @@
      ],
      "chars": 615,
      "lines": [
-      139,
-      141
+      140,
+      142
      ],
      "ids": [
       "KPI-01",
@@ -6245,8 +6258,8 @@
      ],
      "chars": 379,
      "lines": [
-      142,
-      143
+      143,
+      144
      ],
      "ids": [
       "ERR_NO_SUPPORTED_ENV",
@@ -6474,7 +6487,7 @@
   },
   "PARSER-TDD.md": {
    "title": "TDD — Tài liệu kiểm thử: Thư viện parser DAW Visualizer",
-   "sha1": "60de8e4ab8",
+   "sha1": "315b1ea695",
    "chunks": [
     {
      "n": 0,
@@ -6645,6 +6658,24 @@
     },
     {
      "n": 10,
+     "file": "PARSER-TDD/3-5c-cubase-test-js-16-11-tong-hop-5-tep-that-tu.md",
+     "title": "3.5c `cubase.test.js` (16: 11 tổng hợp + 5 tệp thật tự bỏ qua khi thiếu) — REQ-FMT-11, REQ-BIN-08",
+     "path": [
+      "3. Danh mục test (77 test, 8 file)",
+      "3.5c `cubase.test.js` (16: 11 tổng hợp + 5 tệp thật tự bỏ qua khi thiếu) — REQ-FMT-11, REQ-BIN-08"
+     ],
+     "chars": 602,
+     "lines": [
+      63,
+      65
+     ],
+     "ids": [
+      "REQ-BIN-08",
+      "REQ-FMT-11"
+     ]
+    },
+    {
+     "n": 11,
      "file": "PARSER-TDD/3-6-detect-bundle-test-js-4-req-core-02-req-core.md",
      "title": "3.6 `detect-bundle.test.js` (4) — REQ-CORE-02, REQ-CORE-05",
      "path": [
@@ -6653,8 +6684,8 @@
      ],
      "chars": 299,
      "lines": [
-      63,
-      65
+      66,
+      68
      ],
      "ids": [
       "REQ-CORE-02",
@@ -6662,7 +6693,7 @@
      ]
     },
     {
-     "n": 11,
+     "n": 12,
      "file": "PARSER-TDD/3-7-i18n-test-js-5-req-i18n.md",
      "title": "3.7 `i18n.test.js` (5) — REQ-I18N-*",
      "path": [
@@ -6671,13 +6702,13 @@
      ],
      "chars": 622,
      "lines": [
-      66,
-      68
+      69,
+      71
      ],
      "ids": []
     },
     {
-     "n": 12,
+     "n": 13,
      "file": "PARSER-TDD/4-ma-tran-truy-vet-rut-gon.md",
      "title": "4. Ma trận truy vết (rút gọn)",
      "path": [
@@ -6685,8 +6716,8 @@
      ],
      "chars": 521,
      "lines": [
-      69,
-      79
+      72,
+      82
      ],
      "ids": [
       "REQ-ALS-02",
@@ -6699,7 +6730,7 @@
      ]
     },
     {
-     "n": 13,
+     "n": 14,
      "file": "PARSER-TDD/5-khoang-trong-kiem-thu-can-du-lieu-that-xem-srs.md",
      "title": "5. Khoảng trống kiểm thử (cần dữ liệu thật, xem SRS §6)",
      "path": [
@@ -6707,15 +6738,15 @@
      ],
      "chars": 1135,
      "lines": [
-      80,
-      87
+      83,
+      90
      ],
      "ids": [
       "KPI-01"
      ]
     },
     {
-     "n": 14,
+     "n": 15,
      "file": "PARSER-TDD/6-kiem-thu-thu-cong-trinh-duyet.md",
      "title": "6. Kiểm thử thủ công trình duyệt",
      "path": [
@@ -6723,15 +6754,15 @@
      ],
      "chars": 436,
      "lines": [
-      88,
-      95
+      91,
+      98
      ],
      "ids": [
       "ERR_NO_NOTES"
      ]
     },
     {
-     "n": 15,
+     "n": 16,
      "file": "PARSER-TDD/7-quy-uoc-viet-test-moi.md",
      "title": "7. Quy ước viết test mới",
      "path": [
@@ -6739,13 +6770,13 @@
      ],
      "chars": 383,
      "lines": [
-      96,
-      102
+      99,
+      105
      ],
      "ids": []
     },
     {
-     "n": 16,
+     "n": 17,
      "file": "PARSER-TDD/8-tieu-chi-chap-nhan.md",
      "title": "8. Tiêu chí chấp nhận",
      "path": [
@@ -6753,8 +6784,8 @@
      ],
      "chars": 189,
      "lines": [
-      103,
-      104
+      106,
+      107
      ],
      "ids": []
     }
@@ -6762,7 +6793,7 @@
   },
   "CLOSED-DAW-FORMATS.md": {
    "title": "Logic Pro, Pro Tools, Cubase: định dạng đóng và kế hoạch đọc bằng schema **[ĐỀ XUẤT, D-80]**",
-   "sha1": "6424415b42",
+   "sha1": "73399ab951",
    "chunks": [
     {
      "n": 0,
@@ -6858,12 +6889,18 @@
       "3. Tóm tắt định dạng",
       "3.3 Cubase / Nuendo (`.cpr`)"
      ],
-     "chars": 1274,
+     "chars": 3234,
      "lines": [
       57,
-      64
+      66
      ],
-     "ids": []
+     "ids": [
+      "WARN_CPR_NO_CHANNELS",
+      "WARN_CPR_NO_NOTES",
+      "WARN_CPR_TEMPO_CHANGES",
+      "WARN_CPR_TRACKS_TRUNCATED",
+      "WARN_TEMPO_FALLBACK"
+     ]
     },
     {
      "n": 6,
@@ -6874,8 +6911,8 @@
      ],
      "chars": 838,
      "lines": [
-      65,
-      77
+      67,
+      79
      ],
      "ids": [
       "WARN_CPR_NO_NOTES",
@@ -6892,14 +6929,16 @@
      "path": [
       "5. Engine nhị phân: phần cần thêm (T-150)"
      ],
-     "chars": 1855,
+     "chars": 2109,
      "lines": [
-      78,
-      93
+      80,
+      95
      ],
      "ids": [
+      "ERR_NO_NOTES",
       "ERR_UNSUPPORTED_FORMAT",
-      "REQ-BIN-02"
+      "REQ-BIN-02",
+      "REQ-BIN-08"
      ]
     },
     {
@@ -6909,10 +6948,10 @@
      "path": [
       "6. Kế hoạch"
      ],
-     "chars": 1140,
+     "chars": 1195,
      "lines": [
-      94,
-      103
+      96,
+      105
      ],
      "ids": [
       "REQ-BIN-07",
@@ -8377,6 +8416,7 @@
   "OI-21": [
    "BRD/lich-su-phien-ban.md",
    "BRD/8-cac-van-de-con-mo-open-issues.md",
+   "PARSER-SRS/2-dinh-dang-ho-tro.md",
    "PARSER-SRS/6-cau-hoi-mo-can-du-lieu.md"
   ],
   "P-01": [
@@ -9827,12 +9867,14 @@
    "PARSER-SRS/3-4-ast-req-ast-01.md",
    "PARSER-SRS/3-5-ableton-als-alp.md",
    "PARSER-SRS/3-6-reaper-rpp-verify.md",
+   "PARSER-SRS/3-9-binary-theo-schema.md",
    "PARSER-SRS/4-ma-loi.md",
    "PARSER-SDD/2-package-core.md",
    "PARSER-SDD/5-package-rpp-req-rpp.md",
    "PARSER-TDD/3-1-als-test-js-15-req-fmt-01-req-als.md",
    "PARSER-TDD/3-3-rpp-test-js-17-req-rpp.md",
    "PARSER-TDD/6-kiem-thu-thu-cong-trinh-duyet.md",
+   "CLOSED-DAW-FORMATS/5-engine-nhi-phan-phan-can-them-t-150.md",
    "SPIKE-3-FLP/5-gioi-han-da-biet-can-tep-mau-hoac-quyet-dinh-d.md",
    "SPIKE-3-FLP/6b-tep-mau-can-de-go-verify-danh-sach-cho-nguoi.md"
   ],
@@ -9971,6 +10013,7 @@
    "PARSER-SRS/4-ma-loi.md",
    "CLOSED-DAW-FORMATS/1-nguyen-tac-d-80.md",
    "CLOSED-DAW-FORMATS/3-2-pro-tools-ptx-pt10-ptf-pt7-9.md",
+   "CLOSED-DAW-FORMATS/3-3-cubase-nuendo-cpr.md",
    "CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md",
    "SPIKE-2-PARSER/5-trang-thai-hien-tai-tai-lieu-v1-1.md"
   ],
@@ -9989,6 +10032,7 @@
    "SRS/3-2-cau-truc-du-lieu-chuan-hoa-unified-ast-d-08.md",
    "SRS/phu-luc-a-ma-loi.md",
    "PARSER-SRS/3-2-gioi-han-va-an-toan-req-parser-00.md",
+   "PARSER-SRS/3-9-binary-theo-schema.md",
    "PARSER-SRS/4-ma-loi.md",
    "SPIKE-3-FLP/1-ket-luan.md"
   ],
@@ -10422,6 +10466,30 @@
    "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
    "PARSER-SRS/4-ma-loi.md"
   ],
+  "WARN_CPR_NO_CHANNELS": [
+   "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
+   "PARSER-SRS/4-ma-loi.md",
+   "CLOSED-DAW-FORMATS/3-3-cubase-nuendo-cpr.md"
+  ],
+  "WARN_CPR_NO_NOTES": [
+   "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
+   "PARSER-SRS/2-dinh-dang-ho-tro.md",
+   "PARSER-SRS/4-ma-loi.md",
+   "CLOSED-DAW-FORMATS/3-3-cubase-nuendo-cpr.md",
+   "CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md",
+   "CLOSED-DAW-FORMATS/6-ke-hoach.md"
+  ],
+  "WARN_CPR_TEMPO_CHANGES": [
+   "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
+   "PARSER-SRS/2-dinh-dang-ho-tro.md",
+   "PARSER-SRS/4-ma-loi.md",
+   "CLOSED-DAW-FORMATS/3-3-cubase-nuendo-cpr.md"
+  ],
+  "WARN_CPR_TRACKS_TRUNCATED": [
+   "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
+   "PARSER-SRS/4-ma-loi.md",
+   "CLOSED-DAW-FORMATS/3-3-cubase-nuendo-cpr.md"
+  ],
   "WARN_DAWPROJECT_NO_ARRANGEMENT": [
    "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md"
   ],
@@ -10575,11 +10643,7 @@
   ],
   "REQ-FMT-11": [
    "PARSER-SRS/2-dinh-dang-ho-tro.md",
-   "CLOSED-DAW-FORMATS/6-ke-hoach.md"
-  ],
-  "WARN_CPR_NO_NOTES": [
-   "PARSER-SRS/2-dinh-dang-ho-tro.md",
-   "CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md",
+   "PARSER-TDD/3-5c-cubase-test-js-16-11-tong-hop-5-tep-that-tu.md",
    "CLOSED-DAW-FORMATS/6-ke-hoach.md"
   ],
   "REQ-CORE-01": [
@@ -10758,6 +10822,11 @@
   "REQ-BIN-07": [
    "PARSER-SRS/3-9-binary-theo-schema.md",
    "CLOSED-DAW-FORMATS/6-ke-hoach.md"
+  ],
+  "REQ-BIN-08": [
+   "PARSER-SRS/3-9-binary-theo-schema.md",
+   "PARSER-TDD/3-5c-cubase-test-js-16-11-tong-hop-5-tep-that-tu.md",
+   "CLOSED-DAW-FORMATS/5-engine-nhi-phan-phan-can-them-t-150.md"
   ],
   "REQ-CMP-01": [
    "PARSER-SRS/3-10-so-sanh-kiem-chung-kpi-01.md",
