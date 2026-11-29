@@ -212,6 +212,7 @@ dawviz/
 │     │  │  ├─ projectPack.ts
 │     │  │  ├─ quickMusic.test.ts
 │     │  │  ├─ quickMusic.ts
+│     │  │  ├─ scratchCanvas.ts
 │     │  │  ├─ sectionState.ts
 │     │  │  ├─ session.test.ts
 │     │  │  ├─ session.ts
@@ -378,6 +379,7 @@ dawviz/
 │  │  │  ├─ keyDetect.ts
 │  │  │  ├─ keyframes.ts
 │  │  │  ├─ loudness.ts
+│  │  │  ├─ matte.ts
 │  │  │  ├─ motion.ts
 │  │  │  ├─ music.ts
 │  │  │  ├─ musicAnalysis.ts
@@ -426,6 +428,7 @@ dawviz/
 │  │  │  ├─ inert-props.test.ts
 │  │  │  ├─ insight.test.ts
 │  │  │  ├─ legacy.test.ts
+│  │  │  ├─ matte.test.ts
 │  │  │  ├─ motion.test.ts
 │  │  │  ├─ musicAnalysis.test.ts
 │  │  │  ├─ notation.test.ts
@@ -1228,6 +1231,7 @@ re-export * from './music.ts'
 re-export * from './glow.ts'
 re-export * from './scene.ts'
 re-export * from './blend.ts'
+re-export * from './matte.ts'
 re-export * from './snap.ts'
 re-export * from './render.ts'
 re-export * from './prims.ts'
@@ -1356,6 +1360,23 @@ function levelsAt(audio: DerivedAudio | undefined, t: number, shortSec = 0.4): L
 const LOW_HZ   // Biên dải (Hz) cho trầm / trung / cao.
 function bandShareAt(audio: DerivedAudio | undefined, t: number, shortSec = 0.4):    // Tỉ lệ công suất (0–1) của dải trầm (< 250 Hz), trung, cao (> 4 kHz) trong 400 ms gần nhất; tổng = 1. Im lặng …
 const dbText = (db: number) =>   // Chữ dB một chữ số thập phân; −∞ khi im lặng.
+```
+
+#### `packages/render-core/src/matte.ts`
+
+Mặt nạ lớp kiểu track matte (D-75, T-136, WIDGET-REVAMP §4.4). Một lớp chọn một lớp khác **cùng cấp** (cùng danh sách widget: gốc hoặc cùng comp)
+
+```text
+const MATTE_MODES
+type MatteMode
+interface WidgetMatte   // `layer` = id lớp làm mặt nạ (cùng cấp). ALPHA: hiện chỗ mặt nạ có hình; LUMA: theo độ sáng của mặt nạ; `_INV`…
+const MAX_MATTES   // Số lớp có mặt nạ được vẽ mỗi khung (theo thứ tự vẽ); lớp thứ 9 trở đi vẽ như không có mặt nạ.
+const isInverted = (m: MatteMode) =>
+const isLuma = (m: MatteMode) =>
+type MatteProblem
+function resolveMattes(widgets: readonly WidgetSpec[]):    // Kiểm mặt nạ trong một danh sách widget cùng cấp. `problems`: lớp có mặt nạ không dùng được (lớp mặt nạ không …
+function matteCandidates(widgets: readonly WidgetSpec[], id: string): string[]   // Các lớp có thể làm mặt nạ cho `id`: cùng danh sách, không phải chính nó, không phải precomp, không tự có mặt …
+function lumaToAlpha(data: { length: number; [i: number]: number }): void   // Đổi kênh alpha của ảnh RGBA (không nhân sẵn, như getImageData) thành độ sáng × alpha (Rec. 709), tại chỗ. Vùn…
 ```
 
 #### `packages/render-core/src/motion.ts`
@@ -1663,6 +1684,7 @@ interface RenderCtx   // Ngữ cảnh vẽ đủ cho renderFrame (Canvas 2D và 
 interface CanvasGradientLike
 interface DrawEnv   // Phép biến đổi đang áp khi vẽ một widget: cần cho đổ bóng chữ, vì shadowOffset/shadowBlur của Canvas tính theo…
 interface RenderTarget   // `width`/`height` theo điểm ảnh thật của đích vẽ.
+interface ScratchCanvas   // `canvas` là nguồn vẽ được bằng `drawImage` của đích chính (HTMLCanvasElement/OffscreenCanvas).
 const isHarmonicTrack = (name: string) =>   // Tên track nhạc cụ hoà âm (Chord Detection chọn trước, T-06): piano, keys/keyboard, guitar, organ, Rhodes/EP, …
 const isDrumTrackIndex = (ti: TrackIndex) =>   // Track trống: kênh 10 (GM) chiếm đa số nốt hoặc tên Drums/Percussion… (cùng quy tắc P-09/T-41).
 function firstMelodicTrack(tracks: readonly TrackIndex[], harmonic = false): TrackIndex | undefined   // AUTO_ASSIGN_FIRST_MELODIC (T-06): track đang hiện có nốt, bỏ track trống. Chord Detection (`harmonic`) chọn t…
@@ -1681,6 +1703,7 @@ function keyLabels(f: FlowFrame, keys: KeyRect[], ks: KeyboardStyle, kb: number,
 const WIDGET_RENDERERS   // Bảng renderer theo loại. Widget chưa có renderer được bỏ qua khi vẽ (vẫn giữ trong Scene).
 const buildSceneHud = (scene: SceneDocument, ast: UnifiedProjectAST, index: TimelineIndex) =>   // HudData cho một scene: số đếm, lưới ô nhịp và hợp âm của mọi widget Chord Detection. Gọi ở bước derived (một …
 function layoutFrame(scene0: SceneDocument, derived0: Derived, ast: UnifiedProjectAST, t: number, renderers = WIDGET_RENDERERS)
+interface FrameEntry   // Một lớp đã dựng của khung: primitive (toạ độ trong widget), chuyển động cấp widget, phần thay đổi của chuỗi c…
 interface FrameOptions   // Tuỳ chọn khung (T-55): `transparent` = không tô màu nền và không vẽ ảnh nền (xuất PNG có kênh trong suốt); `l…
 function renderFrame(scene0: SceneDocument, derived: Derived, ast: UnifiedProjectAST, t: number, target: RenderTarget, scale: number, renderers = WIDGET_RENDERERS, opts: FrameOptions = {}): void
 function drawPrimitives(g: RenderCtx, prims: Primitive[], env0: DrawEnv = { scale: 1, rotation: 0 }): void   // Chỉ vẽ, không tính nghiệp vụ. Mọi trạng thái ctx bị đổi (alpha, shadow) được trả về mặc định sau mỗi hình.
@@ -2867,6 +2890,7 @@ const addWidgets = (d: Doc, ws: WidgetSpec[], refs: Doc['propsRef'] = {}, comps:
 const removeWidgets = (d: Doc, ids: readonly string[]) =>   // Xoá widget (T-68). Hoàn tác trả widget về đúng chỗ trong tài liệu (giữ thứ tự và zIndex). Con của widget bị x…
 function parentCandidates(scene: SceneDocument, id: string): string[]   // Widget có thể làm cha của `id`: mọi widget khác trừ chính nó và con cháu của nó (tránh vòng lặp).
 const setWidgetParent = (d: Doc, widgetId: string, parent: string | null) =>   // Đặt (hoặc bỏ, `null`) widget cha (parenting, 0.7.0). Cha tạo vòng lặp hoặc không tồn tại → không làm gì. Hoàn…
+const setWidgetMatte = (d: Doc, widgetId: string, matte: WidgetMatte | null) =>   // Mặt nạ lớp (T-136, D-75): `null` = bỏ. Lớp mặt nạ phải cùng cấp, không phải chính nó hay precomp, không tự có…
 const setWidgetBlend = (d: Doc, widgetId: string, blend: BlendMode) =>   // Chế độ hoà trộn của một lớp (`normal` = bỏ trường). Hoàn tác được.
 const setWidgetVisible = (d: Doc, widgetId: string, visible: boolean) =>
 const paintWidgetVisible = (d: Doc, widgetId: string, visible: boolean) =>   // Kéo qua các mắt của danh sách Lớp: đặt thẳng giá trị (không đảo). Lệnh nắm toàn bộ bảng hiện/ẩn nên gộp cả lầ…
@@ -3693,6 +3717,14 @@ function quickAnimation(w: Pick<WidgetSpec, 'layout' | 'properties'>, f: AnimFie
 const currentValue   // Giá trị tĩnh hiện tại (để kiểm và hiển thị).
 ```
 
+#### `apps/web/src/lib/scratchCanvas.ts`
+
+Canvas phụ cho mặt nạ lớp (T-136): Render Core xin hai canvas cỡ đích (nội dung + mặt nạ) qua `RenderTarget.scratch`.
+
+```text
+function createScratch(): NonNullable<RenderTarget['scratch']>   // Hàm `scratch` cho RenderTarget: hai canvas (slot 0, 1), tạo khi cần, đổi cỡ khi đích đổi cỡ.
+```
+
 #### `apps/web/src/lib/sectionState.ts`
 
 Mục nào của inspector đang thu gọn (theo id mục, dùng chung Xem trước và Editor), nhớ qua localStorage (lib/prefs.ts).
@@ -4335,6 +4367,7 @@ type SpectrumOut
 - `packages/render-core/test/inert-props.test.ts`
 - `packages/render-core/test/insight.test.ts`
 - `packages/render-core/test/legacy.test.ts`
+- `packages/render-core/test/matte.test.ts`
 - `packages/render-core/test/motion.test.ts`
 - `packages/render-core/test/musicAnalysis.test.ts`
 - `packages/render-core/test/notation.test.ts`
@@ -4367,4 +4400,4 @@ type SpectrumOut
 - `test/midi-alp.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2005 ký hiệu công khai -->
+<!-- 11 thư mục src, 2020 ký hiệu công khai -->

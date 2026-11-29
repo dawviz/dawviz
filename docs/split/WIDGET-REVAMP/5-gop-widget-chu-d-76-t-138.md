@@ -4,8 +4,8 @@ doc_title: "Tu sửa widget và mở rộng sáng tạo (đợt 2026-11-26)"
 section: "5. Gộp widget chữ (D-76, T-138)"
 path: "5. Gộp widget chữ (D-76, T-138)"
 chunk: 5-gop-widget-chu-d-76-t-138.md
-source_lines: 158-170
-source_sha1: 923ae788dc
+source_lines: 160-172
+source_sha1: 92081d1003
 ids: [AD-08, D-76, D-78]
 ---
 ## 5. Gộp widget chữ (D-76, T-138)

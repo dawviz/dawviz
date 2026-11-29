@@ -4,8 +4,8 @@ doc_title: "Tu sửa widget và mở rộng sáng tạo (đợt 2026-11-26)"
 section: "8. Vấn đề mở"
 path: "8. Vấn đề mở"
 chunk: 8-van-de-mo.md
-source_lines: 221-226
-source_sha1: 923ae788dc
+source_lines: 223-228
+source_sha1: 92081d1003
 ids: []
 ---
 ## 8. Vấn đề mở
