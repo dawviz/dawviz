@@ -48,6 +48,11 @@ While you're typing in a field, these keys go to the field.
 | Hold Alt while resizing | Resize around the centre |
 | Hold Shift while rotating | Rotate freely (no 15° steps) |
 | Double-click the rotate handle | Back to 0° |
+| V / P / B / M / L | Select / Pen / Brush / Rectangle / Ellipse tool |
+| Enter, Esc or double-click (while drawing with the Pen) | End the path; click the first point again to close it |
+| Backspace (while drawing with the Pen) | Remove the last point |
+| Hold Shift while drawing a Rectangle / Ellipse | Square / circle |
+| Double-click a Free path layer | Edit points (Alt while dragging a handle: one side only; Delete removes a point; Esc leaves) |
 
 ## Panels (Editor and Preview tabs)
 

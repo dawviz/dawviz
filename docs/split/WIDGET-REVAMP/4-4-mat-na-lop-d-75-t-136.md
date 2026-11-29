@@ -4,8 +4,8 @@ doc_title: "Tu sửa widget và mở rộng sáng tạo (đợt 2026-11-26)"
 section: "4.4 Mặt nạ lớp (D-75, T-136)"
 path: "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) > 4.4 Mặt nạ lớp (D-75, T-136)"
 chunk: 4-4-mat-na-lop-d-75-t-136.md
-source_lines: 146-155
-source_sha1: 92081d1003
+source_lines: 148-157
+source_sha1: 810575b174
 ids: [D-75, WARN_MATTE_]
 ---
 ### 4.4 Mặt nạ lớp (D-75, T-136)

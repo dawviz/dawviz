@@ -48,6 +48,11 @@ Khi đang gõ trong một ô nhập, các phím này dùng cho ô đó.
 | Giữ Alt khi đổi cỡ | Đổi cỡ quanh tâm |
 | Giữ Shift khi xoay | Xoay tự do (không nhảy 15°) |
 | Nhấp đúp ô xoay | Về 0° |
+| V / P / B / M / L | Công cụ Chọn / Bút / Cọ / Chữ nhật / Elip |
+| Enter, Esc hoặc nhấp đúp (khi đang vẽ bằng Bút) | Kết thúc đường; nhấp lại điểm đầu để khép đường |
+| Backspace (khi đang vẽ bằng Bút) | Bỏ điểm vừa đặt |
+| Giữ Shift khi vẽ Chữ nhật / Elip | Hình vuông / hình tròn |
+| Nhấp đúp một lớp Đường tự do | Sửa điểm (Alt khi kéo tay nắm: chỉ một bên; Delete xoá điểm; Esc thoát) |
 
 ## Panel (thẻ Chỉnh sửa và Xem trước)
 

@@ -397,7 +397,7 @@ Nguồn: `docs/design/WIDGET-REVAMP.md` · [thứ tự đọc](docs/split/WIDGET
 - [2. Ẩn hẳn thuộc tính không áp dụng (D-72, T-125)](docs/split/WIDGET-REVAMP/2-an-han-thuoc-tinh-khong-ap-dung-d-72-t-125.md) · 0.6k
 - [3. Kiểu chữ dùng chung (D-73, T-126)](docs/split/WIDGET-REVAMP/3-kieu-chu-dung-chung-d-73-t-126.md) · 1.5k
 - [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) › 4.1 Lớp Hình (`SHAPE`, T-134)](docs/split/WIDGET-REVAMP/4-1-lop-hinh-shape-t-134.md) · 1.7k
-- [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) › 4.2 Bút và Cọ trên sân khấu (T-135)](docs/split/WIDGET-REVAMP/4-2-but-va-co-tren-san-khau-t-135.md) · 0.9k
+- [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) › 4.2 Bút và Cọ trên sân khấu (T-135)](docs/split/WIDGET-REVAMP/4-2-but-va-co-tren-san-khau-t-135.md) · 1.4k
 - [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) › 4.3 Gắn nhạc nhanh (T-137)](docs/split/WIDGET-REVAMP/4-3-gan-nhac-nhanh-t-137.md) · 1.4k
 - [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) › 4.4 Mặt nạ lớp (D-75, T-136)](docs/split/WIDGET-REVAMP/4-4-mat-na-lop-d-75-t-136.md) · 1.5k
 - [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) › 4.5 Không làm trong DawViz (dùng phần mềm dựng hình)](docs/split/WIDGET-REVAMP/4-5-khong-lam-trong-dawviz-dung-phan-mem-dung-hi.md) · 0.6k

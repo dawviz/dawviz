@@ -135,14 +135,16 @@
         "apps/web/src/components/LayerTimeline.tsx",
         "apps/web/src/lib/layerTimeline.ts",
         "locales/en.json#web.layers.",
-        "locales/en.json#web.comp."
+        "locales/en.json#web.comp.",
+        "apps/web/src/components/DrawLayer.tsx",
+        "locales/en.json#web.draw."
       ],
-      "uiHash": "cc623bb2c139",
-      "viHash": "a2e4f1fbfc02",
-      "enHash": "c88f4996d05f",
+      "uiHash": "12e763d985cc",
+      "viHash": "8b50288b2861",
+      "enHash": "abca3883bad9",
       "coverHashes": {
-        "apps/web/src/components/Editor.tsx": "883775dff00c",
-        "apps/web/src/components/EditorOverlay.tsx": "04ec8c01c587",
+        "apps/web/src/components/Editor.tsx": "3be14af39d14",
+        "apps/web/src/components/EditorOverlay.tsx": "de99bf75b2ed",
         "apps/web/src/components/StylePanel.tsx": "2315a68da217",
         "locales/en.json#web.editor.": "cd3447dd9a52",
         "locales/en.json#web.style.": "8d0ea4d4a6ca",
@@ -176,7 +178,9 @@
         "apps/web/src/components/LayerTimeline.tsx": "7ab2276816da",
         "apps/web/src/lib/layerTimeline.ts": "d310694f5b96",
         "locales/en.json#web.layers.": "4a4eda2648f1",
-        "locales/en.json#web.comp.": "e1706abf8437"
+        "locales/en.json#web.comp.": "e1706abf8437",
+        "apps/web/src/components/DrawLayer.tsx": "f2a859f13d5b",
+        "locales/en.json#web.draw.": "8119082be040"
       }
     },
     "04-cai-dat": {
@@ -227,20 +231,22 @@
         "apps/web/src/components/Editor.tsx",
         "apps/web/src/components/KeyframeTimeline.tsx",
         "apps/web/src/components/Splitter.tsx",
-        "apps/web/src/components/LayerTimeline.tsx"
+        "apps/web/src/components/LayerTimeline.tsx",
+        "apps/web/src/components/DrawLayer.tsx"
       ],
-      "uiHash": "84c47f5aadc7",
-      "viHash": "042d62c4befa",
-      "enHash": "16cf1409e9b4",
+      "uiHash": "e95add607c04",
+      "viHash": "2a7dafa0b22f",
+      "enHash": "f20ae6f5b3a8",
       "coverHashes": {
         "apps/web/src/lib/transportKeys.ts": "3c74099d457e",
         "apps/web/src/lib/undoKeys.ts": "07c2c99f5cf4",
-        "apps/web/src/components/EditorOverlay.tsx": "04ec8c01c587",
+        "apps/web/src/components/EditorOverlay.tsx": "de99bf75b2ed",
         "apps/web/src/lib/numberInput.ts": "8e27c53523c3",
-        "apps/web/src/components/Editor.tsx": "883775dff00c",
+        "apps/web/src/components/Editor.tsx": "3be14af39d14",
         "apps/web/src/components/KeyframeTimeline.tsx": "82277bf7d57f",
         "apps/web/src/components/Splitter.tsx": "7ae82f8548cb",
-        "apps/web/src/components/LayerTimeline.tsx": "7ab2276816da"
+        "apps/web/src/components/LayerTimeline.tsx": "7ab2276816da",
+        "apps/web/src/components/DrawLayer.tsx": "f2a859f13d5b"
       }
     },
     "06-xuat-video": {

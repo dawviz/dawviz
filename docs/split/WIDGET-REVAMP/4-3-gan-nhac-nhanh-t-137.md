@@ -4,8 +4,8 @@ doc_title: "Tu sửa widget và mở rộng sáng tạo (đợt 2026-11-26)"
 section: "4.3 Gắn nhạc nhanh (T-137)"
 path: "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) > 4.3 Gắn nhạc nhanh (T-137)"
 chunk: 4-3-gan-nhac-nhanh-t-137.md
-source_lines: 126-145
-source_sha1: 92081d1003
+source_lines: 128-147
+source_sha1: 810575b174
 ids: []
 ---
 ### 4.3 Gắn nhạc nhanh (T-137)

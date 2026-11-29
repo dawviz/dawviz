@@ -55,6 +55,7 @@ dawviz/
 │     │  │  ├─ ConfirmDialog.tsx
 │     │  │  ├─ DeviceLatency.tsx
 │     │  │  ├─ DiscreteValue.tsx
+│     │  │  ├─ DrawLayer.tsx
 │     │  │  ├─ EaseGraph.tsx
 │     │  │  ├─ Editor.tsx
 │     │  │  ├─ EditorOverlay.tsx
@@ -194,6 +195,8 @@ dawviz/
 │     │  │  ├─ parserClient.test.ts
 │     │  │  ├─ parserClient.ts
 │     │  │  ├─ peaksClient.ts
+│     │  │  ├─ penPath.test.ts
+│     │  │  ├─ penPath.ts
 │     │  │  ├─ pitchText.test.ts
 │     │  │  ├─ pitchText.ts
 │     │  │  ├─ playback.test.ts
@@ -1773,6 +1776,7 @@ const DEFAULT_SHAPE
 function shapeContours(p: ShapeProps, x: number, y: number, w: number, h: number): Contour[]   // Các đường (đã chia nhỏ thành đoạn thẳng, tất định) của hình trong hộp (x, y, w, h).
 function flattenPath(q: ShapePath, x: number, y: number, w: number, h: number): number[]   // Bézier bậc ba của một đường PATH → điểm (pt).
 function trimContour(c: Contour, start: number, end: number, offset: number): Contour[]   // Cắt nét: phần [start, end] của đường theo độ dài (đường kín dời vòng theo offset). Trả các đoạn hở (đường kín…
+function shapeInset(p: Pick<ShapeProps, 'stroke' | 'glow' | 'glowRadius'>): number   // Khoảng thu vào của hình so với mép widget (pt) trước khi kẹp: có phát sáng thì bằng độ toả, để quầng sáng khô…
 function shapePrims(p: ShapeProps, W0: number, H0: number): Primitive[]   // Primitive của lớp Hình trong khung W × H.
 const shapeRenderer
 ```
@@ -2123,6 +2127,21 @@ function DeviceLatency({ prefs, onChange, makeCalibration = () => createCalibrat
 function DiscreteValue({ f, value, label, disabled, compact, onChange }: { f: AnimField; value: KeyValue; label: string; disabled?: boolean; compact?: boolean; onChange(v: KeyValue): void })
 ```
 
+#### `apps/web/src/components/DrawLayer.tsx`
+
+Bút/Cọ trên sân khấu (T-135, D-74, WIDGET-REVAMP §4.2): thanh công cụ Chọn · Bút · Cọ · Chữ nhật · Elip, lớp vẽ phủ trên khung khi đang dùng công cụ vẽ,
+
+```text
+type DrawTool
+const DRAW_TOOLS
+const TOOL_KEYS   // Phím tắt của từng công cụ (khi tiêu điểm ở thẻ Chỉnh sửa và không gõ chữ).
+interface DrawOpts   // Mặc định cho lớp mới của thanh công cụ: màu nét, màu tô (alpha 0 = không tô), độ dày nét (pt).
+const DEFAULT_DRAW_OPTS
+const lookOf = (o: DrawOpts) =>
+function DrawToolbar({ tool, onTool, opts, onOpts, canNewLayer, onNewLayer }: { tool: DrawTool; onTool(t: DrawTool): void; opts: DrawOpts; onOpts(o: DrawOpts): void; /** Đang chọn một lớp Hình mà nét mới sẽ được thêm vào: hiện nút Lớp mới (bỏ chọn để nét sau tạo lớp riêng). */ canNewLayer: boolean; onNewLayer(): void; })
+function DrawLayer({ scene, cssWidth, tool, opts, target, editing, onCreate, onUpdate, onExitEdit, onShapeDone }: LayerProps)
+```
+
 #### `apps/web/src/components/EaseGraph.tsx`
 
 Đồ thị đường cong của Animation Inspector (DESIGN.md "Animation Inspector"): trục ngang là thời gian của đoạn (0 → 1), trục dọc là tiến độ
@@ -2146,7 +2165,7 @@ function Editor({ proof = true, styleName, scene, root, compPath, onCompPath, fl
 Lớp tương tác của Editor (T-68, SRS 5.3 Edit Mode, REQ-GRAPHICS-02/03): khung chọn, 8 tay nắm co giãn, tay nắm xoay,
 
 ```text
-function EditorOverlay({ scene, cssWidth, selected, locked, onSelect, onLayouts, name, advanced }: Props)
+function EditorOverlay({ scene, cssWidth, selected, locked, onSelect, onLayouts, name, advanced, onEditPoints }: Props)
 ```
 
 #### `apps/web/src/components/ExportDialog.tsx`
@@ -2248,7 +2267,13 @@ const RowsShorter = (p: P) =>
 const Scissors = (p: P) =>   // Kéo cắt: tách lớp tại vạch phát.
 const Precomp = (p: P) =>   // Hai khung chồng nhau: precomp.
 const PrecompRelease = (p: P) =>   // Khung nét đứt chứa hai khung nhỏ: gỡ precomp.
-const Flag = (p: P) =>   // Cờ đánh dấu: phase.
+const CursorTool = (p: P) =>   // Bút/Cọ trên sân khấu (T-135)
+const PenTool = (p: P) =>
+const BrushTool = (p: P) =>
+const RectTool = (p: P) =>
+const EllipseTool = (p: P) =>
+const NewLayer = (p: P) =>
+const Flag = (p: P) =>
 ```
 
 #### `apps/web/src/components/Inspector.tsx`
@@ -3585,6 +3610,29 @@ function computePeaksSync(buf: PcmBuffer, chunk = CHUNK_SAMPLES): Float32Array  
 async function peaksFor(id: string, buf: PcmBuffer, makeWorker: () => PeaksWorkerLike): Promise<Float32Array>   // Bộ đệm ≤ 1 tệp (≈ 0,9 MB cho 20 phút).
 ```
 
+#### `apps/web/src/lib/penPath.ts`
+
+Bút và Cọ trên sân khấu (T-135, D-74, WIDGET-REVAMP §4.2): hàm thuần đổi nét vẽ (toạ độ thiết kế, pt) thành đường Bézier của lớp Hình (PATH),
+
+```text
+type Pt
+interface Anchor   // Điểm neo kèm hai tay nắm (toạ độ tuyệt đối, cùng hệ với điểm neo).
+interface DrawnPath
+interface Box
+const corner = (p: Pt) =>
+function rdp(pts: readonly Pt[], eps: number): Pt[]   // Ramer–Douglas–Peucker: bỏ điểm cách đường nối hai đầu dưới `eps`. Giữ điểm đầu và cuối. Lặp bằng ngăn xếp (né…
+function smoothAnchors(pts: readonly Pt[], closed: boolean): Anchor[]   // Nối các điểm bằng Bézier trơn (Catmull–Rom đều → tay nắm = ±(điểm sau − điểm trước)/6). Đường hở: hai đầu khô…
+function brushPath(raw: readonly Pt[], eps: number): DrawnPath | null   // Nét cọ → đường: bỏ điểm sát nhau, làm gọn bằng RDP (`eps` pt), khớp Bézier trơn. Đầu và cuối gần nhau (≤ 2·ep…
+function pathsBounds(paths: readonly DrawnPath[]): Box | null   // Khung bao của các đường (gồm cả tay nắm: Bézier nằm trong bao lồi của điểm điều khiển).
+function fitPaths(paths: readonly DrawnPath[], look: Look):    // Đặt khung widget vừa các đường: phần trong = khung bao (mỗi cạnh tối thiểu max(4, 2·inset) để Render Core khô…
+function layerPaths(layout: Pick<WidgetLayout, 'x' | 'y' | 'width' | 'height'>, props: Pick<ShapeProps, 'paths'> & Look): DrawnPath[]   // Đường đã lưu của một lớp Hình → toạ độ thiết kế (lớp không xoay).
+function canAppendTo(w: { type: string; layout: WidgetLayout; properties: unknown; animate?: Record<string, unknown>; parent?: string; motion?: unknown }): boolean   // Lớp Hình nhận thêm (hoặc sửa) đường được không: loại PATH, không xoay, không có cha hay chuyển động cấp widge…
+function refit(layout: WidgetLayout, props: ShapeProps, paths: readonly DrawnPath[]):    // Bố cục và đường mới của lớp sau khi thêm/đổi đường (khung bao lại cho vừa mọi đường). `paths` ở toạ độ thiết …
+function svgPath(p: DrawnPath): string   // Bút: đường đang vẽ → chuỗi SVG `d` để xem trước (toạ độ thiết kế).
+const dragHandles = (a: Anchor, p: Pt) =>   // Bút: kéo khi đặt điểm → tay nắm ra theo con trỏ, tay nắm vào đối xứng.
+function moveAnchor(a: Anchor, part: 'anchor' | 'in' | 'out', p: Pt, free = false): Anchor   // Kéo một điểm neo: tay nắm đi theo. Kéo một tay nắm: tay kia đối xứng (giữ góc trơn), trừ khi `free` (Alt).
+```
+
 #### `apps/web/src/lib/pitchText.ts`
 
 Đọc/ghi tên nốt cho ô "Dải cao độ" (C1, C#3, Db2). Tệp JSON vẫn lưu số MIDI (pitchMin/pitchMax); chỉ giao diện dùng tên nốt.
@@ -4317,6 +4365,7 @@ type SpectrumOut
 - `apps/web/src/lib/palette.test.ts`
 - `apps/web/src/lib/panelLayout.test.ts`
 - `apps/web/src/lib/parserClient.test.ts`
+- `apps/web/src/lib/penPath.test.ts`
 - `apps/web/src/lib/pitchText.test.ts`
 - `apps/web/src/lib/playback.test.ts`
 - `apps/web/src/lib/pngSequence.test.ts`
@@ -4400,4 +4449,4 @@ type SpectrumOut
 - `test/midi-alp.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2020 ký hiệu công khai -->
+<!-- 11 thư mục src, 2051 ký hiệu công khai -->

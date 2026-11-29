@@ -96,12 +96,17 @@ const rotPts = (pts: number[], deg: number, ox: number, oy: number) => {
   return pts.map((v, i) => (i % 2 ? oy + (pts[i - 1] - ox) * s + (v - oy) * c : ox + (v - ox) * c - (pts[i + 1] - oy) * s));
 };
 
+/**
+ * Khoảng thu vào của hình so với mép widget (pt) trước khi kẹp: có phát sáng thì bằng độ toả, để quầng sáng không bị cắt ở mép widget;
+ * nét nằm giữa mép hình nên thu thêm nửa độ dày nét. Khi vẽ, khoảng này bị kẹp ở 1/4 cạnh ngắn của widget. Bút/Cọ dùng để đặt khung vừa nét.
+ */
+export function shapeInset(p: Pick<ShapeProps, 'stroke' | 'glow' | 'glowRadius'>): number {
+  const half = p.stroke.color && p.stroke.width > 0 ? p.stroke.width / 2 : 0;
+  return (p.glow > 0 && p.glowRadius > 0 ? p.glowRadius * Math.min(1, p.glow) : 0) + half;
+}
 /** Primitive của lớp Hình trong khung W × H. */
 export function shapePrims(p: ShapeProps, W0: number, H0: number): Primitive[] {
-  // Có phát sáng thì thu hình vào trong một khoảng bằng độ toả, để quầng sáng không bị cắt ở mép widget.
-  // Nét cũng nằm giữa mép hình nên thu thêm nửa độ dày nét.
-  const half = p.stroke.color && p.stroke.width > 0 ? p.stroke.width / 2 : 0;
-  const pad = Math.min((p.glow > 0 && p.glowRadius > 0 ? p.glowRadius * Math.min(1, p.glow) : 0) + half, Math.min(W0, H0) / 4);
+  const pad = Math.min(shapeInset(p), Math.min(W0, H0) / 4);
   const W = Math.max(1, W0 - 2 * pad), H = Math.max(1, H0 - 2 * pad);
   const boxes: { x: number; y: number; w: number; h: number; rot: number }[] = [];
   if (p.repeat === 'GRID') {

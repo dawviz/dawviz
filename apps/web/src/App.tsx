@@ -677,8 +677,9 @@ export function App() {
     tonic: (t) => run((d) => Cmds.setTonic(d, t)),
     noteNaming: (n) => run((d) => Cmds.setNoteNaming(d, n)),
     background: { pick: (f) => void onBackground(f), remove: dropBackground, spec: (p) => run((d) => Cmds.setBackgroundSpec(d, p)) },
-    add: (type, props) => {
-      const w0 = createWidget(eget().scene, type), w = props ? { ...w0, properties: { ...(w0.properties as Record<string, unknown>), ...JSON.parse(JSON.stringify(props)) } } : w0;
+    add: (type, props, layout) => {
+      const w1 = createWidget(eget().scene, type), w0 = layout ? { ...w1, layout: { ...w1.layout, ...layout } } : w1;
+      const w = props ? { ...w0, properties: { ...(w0.properties as Record<string, unknown>), ...JSON.parse(JSON.stringify(props)) } } : w0;
       erun((d) => Cmds.addWidget(d, w, props ? JSON.parse(JSON.stringify(w.properties)) : undefined)); return w.id;
     },
     duplicate: (ids) => {

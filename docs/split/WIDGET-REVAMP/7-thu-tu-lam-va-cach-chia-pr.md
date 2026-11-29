@@ -4,8 +4,8 @@ doc_title: "Tu sửa widget và mở rộng sáng tạo (đợt 2026-11-26)"
 section: "7. Thứ tự làm và cách chia PR"
 path: "7. Thứ tự làm và cách chia PR"
 chunk: 7-thu-tu-lam-va-cach-chia-pr.md
-source_lines: 210-222
-source_sha1: 92081d1003
+source_lines: 212-224
+source_sha1: 810575b174
 ids: [D-77, D-78]
 ---
 ## 7. Thứ tự làm và cách chia PR

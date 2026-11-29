@@ -40,6 +40,8 @@ import { StatusIcon } from './StatusIcon.tsx';
 import { BackgroundSection, type BackgroundState } from './BackgroundSection.tsx';
 import { AnimationInspector, hasInspectorTarget } from './AnimationInspector.tsx';
 import { LiveLayout, LiveOverlay, type LiveCtx } from './LiveLayout.tsx';
+import { DEFAULT_DRAW_OPTS, DRAW_TOOLS, DrawLayer, DrawToolbar, TOOL_KEYS, type DrawOpts, type DrawTool } from './DrawLayer.tsx';
+import { canAppendTo } from '../lib/penPath.ts';
 import { addKey, setKey } from '../lib/animateFields.ts';
 import { keyAt, keySecs, valueAt } from '../lib/timeline.ts';
 import { Splitter } from './Splitter.tsx';
@@ -97,8 +99,8 @@ export interface EditorActions {
   noteNaming(n: NoteNaming | null): void;
   /** Ảnh nền của phiên (T-21): nạp, bỏ, đổi cách đặt. */
   background: { pick(f: File): void; remove(): void; spec(p: Partial<BackgroundImageSpec>): void };
-  /** Thêm widget loại `type` (T-68); `props` ghi đè thuộc tính mặc định (mẫu của hộp thoại Chữ, cũng là mốc ↺ của widget mới). Trả id mới để chọn ngay. */
-  add(type: WidgetType, props?: Record<string, unknown>): string;
+  /** Thêm widget loại `type` (T-68); `props` ghi đè thuộc tính mặc định (mẫu của hộp thoại Chữ, cũng là mốc ↺ của widget mới); `layout` đặt chỗ và cỡ (Bút/Cọ). Trả id mới để chọn ngay. */
+  add(type: WidgetType, props?: Record<string, unknown>, layout?: Partial<WidgetLayout>): string;
   /** Nhân bản; trả id các bản sao. */
   duplicate(ids: string[]): string[];
   remove(ids: string[]): void;
@@ -318,7 +320,20 @@ export function Editor({ proof = true, styleName, scene, root, compPath, onCompP
     const speed = Math.min(10, Math.max(0.1, Math.round(pct) / 100)) / frameA;
     actions.layers('compSpeed', { widgets: v.scene.widgets.map((x) => (x.id === id ? { ...x, properties: { ...c, speed: Math.round(speed * 1e6) / 1e6 } } : x)) }, `speed:${id}`);
   };
+  // Bút/Cọ (T-135): công cụ của sân khấu, mặc định cho lớp mới, lớp đang sửa điểm (nhấp đúp lớp Hình).
+  const [tool, setTool] = useState<DrawTool>('select');
+  const [drawOpts, setDrawOpts] = useState<DrawOpts>(DEFAULT_DRAW_OPTS);
+  const [pointEdit, setPointEdit] = useState<string | null>(null);
+  const one = live.length === 1 ? scene.widgets.find((w) => w.id === live[0]) ?? null : null;
+  const drawTarget = one && canAppendTo(one) && !locked.has(one.id) ? one : null; // nét mới thêm vào lớp này; không có thì tạo lớp mới
+  const pointEditW = pointEdit && drawTarget?.id === pointEdit ? drawTarget : null; // bỏ chọn hoặc lớp không còn sửa được: tự thoát
+  const pickTool = (t: DrawTool) => { setPointEdit(null); setTool(t); };
+  const editPointsOf = (id: string) => { const w = scene.widgets.find((x) => x.id === id); if (w && canAppendTo(w) && !locked.has(id)) { setSelected([id]); setTool('select'); setPointEdit(id); } };
   const onKeys = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !isTextEntry(e.target)) {
+      const t = DRAW_TOOLS.find((x) => TOOL_KEYS[x] === e.key.toUpperCase());
+      if (t) { e.preventDefault(); pickTool(t); return; }
+    }
     if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.code === 'KeyG' && !isTextEntry(e.target)) { e.preventDefault(); uncomposeSel(); return; }
     if (isTextEntry(e.target) || e.altKey) return;
     if ((e.key === 'Delete' || e.key === 'Backspace') && !e.ctrlKey && !e.metaKey && live.length) { e.preventDefault(); removeSel(); return; }
@@ -419,6 +434,7 @@ export function Editor({ proof = true, styleName, scene, root, compPath, onCompP
                 {frameInfo(i18n, W, H, scene.canvas.aspectRatio)}
                 {frames.length ? <><span aria-hidden> · </span><span className="text-fg" data-testid="stage-comp">{i18n.t('web.comp.stageLabel', { name: compName(frames.at(-1)!) })}</span></> : styleName && <><span aria-hidden> · </span>{styleName}</>}
               </span>
+              <DrawToolbar tool={tool} onTool={pickTool} opts={drawOpts} onOpts={setDrawOpts} canNewLayer={!!drawTarget} onNewLayer={() => setSelected([])} />
               <AspectSwitch value={scene.canvas.aspectRatio} onChange={actions.aspect} />
             </div>
             {/* Bàn đệm: tay nắm ra ngoài khung vẫn thấy được nhưng bị cắt ở mép bàn, không đè thanh phát. */}
@@ -430,7 +446,12 @@ export function Editor({ proof = true, styleName, scene, root, compPath, onCompP
                   <Crop className="-bottom-5 -left-5 -scale-y-100" /><Crop className="-bottom-5 -right-5 -scale-100" />
                 </>}
                 <LiveCanvas scene={scene} derived={derived} ast={ast} playback={playback} fonts={fonts} />
-                <LiveOverlay ctx={liveCtx!} scene={scene} cssWidth={width} selected={live} locked={locked} onSelect={setSelected} onLayouts={editLayouts} name={name} advanced={advanced} />
+                <LiveOverlay ctx={liveCtx!} scene={scene} cssWidth={width} selected={live} locked={locked} onSelect={setSelected} onLayouts={editLayouts} name={name} advanced={advanced} onEditPoints={editPointsOf} />
+                {(tool !== 'select' || pointEditW) && (
+                  <DrawLayer scene={scene} cssWidth={width} tool={tool} opts={drawOpts} target={drawTarget} editing={pointEditW} onExitEdit={() => setPointEdit(null)} onShapeDone={() => setTool('select')}
+                    onCreate={(_kind, box, props) => { const id = actions.add('SHAPE', props as Record<string, unknown>, box); setSelected([id]); }}
+                    onUpdate={(id, layout, paths) => actions.layers('drawPath', { widgets: actions.view().scene.widgets.map((w) => (w.id === id ? { ...w, layout, properties: { ...(w.properties as object), paths } } : w)) }, `draw:${id}`)} />
+                )}
               </figure>
             </div>
             {transport && <div className="mx-7 border border-line bg-surface" data-testid="editor-transport">{transport}</div>}
