@@ -4,8 +4,8 @@ doc_title: "Tham khảo vizz.fm: mẫu visualizer 3D và cách đưa vào DawViz
 section: "6. Đề xuất lộ trình"
 path: "6. Đề xuất lộ trình"
 chunk: 6-de-xuat-lo-trinh.md
-source_lines: 71-81
-source_sha1: 1ee00dca1b
+source_lines: 71-82
+source_sha1: 7b09201f99
 ids: [D-47]
 ---
 ## 6. Đề xuất lộ trình
@@ -18,4 +18,4 @@ ids: [D-47]
 | 4 | Lớp ghép WebGL2: bloom, hoà trộn GPU, hiệu ứng hậu kỳ, phản hồi khung | C | Spike WebGL (T-36), quyết định mới |
 | 5 | Backend 3D (three.js): Địa hình Piano Roll dày, Cầu nhô theo nốt, nền shader | C | CUSTOMIZATION §12 |
 
-Primitive 3D (`points3d`, `lines3d`, `meshgrid` kèm camera) nên định nghĩa ngay từ bước 3 để bước 5 chỉ đổi bộ vẽ, preset không phải viết lại.
+Primitive 3D (`points3d`, `lines3d`, `meshgrid` kèm camera) nên định nghĩa ngay từ bước 3 để bước 5 chỉ đổi bộ vẽ, preset không phải viết lại. Mã task của từng bước: §7.

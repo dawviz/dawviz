@@ -5,7 +5,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 ## BRD.md — TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)
 
 - [DỰ ÁN: TRÌNH TRỰC QUAN HÓA DỮ LIỆU DỰ ÁN ÂM NHẠC & XUẤT VIDEO TRÊN TRÌNH DUYỆT (BROWSER-BASED DAW VISUALIZER STUDIO)](BRD/du-an-trinh-truc-quan-hoa-du-lieu-du-an-am-nhac.md) · 528 ký tự
-- [Lịch sử phiên bản](BRD/lich-su-phien-ban.md) · 5287 ký tự
+- [Lịch sử phiên bản](BRD/lich-su-phien-ban.md) · 5465 ký tự
 - [Quy ước nhãn trong tài liệu](BRD/quy-uoc-nhan-trong-tai-lieu.md) · 426 ký tự
 - [1. THÔNG TIN CHUNG & BỐI CẢNH DỰ ÁN](BRD/1-thong-tin-chung-boi-canh-du-an.md) · 1753 ký tự
 - [2. MỤC TIÊU KINH DOANH, CHỈ SỐ ĐO LƯỜNG & YÊU CẦU NGHIỆP VỤ](BRD/2-muc-tieu-kinh-doanh-chi-so-do-luong-yeu-cau-ng.md) · 4778 ký tự
@@ -16,7 +16,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [4.2. Ngoài phạm vi phiên bản 1.0 (Out-of-Scope)](BRD/4-2-ngoai-pham-vi-phien-ban-1-0-out-of-scope.md) · 1202 ký tự
 - [5. PHÂN TÍCH RỦI RO & PHƯƠNG ÁN GIẢM THIỂU (RISK MANAGEMENT)](BRD/5-phan-tich-rui-ro-phuong-an-giam-thieu-risk-man.md) · 4347 ký tự
 - [6. GIẢ ĐỊNH (ASSUMPTIONS)](BRD/6-gia-dinh-assumptions.md) · 554 ký tự
-- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 45580 ký tự
+- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 46454 ký tự
 - [8. CÁC VẤN ĐỀ CÒN MỞ (OPEN ISSUES)](BRD/8-cac-van-de-con-mo-open-issues.md) · 7775 ký tự
 
 ## SRS.md — ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)
@@ -301,12 +301,13 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [3. Từng visualizer](VIZ-REFERENCE/3-tung-visualizer.md) · 3833 ký tự
 - [4. Hiệu ứng chung của vizz.fm đối chiếu với ta](VIZ-REFERENCE/4-hieu-ung-chung-cua-vizz-fm-doi-chieu-voi-ta.md) · 881 ký tự
 - [5. Ràng buộc tất định](VIZ-REFERENCE/5-rang-buoc-tat-dinh.md) · 725 ký tự
-- [6. Đề xuất lộ trình](VIZ-REFERENCE/6-de-xuat-lo-trinh.md) · 969 ký tự
+- [6. Đề xuất lộ trình](VIZ-REFERENCE/6-de-xuat-lo-trinh.md) · 996 ký tự
+- [7. Đặc tả mẫu và task (chốt vào kế hoạch 2026-11-29)](VIZ-REFERENCE/7-dac-ta-mau-va-task-chot-vao-ke-hoach-2026-11-2.md) · 4435 ký tự
 
 ## VISUAL-LAYERS.md — Lớp đồ hoạ: nạp PSD, hình học, phát sáng theo nhạc **[ĐỀ XUẤT, chưa chốt]**
 
 - [Lớp đồ hoạ: nạp PSD, hình học, phát sáng theo nhạc **[ĐỀ XUẤT, chưa chốt]** (mở đầu)](VISUAL-LAYERS/lop-do-hoa-nap-psd-hinh-hoc-phat-sang-theo-nhac.md) · 574 ký tự
-- [1. Nạp PSD bằng ag-psd](VISUAL-LAYERS/1-nap-psd-bang-ag-psd.md) · 3934 ký tự
+- [1. Nạp PSD bằng ag-psd](VISUAL-LAYERS/1-nap-psd-bang-ag-psd.md) · 3920 ký tự
 - [2. Widget Hình (SHAPE)](VISUAL-LAYERS/2-widget-hinh-shape.md) · 413 ký tự
 - [3. Phản ứng theo nhạc: cái đã có và cái cần thêm](VISUAL-LAYERS/3-phan-ung-theo-nhac-cai-da-co-va-cai-can-them.md) · 1034 ký tự
 - [4. Thứ tự đề xuất](VISUAL-LAYERS/4-thu-tu-de-xuat.md) · 850 ký tự

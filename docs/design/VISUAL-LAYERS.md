@@ -7,7 +7,7 @@ Tài liệu thiết kế cho ba việc liên quan: (1) nạp tệp Photoshop `.p
 ### 1.1. Thư viện
 
 * **ag-psd** 34.2.3 (giấy phép MIT; phụ thuộc `pako`, `base64-js`; bản gộp khoảng 1 MB chưa nén). Đọc và ghi PSD, chạy được trong trình duyệt và Worker (cần `OffscreenCanvas` hoặc hàm `createImageData` tự cấp).
-* Quy tắc 8 của AI_CONTEXT: `packages/*` không thêm phụ thuộc. Đặt bộ nạp ở `apps/web` (tải lười, chạy trong Worker như parser), và **ghi một quyết định mới** trong BRD trước khi thêm vào `package.json`.
+* Quy tắc 8 của AI_CONTEXT: `packages/*` không thêm phụ thuộc. Bộ nạp đặt ở `apps/web` (tải lười, chạy trong Worker như parser). **Đã chốt 2026-11-29: D-79** (chủ dự án đồng ý thêm ag-psd).
 
 ### 1.2. Spike 2026-11-28 (Node, tệp PSD tự sinh)
 

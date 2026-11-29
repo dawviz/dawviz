@@ -5,15 +5,15 @@ section: "1. Nạp PSD bằng ag-psd"
 path: "1. Nạp PSD bằng ag-psd"
 chunk: 1-nap-psd-bang-ag-psd.md
 source_lines: 5-47
-source_sha1: 7e3e55b2bf
-ids: [ERR_PSD_TOO_MANY_LAYERS, ERR_PSD_UNSUPPORTED, REQ-PARSER-00, WARN_PSD_BLEND, WARN_PSD_FLATTENED]
+source_sha1: 76c335c769
+ids: [D-79, ERR_PSD_TOO_MANY_LAYERS, ERR_PSD_UNSUPPORTED, REQ-PARSER-00, WARN_PSD_BLEND, WARN_PSD_FLATTENED]
 ---
 ## 1. Nạp PSD bằng ag-psd
 
 ### 1.1. Thư viện
 
 * **ag-psd** 34.2.3 (giấy phép MIT; phụ thuộc `pako`, `base64-js`; bản gộp khoảng 1 MB chưa nén). Đọc và ghi PSD, chạy được trong trình duyệt và Worker (cần `OffscreenCanvas` hoặc hàm `createImageData` tự cấp).
-* Quy tắc 8 của AI_CONTEXT: `packages/*` không thêm phụ thuộc. Đặt bộ nạp ở `apps/web` (tải lười, chạy trong Worker như parser), và **ghi một quyết định mới** trong BRD trước khi thêm vào `package.json`.
+* Quy tắc 8 của AI_CONTEXT: `packages/*` không thêm phụ thuộc. Bộ nạp đặt ở `apps/web` (tải lười, chạy trong Worker như parser). **Đã chốt 2026-11-29: D-79** (chủ dự án đồng ý thêm ag-psd).
 
 ### 1.2. Spike 2026-11-28 (Node, tệp PSD tự sinh)
 

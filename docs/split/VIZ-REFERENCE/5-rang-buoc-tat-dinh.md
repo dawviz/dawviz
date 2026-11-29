@@ -5,7 +5,7 @@ section: "5. Ràng buộc tất định"
 path: "5. Ràng buộc tất định"
 chunk: 5-rang-buoc-tat-dinh.md
 source_lines: 63-70
-source_sha1: 1ee00dca1b
+source_sha1: 7b09201f99
 ids: [AD-07]
 ---
 ## 5. Ràng buộc tất định
