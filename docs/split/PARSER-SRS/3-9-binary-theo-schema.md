@@ -5,7 +5,7 @@ section: "3.9 Binary theo schema"
 path: "3. Yêu cầu chức năng > 3.9 Binary theo schema"
 chunk: 3-9-binary-theo-schema.md
 source_lines: 105-114
-source_sha1: 84d03af5ab
+source_sha1: 705cc42c1b
 ids: [D-62, D-80, ERR_SCHEMA_INVALID, ERR_UNSUPPORTED_FORMAT, REQ-BIN-01, REQ-BIN-02, REQ-BIN-03, REQ-BIN-04, REQ-BIN-05, REQ-BIN-06, REQ-BIN-07, REQ-FMT-08]
 ---
 ### 3.9 Binary theo schema

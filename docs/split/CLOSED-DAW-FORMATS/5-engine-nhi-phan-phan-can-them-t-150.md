@@ -4,8 +4,8 @@ doc_title: "Logic Pro, Pro Tools, Cubase: định dạng đóng và kế hoạch
 section: "5. Engine nhị phân: phần cần thêm (T-150)"
 path: "5. Engine nhị phân: phần cần thêm (T-150)"
 chunk: 5-engine-nhi-phan-phan-can-them-t-150.md
-source_lines: 76-91
-source_sha1: 7558ff47a7
+source_lines: 77-92
+source_sha1: 968bc1455a
 ids: [ERR_UNSUPPORTED_FORMAT, REQ-BIN-02]
 ---
 ## 5. Engine nhị phân: phần cần thêm (T-150)

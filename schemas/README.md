@@ -57,6 +57,7 @@ Mọi thứ dưới đây là khai báo có giới hạn (không eval, không m�
 ```
 - `header` (mục cấp schema, `fields` như `root`) được đọc **trước, trên byte gốc**. Trong biểu thức của `transform` dùng `header.tên` (hoặc `tên` trần); trong `root` và `types` dùng `header.tên` (có sẵn như một biến gốc).
 - `transform` (tối đa một): `type: "xorKeystream"`, `from` (số/biểu thức, mặc định 0, 0…cỡ tệp), `delta` (bắt buộc, số nguyên; chỉ lấy 8 bit thấp), `keyIndex`: `"byte"` (mặc định; chỉ số khoá = `off & 0xFF`) hoặc `"page4k"` (`(off >> 12) & 0xFF`). `key[k] = (k * delta) & 0xFF`, XOR vào mọi byte từ `from` tới hết tệp.
+- `keyIndexOn` (tuỳ chọn): biểu thức trên trường header trả `"byte"` hoặc `"page4k"`, thắng `keyIndex`; dùng khi một schema phải nhận cả hai đời (Pro Tools: kiểu XOR 1 theo byte, kiểu 5 theo trang), vd. `"header.xorType == 5 ? 'page4k' : 'byte'"`. Giá trị khác → `ERR_AST_INVALID`.
 - Engine tạo **bản sao** cùng cỡ (≤ `maxFileBytes`), bản gốc không đổi; `root` (offset tính từ đầu tệp, nên header 20 byte vẫn nằm trong `root` nếu cần `skip`) và `find` đọc trên bản đã giải. `transform` mà thiếu `header`, sai `type`/`keyIndex` → `ERR_SCHEMA_INVALID`; header cụt, `from`/`delta` không nguyên hoặc ngoài tệp → `ERR_AST_INVALID`.
 - `modInv256(mul, seed)`: `i` nhỏ nhất trong 0…255 có `(i*mul) & 0xFF == seed & 0xFF`, không có thì -1.
 

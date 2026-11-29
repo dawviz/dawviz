@@ -4,8 +4,8 @@ doc_title: "TDD — Tài liệu kiểm thử: Thư viện parser DAW Visualizer"
 section: "3.7 `i18n.test.js` (5) — REQ-I18N-*"
 path: "3. Danh mục test (77 test, 8 file) > 3.7 `i18n.test.js` (5) — REQ-I18N-*"
 chunk: 3-7-i18n-test-js-5-req-i18n.md
-source_lines: 63-65
-source_sha1: 714e1ad5ed
+source_lines: 66-68
+source_sha1: 60de8e4ab8
 ids: []
 ---
 ### 3.7 `i18n.test.js` (5) — REQ-I18N-*

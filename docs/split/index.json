@@ -525,7 +525,7 @@
   },
   "SRS.md": {
    "title": "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)",
-   "sha1": "01ebba70bf",
+   "sha1": "b997696803",
    "chunks": [
     {
      "n": 0,
@@ -2726,7 +2726,7 @@
       "9. PHỤ LỤC",
       "Phụ lục A2: Mã cảnh báo của Parser Library"
      ],
-     "chars": 1339,
+     "chars": 1421,
      "lines": [
       1274,
       1279
@@ -2743,6 +2743,9 @@
       "WARN_FLP_CLIPS_SKIPPED",
       "WARN_MIDI_HANGING_NOTES",
       "WARN_MIDI_TRUNCATED",
+      "WARN_PTX_NOTES_TRIMMED",
+      "WARN_PTX_PLACEMENT_SKIPPED",
+      "WARN_PTX_TEMPO_UNKNOWN",
       "WARN_RPP_ENVELOPES_IGNORED",
       "WARN_RPP_EXTERNAL_MIDI",
       "WARN_RPP_HANGING_NOTES",
@@ -5821,7 +5824,7 @@
   },
   "PARSER-SRS.md": {
    "title": "SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer",
-   "sha1": "84d03af5ab",
+   "sha1": "705cc42c1b",
    "chunks": [
     {
      "n": 0,
@@ -5859,7 +5862,7 @@
      "path": [
       "2. Định dạng hỗ trợ"
      ],
-     "chars": 2301,
+     "chars": 3005,
      "lines": [
       12,
       27
@@ -5877,7 +5880,9 @@
       "REQ-FMT-09",
       "REQ-FMT-10",
       "REQ-FMT-11",
-      "WARN_CPR_NO_NOTES"
+      "WARN_CPR_NO_NOTES",
+      "WARN_PTX_TEMPO_UNKNOWN",
+      "WARN_TEMPO_FALLBACK"
      ]
     },
     {
@@ -6140,7 +6145,7 @@
      "path": [
       "4. Mã lỗi"
      ],
-     "chars": 1033,
+     "chars": 1115,
      "lines": [
       118,
       133
@@ -6159,6 +6164,9 @@
       "WARN_CLIP_SKIPPED",
       "WARN_DAWPROJECT_",
       "WARN_MIDI_",
+      "WARN_PTX_NOTES_TRIMMED",
+      "WARN_PTX_PLACEMENT_SKIPPED",
+      "WARN_PTX_TEMPO_UNKNOWN",
       "WARN_RPP_",
       "WARN_SESSION_CLIPS_IGNORED",
       "WARN_TEMPO_AUTOMATION",
@@ -6452,7 +6460,7 @@
   },
   "PARSER-TDD.md": {
    "title": "TDD — Tài liệu kiểm thử: Thư viện parser DAW Visualizer",
-   "sha1": "714e1ad5ed",
+   "sha1": "60de8e4ab8",
    "chunks": [
     {
      "n": 0,
@@ -6586,6 +6594,24 @@
     },
     {
      "n": 8,
+     "file": "PARSER-TDD/3-5c-protools-test-js-11-2-tu-bo-qua-khi-thieu-t.md",
+     "title": "3.5c `protools.test.js` (11, 2 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-10",
+     "path": [
+      "3. Danh mục test (77 test, 8 file)",
+      "3.5c `protools.test.js` (11, 2 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-10"
+     ],
+     "chars": 576,
+     "lines": [
+      57,
+      59
+     ],
+     "ids": [
+      "REQ-FMT-10",
+      "WARN_PTX_TEMPO_UNKNOWN"
+     ]
+    },
+    {
+     "n": 9,
      "file": "PARSER-TDD/3-5b-flp-test-js-8-1-tu-bo-qua-khi-thieu-tep-tha.md",
      "title": "3.5b `flp.test.js` (8, 1 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-08, REQ-BIN-05/06",
      "path": [
@@ -6594,8 +6620,8 @@
      ],
      "chars": 731,
      "lines": [
-      57,
-      59
+      60,
+      62
      ],
      "ids": [
       "REQ-BIN-05",
@@ -6604,7 +6630,7 @@
      ]
     },
     {
-     "n": 9,
+     "n": 10,
      "file": "PARSER-TDD/3-6-detect-bundle-test-js-4-req-core-02-req-core.md",
      "title": "3.6 `detect-bundle.test.js` (4) — REQ-CORE-02, REQ-CORE-05",
      "path": [
@@ -6613,8 +6639,8 @@
      ],
      "chars": 299,
      "lines": [
-      60,
-      62
+      63,
+      65
      ],
      "ids": [
       "REQ-CORE-02",
@@ -6622,7 +6648,7 @@
      ]
     },
     {
-     "n": 10,
+     "n": 11,
      "file": "PARSER-TDD/3-7-i18n-test-js-5-req-i18n.md",
      "title": "3.7 `i18n.test.js` (5) — REQ-I18N-*",
      "path": [
@@ -6631,13 +6657,13 @@
      ],
      "chars": 622,
      "lines": [
-      63,
-      65
+      66,
+      68
      ],
      "ids": []
     },
     {
-     "n": 11,
+     "n": 12,
      "file": "PARSER-TDD/4-ma-tran-truy-vet-rut-gon.md",
      "title": "4. Ma trận truy vết (rút gọn)",
      "path": [
@@ -6645,8 +6671,8 @@
      ],
      "chars": 521,
      "lines": [
-      66,
-      76
+      69,
+      79
      ],
      "ids": [
       "REQ-ALS-02",
@@ -6659,7 +6685,7 @@
      ]
     },
     {
-     "n": 12,
+     "n": 13,
      "file": "PARSER-TDD/5-khoang-trong-kiem-thu-can-du-lieu-that-xem-srs.md",
      "title": "5. Khoảng trống kiểm thử (cần dữ liệu thật, xem SRS §6)",
      "path": [
@@ -6667,15 +6693,15 @@
      ],
      "chars": 1135,
      "lines": [
-      77,
-      84
+      80,
+      87
      ],
      "ids": [
       "KPI-01"
      ]
     },
     {
-     "n": 13,
+     "n": 14,
      "file": "PARSER-TDD/6-kiem-thu-thu-cong-trinh-duyet.md",
      "title": "6. Kiểm thử thủ công trình duyệt",
      "path": [
@@ -6683,15 +6709,15 @@
      ],
      "chars": 436,
      "lines": [
-      85,
-      92
+      88,
+      95
      ],
      "ids": [
       "ERR_NO_NOTES"
      ]
     },
     {
-     "n": 14,
+     "n": 15,
      "file": "PARSER-TDD/7-quy-uoc-viet-test-moi.md",
      "title": "7. Quy ước viết test mới",
      "path": [
@@ -6699,13 +6725,13 @@
      ],
      "chars": 383,
      "lines": [
-      93,
-      99
+      96,
+      102
      ],
      "ids": []
     },
     {
-     "n": 15,
+     "n": 16,
      "file": "PARSER-TDD/8-tieu-chi-chap-nhan.md",
      "title": "8. Tiêu chí chấp nhận",
      "path": [
@@ -6713,8 +6739,8 @@
      ],
      "chars": 189,
      "lines": [
-      100,
-      101
+      103,
+      104
      ],
      "ids": []
     }
@@ -6722,7 +6748,7 @@
   },
   "CLOSED-DAW-FORMATS.md": {
    "title": "Logic Pro, Pro Tools, Cubase: định dạng đóng và kế hoạch đọc bằng schema **[ĐỀ XUẤT, D-80]**",
-   "sha1": "7558ff47a7",
+   "sha1": "968bc1455a",
    "chunks": [
     {
      "n": 0,
@@ -6780,12 +6806,16 @@
      "path": [
       "3. Tóm tắt định dạng"
      ],
-     "chars": 5028,
+     "chars": 5903,
      "lines": [
       33,
-      62
+      63
      ],
-     "ids": []
+     "ids": [
+      "WARN_PTX_NOTES_TRIMMED",
+      "WARN_PTX_TEMPO_UNKNOWN",
+      "WARN_TEMPO_FALLBACK"
+     ]
     },
     {
      "n": 4,
@@ -6796,8 +6826,8 @@
      ],
      "chars": 838,
      "lines": [
-      63,
-      75
+      64,
+      76
      ],
      "ids": [
       "WARN_CPR_NO_NOTES",
@@ -6816,8 +6846,8 @@
      ],
      "chars": 1855,
      "lines": [
-      76,
-      91
+      77,
+      92
      ],
      "ids": [
       "ERR_UNSUPPORTED_FORMAT",
@@ -6833,8 +6863,8 @@
      ],
      "chars": 1140,
      "lines": [
-      92,
-      101
+      93,
+      102
      ],
      "ids": [
       "REQ-BIN-07",
@@ -9887,9 +9917,11 @@
    "SRS/req-parser-08-fl-studio-flp-d-62.md",
    "SRS/req-parser-07-tempo-khong-doan-ngam-va-ghi-de-d.md",
    "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
+   "PARSER-SRS/2-dinh-dang-ho-tro.md",
    "PARSER-SRS/3-3-tempo-va-thoi-gian.md",
    "PARSER-SRS/4-ma-loi.md",
    "CLOSED-DAW-FORMATS/1-nguyen-tac-d-80.md",
+   "CLOSED-DAW-FORMATS/3-tom-tat-dinh-dang.md",
    "CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md",
    "SPIKE-2-PARSER/5-trang-thai-hien-tai-tai-lieu-v1-1.md"
   ],
@@ -10354,6 +10386,23 @@
    "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
    "PARSER-SRS/3-8-midi.md"
   ],
+  "WARN_PTX_NOTES_TRIMMED": [
+   "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
+   "PARSER-SRS/4-ma-loi.md",
+   "CLOSED-DAW-FORMATS/3-tom-tat-dinh-dang.md"
+  ],
+  "WARN_PTX_PLACEMENT_SKIPPED": [
+   "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
+   "PARSER-SRS/4-ma-loi.md"
+  ],
+  "WARN_PTX_TEMPO_UNKNOWN": [
+   "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
+   "PARSER-SRS/2-dinh-dang-ho-tro.md",
+   "PARSER-SRS/4-ma-loi.md",
+   "PARSER-TDD/3-5c-protools-test-js-11-2-tu-bo-qua-khi-thieu-t.md",
+   "CLOSED-DAW-FORMATS/3-tom-tat-dinh-dang.md",
+   "CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md"
+  ],
   "WARN_RPP_HANGING_NOTES": [
    "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md"
   ],
@@ -10444,6 +10493,7 @@
   ],
   "REQ-FMT-10": [
    "PARSER-SRS/2-dinh-dang-ho-tro.md",
+   "PARSER-TDD/3-5c-protools-test-js-11-2-tu-bo-qua-khi-thieu-t.md",
    "CLOSED-DAW-FORMATS/6-ke-hoach.md"
   ],
   "REQ-FMT-11": [
@@ -10698,9 +10748,6 @@
    "CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md"
   ],
   "WARN_LOGIC_EVENT_UNKNOWN": [
-   "CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md"
-  ],
-  "WARN_PTX_TEMPO_UNKNOWN": [
    "CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md"
   ]
  }

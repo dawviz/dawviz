@@ -570,6 +570,7 @@ dawviz/
 │  ├─ helpers.mjs
 │  ├─ i18n.test.js
 │  ├─ midi-alp.test.js
+│  ├─ protools.test.js
 │  └─ rpp.test.js
 ├─ AI_CONTEXT.md
 ├─ ARCHITECTURE.md
@@ -637,6 +638,7 @@ GENERATED bởi scripts/gen-builtin-schemas.mjs từ schemas/*.schema.json — k
 
 ```text
 const SCHEMA_FLP   // GENERATED bởi scripts/gen-builtin-schemas.mjs từ schemas/*.schema.json — không sửa tay. Schema nhị phân dựng …
+const SCHEMA_PROTOOLS
 const BUILTIN_SCHEMAS
 ```
 
@@ -4526,6 +4528,7 @@ type SpectrumOut
 - `test/flp.test.js`
 - `test/i18n.test.js`
 - `test/midi-alp.test.js`
+- `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2078 ký hiệu công khai -->
+<!-- 11 thư mục src, 2079 ký hiệu công khai -->

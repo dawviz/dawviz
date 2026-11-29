@@ -19,6 +19,7 @@ export const SUPPORTED = [
   { format: 'als', ext: ['.als'], note: 'Ableton Live: XML thuần hoặc Gzip XML; chỉ đọc Arrangement' },
   { format: 'alp', ext: ['.alp'], note: 'Ableton Live Pack (định dạng "pl-a": các .als gzip + manifest JSON + sample; cũng nhận ZIP)' },
   { format: 'flp', ext: ['.flp'], note: 'FL Studio 12 trở lên: chỉ nốt trong Pattern đặt lên Playlist (schema JSON dựng sẵn, schemas/flp.schema.json)' },
+  { format: 'protools', ext: ['.ptx', '.ptf'], note: 'Avid Pro Tools (PT7 trở lên, little-endian): chỉ track MIDI và nốt; tempo chưa đọc được nên dùng tempo dự phòng có cảnh báo (schema JSON dựng sẵn, schemas/protools.schema.json)' },
   { format: 'rpp', ext: ['.rpp'], note: 'Reaper; MIDI nhúng hoặc file .mid đi kèm' },
   { format: 'dawproject', ext: ['.dawproject'], note: 'Bitwig Studio, Studio One, Cubase...' },
   { format: 'mid', ext: ['.mid', '.midi', '.kar'], note: 'Standard MIDI File (mọi DAW xuất được MIDI); .kar là MIDI karaoke, cùng định dạng, lời nằm trong sự kiện Text/Lyric' },
@@ -41,6 +42,7 @@ export function detectFormat(name, buffer, options = {}) {
       if (kind === 'zip') { const e = readZipDirectory(u8, resolveLimits(options.limits)).find((x) => !x.isDir && /\.flp$/i.test(x.name)); if (e) return { format: 'flp', zipEntry: e, schema: BUILTIN_SCHEMAS.find((x) => x.id === 'flp') }; }
       return bad(`nội dung không bắt đầu bằng FLhd (nhận dạng: ${kind})`);
     }
+    case 'pts': return bad('.pts (Pro Tools 5–6, big-endian) chưa hỗ trợ: hãy mở bằng Pro Tools và xuất MIDI (File > Export > MIDI), hoặc lưu lại thành .ptx');
     case 'bwproject': return bad('.bwproject (Bitwig, nhị phân) chưa hỗ trợ trực tiếp vì chưa có schema: hãy xuất .dawproject (File > Export > DAWproject), hoặc nạp một schema nhị phân qua options.schemas');
     case 'als':
       if (kind === 'gzip' || kind === 'xml') return { format: 'als' };
@@ -59,7 +61,7 @@ export function detectFormat(name, buffer, options = {}) {
   }
 }
 
-const KNOWN_EXT = new Set(['als', 'alp', 'rpp', 'flp', 'dawproject', 'mid', 'midi', 'kar']);
+const KNOWN_EXT = new Set(['als', 'alp', 'rpp', 'flp', 'ptx', 'ptf', 'pts', 'dawproject', 'mid', 'midi', 'kar']);
 
 /**
  * Dò nhanh xem file cần thêm đầu vào nào để giao diện chỉ hiện ô nạp khi thật sự cần (REQ-UI-08):

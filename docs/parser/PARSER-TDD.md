@@ -54,6 +54,9 @@ Ví dụ Bitwig chính thức (149 BPM, 1 track nốt, 9 nốt, vel 100, nốt d
 ### 3.5 `binary.test.js` (9) — REQ-BIN-*
 Schema demo parse đúng + `matchSchema`; không tempo → fallback + cảnh báo; file cụt / magic sai / version sai; `count` 0xFFFFFFFF; schema độc (version, tên cấm, kiểu lạ, biểu thức `process.exit`, `constructor…`, `eval`, `__proto__`, thiếu `ast`); `maxNotes` và mảng không tiến con trỏ; công cụ cấu trúc (switch/when/offset/peek).
 
+### 3.5c `protools.test.js` (11, 2 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-10
+Pro Tools tổng hợp do test tự dựng (header 20 byte + XOR kiểu 5/kiểu 1 + khối `5A` + chunk `MdNLB`): ánh xạ region → chunk → placement (lặp, điểm đầu region ≠ 0, nốt bị cắt đầu), phiên bản PT12/PT8, tempo dự phòng + `WARN_PTX_TEMPO_UNKNOWN`, placement không nối được/âm, không có MIDI, big-endian, kiểu XOR lạ, thiếu khối đầu, tệp cụt, chunk khai khống, `.pts`, toàn byte `0x5A`; schema dựng sẵn khớp tệp JSON; tệp thật (ptformat PT12 + PT8 trong `test/fixtures/third-party/`) tự bỏ qua khi thiếu.
+
 ### 3.5b `flp.test.js` (8, 1 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-08, REQ-BIN-05/06
 FLP tổng hợp do `test/helpers.mjs` dựng (`flp`, `flpEv`, `flpNote`, `flpClip`): ánh xạ pattern→playlist (tick ×10, clip lặp, clip tắt, cắt cuối clip, `startoffset`, tên kênh không bị tên khe mixer đè); clip âm thanh + `WARN_FLP_CLIPS_SKIPPED` + tên dự phòng từ mẫu (cả bố cục clip 60 byte); phiên bản < 12, tệp cụt, blob khai khống, sai magic, không clip; `.flp` dạng ZIP; `probeProject`/ưu tiên schema người dùng; module dựng sẵn khớp JSON. Tệp thật `big roar.flp` (không commit, tự bỏ qua khi thiếu): 128 BPM, 7 kênh, 2.150 nốt, < 2 s. `binary.test.js` có thêm hai test engine (`$last`, `index`, `inner`, `warnings`, `splitNum`, `basename`).
 

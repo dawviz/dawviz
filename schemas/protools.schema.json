@@ -1,0 +1,605 @@
+{
+  "schemaVersion": 1,
+  "id": "protools",
+  "name": "Avid Pro Tools session (.ptx PT10+, .ptf PT7-9; little-endian)",
+  "version": 1,
+  "extensions": [
+    "ptx",
+    "ptf"
+  ],
+  "magic": {
+    "hex": "03",
+    "offset": 0
+  },
+  "endian": "little",
+  "header": {
+    "endian": "little",
+    "fields": [
+      {
+        "name": "bigEndian",
+        "type": "u8",
+        "offset": 17
+      },
+      {
+        "assert": "bigEndian == 0",
+        "message": "Pro Tools: tệp big-endian (PT5–6, .pts) chưa được hỗ trợ"
+      },
+      {
+        "name": "xorType",
+        "type": "u8",
+        "offset": 18
+      },
+      {
+        "assert": "xorType == 1 || xorType == 5",
+        "message": "Pro Tools: kiểu làm rối (XOR) không biết; chỉ nhận 1 (PT7–9) và 5 (PT10+)"
+      },
+      {
+        "name": "seed",
+        "type": "u8",
+        "offset": 19
+      }
+    ]
+  },
+  "transform": {
+    "type": "xorKeystream",
+    "from": 20,
+    "delta": "header.xorType == 5 ? (-modInv256(11, header.seed)) & 255 : modInv256(53, header.seed)",
+    "keyIndexOn": "header.xorType == 5 ? 'page4k' : 'byte'"
+  },
+  "root": {
+    "fields": [
+      {
+        "name": "firstMark",
+        "type": "u8",
+        "offset": 31,
+        "peek": true
+      },
+      {
+        "assert": "firstMark == 90",
+        "message": "Pro Tools: không thấy khối đầu tại 0x1F (không phải phiên Pro Tools hoặc hỏng)"
+      },
+      {
+        "type": "skip",
+        "length": "31"
+      },
+      {
+        "name": "blocks",
+        "type": "array",
+        "of": "Block",
+        "scan": {
+          "lead": "5a",
+          "check": "$remaining >= 9 && $peek[2] == 0 && ($peek[3] + $peek[4] * 256 + $peek[5] * 65536 + $peek[6] * 16777216) >= 2 && ($peek[3] + $peek[4] * 256 + $peek[5] * 65536 + $peek[6] * 16777216) + 7 <= $remaining"
+        }
+      }
+    ]
+  },
+  "types": {
+    "Block": {
+      "fields": [
+        {
+          "type": "skip",
+          "length": "1"
+        },
+        {
+          "name": "btype",
+          "type": "u16"
+        },
+        {
+          "name": "bsize",
+          "type": "u32"
+        },
+        {
+          "name": "ct",
+          "type": "u16"
+        },
+        {
+          "name": "body",
+          "type": "switch",
+          "length": "bsize - 2",
+          "on": "ct == 0x2000 ? 'chunks' : (ct == 0x2634 || ct == 0x2002) ? 'regions' : ct == 0x1058 ? 'tracks' : ($index == 0 && ct == 0x2067) ? 'verx' : ($index == 0 && ct == 3) ? 'verf' : 'skip'",
+          "cases": {
+            "chunks": "ChunksBody",
+            "regions": "RegionsBody",
+            "tracks": "TracksBody",
+            "verx": "VerPtx",
+            "verf": "VerPtf",
+            "skip": "Skip"
+          }
+        }
+      ]
+    },
+    "Skip": {
+      "fields": []
+    },
+    "VerPtx": {
+      "fields": [
+        {
+          "type": "skip",
+          "length": "18"
+        },
+        {
+          "name": "v",
+          "type": "u32"
+        },
+        {
+          "name": "ver",
+          "type": "computed",
+          "expr": "v + 2"
+        }
+      ]
+    },
+    "VerPtf": {
+      "fields": [
+        {
+          "type": "skip",
+          "length": "1"
+        },
+        {
+          "name": "slen",
+          "type": "u32"
+        },
+        {
+          "type": "skip",
+          "length": "slen + 4"
+        },
+        {
+          "name": "ver",
+          "type": "u32"
+        }
+      ]
+    },
+    "ChunksBody": {
+      "fields": [
+        {
+          "name": "chunks",
+          "type": "array",
+          "of": "Chunk",
+          "scan": {
+            "lead": "4d644e4c42"
+          }
+        }
+      ]
+    },
+    "Chunk": {
+      "fields": [
+        {
+          "type": "skip",
+          "length": "11"
+        },
+        {
+          "name": "n",
+          "type": "u32"
+        },
+        {
+          "name": "recs",
+          "type": "array",
+          "of": "Rec",
+          "count": "n"
+        }
+      ]
+    },
+    "Rec": {
+      "fields": [
+        {
+          "name": "pos",
+          "type": "uint",
+          "bytes": 5
+        },
+        {
+          "type": "skip",
+          "length": "3"
+        },
+        {
+          "name": "pitch",
+          "type": "u8"
+        },
+        {
+          "name": "len",
+          "type": "uint",
+          "bytes": 5
+        },
+        {
+          "type": "skip",
+          "length": "3"
+        },
+        {
+          "name": "vel",
+          "type": "u8"
+        },
+        {
+          "type": "skip",
+          "length": "17"
+        },
+        {
+          "name": "rel",
+          "type": "computed",
+          "expr": "pos - 0xE8D4A51000"
+        }
+      ]
+    },
+    "RegionsBody": {
+      "fields": [
+        {
+          "type": "skip",
+          "length": "4"
+        },
+        {
+          "name": "regions",
+          "type": "array",
+          "of": "RegionBlk",
+          "scan": {
+            "lead": "5a",
+            "check": "$remaining >= 9 && $peek[2] == 0 && (($peek[7] == 51 && $peek[8] == 38) || ($peek[7] == 1 && $peek[8] == 32)) && ($peek[3] + $peek[4] * 256 + $peek[5] * 65536 + $peek[6] * 16777216) >= 2 && ($peek[3] + $peek[4] * 256 + $peek[5] * 65536 + $peek[6] * 16777216) + 7 <= $remaining"
+          }
+        }
+      ]
+    },
+    "RegionBlk": {
+      "fields": [
+        {
+          "type": "skip",
+          "length": "1"
+        },
+        {
+          "name": "btype",
+          "type": "u16"
+        },
+        {
+          "name": "bsize",
+          "type": "u32"
+        },
+        {
+          "name": "ct",
+          "type": "u16"
+        },
+        {
+          "name": "body",
+          "type": "RegionBody",
+          "length": "bsize - 2"
+        }
+      ]
+    },
+    "RegionBody": {
+      "fields": [
+        {
+          "name": "kmark",
+          "type": "u8"
+        },
+        {
+          "assert": "kmark == 90",
+          "message": "Pro Tools: mục region không bắt đầu bằng khối con"
+        },
+        {
+          "type": "skip",
+          "length": "2"
+        },
+        {
+          "name": "ksize",
+          "type": "u32"
+        },
+        {
+          "name": "kid",
+          "type": "RegionKid",
+          "length": "ksize"
+        },
+        {
+          "name": "chunk",
+          "type": "u32"
+        },
+        {
+          "name": "ofs",
+          "type": "computed",
+          "expr": "kid.nb == 5 ? kid.raw - 0xE8D4A51000 : 0"
+        }
+      ]
+    },
+    "TracksBody": {
+      "fields": [
+        {
+          "type": "skip",
+          "length": "4"
+        },
+        {
+          "name": "tracks",
+          "type": "array",
+          "of": "TrkBlk",
+          "scan": {
+            "lead": "5a",
+            "check": "$remaining >= 9 && $peek[2] == 0 && (($peek[7] == 87 && $peek[8] == 16)) && ($peek[3] + $peek[4] * 256 + $peek[5] * 65536 + $peek[6] * 16777216) >= 2 && ($peek[3] + $peek[4] * 256 + $peek[5] * 65536 + $peek[6] * 16777216) + 7 <= $remaining"
+          }
+        }
+      ]
+    },
+    "TrkBlk": {
+      "fields": [
+        {
+          "type": "skip",
+          "length": "1"
+        },
+        {
+          "name": "btype",
+          "type": "u16"
+        },
+        {
+          "name": "bsize",
+          "type": "u32"
+        },
+        {
+          "name": "ct",
+          "type": "u16"
+        },
+        {
+          "name": "body",
+          "type": "TrkBody",
+          "length": "bsize - 2"
+        }
+      ]
+    },
+    "TrkBody": {
+      "fields": [
+        {
+          "name": "nlen",
+          "type": "u32"
+        },
+        {
+          "name": "name",
+          "type": "utf8",
+          "length": "nlen"
+        },
+        {
+          "type": "skip",
+          "length": "4"
+        },
+        {
+          "name": "wraps",
+          "type": "array",
+          "of": "WrapBlk",
+          "scan": {
+            "lead": "5a",
+            "check": "$remaining >= 9 && $peek[2] == 0 && (($peek[7] == 86 && $peek[8] == 16)) && ($peek[3] + $peek[4] * 256 + $peek[5] * 65536 + $peek[6] * 16777216) >= 2 && ($peek[3] + $peek[4] * 256 + $peek[5] * 65536 + $peek[6] * 16777216) + 7 <= $remaining"
+          }
+        }
+      ]
+    },
+    "WrapBlk": {
+      "fields": [
+        {
+          "type": "skip",
+          "length": "1"
+        },
+        {
+          "name": "btype",
+          "type": "u16"
+        },
+        {
+          "name": "bsize",
+          "type": "u32"
+        },
+        {
+          "name": "ct",
+          "type": "u16"
+        },
+        {
+          "name": "body",
+          "type": "WrapBody",
+          "length": "bsize - 2"
+        }
+      ]
+    },
+    "WrapBody": {
+      "fields": [
+        {
+          "name": "places",
+          "type": "array",
+          "of": "PlBlk",
+          "scan": {
+            "lead": "5a",
+            "check": "$remaining >= 9 && $peek[2] == 0 && (($peek[7] == 79 && $peek[8] == 16)) && ($peek[3] + $peek[4] * 256 + $peek[5] * 65536 + $peek[6] * 16777216) >= 2 && ($peek[3] + $peek[4] * 256 + $peek[5] * 65536 + $peek[6] * 16777216) + 7 <= $remaining"
+          }
+        }
+      ]
+    },
+    "PlBlk": {
+      "fields": [
+        {
+          "type": "skip",
+          "length": "1"
+        },
+        {
+          "name": "btype",
+          "type": "u16"
+        },
+        {
+          "name": "bsize",
+          "type": "u32"
+        },
+        {
+          "name": "ct",
+          "type": "u16"
+        },
+        {
+          "name": "body",
+          "type": "PlBody",
+          "length": "bsize - 2"
+        }
+      ]
+    },
+    "PlBody": {
+      "fields": [
+        {
+          "type": "skip",
+          "length": "2"
+        },
+        {
+          "name": "region",
+          "type": "u32"
+        },
+        {
+          "type": "skip",
+          "length": "1"
+        },
+        {
+          "name": "pos",
+          "type": "uint",
+          "bytes": 5
+        },
+        {
+          "name": "start",
+          "type": "computed",
+          "expr": "pos - 0xE8D4A51000"
+        }
+      ]
+    },
+    "RegionKid": {
+      "fields": [
+        {
+          "type": "skip",
+          "length": "2"
+        },
+        {
+          "name": "nlen",
+          "type": "u32"
+        },
+        {
+          "type": "skip",
+          "length": "nlen"
+        },
+        {
+          "name": "d",
+          "type": "bytes",
+          "length": "5"
+        },
+        {
+          "name": "nb",
+          "type": "computed",
+          "expr": "(d[1] >> 4) & 15"
+        },
+        {
+          "name": "raw",
+          "type": "uint",
+          "bytes": "nb"
+        }
+      ]
+    }
+  },
+  "ast": {
+    "sourceFormat": "protools",
+    "sourceVersion": "blocks[0].body.ver ? 'PT' + blocks[0].body.ver : 'PT'",
+    "ppq": "960000",
+    "timeUnit": "ticks",
+    "index": {
+      "chunks": {
+        "each": "blocks",
+        "as": "b",
+        "filter": "b.ct == 0x2000",
+        "inner": {
+          "each": "b.body.chunks",
+          "as": "c"
+        },
+        "list": true,
+        "value": "c"
+      },
+      "regions": {
+        "each": "blocks",
+        "as": "b",
+        "filter": "b.ct == 0x2634 || b.ct == 0x2002",
+        "inner": {
+          "each": "b.body.regions",
+          "as": "rg"
+        },
+        "list": true,
+        "value": "rg.body"
+      },
+      "skippedPlacements": {
+        "each": "blocks",
+        "as": "b",
+        "filter": "b.ct == 0x1058",
+        "inner": {
+          "each": "b.body.tracks",
+          "as": "t",
+          "inner": {
+            "each": "t.body.wraps",
+            "as": "w",
+            "inner": {
+              "each": "w.body.places",
+              "as": "pl",
+              "filter": "pl.body.start < 0 || !regions[pl.body.region] || !chunks[regions[pl.body.region].chunk]"
+            }
+          }
+        },
+        "list": true,
+        "value": "pl.body.start"
+      },
+      "trimmedNotes": {
+        "each": "blocks",
+        "as": "b",
+        "filter": "b.ct == 0x1058",
+        "inner": {
+          "each": "b.body.tracks",
+          "as": "t",
+          "inner": {
+            "each": "t.body.wraps",
+            "as": "w",
+            "inner": {
+              "each": "w.body.places",
+              "as": "pl",
+              "filter": "pl.body.start >= 0 && !!regions[pl.body.region] && !!chunks[regions[pl.body.region].chunk]",
+              "inner": {
+                "each": "chunks[regions[pl.body.region].chunk].recs",
+                "as": "r",
+                "filter": "r.rel < regions[pl.body.region].ofs"
+              }
+            }
+          }
+        },
+        "list": true,
+        "value": "r.rel"
+      }
+    },
+    "tracks": {
+      "each": "blocks",
+      "as": "b",
+      "filter": "b.ct == 0x1058",
+      "inner": {
+        "each": "b.body.tracks",
+        "as": "t"
+      },
+      "name": "t.body.name",
+      "notes": {
+        "each": "t.body.wraps",
+        "as": "w",
+        "inner": {
+          "each": "w.body.places",
+          "as": "pl",
+          "filter": "pl.body.start >= 0",
+          "inner": {
+            "each": "chunks[regions[pl.body.region].chunk].recs",
+            "as": "r",
+            "filter": "r.rel >= regions[pl.body.region].ofs"
+          }
+        },
+        "pitch": "r.pitch",
+        "startTick": "pl.body.start + r.rel - regions[pl.body.region].ofs",
+        "durationTick": "r.len",
+        "velocity": "r.vel"
+      }
+    },
+    "warnings": [
+      {
+        "when": "true",
+        "code": "WARN_PTX_TEMPO_UNKNOWN",
+        "message": "Pro Tools tempo and time signature are not decoded; note positions are exact in beats, but seconds use the fallback tempo."
+      },
+      {
+        "when": "len(skippedPlacements) > 0",
+        "code": "WARN_PTX_PLACEMENT_SKIPPED",
+        "message": "Some MIDI placements were skipped (negative position or unknown region)."
+      },
+      {
+        "when": "len(trimmedNotes) > 0",
+        "code": "WARN_PTX_NOTES_TRIMMED",
+        "message": "Some notes lie before the start of their region and were left out."
+      }
+    ]
+  }
+}
