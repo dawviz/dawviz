@@ -446,7 +446,7 @@ Nguồn: `docs/parser/PARSER-SRS.md` · [thứ tự đọc](docs/split/PARSER-SR
 - [3. Yêu cầu chức năng › 3.6 Reaper (.rpp) — VERIFY](docs/split/PARSER-SRS/3-6-reaper-rpp-verify.md) · 4.6k
 - [3. Yêu cầu chức năng › 3.7 DAWproject](docs/split/PARSER-SRS/3-7-dawproject.md) · 0.7k
 - [3. Yêu cầu chức năng › 3.8 MIDI](docs/split/PARSER-SRS/3-8-midi.md) · 0.4k
-- [3. Yêu cầu chức năng › 3.9 Binary theo schema](docs/split/PARSER-SRS/3-9-binary-theo-schema.md) · 2.1k
+- [3. Yêu cầu chức năng › 3.9 Binary theo schema](docs/split/PARSER-SRS/3-9-binary-theo-schema.md) · 3.2k
 - [3. Yêu cầu chức năng › 3.10 So sánh kiểm chứng (KPI-01)](docs/split/PARSER-SRS/3-10-so-sanh-kiem-chung-kpi-01.md) · 0.3k
 - [4. Mã lỗi](docs/split/PARSER-SRS/4-ma-loi.md) · 1.0k
 - [5. Yêu cầu phi chức năng](docs/split/PARSER-SRS/5-yeu-cau-phi-chuc-nang.md) · 0.3k
@@ -501,7 +501,7 @@ Nguồn: `docs/parser/CLOSED-DAW-FORMATS.md` · [thứ tự đọc](docs/split/C
 - [2. Nguồn đã kiểm (2026-11-29)](docs/split/CLOSED-DAW-FORMATS/2-nguon-da-kiem-2026-11-29.md) · 2.3k
 - [3. Tóm tắt định dạng](docs/split/CLOSED-DAW-FORMATS/3-tom-tat-dinh-dang.md) · 5.0k
 - [4. Ánh xạ vào AST](docs/split/CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md) · 0.8k
-- [5. Engine nhị phân: phần cần thêm (T-150)](docs/split/CLOSED-DAW-FORMATS/5-engine-nhi-phan-phan-can-them-t-150.md) · 1.5k
+- [5. Engine nhị phân: phần cần thêm (T-150)](docs/split/CLOSED-DAW-FORMATS/5-engine-nhi-phan-phan-can-them-t-150.md) · 1.9k
 - [6. Kế hoạch](docs/split/CLOSED-DAW-FORMATS/6-ke-hoach.md) · 1.1k
 
 ### I18N.md — Đa ngôn ngữ (i18n) và đóng góp bản dịch / Localization & translation guide

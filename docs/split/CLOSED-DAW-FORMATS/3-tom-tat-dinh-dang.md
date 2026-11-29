@@ -5,7 +5,7 @@ section: "3. Tóm tắt định dạng"
 path: "3. Tóm tắt định dạng"
 chunk: 3-tom-tat-dinh-dang.md
 source_lines: 33-62
-source_sha1: f3f6514134
+source_sha1: 7558ff47a7
 ids: []
 ---
 ## 3. Tóm tắt định dạng

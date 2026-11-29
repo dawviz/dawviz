@@ -5,7 +5,7 @@ section: "4. Ánh xạ vào AST"
 path: "4. Ánh xạ vào AST"
 chunk: 4-anh-xa-vao-ast.md
 source_lines: 63-75
-source_sha1: f3f6514134
+source_sha1: 7558ff47a7
 ids: [WARN_CPR_NO_NOTES, WARN_LOGIC_ALTERNATIVES, WARN_LOGIC_EVENT_UNKNOWN, WARN_PTX_TEMPO_UNKNOWN, WARN_TEMPO_FALLBACK]
 ---
 ## 4. Ánh xạ vào AST

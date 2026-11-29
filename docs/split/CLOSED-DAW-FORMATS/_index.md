@@ -1,6 +1,6 @@
 # Chỉ mục CLOSED-DAW-FORMATS.md — Logic Pro, Pro Tools, Cubase: định dạng đóng và kế hoạch đọc bằng schema **[ĐỀ XUẤT, D-80]**
 
-nguồn: `CLOSED-DAW-FORMATS.md` (sha1 f3f6514134)
+nguồn: `CLOSED-DAW-FORMATS.md` (sha1 7558ff47a7)
 
 | # | Mục | File | Ký tự | ID |
 |---|---|---|---|---|
@@ -9,5 +9,5 @@ nguồn: `CLOSED-DAW-FORMATS.md` (sha1 f3f6514134)
 | 2 | 2. Nguồn đã kiểm (2026-11-29) | [2-nguon-da-kiem-2026-11-29.md](2-nguon-da-kiem-2026-11-29.md) | 2260 |  |
 | 3 | 3. Tóm tắt định dạng | [3-tom-tat-dinh-dang.md](3-tom-tat-dinh-dang.md) | 5028 |  |
 | 4 | 4. Ánh xạ vào AST | [4-anh-xa-vao-ast.md](4-anh-xa-vao-ast.md) | 838 | WARN_CPR_NO_NOTES, WARN_LOGIC_ALTERNATIVES, WARN_LOGIC_EVENT_UNKNOWN, WARN_PTX_TEMPO_UNKNOWN, WARN_TEMPO_FALLBACK |
-| 5 | 5. Engine nhị phân: phần cần thêm (T-150) | [5-engine-nhi-phan-phan-can-them-t-150.md](5-engine-nhi-phan-phan-can-them-t-150.md) | 1482 | REQ-BIN-02 |
+| 5 | 5. Engine nhị phân: phần cần thêm (T-150) | [5-engine-nhi-phan-phan-can-them-t-150.md](5-engine-nhi-phan-phan-can-them-t-150.md) | 1855 | ERR_UNSUPPORTED_FORMAT, REQ-BIN-02 |
 | 6 | 6. Kế hoạch | [6-ke-hoach.md](6-ke-hoach.md) | 1140 | REQ-BIN-07, REQ-FMT-09, REQ-FMT-10, REQ-FMT-11, WARN_CPR_NO_NOTES |

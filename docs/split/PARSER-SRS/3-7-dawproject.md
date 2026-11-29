@@ -5,7 +5,7 @@ section: "3.7 DAWproject"
 path: "3. Yêu cầu chức năng > 3.7 DAWproject"
 chunk: 3-7-dawproject.md
 source_lines: 93-99
-source_sha1: 70ff5221d4
+source_sha1: 84d03af5ab
 ids: [ERR_ARCHIVE_INVALID, REQ-DAWP-01, REQ-DAWP-02, REQ-DAWP-03, REQ-DAWP-04, REQ-DAWP-05, WARN_TIME_UNIT_MIXED]
 ---
 ### 3.7 DAWproject

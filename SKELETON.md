@@ -561,6 +561,7 @@ dawviz/
 ├─ test/   # test của thư viện parser
 │  ├─ fixtures/   # tệp mẫu
 │  ├─ als.test.js
+│  ├─ binary-closed.test.js
 │  ├─ binary.test.js
 │  ├─ cues-automation.test.js
 │  ├─ dawproject.test.js
@@ -626,6 +627,7 @@ Parser nhị phân khai báo: một file JSON mô tả cấu trúc byte + cách 
 function validateSchema(schema)   // ======================= kiểm tra schema =======================
 function readBinary(buffer, schema, options = {})
 function matchSchema(fileName, u8, schemas = [])   // Chọn schema theo phần mở rộng + magic.
+function globMatch(pat, s)   // ======================= container ZIP ======================= Khớp đường dẫn: * = một đoạn (không '/'), ** = …
 async function parseBinaryWithSchema(buffer, schema, options = {})   // ======================= ánh xạ sang AST =======================
 ```
 
@@ -643,7 +645,7 @@ const BUILTIN_SCHEMAS
 Cổng vào của @dawviz/parser-binary: đọc tệp nhị phân theo JSON schema.
 
 ```text
-re-export { parseBinaryWithSchema, readBinary, validateSchema, matchSchema } from './binary.js'
+re-export { parseBinaryWithSchema, readBinary, validateSchema, matchSchema, globMatch } from './binary.js'
 re-export { BUILTIN_SCHEMAS } from './builtin-schemas.js'
 ```
 
@@ -4516,6 +4518,7 @@ type SpectrumOut
 - `packages/render-core/test/visibility.test.ts`
 - `packages/render-core/test/widgetmotion.test.ts`
 - `test/als.test.js`
+- `test/binary-closed.test.js`
 - `test/binary.test.js`
 - `test/cues-automation.test.js`
 - `test/dawproject.test.js`
@@ -4525,4 +4528,4 @@ type SpectrumOut
 - `test/midi-alp.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2077 ký hiệu công khai -->
+<!-- 11 thư mục src, 2078 ký hiệu công khai -->

@@ -1,6 +1,6 @@
 # Chỉ mục PARSER-SRS.md — SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer
 
-nguồn: `PARSER-SRS.md` (sha1 70ff5221d4)
+nguồn: `PARSER-SRS.md` (sha1 84d03af5ab)
 
 | # | Mục | File | Ký tự | ID |
 |---|---|---|---|---|
@@ -15,7 +15,7 @@ nguồn: `PARSER-SRS.md` (sha1 70ff5221d4)
 | 8 | 3. Yêu cầu chức năng > 3.6 Reaper (.rpp) — VERIFY | [3-6-reaper-rpp-verify.md](3-6-reaper-rpp-verify.md) | 4641 | ERR_NO_NOTES, REQ-AUTO-01, REQ-AUTO-02, REQ-AUTO-03, REQ-GRAPHICS-06, REQ-RPP-01… |
 | 9 | 3. Yêu cầu chức năng > 3.7 DAWproject | [3-7-dawproject.md](3-7-dawproject.md) | 741 | ERR_ARCHIVE_INVALID, REQ-DAWP-01, REQ-DAWP-02, REQ-DAWP-03, REQ-DAWP-04, REQ-DAWP-05… |
 | 10 | 3. Yêu cầu chức năng > 3.8 MIDI | [3-8-midi.md](3-8-midi.md) | 419 | ERR_UNSUPPORTED_FORMAT, REQ-MIDI-01, REQ-MIDI-02, REQ-MIDI-03, WARN_MIDI_HANGING_NOTES, WARN_MIDI_TRUNCATED |
-| 11 | 3. Yêu cầu chức năng > 3.9 Binary theo schema | [3-9-binary-theo-schema.md](3-9-binary-theo-schema.md) | 2089 | D-62, D-80, ERR_SCHEMA_INVALID, ERR_UNSUPPORTED_FORMAT, REQ-BIN-01, REQ-BIN-02… |
+| 11 | 3. Yêu cầu chức năng > 3.9 Binary theo schema | [3-9-binary-theo-schema.md](3-9-binary-theo-schema.md) | 3164 | D-62, D-80, ERR_SCHEMA_INVALID, ERR_UNSUPPORTED_FORMAT, REQ-BIN-01, REQ-BIN-02… |
 | 12 | 3. Yêu cầu chức năng > 3.10 So sánh kiểm chứng (KPI-01) | [3-10-so-sanh-kiem-chung-kpi-01.md](3-10-so-sanh-kiem-chung-kpi-01.md) | 287 | KPI-01, REQ-CMP-01 |
 | 13 | 4. Mã lỗi | [4-ma-loi.md](4-ma-loi.md) | 1033 | ERR_ARCHIVE_INVALID, ERR_ARCHIVE_TOO_LARGE, ERR_AST_INVALID, ERR_AST_TOO_LARGE, ERR_FILE_TOO_LARGE, ERR_NO_NOTES… |
 | 14 | 5. Yêu cầu phi chức năng | [5-yeu-cau-phi-chuc-nang.md](5-yeu-cau-phi-chuc-nang.md) | 310 | REQ-NFR-01, REQ-NFR-02, REQ-NFR-03 |

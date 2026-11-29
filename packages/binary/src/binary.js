@@ -2,11 +2,12 @@
 // An toàn theo R-05/D-18: KHÔNG eval/new Function; biểu thức do bộ phân tích riêng đánh giá, chỉ dùng danh sách hàm trắng,
 // có giới hạn độ sâu, số nút, số phép tính, và mọi đọc byte đều bị chặn trong "vùng" (region) hợp lệ.
 // Xem schemas/README.md để biết đặc tả đầy đủ.
-import { fail, warn, resolveLimits, toU8, PPQ, buildAST, normalizeTempoOverride, makeTempoMap, tickToSec } from '@dawviz/parser-core';
+import { fail, warn, resolveLimits, toU8, PPQ, buildAST, normalizeTempoOverride, makeTempoMap, tickToSec, sniff, readZipDirectory, extractEntry } from '@dawviz/parser-core';
 
 const NAME_RE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const FORBIDDEN = new Set(['__proto__', 'constructor', 'prototype']);
 const INT = { u8: [1, 'Uint8'], i8: [1, 'Int8'], u16: [2, 'Uint16'], i16: [2, 'Int16'], u32: [4, 'Uint32'], i32: [4, 'Int32'], f32: [4, 'Float32'], f64: [8, 'Float64'], u64: [8, 'BigUint64'], i64: [8, 'BigInt64'] };
+const MAX_RTF_TEXT = 256;
 const STRINGS = { ascii: 'latin1', latin1: 'latin1', utf8: 'utf-8', utf16le: 'utf-16le', utf16be: 'utf-16be' };
 const sbad = (m, p) => fail('ERR_SCHEMA_INVALID', p ? `${m} (tại ${p})` : m);
 
@@ -22,7 +23,52 @@ const FUNCS = {
   splitNum: (s, sep, i) => (typeof s === 'string' && typeof sep === 'string' && sep ? Number(s.split(sep)[i]) : NaN),
   // basename("C:\\a\\kick.wav") -> "kick" (tên tệp không đuôi, cho tên track dự phòng)
   basename: (s) => (typeof s === 'string' ? s.split(/[\\/]/).pop().replace(/\.[^.]*$/, '') : ''),
+  // modInv256(mul, seed) -> i nhỏ nhất 0..255 sao cho (i*mul)&0xFF == seed&0xFF; -1 nếu không có (khoá XOR của Pro Tools)
+  modInv256: (mul, seed) => { const m = Number(mul), s = Number(seed); if (!Number.isInteger(m) || !Number.isInteger(s)) return -1; for (let i = 0; i < 256; i++) if (((i * m) & 0xff) === (s & 0xff)) return i; return -1; },
+  // rtfText(s): chữ cuối cùng trước dấu "}" cuối của RTF Cocoa (bỏ control word và nhóm), ≤ 256 ký tự
+  rtfText: (s) => rtfText(s),
 };
+// hàm cần bộ đệm đang đọc (budget.u8) và ngân sách: gọi dạng CTX_FUNCS[tên](budget, ...đối số)
+const CTX_FUNCS = {
+  // find(hex, from, to) -> vị trí đầu tiên của mẫu hằng 1–32 byte trong [from, to) trên bộ đệm đang đọc (đã giải transform), hoặc -1
+  find: (budget, hex, from, to) => {
+    const pat = hexBytes(hex, 'find');
+    const u8 = budget.u8;
+    if (!u8 || !Number.isInteger(from) || !Number.isInteger(to)) return -1;
+    const lo = Math.max(0, from), last = Math.min(to, u8.length) - pat.length;
+    if (lo > last) return -1;
+    if ((budget.ops -= last - lo + 1) < 0) fail('ERR_AST_TOO_LARGE', 'vượt giới hạn số phép tính biểu thức (find)');
+    for (let i = lo; i <= last; i++) { let k = 0; while (k < pat.length && u8[i + k] === pat[k]) k++; if (k === pat.length) return i; }
+    return -1;
+  },
+};
+const hexCache = new Map();
+/** Mẫu hex hằng: 1–32 byte, ví dụ "5a0120"; sai -> ERR_AST_INVALID */
+function hexBytes(hex, what) {
+  if (typeof hex === 'string' && hexCache.has(hex)) return hexCache.get(hex);
+  if (typeof hex !== 'string' || !/^(?:[0-9a-fA-F]{2}){1,32}$/.test(hex)) fail('ERR_AST_INVALID', what + ': mẫu hex phải gồm 1–32 byte (' + JSON.stringify(hex) + ')');
+  const b = Uint8Array.from(hex.match(/../g), (h) => parseInt(h, 16));
+  hexCache.set(hex, b);
+  return b;
+}
+function rtfText(s) {
+  if (s instanceof Uint8Array) s = new TextDecoder('latin1').decode(s.subarray(0, 65536));
+  if (typeof s !== 'string') return '';
+  if (s.length > 65536) s = s.slice(0, 65536);
+  const br = []; // vị trí dấu nhóm thật (bỏ qua \{ \} \\)
+  for (let i = 0; i < s.length; i++) { const ch = s[i]; if (ch === '\\') i++; else if (ch === '{' || ch === '}') br.push(i); }
+  const last = br.length ? br[br.length - 1] : -1;
+  const end = last >= 0 && s[last] === '}' ? last : s.length;
+  const prev = last >= 0 && s[last] === '}' ? (br.length > 1 ? br[br.length - 2] : -1) : last;
+  const t = s.slice(prev + 1, end)
+    .replace(/\\'([0-9a-fA-F]{2})/g, (_, h) => String.fromCharCode(parseInt(h, 16)))
+    .replace(/\\u(-?\d{1,6})\??/g, (_, d) => String.fromCharCode((Number(d) + 65536) & 0xffff))
+    .replace(/\\([\\{}])/g, (_, c) => (c === '\\' ? '\x01' : c === '{' ? '\x02' : '\x03'))
+    .replace(/\\[A-Za-z]+-?\d* ?/g, '')
+    .replace(/\\[^A-Za-z]/g, '')
+    .replace(/\r?\n/g, '').replace(/\x01/g, '\\').replace(/\x02/g, '{').replace(/\x03/g, '}');
+  return t.trim().slice(0, MAX_RTF_TEXT);
+}
 const cache = new Map();
 
 function tokenizeExpr(src) {
@@ -65,7 +111,7 @@ function compileExpr(src) {
     if (t.t === 'i') {
       if (t.v === 'true') return { k: 'lit', v: true };
       if (t.v === 'false') return { k: 'lit', v: false };
-      if (isOp('(')) { if (!Object.hasOwn(FUNCS, t.v)) sbad(`hàm "${t.v}" không nằm trong danh sách trắng`); p++; const args = []; if (!isOp(')')) { do { args.push(ternary()); } while (isOp(',') && ++p); } eat(')'); return { k: 'call', f: t.v, args }; }
+      if (isOp('(')) { if (!Object.hasOwn(FUNCS, t.v) && !Object.hasOwn(CTX_FUNCS, t.v)) sbad('hàm "' + t.v + '" không nằm trong danh sách trắng'); p++; const args = []; if (!isOp(')')) { do { args.push(ternary()); } while (isOp(',') && ++p); } eat(')'); if (t.v === 'find' && args[0] && args[0].k === 'lit') { try { hexBytes(args[0].v, 'find'); } catch { sbad('biểu thức ' + JSON.stringify(src) + ': mẫu của find phải là hex 1–32 byte'); } } return { k: 'call', f: t.v, args }; }
       if (FORBIDDEN.has(t.v)) sbad(`tên bị cấm: ${t.v}`);
       return { k: 'id', n: t.v };
     }
@@ -107,7 +153,7 @@ function evalNode(n, scope, budget) {
     case 'idx': { const o = evalNode(n.o, scope, budget), i = evalNode(n.i, scope, budget); return o instanceof Map ? o.get(i) : Array.isArray(o) || ArrayBuffer.isView(o) ? o[i] : undefined; }
     case 'un': { const v = evalNode(n.e, scope, budget); return n.op === '-' ? -v : n.op === '!' ? !v : ~v; }
     case 'if': return evalNode(n.c, scope, budget) ? evalNode(n.a, scope, budget) : evalNode(n.b, scope, budget);
-    case 'call': return FUNCS[n.f](...n.args.map((a) => evalNode(a, scope, budget)));
+    case 'call': { const args = n.args.map((a) => evalNode(a, scope, budget)); return Object.hasOwn(CTX_FUNCS, n.f) ? CTX_FUNCS[n.f](budget, ...args) : FUNCS[n.f](...args); }
     case 'bin': {
       if (n.op === '&&') { const l = evalNode(n.l, scope, budget); return l ? evalNode(n.r, scope, budget) : l; }
       if (n.op === '||') { const l = evalNode(n.l, scope, budget); return l ? l : evalNode(n.r, scope, budget); }
@@ -126,7 +172,7 @@ export function validateSchema(schema) {
   const types = schema.types || {};
   for (const k of Object.keys(types)) { if (!NAME_RE.test(k) || FORBIDDEN.has(k)) sbad(`tên kiểu không hợp lệ: ${k}`); if (!Array.isArray(types[k].fields)) sbad(`kiểu ${k} thiếu fields`); }
   const checkType = (t, path) => {
-    if (typeof t === 'string') { if (!(t in INT) && !(t in STRINGS) && !['vlq', 'leb128', 'cstring', 'bytes', 'skip', 'computed', 'struct', 'array', 'switch'].includes(t) && !Object.hasOwn(types, t)) sbad(`kiểu không biết: ${t}`, path); }
+    if (typeof t === 'string') { if (!(t in INT) && !(t in STRINGS) && !['vlq', 'leb128', 'cstring', 'bytes', 'skip', 'computed', 'struct', 'array', 'switch', 'uint'].includes(t) && !Object.hasOwn(types, t)) sbad(`kiểu không biết: ${t}`, path); }
     else if (t && typeof t === 'object') checkField(t, path, true); else sbad('đặc tả kiểu không hợp lệ', path);
   };
   const checkField = (f, path, anon = false) => {
@@ -134,13 +180,41 @@ export function validateSchema(schema) {
     if (!anon && !(f.type === 'skip' && f.name === undefined)) { if (typeof f.name !== 'string' || !NAME_RE.test(f.name) || FORBIDDEN.has(f.name)) sbad(`tên trường không hợp lệ: ${JSON.stringify(f.name)}`, path); }
     checkType(f.type, `${path}.type`);
     for (const k of ['length', 'count', 'when', 'offset', 'expr', 'on', 'size']) if (f[k] !== undefined) compileExpr(f[k]);
+    if (f.type === 'uint') { if (f.bytes === undefined) sbad('uint cần "bytes" (số hoặc biểu thức, 1–6)', path); compileExpr(f.bytes); }
     if (f.endian !== undefined && !['big', 'little'].includes(f.endian)) sbad('endian phải là big|little', path);
     if (f.type === 'struct' && !Array.isArray(f.fields)) sbad('struct cần fields', path);
-    if (f.type === 'array') { if (f.of === undefined) sbad('array cần "of"', path); checkType(f.of, `${path}.of`); if (f.count === undefined && f.until === undefined && f.size === undefined) sbad('array cần count, size hoặc until', path); if (typeof f.until === 'string' && f.until !== 'end') compileExpr(f.until); }
+    if (f.type === 'array') { if (f.of === undefined) sbad('array cần "of"', path); checkType(f.of, `${path}.of`); if (f.scan !== undefined) checkScan(f, path); else if (f.count === undefined && f.until === undefined && f.size === undefined) sbad('array cần count, size, until hoặc scan', path); if (typeof f.until === 'string' && f.until !== 'end') compileExpr(f.until); }
     if (f.type === 'switch') { if (f.on === undefined || !f.cases) sbad('switch cần on và cases', path); for (const [k, v] of Object.entries(f.cases)) checkType(v, `${path}.cases.${k}`); if (f.default !== undefined) checkType(f.default, `${path}.default`); }
     if (f.type === 'computed' && f.expr === undefined) sbad('computed cần expr', path);
     if (f.fields) f.fields.forEach((x, i) => checkField(x, `${path}.fields[${i}]`));
   };
+  const checkScan = (f, path) => {
+    const s = f.scan;
+    if (!s || typeof s !== 'object' || Array.isArray(s)) sbad('scan phải là object {lead, check?, skip?}', path);
+    try { hexBytes(s.lead, 'scan.lead'); } catch { sbad('scan.lead phải là hex 1–32 byte', path); }
+    if (s.check !== undefined) compileExpr(s.check);
+    if (s.skip !== undefined) compileExpr(s.skip);
+    if (f.count !== undefined || f.until !== undefined || f.size !== undefined) sbad('scan không đi kèm count/size/until', path);
+  };
+  if (schema.header !== undefined) {
+    if (!schema.header || !Array.isArray(schema.header.fields)) sbad('header cần fields[]');
+    if (schema.header.endian !== undefined && !['big', 'little'].includes(schema.header.endian)) sbad('header.endian phải là big|little');
+    schema.header.fields.forEach((f, i) => checkField(f, 'header.fields[' + i + ']'));
+  }
+  if (schema.transform !== undefined) {
+    const t = schema.transform;
+    if (!t || typeof t !== 'object' || Array.isArray(t) || t.type !== 'xorKeystream') sbad('transform.type phải là "xorKeystream"');
+    if (!schema.header) sbad('transform cần mục "header" (đọc trước trên byte gốc)');
+    if (t.delta === undefined) sbad('transform.delta là bắt buộc');
+    compileExpr(t.delta); if (t.from !== undefined) compileExpr(t.from);
+    if (t.keyIndex !== undefined && !['byte', 'page4k'].includes(t.keyIndex)) sbad('transform.keyIndex phải là byte|page4k');
+  }
+  if (schema.container !== undefined) {
+    const z = schema.container && schema.container.zip;
+    if (!z || typeof z !== 'object' || typeof z.match !== 'string' || !z.match || z.match.length > 256) sbad('container.zip.match phải là mẫu đường dẫn (1–256 ký tự)');
+    if (z.exclude !== undefined && (!Array.isArray(z.exclude) || z.exclude.length > 16 || z.exclude.some((x) => typeof x !== 'string' || !x || x.length > 256))) sbad('container.zip.exclude phải là mảng ≤ 16 mẫu');
+    if (z.pick !== undefined && !['first', 'shortest'].includes(z.pick)) sbad('container.zip.pick phải là first|shortest');
+  }
   schema.root.fields.forEach((f, i) => checkField(f, `root.fields[${i}]`));
   for (const [k, t] of Object.entries(types)) t.fields.forEach((f, i) => checkField(f, `types.${k}.fields[${i}]`));
   if (schema.ast) validateMapping(schema.ast);
@@ -176,7 +250,7 @@ function validateMapping(a) {
 
 // ======================= đọc nhị phân =======================
 class Ctx {
-  constructor(u8, limits) { this.u8 = u8; this.dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength); this.pos = 0; this.limits = limits; this.nodes = 0; this.budget = { ops: 5e7 }; }
+  constructor(u8, limits) { this.u8 = u8; this.dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength); this.pos = 0; this.limits = limits; this.nodes = 0; this.budget = { ops: 5e7, u8 }; }
 }
 const rbad = (c, m) => fail('ERR_AST_INVALID', `schema nhị phân: ${m} (offset ${c.pos})`, { offset: c.pos });
 
@@ -205,6 +279,13 @@ function readValue(c, spec, scope, end, endian, schema, depth) {
   if (t === 'vlq') { let v = 0, n = 0, b; do { if (c.pos >= end || n++ >= 5) rbad(c, 'vlq hỏng'); b = c.u8[c.pos++]; v = v * 128 + (b & 0x7f); } while (b & 0x80); return v; }
   if (t === 'leb128') { let v = 0, sh = 1, n = 0, b; do { if (c.pos >= end || n++ >= 8) rbad(c, 'leb128 hỏng'); b = c.u8[c.pos++]; v += (b & 0x7f) * sh; sh *= 128; } while (b & 0x80); return v; }
   if (t === 'computed') return ev(f.expr, scope, c.budget);
+  if (t === 'uint') { // số nguyên không dấu n byte (n kẹp 0–6, 0 -> 0), luôn < 2^53
+    const nb = Math.max(0, Math.min(6, Math.floor(Number(ev(f.bytes, scope, c.budget)) || 0)));
+    if (c.pos + nb > end) rbad(c, 'đọc uint' + nb + ' vượt quá vùng (còn ' + (end - c.pos) + ' byte)');
+    let v = 0;
+    if (en === 'little') for (let i = nb - 1; i >= 0; i--) v = v * 256 + c.u8[c.pos + i]; else for (let i = 0; i < nb; i++) v = v * 256 + c.u8[c.pos + i];
+    c.pos += nb; return v;
+  }
 
   // ---- kiểu phức hợp: có thể bị giới hạn vùng bằng "length"
   let rEnd = end;
@@ -216,7 +297,20 @@ function readValue(c, spec, scope, end, endian, schema, depth) {
     const ofSpec = f.of;
     let last; // $last: phần tử liền trước (undefined ở phần tử đầu) — cho phép mang "trạng thái chạy" qua dòng sự kiện (vd. pattern hiện tại của FLP)
     const item = (i) => { const sc = { vars: {}, parent: scope, special: { $index: i, $last: last, $pos: () => c.pos, $remaining: () => rEnd - c.pos } }; return (last = readValue(c, ofSpec, sc, rEnd, en, schema, depth + 1)); };
-    if (f.count !== undefined) {
+    if (f.scan !== undefined) {
+      const sc = f.scan, lead = hexBytes(sc.lead, 'scan.lead');
+      if (sc.skip !== undefined) { const k = ev(sc.skip, scope, c.budget); if (!Number.isInteger(k) || k < 0 || c.pos + k > rEnd) rbad(c, 'scan.skip không hợp lệ: ' + k); c.pos += k; }
+      while (c.pos < rEnd) {
+        const q = c.pos;
+        if (++c.nodes > c.limits.maxBinaryNodes) fail('ERR_AST_TOO_LARGE', 'schema nhị phân: vượt ' + c.limits.maxBinaryNodes + ' nút (scan)');
+        let hit = q + lead.length <= rEnd; for (let k = 0; hit && k < lead.length; k++) if (c.u8[q + k] !== lead[k]) hit = false;
+        if (hit && sc.check !== undefined) hit = !!ev(sc.check, { vars: {}, parent: scope, special: { $peek: c.u8.subarray(q, Math.min(q + 16, rEnd)), $pos: q, $remaining: rEnd - q, $index: out.length } }, c.budget);
+        if (!hit) { c.pos = q + 1; continue; }
+        out.push(item(out.length));
+        if (c.pos <= q) rbad(c, 'phần tử scan không tiến con trỏ');
+        if (c.pos > rEnd) rbad(c, 'mảng vượt quá vùng');
+      }
+    } else if (f.count !== undefined) {
       const n = ev(f.count, scope, c.budget);
       if (!Number.isInteger(n) || n < 0 || n > c.limits.maxBinaryNodes) rbad(c, `count không hợp lệ: ${n}`);
       for (let i = 0; i < n; i++) out.push(item(i));
@@ -244,8 +338,8 @@ function readValue(c, spec, scope, end, endian, schema, depth) {
   return result;
 }
 
-function readStruct(c, fields, parentScope, end, endian, schema, depth) {
-  const vars = {};
+function readStruct(c, fields, parentScope, end, endian, schema, depth, init) {
+  const vars = init ? { ...init } : {};
   const scope = { vars, parent: parentScope, special: { $pos: () => c.pos, $remaining: () => end - c.pos } };
   for (const f of fields) {
     if (f.assert !== undefined) { if (!ev(f.assert, scope, c.budget)) rbad(c, f.message || `assert thất bại: ${f.assert}`); continue; }
@@ -267,7 +361,22 @@ export function readBinary(buffer, schema, options = {}) {
   if (u8.length > limits.maxFileBytes) fail('ERR_FILE_TOO_LARGE', `${u8.length} byte`);
   if (schema.magic && !matchMagic(u8, schema.magic)) fail('ERR_UNSUPPORTED_FORMAT', `magic bytes không khớp schema "${schema.id || schema.name || ''}"`);
   const c = new Ctx(u8, limits);
-  const root = readStruct(c, schema.root.fields, null, u8.length, schema.endian || 'big', schema, 0);
+  let init;
+  if (schema.header) { // header đọc trước trên byte gốc; transform (nếu có) tính từ trường của header
+    const header = readStruct(c, schema.header.fields, null, u8.length, schema.header.endian || schema.endian || 'big', schema, 0);
+    init = { header };
+    if (schema.transform) {
+      const t = schema.transform, hs = { vars: { ...header, header }, parent: null, special: {} };
+      const from = t.from === undefined ? 0 : ev(t.from, hs, c.budget), delta = ev(t.delta, hs, c.budget);
+      if (!Number.isInteger(from) || from < 0 || from > u8.length) fail('ERR_AST_INVALID', 'transform.from không hợp lệ: ' + from);
+      if (!Number.isInteger(delta)) fail('ERR_AST_INVALID', 'transform.delta không hợp lệ: ' + delta);
+      const out = new Uint8Array(u8), page = t.keyIndex === 'page4k', d = delta & 0xff;
+      for (let off = from; off < out.length; off++) out[off] ^= ((page ? (off >> 12) & 0xff : off & 0xff) * d) & 0xff;
+      c.u8 = out; c.dv = new DataView(out.buffer); c.budget.u8 = out;
+    }
+    c.pos = 0;
+  } else if (schema.transform) sbad('transform cần mục "header"');
+  const root = readStruct(c, schema.root.fields, null, c.u8.length, schema.endian || 'big', schema, 0, init);
   return { root, bytesRead: c.pos, budget: c.budget };
 }
 
@@ -280,17 +389,59 @@ function matchMagic(u8, m) {
 /** Chọn schema theo phần mở rộng + magic. */
 export function matchSchema(fileName, u8, schemas = []) {
   const ext = (fileName.split('.').pop() || '').toLowerCase();
-  return schemas.find((s) => (s.extensions || []).map((e) => e.replace(/^\./, '').toLowerCase()).includes(ext) && (!s.magic || matchMagic(u8, s.magic))) || null;
+  const exts = (s) => (s.extensions || []).map((e) => e.replace(/^\./, '').toLowerCase());
+  const isZip = (s) => s.container && s.container.zip && sniff(u8) === 'zip'; // magic của schema áp lên tệp bên trong, không phải ZIP ngoài
+  // 1) khớp đuôi (+ magic nếu có); 2) schema không khai đuôi: chọn chỉ theo magic (hoặc, với container ZIP, theo entry khớp mẫu)
+  return schemas.find((s) => exts(s).includes(ext) && (isZip(s) || !s.magic || matchMagic(u8, s.magic)))
+    || schemas.find((s) => exts(s).length === 0 && (isZip(s) ? zipMatches(u8, s.container.zip).length > 0 : !!s.magic && matchMagic(u8, s.magic))) || null;
+}
+
+// ======================= container ZIP =======================
+// Khớp đường dẫn: * = một đoạn (không '/'), ** = qua nhiều đoạn, "**" + "/" = không hoặc nhiều thư mục. Không dùng regex.
+export function globMatch(pat, s) {
+  if (s.length > 1024) return false;
+  const T = [];
+  for (let i = 0; i < pat.length;) {
+    if (pat.startsWith('**/', i)) { T.push('**/'); i += 3; } else if (pat.startsWith('**', i)) { T.push('**'); i += 2; } else T.push(pat[i++]);
+  }
+  const memo = new Map(), W = s.length + 1;
+  const go = (i, j) => {
+    const k = i * W + j; if (memo.has(k)) return memo.get(k);
+    const t = T[i]; let ok = false;
+    if (t === undefined) ok = j === s.length;
+    else if (t === '**/') { ok = go(i + 1, j); for (let q = j; !ok && q < s.length; q++) if (s[q] === '/') ok = go(i + 1, q + 1); }
+    else if (t === '**') { for (let q = j; !ok && q <= s.length; q++) ok = go(i + 1, q); }
+    else if (t === '*') { for (let q = j; !ok && q <= s.length; q++) { ok = go(i + 1, q); if (s[q] === '/') break; } }
+    else ok = j < s.length && s[j] === t && go(i + 1, j + 1);
+    memo.set(k, ok); return ok;
+  };
+  return go(0, 0);
+}
+function zipMatches(u8, z, limits) {
+  let entries;
+  try { entries = readZipDirectory(u8, resolveLimits(limits)); } catch (e) { if (limits) throw e; return []; }
+  return entries.filter((e) => !e.isDir && globMatch(z.match, e.name) && !(z.exclude || []).some((x) => globMatch(x, e.name)));
+}
+/** Nếu tệp vào là ZIP và schema có container.zip: chọn một entry rồi giải nén riêng nó. */
+async function resolveContainer(u8, schema, limits) {
+  const z = schema.container && schema.container.zip;
+  if (!z || sniff(u8) !== 'zip') return { u8, matches: 0, entry: '' };
+  const found = zipMatches(u8, z, limits);
+  if (!found.length) fail('ERR_UNSUPPORTED_FORMAT', 'ZIP không có tệp khớp "' + z.match + '" cho schema "' + (schema.id || schema.name || '') + '"', { pattern: z.match });
+  const pick = z.pick === 'shortest' ? found.reduce((a, b) => (b.name.length < a.name.length ? b : a)) : found[0];
+  return { u8: await extractEntry(u8, pick, limits), matches: found.length, entry: pick.name };
 }
 
 // ======================= ánh xạ sang AST =======================
 export async function parseBinaryWithSchema(buffer, schema, options = {}) {
   const limits = resolveLimits(options.limits);
-  const { root, budget } = readBinary(buffer, schema, options);
+  validateSchema(schema);
+  const ct = await resolveContainer(toU8(buffer), schema, limits);
+  const { root, budget } = readBinary(ct.u8, schema, options);
   const warnings = [];
   const a = schema.ast;
   if (!a || !a.tracks) fail('ERR_SCHEMA_INVALID', 'schema thiếu mục "ast.tracks" để ánh xạ sang AST');
-  const top = { vars: { ...root }, parent: null, special: {} };
+  const top = { vars: { ...root }, parent: null, special: { $containerMatches: ct.matches, $containerEntry: ct.entry } };
   const E = (src, sc) => ev(src, sc, budget);
   // duyệt "each" (kèm "inner" lồng nhau, kiểu flatMap); inner không phải mảng = rỗng, each ngoài cùng phải là mảng
   const walk = (rule, sc, cb, nested) => {

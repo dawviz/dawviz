@@ -4,11 +4,13 @@ doc_title: "Logic Pro, Pro Tools, Cubase: định dạng đóng và kế hoạch
 section: "5. Engine nhị phân: phần cần thêm (T-150)"
 path: "5. Engine nhị phân: phần cần thêm (T-150)"
 chunk: 5-engine-nhi-phan-phan-can-them-t-150.md
-source_lines: 76-89
-source_sha1: f3f6514134
-ids: [REQ-BIN-02]
+source_lines: 76-91
+source_sha1: 7558ff47a7
+ids: [ERR_UNSUPPORTED_FORMAT, REQ-BIN-02]
 ---
 ## 5. Engine nhị phân: phần cần thêm (T-150)
+
+**Đã làm 2026-11-29** mục 1–6 (cú pháp JSON cuối cùng ở `schemas/README.md`, mục "Mở rộng cho định dạng đóng"; test `test/binary-closed.test.js`). Khác đề xuất: `transform` cần mục `header` riêng (đọc trên byte gốc); `check` của `scan` dùng mảng `$peek` (≤ 16 byte) thay vì hàm đọc số; không khớp entry ZIP nào thì báo `ERR_UNSUPPORTED_FORMAT`. Mục 7 (bảng lớp) chưa làm.
 
 Mỗi mục là khai báo có giới hạn, không có mã tuỳ ý, giữ REQ-BIN-02/03:
 

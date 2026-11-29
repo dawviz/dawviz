@@ -5821,7 +5821,7 @@
   },
   "PARSER-SRS.md": {
    "title": "SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer",
-   "sha1": "70ff5221d4",
+   "sha1": "84d03af5ab",
    "chunks": [
     {
      "n": 0,
@@ -6095,10 +6095,10 @@
       "3. Yêu cầu chức năng",
       "3.9 Binary theo schema"
      ],
-     "chars": 2089,
+     "chars": 3164,
      "lines": [
       105,
-      113
+      114
      ],
      "ids": [
       "D-62",
@@ -6125,8 +6125,8 @@
      ],
      "chars": 287,
      "lines": [
-      114,
-      116
+      115,
+      117
      ],
      "ids": [
       "KPI-01",
@@ -6142,8 +6142,8 @@
      ],
      "chars": 1033,
      "lines": [
-      117,
-      132
+      118,
+      133
      ],
      "ids": [
       "ERR_ARCHIVE_INVALID",
@@ -6181,8 +6181,8 @@
      ],
      "chars": 310,
      "lines": [
-      133,
-      137
+      134,
+      138
      ],
      "ids": [
       "REQ-NFR-01",
@@ -6199,8 +6199,8 @@
      ],
      "chars": 615,
      "lines": [
-      138,
-      140
+      139,
+      141
      ],
      "ids": [
       "KPI-01",
@@ -6223,8 +6223,8 @@
      ],
      "chars": 379,
      "lines": [
-      141,
-      142
+      142,
+      143
      ],
      "ids": [
       "ERR_NO_SUPPORTED_ENV",
@@ -6722,7 +6722,7 @@
   },
   "CLOSED-DAW-FORMATS.md": {
    "title": "Logic Pro, Pro Tools, Cubase: định dạng đóng và kế hoạch đọc bằng schema **[ĐỀ XUẤT, D-80]**",
-   "sha1": "f3f6514134",
+   "sha1": "7558ff47a7",
    "chunks": [
     {
      "n": 0,
@@ -6814,12 +6814,13 @@
      "path": [
       "5. Engine nhị phân: phần cần thêm (T-150)"
      ],
-     "chars": 1482,
+     "chars": 1855,
      "lines": [
       76,
-      89
+      91
      ],
      "ids": [
+      "ERR_UNSUPPORTED_FORMAT",
       "REQ-BIN-02"
      ]
     },
@@ -6832,8 +6833,8 @@
      ],
      "chars": 1140,
      "lines": [
-      90,
-      99
+      92,
+      101
      ],
      "ids": [
       "REQ-BIN-07",
@@ -9850,7 +9851,8 @@
    "PARSER-SRS/3-9-binary-theo-schema.md",
    "PARSER-SRS/4-ma-loi.md",
    "PARSER-SDD/4-package-als-req-als-req-alp.md",
-   "PARSER-TDD/3-1-als-test-js-15-req-fmt-01-req-als.md"
+   "PARSER-TDD/3-1-als-test-js-15-req-fmt-01-req-als.md",
+   "CLOSED-DAW-FORMATS/5-engine-nhi-phan-phan-can-them-t-150.md"
   ],
   "WARN_MIDI_TRUNCATED": [
    "SRS/req-parser-04-standard-midi-file-mid-format-0-1.md",
