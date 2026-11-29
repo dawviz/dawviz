@@ -746,6 +746,25 @@
 - [8. Tiêu chí chấp nhận](PARSER-TDD/8-tieu-chi-chap-nhan.md)
   - [8. Tiêu chí chấp nhận](PARSER-TDD/8-tieu-chi-chap-nhan.md#8-tiêu-chí-chấp-nhận)
 
+## CLOSED-DAW-FORMATS.md
+
+- [Logic Pro, Pro Tools, Cubase: định dạng đóng và kế hoạch đọc bằng schema **[ĐỀ XUẤT, D-80]** (mở đầu)](CLOSED-DAW-FORMATS/logic-pro-pro-tools-cubase-dinh-dang-dong-va-ke.md)
+- [1. Nguyên tắc (D-80)](CLOSED-DAW-FORMATS/1-nguyen-tac-d-80.md)
+  - [1. Nguyên tắc (D-80)](CLOSED-DAW-FORMATS/1-nguyen-tac-d-80.md#1-nguyên-tắc-d-80)
+- [2. Nguồn đã kiểm (2026-11-29)](CLOSED-DAW-FORMATS/2-nguon-da-kiem-2026-11-29.md)
+  - [2. Nguồn đã kiểm (2026-11-29)](CLOSED-DAW-FORMATS/2-nguon-da-kiem-2026-11-29.md#2-nguồn-đã-kiểm-2026-11-29)
+- [3. Tóm tắt định dạng](CLOSED-DAW-FORMATS/3-tom-tat-dinh-dang.md)
+  - [3. Tóm tắt định dạng](CLOSED-DAW-FORMATS/3-tom-tat-dinh-dang.md#3-tóm-tắt-định-dạng)
+    - [3.1 Logic Pro (.logicx)](CLOSED-DAW-FORMATS/3-tom-tat-dinh-dang.md#31-logic-pro-logicx)
+    - [3.2 Pro Tools (.ptx PT10+, .ptf PT7–9)](CLOSED-DAW-FORMATS/3-tom-tat-dinh-dang.md#32-pro-tools-ptx-pt10-ptf-pt79)
+    - [3.3 Cubase / Nuendo (.cpr)](CLOSED-DAW-FORMATS/3-tom-tat-dinh-dang.md#33-cubase--nuendo-cpr)
+- [4. Ánh xạ vào AST](CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md)
+  - [4. Ánh xạ vào AST](CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md#4-ánh-xạ-vào-ast)
+- [5. Engine nhị phân: phần cần thêm (T-150)](CLOSED-DAW-FORMATS/5-engine-nhi-phan-phan-can-them-t-150.md)
+  - [5. Engine nhị phân: phần cần thêm (T-150)](CLOSED-DAW-FORMATS/5-engine-nhi-phan-phan-can-them-t-150.md#5-engine-nhị-phân-phần-cần-thêm-t-150)
+- [6. Kế hoạch](CLOSED-DAW-FORMATS/6-ke-hoach.md)
+  - [6. Kế hoạch](CLOSED-DAW-FORMATS/6-ke-hoach.md#6-kế-hoạch)
+
 ## I18N.md
 
 - [Đa ngôn ngữ (i18n) và đóng góp bản dịch / Localization & translation guide (mở đầu)](I18N/da-ngon-ngu-i18n-va-dong-gop-ban-dich-localizati.md)

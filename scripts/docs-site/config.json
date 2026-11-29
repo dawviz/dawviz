@@ -243,6 +243,10 @@
         {
           "src": "docs/parser/PARSER-TDD.md",
           "title": "Parser — kiểm thử"
+        },
+        {
+          "src": "docs/parser/CLOSED-DAW-FORMATS.md",
+          "title": "Logic, Pro Tools, Cubase"
         }
       ]
     },

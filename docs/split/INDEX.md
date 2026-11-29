@@ -5,7 +5,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 ## BRD.md — TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)
 
 - [DỰ ÁN: TRÌNH TRỰC QUAN HÓA DỮ LIỆU DỰ ÁN ÂM NHẠC & XUẤT VIDEO TRÊN TRÌNH DUYỆT (BROWSER-BASED DAW VISUALIZER STUDIO)](BRD/du-an-trinh-truc-quan-hoa-du-lieu-du-an-am-nhac.md) · 528 ký tự
-- [Lịch sử phiên bản](BRD/lich-su-phien-ban.md) · 5465 ký tự
+- [Lịch sử phiên bản](BRD/lich-su-phien-ban.md) · 5620 ký tự
 - [Quy ước nhãn trong tài liệu](BRD/quy-uoc-nhan-trong-tai-lieu.md) · 426 ký tự
 - [1. THÔNG TIN CHUNG & BỐI CẢNH DỰ ÁN](BRD/1-thong-tin-chung-boi-canh-du-an.md) · 1753 ký tự
 - [2. MỤC TIÊU KINH DOANH, CHỈ SỐ ĐO LƯỜNG & YÊU CẦU NGHIỆP VỤ](BRD/2-muc-tieu-kinh-doanh-chi-so-do-luong-yeu-cau-ng.md) · 4778 ký tự
@@ -16,8 +16,8 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [4.2. Ngoài phạm vi phiên bản 1.0 (Out-of-Scope)](BRD/4-2-ngoai-pham-vi-phien-ban-1-0-out-of-scope.md) · 1202 ký tự
 - [5. PHÂN TÍCH RỦI RO & PHƯƠNG ÁN GIẢM THIỂU (RISK MANAGEMENT)](BRD/5-phan-tich-rui-ro-phuong-an-giam-thieu-risk-man.md) · 4347 ký tự
 - [6. GIẢ ĐỊNH (ASSUMPTIONS)](BRD/6-gia-dinh-assumptions.md) · 554 ký tự
-- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 46454 ký tự
-- [8. CÁC VẤN ĐỀ CÒN MỞ (OPEN ISSUES)](BRD/8-cac-van-de-con-mo-open-issues.md) · 7775 ký tự
+- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 47516 ký tự
+- [8. CÁC VẤN ĐỀ CÒN MỞ (OPEN ISSUES)](BRD/8-cac-van-de-con-mo-open-issues.md) · 8146 ký tự
 
 ## SRS.md — ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)
 
@@ -321,7 +321,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 
 - [SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer (mở đầu)](PARSER-SRS/srs-dac-ta-yeu-cau-thu-vien-parser-daw-visualize.md) · 436 ký tự
 - [1. Mục đích và phạm vi](PARSER-SRS/1-muc-dich-va-pham-vi.md) · 496 ký tự
-- [2. Định dạng hỗ trợ](PARSER-SRS/2-dinh-dang-ho-tro.md) · 1643 ký tự
+- [2. Định dạng hỗ trợ](PARSER-SRS/2-dinh-dang-ho-tro.md) · 2301 ký tự
 - [3.1 Chung (core)](PARSER-SRS/3-1-chung-core.md) · 651 ký tự
 - [3.2 Giới hạn và an toàn (REQ-PARSER-00)](PARSER-SRS/3-2-gioi-han-va-an-toan-req-parser-00.md) · 778 ký tự
 - [3.3 Tempo và thời gian](PARSER-SRS/3-3-tempo-va-thoi-gian.md) · 723 ký tự
@@ -330,11 +330,11 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [3.6 Reaper (.rpp) — VERIFY](PARSER-SRS/3-6-reaper-rpp-verify.md) · 4641 ký tự
 - [3.7 DAWproject](PARSER-SRS/3-7-dawproject.md) · 741 ký tự
 - [3.8 MIDI](PARSER-SRS/3-8-midi.md) · 419 ký tự
-- [3.9 Binary theo schema](PARSER-SRS/3-9-binary-theo-schema.md) · 1642 ký tự
+- [3.9 Binary theo schema](PARSER-SRS/3-9-binary-theo-schema.md) · 2089 ký tự
 - [3.10 So sánh kiểm chứng (KPI-01)](PARSER-SRS/3-10-so-sanh-kiem-chung-kpi-01.md) · 287 ký tự
 - [4. Mã lỗi](PARSER-SRS/4-ma-loi.md) · 1033 ký tự
 - [5. Yêu cầu phi chức năng](PARSER-SRS/5-yeu-cau-phi-chuc-nang.md) · 310 ký tự
-- [6. Câu hỏi mở / cần dữ liệu](PARSER-SRS/6-cau-hoi-mo-can-du-lieu.md) · 507 ký tự
+- [6. Câu hỏi mở / cần dữ liệu](PARSER-SRS/6-cau-hoi-mo-can-du-lieu.md) · 615 ký tự
 - [7. Lệch so với SRS gốc v0.2](PARSER-SRS/7-lech-so-voi-srs-goc-v0-2.md) · 379 ký tự
 
 ## PARSER-SDD.md — SDD — Thiết kế phần mềm: Thư viện parser DAW Visualizer
@@ -371,6 +371,16 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [6. Kiểm thử thủ công trình duyệt](PARSER-TDD/6-kiem-thu-thu-cong-trinh-duyet.md) · 436 ký tự
 - [7. Quy ước viết test mới](PARSER-TDD/7-quy-uoc-viet-test-moi.md) · 383 ký tự
 - [8. Tiêu chí chấp nhận](PARSER-TDD/8-tieu-chi-chap-nhan.md) · 189 ký tự
+
+## CLOSED-DAW-FORMATS.md — Logic Pro, Pro Tools, Cubase: định dạng đóng và kế hoạch đọc bằng schema **[ĐỀ XUẤT, D-80]**
+
+- [Logic Pro, Pro Tools, Cubase: định dạng đóng và kế hoạch đọc bằng schema **[ĐỀ XUẤT, D-80]** (mở đầu)](CLOSED-DAW-FORMATS/logic-pro-pro-tools-cubase-dinh-dang-dong-va-ke.md) · 573 ký tự
+- [1. Nguyên tắc (D-80)](CLOSED-DAW-FORMATS/1-nguyen-tac-d-80.md) · 1293 ký tự
+- [2. Nguồn đã kiểm (2026-11-29)](CLOSED-DAW-FORMATS/2-nguon-da-kiem-2026-11-29.md) · 2260 ký tự
+- [3. Tóm tắt định dạng](CLOSED-DAW-FORMATS/3-tom-tat-dinh-dang.md) · 5028 ký tự
+- [4. Ánh xạ vào AST](CLOSED-DAW-FORMATS/4-anh-xa-vao-ast.md) · 838 ký tự
+- [5. Engine nhị phân: phần cần thêm (T-150)](CLOSED-DAW-FORMATS/5-engine-nhi-phan-phan-can-them-t-150.md) · 1482 ký tự
+- [6. Kế hoạch](CLOSED-DAW-FORMATS/6-ke-hoach.md) · 1140 ký tự
 
 ## I18N.md — Đa ngôn ngữ (i18n) và đóng góp bản dịch / Localization & translation guide
 

@@ -4,8 +4,8 @@ doc_title: "SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer"
 section: "3.1 Chung (core)"
 path: "3. Yêu cầu chức năng > 3.1 Chung (core)"
 chunk: 3-1-chung-core.md
-source_lines: 27-33
-source_sha1: 8be9e3d77f
+source_lines: 30-36
+source_sha1: 70ff5221d4
 ids: [REQ-CORE-01, REQ-CORE-02, REQ-CORE-03, REQ-CORE-04, REQ-CORE-05]
 ---
 ### 3.1 Chung (core)
