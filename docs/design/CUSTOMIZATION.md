@@ -87,7 +87,7 @@ Template dựng sẵn (preset `kind: "note-transition"`):
 | `pop-in` | Phóng từ 0 lên kích thước thật (`easeOutBack`) |
 | `fade-scale` | Mờ hiện và co giãn nhẹ |
 | `morph` | Hình dạng biến đổi: viên tròn khi chờ, thanh dài khi kêu; hoặc nốt trước morph thành nốt sau trong cùng track |
-| `shatter` | Khi tắt, vỡ thành hạt (cần bộ phát hạt) |
+| `shatter` | Khi tắt, thân nốt tan và vỡ thành 8 mảnh hình chữ nhật bay ra, xoay, nhỏ và mờ dần trong 0,7 s (**đã làm 2026-11-30**, T-18). Mảnh sinh tất định từ id nốt + seed của template, là hàm của `t`; tối đa 16 mảnh mỗi nốt, 400 mảnh mỗi khung hình. Preset cũ chỉ lưu tên template nên đọc ra bản mới. Mảnh chỉ thấy khi có chỗ phía sau vạch phát (tắt bàn phím hoặc đặt vạch phát giữa làn), cũng như pha `exit` của các template khác. Hạt thật theo nốt: widget Hạt chế độ `NOTE` |
 | `ripple` | Gợn tròn lan ra lúc chạm |
 
 **Morph** (AD-11): chỉ morph giữa các hình **cùng họ** để đảm bảo tất định và rẻ: chữ nhật bo góc ↔ viên thuốc ↔ tròn (nội suy bán kính bo và kích thước), và đa giác ↔ đa giác sau khi lấy mẫu lại về cùng số đỉnh. Morph giữa đường SVG bất kỳ để sau (OI-16). Các hiệu ứng khác ngoài morph: [ANIMATION-CATALOG.md](ANIMATION-CATALOG.md).

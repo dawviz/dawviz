@@ -3988,7 +3988,7 @@
   },
   "CUSTOMIZATION.md": {
    "title": "Tùy biến tối đa: storyboard, chuyển cảnh nốt, đường cong easing, hạt, tài nguyên và preset cộng đồng",
-   "sha1": "24e38c7000",
+   "sha1": "fd041a69b8",
    "chunks": [
     {
      "n": 0,
@@ -4053,7 +4053,7 @@
      "path": [
       "3. Mô hình dữ liệu storyboard (AD-08)"
      ],
-     "chars": 5115,
+     "chars": 5542,
      "lines": [
       35,
       112
@@ -4243,7 +4243,7 @@
   },
   "ANIMATION-CATALOG.md": {
    "title": "Danh mục hiệu ứng chuyển động và đường cong nội suy",
-   "sha1": "a8563147e6",
+   "sha1": "86f23b7570",
    "chunks": [
     {
      "n": 0,
@@ -4467,7 +4467,7 @@
      "path": [
       "13. Chữ (text)"
      ],
-     "chars": 802,
+     "chars": 1074,
      "lines": [
       209,
       221

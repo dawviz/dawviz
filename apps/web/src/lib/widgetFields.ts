@@ -481,6 +481,7 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
     L(['animator', 'fromX'], 'num', 'taFromX', { when: taCustom, num: { min: -2000, max: 2000, step: 1, range: [-200, 200] } }),
     L(['animator', 'fromY'], 'num', 'taFromY', { when: taCustom, num: { min: -2000, max: 2000, step: 1, range: [-200, 200] } }),
     L(['animator', 'fromScale'], 'num', 'taFromScale', { when: taCustom, num: { min: 0, max: 10, step: 0.05, range: [0, 3] } }),
+    L(['animator', 'fromRotate'], 'num', 'taFromRotate', { when: taCustom, num: { min: -720, max: 720, step: 5, range: [-180, 180] } }),
     L(['animator', 'fromColor'], 'colorOpt', 'taFromColor', { when: taCustom }),
     L(['animator', 'countUp'], 'check', 'taCount', { when: taOn }),
     L(['animator', 'seed'], 'num', 'taSeed', { adv: true, when: (P) => taOn(P) && ta(P).order === 'random', num: { min: 0, max: 1e9, step: 1, range: [0, 100] } }),
@@ -646,7 +647,7 @@ export const WIDGET_SECTIONS: Readonly<Partial<Record<WidgetType, readonly Secti
   ],
   TEXT: [
     SEC('animator', ['animator.enabled', 'animator.effect', 'animator.unit', 'animator.order', 'animator.direction', 'animator.start', 'animator.duration', 'animator.stagger', 'animator.ease',
-      'animator.fromOpacity', 'animator.fromX', 'animator.fromY', 'animator.fromScale', 'animator.fromColor', 'animator.countUp', 'animator.seed'], { head: 'animator.enabled' }),
+      'animator.fromOpacity', 'animator.fromX', 'animator.fromY', 'animator.fromScale', 'animator.fromRotate', 'animator.fromColor', 'animator.countUp', 'animator.seed'], { head: 'animator.enabled' }),
   ],
   NOTATION: [
     SEC('score', ['musicFont', 'layoutMode', 'scrollAnchor', 'barsPerSystem', 'systemsPerPage', 'division', 'triplets', 'simplify', 'voices', 'splitPitch', 'keyMode', 'keyFifths', 'keyMinor',

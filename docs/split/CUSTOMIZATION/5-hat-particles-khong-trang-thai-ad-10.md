@@ -5,7 +5,7 @@ section: "5. Hạt (particles) không trạng thái (AD-10)"
 path: "5. Hạt (particles) không trạng thái (AD-10)"
 chunk: 5-hat-particles-khong-trang-thai-ad-10.md
 source_lines: 129-146
-source_sha1: 24e38c7000
+source_sha1: fd041a69b8
 ids: [AD-10]
 ---
 ## 5. Hạt (particles) không trạng thái (AD-10)

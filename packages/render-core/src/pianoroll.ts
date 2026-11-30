@@ -22,7 +22,7 @@ export interface PianoRollOptions {
   /** Chuyển cảnh nốt bốn pha (T-18). `beatPhase`: 0..1 trong nhịp tại t, cho pha kêu. Vắng = không biến đổi. */
   transition?: { spec: NoteTransitionSpec; beatPhase: number };
 }
-export interface NoteRect { id: string; trackId: string; x: number; y: number; w: number; h: number; color: string; brightness: number; active: boolean; velocity: number; /** giây bắt đầu của nốt */ start?: number;
+export interface NoteRect { id: string; trackId: string; x: number; y: number; w: number; h: number; color: string; brightness: number; active: boolean; velocity: number; /** giây bắt đầu của nốt */ start?: number; /** giây kết thúc của nốt (T-18 shatter) */ end?: number;
   pitch: number; opacity: number; radius: number; glow: number; glowRadius: number; borderWidth: number; borderColor: string }
 
 export function layoutPianoRoll(index: TimelineIndex, tempoMap: TempoPoint[], t: number, o: PianoRollOptions): NoteRect[] {
@@ -48,7 +48,7 @@ export function layoutPianoRoll(index: TimelineIndex, tempoMap: TempoPoint[], t:
       const rect: NoteRect = {
         id: n.id, trackId: ti.track.id, x, w, y: (o.pitchMax - n.pitch) * rowH + (rowH - h) / 2, h, color,
         brightness: trackBrightness(ti.track, tempoMap, Math.max(0, n.startTimeSeconds), cfg),
-        active, velocity: n.velocity, pitch: n.pitch, start: n.startTimeSeconds,
+        active, velocity: n.velocity, pitch: n.pitch, start: n.startTimeSeconds, end: n.endTimeSeconds,
         opacity: st.opacity * (active ? 1 : st.inactiveOpacity), radius: Math.min(st.cornerRadius, h / 2, w / 2),
         glow: st.glow > 0 ? st.glow * glowAmount(st, { track: ti.track, note: n, t, tempoMap, pitchMin: o.pitchMin, pitchMax: o.pitchMax }) : 0, glowRadius: st.glowRadius,
         borderWidth: st.borderWidth, borderColor: st.borderColor || shade(color, 0.45),
@@ -117,7 +117,8 @@ export function flowRect(f: FlowFrame, r: RectPrim): RectPrim {
   const m = flowPoint(f, r.x + r.w / 2, r.y + r.h / 2), q = f.angle / 90;
   if (Number.isInteger(q)) { const sw = q % 2 === 1; const w = sw ? r.h : r.w, h = sw ? r.w : r.h; return { ...r, x: m.x - w / 2, y: m.y - h / 2, w, h }; }
   const rot = ((-f.angle % 180) + 180) % 180; // hình chữ nhật đối xứng qua tâm: xoay 180° như không xoay
-  return { ...r, x: m.x - r.w / 2, y: m.y - r.h / 2, ...(rot ? { rotation: rot } : {}) };
+  const total = rot + (r.rotation ?? 0); // mảnh vỡ (T-18) đã có góc riêng: cộng với góc làn
+  return { ...r, x: m.x - r.w / 2, y: m.y - r.h / 2, ...(total ? { rotation: total } : {}) };
 }
 /**
  * Nhãn chữ một dòng đặt theo TÂM (cu, cv) trên làn. `upright`: chữ luôn đứng thẳng (chỉ dời điểm neo); không thì xoay theo làn.

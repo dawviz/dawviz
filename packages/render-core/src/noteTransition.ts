@@ -3,6 +3,7 @@
 // Hiệu ứng của mỗi pha là giá trị ở ĐIỂM CỰC của pha (đầu enter, đỉnh hit, cuối exit) nội suy về trạng thái trung tính bằng easing: một hàm thuần của (nốt, t),
 // nên tua tới đâu cũng đúng và Preview = Export. Khoảng dời tính theo chiều cao nốt (không phụ thuộc độ phóng). Hướng cuộn trái/phải/lên/xuống: xoay widget (REQ-GRAPHICS-03).
 import { parseEase, type EaseFn, type EaseSpec } from './motion.ts';
+import { unit } from './particles.ts';
 
 /** Trạng thái biến đổi của một nốt. Trung tính: dời 0, tỉ lệ 1, độ đục ×1, phát sáng +0. */
 export interface NoteFx { dx: number; dy: number; sx: number; sy: number; alpha: number; glow: number }
@@ -20,6 +21,8 @@ export interface NoteTransitionSpec {
   morphEnter: boolean; morphExit: boolean;
   /** Vòng gợn (T-18): khi nốt chạm vạch phát, một vòng toả từ đầu nốt trong `sec` giây, lớn tới `size` × chiều cao nốt, mờ dần. Vắng = không. */
   ripple?: { sec: number; size: number };
+  /** Mảnh vỡ (T-18, template shatter): khi nốt tắt, thân nốt tan đi và vỡ thành `pieces` mảnh (1–16) bay ra trong `sec` giây, tới `spread` × chiều cao nốt, xoay và mờ dần. `seed` trộn với id nốt. Vắng = không. */
+  shatter?: { pieces: number; sec: number; spread: number; seed: number };
 }
 const T = (o: Partial<NoteTransitionSpec>): NoteTransitionSpec => ({
   lead: 0, enter: {}, enterEase: 'easeOutCubic', hitSec: 0, hit: {}, hitEase: 'easeOutCubic', breathe: 0, exitSec: 0, exit: {}, exitEase: 'easeOutCubic', morphEnter: false, morphExit: false, ...o,
@@ -32,7 +35,8 @@ export const NOTE_TRANSITIONS: Readonly<Record<string, NoteTransitionSpec>> = Ob
   'drop-bounce': T({ lead: 0.45, enter: { dy: -4, alpha: 0 }, enterEase: 'easeOutBounce', hitSec: 0.2, hit: { sy: 1.25 } }),
   'rise-up': T({ lead: 0.35, enter: { dy: 4, alpha: 0 }, enterEase: 'easeOutCubic' }),
   morph: T({ lead: 0.5, enterEase: 'easeOutQuad', exitSec: 0.35, exitEase: 'easeInQuad', morphEnter: true, morphExit: true }),
-  shatter: T({ hitSec: 0.2, hit: { glow: 0.6 }, exitSec: 0.35, exit: { sx: 1.6, sy: 2.2, alpha: 0 }, exitEase: 'easeOutExpo' }),
+  // Thân nốt tan nhanh (0,08 s) rồi các mảnh vỡ bay ra (shatterShards). Preset cũ chỉ lưu TÊN template nên đọc thành bản mới này.
+  shatter: T({ hitSec: 0.2, hit: { glow: 0.6 }, exitSec: 0.08, exit: { alpha: 0 }, exitEase: 'easeOutQuad', shatter: { pieces: 8, sec: 0.7, spread: 3, seed: 1 } }),
   pulse: T({ hitSec: 0.25, hit: { sy: 1.6, glow: 0.5 }, hitEase: 'easeOutCubic', breathe: 0.08 }),
   ripple: T({ hitSec: 0.15, hit: { glow: 0.4 }, ripple: { sec: 0.6, size: 3.5 } }),
 });
@@ -117,4 +121,38 @@ export function rippleAt(spec: NoteTransitionSpec, start: number, t: number, h: 
   if (k < 0 || k >= 1) return null;
   const e = 1 - (1 - k) ** 3; // easeOutCubic
   return { r: h * (0.5 + (rp.size - 0.5) * e), alpha: (1 - k) * 0.9 };
+}
+
+// ───────────── mảnh vỡ (T-18, template shatter) ─────────────
+/** Số mảnh tối đa mỗi nốt và tổng mỗi khung hình (ngân sách: giữ chi phí vẽ có chặn dù bản nhạc dày). */
+export const MAX_SHATTER_PIECES = 16;
+export const MAX_SHATTER_SHARDS_PER_FRAME = 400;
+/** Một mảnh vỡ: hộp chưa xoay (x, y, w, h), góc xoay (độ, quanh tâm hộp) và độ đục 0..1. */
+export interface Shard { x: number; y: number; w: number; h: number; rotation: number; alpha: number }
+/** Băm chuỗi id nốt thành số nguyên không dấu (FNV-1a) làm hạt giống cho các mảnh. */
+export function hashId(id: string): number {
+  let h = 2166136261;
+  for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+/**
+ * Mảnh vỡ của một nốt tại `t` (thuần, tất định theo (id, seed, t): không Date/Math.random). `box` là hộp nốt lúc nó tắt (toạ độ hiện tại).
+ * Thân nốt chia lưới 2 hàng × (pieces/2) cột (một mảnh nếu pieces = 1); mỗi mảnh bay ra xa tâm nốt (lệch hướng ngẫu nhiên tất định), rơi nhẹ, xoay, nhỏ dần, mờ dần.
+ * Ngoài khoảng [end, end + sec) → rỗng. `budget` = số mảnh còn được phép (trả ít hơn nếu hết).
+ */
+export function shatterShards(spec: NoteTransitionSpec, id: string, end: number, t: number, box: { x: number; y: number; w: number; h: number }, budget = MAX_SHATTER_SHARDS_PER_FRAME): Shard[] {
+  const sh = spec.shatter; if (!sh || !(sh.sec > 0) || budget <= 0) return [];
+  const k = (t - end) / sh.sec; if (k < 0 || k >= 1) return [];
+  const pieces = Math.max(1, Math.min(MAX_SHATTER_PIECES, Math.round(sh.pieces)));
+  const rows = pieces > 1 ? 2 : 1, cols = Math.max(1, Math.floor(pieces / rows)), n = Math.min(rows * cols, budget);
+  const seed = (hashId(id) ^ Math.imul(Math.round(sh.seed) | 0, 2654435761)) >>> 0, e = 1 - (1 - k) ** 3;
+  const cw = box.w / cols, ch = box.h / rows, cx = box.x + box.w / 2, cy = box.y + box.h / 2, out: Shard[] = [];
+  for (let i = 0; i < n; i++) {
+    const c = i % cols, r = Math.floor(i / cols), px = box.x + (c + 0.5) * cw, py = box.y + (r + 0.5) * ch;
+    const base = px === cx && py === cy ? unit(seed, i, 1) * Math.PI * 2 : Math.atan2(py - cy, px - cx);
+    const ang = base + (unit(seed, i, 1) - 0.5) * 1.6, dist = box.h * sh.spread * (0.6 + 0.8 * unit(seed, i, 2)) * e;
+    const fall = box.h * sh.spread * 0.5 * k * k, s = 1 - 0.4 * e, w = cw * s, h = ch * s;
+    out.push({ x: px + Math.cos(ang) * dist - w / 2, y: py + Math.sin(ang) * dist + fall - h / 2, w, h, rotation: (unit(seed, i, 3) - 0.5) * 720 * e, alpha: 1 - k });
+  }
+  return out;
 }

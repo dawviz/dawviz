@@ -186,7 +186,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [Tùy biến tối đa: storyboard, chuyển cảnh nốt, đường cong easing, hạt, tài nguyên và preset cộng đồng (mở đầu)](CUSTOMIZATION/tuy-bien-toi-da-storyboard-chuyen-canh-not-duong.md) · 870 ký tự
 - [1. Mục tiêu và ranh giới](CUSTOMIZATION/1-muc-tieu-va-ranh-gioi.md) · 906 ký tự
 - [2. Nguyên tắc dễ dùng](CUSTOMIZATION/2-nguyen-tac-de-dung.md) · 1605 ký tự
-- [3. Mô hình dữ liệu storyboard (AD-08)](CUSTOMIZATION/3-mo-hinh-du-lieu-storyboard-ad-08.md) · 5115 ký tự
+- [3. Mô hình dữ liệu storyboard (AD-08)](CUSTOMIZATION/3-mo-hinh-du-lieu-storyboard-ad-08.md) · 5542 ký tự
 - [4. Đường cong chuyển động (easing) (AD-09)](CUSTOMIZATION/4-duong-cong-chuyen-dong-easing-ad-09.md) · 1239 ký tự
 - [5. Hạt (particles) không trạng thái (AD-10)](CUSTOMIZATION/5-hat-particles-khong-trang-thai-ad-10.md) · 1397 ký tự
 - [6. Tài nguyên (assets) của phiên và của cộng đồng (AD-12)](CUSTOMIZATION/6-tai-nguyen-assets-cua-phien-va-cua-cong-dong-a.md) · 2250 ký tự
@@ -213,7 +213,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [10. Hiệu ứng thủ tục (procedural)](ANIMATION-CATALOG/10-hieu-ung-thu-tuc-procedural.md) · 643 ký tự
 - [11. Màu và ánh sáng](ANIMATION-CATALOG/11-mau-va-anh-sang.md) · 883 ký tự
 - [12. Làm mờ, biến dạng điểm ảnh và phong cách hoá](ANIMATION-CATALOG/12-lam-mo-bien-dang-diem-anh-va-phong-cach-hoa.md) · 968 ký tự
-- [13. Chữ (text)](ANIMATION-CATALOG/13-chu-text.md) · 802 ký tự
+- [13. Chữ (text)](ANIMATION-CATALOG/13-chu-text.md) · 1074 ký tự
 - [14. Chuyển cảnh (giữa hai cảnh hoặc hai đoạn)](ANIMATION-CATALOG/14-chuyen-canh-giua-hai-canh-hoac-hai-doan.md) · 701 ký tự
 - [15. Camera](ANIMATION-CATALOG/15-camera.md) · 597 ký tự
 - [16. Nhân bản và vệt](ANIMATION-CATALOG/16-nhan-ban-va-vet.md) · 403 ký tự

@@ -5,7 +5,7 @@ section: "10. Hiệu ứng thủ tục (procedural)"
 path: "10. Hiệu ứng thủ tục (procedural)"
 chunk: 10-hieu-ung-thu-tuc-procedural.md
 source_lines: 163-174
-source_sha1: a8563147e6
+source_sha1: 86f23b7570
 ids: []
 ---
 ## 10. Hiệu ứng thủ tục (procedural)

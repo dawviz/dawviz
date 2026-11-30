@@ -7,7 +7,7 @@ import { layoutPianoRoll, layoutKeyboard, flowFrame, flowPoint, flowRect, flowLa
 import { notesInRange } from './notes.ts';
 import { keyAt } from './insight.ts';
 import { DEFAULT_NAMING, noteNameFor, pitchClassNameFor, type NoteNaming } from './naming.ts';
-import { NOTE_TRANSITIONS, rippleAt } from './noteTransition.ts';
+import { NOTE_TRANSITIONS, rippleAt, shatterShards, MAX_SHATTER_SHARDS_PER_FRAME } from './noteTransition.ts';
 import { barPosAt, gridLinesIn } from './hud.ts';
 import { DEFAULT_KEYBOARD_STYLE, DEFAULT_ROLL_GRID, mixHex, noteColor, resolveNoteStyle, scalePitchClasses, type KeyboardStyle } from './style.ts';
 import { rgbaOf } from './color.ts';
@@ -256,6 +256,18 @@ export const pianoRollRenderer: WidgetRenderer<PianoRollProps> = {
       const g = rippleAt(tr, r.start, t, r.h); if (!g) continue;
       const alpha = a01(r.brightness * g.alpha); if (alpha <= 0.004) continue;
       out.push({ kind: 'rect', x: r.x - g.r, y: r.y + r.h / 2 - g.r, w: 2 * g.r, h: 2 * g.r, fill: '#00000000', alpha, radius: g.r, glowColor: '', glowBlur: 0, stroke: r.color, strokeWidth: Math.max(1, r.h * 0.12) });
+    }
+    // Mảnh vỡ (template shatter, T-18): sau khi nốt tắt, thân nốt tan và các mảnh bay ra; tổng số mảnh mỗi khung bị chặn.
+    if (tr?.shatter) {
+      let budget = MAX_SHATTER_SHARDS_PER_FRAME;
+      for (const r of rects) {
+        if (r.end === undefined || budget <= 0) continue;
+        const ss = shatterShards(tr, r.id, r.end, t, r, budget); budget -= ss.length;
+        for (const s of ss) {
+          const alpha = a01(r.brightness * s.alpha); if (alpha <= 0.004) continue;
+          out.push({ kind: 'rect', x: s.x, y: s.y, w: s.w, h: s.h, fill: r.color, alpha, radius: Math.min(r.radius, s.w / 2, s.h / 2), glowColor: '', glowBlur: 0, stroke: '', strokeWidth: 0, rotation: s.rotation });
+        }
+      }
     }
     if (!p.playheadBehind) drawPlayhead();
     if (kb > 0) {
