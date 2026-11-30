@@ -3,7 +3,8 @@
 import { fail, warn, resolveLimits, toU8, sniff, inflateLimited, decodeUtf8, parseXml, kid, kids, at, val, num, PPQ, makeTempoMap, tickToSec, mergeTempoAndSig, rampToSteps, buildAST, normalizeTempoOverride, pathInventory } from '@dawviz/parser-core';
 
 // Bỏ cả cây con không cần: giảm bộ nhớ/thời gian cho file hàng chục MB.
-const SKIP = new Set(['Devices', 'AudioTrack', 'ReturnTrack', 'PreHearTrack', 'ClipSlotList', 'WarpMarkers', 'SampleRef', 'Scenes', 'AudioClip']);
+const SKIP_BASE = new Set(['AudioTrack', 'ReturnTrack', 'PreHearTrack', 'ClipSlotList', 'WarpMarkers', 'SampleRef', 'Scenes', 'AudioClip']);
+const SKIP = new Set([...SKIP_BASE, 'Devices']); // inspect (kiểm kê đường dẫn) vẫn bỏ Devices
 const EPS = 1e-9;
 
 export async function parseAls(buffer, options = {}) {
@@ -37,6 +38,75 @@ function automationEvents(master, paramNode, evName) {
   return ev.sort((a, b) => a.t - b.t);
 }
 
+/** Điểm của một <AutomationEnvelope> (chỉ FloatEvent): xem trackLanes về Time/CurveControl. Trả [] nếu không có điểm số. */
+function envPoints(env, map, stats) {
+  const evs = kids(at(env, 'Automation/Events'), 'FloatEvent').map((e) => ({ t: parseFloat(e.a.Time), v: parseFloat(e.a.Value), curved: e.a.CurveControl1X !== undefined })).filter((e) => Number.isFinite(e.t) && Number.isFinite(e.v));
+  if (!evs.length) return [];
+  evs.sort((a, b) => a.t - b.t);
+  const init = evs.filter((e) => e.t < 0).pop(), body = evs.filter((e) => e.t >= 0);
+  if (init && (!body.length || body[0].t > 0)) body.unshift({ t: 0, v: init.v, curved: false });
+  const pts = [];
+  body.forEach((e, i) => {
+    const tick = Math.round(e.t * PPQ), nx = body[i + 1];
+    const curved = !!nx?.curved && nx.v !== e.v; if (curved) stats.curved = true;
+    const p = { tick, timeSeconds: tickToSec(map, tick), value: e.v, shape: curved ? 2 : 0 };
+    if (pts.length && p.tick <= pts[pts.length - 1].tick) pts[pts.length - 1] = p; else pts.push(p);
+  });
+  return pts;
+}
+
+const MACRO = /^MacroControls\.(\d+)$/;
+const safeId = (s) => s.replace(/[^\w.:-]/g, '_').slice(0, 64);
+/**
+ * T-66: lane tổng quát của một MidiTrack, theo mọi <AutomationEnvelope> trỏ (PointeeId) tới một <AutomationTarget> trong track:
+ *  - `Mixer/Sends/TrackSendHolder/Send` → kiểu `send`, id `send<n>` (n = Id của TrackSendHolder = thứ tự return, 0 = A), tên "Send A"…; tên return track không đọc (ReturnTrack bị bỏ qua khi phân tích).
+ *  - tham số của thiết bị trong `Devices` (kể cả thiết bị lồng trong rack/Branches) → kiểu `plugin`, id `d<thứ tự thiết bị>_<tên tham số>`; `plugin.name` = tên loại thiết bị của Live (Drift, AutoFilter…),
+ *    `param.name` = tên phần tử tham số; Macro của rack lấy tên người dùng đặt (`MacroDisplayNames.n`). `range` = `MidiControllerRange` Min/Max của tham số (giá trị envelope nằm trong khoảng này; có vài mẫu vượt rất nhẹ).
+ * Envelope Bool/Enum, hoặc tham số ngoài hai nhóm trên (mute `Speaker`…), đếm vào `stats.unread`.
+ */
+function generalLanes(tr, map, stats, out) {
+  const envs = new Map();
+  for (const e of kids(at(tr, 'AutomationEnvelopes/Envelopes'), 'AutomationEnvelope')) { const pid = val(e, 'EnvelopeTarget/PointeeId'); if (pid !== undefined) envs.set(pid, e); }
+  for (const id of stats.used) envs.delete(id);
+  if (!envs.size) return;
+  const devs = new Map(); // phần tử thiết bị → thứ tự (DFS, tính cả thiết bị lồng)
+  const found = [];
+  const walk = (n, path) => {
+    if (n.n === 'AutomationTarget' && envs.has(n.a.Id)) found.push({ id: n.a.Id, path: path.slice() });
+    path.push(n);
+    for (const c of n.c || []) walk(c, path);
+    path.pop();
+  };
+  walk(tr, []);
+  const handled = new Set();
+  for (const { id, path } of found) {
+    const param = path[path.length - 1], env = envs.get(id);
+    const names = path.map((n) => n.n);
+    const mk = (lane) => { const pts = envPoints(env, map, stats); if (!pts.length) return false; lane.points = pts; return true; };
+    const rangeN = at(param, 'MidiControllerRange'), mn = parseFloat(val(rangeN, 'Min')), mx = parseFloat(val(rangeN, 'Max'));
+    const range = Number.isFinite(mn) && Number.isFinite(mx) && mn !== mx ? { min: mn, max: mx } : undefined;
+    let key, lane;
+    const si = names.lastIndexOf('Send');
+    const di = names.lastIndexOf('Devices');
+    if (si > 0 && names[si - 1] === 'TrackSendHolder' && names.includes('Sends') && si === names.length - 1) {
+      const holder = path[si - 1], n = Number.isInteger(+holder.a.Id) ? +holder.a.Id : kids(path[si - 2], 'TrackSendHolder').indexOf(holder);
+      key = `send${n}`; lane = { kind: 'send', name: `Send ${String.fromCharCode(65 + (n % 26))}`, param: { index: n }, ...(range ? { range } : {}) };
+    } else if (di >= 0 && path[di + 1]) {
+      const dev = path[di + 1];
+      if (!devs.has(dev)) devs.set(dev, devs.size);
+      const ord = devs.get(dev), tag = param.n, m = MACRO.exec(tag);
+      const label = val(dev, 'UserName', '') || dev.n;
+      const macroName = m ? val(dev, `MacroDisplayNames.${m[1]}`, '') : '';
+      key = safeId(`d${ord}_${tag}`);
+      lane = { kind: 'plugin', name: `${label} · ${macroName || tag}`, plugin: { name: dev.n }, param: { name: macroName || tag, index: m ? +m[1] : undefined }, ...(range ? { range } : {}) };
+      if (lane.param.index === undefined) delete lane.param.index;
+    } else continue;
+    if (out[key]) continue;
+    if (mk(lane)) { out[key] = lane; stats.read++; handled.add(id); }
+  }
+  for (const id of envs.keys()) if (!handled.has(id)) stats.unread++;
+}
+
 /** Automation âm lượng/pan của một track (P-13, SOI-18): Time là beat (nốt đen), Value thô (volume = gain tuyến tính, 1 = 0 dB; pan −1…1).
  *  Sự kiện Time < 0 là giá trị khởi đầu; đoạn kết thúc bằng sự kiện có CurveControl là đường cong, xấp xỉ bằng đường cong mượt (shape 2). */
 function trackLanes(tr, map, stats) {
@@ -46,20 +116,10 @@ function trackLanes(tr, map, stats) {
     if (!param) continue;
     const id = kid(param, 'AutomationTarget')?.a.Id;
     const env = id === undefined ? null : kids(at(tr, 'AutomationEnvelopes/Envelopes'), 'AutomationEnvelope').find((e) => val(e, 'EnvelopeTarget/PointeeId') === id);
-    const evs = kids(at(env, 'Automation/Events'), 'FloatEvent').map((e) => ({ t: parseFloat(e.a.Time), v: parseFloat(e.a.Value), curved: e.a.CurveControl1X !== undefined })).filter((e) => Number.isFinite(e.t) && Number.isFinite(e.v));
-    if (!evs.length) continue;
-    evs.sort((a, b) => a.t - b.t);
-    const init = evs.filter((e) => e.t < 0).pop(), body = evs.filter((e) => e.t >= 0);
-    if (init && (!body.length || body[0].t > 0)) body.unshift({ t: 0, v: init.v, curved: false });
-    const pts = [];
-    body.forEach((e, i) => {
-      const tick = Math.round(e.t * PPQ), nx = body[i + 1];
-      const curved = !!nx?.curved && nx.v !== e.v; if (curved) stats.curved = true;
-      const p = { tick, timeSeconds: tickToSec(map, tick), value: e.v, shape: curved ? 2 : 0 };
-      if (pts.length && p.tick <= pts[pts.length - 1].tick) pts[pts.length - 1] = p; else pts.push(p);
-    });
-    if (pts.length) { out[kind] = { kind, points: pts }; stats.read++; }
+    const pts = envPoints(env, map, stats);
+    if (pts.length) { out[kind] = { kind, points: pts }; stats.read++; stats.used.add(id); }
   }
+  generalLanes(tr, map, stats, out);
   return Object.keys(out).length ? out : null;
 }
 
@@ -137,10 +197,17 @@ export function parseAlsText(text, options = {}) {
   const limits = resolveLimits(options.limits);
   const warnings = [];
   let sessionClips = 0;
-  const root = parseXml(text, {
-    maxDepth: limits.maxXmlDepth, maxNodes: limits.maxXmlNodes, skip: SKIP,
+  // Đọc cả Devices để lấy automation tham số thiết bị (T-66). Quá giới hạn số phần tử: đọc lại không có Devices, mất automation thiết bị và báo WARN_ALS_DEVICE_AUTOMATION_SKIPPED.
+  const parse = (skip) => { sessionClips = 0; return parseXml(text, {
+    maxDepth: limits.maxXmlDepth, maxNodes: limits.maxXmlNodes, skip,
     onSkipped(name, s, e) { if (name === 'ClipSlotList') { let p = s; for (;;) { p = text.indexOf('<MidiClip', p); if (p < 0 || p >= e) break; sessionClips++; p += 9; } } },
-  });
+  }); };
+  let root;
+  try { root = parse(SKIP_BASE); } catch (e) {
+    if (e?.code !== 'ERR_AST_TOO_LARGE') throw e;
+    root = parse(SKIP);
+    warn(warnings, 'WARN_ALS_DEVICE_AUTOMATION_SKIPPED', 'dự án quá lớn để đọc thiết bị: automation tham số thiết bị bị bỏ qua', { maxNodes: limits.maxXmlNodes });
+  }
   if (root.n !== 'Ableton') fail('ERR_AST_INVALID', `gốc XML là <${root.n}>, cần <Ableton>`);
   const live = kid(root, 'LiveSet');
   if (!live) fail('ERR_AST_INVALID', 'thiếu <LiveSet>');
@@ -155,7 +222,7 @@ export function parseAlsText(text, options = {}) {
   else { tempoPoints = [{ tick: 0, bpm: 120, num: 4, den: 4 }]; tempoSource = 'fallback'; }
 
   const tracks = [], counter = { n: 0 };
-  const tmap = makeTempoMap(tempoPoints), laneStats = { read: 0, curved: false };
+  const tmap = makeTempoMap(tempoPoints), laneStats = { read: 0, curved: false, unread: 0, used: new Set() };
   let arrangementClips = 0;
   for (const tr of kids(kid(live, 'Tracks'), 'MidiTrack')) {
     const name = val(tr, 'Name/EffectiveName', val(tr, 'Name/UserName', 'MIDI Track'));
@@ -167,11 +234,13 @@ export function parseAlsText(text, options = {}) {
       arrangementClips++;
       clipNotes(clip, notes, counter, limits.maxNotes, warnings, name);
     }
+    laneStats.used.clear();
     const automation = trackLanes(tr, tmap, laneStats);
     tracks.push({ name, muted, notes, sourceId: tr.a.Id, ...(automation ? { automation } : {}) });
   }
   if (sessionClips) warn(warnings, 'WARN_SESSION_CLIPS_IGNORED', `${sessionClips} clip MIDI ở Session View bị bỏ qua (chỉ đọc Arrangement)`, { count: sessionClips });
 
+  if (laneStats.unread) warn(warnings, 'WARN_ALS_ENVELOPES_IGNORED', `${laneStats.unread} envelope tự động hoá của MIDI track chưa được đọc (Bool/Enum như mute, hoặc tham số ngoài send/thiết bị)`, { ignored: laneStats.unread, read: laneStats.read });
   if (laneStats.curved) warn(warnings, 'WARN_RPP_ENVELOPE_SHAPE_APPROX', 'đoạn automation cong của Ableton được xấp xỉ bằng đường cong mượt');
   // P-10: Locators (Time tính bằng beat)
   const markers = kids(at(live, 'Locators/Locators'), 'Locator').map((l) => ({ tick: Math.round(num(l, 'Time', NaN) * PPQ), name: val(l, 'Name', '') }));

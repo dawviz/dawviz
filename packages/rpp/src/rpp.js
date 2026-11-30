@@ -128,6 +128,21 @@ export async function parseRpp(buffer, options = {}) {
   return parseRppText(decodeUtf8(u8), { ...options, limits });
 }
 
+/** Điểm PT của một envelope → điểm lane (tick theo bản đồ tempo). Điểm trùng vị trí: điểm sau thắng; điểm có thời gian/giá trị không hợp lệ bị bỏ. */
+function readEnvPoints(node, map) {
+  const pts = [];
+  for (const l of node.lines) {
+    if (!l.startsWith('PT ')) continue;
+    const t = tokenize(l), time = parseFloat(t[1]), value = parseFloat(t[2]), shape = parseInt(t[3] || '0', 10) || 0;
+    if (!Number.isFinite(time) || !Number.isFinite(value) || time < 0) continue;
+    const p = { tick: Math.round(secToTick(map, time)), timeSeconds: time, value, shape };
+    if (shape === 5) { const ten = parseFloat(t[7] ?? t[4]); if (Number.isFinite(ten)) p.tension = ten; }
+    if (pts.length && p.tick <= pts[pts.length - 1].tick) { pts[pts.length - 1] = p; continue; } // trùng vị trí: điểm sau thắng
+    pts.push(p);
+  }
+  return pts;
+}
+
 const ENV_KIND = { VOLENV2: 'volume', VOLENV: 'volume', PANENV2: 'pan', PANENV: 'pan', MUTEENV: 'mute' };
 /** Đọc envelope bật (ACT ≠ 0, có điểm PT) trực tiếp dưới <TRACK> thành lane. VOLENV2 (âm lượng sau FX, là "Volume" ở giao diện) được ưu tiên hơn VOLENV; envelope còn lại không đọc và được đếm ở WARN_RPP_ENVELOPES_IGNORED. */
 function readTrackLanes(tn, map, warnings, stats) {
@@ -138,19 +153,57 @@ function readTrackLanes(tn, map, warnings, stats) {
     if (!node || out[k]) continue;
     const act = prop(node, 'ACT');
     if (act && act[1] === '0') continue;
-    const pts = [];
-    for (const l of node.lines) {
-      if (!l.startsWith('PT ')) continue;
-      const t = tokenize(l), time = parseFloat(t[1]), value = parseFloat(t[2]), shape = parseInt(t[3] || '0', 10) || 0;
-      if (!Number.isFinite(time) || !Number.isFinite(value) || time < 0) continue;
-      const p = { tick: Math.round(secToTick(map, time)), timeSeconds: time, value, shape };
-      if (shape === 5) { const ten = parseFloat(t[7] ?? t[4]); if (Number.isFinite(ten)) p.tension = ten; }
-      if (pts.length && p.tick <= pts[pts.length - 1].tick) { pts[pts.length - 1] = p; continue; } // trùng vị trí: điểm sau thắng
-      pts.push(p);
-    }
+    const pts = readEnvPoints(node, map);
     if (pts.length) { out[k] = { kind: k, points: pts }; stats.read++; node.read = true; }
   }
+  readGeneralLanes(tn, map, stats, out);
   return Object.keys(out).length ? out : null;
+}
+
+const SEND_ENV = { AUXVOLENV: 'volume', AUXMUTEENV: 'mute' };
+const envOn = (node) => { const act = prop(node, 'ACT'); return !(act && act[1] === '0'); };
+/** "VST: ReaGate (Cockos)" → { name: 'ReaGate', vendor: 'Cockos' }; "JS: x/y" hoặc "x/y" → { name }. */
+function pluginInfo(node) {
+  const raw = node.args[0] || node.name;
+  const m = /^(?:[A-Za-z0-9]+i?:\s*)?(.*?)(?:\s*\(([^()]*)\))?$/.exec(raw);
+  const name = (m && m[1]) || raw;
+  return m && m[2] ? { name, vendor: m[2] } : { name };
+}
+/**
+ * T-66: lane tổng quát của một <TRACK> Reaper.
+ *  - PARMENV <chỉ số tham số> <min> <max> trong <FXCHAIN> của track: thuộc plugin đứng ngay trước nó trong chuỗi (kiểu `plugin`, id `fx<n>_p<chỉ số>`, n tính từ 0 theo thứ tự plugin).
+ *    Tệp không ghi tên tham số nên `param.name` để trống; `range` lấy từ min/max trong tiêu đề.
+ *  - AUXVOLENV / AUXMUTEENV (send/receive): thuộc dòng AUXRECV đứng ngay trước khối (kiểu `send`, id `send<track nguồn>_volume|mute`; tên lane điền sau khi biết tên track nguồn).
+ * AUXPANENV chưa có tệp mẫu nên không đọc (được đếm ở WARN_RPP_ENVELOPES_IGNORED).
+ */
+function readGeneralLanes(tn, map, stats, out) {
+  const fxc = tn.kids.find((k) => k.name === 'FXCHAIN');
+  if (fxc) {
+    let fx = -1, plug = null;
+    for (const k of fxc.kids) {
+      if (k.name !== 'PARMENV') { fx++; plug = k; continue; }
+      if (!plug || !envOn(k)) continue;
+      const idx = parseInt(k.args[0], 10), min = parseFloat(k.args[1]), max = parseFloat(k.args[2]);
+      const pts = readEnvPoints(k, map);
+      if (!pts.length || !Number.isInteger(idx) || idx < 0) continue;
+      const info = pluginInfo(plug);
+      out[`fx${fx}_p${idx}`] = { kind: 'plugin', name: `${info.name} · #${idx + 1}`, plugin: info, param: { index: idx }, ...(Number.isFinite(min) && Number.isFinite(max) && min !== max ? { range: { min, max } } : {}), points: pts };
+      k.read = true; stats.read++;
+    }
+  }
+  const recv = tn.lines.map((l, i) => [l, i]).filter(([l]) => l.startsWith('AUXRECV '));
+  for (const k of tn.kids) {
+    const kind = SEND_ENV[k.name];
+    if (!kind || !envOn(k)) continue;
+    let owner = null; for (const [l, i] of recv) if (i < k.after) owner = l; // AUXRECV đứng ngay trước khối
+    const src = owner ? parseInt(tokenize(owner)[1], 10) : NaN;
+    const pts = readEnvPoints(k, map);
+    if (!pts.length || !Number.isInteger(src) || src < 0) continue;
+    const id = `send${src}_${kind}`;
+    if (out[id]) continue;
+    out[id] = { kind: 'send', name: `send:${src}:${kind}`, sendSource: src, param: { index: src }, points: pts };
+    k.read = true; stats.read++;
+  }
 }
 
 export async function parseRppText(text, options = {}) {
@@ -205,7 +258,7 @@ export async function parseRppText(text, options = {}) {
   }
 
   const pool = new Map();
-  const tracks = [];
+  const tracks = [], trackNames = [];
   let items = 0, mutedItems = 0, loopedItems = 0, srcLenWarn = false;
   const unsupportedSrc = [], unitWarned = new Set(), laneStats = { read: 0 };
   for (const tn of proj.kids.filter((k) => k.name === 'TRACK')) {
@@ -264,16 +317,23 @@ export async function parseRppText(text, options = {}) {
     const mixP = prop(tn, 'VOLPAN');
     const mix = mixP && Number.isFinite(parseFloat(mixP[1])) ? { volumeDb: +gainToDb(parseFloat(mixP[1])).toFixed(2), pan: parseFloat(mixP[2]) || 0 } : undefined;
     const automation = readTrackLanes(tn, map, warnings, laneStats);
+    trackNames.push(name);
     tracks.push({ name, muted, notes, ...(mix ? { mix } : {}), ...(automation ? { automation } : {}) });
+  }
+  // Tên lane send: theo tên track nguồn (chỉ số AUXRECV = thứ tự <TRACK> trong tệp).
+  for (const t of tracks) for (const [id, l] of Object.entries(t.automation || {})) {
+    if (l.kind !== 'send') continue;
+    const src = l.sendSource; delete l.sendSource;
+    l.name = `${trackNames[src] ?? `#${src + 1}`} · send ${id.split('_')[1]}`;
   }
   // Envelope bật nhưng không đọc (item/take, trước FX, độ rộng stereo, bản trùng loại): báo số lượng. Envelope track đã đọc nằm ở track.automation.
   let ignoredEnv = 0;
   const walkEnv = (n) => {
     for (const k of n.kids) {
-      if (/^(VOLENV|PANENV|WIDTHENV|MUTEENV)/.test(k.name)) {
+      if (/^(VOLENV|PANENV|WIDTHENV|MUTEENV|PARMENV|AUX(VOL|PAN|MUTE)ENV)/.test(k.name)) {
         const act = prop(k, 'ACT'), pts = k.lines.filter((l) => l.startsWith('PT ')).length;
         if (pts && !(act && act[1] === '0') && !k.read) ignoredEnv++;
-      } else if (k.name !== 'FXCHAIN' && k.name !== 'SOURCE') walkEnv(k);
+      } else if (k.name !== 'SOURCE') walkEnv(k);
     }
   };
   walkEnv(proj);

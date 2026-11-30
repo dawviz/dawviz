@@ -4,8 +4,8 @@ doc_title: "SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer"
 section: "3.8 MIDI"
 path: "3. Yêu cầu chức năng > 3.8 MIDI"
 chunk: 3-8-midi.md
-source_lines: 100-104
-source_sha1: 55a232e96d
+source_lines: 102-106
+source_sha1: a5a29019e0
 ids: [ERR_UNSUPPORTED_FORMAT, REQ-MIDI-01, REQ-MIDI-02, REQ-MIDI-03, WARN_MIDI_HANGING_NOTES, WARN_MIDI_TRUNCATED]
 ---
 ### 3.8 MIDI

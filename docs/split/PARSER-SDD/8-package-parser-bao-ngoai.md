@@ -4,8 +4,8 @@ doc_title: "SDD — Thiết kế phần mềm: Thư viện parser DAW Visualizer
 section: "8. Package `parser` (bao ngoài)"
 path: "8. Package `parser` (bao ngoài)"
 chunk: 8-package-parser-bao-ngoai.md
-source_lines: 96-98
-source_sha1: ad2d64ec8b
+source_lines: 98-100
+source_sha1: 3733a7e956
 ids: []
 ---
 ## 8. Package `parser` (bao ngoài)

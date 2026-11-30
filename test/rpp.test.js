@@ -253,3 +253,38 @@ test('bezier2/3.RPP: tension +0,9 và +0,30 (đoạn đi lên −23,4 → +6 dB)
   }
   assert.ok(!r2.warnings.some((x) => x.code === 'WARN_RPP_ENVELOPE_SHAPE_APPROX'));
 });
+
+test('T-66 Reaper: PARMENV (tham số FX) và AUXVOLENV/AUXMUTEENV (send) thành lane tổng quát; AUXPANENV chưa đọc thì được đếm', async () => {
+  const env = (name, hdr, pts, act = 1) => `<${name}${hdr}\n ACT ${act}\n${pts.map((p) => ` PT ${p}`).join('\n')}\n>`;
+  const midiTrack = (name, extra) => `<TRACK\n NAME "${name}"\n${item(0, 4, midiSrc(NOTE_A))}\n${extra}\n>`;
+  const fxchain = `<FXCHAIN\n<VST "VST: ReaGate (Cockos)" "reagate.dll" 0 ""\n>\nFXID {A}\n${env('PARMENV', ' 18 0.000000 1.000000', ['0 1 0', '2 0 0'])}\n<JS "LOSER/Compciter" ""\n>\nFXID {B}\n${env('PARMENV', ' 3 -60.000000 24.000000', ['1 -60 0', '3 -12 0'])}\n${env('PARMENV', ' 4 0 1', ['0 1 0'], 0)}\n>`;
+  const send = `AUXRECV 0 0 1.0 0.0 0 0 0 0 0 -1.0 0\nAUXRECV 1 0 1.0 0.0 0 0 0 0 0 -1.0 0\n${env('AUXVOLENV', '', ['0 0 0', '2 0.725 0'])}\n${env('AUXMUTEENV', '', ['0 1 1', '1 0 1'])}\n${env('AUXPANENV', '', ['0 0 0'])}`;
+  const text = `<REAPER_PROJECT 0.1 "7.0/x64" 1\n TEMPO 120 4 4\n${midiTrack('Src A', '')}\n${midiTrack('Src B', '')}\n${midiTrack('Dest', fxchain + '\n' + send)}\n>\n`;
+  const r = await parseRppText(text);
+  const a = r.ast.tracks[2].automation;
+  assert.deepEqual(Object.keys(a).sort(), ['fx0_p18', 'fx1_p3', 'send1_mute', 'send1_volume']);
+  assert.deepEqual([a.fx0_p18.kind, a.fx0_p18.plugin, a.fx0_p18.param, a.fx0_p18.range], ['plugin', { name: 'ReaGate', vendor: 'Cockos' }, { index: 18 }, { min: 0, max: 1 }]);
+  assert.deepEqual(a.fx1_p3.range, { min: -60, max: 24 });
+  assert.deepEqual(a.fx1_p3.points.map((p) => [p.tick, p.value]), [[1920, -60], [5760, -12]]);
+  assert.equal(a.send1_volume.kind, 'send'); assert.equal(a.send1_volume.name, 'Src B · send volume'); // AUXRECV đứng ngay trước khối: track nguồn 1
+  assert.deepEqual(a.send1_volume.points.map((p) => p.value), [0, 0.725]);
+  assert.deepEqual(a.send1_mute.points.map((p) => p.shape), [1, 1]);
+  const w = r.warnings.find((x) => x.code === 'WARN_RPP_ENVELOPES_IGNORED');
+  assert.deepEqual([w.details.ignored, w.details.read], [1, 4]); // chỉ AUXPANENV (PARMENV ACT 0 không tính)
+});
+
+test('T-66 Reaper thật: PARMENV của siderite_oneD-8.RPP và AUXVOLENV/AUXMUTEENV của ode_to_zb.RPP / siderite_oneD-8.RPP', async () => {
+  // hai tệp chỉ có audio: chèn một item MIDI vào mỗi track để parser giữ track (envelope vẫn là của tệp thật)
+  const inject = (b) => b.toString('utf8').replace(/^(\s*NAME [^\n]*\n)/gm, (m) => m + '<ITEM\nPOSITION 0\nLENGTH 4\n' + midiSrc(NOTE_A) + '\n>\n');
+  const sid = (await parseRppText(inject(fx('siderite_oneD-8.RPP')))).ast.tracks;
+  const byName = (n) => sid.find((t) => t.name === n).automation;
+  assert.deepEqual(Object.keys(byName('Snare')).filter((k) => k.startsWith('fx')), ['fx0_p18']);
+  assert.deepEqual(byName('Snare').fx0_p18.plugin, { name: 'ReaGate', vendor: 'Cockos' });
+  assert.deepEqual(byName('OH').fx0_p3.range, { min: -60, max: 24 });
+  assert.equal(sid.flatMap((t) => Object.keys(t.automation || {})).filter((k) => k.startsWith('fx')).length, 4);
+  assert.deepEqual(byName('Scott Bass').send4_mute.points.length, 5);
+  assert.equal(byName('Scott Bass').send4_mute.name, 'Kick soft · send mute');
+  const ode = (await parseRppText(inject(fx('ode_to_zb.RPP')))).ast.tracks.find((t) => t.name === 'fb (fader controls mix)').automation;
+  assert.equal(ode.send5_volume.points.length, 5);
+  assert.ok(ode.send5_volume.points.some((p) => p.value === 0.725)); // đối chiếu điểm 193.75 s trong tệp
+});

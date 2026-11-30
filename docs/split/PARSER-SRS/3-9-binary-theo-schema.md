@@ -4,8 +4,8 @@ doc_title: "SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer"
 section: "3.9 Binary theo schema"
 path: "3. Yêu cầu chức năng > 3.9 Binary theo schema"
 chunk: 3-9-binary-theo-schema.md
-source_lines: 105-115
-source_sha1: 55a232e96d
+source_lines: 107-117
+source_sha1: a5a29019e0
 ids: [D-62, D-80, ERR_AST_TOO_LARGE, ERR_NO_NOTES, ERR_SCHEMA_INVALID, ERR_UNSUPPORTED_FORMAT, REQ-BIN-01, REQ-BIN-02, REQ-BIN-03, REQ-BIN-04, REQ-BIN-05, REQ-BIN-06, REQ-BIN-07, REQ-BIN-08, REQ-FMT-08]
 ---
 ### 3.9 Binary theo schema

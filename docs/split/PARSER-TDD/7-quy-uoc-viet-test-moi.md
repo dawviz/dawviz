@@ -4,8 +4,8 @@ doc_title: "TDD — Tài liệu kiểm thử: Thư viện parser DAW Visualizer"
 section: "7. Quy ước viết test mới"
 path: "7. Quy ước viết test mới"
 chunk: 7-quy-uoc-viet-test-moi.md
-source_lines: 99-105
-source_sha1: 315b1ea695
+source_lines: 101-107
+source_sha1: 13b689331e
 ids: []
 ---
 ## 7. Quy ước viết test mới

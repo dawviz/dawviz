@@ -203,3 +203,51 @@ test('Automation: sampleLane theo hình dạng, volumeToUnit', async () => {
   assert.ok(Math.abs(volumeToUnit(dbToGain(-12), { floorDb: -24, ceilDb: 0 }) - 0.5) < 1e-9);
   assert.equal(volumeToUnit(dbToGain(6)), 1);
 });
+
+// ---------- T-66: lane tổng quát (send, tham số thiết bị, macro)
+const envl = (pid, evs) => `<AutomationEnvelope Id="0"><EnvelopeTarget><PointeeId Value="${pid}"/></EnvelopeTarget><Automation><Events>${evs}</Events></Automation></AutomationEnvelope>`;
+const lanesTrack = (extra) => `<MidiTrack Id="1"><Name><EffectiveName Value="T"/></Name><DeviceChain><Mixer><Speaker><Manual Value="true"/></Speaker><Sends><TrackSendHolder Id="1"><Send><Manual Value="0.5"/><MidiControllerRange><Min Value="0.0003"/><Max Value="1"/></MidiControllerRange><AutomationTarget Id="101"/></Send></TrackSendHolder></Sends></Mixer><Devices><AutoFilter><UserName Value=""/><Cutoff><Manual Value="50"/><MidiControllerRange><Min Value="20"/><Max Value="135"/></MidiControllerRange><AutomationTarget Id="102"/></Cutoff></AutoFilter><InstrumentGroupDevice><UserName Value="Rack"/><MacroDisplayNames.2 Value="Wobble"/><MacroControls.2><Manual Value="0"/><MidiControllerRange><Min Value="0"/><Max Value="127"/></MidiControllerRange><AutomationTarget Id="103"/></MacroControls.2><Branches><DrumBranch><DeviceChain><Devices><Chorus2><DryWet><MidiControllerRange><Min Value="0"/><Max Value="1"/></MidiControllerRange><AutomationTarget Id="104"/></DryWet></Chorus2></Devices></DeviceChain></DrumBranch></Branches></InstrumentGroupDevice></Devices><MainSequencer><ClipTimeable><ArrangerAutomation><Events>${clip(0, 4, 0, 4, 0, 'false', [[60, 0, 1]])}</Events></ArrangerAutomation></ClipTimeable></MainSequencer></DeviceChain><AutomationEnvelopes><Envelopes>${extra}</Envelopes></AutomationEnvelopes></MidiTrack>`;
+
+test('T-66 Ableton: lane send, tham số thiết bị (kể cả lồng trong rack) và Macro có tên; envelope Bool chưa đọc thì cảnh báo', async () => {
+  const fe = (t, v) => `<FloatEvent Time="${t}" Value="${v}"/>`;
+  const env = envl(101, fe(-63072000, 0.5) + fe(2, 1)) + envl(102, fe(0, 20) + fe(4, 135)) + envl(103, fe(1, 10)) + envl(104, fe(0, 0.2)) + envl(999, '<BoolEvent Time="0" Value="true"/>');
+  const { ast, warnings } = await parseAls(Buffer.from(live(simpleMaster, lanesTrack(env))));
+  const a = ast.tracks[0].automation;
+  assert.deepEqual(Object.keys(a).sort(), ['d0_Cutoff', 'd1_MacroControls.2', 'd2_DryWet', 'send1']);
+  assert.deepEqual([a.send1.kind, a.send1.name, a.send1.param, a.send1.range], ['send', 'Send B', { index: 1 }, { min: 0.0003, max: 1 }]);
+  assert.deepEqual(a.send1.points.map((p) => [p.tick, p.value]), [[0, 0.5], [1920, 1]]); // giá trị khởi đầu (Time < 0) về tick 0
+  assert.deepEqual([a.d0_Cutoff.kind, a.d0_Cutoff.plugin, a.d0_Cutoff.param, a.d0_Cutoff.range], ['plugin', { name: 'AutoFilter' }, { name: 'Cutoff' }, { min: 20, max: 135 }]);
+  assert.equal(a['d1_MacroControls.2'].name, 'Rack · Wobble');
+  assert.deepEqual(a['d1_MacroControls.2'].param, { name: 'Wobble', index: 2 });
+  assert.equal(a.d2_DryWet.plugin.name, 'Chorus2');
+  const w = warnings.find((x) => x.code === 'WARN_ALS_ENVELOPES_IGNORED');
+  assert.deepEqual([w.details.ignored, w.details.read], [1, 4]);
+});
+
+test('T-66 Ableton: quá giới hạn số phần tử khi đọc Devices thì đọc lại không có Devices + WARN_ALS_DEVICE_AUTOMATION_SKIPPED', async () => {
+  const env = envl(102, '<FloatEvent Time="0" Value="20"/>');
+  const x = Buffer.from(live(simpleMaster, lanesTrack(env)));
+  // tìm ngưỡng mà bản đọc có Devices vượt giới hạn còn bản bỏ Devices thì vừa
+  let hit;
+  for (let n = 20; n < 400 && !hit; n++) {
+    const r = await parseAls(x, { limits: { maxXmlNodes: n } }).catch(() => null);
+    if (r?.warnings.some((w) => w.code === 'WARN_ALS_DEVICE_AUTOMATION_SKIPPED')) hit = r;
+  }
+  assert.ok(hit, 'phải có ngưỡng kích hoạt đường lui');
+  assert.equal(hit.ast.tracks[0].automation, undefined);
+  assert.equal(hit.ast.tracks[0].notes.length, 1);
+});
+
+test('Demo.als thật: send và tham số thiết bị/Macro của MIDI track thành lane, không còn envelope bị bỏ sót', async () => {
+  const { ast, warnings } = await parseAls(DEMO);
+  const strum = ast.tracks.find((t) => t.name === 'Strum').automation;
+  assert.deepEqual([strum.send0.kind, strum.send0.name, strum.send0.range], ['send', 'Send A', { min: 0.0003162277571, max: 1 }]);
+  assert.equal(strum['d0_MacroControls.0'].name, 'Strum-o-Matic · Strum');
+  assert.deepEqual(strum.d1_Cutoff.range, { min: 20, max: 135 });
+  assert.ok(strum.d1_Cutoff.points.every((p) => p.value >= 20 && p.value <= 135));
+  assert.equal(ast.tracks.find((t) => t.name === 'Mello').automation.d0_Filter_Frequency.plugin.name, 'Drift');
+  const lanes = ast.tracks.flatMap((t) => Object.values(t.automation || {}));
+  assert.equal(lanes.filter((l) => l.kind === 'send').length, 5);
+  assert.equal(lanes.filter((l) => l.kind === 'plugin').length, 43);
+  assert.ok(!warnings.some((w) => w.code === 'WARN_ALS_ENVELOPES_IGNORED'));
+});

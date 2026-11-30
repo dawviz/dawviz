@@ -4,8 +4,8 @@ doc_title: "TDD — Tài liệu kiểm thử: Thư viện parser DAW Visualizer"
 section: "6. Kiểm thử thủ công trình duyệt"
 path: "6. Kiểm thử thủ công trình duyệt"
 chunk: 6-kiem-thu-thu-cong-trinh-duyet.md
-source_lines: 91-98
-source_sha1: 315b1ea695
+source_lines: 93-100
+source_sha1: 13b689331e
 ids: [ERR_NO_NOTES]
 ---
 ## 6. Kiểm thử thủ công trình duyệt

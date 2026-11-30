@@ -4,8 +4,8 @@ doc_title: "SDD — Thiết kế phần mềm: Thư viện parser DAW Visualizer
 section: "7. Package `binary` (REQ-BIN-*)"
 path: "7. Package `binary` (REQ-BIN-*)"
 chunk: 7-package-binary-req-bin.md
-source_lines: 89-95
-source_sha1: ad2d64ec8b
+source_lines: 91-97
+source_sha1: 3733a7e956
 ids: [D-62]
 ---
 ## 7. Package `binary` (REQ-BIN-*)

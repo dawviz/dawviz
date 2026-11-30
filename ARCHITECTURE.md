@@ -70,7 +70,7 @@ apps/web ──► packages/render-core ──► packages/core (chỉ sampleLan
 
 ## 6. Giới hạn đã chốt (đừng "sửa" mà không xin quyết định)
 
-- **Reaper:** chỉ nhận nguồn MIDI có `HASDATA 1 <ppq> QN`; đơn vị khác bị bỏ qua kèm `WARN_RPP_SRC_UNIT` (nếu không còn gì thì `ERR_NO_NOTES` + `details.unsupportedSources`). Envelope trong item/take và trước-FX trùng loại **chưa đọc** (đếm trong `WARN_RPP_ENVELOPES_IGNORED`). Pan/mute lưu giá trị thô; chiều pan và nghĩa giá trị mute chưa kiểm.
+- **Reaper:** chỉ nhận nguồn MIDI có `HASDATA 1 <ppq> QN`; đơn vị khác bị bỏ qua kèm `WARN_RPP_SRC_UNIT` (nếu không còn gì thì `ERR_NO_NOTES` + `details.unsupportedSources`). `PARMENV` (tham số FX) và `AUXVOLENV`/`AUXMUTEENV` (send) đọc thành lane `plugin`/`send` (T-66). Envelope trong item/take, `AUXPANENV` và trước-FX trùng loại **chưa đọc** (đếm trong `WARN_RPP_ENVELOPES_IGNORED`). Pan/mute lưu giá trị thô; chiều pan và nghĩa giá trị mute chưa kiểm.
 - **FL Studio `.flp` (≥ 12):** đọc bằng schema JSON dựng sẵn trên engine nhị phân (D-62, [SPIKE-3](docs/spikes/SPIKE-3-FLP.md)); chỉ nốt Pattern đã xếp lên Playlist, không plugin.
 - **Không hỗ trợ trực tiếp:** `.bwproject` (Bitwig nhị phân) → hướng dẫn xuất `.dawproject` hoặc nạp JSON schema. Ableton Session View: clip bị bỏ qua và được báo.
 - **Còn mở:** kiểm AAC/File System Access trên thêm máy, nhập vào After Effects/Premiere, Safari thật cho lưu phiên, WebGL (1.1); xem [PROGRESS.md](PROGRESS.md).

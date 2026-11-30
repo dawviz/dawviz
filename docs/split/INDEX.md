@@ -55,7 +55,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [REQ-GRAPHICS-17: Phát sáng động khi chạm (D-50, 1.0)](SRS/req-graphics-17-phat-sang-dong-khi-cham-d-50-1-0.md) · 2766 ký tự
 - [REQ-GRAPHICS-18: Kiểu chữ cho mọi chữ trong video (D-58)](SRS/req-graphics-18-kieu-chu-cho-moi-chu-trong-video.md) · 5095 ký tự
 - [REQ-GRAPHICS-19: Ô chữ người dùng thêm và chỗ giữ dùng chung (D-60; đã làm 2026-11-18, T-73)](SRS/req-graphics-19-o-chu-nguoi-dung-them-va-cho-giu.md) · 2854 ký tự
-- [REQ-AST-02: Automation tổng quát (D-50; 1.0 cho Reaper track + MIDI CC, các nguồn khác theo tệp mẫu)](SRS/req-ast-02-automation-tong-quat-d-50-1-0-cho-rea.md) · 2371 ký tự
+- [REQ-AST-02: Automation tổng quát (D-50; 1.0 cho Reaper track + MIDI CC, các nguồn khác theo tệp mẫu)](SRS/req-ast-02-automation-tong-quat-d-50-1-0-cho-rea.md) · 2489 ký tự
 - [3.4. Đặc tả 8 widget HUD (BR-02, BR-03, BR-04)](SRS/3-4-dac-ta-8-widget-hud-br-02-br-03-br-04.md) · 368 ký tự
 - [REQ-WIDGET-01: Piano Roll](SRS/req-widget-01-piano-roll.md) · 2997 ký tự
 - [REQ-WIDGET-02: Track Info](SRS/req-widget-02-track-info.md) · 1101 ký tự
@@ -103,7 +103,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [Phụ lục A: Mã lỗi](SRS/phu-luc-a-ma-loi.md) · 3916 ký tự
 - [Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)](SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md) · 2187 ký tự
 - [Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)](SRS/phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md) · 920 ký tự
-- [Phụ lục A2: Mã cảnh báo của Parser Library](SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md) · 1691 ký tự
+- [Phụ lục A2: Mã cảnh báo của Parser Library](SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md) · 1759 ký tự
 - [Phụ lục B: Ghi chú rà soát](SRS/phu-luc-b-ghi-chu-ra-soat.md) · 2904 ký tự
 
 ## SDD.md — TÀI LIỆU THIẾT KẾ PHẦN MỀM (SDD) — ỨNG DỤNG DAW VISUALIZER
@@ -326,13 +326,13 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [3.2 Giới hạn và an toàn (REQ-PARSER-00)](PARSER-SRS/3-2-gioi-han-va-an-toan-req-parser-00.md) · 778 ký tự
 - [3.3 Tempo và thời gian](PARSER-SRS/3-3-tempo-va-thoi-gian.md) · 723 ký tự
 - [3.4 AST (REQ-AST-01)](PARSER-SRS/3-4-ast-req-ast-01.md) · 746 ký tự
-- [3.5 Ableton (.als / .alp)](PARSER-SRS/3-5-ableton-als-alp.md) · 6061 ký tự
-- [3.6 Reaper (.rpp) — VERIFY](PARSER-SRS/3-6-reaper-rpp-verify.md) · 4641 ký tự
+- [3.5 Ableton (.als / .alp)](PARSER-SRS/3-5-ableton-als-alp.md) · 7257 ký tự
+- [3.6 Reaper (.rpp) — VERIFY](PARSER-SRS/3-6-reaper-rpp-verify.md) · 5647 ký tự
 - [3.7 DAWproject](PARSER-SRS/3-7-dawproject.md) · 741 ký tự
 - [3.8 MIDI](PARSER-SRS/3-8-midi.md) · 419 ký tự
 - [3.9 Binary theo schema](PARSER-SRS/3-9-binary-theo-schema.md) · 4019 ký tự
 - [3.10 So sánh kiểm chứng (KPI-01)](PARSER-SRS/3-10-so-sanh-kiem-chung-kpi-01.md) · 287 ký tự
-- [4. Mã lỗi](PARSER-SRS/4-ma-loi.md) · 1362 ký tự
+- [4. Mã lỗi](PARSER-SRS/4-ma-loi.md) · 1430 ký tự
 - [5. Yêu cầu phi chức năng](PARSER-SRS/5-yeu-cau-phi-chuc-nang.md) · 310 ký tự
 - [6. Câu hỏi mở / cần dữ liệu](PARSER-SRS/6-cau-hoi-mo-can-du-lieu.md) · 615 ký tự
 - [7. Lệch so với SRS gốc v0.2](PARSER-SRS/7-lech-so-voi-srs-goc-v0-2.md) · 379 ký tự
@@ -343,8 +343,8 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [1. Kiến trúc tổng thể](PARSER-SDD/1-kien-truc-tong-the.md) · 1116 ký tự
 - [2. Package `core`](PARSER-SDD/2-package-core.md) · 4288 ký tự
 - [3. Package `midi` (REQ-MIDI-*)](PARSER-SDD/3-package-midi-req-midi.md) · 399 ký tự
-- [4. Package `als` (REQ-ALS-*, REQ-ALP-*)](PARSER-SDD/4-package-als-req-als-req-alp.md) · 1990 ký tự
-- [5. Package `rpp` (REQ-RPP-*)](PARSER-SDD/5-package-rpp-req-rpp.md) · 1302 ký tự
+- [4. Package `als` (REQ-ALS-*, REQ-ALP-*)](PARSER-SDD/4-package-als-req-als-req-alp.md) · 2439 ký tự
+- [5. Package `rpp` (REQ-RPP-*)](PARSER-SDD/5-package-rpp-req-rpp.md) · 1753 ký tự
 - [6. Package `dawproject` (REQ-DAWP-*)](PARSER-SDD/6-package-dawproject-req-dawp.md) · 408 ký tự
 - [7. Package `binary` (REQ-BIN-*)](PARSER-SDD/7-package-binary-req-bin.md) · 1028 ký tự
 - [8. Package `parser` (bao ngoài)](PARSER-SDD/8-package-parser-bao-ngoai.md) · 910 ký tự
@@ -358,9 +358,9 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [TDD — Tài liệu kiểm thử: Thư viện parser DAW Visualizer (mở đầu)](PARSER-TDD/tdd-tai-lieu-kiem-thu-thu-vien-parser-daw-visual.md) · 164 ký tự
 - [1. Chiến lược](PARSER-TDD/1-chien-luoc.md) · 816 ký tự
 - [2. Công cụ dùng chung (`test/helpers.mjs`)](PARSER-TDD/2-cong-cu-dung-chung-test-helpers-mjs.md) · 473 ký tự
-- [3.1 `als.test.js` (15) — REQ-FMT-01, REQ-ALS-*](PARSER-TDD/3-1-als-test-js-15-req-fmt-01-req-als.md) · 1855 ký tự
+- [3.1 `als.test.js` (18) — REQ-FMT-01, REQ-ALS-*](PARSER-TDD/3-1-als-test-js-18-req-fmt-01-req-als.md) · 2240 ký tự
 - [3.2 `midi-alp.test.js` (11) — REQ-MIDI-*, REQ-ALP-01, REQ-CMP-01](PARSER-TDD/3-2-midi-alp-test-js-11-req-midi-req-alp-01-req.md) · 586 ký tự
-- [3.3 `rpp.test.js` (17) — REQ-RPP-*](PARSER-TDD/3-3-rpp-test-js-17-req-rpp.md) · 1699 ký tự
+- [3.3 `rpp.test.js` (19) — REQ-RPP-*](PARSER-TDD/3-3-rpp-test-js-19-req-rpp.md) · 2041 ký tự
 - [3.4 `dawproject.test.js` (7) — REQ-DAWP-*](PARSER-TDD/3-4-dawproject-test-js-7-req-dawp.md) · 262 ký tự
 - [3.5 `binary.test.js` (9) — REQ-BIN-*](PARSER-TDD/3-5-binary-test-js-9-req-bin.md) · 371 ký tự
 - [3.5c `protools.test.js` (11, 2 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-10](PARSER-TDD/3-5c-protools-test-js-11-2-tu-bo-qua-khi-thieu-t.md) · 576 ký tự

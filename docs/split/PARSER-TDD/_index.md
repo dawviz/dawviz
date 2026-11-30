@@ -1,15 +1,15 @@
 # Chỉ mục PARSER-TDD.md — TDD — Tài liệu kiểm thử: Thư viện parser DAW Visualizer
 
-nguồn: `PARSER-TDD.md` (sha1 315b1ea695)
+nguồn: `PARSER-TDD.md` (sha1 13b689331e)
 
 | # | Mục | File | Ký tự | ID |
 |---|---|---|---|---|
 | 0 | TDD — Tài liệu kiểm thử: Thư viện parser DAW Visualizer (mở đầu) | [tdd-tai-lieu-kiem-thu-thu-vien-parser-daw-visual.md](tdd-tai-lieu-kiem-thu-thu-vien-parser-daw-visual.md) | 164 |  |
 | 1 | 1. Chiến lược | [1-chien-luoc.md](1-chien-luoc.md) | 816 |  |
 | 2 | 2. Công cụ dùng chung (`test/helpers.mjs`) | [2-cong-cu-dung-chung-test-helpers-mjs.md](2-cong-cu-dung-chung-test-helpers-mjs.md) | 473 |  |
-| 3 | 3. Danh mục test (77 test, 8 file) > 3.1 `als.test.js` (15) — REQ-FMT-01, REQ-ALS-* | [3-1-als-test-js-15-req-fmt-01-req-als.md](3-1-als-test-js-15-req-fmt-01-req-als.md) | 1855 | ERR_ARCHIVE_TOO_LARGE, ERR_AST_INVALID, ERR_NO_NOTES, ERR_UNSUPPORTED_FORMAT, REQ-FMT-01, WARN_TEMPO_RAMP |
+| 3 | 3. Danh mục test (77 test, 8 file) > 3.1 `als.test.js` (18) — REQ-FMT-01, REQ-ALS-* | [3-1-als-test-js-18-req-fmt-01-req-als.md](3-1-als-test-js-18-req-fmt-01-req-als.md) | 2240 | ERR_ARCHIVE_TOO_LARGE, ERR_AST_INVALID, ERR_NO_NOTES, ERR_UNSUPPORTED_FORMAT, REQ-FMT-01, WARN_ALS_DEVICE_AUTOMATION_SKIPPED… |
 | 4 | 3. Danh mục test (77 test, 8 file) > 3.2 `midi-alp.test.js` (11) — REQ-MIDI-*, REQ-ALP-01, REQ-CMP-01 | [3-2-midi-alp-test-js-11-req-midi-req-alp-01-req.md](3-2-midi-alp-test-js-11-req-midi-req-alp-01-req.md) | 586 | REQ-ALP-01, REQ-CMP-01 |
-| 5 | 3. Danh mục test (77 test, 8 file) > 3.3 `rpp.test.js` (17) — REQ-RPP-* | [3-3-rpp-test-js-17-req-rpp.md](3-3-rpp-test-js-17-req-rpp.md) | 1699 | ERR_NO_NOTES, WARN_RPP_ENVELOPES_IGNORED, WARN_RPP_ENVELOPE_SHAPE_APPROX, WARN_RPP_SRC_UNIT |
+| 5 | 3. Danh mục test (77 test, 8 file) > 3.3 `rpp.test.js` (19) — REQ-RPP-* | [3-3-rpp-test-js-19-req-rpp.md](3-3-rpp-test-js-19-req-rpp.md) | 2041 | ERR_NO_NOTES, WARN_RPP_ENVELOPES_IGNORED, WARN_RPP_ENVELOPE_SHAPE_APPROX, WARN_RPP_SRC_UNIT |
 | 6 | 3. Danh mục test (77 test, 8 file) > 3.4 `dawproject.test.js` (7) — REQ-DAWP-* | [3-4-dawproject-test-js-7-req-dawp.md](3-4-dawproject-test-js-7-req-dawp.md) | 262 |  |
 | 7 | 3. Danh mục test (77 test, 8 file) > 3.5 `binary.test.js` (9) — REQ-BIN-* | [3-5-binary-test-js-9-req-bin.md](3-5-binary-test-js-9-req-bin.md) | 371 |  |
 | 8 | 3. Danh mục test (77 test, 8 file) > 3.5c `protools.test.js` (11, 2 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-10 | [3-5c-protools-test-js-11-2-tu-bo-qua-khi-thieu-t.md](3-5c-protools-test-js-11-2-tu-bo-qua-khi-thieu-t.md) | 576 | REQ-FMT-10, WARN_PTX_TEMPO_UNKNOWN |

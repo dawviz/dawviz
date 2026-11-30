@@ -64,11 +64,12 @@ Ghép nốt theo (pitch) + gần nhất về thời điểm trong cửa sổ 2 b
 
 ## 4. Package `als` (REQ-ALS-*, REQ-ALP-*)
 Luồng `parseAls`: kiểm kích thước → `sniff` (gzip → `inflateLimited`; xml → dùng thẳng; khác → `ERR_UNSUPPORTED_FORMAT`) → `parseAlsText`:
-1. `parseXml` với `SKIP` = {Devices, AudioTrack, ReturnTrack, PreHearTrack, ClipSlotList, WarpMarkers, SampleRef, Scenes, AudioClip}.
+1. `parseXml` với `SKIP` = {AudioTrack, ReturnTrack, PreHearTrack, ClipSlotList, WarpMarkers, SampleRef, Scenes, AudioClip} (không bỏ `Devices` để đọc automation tham số thiết bị, T-66; vượt `maxXmlNodes` thì đọc lại với `Devices` trong SKIP + `WARN_ALS_DEVICE_AUTOMATION_SKIPPED`; `alsInventory` vẫn bỏ `Devices`).
 2. Gốc phải là `Ableton/LiveSet`. Master = `MasterTrack` hoặc `MainTrack`.
 3. `readTimeline`: lấy sự kiện tempo và enum nhịp (kiểu cũ `ArrangerAutomation/Events` và kiểu mới `AutomationEnvelopes` tra `AutomationTarget Id`), sắp theo thời gian, giá trị ở `Time<0` là giá trị đầu; đoạn dốc → `rampToSteps`.
 4. Với mỗi `MidiTrack`: duyệt `MidiClip`; `clipNotes` thực hiện mô hình phát: `passBase=CurrentStart`, `passFrom=LoopStart+StartRelative`; mỗi lượt lấy nốt `t∈[passFrom,LoopEnd)`, `start = passBase + (t − passFrom)`, bỏ nếu `≥ CurrentEnd`, `end = min(start+d, passEnd)`; nếu `LoopOn` thì `passBase += LoopEnd − passFrom; passFrom = LoopStart` và lặp (chốt 1e6 vòng).
 5. Mute = `Speaker/Manual == false`. Tên = `Name/EffectiveName`.
+6. Automation: `trackLanes` đọc volume/pan, rồi `generalLanes` duyệt cây track một lần để ghép `AutomationTarget Id` với `AutomationEnvelope` còn lại (send, tham số thiết bị, macro); `envPoints` dùng chung cho mọi lane (Time<0 = giá trị đầu, CurveControl → shape 2).
 
 `alsInventory` dùng `pathInventory` để in mọi đường dẫn thẻ + số lần + thuộc tính mẫu (công cụ kiểm chứng [VERIFY]).
 `parseAlp` có hai nhánh theo `sniff`:
@@ -81,6 +82,7 @@ Luồng `parseAls`: kiểm kích thước → `sniff` (gzip → `inflateLimited`
 2. Với mỗi `TRACK`/`ITEM`: `splitTakes` → chọn take; nguồn `MIDI` → `readEmbeddedSource` (cộng dồn delta) / pool GUID / `loadExternal`.
 3. Quy đổi vị trí item từ giây qua `secToTick`; nhân bản loop theo độ dài nguồn; `SOFFS` tính bằng giây (đã kiểm), đổi sang tick bằng `tick(pos) − tick(pos − SOFFS)` qua tempo map; cắt nốt ngoài item.
 4. Bọc `buildAST` để lỗi `ERR_NO_NOTES` có `details.missingFiles` khi do thiếu `.mid` ngoài.
+5. Automation: `readTrackLanes` đọc `VOLENV2/PANENV2/MUTEENV` (kiểu `volume/pan/mute`), `readGeneralLanes` đọc `PARMENV` trong `FXCHAIN` (gắn với plugin đứng trước; bộ đếm plugin theo thứ tự con của `FXCHAIN`) và `AUXVOLENV/AUXMUTEENV` (gắn với `AUXRECV` có chỉ số dòng lớn nhất nhỏ hơn `after` của khối); `readEnvPoints` dùng chung. Tên lane send điền sau vòng lặp track (cần tên track nguồn). `walkEnv` đếm envelope còn lại, nay duyệt cả `FXCHAIN`.
 `inspectRpp` chỉ đọc cấu trúc, không dựng AST. `listExternalMidi` duyệt cây tìm nút `SOURCE MIDI` có dòng `FILE` và trả tên file (bỏ thư mục, không trùng). `loadExternal` đối chiếu tên trong `options.files` theo thứ tự: khớp đúng → khớp không phân biệt hoa/thường và coi khoảng trắng ≡ gạch dưới (tải lên thường đổi tên kiểu này). Đã kiểm với BigProject3.rpp + Oboe_MIDI_001.mid.
 
 ## 6. Package `dawproject` (REQ-DAWP-*)

@@ -4,8 +4,8 @@ doc_title: "TDD — Tài liệu kiểm thử: Thư viện parser DAW Visualizer"
 section: "3.5c `cubase.test.js` (16: 11 tổng hợp + 5 tệp thật tự bỏ qua khi thiếu) — REQ-FMT-11, REQ-BIN-08"
 path: "3. Danh mục test (77 test, 8 file) > 3.5c `cubase.test.js` (16: 11 tổng hợp + 5 tệp thật tự bỏ qua khi thiếu) — REQ-FMT-11, REQ-BIN-08"
 chunk: 3-5c-cubase-test-js-16-11-tong-hop-5-tep-that-tu.md
-source_lines: 63-65
-source_sha1: 315b1ea695
+source_lines: 65-67
+source_sha1: 13b689331e
 ids: [REQ-BIN-08, REQ-FMT-11]
 ---
 ### 3.5c `cubase.test.js` (16: 11 tổng hợp + 5 tệp thật tự bỏ qua khi thiếu) — REQ-FMT-11, REQ-BIN-08
