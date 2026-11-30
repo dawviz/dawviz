@@ -32,7 +32,7 @@ npm run docs:check     # chỉ kiểm (exit 1 nếu cũ/hỏng)
 **Dùng với AI agent:** skill `dawviz` ở `plugins/dawviz/` cho AI viết preset hoặc điều khiển app (`?agent=1`) để làm video; trong Claude Code: `/plugin marketplace add dawviz/dawviz`. Hướng dẫn: [Dùng với AI agent](docs/manual/11-ai-agent.md).
 
 ## Tình trạng
-- Đã chạy và xanh (2026-11-30): 177 test parser (12 trong số đó cần tệp mẫu ở `test/fixtures/third-party/`, thiếu thì tự bỏ qua), 416 test Render Core, 8 test biểu thức, 479 test logic ứng dụng, 165 test thành phần (Vitest), 21 test công cụ, kiểm i18n, `typecheck` và `build` của `apps/web`. Số mới nhất luôn ở `PROGRESS.md` mục 3.
+- Đã chạy và xanh (2026-11-30): 182 test parser (12 trong số đó cần tệp mẫu ở `test/fixtures/third-party/`, thiếu thì tự bỏ qua), 428 test Render Core, 8 test biểu thức, 503 test logic ứng dụng, 173 test thành phần (Vitest), 22 test công cụ, kiểm i18n, `typecheck` và `build` của `apps/web`. Số mới nhất luôn ở `PROGRESS.md` mục 3.
 - **Kiểm tay:** phần lớn đã kiểm trên Chrome, Firefox và Edge; việc còn mở ở `PROGRESS.md` mục 3a.
 - **Tài liệu v1.1 (đã chốt 2026-11-12):** phạm vi các bản phát hành 1.0 / 1.1 / 1.2 ở BRD §4.4; tùy biến, danh mục hiệu ứng, biểu thức và kiểm duyệt cộng đồng ở `docs/design/CUSTOMIZATION.md`, `ANIMATION-CATALOG.md`, `EXPRESSIONS.md`. Lịch: `PROGRESS.md` mục 5.1.
 - Đã có: nạp Ableton/Reaper/DAWproject/MIDI/FL Studio và các định dạng theo schema, 11 widget phân tích, Bản nhạc, timeline lớp và precomp, xuất video MP4/WebM, lưu phiên và Project Pack, skill cho AI agent. Còn lại của 1.0 và lộ trình: `PROGRESS.md`, BRD mục 4.3.
