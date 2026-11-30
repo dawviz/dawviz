@@ -23,12 +23,13 @@ Chạy: `npm test` (= `node --test test/*.test.js`). Không dùng `node --test t
 
 ## 3. Danh mục test (77 test, 8 file)
 
-### 3.1 `als.test.js` (15) — REQ-FMT-01, REQ-ALS-*
+### 3.1 `als.test.js` (18) — REQ-FMT-01, REQ-ALS-*
 | Test | Kiểm tra |
 |---|---|
 | Demo.als thật | Live 12.4.16; Gzip; 167 BPM; 4/4; 11 track với số nốt từng track (69, 604, 760, 95, 35, 147, 38, 70, 7600, 175, 12 = 9605); 55 clip arrangement; 69 clip session bị bỏ + cảnh báo |
 | XML thuần ≡ Gzip | AST bằng nhau sau gunzip |
 | Oracle độc lập | Tính lại start/end từ XML thô (bỏ nốt `IsEnabled=false`) khớp 9605 nốt |
+| T-66 lane tổng quát (3 test) | tổng hợp: send (`Id` TrackSendHolder, giá trị đầu Time<0), tham số thiết bị, Macro có tên, thiết bị lồng trong rack, `BoolEvent` → `WARN_ALS_ENVELOPES_IGNORED{1,4}`; đường lui `maxXmlNodes` → `WARN_ALS_DEVICE_AUTOMATION_SKIPPED`; Demo.als thật: 5 lane send + 43 lane thiết bị/macro, giá trị nằm trong `range` của Cutoff, không còn envelope bị bỏ sót |
 | Clip lặp | start-marker = LoopStart+StartRelative; lặp tới CurrentEnd; cắt ở LoopEnd/CurrentEnd |
 | Clip không lặp | Bỏ nốt trước marker và sau LoopEnd; cắt tại CurrentEnd |
 | Mute | Giữ track tắt tiếng nhưng ẩn; chỉ có track mute → `ERR_NO_NOTES`; `showMuted` cứu được |
@@ -44,8 +45,9 @@ Chạy: `npm test` (= `node --test test/*.test.js`). Không dùng `node --test t
 ### 3.2 `midi-alp.test.js` (11) — REQ-MIDI-*, REQ-ALP-01, REQ-CMP-01
 PPQ 480→960 + tempo đổi + nhịp 3/4 + thời gian giây; running status + vận tốc 0; format 0 tách kênh + `midi-default` + override; nốt treo, file cụt, SMPTE, rác, không nốt; so sánh 960 vs 96 PPQ; ALP chọn `.als` chính bỏ Backup/MACOSX; ALP với `.als` XML thuần; ALP lỗi (không `.als`, zip-slip, bom, rác); **ALP `pl-a`** dựng giống file thật (header + 2 `.als` gzip + manifest + đuôi sample chứa magic gzip giả): mặc định chọn file lớn nhất, `alsName`/`alsIndex`, `alsName` sai → lỗi; ALP `pl-a` cụt/mất manifest/bom.
 
-### 3.3 `rpp.test.js` (17) — REQ-RPP-*
+### 3.3 `rpp.test.js` (19) — REQ-RPP-*
 Inspect 5 template thật (tempo 180, 39 điểm envelope…); `youdreamarked` thiếu `.mid` ngoài → `ERR_NO_NOTES` liệt kê file, cấp `options.files` → đọc được; MIDI nhúng (delta, giây→tick); LOOP nhân bản; TAKE SEL; item MUTE/track mute; POOLEDEVTS; tempo envelope giữ + đổi (5 beat = 4800 tick); không tempo/override; gốc sai; **dự án Reaper thật `BigProjectDemo2.rpp`** (Reaper 7.85, 1 item pooled): 1 track `Oboe`, 3147 nốt = số Note-On thô trong file.
+**T-66 (2 test):** tổng hợp `PARMENV` + `AUXVOLENV`/`AUXMUTEENV` + `AUXPANENV` (chưa đọc, đếm) + PARMENV `ACT 0`; mẫu thật siderite_oneD-8.RPP (4 PARMENV: ReaGate `fx0_p18`, range −60..24 của Compciter, `AUXMUTEENV` send 4) và ode_to_zb.RPP (`AUXVOLENV` send 5, điểm 193,75 s = 0,725) — chèn item MIDI vào track âm thanh để parser giữ track.
 **BigProject3 + Oboe_MIDI_001.mid thật**: thiếu `.mid` ngoài → `ERR_NO_NOTES` (`details.missingFiles`), nạp `Oboe_MIDI_001.mid` (tên đã đổi khoảng trắng→gạch dưới) → 3147 nốt = đọc thẳng `.mid`, cùng thời lượng. **IGNTEMPO** (mẫu từ tài liệu Reaper): `1 116 4 4` → giây không đổi khi đổi tempo dự án (6,207 s; 9,828 s; 13,966 s); `0` → theo tempo dự án. Trang tài liệu Reaper dán nguyên (không phải `.rpp`) bị từ chối gọn. **BigProject4b thật**: `TEMPO 120 12 8` → nhịp 12/8; `IGNTEMPO 1 180 4 4` → thời lượng 110,6 s và nốt thứ hai lúc 1/6 s; tempo envelope rỗng (0 điểm); envelope âm lượng được đọc vào `track.automation` (3 điểm; −25,3 dB tại 2,920 s ±0,3, −15,3 dB tại ≈1,98 s ±0,5 so với số đọc từ giao diện Reaper), `track.mix`, `WARN_RPP_ENVELOPE_SHAPE_APPROX`; synthetic: `ACT 0` không đọc, điểm trùng vị trí, pan/mute thô, `WARN_RPP_ENVELOPES_IGNORED` đếm đúng (item, trùng loại, `WIDTHENV`). **HASDATA**: BigProject4 thật (`HASDATA 1 480 QN`) → 3147 nốt, cùng thời lượng với bản 960; PPQ 480/960/1920 quy đổi đúng; thiếu đơn vị coi là QN; đơn vị lạ (`SECONDS`) → bỏ nguồn + `WARN_RPP_SRC_UNIT`, còn nguồn QN khác vẫn đọc; chỉ có nguồn lạ hoặc PPQ=0 → `ERR_NO_NOTES` với `details.unsupportedSources`.
 
 ### 3.4 `dawproject.test.js` (7) — REQ-DAWP-*

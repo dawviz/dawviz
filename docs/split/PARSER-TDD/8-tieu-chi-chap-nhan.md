@@ -4,8 +4,8 @@ doc_title: "TDD — Tài liệu kiểm thử: Thư viện parser DAW Visualizer"
 section: "8. Tiêu chí chấp nhận"
 path: "8. Tiêu chí chấp nhận"
 chunk: 8-tieu-chi-chap-nhan.md
-source_lines: 106-107
-source_sha1: 315b1ea695
+source_lines: 108-109
+source_sha1: 13b689331e
 ids: []
 ---
 ## 8. Tiêu chí chấp nhận

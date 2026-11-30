@@ -4,8 +4,8 @@ doc_title: "SDD — Thiết kế phần mềm: Thư viện parser DAW Visualizer
 section: "6. Package `dawproject` (REQ-DAWP-*)"
 path: "6. Package `dawproject` (REQ-DAWP-*)"
 chunk: 6-package-dawproject-req-dawp.md
-source_lines: 86-88
-source_sha1: ad2d64ec8b
+source_lines: 88-90
+source_sha1: 3733a7e956
 ids: []
 ---
 ## 6. Package `dawproject` (REQ-DAWP-*)

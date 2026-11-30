@@ -4,8 +4,8 @@ doc_title: "SDD — Thiết kế phần mềm: Thư viện parser DAW Visualizer
 section: "9. Bundle, CLI, demo"
 path: "9. Bundle, CLI, demo"
 chunk: 9-bundle-cli-demo.md
-source_lines: 103-107
-source_sha1: ad2d64ec8b
+source_lines: 105-109
+source_sha1: 3733a7e956
 ids: []
 ---
 ## 9. Bundle, CLI, demo

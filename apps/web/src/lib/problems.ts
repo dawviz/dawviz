@@ -8,7 +8,7 @@ export interface Problem { kind: 'error' | 'warning'; code: string; text: string
  *  thiếu metadata, chưa có dấu nhịp (chưa có widget Bar.Beat), nốt dài 0 được kéo thành 1 tick. Ở chế độ Cơ bản chúng gộp vào một
  *  dòng thu gọn không màu vàng. Mã không có trong danh sách này mặc định được coi là CÓ thể đổi hình (an toàn hơn). */
 export const COSMETIC_WARNINGS: ReadonlySet<string> = new Set([
-  'WARN_RPP_ENVELOPE_SHAPE_APPROX', 'WARN_RPP_ENVELOPES_IGNORED', 'WARN_TEMPO_AUTOMATION', 'WARN_TEMPO_OVERRIDDEN',
+  'WARN_RPP_ENVELOPE_SHAPE_APPROX', 'WARN_RPP_ENVELOPES_IGNORED', 'WARN_ALS_ENVELOPES_IGNORED', 'WARN_ALS_DEVICE_AUTOMATION_SKIPPED', 'WARN_TEMPO_AUTOMATION', 'WARN_TEMPO_OVERRIDDEN',
   'WARN_DAWPROJECT_NO_METADATA', 'WARN_TIMESIG_DEFAULT', 'WARN_ZERO_LENGTH_NOTES',
 ]);
 

@@ -4,9 +4,9 @@ doc_title: "SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer"
 section: "3.5 Ableton (.als / .alp)"
 path: "3. Yêu cầu chức năng > 3.5 Ableton (.als / .alp)"
 chunk: 3-5-ableton-als-alp.md
-source_lines: 56-80
-source_sha1: 55a232e96d
-ids: [ERR_ARCHIVE_INVALID, ERR_AST_INVALID, ERR_NO_NOTES, REQ-ALP-01, REQ-ALP-02, REQ-ALP-03, REQ-ALP-04, REQ-ALS-01, REQ-ALS-02, REQ-ALS-03, REQ-ALS-04, REQ-ALS-05, REQ-DEMO-01, REQ-DEMO-02, REQ-DEMO-03, REQ-DEMO-04, REQ-TEMPO-03, REQ-TEMPO-04, REQ-TEMPO-05, WARN_ALP_MULTIPLE_ALS, WARN_SESSION_CLIPS_IGNORED]
+source_lines: 56-81
+source_sha1: a5a29019e0
+ids: [ERR_ARCHIVE_INVALID, ERR_AST_INVALID, ERR_NO_NOTES, REQ-ALP-01, REQ-ALP-02, REQ-ALP-03, REQ-ALP-04, REQ-ALS-01, REQ-ALS-02, REQ-ALS-03, REQ-ALS-04, REQ-ALS-05, REQ-ALS-06, REQ-DEMO-01, REQ-DEMO-02, REQ-DEMO-03, REQ-DEMO-04, REQ-TEMPO-03, REQ-TEMPO-04, REQ-TEMPO-05, WARN_ALP_MULTIPLE_ALS, WARN_ALS_DEVICE_AUTOMATION_SKIPPED, WARN_ALS_ENVELOPES_IGNORED, WARN_SESSION_CLIPS_IGNORED]
 ---
 ### 3.5 Ableton (.als / .alp)
 - **REQ-ALS-01** Chỉ đọc Arrangement (`MidiTrack/…/ArrangerAutomation/Events/MidiClip`); `ClipSlotList` (Session) bị bỏ qua, đếm và báo `WARN_SESSION_CLIPS_IGNORED`.
@@ -31,4 +31,5 @@ ids: [ERR_ARCHIVE_INVALID, ERR_AST_INVALID, ERR_NO_NOTES, REQ-ALP-01, REQ-ALP-02
 - **REQ-ALP-02** Một gói có thể chứa nhiều `.als`. Chọn bằng `options.alsName` (tên hoặc tên không đuôi) hoặc `options.alsIndex`; mặc định là `.als` có XML lớn nhất. Luôn báo `WARN_ALP_MULTIPLE_ALS` kèm danh sách; `info.alsCandidates` liệt kê tên. Không khớp → `ERR_ARCHIVE_INVALID` kèm `details.candidates`.
 - **REQ-ALP-03** Ranh giới các luồng gzip được xác định bằng cách thử từng ứng viên magic `1f 8b 08` đến khi giải nén hợp lệ **và** khớp ISIZE; không tin kích thước header. Tổng byte giải nén bị chặn bởi `maxUnzippedBytes`. Thiếu/hỏng manifest, thiếu luồng → `ERR_ARCHIVE_INVALID`.
 - **REQ-ALP-04** Biến thể ZIP: chọn một `.als` chính, bỏ `Backup/` và `__MACOSX/`; không có `.als` → `ERR_ARCHIVE_INVALID`.
+- **REQ-ALS-06** (T-66, đối chiếu Demo.als Live 12.4.16) Lane tổng quát của `MidiTrack` theo mọi `AutomationEnvelope` có `PointeeId` trỏ tới một `AutomationTarget` trong track (ngoài volume/pan): `Mixer/Sends/TrackSendHolder/Send` → lane `send` id `send<Id của TrackSendHolder>` tên `Send A/B…` (tên return track không đọc vì `ReturnTrack` bị bỏ qua); tham số thiết bị dưới `Devices` (kể cả thiết bị lồng trong rack/`Branches`) → lane `plugin` id `d<thứ tự thiết bị>_<tên phần tử tham số>`, `plugin.name` = tên loại thiết bị của Live, `param.name`, Macro `MacroControls.n` lấy tên `MacroDisplayNames.n`; `range` = `MidiControllerRange` Min/Max (giá trị envelope nằm trong khoảng, có vài mẫu vượt rất nhẹ). Đọc `Devices` làm parse chậm thêm ~40% (Demo.als ~0,35 s); nếu vượt `maxXmlNodes` thì đọc lại không có `Devices` và báo `WARN_ALS_DEVICE_AUTOMATION_SKIPPED`. Envelope `BoolEvent`/`EnumEvent` (mute…) hoặc tham số ngoài hai nhóm trên chưa đọc, được đếm trong `WARN_ALS_ENVELOPES_IGNORED` (`details.{ignored, read}`). Track audio/return không nằm trong AST nên automation của chúng không đọc. DAWproject: mẫu Bitwig chính thức không có `Points`/automation nên **chưa làm** (không có tệp mẫu).
 - **REQ-ALS-05** Nếu Arrangement không có nốt nhưng Session View có clip MIDI, `ERR_NO_NOTES` nêu rõ số clip Session (chưa hỗ trợ đọc Session).

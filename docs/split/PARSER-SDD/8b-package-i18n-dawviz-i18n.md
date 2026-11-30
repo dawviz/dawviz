@@ -4,8 +4,8 @@ doc_title: "SDD — Thiết kế phần mềm: Thư viện parser DAW Visualizer
 section: "8b. Package `i18n` (`@dawviz/i18n`)"
 path: "8b. Package `i18n` (`@dawviz/i18n`)"
 chunk: 8b-package-i18n-dawviz-i18n.md
-source_lines: 99-102
-source_sha1: ad2d64ec8b
+source_lines: 101-104
+source_sha1: 3733a7e956
 ids: []
 ---
 ## 8b. Package `i18n` (`@dawviz/i18n`)

@@ -1,6 +1,6 @@
 # Chỉ mục SRS.md — ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)
 
-nguồn: `SRS.md` (sha1 42f046aa2b)
+nguồn: `SRS.md` (sha1 fa9497d960)
 
 | # | Mục | File | Ký tự | ID |
 |---|---|---|---|---|
@@ -38,7 +38,7 @@ nguồn: `SRS.md` (sha1 42f046aa2b)
 | 31 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.3. Đồ họa Canvas, hệ tọa độ & bắt dính (BR-02) > REQ-GRAPHICS-17: Phát sáng động khi chạm (D-50, 1.0) | [req-graphics-17-phat-sang-dong-khi-cham-d-50-1-0.md](req-graphics-17-phat-sang-dong-khi-cham-d-50-1-0.md) | 2766 | D-50, REQ-AST-02, REQ-AUDIO-01, REQ-GRAPHICS-06, REQ-GRAPHICS-07, REQ-GRAPHICS-10… |
 | 32 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.3. Đồ họa Canvas, hệ tọa độ & bắt dính (BR-02) > REQ-GRAPHICS-18: Kiểu chữ cho mọi chữ trong video (D-58) | [req-graphics-18-kieu-chu-cho-moi-chu-trong-video.md](req-graphics-18-kieu-chu-cho-moi-chu-trong-video.md) | 5095 | D-57, D-58, REQ-GRAPHICS-00, REQ-GRAPHICS-03, REQ-GRAPHICS-05, REQ-GRAPHICS-07… |
 | 33 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.3. Đồ họa Canvas, hệ tọa độ & bắt dính (BR-02) > REQ-GRAPHICS-19: Ô chữ người dùng thêm và chỗ giữ dùng chung (D-60; đã làm 2026-11-18, T-73) | [req-graphics-19-o-chu-nguoi-dung-them-va-cho-giu.md](req-graphics-19-o-chu-nguoi-dung-them-va-cho-giu.md) | 2854 | D-60, OI-18, P-04, REQ-GRAPHICS-01, REQ-GRAPHICS-05, REQ-GRAPHICS-12… |
-| 34 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.3. Đồ họa Canvas, hệ tọa độ & bắt dính (BR-02) > REQ-AST-02: Automation tổng quát (D-50; 1.0 cho Reaper track + MIDI CC, các nguồn khác theo tệp mẫu) | [req-ast-02-automation-tong-quat-d-50-1-0-cho-rea.md](req-ast-02-automation-tong-quat-d-50-1-0-cho-rea.md) | 2371 | D-50, REQ-AST-02, REQ-AUDIO-01, REQ-GRAPHICS-06, REQ-GRAPHICS-13, REQ-GRAPHICS-17… |
+| 34 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.3. Đồ họa Canvas, hệ tọa độ & bắt dính (BR-02) > REQ-AST-02: Automation tổng quát (D-50; 1.0 cho Reaper track + MIDI CC, các nguồn khác theo tệp mẫu) | [req-ast-02-automation-tong-quat-d-50-1-0-cho-rea.md](req-ast-02-automation-tong-quat-d-50-1-0-cho-rea.md) | 2489 | D-50, REQ-AST-02, REQ-AUDIO-01, REQ-GRAPHICS-06, REQ-GRAPHICS-13, REQ-GRAPHICS-17… |
 | 35 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.4. Đặc tả 8 widget HUD (BR-02, BR-03, BR-04) | [3-4-dac-ta-8-widget-hud-br-02-br-03-br-04.md](3-4-dac-ta-8-widget-hud-br-02-br-03-br-04.md) | 368 | BR-02, BR-03, BR-04 |
 | 36 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.4. Đặc tả 8 widget HUD (BR-02, BR-03, BR-04) > REQ-WIDGET-01: Piano Roll | [req-widget-01-piano-roll.md](req-widget-01-piano-roll.md) | 2997 | D-15, NFR-PERF-02, REQ-GRAPHICS-09, REQ-GRAPHICS-15, REQ-WIDGET-01 |
 | 37 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.4. Đặc tả 8 widget HUD (BR-02, BR-03, BR-04) > REQ-WIDGET-02: Track Info | [req-widget-02-track-info.md](req-widget-02-track-info.md) | 1101 | NFR-SEC-03, REQ-GRAPHICS-18, REQ-WIDGET-02, REQ-WIDGET-03 |
@@ -86,5 +86,5 @@ nguồn: `SRS.md` (sha1 42f046aa2b)
 | 79 | 9. PHỤ LỤC > Phụ lục A: Mã lỗi | [phu-luc-a-ma-loi.md](phu-luc-a-ma-loi.md) | 3916 | D-79, ERR_ARCHIVE_INVALID, ERR_ARCHIVE_TOO_LARGE, ERR_AST_INVALID, ERR_AST_TOO_LARGE, ERR_AUDIO_DECODE… |
 | 80 | 9. PHỤ LỤC > Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02) | [phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md](phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md) | 2187 | D-75, NFR-SEC-04, REQ-STORAGE-02, WARN_MATTE_INVALID, WARN_MATTE_LIMIT, WARN_PACK_AUDIO_MISSING… |
 | 81 | 9. PHỤ LỤC > Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79) | [phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md](phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md) | 920 | D-79, WARN_PSD_ADJUSTMENT, WARN_PSD_BLEND, WARN_PSD_EFFECTS, WARN_PSD_FLATTENED, WARN_PSD_LAYER_SKIPPED… |
-| 82 | 9. PHỤ LỤC > Phụ lục A2: Mã cảnh báo của Parser Library | [phu-luc-a2-ma-canh-bao-cua-parser-library.md](phu-luc-a2-ma-canh-bao-cua-parser-library.md) | 1691 | REQ-AUDIO-01, REQ-WIDGET-07, WARN_ALP_MULTIPLE_ALS, WARN_AUDIO_LENGTH, WARN_CLIP_SKIPPED, WARN_CPR_NO_CHANNELS… |
+| 82 | 9. PHỤ LỤC > Phụ lục A2: Mã cảnh báo của Parser Library | [phu-luc-a2-ma-canh-bao-cua-parser-library.md](phu-luc-a2-ma-canh-bao-cua-parser-library.md) | 1759 | REQ-AUDIO-01, REQ-WIDGET-07, WARN_ALP_MULTIPLE_ALS, WARN_ALS_DEVICE_AUTOMATION_SKIPPED, WARN_ALS_ENVELOPES_IGNORED, WARN_AUDIO_LENGTH… |
 | 83 | 9. PHỤ LỤC > Phụ lục B: Ghi chú rà soát | [phu-luc-b-ghi-chu-ra-soat.md](phu-luc-b-ghi-chu-ra-soat.md) | 2904 | D-20, D-22, D-62, KPI-01, NFR-ACC-02, NFR-COMP-01… |

@@ -4,8 +4,8 @@ doc_title: "SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer"
 section: "5. Yêu cầu phi chức năng"
 path: "5. Yêu cầu phi chức năng"
 chunk: 5-yeu-cau-phi-chuc-nang.md
-source_lines: 135-139
-source_sha1: 55a232e96d
+source_lines: 137-141
+source_sha1: a5a29019e0
 ids: [REQ-NFR-01, REQ-NFR-02, REQ-NFR-03]
 ---
 ## 5. Yêu cầu phi chức năng

@@ -525,7 +525,7 @@
   },
   "SRS.md": {
    "title": "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)",
-   "sha1": "42f046aa2b",
+   "sha1": "fa9497d960",
    "chunks": [
     {
      "n": 0,
@@ -1464,7 +1464,7 @@
       "3.3. Đồ họa Canvas, hệ tọa độ & bắt dính (BR-02)",
       "REQ-AST-02: Automation tổng quát (D-50; 1.0 cho Reaper track + MIDI CC, các nguồn khác theo tệp mẫu)"
      ],
-     "chars": 2371,
+     "chars": 2489,
      "lines": [
       564,
       577
@@ -2730,7 +2730,7 @@
       "9. PHỤ LỤC",
       "Phụ lục A2: Mã cảnh báo của Parser Library"
      ],
-     "chars": 1691,
+     "chars": 1759,
      "lines": [
       1278,
       1283
@@ -2739,6 +2739,8 @@
       "REQ-AUDIO-01",
       "REQ-WIDGET-07",
       "WARN_ALP_MULTIPLE_ALS",
+      "WARN_ALS_DEVICE_AUTOMATION_SKIPPED",
+      "WARN_ALS_ENVELOPES_IGNORED",
       "WARN_AUDIO_LENGTH",
       "WARN_CLIP_SKIPPED",
       "WARN_CPR_NO_CHANNELS",
@@ -5843,7 +5845,7 @@
   },
   "PARSER-SRS.md": {
    "title": "SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer",
-   "sha1": "55a232e96d",
+   "sha1": "a5a29019e0",
    "chunks": [
     {
      "n": 0,
@@ -6010,10 +6012,10 @@
       "3. Yêu cầu chức năng",
       "3.5 Ableton (.als / .alp)"
      ],
-     "chars": 6061,
+     "chars": 7257,
      "lines": [
       56,
-      80
+      81
      ],
      "ids": [
       "ERR_ARCHIVE_INVALID",
@@ -6028,6 +6030,7 @@
       "REQ-ALS-03",
       "REQ-ALS-04",
       "REQ-ALS-05",
+      "REQ-ALS-06",
       "REQ-DEMO-01",
       "REQ-DEMO-02",
       "REQ-DEMO-03",
@@ -6036,6 +6039,8 @@
       "REQ-TEMPO-04",
       "REQ-TEMPO-05",
       "WARN_ALP_MULTIPLE_ALS",
+      "WARN_ALS_DEVICE_AUTOMATION_SKIPPED",
+      "WARN_ALS_ENVELOPES_IGNORED",
       "WARN_SESSION_CLIPS_IGNORED"
      ]
     },
@@ -6047,13 +6052,14 @@
       "3. Yêu cầu chức năng",
       "3.6 Reaper (.rpp) — VERIFY"
      ],
-     "chars": 4641,
+     "chars": 5647,
      "lines": [
-      81,
-      92
+      82,
+      94
      ],
      "ids": [
       "ERR_NO_NOTES",
+      "REQ-ALS-06",
       "REQ-AUTO-01",
       "REQ-AUTO-02",
       "REQ-AUTO-03",
@@ -6065,6 +6071,7 @@
       "REQ-RPP-05",
       "REQ-RPP-06",
       "REQ-RPP-07",
+      "REQ-RPP-08",
       "WARN_RPP_ENVELOPES_IGNORED",
       "WARN_RPP_ENVELOPE_SHAPE_APPROX",
       "WARN_RPP_EXTERNAL_MIDI",
@@ -6084,8 +6091,8 @@
      ],
      "chars": 741,
      "lines": [
-      93,
-      99
+      95,
+      101
      ],
      "ids": [
       "ERR_ARCHIVE_INVALID",
@@ -6107,8 +6114,8 @@
      ],
      "chars": 419,
      "lines": [
-      100,
-      104
+      102,
+      106
      ],
      "ids": [
       "ERR_UNSUPPORTED_FORMAT",
@@ -6129,8 +6136,8 @@
      ],
      "chars": 4019,
      "lines": [
-      105,
-      115
+      107,
+      117
      ],
      "ids": [
       "D-62",
@@ -6160,8 +6167,8 @@
      ],
      "chars": 287,
      "lines": [
-      116,
-      118
+      118,
+      120
      ],
      "ids": [
       "KPI-01",
@@ -6175,10 +6182,10 @@
      "path": [
       "4. Mã lỗi"
      ],
-     "chars": 1362,
+     "chars": 1430,
      "lines": [
-      119,
-      134
+      121,
+      136
      ],
      "ids": [
       "ERR_ARCHIVE_INVALID",
@@ -6191,6 +6198,8 @@
       "ERR_SCHEMA_INVALID",
       "ERR_UNSUPPORTED_FORMAT",
       "WARN_ALP_MULTIPLE_ALS",
+      "WARN_ALS_DEVICE_AUTOMATION_SKIPPED",
+      "WARN_ALS_ENVELOPES_IGNORED",
       "WARN_CLIP_SKIPPED",
       "WARN_CPR_NO_CHANNELS",
       "WARN_CPR_NO_NOTES",
@@ -6225,8 +6234,8 @@
      ],
      "chars": 310,
      "lines": [
-      135,
-      139
+      137,
+      141
      ],
      "ids": [
       "REQ-NFR-01",
@@ -6243,8 +6252,8 @@
      ],
      "chars": 615,
      "lines": [
-      140,
-      142
+      142,
+      144
      ],
      "ids": [
       "KPI-01",
@@ -6267,8 +6276,8 @@
      ],
      "chars": 379,
      "lines": [
-      143,
-      144
+      145,
+      146
      ],
      "ids": [
       "ERR_NO_SUPPORTED_ENV",
@@ -6280,7 +6289,7 @@
   },
   "PARSER-SDD.md": {
    "title": "SDD — Thiết kế phần mềm: Thư viện parser DAW Visualizer",
-   "sha1": "ad2d64ec8b",
+   "sha1": "3733a7e956",
    "chunks": [
     {
      "n": 0,
@@ -6352,13 +6361,14 @@
      "path": [
       "4. Package `als` (REQ-ALS-*, REQ-ALP-*)"
      ],
-     "chars": 1990,
+     "chars": 2439,
      "lines": [
       65,
-      77
+      78
      ],
      "ids": [
-      "ERR_UNSUPPORTED_FORMAT"
+      "ERR_UNSUPPORTED_FORMAT",
+      "WARN_ALS_DEVICE_AUTOMATION_SKIPPED"
      ]
     },
     {
@@ -6368,10 +6378,10 @@
      "path": [
       "5. Package `rpp` (REQ-RPP-*)"
      ],
-     "chars": 1302,
+     "chars": 1753,
      "lines": [
-      78,
-      85
+      79,
+      87
      ],
      "ids": [
       "ERR_NO_NOTES"
@@ -6386,8 +6396,8 @@
      ],
      "chars": 408,
      "lines": [
-      86,
-      88
+      88,
+      90
      ],
      "ids": []
     },
@@ -6400,8 +6410,8 @@
      ],
      "chars": 1028,
      "lines": [
-      89,
-      95
+      91,
+      97
      ],
      "ids": [
       "D-62"
@@ -6416,8 +6426,8 @@
      ],
      "chars": 910,
      "lines": [
-      96,
-      98
+      98,
+      100
      ],
      "ids": []
     },
@@ -6430,8 +6440,8 @@
      ],
      "chars": 1072,
      "lines": [
-      99,
-      102
+      101,
+      104
      ],
      "ids": []
     },
@@ -6444,8 +6454,8 @@
      ],
      "chars": 709,
      "lines": [
-      103,
-      107
+      105,
+      109
      ],
      "ids": []
     },
@@ -6458,8 +6468,8 @@
      ],
      "chars": 1710,
      "lines": [
-      108,
-      123
+      110,
+      125
      ],
      "ids": [
       "ERR_NO_SUPPORTED_ENV",
@@ -6487,8 +6497,8 @@
      ],
      "chars": 453,
      "lines": [
-      124,
-      127
+      126,
+      129
      ],
      "ids": []
     }
@@ -6496,7 +6506,7 @@
   },
   "PARSER-TDD.md": {
    "title": "TDD — Tài liệu kiểm thử: Thư viện parser DAW Visualizer",
-   "sha1": "315b1ea695",
+   "sha1": "13b689331e",
    "chunks": [
     {
      "n": 0,
@@ -6540,16 +6550,16 @@
     },
     {
      "n": 3,
-     "file": "PARSER-TDD/3-1-als-test-js-15-req-fmt-01-req-als.md",
-     "title": "3.1 `als.test.js` (15) — REQ-FMT-01, REQ-ALS-*",
+     "file": "PARSER-TDD/3-1-als-test-js-18-req-fmt-01-req-als.md",
+     "title": "3.1 `als.test.js` (18) — REQ-FMT-01, REQ-ALS-*",
      "path": [
       "3. Danh mục test (77 test, 8 file)",
-      "3.1 `als.test.js` (15) — REQ-FMT-01, REQ-ALS-*"
+      "3.1 `als.test.js` (18) — REQ-FMT-01, REQ-ALS-*"
      ],
-     "chars": 1855,
+     "chars": 2240,
      "lines": [
       26,
-      43
+      44
      ],
      "ids": [
       "ERR_ARCHIVE_TOO_LARGE",
@@ -6557,6 +6567,8 @@
       "ERR_NO_NOTES",
       "ERR_UNSUPPORTED_FORMAT",
       "REQ-FMT-01",
+      "WARN_ALS_DEVICE_AUTOMATION_SKIPPED",
+      "WARN_ALS_ENVELOPES_IGNORED",
       "WARN_TEMPO_RAMP"
      ]
     },
@@ -6570,8 +6582,8 @@
      ],
      "chars": 586,
      "lines": [
-      44,
-      46
+      45,
+      47
      ],
      "ids": [
       "REQ-ALP-01",
@@ -6580,16 +6592,16 @@
     },
     {
      "n": 5,
-     "file": "PARSER-TDD/3-3-rpp-test-js-17-req-rpp.md",
-     "title": "3.3 `rpp.test.js` (17) — REQ-RPP-*",
+     "file": "PARSER-TDD/3-3-rpp-test-js-19-req-rpp.md",
+     "title": "3.3 `rpp.test.js` (19) — REQ-RPP-*",
      "path": [
       "3. Danh mục test (77 test, 8 file)",
-      "3.3 `rpp.test.js` (17) — REQ-RPP-*"
+      "3.3 `rpp.test.js` (19) — REQ-RPP-*"
      ],
-     "chars": 1699,
+     "chars": 2041,
      "lines": [
-      47,
-      50
+      48,
+      52
      ],
      "ids": [
       "ERR_NO_NOTES",
@@ -6608,8 +6620,8 @@
      ],
      "chars": 262,
      "lines": [
-      51,
-      53
+      53,
+      55
      ],
      "ids": []
     },
@@ -6623,8 +6635,8 @@
      ],
      "chars": 371,
      "lines": [
-      54,
-      56
+      56,
+      58
      ],
      "ids": []
     },
@@ -6638,8 +6650,8 @@
      ],
      "chars": 576,
      "lines": [
-      57,
-      59
+      59,
+      61
      ],
      "ids": [
       "REQ-FMT-10",
@@ -6656,8 +6668,8 @@
      ],
      "chars": 731,
      "lines": [
-      60,
-      62
+      62,
+      64
      ],
      "ids": [
       "REQ-BIN-05",
@@ -6675,8 +6687,8 @@
      ],
      "chars": 602,
      "lines": [
-      63,
-      65
+      65,
+      67
      ],
      "ids": [
       "REQ-BIN-08",
@@ -6693,8 +6705,8 @@
      ],
      "chars": 299,
      "lines": [
-      66,
-      68
+      68,
+      70
      ],
      "ids": [
       "REQ-CORE-02",
@@ -6711,8 +6723,8 @@
      ],
      "chars": 622,
      "lines": [
-      69,
-      71
+      71,
+      73
      ],
      "ids": []
     },
@@ -6725,8 +6737,8 @@
      ],
      "chars": 521,
      "lines": [
-      72,
-      82
+      74,
+      84
      ],
      "ids": [
       "REQ-ALS-02",
@@ -6747,8 +6759,8 @@
      ],
      "chars": 1135,
      "lines": [
-      83,
-      90
+      85,
+      92
      ],
      "ids": [
       "KPI-01"
@@ -6763,8 +6775,8 @@
      ],
      "chars": 436,
      "lines": [
-      91,
-      98
+      93,
+      100
      ],
      "ids": [
       "ERR_NO_NOTES"
@@ -6779,8 +6791,8 @@
      ],
      "chars": 383,
      "lines": [
-      99,
-      105
+      101,
+      107
      ],
      "ids": []
     },
@@ -6793,8 +6805,8 @@
      ],
      "chars": 189,
      "lines": [
-      106,
-      107
+      108,
+      109
      ],
      "ids": []
     }
@@ -9846,7 +9858,7 @@
    "SRS/req-parser-00-thuc-thi-an-toan-va-gioi-han-dau-v.md",
    "SRS/phu-luc-a-ma-loi.md",
    "PARSER-SRS/4-ma-loi.md",
-   "PARSER-TDD/3-1-als-test-js-15-req-fmt-01-req-als.md"
+   "PARSER-TDD/3-1-als-test-js-18-req-fmt-01-req-als.md"
   ],
   "ERR_FILE_TOO_LARGE": [
    "SRS/req-parser-00-thuc-thi-an-toan-va-gioi-han-dau-v.md",
@@ -9880,8 +9892,8 @@
    "PARSER-SRS/4-ma-loi.md",
    "PARSER-SDD/2-package-core.md",
    "PARSER-SDD/5-package-rpp-req-rpp.md",
-   "PARSER-TDD/3-1-als-test-js-15-req-fmt-01-req-als.md",
-   "PARSER-TDD/3-3-rpp-test-js-17-req-rpp.md",
+   "PARSER-TDD/3-1-als-test-js-18-req-fmt-01-req-als.md",
+   "PARSER-TDD/3-3-rpp-test-js-19-req-rpp.md",
    "PARSER-TDD/6-kiem-thu-thu-cong-trinh-duyet.md",
    "CLOSED-DAW-FORMATS/5-engine-nhi-phan-phan-can-them-t-150.md",
    "SPIKE-3-FLP/5-gioi-han-da-biet-can-tep-mau-hoac-quyet-dinh-d.md",
@@ -9901,7 +9913,7 @@
    "TECHNICAL-DESIGN/2-mo-hinh-du-lieu-va-thoi-gian.md",
    "PARSER-SRS/3-3-tempo-va-thoi-gian.md",
    "PARSER-SRS/4-ma-loi.md",
-   "PARSER-TDD/3-1-als-test-js-15-req-fmt-01-req-als.md",
+   "PARSER-TDD/3-1-als-test-js-18-req-fmt-01-req-als.md",
    "SPIKE-3-FLP/5-gioi-han-da-biet-can-tep-mau-hoac-quyet-dinh-d.md"
   ],
   "REQ-PARSER-02": [
@@ -9924,12 +9936,12 @@
    "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
    "TECHNICAL-DESIGN/3-duong-ong-phan-tich-parser.md",
    "PARSER-SRS/3-6-reaper-rpp-verify.md",
-   "PARSER-TDD/3-3-rpp-test-js-17-req-rpp.md"
+   "PARSER-TDD/3-3-rpp-test-js-19-req-rpp.md"
   ],
   "WARN_RPP_ENVELOPE_SHAPE_APPROX": [
    "SRS/req-parser-02-cockos-reaper-rpp.md",
    "PARSER-SRS/3-6-reaper-rpp-verify.md",
-   "PARSER-TDD/3-3-rpp-test-js-17-req-rpp.md"
+   "PARSER-TDD/3-3-rpp-test-js-19-req-rpp.md"
   ],
   "WARN_RPP_EXTERNAL_MIDI": [
    "SRS/req-parser-02-cockos-reaper-rpp.md",
@@ -9952,7 +9964,7 @@
    "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
    "TECHNICAL-DESIGN/3-duong-ong-phan-tich-parser.md",
    "PARSER-SRS/3-6-reaper-rpp-verify.md",
-   "PARSER-TDD/3-3-rpp-test-js-17-req-rpp.md"
+   "PARSER-TDD/3-3-rpp-test-js-19-req-rpp.md"
   ],
   "WARN_TEMPO_SHAPE": [
    "SRS/req-parser-02-cockos-reaper-rpp.md",
@@ -9981,7 +9993,7 @@
    "PARSER-SRS/3-9-binary-theo-schema.md",
    "PARSER-SRS/4-ma-loi.md",
    "PARSER-SDD/4-package-als-req-als-req-alp.md",
-   "PARSER-TDD/3-1-als-test-js-15-req-fmt-01-req-als.md",
+   "PARSER-TDD/3-1-als-test-js-18-req-fmt-01-req-als.md",
    "CLOSED-DAW-FORMATS/5-engine-nhi-phan-phan-can-them-t-150.md"
   ],
   "WARN_MIDI_TRUNCATED": [
@@ -10009,7 +10021,7 @@
    "SRS/phu-luc-a-ma-loi.md",
    "PARSER-SRS/3-5-ableton-als-alp.md",
    "PARSER-SRS/4-ma-loi.md",
-   "PARSER-TDD/3-1-als-test-js-15-req-fmt-01-req-als.md",
+   "PARSER-TDD/3-1-als-test-js-18-req-fmt-01-req-als.md",
    "SPIKE-3-FLP/4-mo-hinh-anh-xa-quyet-dinh.md",
    "SPIKE-3-FLP/5-gioi-han-da-biet-can-tep-mau-hoac-quyet-dinh-d.md"
   ],
@@ -10488,6 +10500,19 @@
   "WARN_PSD_MASK_DROPPED": [
    "SRS/phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md"
   ],
+  "WARN_ALS_DEVICE_AUTOMATION_SKIPPED": [
+   "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
+   "PARSER-SRS/3-5-ableton-als-alp.md",
+   "PARSER-SRS/4-ma-loi.md",
+   "PARSER-SDD/4-package-als-req-als-req-alp.md",
+   "PARSER-TDD/3-1-als-test-js-18-req-fmt-01-req-als.md"
+  ],
+  "WARN_ALS_ENVELOPES_IGNORED": [
+   "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
+   "PARSER-SRS/3-5-ableton-als-alp.md",
+   "PARSER-SRS/4-ma-loi.md",
+   "PARSER-TDD/3-1-als-test-js-18-req-fmt-01-req-als.md"
+  ],
   "WARN_CLIP_SKIPPED": [
    "SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md",
    "PARSER-SRS/4-ma-loi.md"
@@ -10634,7 +10659,7 @@
   ],
   "REQ-FMT-01": [
    "PARSER-SRS/2-dinh-dang-ho-tro.md",
-   "PARSER-TDD/3-1-als-test-js-15-req-fmt-01-req-als.md"
+   "PARSER-TDD/3-1-als-test-js-18-req-fmt-01-req-als.md"
   ],
   "REQ-FMT-02": [
    "PARSER-SRS/2-dinh-dang-ho-tro.md"
@@ -10757,6 +10782,10 @@
   "REQ-ALS-05": [
    "PARSER-SRS/3-5-ableton-als-alp.md"
   ],
+  "REQ-ALS-06": [
+   "PARSER-SRS/3-5-ableton-als-alp.md",
+   "PARSER-SRS/3-6-reaper-rpp-verify.md"
+  ],
   "REQ-DEMO-01": [
    "PARSER-SRS/3-5-ableton-als-alp.md"
   ],
@@ -10795,6 +10824,9 @@
    "PARSER-SRS/3-6-reaper-rpp-verify.md"
   ],
   "REQ-RPP-06": [
+   "PARSER-SRS/3-6-reaper-rpp-verify.md"
+  ],
+  "REQ-RPP-08": [
    "PARSER-SRS/3-6-reaper-rpp-verify.md"
   ],
   "REQ-DAWP-01": [

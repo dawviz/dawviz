@@ -4,8 +4,8 @@ doc_title: "SDD — Thiết kế phần mềm: Thư viện parser DAW Visualizer
 section: "11. Mở rộng"
 path: "11. Mở rộng"
 chunk: 11-mo-rong.md
-source_lines: 124-127
-source_sha1: ad2d64ec8b
+source_lines: 126-129
+source_sha1: 3733a7e956
 ids: []
 ---
 ## 11. Mở rộng

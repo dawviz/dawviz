@@ -4,8 +4,8 @@ doc_title: "TDD — Tài liệu kiểm thử: Thư viện parser DAW Visualizer"
 section: "3.5c `protools.test.js` (11, 2 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-10"
 path: "3. Danh mục test (77 test, 8 file) > 3.5c `protools.test.js` (11, 2 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-10"
 chunk: 3-5c-protools-test-js-11-2-tu-bo-qua-khi-thieu-t.md
-source_lines: 57-59
-source_sha1: 315b1ea695
+source_lines: 59-61
+source_sha1: 13b689331e
 ids: [REQ-FMT-10, WARN_PTX_TEMPO_UNKNOWN]
 ---
 ### 3.5c `protools.test.js` (11, 2 tự bỏ qua khi thiếu tệp thật) — REQ-FMT-10

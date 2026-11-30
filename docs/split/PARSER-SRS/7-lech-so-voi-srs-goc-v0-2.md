@@ -4,8 +4,8 @@ doc_title: "SRS — Đặc tả yêu cầu: Thư viện parser DAW Visualizer"
 section: "7. Lệch so với SRS gốc v0.2"
 path: "7. Lệch so với SRS gốc v0.2"
 chunk: 7-lech-so-voi-srs-goc-v0-2.md
-source_lines: 143-144
-source_sha1: 55a232e96d
+source_lines: 145-146
+source_sha1: a5a29019e0
 ids: [ERR_NO_SUPPORTED_ENV, ERR_SCHEMA_INVALID, WARN_SESSION_CLIPS_IGNORED]
 ---
 ## 7. Lệch so với SRS gốc v0.2
