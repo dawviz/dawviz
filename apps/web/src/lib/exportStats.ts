@@ -7,6 +7,8 @@ export interface ExportStats {
   drawMs: number;
   /** trung bình (ms) của 30 khung mã hoá gần nhất (gồm cả thời gian chờ encoder còn chỗ) */
   encodeMs: number;
+  /** Chuỗi PNG: trong `encodeMs`, phần mã hoá PNG (convertToBlob + đọc byte) và phần ghi tệp, trung bình 30 khung gần nhất. Để biết ghi vào thư mục hay gói zip có đáng đổi không. */
+  pngEncodeMs?: number; writeMs?: number;
   /** trung bình (ms) của 30 khung vẽ đầu tiên; null khi chưa đủ */
   drawFirstMs: number | null;
   /** vẽ đang chậm dần rõ rệt so với lúc đầu (dấu hiệu lỗi Firefox với nhiều mặt phông, docs/design/FIREFOX-FONT-SLOWDOWN.md) */
@@ -37,18 +39,20 @@ export const isSlowing = (frame: number, first: number | null, now: number): boo
   first !== null && frame >= SLOWING_MIN_FRAME && now > Math.max(first * 3, first + 6);
 
 export function createStats(window = STATS_WINDOW) {
-  const draws: number[] = [], encs: number[] = [], firstDraws: number[] = [];
+  const draws: number[] = [], encs: number[] = [], pngs: number[] = [], writes: number[] = [], firstDraws: number[] = [];
   const points: Array<[number, number]> = [];
   const avg = (a: number[]) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
   const push = (a: number[], v: number) => { a.push(v); if (a.length > window) a.shift(); };
   return {
     addDraw(ms: number) { push(draws, ms); if (firstDraws.length < window) firstDraws.push(ms); },
     addEncode(ms: number) { push(encs, ms); },
+    /** Chuỗi PNG: tách thời gian mã hoá PNG và thời gian ghi tệp của cùng một khung. */
+    addSplit(pngMs: number, writeMs: number) { push(pngs, pngMs); push(writes, writeMs); },
     /** Gọi mỗi lần báo tiến độ (vài lần/giây): lấy ảnh chụp số liệu và ghi một điểm vào đường cong. */
-    snapshot(frame: number): { drawMs: number; encodeMs: number; drawFirstMs: number | null; slowing: boolean } {
+    snapshot(frame: number): { drawMs: number; encodeMs: number; pngEncodeMs?: number; writeMs?: number; drawFirstMs: number | null; slowing: boolean } {
       const drawMs = avg(draws), first = firstDraws.length >= window ? avg(firstDraws) : null;
       if (draws.length) points.push([frame, drawMs]);
-      return { drawMs, encodeMs: avg(encs), drawFirstMs: first, slowing: isSlowing(frame, first, drawMs) };
+      return { drawMs, encodeMs: avg(encs), ...(pngs.length ? { pngEncodeMs: avg(pngs), writeMs: avg(writes) } : {}), drawFirstMs: first, slowing: isSlowing(frame, first, drawMs) };
     },
     series(max = 24): Array<[number, number]> { return downsample(points, max); },
   };
@@ -73,6 +77,7 @@ export function formatExportReport(r: ExportReport, env: { userAgent: string; co
     `Frames: ${r.frames} · total ${(r.totalMs / 1000).toFixed(1)} s · ${(r.frames / (r.totalMs / 1000)).toFixed(1)} fps (${(r.frames / (r.totalMs / 1000) / r.fps).toFixed(2)}x realtime) · ${(r.bytes / 1e6).toFixed(1)} MB`,
     `Draw time per frame (avg of 30 frames): start ${first} · middle ${mid ? `${ms(mid[1])} @ frame ${mid[0]}` : 'n/a'} · end ${last ? `${ms(last[1])} @ frame ${last[0]}` : 'n/a'}`,
     `Encode wait per frame (last 30): ${ms(s.encodeMs)}`,
+    ...(s.pngEncodeMs !== undefined ? [`  of which PNG encode ${ms(s.pngEncodeMs)} · file write ${ms(s.writeMs ?? 0)}`] : []),
     `Draw slowing down over time: ${s.slowing ? 'YES' : 'no'}`,
     `Font faces loaded in worker: ${s.fontFaces}`,
     `Draw curve [frame, ms]: ${r.series.map(([f, v]) => `${f}:${v}`).join(' ')}`,

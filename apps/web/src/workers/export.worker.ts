@@ -59,7 +59,7 @@ async function runPng(job: ExportJob, dir: DirTarget | undefined, c: DrawCtx & {
     await runExport({
       fps: job.fps, start: job.start, duration: job.duration, signal: flag,
       draw: (t, i) => { k = i; const a = performance.now(); drawFrame(t); stats.addDraw(performance.now() - a); },
-      video: { add: async () => { const a = performance.now(); const blob = await c.canvas.convertToBlob({ type: 'image/png' }); await sink.write(pngName(png.base, k, total), new Uint8Array(await blob.arrayBuffer())); stats.addEncode(performance.now() - a); } },
+      video: { add: async () => { const a = performance.now(); const blob = await c.canvas.convertToBlob({ type: 'image/png' }); const bytes = new Uint8Array(await blob.arrayBuffer()); const b = performance.now(); await sink.write(pngName(png.base, k, total), bytes); const e = performance.now(); stats.addEncode(e - a); stats.addSplit(b - a, e - b); } },
       progressEveryMs: REPORT_EVERY_MS,
       onProgress: (progress) => { last = { ...stats.snapshot(progress.frame), ...base }; post({ type: 'progress', progress, stats: last }); },
     });

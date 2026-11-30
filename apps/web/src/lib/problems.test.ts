@@ -12,6 +12,11 @@ test('mã chưa có bản dịch → dùng thông điệp gốc (không mất th
   const p = describeProblem(i18n, 'error', 'ERR_NEW', 'thông điệp gốc');
   assert.equal(p.text, 'thông điệp gốc'); assert.equal(p.technical, undefined);
 });
+test('phông thiếu mang theo họ phông để ẩn khi phông đã nạp; mã khác thì không', () => {
+  assert.equal(describeProblem(i18n, 'warning', 'WARN_PRESET_FONT_MISSING', 'x', { value: 'Valorant Font', to: 'Space Grotesk' }).family, 'Valorant Font');
+  assert.equal(describeProblem(i18n, 'warning', 'WARN_PRESET_FONT_MISSING', 'x').family, undefined);
+  assert.equal(describeProblem(i18n, 'warning', 'WARN_X', 'x', { value: 'Valorant Font' }).family, undefined);
+});
 test('cảnh báo không đổi hình được đánh dấu; mã lạ và mã có thể đổi hình thì không; lỗi không bao giờ', () => {
   assert.equal(describeProblem(i18n, 'warning', 'WARN_RPP_ENVELOPE_SHAPE_APPROX', 'x').cosmetic, true);
   assert.equal(describeProblem(i18n, 'warning', 'WARN_TEMPO_FALLBACK', 'x').cosmetic, undefined);   // đổi nhịp: phải thấy

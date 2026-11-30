@@ -50,3 +50,13 @@ test('formatExportReport: có mọi trường cần để đối chiếu lỗi n
   assert.ok(!/\.rpp|\.mid|\.als/.test(t));
   assert.ok(formatExportReport({ ...r, stats: { ...r.stats, slowing: false } }, { userAgent: 'x', cores: null, appVersion: '1' }).includes('slowing down over time: no'));
 });
+
+test('chuỗi PNG: tách mã hoá PNG và ghi tệp; video thường không có hai trường này', () => {
+  const s = createStats();
+  assert.equal(s.snapshot(1).pngEncodeMs, undefined);
+  for (let i = 0; i < 10; i++) { s.addEncode(100); s.addSplit(60, 40); }
+  const sn = s.snapshot(10);
+  assert.equal(sn.pngEncodeMs, 60); assert.equal(sn.writeMs, 40);
+  const r: ExportReport = { stats: { ...sn, fontFaces: 1, container: 'png', videoCodec: 'png', audioCodec: null }, series: [[10, 1]], frames: 10, fps: 30, width: 1920, height: 1080, totalMs: 1000, bytes: 1e6 };
+  assert.match(formatExportReport(r, { userAgent: 'x', cores: 1, appVersion: '0' }), /PNG encode 60 ms · file write 40 ms/);
+});

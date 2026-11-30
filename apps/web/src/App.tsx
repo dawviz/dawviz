@@ -462,7 +462,9 @@ export function App() {
       const p = describeProblem(i18n, 'error', failure.code, failure.message, failure.details);
       out.push(loaded ? { ...p, text: `${i18n.t('web.failedKeep')} ${p.text}` } : p);
     }
-    out.push(...presetProblems, ...sessionProblems);
+    // Phông thiếu mà người dùng đã nạp vào phiên (kể cả sau khi mở lại phiên) thì không còn là vấn đề.
+    const haveFamilies = new Set(assets.flatMap((a) => (a.meta.family ? [a.meta.family] : [])));
+    out.push(...presetProblems.filter((p) => !(p.family && haveFamilies.has(p.family))), ...sessionProblems);
     if (audioError) out.push(describeProblem(i18n, 'error', audioError.code, audioError.message, audioError.details));
     if (audio && loaded) {
       const c = audioLengthCheck(audio.durationSec, duration, offsetMs / 1000);
@@ -473,7 +475,7 @@ export function App() {
     }
     for (const w of loaded?.warnings ?? []) if (!covered(w.code)) out.push(describeProblem(i18n, 'warning', w.code, w.message, w.details));
     return out;
-  }, [failure, loaded, i18n, midi, presetProblems, sessionProblems, audioError, audio, duration, offsetMs]);
+  }, [failure, loaded, i18n, midi, presetProblems, sessionProblems, assets, audioError, audio, duration, offsetMs]);
 
   const patchBrightness = useCallback((id: string, patch: Partial<BrightnessConfig>) => run((d) => {
     if (locksRef.current.has(id)) return null; // track đang khoá

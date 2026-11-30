@@ -6,7 +6,7 @@ Trình trực quan hóa dự án âm nhạc (Ableton, Reaper, DAWproject, MIDI�
 
 | Thư mục | Nội dung |
 |---|---|
-| `apps/web` | Ứng dụng React + TypeScript + Vite + Tailwind + Framer Motion (mốc M1: nạp file → Piano Roll → phát/tua, en/vi) |
+| `apps/web` | Ứng dụng React + TypeScript + Vite + Tailwind + Framer Motion (Preview, Editor, Settings; timeline lớp; xuất video; en/vi) |
 | `apps/parser-lab` | Trang thử thư viện parser (HTML thuần) |
 | `packages/*` | `@dawviz/parser-*` (đọc file dự án → Unified AST), `@dawviz/i18n`, `@dawviz/render-core` (khung hình = hàm của `t`) — xem `packages/README.md` |
 | `locales/` | Danh mục ngôn ngữ dùng chung (en, vi; cộng đồng thêm: `docs/I18N.md`) |
@@ -32,10 +32,10 @@ npm run docs:check     # chỉ kiểm (exit 1 nếu cũ/hỏng)
 **Dùng với AI agent:** skill `dawviz` ở `plugins/dawviz/` cho AI viết preset hoặc điều khiển app (`?agent=1`) để làm video; trong Claude Code: `/plugin marketplace add dawviz/dawviz`. Hướng dẫn: [Dùng với AI agent](docs/manual/11-ai-agent.md).
 
 ## Tình trạng
-- Đã chạy và xanh (2026-11-12): 66 test parser (21 trong số đó cần tệp mẫu ở `test/fixtures/third-party/`, thiếu thì tự bỏ qua), 12 test Render Core, 9 test logic ứng dụng, 4 test thành phần (Vitest), kiểm i18n, `typecheck` và `build` của `apps/web`.
-- **Chưa kiểm tay trên trình duyệt** (Chrome): danh sách kiểm thủ công ở `docs/design/TDD.md` mục 5.
+- Đã chạy và xanh (2026-11-30): 177 test parser (12 trong số đó cần tệp mẫu ở `test/fixtures/third-party/`, thiếu thì tự bỏ qua), 416 test Render Core, 8 test biểu thức, 479 test logic ứng dụng, 165 test thành phần (Vitest), 21 test công cụ, kiểm i18n, `typecheck` và `build` của `apps/web`. Số mới nhất luôn ở `PROGRESS.md` mục 3.
+- **Kiểm tay:** phần lớn đã kiểm trên Chrome, Firefox và Edge; việc còn mở ở `PROGRESS.md` mục 3a.
 - **Tài liệu v1.1 (đã chốt 2026-11-12):** phạm vi các bản phát hành 1.0 / 1.1 / 1.2 ở BRD §4.4; tùy biến, danh mục hiệu ứng, biểu thức và kiểm duyệt cộng đồng ở `docs/design/CUSTOMIZATION.md`, `ANIMATION-CATALOG.md`, `EXPRESSIONS.md`. Lịch: `PROGRESS.md` mục 5.1.
-- Chưa có: xuất video (M3), lưu phiên (M4), 8 widget HUD (M2). Lộ trình: BRD mục 4.3.
+- Đã có: nạp Ableton/Reaper/DAWproject/MIDI/FL Studio và các định dạng theo schema, 11 widget phân tích, Bản nhạc, timeline lớp và precomp, xuất video MP4/WebM, lưu phiên và Project Pack, skill cho AI agent. Còn lại của 1.0 và lộ trình: `PROGRESS.md`, BRD mục 4.3.
 
 ## Giấy phép
 Apache License 2.0 — xem [LICENSE](LICENSE). © 2026 các tác giả DAW Visualizer (DAW Visualizer contributors). Tác giả và ghi công (phong cách Paper theo kênh YouTube Usagin_P): [CREDITS.md](CREDITS.md). Tệp mẫu bên thứ ba không được commit (`test/fixtures/third-party/`), xem [test/fixtures/README.md](test/fixtures/README.md). Bộ kiểu và tài nguyên cộng đồng: [`presets/`](presets/README.md), [`assets/`](assets/README.md) ([hướng dẫn](docs/COMMUNITY-CONTENT.md)). Hướng dẫn đưa dự án lên GitHub lần đầu: [docs/PUBLISHING.md](docs/PUBLISHING.md).
