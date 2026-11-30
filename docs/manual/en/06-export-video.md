@@ -62,6 +62,9 @@ The **Check this computer** button at the bottom of the settings really encodes 
 1. Click **Start export**. On Chrome and Edge the app first asks where to save the file, and writes the video straight to disk. Firefox and other browsers can't do this: the video is kept in memory and the **Save file** button, where you pick the location, only appears when the export has finished. This is normal, not an error.
 2. The dialog shows a small picture of the frame being exported (refreshed about twice a second) with a tag naming the style, size, frame rate and format. Under it is the progress bar with the percentage, the frame count and the estimated time left.
 3. **Cancel export** stops right away and leaves no half-written file. Your project is unchanged.
+4. If the export stands still for too long (no frame finishes in about 10 seconds), the app stops it and says "The export stopped because nothing was drawn for too long". Your project is unchanged; try again with a smaller size, fewer layers or a shorter range. A half-written file may remain where you chose to save it; delete it.
+
+In Preview, if a single frame takes more than 2 seconds to draw, playback stops and a message appears at the bottom of the frame. Hide some layers or reduce particles and glow, then press play again.
 
 Click **Technical details** under the progress bar to see the speed (for example 2× means twice as fast as real time), the draw and encode time per frame, the number of font faces and the codecs in use. The drawing time turns yellow, with a note, when drawing is slowing down compared with the start. **Copy export report** copies a short text (no file names or project content) you can paste into a bug report.
 

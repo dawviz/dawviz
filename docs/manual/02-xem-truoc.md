@@ -88,3 +88,7 @@ Bấm tên track (hoặc **Chi tiết**) để xem tầm cao độ, mức fader,
 - **Độ sáng thấp nhất / cao nhất:** giới hạn độ sáng của nốt.
 - **Đảo chiều:** to thì tối, nhỏ thì sáng.
 - Ô **Hiện tại** cho biết độ sáng của track ở vị trí đang phát.
+
+## Khung vẽ quá lâu
+
+Nếu một khung mất hơn 2 giây để vẽ (cảnh quá nặng), phát tự dừng và một dòng báo hiện ở cuối khung video. Ẩn bớt lớp hoặc giảm hạt và phát sáng rồi bấm phát lại; dòng báo tắt khi khung vẽ nhanh trở lại.

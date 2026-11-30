@@ -88,3 +88,7 @@ Click a track name (or **Details**) to see its pitch range, fader level, pan, th
 - **Min / Max brightness:** limits how dark or bright notes get.
 - **Invert:** loud is dark, quiet is bright.
 - **Now** shows the track's brightness at the current position.
+
+## A frame that takes too long
+
+If a single frame takes more than 2 seconds to draw (a very heavy scene), playback stops by itself and a message appears at the bottom of the video frame. Hide some layers or reduce particles and glow, then press play again; the message goes away once frames draw quickly again.

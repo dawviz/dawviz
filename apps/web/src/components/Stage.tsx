@@ -2,11 +2,12 @@
 // thông số chạy dọc mép trên/dưới, dải xám bên cạnh. Toàn bộ lớp đóng khung nằm NGOÀI canvas: không bao giờ vào video xuất.
 // Khung video luôn theo preset (D-51), không theo theme app. fps chưa hiện vì chỉ chốt khi xuất (M3).
 // Một lưới duy nhất chứa cả thanh phát (`children`), nên thanh phát luôn rộng đúng bằng khung, không cần số bù.
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Derived, SceneDocument, UnifiedProjectAST } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { usePlayback, type Playback } from '../lib/playback.ts';
 import { SceneCanvas } from './SceneCanvas.tsx';
+import { isFrameOverdue } from '../lib/frameWatchdog.ts';
 import { AspectSwitch, frameInfo } from './AspectSwitch.tsx';
 import type { FontsStatus } from '../lib/fonts.ts';
 
@@ -26,9 +27,16 @@ interface Props {
 export function LiveCanvas({ scene, derived, ast, playback, fonts = 'ready' }: Pick<Props, 'scene' | 'derived' | 'ast' | 'playback' | 'fonts'>) {
   const { i18n } = useI18n();
   const t = usePlayback(playback, (s) => s.t);
+  // Watchdog Xem trước (T-30): một lần vẽ quá hạn thì dừng phát và báo mã lỗi; khung nhanh trở lại thì tắt báo.
+  const [overdue, setOverdue] = useState(false);
+  const onFrameTime = (ms: number) => {
+    if (isFrameOverdue(ms)) { if (playback.get().playing) playback.toggle(); setOverdue(true); }
+    else if (overdue) setOverdue(false);
+  };
   return (
     <div className="relative">
-      <SceneCanvas scene={scene} derived={derived} ast={ast} t={t} blocked={fonts !== 'ready'} />
+      <SceneCanvas scene={scene} derived={derived} ast={ast} t={t} blocked={fonts !== 'ready'} onFrameTime={onFrameTime} />
+      {overdue && <p role="alert" data-testid="frame-timeout" className="absolute inset-x-0 bottom-0 border-t border-line bg-surface px-3 py-2 text-[13px] text-danger">{i18n.t('errors.ERR_FRAME_TIMEOUT')}</p>}
       {fonts !== 'ready' && (
         <p role="status" data-testid="fonts-status" className="absolute inset-0 grid place-items-center bg-white px-6 text-center text-[13px] text-neutral-600">
           {i18n.t(fonts === 'error' ? 'web.stage.fontsError' : 'web.stage.fontsLoading')}

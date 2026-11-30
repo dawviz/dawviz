@@ -90,7 +90,7 @@ async function run(job: ExportJob, file: Extract<ExportIn, { type: 'start' }>['f
   const drawFrame = makeDraw(job, { scene, ast, derived, canvas, ctx }, false);
   const stream = file ? await file.createWritable() : undefined; // tạo ở đây (không ở luồng chính): luồng ghi không chuyển qua Worker được
   const out = createExportOutput({
-    choice: job.choice, canvas, fps: job.fps, bitrate: job.bitrate, file: stream,
+    choice: job.choice, canvas, fps: job.fps, bitrate: job.bitrate, file: stream, duration: job.duration,
     audio: job.audio && job.choice.audioCodec ? { sampleRate: job.audio.sampleRate, channels: job.audio.channels.length, bitrate: 128_000 } : undefined,
   });
   const stats = createStats();
@@ -114,6 +114,7 @@ async function run(job: ExportJob, file: Extract<ExportIn, { type: 'start' }>['f
           .then((thumb) => post({ type: 'progress', progress, stats: st, thumb }, [thumb]), () => post({ type: 'progress', progress, stats: st }));
       },
     });
+    post({ type: 'finalizing' });
     const blob = await out.finalize();
     const totalMs = performance.now() - t0, frames = Math.round(job.duration * job.fps), bytes = blob?.size ?? out.bytes();
     const finalStats: ExportStats = last ?? { ...stats.snapshot(frames), ...base };

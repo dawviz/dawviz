@@ -5,7 +5,7 @@ section: "5. Đối chiếu với tài liệu v1.1"
 path: "5. Đối chiếu với tài liệu v1.1"
 chunk: 5-doi-chieu-voi-tai-lieu-v1-1.md
 source_lines: 38-50
-source_sha1: cbc774f4af
+source_sha1: c942b63aec
 ids: [AT-05, BR-06, D-01, D-20, D-26, D-44, KPI-02, KPI-07, NFR-ACC-01, NFR-PERF-03, OI-02, REQ-EXPORT-00, REQ-EXPORT-03, REQ-EXPORT-04, REQ-GRAPHICS-04, REQ-GRAPHICS-05, SOI-03, SOI-10]
 ---
 ## 5. Đối chiếu với tài liệu v1.1

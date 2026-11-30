@@ -59,6 +59,28 @@ test('startExport: Worker sập (onerror) cũng thành ExportError', async () =>
   await assert.rejects(h.result, ExportError);
 });
 
+test('watchdog (T-30): Worker im lặng quá hạn → terminate và ExportError ERR_EXPORT_STALLED; có tiến độ thì hẹn lại; pha finalize được nới', async () => {
+  const f = fake();
+  const h = startExport(job, () => f.w, { watchdog: { exportStartMs: 30, exportStallMs: 30, exportFinalizeMs: 200 } });
+  await assert.rejects(h.result, (e: unknown) => e instanceof ExportError && e.code === 'ERR_EXPORT_STALLED');
+  assert.equal(f.terminated, 1);
+  // có tiến độ đều đặn thì không bị báo; vào pha finalize thì im lặng lâu hơn ngưỡng chạy vẫn ổn
+  const g = fake();
+  const h2 = startExport(job, () => g.w, { watchdog: { exportStartMs: 40, exportStallMs: 40, exportFinalizeMs: 300 } });
+  const p = { fraction: 0.5, frame: 5, total: 10, fps: 30, speed: 1, etrSec: 1 };
+  for (let i = 0; i < 4; i++) { await new Promise((r) => setTimeout(r, 20)); g.emit({ type: 'progress', progress: p }); }
+  g.emit({ type: 'finalizing' });
+  await new Promise((r) => setTimeout(r, 120));
+  g.emit({ type: 'done', blob: null, bytes: 1, ms: 1 });
+  assert.equal((await h2.result).status, 'done');
+});
+test('watchdog: huỷ rồi thì không báo nhầm thành lỗi treo', async () => {
+  const f = fake();
+  const h = startExport(job, () => f.w, { cancelGraceMs: 80, watchdog: { exportStartMs: 20, exportStallMs: 20, exportFinalizeMs: 20 } });
+  h.cancel();
+  assert.deepEqual(await h.result, { status: 'cancelled' });
+});
+
 test('cancel: gửi cancel; Worker báo cancelled thì xong; im lặng quá hạn thì terminate và coi là đã huỷ', async () => {
   const f = fake();
   const h = startExport(job, () => f.w, { cancelGraceMs: 10 });

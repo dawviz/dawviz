@@ -35,6 +35,26 @@ test('cảnh báo (không chặn): giá trị ngoài miền của kiểu nốt; 
   assert.equal(s.stats.worstFrameMs, 5);
 });
 
+test('gói có SVG chứa script hoặc ảnh quá lớn bị chặn; gói cộng đồng phải mang theo ảnh mà scene dùng (T-31)', async () => {
+  const { buildPresetPack } = await import('../../apps/web/src/lib/presetPack.ts');
+  const { sha256Id } = await import('../../apps/web/src/lib/sessionAssets.ts');
+  const { defaultScene, createWidget } = await import('../../packages/render-core/src/index.ts');
+  const info = { name: 'Glow', author: 'A', license: 'MIT', description: '' };
+  const png = (w, h) => { const b = new Uint8Array(33); b.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]); new DataView(b.buffer).setUint32(16, w); new DataView(b.buffer).setUint32(20, h); return b; };
+  const svg = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><foreignObject/></svg>');
+  const sc = defaultScene('9:16');
+  const bad = await checkPresetPack('a.dawviz-preset.zip', await buildPresetPack(info, { kind: 'scene', scene: sc }, [{ name: 'x.svg', bytes: svg }]), { community: true });
+  assert.equal(bad.ok, false); assert.match(bad.errors[0], /ERR_ASSET_UNSAFE/);
+  const huge = await checkPresetPack('a.dawviz-preset.zip', await buildPresetPack(info, { kind: 'scene', scene: sc }, [{ name: 'x.png', bytes: png(20000, 5) }]), { community: true });
+  assert.match(huge.errors[0], /ERR_ASSET_TOO_LARGE/);
+  const w = createWidget(sc, 'IMAGE'); w.properties.asset = await sha256Id(png(8, 8)); sc.widgets.push(w);
+  const lone = await checkPresetPack('a.dawviz-preset.zip', await buildPresetPack(info, { kind: 'scene', scene: sc }), { community: true });
+  assert.equal(lone.ok, false); assert.match(lone.errors.join(), /không có trong gói/);
+  assert.equal((await checkPresetPack('a.dawviz-preset.zip', await buildPresetPack(info, { kind: 'scene', scene: sc }))).ok, true); // chế độ thường: chỉ cảnh báo
+  const full = await checkPresetPack('a.dawviz-preset.zip', await buildPresetPack(info, { kind: 'scene', scene: sc }, [{ name: 'x.png', bytes: png(8, 8) }]), { community: true });
+  assert.equal(full.ok, true, full.errors.join());
+});
+
 test('gói .dawviz-preset.zip: gói hợp lệ đạt; sai băm/giấy phép bị chặn', async () => {
   const { buildPresetPack } = await import('../../apps/web/src/lib/presetPack.ts');
   const { defaultScene } = await import('../../packages/render-core/src/index.ts');

@@ -525,7 +525,7 @@
   },
   "SRS.md": {
    "title": "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)",
-   "sha1": "a2ad7f947f",
+   "sha1": "29b4b6b037",
    "chunks": [
     {
      "n": 0,
@@ -2626,10 +2626,10 @@
       "9. PHỤ LỤC",
       "Phụ lục A: Mã lỗi"
      ],
-     "chars": 3568,
+     "chars": 3916,
      "lines": [
       1212,
-      1243
+      1245
      ],
      "ids": [
       "D-79",
@@ -2641,7 +2641,9 @@
       "ERR_AUDIO_TOO_LONG",
       "ERR_AUDIO_TOO_MANY",
       "ERR_EXPORT_FAILED",
+      "ERR_EXPORT_STALLED",
       "ERR_FILE_TOO_LARGE",
+      "ERR_FRAME_TIMEOUT",
       "ERR_NO_NOTES",
       "ERR_NO_SUPPORTED_ENCODER",
       "ERR_NO_SUPPORTED_ENV",
@@ -2672,10 +2674,10 @@
       "9. PHỤ LỤC",
       "Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)"
      ],
-     "chars": 1962,
+     "chars": 2187,
      "lines": [
-      1244,
-      1262
+      1246,
+      1265
      ],
      "ids": [
       "D-75",
@@ -2686,6 +2688,7 @@
       "WARN_PACK_AUDIO_MISSING",
       "WARN_PACK_NEWER_MINOR",
       "WARN_PACK_UNLISTED_FILE",
+      "WARN_PRESET_ASSET_MISSING",
       "WARN_PRESET_MIGRATED",
       "WARN_PRESET_UNSAFE_KEY",
       "WARN_PRESET_UNSUPPORTED",
@@ -2705,8 +2708,8 @@
      ],
      "chars": 920,
      "lines": [
-      1263,
-      1273
+      1266,
+      1276
      ],
      "ids": [
       "D-79",
@@ -2728,8 +2731,8 @@
      ],
      "chars": 1691,
      "lines": [
-      1274,
-      1279
+      1277,
+      1282
      ],
      "ids": [
       "REQ-AUDIO-01",
@@ -2789,8 +2792,8 @@
      ],
      "chars": 2904,
      "lines": [
-      1280,
-      1311
+      1283,
+      1314
      ],
      "ids": [
       "D-20",
@@ -2976,7 +2979,7 @@
   },
   "TECHNICAL-DESIGN.md": {
    "title": "THIẾT KẾ KỸ THUẬT CHI TIẾT (TECHNICAL DESIGN) — DAW VISUALIZER",
-   "sha1": "b8f684ea5d",
+   "sha1": "8364b242c8",
    "chunks": [
     {
      "n": 0,
@@ -3574,7 +3577,7 @@
       "7. Đường ống xuất video ⚪ (M3; Spike 1 là cơ sở)",
       "7.2 Quyết định kỹ thuật"
      ],
-     "chars": 1109,
+     "chars": 1792,
      "lines": [
       438,
       446
@@ -3621,10 +3624,10 @@
       "7. Đường ống xuất video ⚪ (M3; Spike 1 là cơ sở)",
       "7.4 Export Worker và giao diện (T-09, 2026-11-14)"
      ],
-     "chars": 8175,
+     "chars": 9389,
      "lines": [
       457,
-      471
+      472
      ],
      "ids": [
       "AT-03",
@@ -3633,6 +3636,8 @@
       "D-26",
       "D-61",
       "ERR_EXPORT_FAILED",
+      "ERR_EXPORT_STALLED",
+      "ERR_FRAME_TIMEOUT",
       "REQ-EXPORT-02",
       "REQ-GRAPHICS-05",
       "SOI-10"
@@ -3647,8 +3652,8 @@
      ],
      "chars": 1704,
      "lines": [
-      472,
-      478
+      473,
+      479
      ],
      "ids": [
       "ERR_PRESET_INVALID",
@@ -3665,8 +3670,8 @@
      ],
      "chars": 492,
      "lines": [
-      479,
-      481
+      480,
+      482
      ],
      "ids": []
     },
@@ -3679,8 +3684,8 @@
      ],
      "chars": 470,
      "lines": [
-      482,
-      486
+      483,
+      487
      ],
      "ids": [
       "D-13"
@@ -3695,8 +3700,8 @@
      ],
      "chars": 1164,
      "lines": [
-      487,
-      497
+      488,
+      498
      ],
      "ids": [
       "D-63",
@@ -3713,8 +3718,8 @@
      ],
      "chars": 728,
      "lines": [
-      498,
-      500
+      499,
+      501
      ],
      "ids": [
       "OI-07"
@@ -3729,8 +3734,8 @@
      ],
      "chars": 906,
      "lines": [
-      501,
-      507
+      502,
+      508
      ],
      "ids": [
       "D-12",
@@ -3747,8 +3752,8 @@
      ],
      "chars": 760,
      "lines": [
-      508,
-      515
+      509,
+      516
      ],
      "ids": []
     }
@@ -4596,7 +4601,7 @@
   },
   "EXPRESSIONS.md": {
    "title": "Biểu thức người dùng, mô hình bảo mật và kiểm duyệt cộng đồng",
-   "sha1": "984c5e80c5",
+   "sha1": "b25bbecb64",
    "chunks": [
     {
      "n": 0,
@@ -4628,12 +4633,15 @@
      "path": [
       "0. Trạng thái cài đặt (2026-11-22)"
      ],
-     "chars": 1268,
+     "chars": 1586,
      "lines": [
       5,
       11
      ],
-     "ids": []
+     "ids": [
+      "ERR_EXPORT_STALLED",
+      "ERR_FRAME_TIMEOUT"
+     ]
     },
     {
      "n": 2,
@@ -4727,10 +4735,10 @@
      "path": [
       "6. Kiểm duyệt template và preset qua cộng đồng (AD-15)"
      ],
-     "chars": 3216,
+     "chars": 3506,
      "lines": [
       142,
-      193
+      194
      ],
      "ids": [
       "AD-15",
@@ -4748,8 +4756,8 @@
      ],
      "chars": 497,
      "lines": [
-      194,
-      202
+      195,
+      203
      ],
      "ids": [
       "NFR-SEC-05",
@@ -4768,8 +4776,8 @@
      ],
      "chars": 451,
      "lines": [
-      203,
-      213
+      204,
+      214
      ],
      "ids": []
     },
@@ -4782,8 +4790,8 @@
      ],
      "chars": 207,
      "lines": [
-      214,
-      217
+      215,
+      218
      ],
      "ids": [
       "D-41",
@@ -7173,7 +7181,7 @@
   },
   "COMMUNITY-CONTENT.md": {
    "title": "Tài nguyên (assets) và bộ kiểu (presets) do cộng đồng đóng góp",
-   "sha1": "f89d7ee23f",
+   "sha1": "349b46f877",
    "chunks": [
     {
      "n": 0,
@@ -7222,7 +7230,7 @@
      "path": [
       "3. Định dạng preset kiểu nốt"
      ],
-     "chars": 1134,
+     "chars": 1434,
      "lines": [
       23,
       44
@@ -7341,7 +7349,7 @@
   },
   "SPIKE-1-EXPORT.md": {
    "title": "Spike 1: Đường ống xuất video (Export Pipeline)",
-   "sha1": "cbc774f4af",
+   "sha1": "c942b63aec",
    "chunks": [
     {
      "n": 0,
@@ -7410,7 +7418,7 @@
      "path": [
       "4. Container và fast-start (SOI-10)"
      ],
-     "chars": 287,
+     "chars": 636,
      "lines": [
       32,
       37
@@ -10403,6 +10411,16 @@
   "SOI-15": [
    "SRS/8-cac-van-de-con-mo-cua-srs.md"
   ],
+  "ERR_EXPORT_STALLED": [
+   "SRS/phu-luc-a-ma-loi.md",
+   "TECHNICAL-DESIGN/7-4-export-worker-va-giao-dien-t-09-2026-11-14.md",
+   "EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md"
+  ],
+  "ERR_FRAME_TIMEOUT": [
+   "SRS/phu-luc-a-ma-loi.md",
+   "TECHNICAL-DESIGN/7-4-export-worker-va-giao-dien-t-09-2026-11-14.md",
+   "EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md"
+  ],
   "ERR_PSD_EMPTY": [
    "SRS/phu-luc-a-ma-loi.md"
   ],
@@ -10433,6 +10451,9 @@
    "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"
   ],
   "WARN_PACK_AUDIO_MISSING": [
+   "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"
+  ],
+  "WARN_PRESET_ASSET_MISSING": [
    "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"
   ],
   "WARN_PRESET_WIDGET_UNKNOWN": [

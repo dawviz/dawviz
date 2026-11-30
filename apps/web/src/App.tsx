@@ -586,6 +586,7 @@ export function App() {
     catch (e) { if (e instanceof PresetPackError && e.details?.kind === 'collection') { await openCollection(bytes); return; } throw e; }
     for (const a of r.assets) await addAsset(new File([a.bytes.slice().buffer as ArrayBuffer], a.name)).catch(() => { /* tài nguyên hỏng: pre-flight báo thiếu */ });
     const warn = r.warnings.map((w) => describeProblem(i18n, 'warning', w.code, w.message, w.details as Record<string, unknown>));
+    if (r.missingAssets.length) warn.push(describeProblem(i18n, 'warning', 'WARN_PRESET_ASSET_MISSING', undefined, { count: r.missingAssets.length }));
     const p = r.payload;
     if (p.kind === 'scene') {
       stashCurrent();

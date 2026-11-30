@@ -1,7 +1,7 @@
 // Kiểm preset cộng đồng (T-31, EXPRESSIONS §6.2, COMMUNITY-CONTENT §3): hàm thuần `checkPreset` + CLI. Không cần mạng, không có secret: chạy được trong CI
 // của repo cộng đồng ở chế độ chỉ đọc. Kiểm JSON, cỡ tệp, tên tệp, giấy phép SPDX (danh sách cho phép), bộ đọc preset không cảnh báo, MỌI biểu thức
 // hợp lệ (@dawviz/expr), không có URL ngoài, và dựng thử N khung bằng Render Core để đo ngân sách bước biểu thức và thời gian (cảnh báo, không chặn).
-// Gói .dawviz-preset.zip và tài nguyên (SVG, ảnh) kiểm ở bước T-24/T-21.
+// Gói .dawviz-preset.zip (checkPresetPack) dùng đúng bộ đọc của ứng dụng: băm, giấy phép, cỡ, magic bytes, SVG không mã chủ động/liên kết ngoài, cạnh ảnh (T-31).
 import path from 'node:path';
 import { sanitizeScene, sanitizeStyle, DEFAULT_NOTE_STYLE, layoutFrame, buildIndex, buildSceneHud, compileExpr, animatablePaths, SceneError } from '../../packages/render-core/src/index.ts';
 
@@ -108,5 +108,10 @@ export async function checkPresetPack(name, bytes, opts = {}) {
     : null;
   if (!raw) return { ok: true, kind: p.kind, errors: [], warnings: [], stats: { assets: r.assets.length } };
   const res = checkPreset(base, new TextEncoder().encode(JSON.stringify(raw)), opts);
+  // Tài nguyên (T-31): bộ đọc của ứng dụng đã kiểm magic bytes, cỡ, SVG và cạnh ảnh (lỗi ném ở trên). Ở đây thêm: gói cộng đồng phải TỰ ĐỦ (ảnh scene dùng
+  // mà gói không mang theo là lỗi chặn; ở chế độ thường chỉ cảnh báo), và tài nguyên thừa không ai dùng là cảnh báo cho người duyệt.
+  const missing = r.missingAssets ?? [];
+  if (missing.length) (opts.community ? res.errors : res.warnings).push(`ảnh được dùng nhưng không có trong gói (${missing.length}): ${missing.map((m) => m.slice(0, 19)).join(', ')}`);
+  res.ok = res.errors.length === 0;
   return { ...res, stats: { ...res.stats, assets: r.assets.length } };
 }

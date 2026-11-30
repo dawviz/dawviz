@@ -5,7 +5,7 @@ section: "Spike 1: Đường ống xuất video (Export Pipeline) (mở đầu)"
 path: "Spike 1: Đường ống xuất video (Export Pipeline) (mở đầu)"
 chunk: spike-1-duong-ong-xuat-video-export-pipeline-mo.md
 source_lines: 1-4
-source_sha1: cbc774f4af
+source_sha1: c942b63aec
 ids: []
 ---
 # Spike 1: Đường ống xuất video (Export Pipeline)

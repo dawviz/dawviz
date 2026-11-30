@@ -3,11 +3,14 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { defaultScene, createWidget } from '@dawviz/render-core';
-import { PRESET_LICENSES, PresetPackError, buildCollectionPack, buildPresetPack, presetFileName, readCollectionPack, readPresetPack, COLLECTION_MAX_PRESETS } from './presetPack.ts';
+import { PRESET_PACK_LIMITS, PRESET_LICENSES, PresetPackError, buildCollectionPack, buildPresetPack, presetFileName, readCollectionPack, readPresetPack, COLLECTION_MAX_PRESETS } from './presetPack.ts';
+import { sha256Id } from './sessionAssets.ts';
 import { ALLOWED_LICENSES } from '../../../../scripts/preset-check/check.mjs';
 
 const info = { name: 'Neon dọc', author: 'An', license: 'CC-BY-4.0', description: 'Thử' };
-const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
+/** PNG tối thiểu (chỉ chữ ký + IHDR): đủ để đọc cạnh ảnh, không cần giải mã. */
+const pngOf = (w: number, h: number) => { const b = new Uint8Array(33); b.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]); new DataView(b.buffer).setUint32(16, w); new DataView(b.buffer).setUint32(20, h); return b; };
+const png = pngOf(16, 16);
 const code = async (p: Promise<unknown>) => { try { await p; return 'ok'; } catch (e) { assert.ok(e instanceof PresetPackError, String(e)); return (e as PresetPackError).code; } };
 
 test('tên tệp gói: slug không dấu + .dawviz-preset.zip', () => {
@@ -86,4 +89,39 @@ test('bộ preset: gói lẻ và bộ không đọc nhầm nhau; rỗng, trùng 
   assert.equal(await code(buildCollectionPack({ ...info, license: 'GPL-3.0' }, [{ name: 'A', description: '', scene: sc }])), 'ERR_PRESET_LICENSE');
   const bad = unzipSync(many), d = JSON.parse(strFromU8(bad['preset.json'])); d.payload.presets[0].kind = 'easing';
   assert.equal(await code(readCollectionPack(zipSync({ 'preset.json': strToU8(JSON.stringify(d)) }))), 'ERR_PRESET_INVALID');
+});
+
+// ───── T-31: kiểm tài nguyên khi nạp gói (EXPRESSIONS §6.2) ─────
+const svgOk = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" width="4" height="4"><rect width="4" height="4"/></svg>');
+const sceneOf = () => defaultScene('9:16');
+
+test('T-31: SVG có script / on*= / liên kết ngoài trong gói bị từ chối bằng ERR_ASSET_UNSAFE; SVG sạch đi qua', async () => {
+  const bad = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+  const ext = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><image href="https://evil.example/x.png"/></svg>');
+  for (const b of [bad, ext]) {
+    const zip = await buildPresetPack(info, { kind: 'scene', scene: sceneOf() }, [{ name: 'x.svg', bytes: b }]);
+    assert.equal(await code(readPresetPack(zip)), 'ERR_ASSET_UNSAFE');
+  }
+  const r = await readPresetPack(await buildPresetPack(info, { kind: 'scene', scene: sceneOf() }, [{ name: 'ok.svg', bytes: svgOk }]));
+  assert.equal(r.assets.length, 1);
+});
+
+test('T-31: ảnh quá 8192 px một cạnh hoặc header đọc không ra bị từ chối trước khi giải mã; tài nguyên quá 20 MB bị từ chối', async () => {
+  const mk = (b: Uint8Array) => buildPresetPack(info, { kind: 'scene', scene: sceneOf() }, [{ name: 'a.png', bytes: b }]);
+  assert.equal(await code(readPresetPack(await mk(pngOf(9000, 10)))), 'ERR_ASSET_TOO_LARGE');
+  assert.equal(await code(readPresetPack(await mk(pngOf(8192, 8192)))), 'ok');
+  assert.equal(await code(readPresetPack(await mk(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3])))), 'ERR_ASSET_DECODE');
+  const big = new Uint8Array(21 * 1024 * 1024); big.set(pngOf(8, 8));
+  assert.equal(await code(readPresetPack(await mk(big), { ...PRESET_PACK_LIMITS, maxRatio: 1e9 })), 'ERR_ASSET_TOO_LARGE'); // (không nới tỉ lệ nén thì chặn ở lớp giải nén: ERR_PRESET_TOO_LARGE)
+  assert.equal(await code(readPresetPack(await mk(big))), 'ERR_PRESET_TOO_LARGE');
+});
+
+test('T-31: ảnh mà scene dùng nhưng gói không mang theo được báo ở missingAssets (gói tự đủ thì rỗng)', async () => {
+  const sc = sceneOf(), w = createWidget(sc, 'IMAGE');
+  const id = await sha256Id(png);
+  (w.properties as { asset: string }).asset = id; sc.widgets.push(w);
+  const without = await readPresetPack(await buildPresetPack(info, { kind: 'scene', scene: sc }));
+  assert.deepEqual(without.missingAssets, [id]);
+  const withIt = await readPresetPack(await buildPresetPack(info, { kind: 'scene', scene: sc }, [{ name: 'logo.png', bytes: png }]));
+  assert.deepEqual(withIt.missingAssets, []);
 });

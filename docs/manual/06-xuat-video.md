@@ -62,6 +62,9 @@ Nút **Kiểm tra máy này** ở cuối phần cấu hình thử mã hoá thậ
 1. Bấm **Bắt đầu xuất**. Trên Chrome và Edge, ứng dụng hỏi nơi lưu tệp trước; video được ghi thẳng xuống ổ đĩa. Firefox và các trình duyệt khác không có tính năng này: video được giữ trong bộ nhớ, và chỉ khi xuất xong mới hiện nút **Lưu tệp** để chọn nơi lưu. Đây là cách hoạt động bình thường, không phải lỗi.
 2. Hộp thoại hiện ảnh thu nhỏ của khung đang xuất (cập nhật khoảng hai lần mỗi giây) kèm thẻ ghi phong cách, kích thước, số khung hình/giây và định dạng. Dưới ảnh là thanh tiến độ với phần trăm, số khung và thời gian còn lại ước tính.
 3. **Hủy xuất** dừng ngay và không để lại tệp dở. Dự án của bạn không đổi.
+4. Nếu việc xuất đứng yên quá lâu (không khung nào xong trong khoảng 10 giây), ứng dụng tự dừng và báo "Việc xuất dừng vì quá lâu không vẽ xong khung nào". Dự án không đổi; thử lại với kích thước nhỏ hơn, ít lớp hơn hoặc một đoạn ngắn hơn. Tệp đang ghi dở có thể còn lại ở nơi bạn đã chọn; hãy xoá nó.
+
+Ở Xem trước, nếu một khung vẽ mất quá 2 giây thì phát bị dừng và hiện dòng báo ở cuối khung. Ẩn bớt lớp hoặc giảm hạt và phát sáng rồi bấm phát lại.
 
 Bấm **Chi tiết kỹ thuật** dưới thanh tiến độ để xem tốc độ (ví dụ 2× nghĩa là nhanh gấp đôi thời gian thực), thời gian vẽ và mã hoá mỗi khung, số mặt phông và codec đang dùng. Dòng thời gian vẽ chuyển vàng và có lời nhắn khi việc vẽ đang chậm dần so với lúc đầu. Nút **Sao chép báo cáo xuất** chép một đoạn văn bản ngắn (không có tên tệp hay nội dung dự án) để bạn dán vào báo cáo lỗi.
 

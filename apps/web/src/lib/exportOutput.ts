@@ -2,13 +2,15 @@
 // phần tính toán nằm ở exportPlan.ts/exportEngine.ts. Mediabunny tự giữ VideoEncoder/AudioEncoder và chờ hàng đợi trong `add()`.
 import { AudioSample, AudioSampleSource, BufferTarget, CanvasSource, MkvOutputFormat, MovOutputFormat, Mp4OutputFormat, Output, StreamTarget, WebMOutputFormat } from 'mediabunny';
 import type { AudioSink, VideoSink } from './exportEngine.ts';
-import { CONTAINER_MIME, type CodecChoice } from './exportPlan.ts';
+import { CONTAINER_MIME, fastStartPlan, type CodecChoice } from './exportPlan.ts';
 
 export interface OutputConfig {
   choice: CodecChoice;
   canvas: OffscreenCanvas;
   fps: number;
   bitrate: number;
+  /** Độ dài khoảng xuất (giây): dùng để dành chỗ moov ở đầu tệp (fast-start khi ghi thẳng đĩa, SOI-10). */
+  duration?: number;
   /** Có thì ghi thẳng vào tệp (File System Access); không thì gom trong bộ nhớ và trả Blob. */
   file?: WritableStream<{ type: 'write'; data: Uint8Array; position: number }>;
   audio?: { sampleRate: number; channels: number; bitrate: number };
@@ -39,7 +41,11 @@ export function createExportOutput(cfg: OutputConfig): ExportOutput {
     });
   })() : null;
   const target = buffer ?? new StreamTarget(counted!, { chunked: true });
-  const format = choice.container === 'mp4' ? new Mp4OutputFormat({ fastStart: 'in-memory' }) : choice.container === 'mov' ? new MovOutputFormat({ fastStart: 'in-memory' }) : choice.container === 'mkv' ? new MkvOutputFormat() : new WebMOutputFormat();
+  // Fast-start (SOI-10): MP4/MOV ghi thẳng đĩa dùng 'reserve' (moov dành chỗ ở đầu tệp, không giữ cả tệp trong RAM) khi biết thời lượng và có trần số gói;
+  // ghi vào bộ nhớ (Blob) hoặc thiếu cận (FLAC/PCM) thì 'in-memory' như trước.
+  const plan = fastStartPlan({ toFile: !!cfg.file && cfg.duration !== undefined, duration: cfg.duration ?? 0, fps: cfg.fps, audio: choice.audioCodec && cfg.audio ? { codec: choice.audioCodec, sampleRate: cfg.audio.sampleRate } : undefined });
+  const fastStart = plan.mode === 'reserve' ? 'reserve' as const : 'in-memory' as const;
+  const format = choice.container === 'mp4' ? new Mp4OutputFormat({ fastStart }) : choice.container === 'mov' ? new MovOutputFormat({ fastStart }) : choice.container === 'mkv' ? new MkvOutputFormat() : new WebMOutputFormat();
   const output = new Output({ format, target });
 
   const videoSource = new CanvasSource(cfg.canvas, {
@@ -48,14 +54,14 @@ export function createExportOutput(cfg: OutputConfig): ExportOutput {
     fullCodecString: choice.video === 'vp8' ? undefined : choice.videoCodec,
     keyFrameInterval: 2,
   });
-  output.addVideoTrack(videoSource, { frameRate: cfg.fps });
+  output.addVideoTrack(videoSource, { frameRate: cfg.fps, ...(plan.mode === 'reserve' ? { maximumPacketCount: plan.counts.video } : {}) });
   const video: VideoSink = { add: (ts, dur, o) => videoSource.add(ts, dur, { keyFrame: o.keyFrame }) };
 
   let audio: AudioSink | undefined;
   if (choice.audioCodec && cfg.audio) {
     const a = cfg.audio;
     const src = new AudioSampleSource({ codec: choice.audioCodec === 'pcm' ? 'pcm-s16' : choice.audioCodec, ...(choice.audioCodec === 'pcm' ? {} : { bitrate: a.bitrate }) } as ConstructorParameters<typeof AudioSampleSource>[0]);
-    output.addAudioTrack(src);
+    output.addAudioTrack(src, plan.mode === 'reserve' && plan.counts.audio ? { maximumPacketCount: plan.counts.audio } : undefined);
     audio = {
       add: async (planar, sampleRate, timestamp) => {
         const length = planar[0].length;

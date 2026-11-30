@@ -158,6 +158,7 @@ dawviz/
 │     │  │  ├─ exportDiagnostics.ts
 │     │  │  ├─ exportEngine.test.ts
 │     │  │  ├─ exportEngine.ts
+│     │  │  ├─ exportFastStart.test.ts
 │     │  │  ├─ exportLock.test.ts
 │     │  │  ├─ exportLock.ts
 │     │  │  ├─ exportOutput.ts
@@ -172,6 +173,8 @@ dawviz/
 │     │  │  ├─ flip.test.ts
 │     │  │  ├─ flip.ts
 │     │  │  ├─ fonts.ts
+│     │  │  ├─ frameWatchdog.test.ts
+│     │  │  ├─ frameWatchdog.ts
 │     │  │  ├─ graphEditor.test.ts
 │     │  │  ├─ graphEditor.ts
 │     │  │  ├─ historyLabels.test.ts
@@ -287,6 +290,7 @@ dawviz/
 │     │  ├─ app.test.tsx
 │     │  ├─ components.test.tsx
 │     │  ├─ confirmDialog.test.tsx
+│     │  ├─ frameTimeout.test.tsx
 │     │  ├─ pianoRollLook.test.tsx
 │     │  ├─ setup.ts
 │     │  ├─ sharePreset.test.tsx
@@ -2425,7 +2429,7 @@ function QuickMusicButton({ widget, field, label, disabled, onAnimate }: { widge
 Canvas xem trước: chỉ lo kích thước điểm ảnh/DPR và gọi renderFrame (T-05). Mọi bố cục và vẽ nằm ở Render Core,
 
 ```text
-function SceneCanvas({ scene, derived, ast, t, blocked = false }: { scene: SceneDocument; derived: Derived; ast: UnifiedProjectAST; t: number; blocked?: boolean })   // `blocked`: phông chưa nạp xong nên không vẽ khung (không vẽ khung có chữ bằng phông dự phòng).
+function SceneCanvas({ scene, derived, ast, t, blocked = false, onFrameTime }: { scene: SceneDocument; derived: Derived; ast: UnifiedProjectAST; t: number; blocked?: boolean; /** Thời gian thật (ms) của lần vẽ vừa xong, cho watchdog Xem trước (T-30, lib/frameWatchdog.ts). Đo ở đây, không ở Render Core (phải tất định). */ onFrameTime?(ms: number): void })   // `blocked`: phông chưa nạp xong nên không vẽ khung (không vẽ khung có chữ bằng phông dự phòng).
 ```
 
 #### `apps/web/src/components/SchemaPanel.tsx`
@@ -3082,8 +3086,9 @@ Client của Export Worker (T-09): một lần xuất = một Worker; huỷ = g�
 interface ExportWorkerLike
 type ExportResult
 class ExportError extends Error
+  constructor(message: string, code: 'ERR_EXPORT_FAILED' | 'ERR_EXPORT_STALLED' = 'ERR_EXPORT_FAILED')
 interface ExportHandle
-function startExport( job: ExportJob, makeWorker: () => ExportWorkerLike, opts: { file?: FileTarget; dir?: DirTarget; onProgress?: (p: ProgressInfo, stats?: ExportStats, thumb?: ImageBitmap) => void; cancelGraceMs?: number } = {}, ): ExportHandle
+function startExport( job: ExportJob, makeWorker: () => ExportWorkerLike, opts: { file?: FileTarget; dir?: DirTarget; onProgress?: (p: ProgressInfo, stats?: ExportStats, thumb?: ImageBitmap) => void; cancelGraceMs?: number; /** Ngưỡng watchdog (mặc định FRAME_LIMITS); `false` = tắt. */ watchdog?: Partial<WatchdogLimits> | false } = {}, ): ExportHandle
 ```
 
 #### `apps/web/src/lib/exportDiagnostics.ts`
@@ -3202,6 +3207,8 @@ const QUEUE_LOW
 function createBackpressure(high = QUEUE_HIGH, low = QUEUE_LOW)   // Trễ hai ngưỡng: > 8 thì dừng sinh khung, chỉ chạy lại khi ≤ 2. Một bộ cho video, một bộ cho audio.
 interface ProgressInfo   // ---------- Tiến độ và ETR (REQ-EXPORT-05) ----------
 function createProgress(total: number, videoFps: number, windowMs = 5000)   // Trung bình trượt theo cửa sổ `windowMs`: ổn định hơn tốc độ tức thời nên ETR không nhảy.
+function reservePacketCounts(o: { duration: number; fps: number; audio?: { codec: AudioId; sampleRate: number } }):    // Trần số gói cho `fastStart: 'reserve'` của Mediabunny (muxer dành chỗ ở đầu tệp cho hộp moov rồi ghi nó vào đ…
+function fastStartPlan(o: { toFile: boolean; duration: number; fps: number; audio?: { codec: AudioId; sampleRate: number } }):    // Chọn chế độ fast-start cho MP4/MOV: ghi thẳng tệp (có thể quay lại ghi đầu tệp) và có trần số gói → 'reserve'…
 const AUDIO_BLOCK_SECONDS   // ---------- Khối âm thanh 1 giây (Technical Design §7.1, REQ-EXPORT-03) ----------
 function audioBlocks(duration: number, sampleRate: number, blockSec = AUDIO_BLOCK_SECONDS): Array<   // Số mẫu và vị trí (mẫu, tính từ đầu khoảng xuất) của từng khối. Khối cuối ngắn hơn nếu khoảng không chia hết.
 function renderAudioBlock( channels: readonly Float32Array[], sampleRate: number, rangeStart: number, offsetMs: number, block: { start: number; length: number }, ): Float32Array[]   // Dựng một khối PCM cho khoảng xuất bắt đầu ở `rangeStart` (giây dự án): đoạn thiếu là im lặng, đoạn thừa bị cắ…
@@ -3273,6 +3280,20 @@ Nạp phông cho khung video ở Preview (TECHNICAL-DESIGN 5.7): FontFace + docu
 const loadBundledFont = (spec: FontFaceSpec) =>   // Nạp một mặt phông (một lần cho mỗi tệp, kể cả khi gọi lại). Lỗi được quên để lần sau thử lại.
 type FontsStatus
 function useFontsStatus(scene: SceneDocument, loader: FontLoader = loadBundledFont): FontsStatus   // Trạng thái phông của scene: scene không có chữ thì luôn sẵn sàng.
+```
+
+#### `apps/web/src/lib/frameWatchdog.ts`
+
+T-30 (AD-14): watchdog THEO THỜI GIAN THẬT cho khung vẽ quá hạn. Cố ý nằm ở apps/web, KHÔNG ở render-core: Render Core phải tất định (không đồng hồ);
+
+```text
+const FRAME_LIMITS   // T-30 (AD-14): watchdog THEO THỜI GIAN THẬT cho khung vẽ quá hạn. Cố ý nằm ở apps/web, KHÔNG ở render-core: Re…
+type WatchdogLimits
+type WatchdogCode   // Mã lỗi của watchdog; dịch theo mã ở locales (errors.*).
+const isFrameOverdue = (elapsedMs: number, limit = FRAME_LIMITS.previewMs) =>   // Một lần vẽ khung đã quá hạn Xem trước? (hàm thuần cho test)
+type StallPhase
+interface StallMonitor
+function createStallMonitor( onStall: (phase: StallPhase, ms: number) => void, limits: Pick<WatchdogLimits, 'exportStallMs' | 'exportStartMs' | 'exportFinalizeMs'> = FRAME_LIMITS, timers: { set(fn: () => void, ms: number): unknown; clear(h: unknown): void } = { set: (fn, ms) => setTimeout(fn, ms), clear: (h) => clearTimeout(h as ReturnType<typeof setTimeout>) }, ): StallMonitor   // Đồng hồ canh Worker xuất, chạy ở luồng chính (Worker treo thì không tự báo được). Hết hạn một pha mà không có…
 ```
 
 #### `apps/web/src/lib/graphEditor.ts`
@@ -3746,7 +3767,7 @@ const PRESET_EXT
 type PresetPayload
 interface PresetInfo
 interface PresetAsset
-type PresetPackErrorCode
+type PresetPackErrorCode   // Mã của tài nguyên (ERR_ASSET_*, cùng chuỗi dịch với nạp tệp lẻ, T-21) dùng khi MỘT TÀI NGUYÊN trong gói bị từ…
 class PresetPackError extends Error
   constructor(code: PresetPackErrorCode, message: string, details?: Record<string, unknown>)
 function presetFileName(name: string): string   // Tên tệp gói: slug chữ thường a-z0-9- (bỏ dấu), thêm đuôi `.dawviz-preset.zip`.
@@ -3902,6 +3923,7 @@ class AssetError extends Error
 const IMAGE_ACCEPT   // Chọn tệp: phần mở rộng gợi ý cho hộp chọn (nhận dạng thật vẫn bằng nội dung).
 const FONT_ACCEPT
 function sniff(b: Uint8Array):    // Nhận dạng theo magic bytes; SVG theo phần đầu văn bản. Không nhận ra → null.
+function imageDimensions(b: Uint8Array):    // Kích thước ảnh đọc thẳng từ phần đầu tệp (PNG, GIF, JPEG, WebP), KHÔNG giải mã: để gói preset bị từ chối trướ…
 function svgProblems(text: string): string[]   // Lý do một SVG bị từ chối (rỗng = an toàn để vẽ dạng ảnh và mang theo trong gói).
 async function sha256Id(bytes: Uint8Array): Promise<string>
 function fontFamilyFor(fileName: string, taken: ReadonlySet<string>): string   // Họ phông từ tên tệp (bỏ đuôi, chỉ giữ chữ/số/khoảng trắng/gạch), không trùng họ đã có; tối đa 40 ký tự.
@@ -4448,11 +4470,13 @@ type SpectrumOut
 - `apps/web/src/lib/exportClient.test.ts`
 - `apps/web/src/lib/exportDiagnostics.test.ts`
 - `apps/web/src/lib/exportEngine.test.ts`
+- `apps/web/src/lib/exportFastStart.test.ts`
 - `apps/web/src/lib/exportLock.test.ts`
 - `apps/web/src/lib/exportPlan.test.ts`
 - `apps/web/src/lib/exportStats.test.ts`
 - `apps/web/src/lib/externalMidi.test.ts`
 - `apps/web/src/lib/flip.test.ts`
+- `apps/web/src/lib/frameWatchdog.test.ts`
 - `apps/web/src/lib/graphEditor.test.ts`
 - `apps/web/src/lib/historyLabels.test.ts`
 - `apps/web/src/lib/latencyCalibration.test.ts`
@@ -4497,6 +4521,7 @@ type SpectrumOut
 - `apps/web/test/app.test.tsx`
 - `apps/web/test/components.test.tsx`
 - `apps/web/test/confirmDialog.test.tsx`
+- `apps/web/test/frameTimeout.test.tsx`
 - `apps/web/test/pianoRollLook.test.tsx`
 - `apps/web/test/sharePreset.test.tsx`
 - `apps/web/test/textStyles.test.tsx`
@@ -4555,4 +4580,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2089 ký hiệu công khai -->
+<!-- 11 thư mục src, 2100 ký hiệu công khai -->

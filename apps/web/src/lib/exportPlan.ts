@@ -394,6 +394,31 @@ export function createProgress(total: number, videoFps: number, windowMs = 5000)
   };
 }
 
+// ---------- Fast-start khi ghi thẳng đĩa (SOI-10, T-09) ----------
+/** Số mẫu tối thiểu một gói của từng codec âm thanh (cận dưới ⇒ cận trên số gói). AAC/MP3 cố định; Opus lấy 10 ms ở 48 kHz (bộ mã hoá của trình duyệt mặc định 20 ms).
+ *  FLAC và PCM không có cận chắc chắn (kích thước khối do bộ mã hoá chọn) nên KHÔNG có ở đây: thiếu cận thì không dùng 'reserve'. */
+const MIN_SAMPLES_PER_PACKET: Partial<Record<AudioId, (sampleRate: number) => number>> = {
+  aac: () => 1024, mp3: () => 1152, opus: (sr) => Math.round(sr / 100),
+};
+/**
+ * Trần số gói cho `fastStart: 'reserve'` của Mediabunny (muxer dành chỗ ở đầu tệp cho hộp moov rồi ghi nó vào đó khi xong; cần `maximumPacketCount`
+ * của mọi track). Video: đúng một gói mỗi khung nên chỉ cần dư nhẹ. Âm thanh: thời lượng / cận dưới mẫu mỗi gói, dư 33% theo khuyến nghị của Mediabunny.
+ * Trả null khi không có cận chắc cho codec âm thanh (FLAC, PCM): người gọi dùng 'in-memory'.
+ */
+export function reservePacketCounts(o: { duration: number; fps: number; audio?: { codec: AudioId; sampleRate: number } }): { video: number; audio?: number } | null {
+  const video = Math.ceil(frameCount(o.duration, o.fps) * 1.1) + 8;
+  if (!o.audio) return { video };
+  const per = MIN_SAMPLES_PER_PACKET[o.audio.codec];
+  if (!per) return null;
+  return { video, audio: Math.ceil(((o.duration * o.audio.sampleRate) / per(o.audio.sampleRate)) * 1.33) + 16 };
+}
+/** Chọn chế độ fast-start cho MP4/MOV: ghi thẳng tệp (có thể quay lại ghi đầu tệp) và có trần số gói → 'reserve' (moov ở đầu tệp, không giữ cả tệp trong RAM); còn lại 'in-memory'. */
+export function fastStartPlan(o: { toFile: boolean; duration: number; fps: number; audio?: { codec: AudioId; sampleRate: number } }): { mode: 'in-memory' } | { mode: 'reserve'; counts: { video: number; audio?: number } } {
+  if (!o.toFile) return { mode: 'in-memory' };
+  const counts = reservePacketCounts(o);
+  return counts ? { mode: 'reserve', counts } : { mode: 'in-memory' };
+}
+
 // ---------- Khối âm thanh 1 giây (Technical Design §7.1, REQ-EXPORT-03) ----------
 export const AUDIO_BLOCK_SECONDS = 1;
 

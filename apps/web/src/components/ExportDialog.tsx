@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { flattenScene, type Derived, type SceneDocument, type UnifiedProjectAST } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { AudioAsset } from '../lib/audioAsset.ts';
-import { startExport, type ExportHandle } from '../lib/exportClient.ts';
+import { ExportError, startExport, type ExportHandle } from '../lib/exportClient.ts';
 import { ZIP_WARN_BYTES, estimatePngBytes, safeBase, vp9AlphaSupported, type DirTarget } from '../lib/pngSequence.ts';
 import { radioKeys } from '../lib/a11y.ts';
 import { useAssets, type ExportAssets } from '../lib/assetsRuntime.ts';
@@ -92,6 +92,7 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
   const lastProgress = useRef<ProgressInfo | null>(null);
   const exportLock = useRef<ExportLock | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [errorCode, setErrorCode] = useState<string>('ERR_EXPORT_FAILED');
   const [result, setResult] = useState<{ url: string | null; name: string; bytes: number; ms: number } | null>(null);
   const handle = useRef<ExportHandle | null>(null);
   const lock = useRef<{ release(): Promise<void> } | null>(null);
@@ -208,7 +209,7 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
     if (invalid) return;
     // Chuỗi PNG không cần bộ mã hoá video: giữ chỗ để thông điệp đủ trường (Worker bỏ qua).
     const codec: CodecChoice = choice && choice !== 'checking' ? choice : { container: 'mp4', video: 'avc', videoCodec: 'png', audioCodec: null, notices: [] };
-    setError(null);
+    setError(null); setErrorCode('ERR_EXPORT_FAILED');
     // Một tab xuất mỗi lần: lấy khoá trước khi hỏi nơi lưu để không bắt người dùng chọn tệp rồi mới báo bận.
     const got = await tryExportLock();
     if (!got) { setBusy(true); return; }
@@ -262,7 +263,7 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
       setFinalReport(r.report ?? null);
       setPhase('done');
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e)); setPhase('error');
+      setError(e instanceof Error ? e.message : String(e)); setErrorCode(e instanceof ExportError ? e.code : 'ERR_EXPORT_FAILED'); setPhase('error');
       auto?.onFinish({ error: e instanceof Error ? e.message : String(e) });
     } finally { handle.current = null; void lock.current?.release(); lock.current = null; freeLock(); }
   };
@@ -417,7 +418,7 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
                 </div>
               )}
             </div>
-            {phase === 'error' && <p role="alert" className="text-[13px] text-danger">{i18n.t('errors.ERR_EXPORT_FAILED')}{error ? ` (${error})` : ''}</p>}
+            {phase === 'error' && <p role="alert" className="text-[13px] text-danger">{i18n.t(`errors.${errorCode}`)}{error ? ` (${error})` : ''}</p>}
           </div>
         )}
 

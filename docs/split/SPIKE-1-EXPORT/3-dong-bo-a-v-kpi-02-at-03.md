@@ -5,7 +5,7 @@ section: "3. Đồng bộ A/V (KPI-02, AT-03)"
 path: "3. Đồng bộ A/V (KPI-02, AT-03)"
 chunk: 3-dong-bo-a-v-kpi-02-at-03.md
 source_lines: 26-31
-source_sha1: cbc774f4af
+source_sha1: c942b63aec
 ids: [AT-03, D-12, KPI-02]
 ---
 ## 3. Đồng bộ A/V (KPI-02, AT-03)

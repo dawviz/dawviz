@@ -4,8 +4,8 @@ doc_title: "Biểu thức người dùng, mô hình bảo mật và kiểm duy�
 section: "6. Kiểm duyệt template và preset qua cộng đồng (AD-15)"
 path: "6. Kiểm duyệt template và preset qua cộng đồng (AD-15)"
 chunk: 6-kiem-duyet-template-va-preset-qua-cong-dong-ad.md
-source_lines: 142-193
-source_sha1: 984c5e80c5
+source_lines: 142-194
+source_sha1: b25bbecb64
 ids: [AD-15, D-42, D-43, NFR-SEC-01]
 ---
 ## 6. Kiểm duyệt template và preset qua cộng đồng (AD-15)
@@ -28,6 +28,7 @@ CI tự động (không có secret, quyền chỉ đọc):
    • Phân tích MỌI biểu thức bằng @dawviz/expr: hợp lệ, trong giới hạn §3.4
    • Đo ngân sách: dựng N khung bằng Render Core trong Node, phải dưới ngưỡng thời gian và bước tính
    • Tài nguyên: kiểm magic bytes, kích thước ảnh, SVG không có <script>, on*=, <foreignObject>, href ngoài
+     (đã làm 2026-11-30, T-31: `readPresetPack` kiểm từng tài nguyên khi nạp gói — ≤ 20 MB mỗi tệp, tổng ≤ 200 MB, loại theo magic bytes, `svgProblems`, cạnh ảnh ≤ 8192 px đọc từ header không giải mã; gói cộng đồng phải tự đủ ảnh mà scene dùng; `npm run preset:check` dùng đúng bộ đọc này)
    • Không trùng băm với tài nguyên có sẵn; không có URL ngoài
    • Sinh ảnh/GIF xem trước gắn vào PR để người duyệt nhìn thấy kết quả thật
    ↓

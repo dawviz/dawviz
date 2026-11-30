@@ -4,8 +4,8 @@ doc_title: "THIẾT KẾ KỸ THUẬT CHI TIẾT (TECHNICAL DESIGN) — DAW VISU
 section: "14. Việc cần làm theo mốc (từ thiết kế này)"
 path: "14. Việc cần làm theo mốc (từ thiết kế này)"
 chunk: 14-viec-can-lam-theo-moc-tu-thiet-ke-nay.md
-source_lines: 508-515
-source_sha1: b8f684ea5d
+source_lines: 509-516
+source_sha1: 8364b242c8
 ids: []
 ---
 ## 14. Việc cần làm theo mốc (từ thiết kế này)

@@ -5,7 +5,7 @@ section: "2. Vấn đề phát sinh và đề xuất"
 path: "2. Vấn đề phát sinh và đề xuất"
 chunk: 2-van-de-phat-sinh-va-de-xuat.md
 source_lines: 12-25
-source_sha1: cbc774f4af
+source_sha1: c942b63aec
 ids: []
 ---
 ## 2. Vấn đề phát sinh và đề xuất
