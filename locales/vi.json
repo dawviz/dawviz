@@ -1708,6 +1708,8 @@
   "web.ws.prKbLabels.ALL": "Mọi phím",
   "web.ws.prKbLabels.ACTIVE": "Chỉ phím đang nhấn",
   "web.ws.prKbLabelOctave": "Hiện số quãng tám",
+  "web.ws.prKbLabelFont": "Phông tên nốt",
+  "web.ws.fontDefault": "Mặc định",
   "web.ws.prKbLabelColor": "Màu tên nốt",
   "web.ws.prKbScale": "Tô thang âm",
   "web.ws.prKbScale.OFF": "Tắt",

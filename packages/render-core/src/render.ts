@@ -375,7 +375,7 @@ export function keyLabels(f: FlowFrame, keys: KeyRect[], ks: KeyboardStyle, kb: 
     const text = ks.labelOctave ? noteNameFor(k.pitch, naming) : pitchClassNameFor(k.pitch, naming);
     const cu = k.black ? k.x + k.w - kb * 0.16 : kbU - kb * 0.19;
     out.push(flowLabel(f, { cu, cv: k.y + k.h / 2, ax: cu, align: 'center', text, size, color: ks.labelColor || (k.black ? '#e8eaf2' : '#3a3f52'), alpha: 0.9,
-      font: TEXT_DEFAULT_FONT, weight: 400, maxWidth: across ? rowH * 1.8 : kb * 0.34, upright }));
+      font: ks.labelFont || TEXT_DEFAULT_FONT, weight: 400, maxWidth: across ? rowH * 1.8 : kb * 0.34, upright }));
   }
   return out;
 }

@@ -59,6 +59,8 @@ export interface KeyboardStyle {
   labelOctave: boolean;
   /** '' = tự chọn (chữ tối trên phím trắng, sáng trên phím đen). */
   labelColor: string;
+  /** Họ phông của tên nốt trên phím (T-51); '' = phông chữ mặc định. Phông không có sẵn → vẽ bằng phông mặc định kèm WARN_PRESET_FONT_MISSING. */
+  labelFont: string;
   /** Độ dài phím đen so với bàn phím (0,3–0,9; mặc định 0,62 như trước). */
   blackLength: number;
   /** Phím nhấn lún theo cường độ (0–1; 0 = không lún): phím ngắn đi và tối đi tới ~20%/35% khi velocity 127. */
@@ -88,7 +90,7 @@ export const DEFAULT_NOTE_STYLE: Readonly<NoteStyle> = Object.freeze({
 });
 export const DEFAULT_KEYBOARD_STYLE: Readonly<KeyboardStyle> = Object.freeze({
   enabled: true, width: 64, whiteColor: '#e8eaf2', blackColor: '#14161f', useTrackColor: true,
-  shape: 'FLAT', pressedColor: '#7cc4ff', scale: 'OFF', scaleColor: '#f5c542', scaleOpacity: 0.35, labels: 'NONE', labelOctave: true, labelColor: '', blackLength: 0.62, pressDepth: 0,
+  shape: 'FLAT', pressedColor: '#7cc4ff', scale: 'OFF', scaleColor: '#f5c542', scaleOpacity: 0.35, labels: 'NONE', labelOctave: true, labelColor: '', labelFont: '', blackLength: 0.62, pressDepth: 0,
 });
 export const defaultStyleConfig = (): StyleConfig => ({ base: { ...DEFAULT_NOTE_STYLE }, tracks: {} });
 

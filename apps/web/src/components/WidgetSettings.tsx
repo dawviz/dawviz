@@ -5,7 +5,7 @@
 // mỗi lần khôi phục là một bước hoàn tác riêng. Chữ của mẫu chỉ áp khi Enter hoặc rời ô.
 import { useContext, useEffect, useId, useRef, useState } from 'react';
 import { ColorField } from './ColorField.tsx';
-import { GLOBAL_KEYS, INSIGHT_TEMPLATE_KEYS, TEMPLATE_KEYS, type Animation, type WidgetSpec } from '@dawviz/render-core';
+import { BUNDLED_FONTS, GLOBAL_KEYS, INSIGHT_TEMPLATE_KEYS, TEMPLATE_KEYS, type Animation, type WidgetSpec } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { radioKeys, radioTab } from '../lib/a11y.ts';
 import { clickIsKeyboard, startPaintDrag } from '../lib/paintDrag.ts';
@@ -122,6 +122,7 @@ export function WidgetSettings({ widget, advanced, disabled, reference, onProps,
             {resetBtn(f)}
           </div>);
       }
+      case 'font': return <FontField key={f.path.join('.')} label={label} text={T(f.label)} value={String(v ?? '')} disabled={disabled} onChange={set(f)} testId={f.testId} reset={resetBtn(f)} />;
       case 'asset': return <AssetField key={f.path.join('.')} label={label} value={String(v ?? '')} disabled={disabled} onChange={set(f)} testId={f.testId} reset={resetBtn(f)} />;
       case 'text': return (
         <TextInput key={f.path.join('.')} label={T(f.label)} aria={label} value={String(v ?? '')} onCommit={set(f)} disabled={disabled}
@@ -295,6 +296,23 @@ function TextInput({ label, aria, value, onCommit, disabled, placeholder, title,
       {hits.length > 0 && <span className="flex flex-wrap gap-1" data-testid="placeholder-hints">
         {hits.map((n) => <button key={n} type="button" className="min-h-[var(--hit)] border border-control px-1.5 text-xs text-fg hover:bg-raised" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(n)}>{`{${n}}`}</button>)}
       </span>}
+    </div>
+  );
+}
+
+const BUNDLED_FAMILIES = [...new Set(BUNDLED_FONTS.map((f) => f.family))];
+/** Ô chọn họ phông (T-51): "Mặc định" (giá trị rỗng) + phông đóng gói + phông đã nạp trong phiên; giá trị lạ (preset cũ) hiện kèm "không có sẵn". */
+function FontField({ label, text, value, disabled, onChange, testId, reset }: { label: string; text: string; value: string; disabled?: boolean; onChange(v: string): void; testId?: string; reset: React.ReactNode }) {
+  const { i18n } = useI18n();
+  const assets = useAssets(), families = [...BUNDLED_FAMILIES, ...assets.list.filter((a) => a.family).map((a) => a.family!)];
+  return (
+    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,9.5rem)_1.5rem] items-center gap-2 text-xs text-muted">
+      <label>{text}</label>
+      <Select value={value} disabled={disabled} aria-label={label} onChange={(e) => onChange(e.target.value)} className="py-1 pl-2" wrapClassName="min-w-0" data-testid={testId ?? 'ws-font'}>
+        <option value="">{i18n.t('web.ws.fontDefault')}</option>
+        {[...new Set([...families, ...(value ? [value] : [])])].map((f) => <option key={f} value={f}>{families.includes(f) ? f : `${f} (${i18n.t('web.text.fontMissing')})`}</option>)}
+      </Select>
+      {reset}
     </div>
   );
 }

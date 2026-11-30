@@ -1006,6 +1006,26 @@ describe('Tìm thiết lập (T-60, REQ-UI-13)', () => {
   });
 });
 
+describe('Phông tên nốt trên phím (T-51)', () => {
+  it('ô Phông tên nốt chỉ hiện khi có tên nốt; chọn phông ghi vào keyboard.labelFont, Mặc định về rỗng', async () => {
+    const { WidgetSettings } = await import('../src/components/WidgetSettings.tsx');
+    const { createWidget, defaultScene, DEFAULT_KEYBOARD_STYLE } = await import('@dawviz/render-core');
+    const w = createWidget(defaultScene('16:9'), 'PIANO_ROLL');
+    const mk = (labels: string, labelFont = '') => ({ ...w, properties: { ...(w.properties as object), keyboard: { ...DEFAULT_KEYBOARD_STYLE, enabled: true, labels, labelFont } } }) as typeof w;
+    const patches: Record<string, unknown>[] = [];
+    const v = wrap(<WidgetSettings widget={mk('NONE')} advanced onProps={(p) => patches.push(p)} />);
+    expect(screen.queryByTestId('ws-font')).toBeNull();
+    v.unmount();
+    wrap(<WidgetSettings widget={mk('ALL')} advanced onProps={(p) => patches.push(p)} />);
+    const sel = screen.getByTestId('ws-font') as HTMLSelectElement;
+    expect(sel.value).toBe('');
+    const fam = [...sel.options].map((o) => o.value).find((x) => x);
+    expect(fam).toBeTruthy();
+    fireEvent.change(sel, { target: { value: fam } });
+    expect((patches.at(-1) as { keyboard: { labelFont: string } }).keyboard.labelFont).toBe(fam);
+  });
+});
+
 describe('Nhóm thiết lập (D-71, T-124)', () => {
   const setup = async (props: Record<string, unknown>, animate?: Record<string, unknown>) => {
     const { WidgetSettings } = await import('../src/components/WidgetSettings.tsx');

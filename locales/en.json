@@ -1708,6 +1708,8 @@
   "web.ws.prKbLabels.ALL": "All keys",
   "web.ws.prKbLabels.ACTIVE": "Pressed keys only",
   "web.ws.prKbLabelOctave": "Show octave number",
+  "web.ws.prKbLabelFont": "Note name font",
+  "web.ws.fontDefault": "Default",
   "web.ws.prKbLabelColor": "Note name colour",
   "web.ws.prKbScale": "Highlight scale",
   "web.ws.prKbScale.OFF": "Off",

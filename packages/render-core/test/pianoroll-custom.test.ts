@@ -233,3 +233,15 @@ test('T-59: tên nốt trên phím ở góc xiên chỉ gồm nhãn nằm trong 
   const p = roll({ flowAngle: 30, keyboard: { ...DEFAULT_PIANO_ROLL.keyboard, enabled: true, labels: 'ALL' } });
   for (const tx of texts(lay(p, 1))) assert.ok(tx.x >= -1 && tx.x <= W + 1 && tx.y >= -20 && tx.y <= H + 20);
 });
+
+test('T-51: phông riêng cho tên nốt trên phím — mặc định phông chữ chung, đặt thì dùng; sanitize giữ/loại; phông lạ có cảnh báo', () => {
+  const kbd = { ...DEFAULT_PIANO_ROLL.keyboard, enabled: true, labels: 'ALL' as const };
+  assert.ok(texts(lay(roll({ keyboard: kbd }), 1)).every((x) => x.font === 'Space Grotesk'));
+  assert.ok(texts(lay(roll({ keyboard: { ...kbd, labelFont: 'My Mono' } }), 1)).every((x) => x.font === 'My Mono'));
+  const raw = (kb: object) => ({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [{ id: 'p', type: 'PIANO_ROLL', layout: { x: 0, y: 0, width: 100, height: 100 }, properties: { keyboard: kb } }] });
+  const ok = sanitizeScene(raw({ labelFont: 'Space Grotesk' })); assert.equal((ok.scene.widgets[0].properties as PianoRollProps).keyboard.labelFont, 'Space Grotesk'); assert.deepEqual(ok.warnings, []);
+  assert.equal((sanitizeScene(raw({})).scene.widgets[0].properties as PianoRollProps).keyboard.labelFont, '');
+  const bad = sanitizeScene(raw({ labelFont: 'x";y' })); assert.equal((bad.scene.widgets[0].properties as PianoRollProps).keyboard.labelFont, ''); assert.ok(bad.warnings.length > 0);
+  const miss = sanitizeScene(raw({ labelFont: 'Nope Sans' })).warnings.filter((w) => w.code === 'WARN_PRESET_FONT_MISSING');
+  assert.equal(miss.length, 1); assert.equal((miss[0].details as any).value, 'Nope Sans');
+});
