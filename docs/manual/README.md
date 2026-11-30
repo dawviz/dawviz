@@ -44,7 +44,8 @@ Các ô số trong ứng dụng dùng chung một cách nhập:
 - **Xuất video** thử nhiều nhất trên Chrome. Firefox xuất chậm hơn (khoảng gấp đôi) và chỉ hỏi nơi lưu sau khi xuất xong.
 - **Âm thanh AAC** chưa kiểm trên Windows và macOS. Trên Linux, Chrome và Firefox không mã hoá được AAC nên ứng dụng tự dùng codec khác (xem [Xuất video](06-xuat-video.md)).
 - **Chưa lưu phiên làm việc:** đóng hoặc tải lại trang thì mất các chỉnh sửa. Hãy xuất video trước khi đóng.
-- **Không hỗ trợ điện thoại và máy tính bảng**; hãy dùng máy tính.
+- **Không hỗ trợ điện thoại và máy tính bảng**; hãy dùng máy tính. Mở trên thiết bị cầm tay sẽ hiện thẻ vàng báo điều này ở đầu màn hình; bấm × để đóng (không hiện lại trong phiên đó).
+- **Thanh công cụ thu gọn.** Ở thẻ Chỉnh sửa, khi khung hẹp, các nút công cụ và tỉ lệ khung chỉ hiện mục đang chọn; rê chuột, bấm hoặc Tab vào để bung ra chọn mục khác.
 - Chỉ một tab xuất video tại một thời điểm.
 
 ## Ghi công

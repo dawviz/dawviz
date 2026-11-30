@@ -44,7 +44,8 @@ All number fields work the same way:
 - **Video export** is tested most on Chrome. Firefox exports more slowly (about twice as slow) and only asks where to save after the export finishes.
 - **AAC audio** hasn't been tested on Windows and macOS. On Linux, Chrome and Firefox can't encode AAC, so the app uses another codec automatically (see [Export video](06-export-video.md)).
 - **Sessions aren't saved:** closing or reloading the page loses your edits. Export the video before you close.
-- **Phones and tablets aren't supported**; please use a computer.
+- **Phones and tablets aren't supported**; please use a computer. Opening the app on a handheld device shows a yellow card saying so at the top of the screen; press × to close it (it does not come back during that session).
+- **Compact toolbar.** In the Editor tab, when the frame is narrow, the tool buttons and the aspect ratio show only the current choice; hover, click or Tab into it to expand and pick another.
 - Only one tab can export a video at a time.
 
 ## Credits
