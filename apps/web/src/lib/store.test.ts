@@ -48,6 +48,7 @@ roundTrip('setWidgetVisible', (d) => C.setWidgetVisible(d, 'track-info', false))
 roundTrip('setWidgetMotion (vào + lặp, rồi bỏ)', (d) => C.setWidgetMotion(d, 'track-info', { enter: { effect: 'pop', sec: 1, ease: 'easeOutBack' }, exit: null, loop: { effect: 'pulse', amount: 0.2, every: 1, unit: 'BEATS' } }));
 roundTrip('renameWidget', (d) => C.renameWidget(d, 'track-info', 'Tiêu đề'));
 roundTrip('setWidgetTracks', (d) => C.setWidgetTracks(d, 'track-info', 'MANUAL', [1, 0, 1]));
+roundTrip('setWidgetTrackRanges (thêm rồi bỏ)', (d) => C.setWidgetTrackRanges(d, 'track-info', [{ from: 0, to: 12, tracks: [1, 0] }, { from: 12, to: null, tracks: [2] }]));
 roundTrip('reorderZ (front)', (d) => C.reorderZ(d, 'piano-roll', 'front'));
 roundTrip('reorderZ (back)', (d) => C.reorderZ(d, 'track-info', 'back'));
 roundTrip('clearSolo', (d) => C.clearSolo(d));

@@ -1,6 +1,6 @@
 // Tài liệu có hoàn tác và các lệnh (T-07, Technical Design §6.4). Hàm dựng lệnh nhận `doc` hiện tại để lấy giá trị "trước";
 // trả null khi không có gì đổi (không ghi mục lịch sử rỗng). `redo`/`undo` là hàm thuần trên Doc bất biến.
-import type { Animation, BrightnessConfig, CompSpec, NoteNaming, WidgetMotion, NoteStyle, KeyboardStyle, PianoRollProps, Phase, SceneDocument, TextRef, TextStyleSet, WidgetLayout, WidgetSpec, WidgetVisibility } from '@dawviz/render-core';
+import type { Animation, TrackRange, BrightnessConfig, CompSpec, NoteNaming, WidgetMotion, NoteStyle, KeyboardStyle, PianoRollProps, Phase, SceneDocument, TextRef, TextStyleSet, WidgetLayout, WidgetSpec, WidgetVisibility } from '@dawviz/render-core';
 import { ASPECTS, BLEND_MODES, DEFAULT_BACKGROUND, MATTE_MODES, hasMotion, matteCandidates, widgetDefaults, type BackgroundImageSpec, type BlendMode, type WidgetMatte } from '@dawviz/render-core';
 import type { Command } from './store.ts';
 import { clampOffsetMs } from './audioMap.ts';
@@ -231,6 +231,13 @@ export const setWidgetTracks = (d: Doc, widgetId: string, mode: 'ALL' | 'MANUAL'
   const get = (x: Doc): TM => { const q = x.scene.widgets.find((y) => y.id === widgetId)!; return { trackMappingMode: q.trackMappingMode, assignedTrackIndices: q.assignedTrackIndices }; };
   const after: TM = { trackMappingMode: mode, assignedTrackIndices: mode === 'MANUAL' ? [...new Set(indices)].sort((a, b) => a - b) : [] };
   return slice(d, 'setWidgetTracks', 'web.cmd.widgetTracks', get, (x, v) => withWidget(x, widgetId, (q) => ({ ...q, ...v })), after, undefined, { widget: widgetId });
+};
+/** Đổi tập track theo đoạn của widget (T-52, `WidgetSpec.trackRanges`). Rỗng = bỏ hẳn trường (widget theo `trackMappingMode` cả bài). Hoàn tác được. */
+export const setWidgetTrackRanges = (d: Doc, widgetId: string, ranges: readonly TrackRange[]): Cmd | null => {
+  if (!d.scene.widgets.some((x) => x.id === widgetId)) return null;
+  const get = (x: Doc): TrackRange[] | undefined => x.scene.widgets.find((y) => y.id === widgetId)!.trackRanges;
+  const set = (x: Doc, v: TrackRange[] | undefined) => withWidget(x, widgetId, (q) => { const { trackRanges: _t, ...rest } = q; return v?.length ? { ...rest, trackRanges: v.map((r) => ({ ...r, tracks: [...r.tracks] })) } : rest; });
+  return slice(d, 'setWidgetTrackRanges', 'web.cmd.widgetTrackRanges', get, set, ranges.length ? ranges.map((r) => ({ ...r, tracks: [...r.tracks] })) : undefined, undefined, { widget: widgetId });
 };
 /** Đổi một số thuộc tính (`properties`) của widget. */
 export const patchWidgetProps = (d: Doc, widgetId: string, patch: Record<string, unknown>): Cmd | null => {

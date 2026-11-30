@@ -5,7 +5,7 @@
 // mỗi lần khôi phục là một bước hoàn tác riêng. Chữ của mẫu chỉ áp khi Enter hoặc rời ô.
 import { useContext, useEffect, useId, useRef, useState } from 'react';
 import { ColorField } from './ColorField.tsx';
-import { BUNDLED_FONTS, GLOBAL_KEYS, INSIGHT_TEMPLATE_KEYS, TEMPLATE_KEYS, type Animation, type WidgetSpec } from '@dawviz/render-core';
+import { BUNDLED_FONTS, GLOBAL_KEYS, MAX_TRACK_RANGES, type TrackRange, INSIGHT_TEMPLATE_KEYS, TEMPLATE_KEYS, type Animation, type WidgetSpec } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { radioKeys, radioTab } from '../lib/a11y.ts';
 import { clickIsKeyboard, startPaintDrag } from '../lib/paintDrag.ts';
@@ -14,7 +14,9 @@ import { animFields, laneLabel, type LaneChoice } from '../lib/animateFields.ts'
 import { QuickMusicButton } from './QuickMusic.tsx';
 import { TRACK_WIDGETS, fieldChanged, fieldGroups, getIn, hasWidgetFields, resetPatch, sectionOn, setIn, withNestedDefaults, type FieldDef, type FieldGroup } from '../lib/widgetFields.ts';
 import { useSectionOpen } from '../lib/sectionState.ts';
-import { ChevronRight } from './Icons.tsx';
+import { ChevronRight, Close, Plus } from './Icons.tsx';
+import { TimeField } from './TimeField.tsx';
+import { addTrackRange, removeTrackRange, setTrackRangeTime, toggleTrackRangeTrack, trackRangesOverlap } from '../lib/trackRanges.ts';
 import { NumberField } from './NumberField.tsx';
 import { ResetButton } from './Inspector.tsx';
 import { Select } from './Select.tsx';
@@ -40,13 +42,15 @@ export interface WidgetSettingsProps {
   onProps(patch: Obj): void;
   tracks?: TrackChoice[];
   onTracks?(mode: 'ALL' | 'MANUAL', indices: number[]): void;
+  /** Đổi tập track theo đoạn (T-52): thiếu thì không có mục "Đổi track theo đoạn". */
+  onTrackRanges?(ranges: TrackRange[]): void;
   /** Lane automation của dự án (T-66): ô chọn lane của widget Automation liệt kê theo tên. */
   lanes?: readonly LaneChoice[];
   /** Gắn nhạc nhanh (T-137): gắn (hoặc bỏ, null) hoạt hình cho một ô. Thiếu thì không có nút ♪. */
   onAnimate?(path: string, anim: Animation | null): void;
 }
 
-export function WidgetSettings({ widget, advanced, disabled, reference, onProps, tracks, onTracks, lanes = [], onAnimate }: WidgetSettingsProps) {
+export function WidgetSettings({ widget, advanced, disabled, reference, onProps, tracks, onTracks, onTrackRanges, lanes = [], onAnimate }: WidgetSettingsProps) {
   const { i18n } = useI18n();
   const gesture = useContext(GestureContext);
   const P = withNestedDefaults(widget.type, widget.properties as Obj), groups = fieldGroups(widget.type);
@@ -61,6 +65,7 @@ export function WidgetSettings({ widget, advanced, disabled, reference, onProps,
   const q = queryTerms(query).length ? query : '';
   const name = (f: FieldDef) => (f.group ? `${T(f.group)}: ${T(f.label)}` : T(f.label));
   const showTracks = !!tracks?.length && !!onTracks && TRACK_WIDGETS.includes(widget.type) && (q ? matchesQuery(i18n.t('web.ws.tracks'), q) : widget.type === 'TEXT' || widget.type === 'NOTATION' || advanced);
+  const showRanges = showTracks && !!onTrackRanges && widget.type !== 'NOTATION' && (q ? matchesQuery(i18n.t('web.ws.ranges'), q) : advanced); // Bản nhạc bỏ qua trackRanges
   const changed = (f: FieldDef) => !disabled && fieldChanged(f, P, reference);
   // Một lần khôi phục là MỘT bước hoàn tác, không gộp với lần kéo/gõ trước đó.
   const reset = (f: FieldDef) => { if (!reference) return; gesture.begin(); onProps(resetPatch(f, P, reference)); gesture.end(); };
@@ -170,6 +175,7 @@ export function WidgetSettings({ widget, advanced, disabled, reference, onProps,
       {widget.type === 'NOTATION' && !q && <NotationStatus id={widget.id} />}
       {groups.map(group)}
       {showTracks && <TrackPicker widget={widget} tracks={tracks!} disabled={disabled} onTracks={onTracks!} />}
+      {showRanges && <TrackRangesEditor widget={widget} tracks={tracks!} disabled={disabled} onRanges={onTrackRanges!} />}
     </div>
   );
 }
@@ -246,6 +252,55 @@ function TrackPicker({ widget, tracks, disabled, onTracks }: { widget: WidgetSpe
           ))}
         </ul>
       </>}
+    </div>
+  );
+}
+
+/**
+ * Đổi tập track theo đoạn (T-52, REQ-GRAPHICS-14): mỗi đoạn có mốc Từ/Đến (trống = hết bài) và các track dùng trong đoạn; ngoài mọi đoạn
+ * widget theo mục Track phía trên. Đoạn chồng nhau: đoạn bắt đầu trước thắng (báo ngay dưới danh sách). Mỗi thao tác là một bước hoàn tác.
+ */
+function TrackRangesEditor({ widget, tracks, disabled, onRanges }: { widget: WidgetSpec; tracks: TrackChoice[]; disabled?: boolean; onRanges(r: TrackRange[]): void }) {
+  const { i18n } = useI18n();
+  const ranges = widget.trackRanges ?? [];
+  const label = i18n.t('web.ws.ranges');
+  const base = widget.trackMappingMode === 'MANUAL' ? widget.assignedTrackIndices : tracks.map((t) => t.index);
+  const apply = (next: TrackRange[] | null) => { if (next) onRanges(next); };
+  return (
+    <div className="mt-2.5 space-y-1.5" data-testid="widget-track-ranges">
+      <div className="flex items-center justify-between gap-2 text-xs text-muted">
+        <span>{label}</span>
+        <ResetButton label={label} changed={ranges.length > 0 && !disabled} disabled={disabled} onReset={() => onRanges([])} />
+      </div>
+      <ul className="space-y-2">
+        {ranges.map((r, i) => (
+          <li key={i} className="space-y-1 border border-line p-2" data-testid={`track-range-${i}`}>
+            <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-center gap-2 text-xs text-muted">
+              <label className="flex min-w-0 items-center gap-1.5"><span className="shrink-0">{i18n.t('web.ws.ranges.from')}</span>
+                <TimeField label={`${label} ${i + 1}: ${i18n.t('web.ws.ranges.from')}`} value={r.from} disabled={disabled} onChange={(v) => v !== null && apply(setTrackRangeTime(ranges, i, 'from', v))} id={`track-range-from-${i}`} />
+              </label>
+              <label className="flex min-w-0 items-center gap-1.5"><span className="shrink-0">{i18n.t('web.ws.ranges.to')}</span>
+                <TimeField label={`${label} ${i + 1}: ${i18n.t('web.ws.ranges.to')}`} value={r.to} emptyText={i18n.t('web.ws.ranges.end')} disabled={disabled} onChange={(v) => apply(setTrackRangeTime(ranges, i, 'to', v))} id={`track-range-to-${i}`} />
+              </label>
+              <button type="button" className="hit grid place-items-center text-muted hover:text-fg disabled:opacity-40" disabled={disabled} aria-label={i18n.t('web.ws.ranges.remove', { n: i + 1 })}
+                title={i18n.t('web.ws.ranges.remove', { n: i + 1 })} onClick={() => onRanges(removeTrackRange(ranges, i))} data-testid={`track-range-remove-${i}`}><Close className="h-3.5 w-3.5" /></button>
+            </div>
+            <div className="flex flex-wrap gap-1" role="group" aria-label={`${label} ${i + 1}: ${i18n.t('web.ws.tracks')}`}>
+              {tracks.map((t) => {
+                const on = r.tracks.includes(t.index);
+                return (
+                  <button key={t.index} type="button" aria-pressed={on} disabled={disabled} onClick={() => apply(toggleTrackRangeTrack(ranges, i, t.index))}
+                    className={`min-h-[var(--hit)] max-w-full truncate border px-2 text-xs ${on ? 'border-accent bg-accent text-on-accent' : 'border-control bg-raised text-muted hover:text-fg'}`}>{t.name}</button>
+                );
+              })}
+            </div>
+          </li>
+        ))}
+      </ul>
+      {trackRangesOverlap(ranges) && <p role="status" className="text-xs leading-snug text-muted" data-testid="track-ranges-overlap">{i18n.t('web.ws.ranges.overlap')}</p>}
+      <button type="button" className="hit flex items-center gap-1 text-xs text-muted hover:text-fg disabled:opacity-40" disabled={disabled || ranges.length >= MAX_TRACK_RANGES} onClick={() => apply(addTrackRange(ranges, base))} data-testid="track-range-add">
+        <Plus className="h-3.5 w-3.5" />{i18n.t('web.ws.ranges.add')}
+      </button>
     </div>
   );
 }
