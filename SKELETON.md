@@ -1604,6 +1604,11 @@ type Pt
 function resamplePolygon(poly: readonly Pt[], n: number): Pt[]   // Lấy mẫu lại một đa giác kín về đúng `n` đỉnh, cách đều theo chu vi, bắt đầu từ đỉnh đầu: điều kiện để morph đ…
 function morphPolygon(a: readonly Pt[], b: readonly Pt[], k: number): Pt[]   // Morph hai đa giác bất kỳ: cùng lấy mẫu về cùng số đỉnh (lớn hơn trong hai, tối thiểu 3) rồi nội suy từng đỉnh.
 function rippleAt(spec: NoteTransitionSpec, start: number, t: number, h: number):    // Vòng gợn tại t (thuần): bán kính (theo chiều cao nốt `h`) và độ đục; ngoài khoảng gợn → null.
+const MAX_SHATTER_PIECES   // Số mảnh tối đa mỗi nốt và tổng mỗi khung hình (ngân sách: giữ chi phí vẽ có chặn dù bản nhạc dày).
+const MAX_SHATTER_SHARDS_PER_FRAME
+interface Shard   // Một mảnh vỡ: hộp chưa xoay (x, y, w, h), góc xoay (độ, quanh tâm hộp) và độ đục 0..1.
+function hashId(id: string): number   // Băm chuỗi id nốt thành số nguyên không dấu (FNV-1a) làm hạt giống cho các mảnh.
+function shatterShards(spec: NoteTransitionSpec, id: string, end: number, t: number, box: { x: number; y: number; w: number; h: number }, budget = MAX_SHATTER_SHARDS_PER_FRAME): Shard[]   // Mảnh vỡ của một nốt tại `t` (thuần, tất định theo (id, seed, t): không Date/Math.random). `box` là hộp nốt lú…
 ```
 
 #### `packages/render-core/src/parenting.ts`
@@ -1924,7 +1929,7 @@ function splitLine(spans: readonly TextSpan[], unit: AnimUnit): Element[]   // C
 function ranks(n: number, order: AnimOrder, seed: number): number[]   // Thứ tự xuất hiện của n phần tử (rank[i] = lượt của phần tử i). Ngẫu nhiên: hoán vị tất định theo `seed`.
 function elementProgress(tt: number, rank: number, duration: number, stagger: number, ease: string): number   // Tiến độ (0..1, đã easing) của phần tử có lượt `rank` tại thời điểm tương đối `tt` (giây từ lúc bắt đầu hiệu ứ…
 function countUpText(s: string, k: number): string   // Đếm số: mọi số trong chuỗi (có thể có phần thập phân) nhân với k, giữ số chữ số thập phân.
-function transformText(prims: Primitive[], cx: number, cy: number, dx: number, dy: number, s: number, alpha: number, color: string, mix: number): void   // Biến đổi các primitive chữ của một phần tử: tỉ lệ quanh (cx, cy), dời (dx, dy), nhân độ đục, pha màu về `colo…
+function transformText(prims: Primitive[], cx: number, cy: number, dx: number, dy: number, s: number, alpha: number, color: string, mix: number, rot = 0): void   // Biến đổi các primitive chữ của một phần tử: tỉ lệ quanh (cx, cy), dời (dx, dy), nhân độ đục, pha màu về `colo…
 ```
 
 #### `packages/render-core/src/thumbnail.ts`
@@ -4550,4 +4555,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2084 ký hiệu công khai -->
+<!-- 11 thư mục src, 2089 ký hiệu công khai -->
