@@ -989,6 +989,7 @@
   "web.export.note.NO_AUDIO_ENCODER": "This computer can't encode any audio format this file type supports, so the file will have no sound.",
   "web.export.note.AUDIO_FALLBACK": "The preferred audio format isn't available on this computer, so the sound uses {codec} instead.",
   "web.export.note.MISSING_ASSETS": "{n} image(s) used by widgets are not in this session; they will be blank in the video.",
+  "web.export.note.MISSING_FONTS": "{n} font(s) used by the video ({list}) are not loaded in this session; text will use the default font.",
   "web.export.container": "File format",
   "web.export.videoCodec": "Video codec",
   "web.export.audioCodec": "Audio codec",

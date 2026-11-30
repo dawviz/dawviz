@@ -73,6 +73,8 @@ Nếu xuất chậm hơn nhiều so với thời gian thực dù máy còn rản
 
 Tệp lớn hơn 1 GB trên trình duyệt không ghi thẳng xuống đĩa được thì ứng dụng cảnh báo, vì có thể thiếu bộ nhớ. Khi đó hãy giảm kích thước hoặc dùng Chrome/Edge.
 
+Nếu khung dùng ảnh hay phông chữ chưa nạp vào phiên (ví dụ mở preset từ người khác mà thiếu tệp), hộp thoại báo trước: ảnh sẽ trống, chữ sẽ vẽ bằng phông mặc định. Nạp tệp ở **Cài đặt** rồi xuất lại nếu muốn đúng như thiết kế.
+
 ## Âm thanh trên Linux
 
 Trên Ubuntu, cả Chrome lẫn Firefox hiện báo không mã hoá được AAC. Đây là giới hạn của trình duyệt, chưa có cách khắc phục trong ứng dụng, và chúng tôi chưa thấy thư viện nào cài thêm trên máy giúp được. Ở chế độ Cơ bản, ứng dụng tự hạ xuống một codec khác trong MP4 (thường là Opus), nên tệp vẫn có tiếng. Opus phát được trong Chrome, Firefox, VLC, mpv và các phần mềm dựng mới; phần mềm cũ có thể không mở được tiếng Opus trong MP4. Khi đó dùng chế độ Nâng cao, chọn **MOV** hoặc **MKV** với **PCM** (không nén, tệp lớn nhưng đọc được ở hầu hết nơi).

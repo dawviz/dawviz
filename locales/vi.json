@@ -989,6 +989,7 @@
   "web.export.note.NO_AUDIO_ENCODER": "Máy này không mã hoá được định dạng âm thanh nào mà loại tệp này hỗ trợ, nên tệp sẽ không có tiếng.",
   "web.export.note.AUDIO_FALLBACK": "Máy này không có định dạng âm thanh ưu tiên, nên tiếng dùng {codec} thay thế.",
   "web.export.note.MISSING_ASSETS": "{n} ảnh mà widget dùng chưa có trong phiên; trong video chúng sẽ trống.",
+  "web.export.note.MISSING_FONTS": "{n} phông chữ mà video dùng ({list}) chưa nạp vào phiên; chữ sẽ vẽ bằng phông mặc định.",
   "web.export.container": "Định dạng tệp",
   "web.export.videoCodec": "Codec video",
   "web.export.audioCodec": "Codec âm thanh",
