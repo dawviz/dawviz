@@ -14,6 +14,8 @@ Hai mục này chỉ đổi giao diện của ứng dụng. Màu trong video do 
 
 **Khung bản in thử (dấu cắt quanh các khung):** bật để có dấu cắt ở bốn góc quanh khung xem trước, khung ở thẻ Chỉnh sửa, tờ Cài đặt và ô thả tệp, kèm dòng ghi kích thước trên khung xem trước, giống bản in thử. Tắt thì mất ở mọi nơi. Những thứ này không bao giờ có trong video xuất ra.
 
+**Chỉnh sửa: giữ cỡ khung khi kéo rộng bảng thuộc tính:** bật (mặc định) thì kéo rộng bảng Thuộc tính ở thẻ Chỉnh sửa không làm khung nhỏ lại; phần vượt ra ngoài thì cuộn ngang ở vùng giữa. Tắt thì khung thu nhỏ theo chỗ còn lại.
+
 ## Độ trễ thiết bị
 
 Tiếng đi qua loa hoặc tai nghe luôn chậm hơn một chút, và trình duyệt chỉ đoán được độ chậm đó. Nếu hình trong Xem trước lệch tiếng (hay gặp với tai nghe không dây), hãy đo độ lệch của thiết bị bạn đang dùng.

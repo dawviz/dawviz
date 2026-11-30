@@ -54,7 +54,7 @@ import { TimelinePanel, type TimelineView } from './TimelinePanel.tsx';
 import { KeyframeTimeline, NO_SEL, type KeySel } from './KeyframeTimeline.tsx';
 import { usePanelLayout, usePanelShortcuts } from '../lib/usePanelLayout.ts';
 import { PanelCollapse, Rail } from './PanelChrome.tsx';
-import { PANEL_LIMITS } from '../lib/panelLayout.ts';
+import { DEFAULT_LAYOUT, PANEL_LIMITS } from '../lib/panelLayout.ts';
 import { KeySection, MotionSection, NamingSection } from './TimeSections.tsx';
 // Graph Editor (T-33): chỉ nạp khi người dùng chuyển Timeline sang chế độ Đồ thị.
 const GraphEditor = lazy(() => import('./GraphEditor.tsx').then((m) => ({ default: m.GraphEditor })));
@@ -119,6 +119,8 @@ export interface EditorActions {
 interface Props {
   /** Khung bản in thử (dấu cắt quanh khung): tắt ở Cài đặt thì ẩn ở mọi nơi (T-117). Mặc định bật. */
   proof?: boolean;
+  /** Giữ cỡ khung khi kéo rộng bảng thuộc tính (Cài đặt: `ui.holdStage`); tắt thì khung thu nhỏ theo chỗ còn lại. */
+  holdStage?: boolean;
   /** Tên phong cách video đang dùng (dòng thông số trên khung, như thẻ Xem trước). */
   styleName?: string;
   /** Khung nhìn đang mở: scene gốc, hoặc nội dung của precomp ở cuối `compPath` (mốc thời gian theo toàn bài). */
@@ -165,7 +167,7 @@ export function useWidgetNames(widgets: readonly WidgetSpec[]): (id: string) => 
   }, [widgets, i18n]);
 }
 
-export function Editor({ proof = true, styleName, scene, root, compPath, onCompPath, flatFull, derived: derived0, ast, playback, fonts, advanced, actions, transport, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props) {
+export function Editor({ proof = true, holdStage = true, styleName, scene, root, compPath, onCompPath, flatFull, derived: derived0, ast, playback, fonts, advanced, actions, transport, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props) {
   const { i18n } = useI18n();
   const [selected, setSelected] = useState<string[]>([]);
   const [locked, setLocked] = useState<ReadonlySet<string>>(new Set());
@@ -220,8 +222,11 @@ export function Editor({ proof = true, styleName, scene, root, compPath, onCompP
   const openComp = (layerId: string) => { onCompPath([...compPath, layerId]); setSelected([]); setKeysOpen(false); setSay(i18n.t('web.comp.opened', { name: name(layerId) })); };
   const goUp = (depth: number) => { const back = compPath[depth]; onCompPath(compPath.slice(0, depth)); setSelected(back ? [back] : []); setKeysOpen(false); };
 
+  const panels = usePanelLayout(advanced), { r } = panels;
   const scrollerRef = useRef<HTMLDivElement>(null), stageRef = useRef<HTMLDivElement>(null);
-  const width = useStageWidth(scrollerRef, stageRef, { aspect: scene.canvas.designWidth / scene.canvas.designHeight, chrome: STAGE_CHROME.editor + 48 + 2 * PASTEBOARD, extra: 2 * PASTEBOARD, active: active && !!derived });
+  // Giữ cỡ khung khi kéo rộng bảng thuộc tính: tính như thể bảng còn ở bề rộng mặc định; phần dư cuộn ngang trong vùng giữa (tuỳ chọn ở Cài đặt).
+  const reserve = holdStage ? Math.max(0, r.props - DEFAULT_LAYOUT.size.props) : 0;
+  const width = useStageWidth(scrollerRef, stageRef, { aspect: scene.canvas.designWidth / scene.canvas.designHeight, chrome: STAGE_CHROME.editor + 48 + 2 * PASTEBOARD, extra: 2 * PASTEBOARD, active: active && !!derived, reserve });
 
   // Danh sách lớp: trên cùng trước (zIndex giảm dần; cùng zIndex thì đứng sau trong tài liệu được vẽ sau, nên đứng trước ở đây).
   const order = useMemo(() => layerOrder(scene), [scene]);
@@ -412,7 +417,6 @@ export function Editor({ proof = true, styleName, scene, root, compPath, onCompP
 
   // Bố cục panel đổi cỡ (lib/panelLayout.ts): sân khấu | Thiết lập (cao hết); Timeline ở đáy dưới sân khấu (D-69: cột Lớp nằm trong Timeline).
   // Dưới 1024 px các khối xếp dọc như trước; thanh chia ẩn đi.
-  const panels = usePanelLayout(advanced), { r } = panels;
   const keyHint = (label: string, keys: string) => `${label} (${keys})`;
   // Ctrl/⌘+Alt+B: Thiết lập · Ctrl/⌘+J: Timeline (như VS Code). Chỉ khi thẻ Editor đang mở và không gõ chữ.
   usePanelShortcuts(panels, active, true, false);

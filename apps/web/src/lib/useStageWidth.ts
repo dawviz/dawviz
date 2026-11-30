@@ -23,7 +23,7 @@ export function fitStageWidth(o: { availW: number; availH: number; aspect: numbe
 
 /** `stage` là phần tử bọc khối sân khấu; chỗ còn lại theo chiều dọc = phần vùng cuộn dưới mép trên của nó
  *  (tự tính đúng khi phía trên có thông báo, bảng thiếu .mid…). Vùng cuộn phải là offsetParent (position: relative). */
-export function useStageWidth(scroller: RefObject<HTMLElement>, stage: RefObject<HTMLElement>, o: { aspect: number; chrome: number; extra: number; active: boolean; fallback?: number }): number {
+export function useStageWidth(scroller: RefObject<HTMLElement>, stage: RefObject<HTMLElement>, o: { aspect: number; chrome: number; extra: number; active: boolean; fallback?: number; /** px cộng thêm vào bề rộng còn lại: giữ cỡ khung khi vùng giữa bị bảng bên cạnh lấn (khung cuộn ngang thay vì thu nhỏ). */ reserve?: number }): number {
   const [width, setWidth] = useState(o.fallback ?? 640);
   useLayoutEffect(() => {
     const sc = scroller.current, st = stage.current;
@@ -32,7 +32,7 @@ export function useStageWidth(scroller: RefObject<HTMLElement>, stage: RefObject
       if (!sc.clientHeight) return; // thẻ đang ẩn: giữ giá trị cũ
       const cs = getComputedStyle(sc);
       const padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0, padB = parseFloat(cs.paddingBottom) || 0;
-      setWidth(fitStageWidth({ availW: sc.clientWidth - padL - padR, availH: sc.clientHeight - st.offsetTop - padB, aspect: o.aspect, chrome: o.chrome, extra: o.extra }));
+      setWidth(fitStageWidth({ availW: sc.clientWidth - padL - padR + (o.reserve ?? 0), availH: sc.clientHeight - st.offsetTop - padB, aspect: o.aspect, chrome: o.chrome, extra: o.extra }));
     };
     measure();
     if (typeof ResizeObserver === 'undefined') return;
@@ -40,6 +40,6 @@ export function useStageWidth(scroller: RefObject<HTMLElement>, stage: RefObject
     ro.observe(sc);
     for (const el of Array.from(sc.children)) ro.observe(el);
     return () => ro.disconnect();
-  }, [scroller, stage, o.active, o.aspect, o.chrome, o.extra]);
+  }, [scroller, stage, o.active, o.aspect, o.chrome, o.extra, o.reserve]);
   return width;
 }
