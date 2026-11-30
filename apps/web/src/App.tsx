@@ -805,7 +805,7 @@ export function App() {
       <InspectorSection key="settings" n={n} id="settings" title={i18n.t('web.section.settings')} more={more('settings', edited)}>
         {w.type === 'PARTICLES' && <div className="mb-2"><SharePreset kind="particle" defaultName={w.name ?? ''} onShare={shareKind({ kind: 'particle', properties: w.properties as Record<string, unknown> })} /></div>}
         <WidgetSettings widget={w} advanced={showAdv('settings')} disabled={locked} reference={reference} onProps={(patch) => erun((d) => Cmds.patchWidgetProps(d, w.id, patch))}
-          tracks={loaded?.ast.tracks.map((t) => ({ index: t.index, name: t.name }))} onTracks={(mode, idx) => erun((d) => Cmds.setWidgetTracks(d, w.id, mode, idx))} lanes={laneChoices}
+          tracks={loaded?.ast.tracks.map((t) => ({ index: t.index, name: t.name }))} onTracks={(mode, idx) => erun((d) => Cmds.setWidgetTracks(d, w.id, mode, idx))} onTrackRanges={(r) => erun((d) => Cmds.setWidgetTrackRanges(d, w.id, r))} lanes={laneChoices}
           onAnimate={(path, a) => erun((d) => Cmds.editWidgetAnimation(d, { [w.id]: { animate: { [path]: a } } }))} />
       </InspectorSection>
     );

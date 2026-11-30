@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { synthAst, derivedOf } from './helpers.ts';
 import {
-  pianoRollRenderer, pianoRollWidget, pianoRollLane, playheadPrims, playheadArrowPrims, keyboardScaleAt, flowFrame, flowPoint, flowRect, gridLinesIn, buildBarGrid,
+  pianoRollRenderer, pianoRollWidget, pianoRollLane, playheadPrims, playheadArrowPrims, keyboardScaleAt, flowFrame, flowChord, flowInside, flowPoint, flowRect, gridLinesIn, buildBarGrid,
   sanitizeScene, SCENE_SCHEMA_VERSION, DEFAULT_PIANO_ROLL, layoutFrame, scalePitchClasses, buildIndex,
   type PianoRollProps, type PolyPrim, type Primitive, type RectPrim, type TextPrim, type WidgetSpec,
 } from '../src/index.ts';
@@ -206,4 +206,42 @@ test('T-58: vạch chấm, vạch đôi, đầu bo tròn, vạch dưới nốt',
   const w = roll({ keyboard: { ...DEFAULT_PIANO_ROLL.keyboard, enabled: false }, playheadBehind: true }), o = lay(w, 1), over = lay(roll({ keyboard: { ...DEFAULT_PIANO_ROLL.keyboard, enabled: false } }), 1);
   const idx = (ps: Primitive[]) => ps.findIndex((r) => r.kind === 'rect' && (r as RectPrim).fill === '#ffffff' && (r as RectPrim).h === H);
   assert.ok(idx(o) < idx(over) && idx(o) >= 0);
+});
+
+test('T-59: vạch phát và mũi tên nằm trong khung ở mọi góc chảy (kể cả không bội 90°)', () => {
+  for (const angle of [0, 15, 37, 45, 60, 90, 100, 135, 200, 270, 333]) for (const mirror of [false, true]) {
+    const p = roll({ flowAngle: angle, flowMirror: mirror, playheadArrows: true, playheadLength: 1, keyboard: { ...DEFAULT_PIANO_ROLL.keyboard, enabled: false } });
+    const out = lay(p, 1);
+    const polys = out.filter((q): q is PolyPrim => q.kind === 'poly');
+    assert.equal(polys.length, 2, 'góc ' + angle);
+    for (const q of polys) for (let i = 0; i < q.pts.length; i += 2) {
+      assert.ok(q.pts[i] >= -1e-6 && q.pts[i] <= W + 1e-6 && q.pts[i + 1] >= -1e-6 && q.pts[i + 1] <= H + 1e-6, `đỉnh mũi tên ngoài khung ở góc ${angle}: ${q.pts[i]},${q.pts[i + 1]}`);
+    }
+  }
+});
+
+test('T-59: flowChord — góc bội 90° và 0 giữ cả bề cao làn; góc xiên cắt đúng khung', () => {
+  for (const a of [0, 90, 180, 270]) { const f = flowFrame(W, H, a), c = flowChord(f, f.Lw / 2)!; assert.deepEqual(c, [0, f.Lh]); }
+  const f = flowFrame(W, H, 45), c = flowChord(f, f.Lw / 2)!;
+  assert.ok(c[0] > 0 && c[1] < f.Lh); // đường qua tâm ngắn hơn bề cao làn
+  assert.ok(flowInside(f, f.Lw / 2, c[0] + 0.01) && flowInside(f, f.Lw / 2, c[1] - 0.01));
+  assert.ok(!flowInside(f, f.Lw / 2, c[0] - 1) && !flowInside(f, f.Lw / 2, c[1] + 1));
+  assert.equal(flowChord(f, -10), null); // ngoài khung hẳn
+});
+
+test('T-59: tên nốt trên phím ở góc xiên chỉ gồm nhãn nằm trong khung', () => {
+  const p = roll({ flowAngle: 30, keyboard: { ...DEFAULT_PIANO_ROLL.keyboard, enabled: true, labels: 'ALL' } });
+  for (const tx of texts(lay(p, 1))) assert.ok(tx.x >= -1 && tx.x <= W + 1 && tx.y >= -20 && tx.y <= H + 20);
+});
+
+test('T-51: phông riêng cho tên nốt trên phím — mặc định phông chữ chung, đặt thì dùng; sanitize giữ/loại; phông lạ có cảnh báo', () => {
+  const kbd = { ...DEFAULT_PIANO_ROLL.keyboard, enabled: true, labels: 'ALL' as const };
+  assert.ok(texts(lay(roll({ keyboard: kbd }), 1)).every((x) => x.font === 'Space Grotesk'));
+  assert.ok(texts(lay(roll({ keyboard: { ...kbd, labelFont: 'My Mono' } }), 1)).every((x) => x.font === 'My Mono'));
+  const raw = (kb: object) => ({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [{ id: 'p', type: 'PIANO_ROLL', layout: { x: 0, y: 0, width: 100, height: 100 }, properties: { keyboard: kb } }] });
+  const ok = sanitizeScene(raw({ labelFont: 'Space Grotesk' })); assert.equal((ok.scene.widgets[0].properties as PianoRollProps).keyboard.labelFont, 'Space Grotesk'); assert.deepEqual(ok.warnings, []);
+  assert.equal((sanitizeScene(raw({})).scene.widgets[0].properties as PianoRollProps).keyboard.labelFont, '');
+  const bad = sanitizeScene(raw({ labelFont: 'x";y' })); assert.equal((bad.scene.widgets[0].properties as PianoRollProps).keyboard.labelFont, ''); assert.ok(bad.warnings.length > 0);
+  const miss = sanitizeScene(raw({ labelFont: 'Nope Sans' })).warnings.filter((w) => w.code === 'WARN_PRESET_FONT_MISSING');
+  assert.equal(miss.length, 1); assert.equal((miss[0].details as any).value, 'Nope Sans');
 });

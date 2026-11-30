@@ -5,7 +5,7 @@ section: "10. Lỗi, ghi nhật ký, quan sát"
 path: "10. Lỗi, ghi nhật ký, quan sát"
 chunk: 10-loi-ghi-nhat-ky-quan-sat.md
 source_lines: 483-487
-source_sha1: 8364b242c8
+source_sha1: 6d4c3ab685
 ids: [D-13]
 ---
 ## 10. Lỗi, ghi nhật ký, quan sát

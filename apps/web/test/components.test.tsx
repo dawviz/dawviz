@@ -1006,6 +1006,59 @@ describe('Tìm thiết lập (T-60, REQ-UI-13)', () => {
   });
 });
 
+describe('Đổi track theo đoạn (T-52)', () => {
+  const setup = async (ranges: unknown, props: { advanced?: boolean; type?: string } = {}) => {
+    const { WidgetSettings } = await import('../src/components/WidgetSettings.tsx');
+    const { createWidget, defaultScene } = await import('@dawviz/render-core');
+    const w = { ...createWidget(defaultScene('16:9'), (props.type ?? 'NOTE_GRID') as 'NOTE_GRID'), ...(ranges ? { trackRanges: ranges } : {}) } as ReturnType<typeof createWidget>;
+    const got: unknown[] = [];
+    wrap(<WidgetSettings widget={w} advanced={props.advanced ?? true} onProps={() => {}} tracks={[{ index: 0, name: 'Piano' }, { index: 1, name: 'Bass' }, { index: 2, name: 'Drums' }]} onTracks={() => {}} onTrackRanges={(r) => got.push(r)} />);
+    return got;
+  };
+
+  it('Nâng cao: Thêm đoạn tạo đoạn đầu từ 0 s với mọi track', async () => {
+    const got = await setup(undefined);
+    fireEvent.click(screen.getByTestId('track-range-add'));
+    expect(got.at(-1)).toEqual([{ from: 0, to: null, tracks: [0, 1, 2] }]);
+  });
+  it('không hiện ở Cơ bản', async () => {
+    await setup(undefined, { advanced: false });
+    expect(screen.queryByTestId('widget-track-ranges')).toBeNull();
+  });
+  it('bật/tắt track, xoá đoạn, báo chồng nhau, đặt mốc Đến', async () => {
+    const ranges = [{ from: 0, to: 20, tracks: [0] }, { from: 10, to: null, tracks: [1] }];
+    const got = await setup(ranges);
+    expect(screen.getByTestId('track-ranges-overlap')).toBeInTheDocument();
+    fireEvent.click(within(screen.getByTestId('track-range-0')).getByRole('button', { name: 'Bass', pressed: false }));
+    expect(got.at(-1)).toEqual([{ from: 0, to: 20, tracks: [0, 1] }, ranges[1]]);
+    fireEvent.click(screen.getByTestId('track-range-remove-1'));
+    expect(got.at(-1)).toEqual([ranges[0]]);
+    const to = screen.getByTestId('track-range-to-0') as HTMLInputElement;
+    fireEvent.change(to, { target: { value: '0:08' } }); fireEvent.blur(to);
+    expect((got.at(-1) as { to: number }[])[0].to).toBe(8);
+  });
+});
+
+describe('Phông tên nốt trên phím (T-51)', () => {
+  it('ô Phông tên nốt chỉ hiện khi có tên nốt; chọn phông ghi vào keyboard.labelFont, Mặc định về rỗng', async () => {
+    const { WidgetSettings } = await import('../src/components/WidgetSettings.tsx');
+    const { createWidget, defaultScene, DEFAULT_KEYBOARD_STYLE } = await import('@dawviz/render-core');
+    const w = createWidget(defaultScene('16:9'), 'PIANO_ROLL');
+    const mk = (labels: string, labelFont = '') => ({ ...w, properties: { ...(w.properties as object), keyboard: { ...DEFAULT_KEYBOARD_STYLE, enabled: true, labels, labelFont } } }) as typeof w;
+    const patches: Record<string, unknown>[] = [];
+    const v = wrap(<WidgetSettings widget={mk('NONE')} advanced onProps={(p) => patches.push(p)} />);
+    expect(screen.queryByTestId('ws-font')).toBeNull();
+    v.unmount();
+    wrap(<WidgetSettings widget={mk('ALL')} advanced onProps={(p) => patches.push(p)} />);
+    const sel = screen.getByTestId('ws-font') as HTMLSelectElement;
+    expect(sel.value).toBe('');
+    const fam = [...sel.options].map((o) => o.value).find((x) => x);
+    expect(fam).toBeTruthy();
+    fireEvent.change(sel, { target: { value: fam } });
+    expect((patches.at(-1) as { keyboard: { labelFont: string } }).keyboard.labelFont).toBe(fam);
+  });
+});
+
 describe('Nhóm thiết lập (D-71, T-124)', () => {
   const setup = async (props: Record<string, unknown>, animate?: Record<string, unknown>) => {
     const { WidgetSettings } = await import('../src/components/WidgetSettings.tsx');

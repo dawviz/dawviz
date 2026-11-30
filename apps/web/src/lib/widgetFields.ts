@@ -6,7 +6,7 @@ import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, EASING_NA
 import { DEFAULT_KEYBOARD_STYLE, DEFAULT_ROLL_GRID, KEYBOARD_SCALES, KEYBOARD_SHAPES, KEY_LABEL_MODES, PLAYHEAD_HITS, PLAYHEAD_STYLES, widgetDefaults } from '@dawviz/render-core';
 
 type Obj = Record<string, unknown>;
-export type FieldKind = 'check' | 'num' | 'choice' | 'select' | 'color' | 'colorOpt' | 'text' | 'asset';
+export type FieldKind = 'check' | 'num' | 'choice' | 'select' | 'color' | 'colorOpt' | 'text' | 'asset' | 'font';
 
 export interface FieldDef {
   /** Đường dẫn tới giá trị trong `properties` (có thể lồng: ['lines', 'played', 'enabled']). */
@@ -414,6 +414,7 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
     L(['keyboard', 'shape'], 'choice', 'prKbShape', { when: kbOn, options: KEYBOARD_SHAPES, prefix: 'web.ws.prKbShape.' }),
     L(['keyboard', 'labels'], 'select', 'prKbLabels', { when: kbOn, options: KEY_LABEL_MODES, prefix: 'web.ws.prKbLabels.', testId: 'ws-pr-kb-labels' }),
     L(['keyboard', 'labelOctave'], 'check', 'prKbLabelOctave', { when: (P) => kbOn(P) && kb(P).labels !== 'NONE' }),
+    L(['keyboard', 'labelFont'], 'font', 'prKbLabelFont', { adv: true, when: (P) => kbOn(P) && kb(P).labels !== 'NONE' }),
     L(['keyboard', 'labelColor'], 'colorOpt', 'prKbLabelColor', { adv: true, when: (P) => kbOn(P) && kb(P).labels !== 'NONE' }),
     L(['keyboard', 'scale'], 'select', 'prKbScale', { when: kbOn, options: KEYBOARD_SCALES, prefix: 'web.ws.prKbScale.' }),
     L(['keyboard', 'scaleColor'], 'color', 'prKbScaleColor', { when: (P) => kbOn(P) && kb(P).scale !== 'OFF' }),
@@ -576,7 +577,7 @@ export const WIDGET_SECTIONS: Readonly<Partial<Record<WidgetType, readonly Secti
   PIANO_ROLL: [
     SEC('flow', ['flowAngle', 'flowMirror', 'labelsUpright']),
     SEC('playhead', ['playheadVisible', 'playheadStyle', 'playheadWidth', 'playheadColor', 'playheadArrows', 'playheadRound', 'playheadBehind', 'playheadHit', 'playheadHitMs', 'playheadLength', 'playheadGlow'], { head: 'playheadVisible' }),
-    SEC('keyboard', ['keyboard.enabled', 'keyboard.shape', 'keyboard.labels', 'keyboard.labelOctave', 'keyboard.labelColor', 'keyboard.scale', 'keyboard.scaleColor', 'keyboard.scaleOpacity',
+    SEC('keyboard', ['keyboard.enabled', 'keyboard.shape', 'keyboard.labels', 'keyboard.labelOctave', 'keyboard.labelFont', 'keyboard.labelColor', 'keyboard.scale', 'keyboard.scaleColor', 'keyboard.scaleOpacity',
       'keyboard.useTrackColor', 'keyboard.pressedColor', 'keyboard.blackLength', 'keyboard.pressDepth', 'keyboard.whiteColor', 'keyboard.blackColor'], { head: 'keyboard.enabled' }),
     SEC('grid', ['grid.bars', 'grid.beats', 'grid.numbers', 'grid.color', 'grid.opacity']),
   ],

@@ -510,6 +510,7 @@ export function sanitizeScene(input: unknown, opts: { fonts?: readonly string[] 
           labelOctave: bool(kb.labelOctave, d.keyboard.labelOctave, `${p}.properties.keyboard.labelOctave`),
           blackLength: num(kb.blackLength, d.keyboard.blackLength, 0.3, 0.9, `${p}.properties.keyboard.blackLength`),
           pressDepth: num(kb.pressDepth, d.keyboard.pressDepth, 0, 1, `${p}.properties.keyboard.pressDepth`),
+          labelFont: str(kb.labelFont, d.keyboard.labelFont, `${p}.properties.keyboard.labelFont`, (s) => s.length <= 80 && /^[^"\\;{}<>]*$/.test(s)),
           labelColor: str(kb.labelColor, d.keyboard.labelColor, `${p}.properties.keyboard.labelColor`, (s) => s === '' || HEX.test(s)),
         },
         playheadColor: str(P.playheadColor, d.playheadColor, `${p}.properties.playheadColor`, (s) => HEX.test(s)),
@@ -606,6 +607,7 @@ export function sanitizeScene(input: unknown, opts: { fonts?: readonly string[] 
   const fontsOf = (list: WidgetSpec[], at: string) => list.forEach((wd, i) => {
     const P = wd.properties as Record<string, unknown>;
     for (const f of Object.keys((TEXT_FIELDS as Record<string, object>)[wd.type] ?? {})) missing((P[f] as TextRef | undefined)?.font, `${at}[${i}].properties.${f}.font`);
+    if (wd.type === 'PIANO_ROLL') { const lf = (P.keyboard as { labelFont?: unknown } | undefined)?.labelFont; if (lf) missing(lf, `${at}[${i}].properties.keyboard.labelFont`); } // T-51
   });
   fontsOf(widgets, '$.widgets');
   for (const [cid, spec] of Object.entries(comps)) fontsOf(spec.widgets, `$.comps.${cid}.widgets`);

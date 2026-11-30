@@ -111,6 +111,37 @@ export function flowPoint(f: FlowFrame, u: number, v: number): { x: number; y: n
   const du = u - f.Lw / 2, dv = (f.mirror ? f.Lh - v : v) - f.Lh / 2;
   return { x: f.W / 2 + du * f.c - dv * f.s, y: f.H / 2 + du * f.s + dv * f.c };
 }
+/**
+ * Đoạn của đường u = const (vuông góc hướng chảy) nằm TRONG khung widget, theo toạ độ làn [v đầu, v cuối] (T-59). Góc bội 90° và góc 0: cả bề cao làn.
+ * Dùng để vạch phát và mũi tên không bị đẩy ra ngoài khung khi góc chảy không bội 90° (đầu làn dài hơn khung). Rỗng (không cắt khung): null.
+ */
+export function flowChord(f: FlowFrame, u: number): [number, number] | null {
+  if (f.identity) return [0, f.Lh];
+  const du = u - f.Lw / 2;
+  // dx = du·c − dv·s, dy = du·s + dv·c; cần |dx| ≤ W/2, |dy| ≤ H/2: mỗi bất đẳng thức tuyến tính theo dv.
+  let lo = -f.Lh / 2, hi = f.Lh / 2;
+  const clip = (base: number, k: number, half: number): boolean => { // |base + k·dv| ≤ half
+    if (Math.abs(k) < 1e-12) return Math.abs(base) <= half + 1e-9;
+    const a = (-half - base) / k, b = (half - base) / k;
+    lo = Math.max(lo, Math.min(a, b)); hi = Math.min(hi, Math.max(a, b));
+    return true;
+  };
+  if (!clip(du * f.c, -f.s, f.W / 2) || !clip(du * f.s, f.c, f.H / 2) || lo > hi) return null;
+  const c = f.Lh / 2;
+  return f.mirror ? [c - hi, c - lo] : [c + lo, c + hi];
+}
+/** Điểm làn (u, v) có nằm trong khung widget không. */
+export function flowInside(f: FlowFrame, u: number, v: number): boolean {
+  const p = flowPoint(f, u, v);
+  return p.x >= -1e-6 && p.x <= f.W + 1e-6 && p.y >= -1e-6 && p.y <= f.H + 1e-6;
+}
+/** Đa giác trên làn (mũi tên vạch phát) → trong khung: đổi từng đỉnh bằng `flowPoint` (T-59: trước đây giữ toạ độ làn nên lệch khung ở góc xiên). */
+export function flowPoly<T extends { pts: readonly number[] }>(f: FlowFrame, q: T): T {
+  if (f.identity) return q;
+  const pts: number[] = [];
+  for (let i = 0; i + 1 < q.pts.length; i += 2) { const m = flowPoint(f, q.pts[i], q.pts[i + 1]); pts.push(m.x, m.y); }
+  return { ...q, pts };
+}
 /** Hình chữ nhật trên làn → hình chữ nhật trong khung (góc bội 90°: vẫn thẳng trục, đổi rộng/cao; góc khác: xoay quanh tâm hình). */
 export function flowRect(f: FlowFrame, r: RectPrim): RectPrim {
   if (f.identity) return r;

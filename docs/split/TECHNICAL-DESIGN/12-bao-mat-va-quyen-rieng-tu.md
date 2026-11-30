@@ -5,7 +5,7 @@ section: "12. Bảo mật và quyền riêng tư"
 path: "12. Bảo mật và quyền riêng tư"
 chunk: 12-bao-mat-va-quyen-rieng-tu.md
 source_lines: 499-501
-source_sha1: 8364b242c8
+source_sha1: 6d4c3ab685
 ids: [OI-07]
 ---
 ## 12. Bảo mật và quyền riêng tư

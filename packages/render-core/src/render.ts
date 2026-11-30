@@ -3,7 +3,7 @@
 import type { Ctx2D } from './draw.ts';
 import type { TimelineIndex, TrackIndex } from './notes.ts';
 import type { UnifiedProjectAST } from './types.ts';
-import { layoutPianoRoll, layoutKeyboard, flowFrame, flowPoint, flowRect, flowLabel, type FlowFrame, type KeyRect } from './pianoroll.ts';
+import { layoutPianoRoll, layoutKeyboard, flowFrame, flowChord, flowInside, flowPoint, flowRect, flowPoly, flowLabel, type FlowFrame, type KeyRect } from './pianoroll.ts';
 import { notesInRange } from './notes.ts';
 import { keyAt } from './insight.ts';
 import { DEFAULT_NAMING, noteNameFor, pitchClassNameFor, type NoteNaming } from './naming.ts';
@@ -236,10 +236,13 @@ export const pianoRollRenderer: WidgetRenderer<PianoRollProps> = {
         }
       }
     }
+    // T-59: vạch phát/mũi tên chỉ trong phần khung (giao các đoạn cắt khung ở hai mép bề dày, để góc hình không lọt ra ngoài)
+    const chordFor = (half: number) => f.identity ? undefined : chordAround(f, playU, half) ?? undefined;
+    const chord = chordFor(Math.max(p.playheadWidth, 0) / 2), arrowChord = chordFor(arrowHalfWidth(p.playheadWidth));
     const drawPlayhead = () => {
       if (!(p.playheadVisible && p.playheadWidth > 0)) return;
       const hit = p.playheadHit !== 'OFF' ? playheadHitAt(tracks, t, p.playheadHitMs, pitchMin, pitchMax, p.noteStyle) : { k: 0, color: null };
-      out.push(...playheadPrims(p, playU, Lh, f.pitchSpan, hit), ...playheadArrowPrims(p, playU, Lh, f.pitchSpan));
+      out.push(...playheadPrims(p, playU, Lh, f.pitchSpan, hit, chord), ...playheadArrowPrims(p, playU, Lh, f.pitchSpan, arrowChord));
     };
     if (p.playheadBehind) drawPlayhead(); // vạch nằm dưới nốt (T-58)
     for (const r of rects) {
@@ -290,22 +293,36 @@ export const pianoRollRenderer: WidgetRenderer<PianoRollProps> = {
       out.push(rect(kbU - 1, 0, 1, Lh, '#0c0e16'));
       if (ks.labels !== 'NONE') labels.push(...keyLabels(f, keys, ks, kb, kbU, Lh / (pitchMax - pitchMin + 1), derived.naming ?? DEFAULT_NAMING, upright));
     }
-    const prims: Primitive[] = f.identity ? out : out.map((q) => (q.kind === 'rect' ? flowRect(f, q) : q));
+    const prims: Primitive[] = f.identity ? out : out.map((q) => (q.kind === 'rect' ? flowRect(f, q) : q.kind === 'poly' ? flowPoly(f, q) : q));
     return labels.length ? [...prims, ...labels] : prims;
   },
 };
 const rect = (x: number, y: number, w: number, h: number, fill: string): RectPrim => ({ kind: 'rect', x, y, w, h, fill, alpha: 1, radius: 0, glowColor: '', glowBlur: 0, stroke: '', strokeWidth: 0 });
 
+/** Nửa bề rộng đáy mũi tên vạch phát. */
+export const arrowHalfWidth = (playheadWidth: number): number => Math.min(40, Math.max(8, playheadWidth * 3)) / 2;
+/** Giao của các đoạn khung cắt tại u − half, u, u + half (khung lồi nên cả dải bề ngang `half` nằm trong khung). */
+export function chordAround(f: FlowFrame, u: number, half: number): [number, number] | null {
+  let a = -Infinity, b = Infinity;
+  for (const x of half > 0 ? [u - half, u, u + half] : [u]) { const c = flowChord(f, x); if (!c) return null; a = Math.max(a, c[0]); b = Math.min(b, c[1]); }
+  return a <= b ? [a, b] : null;
+}
+/** Đoạn vạch phát trên làn: cả bề cao làn (hoặc `length` × pitchSpan, căn giữa); có `chord` (T-59) thì giới hạn trong đoạn khung cắt đường u = const. */
+function playheadExtent(length: number, laneH: number, pitchSpan: number, chord?: [number, number]): { len: number; v0: number } {
+  const a = chord ? Math.max(0, chord[0]) : 0, b = chord ? Math.min(laneH, chord[1]) : laneH, room = b - a;
+  const len = length >= 0.999 ? room : Math.min(room, length * pitchSpan);
+  return { len, v0: a + (room - len) / 2 };
+}
 /**
  * Vạch phát (T-58) trên làn, vuông góc với hướng chảy, căn giữa theo chiều cao làn. Kiểu LINE mặc định ra đúng một hình chữ nhật như trước.
  * `hit.k`: mức phản ứng khi nốt chạm (FLASH: màu ngả về màu nốt vừa chạm và sáng hơn; SWELL: dày thêm tới 3 lần).
  */
-export function playheadPrims(p: Pick<PianoRollProps, 'playheadColor' | 'playheadWidth' | 'playheadStyle' | 'playheadArrows' | 'playheadLength' | 'playheadGlow' | 'playheadHit'> & { playheadRound?: boolean }, u: number, laneH: number, pitchSpan: number, hit: { k: number; color: string | null }): RectPrim[] {
+export function playheadPrims(p: Pick<PianoRollProps, 'playheadColor' | 'playheadWidth' | 'playheadStyle' | 'playheadArrows' | 'playheadLength' | 'playheadGlow' | 'playheadHit'> & { playheadRound?: boolean }, u: number, laneH: number, pitchSpan: number, hit: { k: number; color: string | null }, chord?: [number, number]): RectPrim[] {
   const k = p.playheadHit === 'OFF' ? 0 : Math.min(1, Math.max(0, hit.k));
   const w = p.playheadWidth * (p.playheadHit === 'SWELL' ? 1 + 2 * k : 1);
   const color = p.playheadHit === 'FLASH' && k > 0 ? mixHex(p.playheadColor, mixHex(hit.color ?? p.playheadColor, '#ffffff', 0.35), k) : p.playheadColor;
   const glowBlur = Math.max(p.playheadGlow * 24, p.playheadHit === 'FLASH' ? k * 28 : 0);
-  const len = p.playheadLength >= 0.999 ? laneH : Math.min(laneH, p.playheadLength * pitchSpan), v0 = (laneH - len) / 2;
+  const { len, v0 } = playheadExtent(p.playheadLength, laneH, pitchSpan, chord);
   const glow = (r: RectPrim): RectPrim => { const g = glowBlur > 0 ? { ...r, glowColor: color, glowBlur } : r; return p.playheadRound ? { ...g, radius: Math.min(g.w, g.h) / 2 } : g; };
   const out: RectPrim[] = [];
   switch (p.playheadStyle) {
@@ -336,9 +353,9 @@ export function playheadPrims(p: Pick<PianoRollProps, 'playheadColor' | 'playhea
 }
 
 /** Đầu mũi tên hai đầu của vạch phát (T-58): hai tam giác đặc chỉ vào trong, nằm gọn trong đoạn vạch. Rỗng khi `playheadArrows` tắt. */
-export function playheadArrowPrims(p: Pick<PianoRollProps, 'playheadColor' | 'playheadWidth' | 'playheadArrows' | 'playheadLength'>, u: number, laneH: number, pitchSpan: number): PolyPrim[] {
+export function playheadArrowPrims(p: Pick<PianoRollProps, 'playheadColor' | 'playheadWidth' | 'playheadArrows' | 'playheadLength'>, u: number, laneH: number, pitchSpan: number, chord?: [number, number]): PolyPrim[] {
   if (!p.playheadArrows) return [];
-  const len = p.playheadLength >= 0.999 ? laneH : Math.min(laneH, p.playheadLength * pitchSpan), v0 = (laneH - len) / 2;
+  const { len, v0 } = playheadExtent(p.playheadLength, laneH, pitchSpan, chord);
   const s = Math.min(40, Math.max(8, p.playheadWidth * 3)), h = Math.min(s * 0.8, len / 2);
   const tri = (v: number, apex: number): PolyPrim => ({ kind: 'poly', pts: [u - s / 2, v, u + s / 2, v, u, apex], closed: true, fill: p.playheadColor, fillAlpha: 1, stroke: '', width: 0, alpha: 1 });
   return [tri(v0, v0 + h), tri(v0 + len, v0 + len - h)];
@@ -351,13 +368,14 @@ export function keyLabels(f: FlowFrame, keys: KeyRect[], ks: KeyboardStyle, kb: 
   const across = !f.identity && upright && Math.abs(f.s) > 0.5; // chữ đứng thẳng trên làn gần dọc: bề ngang chữ nằm ngang qua các hàng phím
   const out: TextPrim[] = [];
   for (const k of keys) {
+    if (!f.identity && !flowInside(f, kbU - kb * 0.19, k.y + k.h / 2)) continue; // T-59: phím ngoài khung (góc xiên) không ghi tên
     const pc = k.pitch % 12;
     const show = ks.labels === 'ALL' || (ks.labels === 'WHITE' && !k.black) || (ks.labels === 'C' && pc === 0) || (ks.labels === 'ACTIVE' && k.active);
     if (!show) continue;
     const text = ks.labelOctave ? noteNameFor(k.pitch, naming) : pitchClassNameFor(k.pitch, naming);
     const cu = k.black ? k.x + k.w - kb * 0.16 : kbU - kb * 0.19;
     out.push(flowLabel(f, { cu, cv: k.y + k.h / 2, ax: cu, align: 'center', text, size, color: ks.labelColor || (k.black ? '#e8eaf2' : '#3a3f52'), alpha: 0.9,
-      font: TEXT_DEFAULT_FONT, weight: 400, maxWidth: across ? rowH * 1.8 : kb * 0.34, upright }));
+      font: ks.labelFont || TEXT_DEFAULT_FONT, weight: 400, maxWidth: across ? rowH * 1.8 : kb * 0.34, upright }));
   }
   return out;
 }
