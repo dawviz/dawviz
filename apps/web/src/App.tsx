@@ -12,6 +12,7 @@ import { LanguageSelect } from './components/LanguageSelect.tsx';
 import { AppearanceSettings, ThemeToggle, useTheme } from './components/ThemeSelect.tsx';
 import { FileDrop, type Picked } from './components/FileDrop.tsx';
 import { Notices } from './components/Notices.tsx';
+import { DeviceNotice } from './components/DeviceNotice.tsx';
 import { MissingMidiPanel } from './components/MissingMidiPanel.tsx';
 import { TempoPanel } from './components/TempoPanel.tsx';
 import { SchemaPanel } from './components/SchemaPanel.tsx';
@@ -964,6 +965,7 @@ export function App() {
   return (
     <SettingsSearchContext.Provider value={searchCtx}><GestureContext.Provider value={gesture}><NotationStatusContext.Provider value={notation}><AssetsContext.Provider value={assetsApi}><MotionConfig reducedMotion="user"><LayoutGroup>
     <div className="flex h-screen min-h-0 flex-col">
+      <DeviceNotice />
       {agent && <div role="status" className="shrink-0 border-b border-guide/60 bg-guide/10 px-4 py-1 text-xs text-fg" data-testid="agent-banner">{i18n.t('web.agent.banner')}</div>}
       <TopBar tab={tab} onTab={setTab} fileName={loaded?.name} onExport={derived && renderAst ? () => setExporting(true) : undefined} mode={ui.mode} onMode={(mode) => setUi((u) => ({ ...u, mode, modeChosen: true }))}
         history={history} shortcuts={shortcuts} onUndo={doUndo} onRedo={doRedo} onJump={doJump} stepLabel={stepLabel} announce={announce}

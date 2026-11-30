@@ -55,6 +55,7 @@ import { KeyframeTimeline, NO_SEL, type KeySel } from './KeyframeTimeline.tsx';
 import { usePanelLayout, usePanelShortcuts } from '../lib/usePanelLayout.ts';
 import { PanelCollapse, Rail } from './PanelChrome.tsx';
 import { DEFAULT_LAYOUT, PANEL_LIMITS } from '../lib/panelLayout.ts';
+import { useElementWidth } from '../lib/useElementWidth.ts';
 import { KeySection, MotionSection, NamingSection } from './TimeSections.tsx';
 // Graph Editor (T-33): chỉ nạp khi người dùng chuyển Timeline sang chế độ Đồ thị.
 const GraphEditor = lazy(() => import('./GraphEditor.tsx').then((m) => ({ default: m.GraphEditor })));
@@ -66,6 +67,8 @@ const SNAP_DEFAULT = defaultScene().canvas.snapping;
 
 /** Vùng đệm quanh khung (px): tay nắm của widget chạm mép hoặc ra ngoài khung vẫn có chỗ, không vẽ đè thanh phát. */
 const PASTEBOARD = 28;
+/** Bề rộng dòng thông số + công cụ + tỉ lệ (px) dưới mức này thì thu gọn (CompactGroup). */
+const BAR_COMPACT_BELOW = 560;
 
 
 type Patches = Record<string, Partial<WidgetLayout>>;
@@ -223,7 +226,9 @@ export function Editor({ proof = true, holdStage = true, styleName, scene, root,
   const goUp = (depth: number) => { const back = compPath[depth]; onCompPath(compPath.slice(0, depth)); setSelected(back ? [back] : []); setKeysOpen(false); };
 
   const panels = usePanelLayout(advanced), { r } = panels;
-  const scrollerRef = useRef<HTMLDivElement>(null), stageRef = useRef<HTMLDivElement>(null);
+  const scrollerRef = useRef<HTMLDivElement>(null), stageRef = useRef<HTMLDivElement>(null), barRef = useRef<HTMLDivElement>(null);
+  // Thanh công cụ ở đầu sân khấu thu gọn khi hẹp hơn mức này (px): chỉ hiện công cụ và tỉ lệ đang chọn, rê chuột/focus/bấm thì bung.
+  const barCompact = useElementWidth(barRef, !!(derived && ast)) < BAR_COMPACT_BELOW;
   // Giữ cỡ khung khi kéo rộng bảng thuộc tính: tính như thể bảng còn ở bề rộng mặc định; phần dư cuộn ngang trong vùng giữa (tuỳ chọn ở Cài đặt).
   const reserve = holdStage ? Math.max(0, r.props - DEFAULT_LAYOUT.size.props) : 0;
   const width = useStageWidth(scrollerRef, stageRef, { aspect: scene.canvas.designWidth / scene.canvas.designHeight, chrome: STAGE_CHROME.editor + 48 + 2 * PASTEBOARD, extra: 2 * PASTEBOARD, active: active && !!derived, reserve });
@@ -475,13 +480,13 @@ export function Editor({ proof = true, holdStage = true, styleName, scene, root,
         onPointerDown={(e) => { if (live.length && !(e.target as HTMLElement).closest('figure, button, [role="radiogroup"], input, select, [data-testid="editor-transport"]')) setSelected([]); }}>
         {derived && ast ? (
           <div ref={stageRef} className="mx-auto grid gap-y-2" style={{ width: width + 2 * PASTEBOARD, gridTemplateColumns: `${width + 2 * PASTEBOARD}px` }}>
-            <div className="flex items-center justify-between gap-3 px-7 text-xs tabular-nums text-muted">
+            <div ref={barRef} className="flex items-center justify-between gap-3 px-7 text-xs tabular-nums text-muted">
               <span className="min-w-0 truncate" title={styleName ? i18n.t('web.stage.style', { name: styleName }) : undefined}>
                 {frameInfo(i18n, W, H, scene.canvas.aspectRatio)}
                 {frames.length ? <><span aria-hidden> · </span><span className="text-fg" data-testid="stage-comp">{i18n.t('web.comp.stageLabel', { name: compName(frames.at(-1)!) })}</span></> : styleName && <><span aria-hidden> · </span>{styleName}</>}
               </span>
-              <DrawToolbar tool={tool} onTool={pickTool} opts={drawOpts} onOpts={setDrawOpts} canNewLayer={!!drawTarget} onNewLayer={() => setSelected([])} />
-              <AspectSwitch value={scene.canvas.aspectRatio} onChange={actions.aspect} />
+              <DrawToolbar compact={barCompact} tool={tool} onTool={pickTool} opts={drawOpts} onOpts={setDrawOpts} canNewLayer={!!drawTarget} onNewLayer={() => setSelected([])} />
+              <AspectSwitch compact={barCompact} value={scene.canvas.aspectRatio} onChange={actions.aspect} />
             </div>
             {/* Bàn đệm: tay nắm ra ngoài khung vẫn thấy được nhưng bị cắt ở mép bàn, không đè thanh phát. */}
             <div className="overflow-hidden" style={{ padding: PASTEBOARD }} data-testid="editor-pasteboard">
@@ -505,7 +510,7 @@ export function Editor({ proof = true, holdStage = true, styleName, scene, root,
             <p id="editor-keys" className="sr-only">{i18n.t(advanced ? 'web.editor.keysAdv' : 'web.editor.keys')}</p>
           </div>
         ) : (
-          <p className="mx-auto max-w-md pt-10 text-[13px] text-muted" data-testid="editor-empty">{i18n.t('web.editor.empty')}</p>
+          <p className="flex h-full min-h-32 items-center justify-center px-4 text-center text-[13px] text-muted" data-testid="editor-empty">{i18n.t('web.editor.empty')}</p>
         )}
       </div>
 

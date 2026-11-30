@@ -52,8 +52,10 @@ dawviz/
 │     │  │  ├─ AudioPanel.tsx
 │     │  │  ├─ BackgroundSection.tsx
 │     │  │  ├─ ColorField.tsx
+│     │  │  ├─ CompactGroup.tsx
 │     │  │  ├─ ConfirmDialog.tsx
 │     │  │  ├─ DeviceLatency.tsx
+│     │  │  ├─ DeviceNotice.tsx
 │     │  │  ├─ DiscreteValue.tsx
 │     │  │  ├─ DrawLayer.tsx
 │     │  │  ├─ EaseGraph.tsx
@@ -145,6 +147,8 @@ dawviz/
 │     │  │  ├─ compLens.ts
 │     │  │  ├─ csp.test.ts
 │     │  │  ├─ csp.ts
+│     │  │  ├─ device.test.ts
+│     │  │  ├─ device.ts
 │     │  │  ├─ dexieBackend.ts
 │     │  │  ├─ docSnapshot.test.ts
 │     │  │  ├─ docSnapshot.ts
@@ -262,6 +266,7 @@ dawviz/
 │     │  │  ├─ trustedTypes.ts
 │     │  │  ├─ undoKeys.test.ts
 │     │  │  ├─ undoKeys.ts
+│     │  │  ├─ useElementWidth.ts
 │     │  │  ├─ useFlip.ts
 │     │  │  ├─ useMenuPlacement.ts
 │     │  │  ├─ usePanelLayout.ts
@@ -291,6 +296,7 @@ dawviz/
 │     │  └─ main.tsx
 │     ├─ test/
 │     │  ├─ app.test.tsx
+│     │  ├─ compactNotice.test.tsx
 │     │  ├─ components.test.tsx
 │     │  ├─ confirmDialog.test.tsx
 │     │  ├─ frameTimeout.test.tsx
@@ -2105,7 +2111,7 @@ function AnimationInspector({ n, widget, sel, tempoMap, locked, getTime, onAnima
 Bộ chọn tỉ lệ khung ở đầu sân khấu (REQ-GRAPHICS-04): 9:16 / 1:1 / 16:9. Mỗi phong cách video giữ tỉ lệ riêng vì tỉ lệ nằm trong scene của nó.
 
 ```text
-function AspectSwitch({ value, onChange, disabled }: { value: string; onChange(aspect: string): void; disabled?: boolean })
+function AspectSwitch({ value, onChange, disabled, compact = false }: { value: string; onChange(aspect: string): void; disabled?: boolean; /** Chỗ hẹp: chỉ hiện tỉ lệ đang chọn, rê chuột/focus/bấm thì bung (CompactGroup). */ compact?: boolean })
 function frameInfo(i18n: ReturnType<typeof useI18n>['i18n'], w: number, h: number, aspect: string): string   // Dòng thông số của khung: "1,080 × 1,920"; tỉ lệ chỉ ghi thêm khi không phải ba tỉ lệ dựng sẵn (đã có trên bộ …
 ```
 
@@ -2139,6 +2145,14 @@ interface ColorFieldProps
 function ColorField({ label, value, onChange, alpha = true, disabled, variant = 'field', title, testId, className = '' }: ColorFieldProps)
 ```
 
+#### `apps/web/src/components/CompactGroup.tsx`
+
+Nhóm điều khiển thu gọn khi chỗ hẹp: chỉ hiện mục đang chọn (nút tóm tắt); rê chuột, focus bàn phím hoặc bấm thì bung thành bảng nổi đè lên trên (không đẩy bố cục).
+
+```text
+function CompactGroup({ compact, label, summary, children, testId }: { compact: boolean; label: string; summary: ReactNode; children: ReactNode; testId?: string })
+```
+
 #### `apps/web/src/components/ConfirmDialog.tsx`
 
 Hộp thoại xác nhận dùng chung (T-120): thay cho window.confirm của trình duyệt (xấu, không theo theme, không dịch được). Chỉ dùng khi thao tác
@@ -2153,6 +2167,14 @@ Thẻ Cài đặt, mục "Độ trễ thiết bị" (T-82): hồ sơ thiết b�
 
 ```text
 function DeviceLatency({ prefs, onChange, makeCalibration = () => createCalibration(browserDeps) }: { prefs: DevicePrefs; onChange(p: DevicePrefs): void; makeCalibration?(): Calibration })
+```
+
+#### `apps/web/src/components/DeviceNotice.tsx`
+
+Thẻ vàng báo thiết bị chưa được hỗ trợ (điện thoại, máy tính bảng). Nổi ở đầu màn hình, đóng được; đóng rồi thì không hiện lại trong phiên làm việc này.
+
+```text
+function DeviceNotice({ show }: { show?: boolean })
 ```
 
 #### `apps/web/src/components/DiscreteValue.tsx`
@@ -2174,7 +2196,7 @@ const TOOL_KEYS   // Phím tắt của từng công cụ (khi tiêu điểm ở 
 interface DrawOpts   // Mặc định cho lớp mới của thanh công cụ: màu nét, màu tô (alpha 0 = không tô), độ dày nét (pt).
 const DEFAULT_DRAW_OPTS
 const lookOf = (o: DrawOpts) =>
-function DrawToolbar({ tool, onTool, opts, onOpts, canNewLayer, onNewLayer }: { tool: DrawTool; onTool(t: DrawTool): void; opts: DrawOpts; onOpts(o: DrawOpts): void; /** Đang chọn một lớp Hình mà nét mới sẽ được thêm vào: hiện nút Lớp mới (bỏ chọn để nét sau tạo lớp riêng). */ canNewLayer: boolean; onNewLayer(): void; })
+function DrawToolbar({ tool, onTool, opts, onOpts, canNewLayer, onNewLayer, compact = false }: { /** Chỗ hẹp: chỉ hiện công cụ đang chọn, rê chuột/focus/bấm thì bung (CompactGroup). */ compact?: boolean; tool: DrawTool; onTool(t: DrawTool): void; opts: DrawOpts; onOpts(o: DrawOpts): void; /** Đang chọn một lớp Hình mà nét mới sẽ được thêm vào: hiện nút Lớp mới (bỏ chọn để nét sau tạo lớp riêng). */ canNewLayer: boolean; onNewLayer(): void; })
 function DrawLayer({ scene, cssWidth, tool, opts, target, editing, onCreate, onUpdate, onExitEdit, onShapeDone }: LayerProps)
 ```
 
@@ -3018,6 +3040,17 @@ Chính sách CSP của ứng dụng (NFR-SEC-03 + NFR-SEC-06). Chèn vào index.
 ```text
 const CSP_DIRECTIVES
 const CSP
+```
+
+#### `apps/web/src/lib/device.ts`
+
+Phát hiện thiết bị chưa được hỗ trợ (điện thoại, máy tính bảng) để hiện thẻ cảnh báo vàng. Phần thuần: tín hiệu đưa vào, không đọc `window` ở đây.
+
+```text
+interface DeviceSignals
+const HANDHELD_MAX_WIDTH   // Màn hình cảm ứng hẹp hơn mức này (px) mà không khai báo UA di động (ví dụ trình mô phỏng chỉ đổi cỡ) vẫn coi …
+function isUnsupportedDevice(s: DeviceSignals): boolean
+function readDeviceSignals(): DeviceSignals
 ```
 
 #### `apps/web/src/lib/dexieBackend.ts`
@@ -4225,6 +4258,14 @@ const isMac = () =>   // macOS dùng Cmd, nơi khác dùng Ctrl (chỉ để hi�
 function shortcutLabels(mac = isMac()): 
 ```
 
+#### `apps/web/src/lib/useElementWidth.ts`
+
+Bề rộng (px) của một phần tử, cập nhật khi đổi cỡ. Dùng để chuyển thanh công cụ sang dạng gọn khi chỗ hẹp (container query bằng JS, vì cần đổi cả cấu trúc, không chỉ kiểu).
+
+```text
+function useElementWidth(ref: RefObject<HTMLElement>, key: unknown = null, fallback = 9999): number   // `key`: đổi khi phần tử được gắn hoặc tháo (ví dụ khối chỉ dựng khi đã có dự án), để đo lại.
+```
+
 #### `apps/web/src/lib/useFlip.ts`
 
 Hook FLIP (lib/flip.ts): các hàng trượt từ chỗ cũ tới chỗ mới khi đổi thứ tự, thay vì nhảy. Dùng ở Timeline lớp (hàng lớp, làn của lớp,
@@ -4487,6 +4528,7 @@ type SpectrumOut
 - `apps/web/src/lib/clock.test.ts`
 - `apps/web/src/lib/color.test.ts`
 - `apps/web/src/lib/csp.test.ts`
+- `apps/web/src/lib/device.test.ts`
 - `apps/web/src/lib/docSnapshot.test.ts`
 - `apps/web/src/lib/easeCurve.test.ts`
 - `apps/web/src/lib/editorGeometry.test.ts`
@@ -4544,6 +4586,7 @@ type SpectrumOut
 - `apps/web/src/lib/widgetFields.test.ts`
 - `apps/web/src/lib/workspaceStore.test.ts`
 - `apps/web/test/app.test.tsx`
+- `apps/web/test/compactNotice.test.tsx`
 - `apps/web/test/components.test.tsx`
 - `apps/web/test/confirmDialog.test.tsx`
 - `apps/web/test/frameTimeout.test.tsx`
@@ -4605,4 +4648,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2113 ký hiệu công khai -->
+<!-- 11 thư mục src, 2120 ký hiệu công khai -->

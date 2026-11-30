@@ -3,13 +3,15 @@
 import { ASPECTS } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { radioKeys, radioTab } from '../lib/a11y.ts';
+import { CompactGroup } from './CompactGroup.tsx';
 
 const ORDER = ['9:16', '1:1', '16:9'] as const;
 
-export function AspectSwitch({ value, onChange, disabled }: { value: string; onChange(aspect: string): void; disabled?: boolean }) {
+export function AspectSwitch({ value, onChange, disabled, compact = false }: { value: string; onChange(aspect: string): void; disabled?: boolean; /** Chỗ hẹp: chỉ hiện tỉ lệ đang chọn, rê chuột/focus/bấm thì bung (CompactGroup). */ compact?: boolean }) {
   const { i18n } = useI18n();
   const any = ORDER.some((a) => a === value && ASPECTS[a]);
   return (
+    <CompactGroup compact={compact} label={i18n.t('web.aspect.title')} summary={any ? value : '…'} testId="aspect-compact">
     <div className="seg shrink-0" role="radiogroup" aria-label={i18n.t('web.aspect.title')} onKeyDown={radioKeys} data-testid="aspect-switch">
       {ORDER.map((a, i) => (
         <button key={a} type="button" role="radio" aria-checked={value === a} tabIndex={radioTab(value === a, i === 0, any)} disabled={disabled}
@@ -17,6 +19,7 @@ export function AspectSwitch({ value, onChange, disabled }: { value: string; onC
           onClick={() => onChange(a)} data-testid={`aspect-${a}`}>{a}</button>
       ))}
     </div>
+    </CompactGroup>
   );
 }
 

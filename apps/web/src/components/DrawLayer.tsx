@@ -3,6 +3,7 @@
 // Phần tính toán (làm gọn nét, khớp Bézier, đặt khung vừa nét) ở lib/penPath.ts.
 import { useContext, useEffect, useRef, useState, type PointerEvent } from 'react';
 import type { SceneDocument, ShapePath, ShapeProps, WidgetLayout, WidgetSpec } from '@dawviz/render-core';
+import { CompactGroup } from './CompactGroup.tsx';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { GestureContext } from '../lib/storeReact.ts';
 import { brushPath, corner, dragHandles, fitPaths, layerPaths, moveAnchor, refit, svgPath, type Anchor, type Box, type DrawnPath, type Pt } from '../lib/penPath.ts';
@@ -26,14 +27,18 @@ export const lookOf = (o: DrawOpts): Pick<ShapeProps, 'fill' | 'stroke' | 'glow'
 
 const ICON: Record<DrawTool, typeof PenTool> = { select: CursorTool, pen: PenTool, brush: BrushTool, rect: RectTool, ellipse: EllipseTool };
 
-export function DrawToolbar({ tool, onTool, opts, onOpts, canNewLayer, onNewLayer }: {
+export function DrawToolbar({ tool, onTool, opts, onOpts, canNewLayer, onNewLayer, compact = false }: {
+  /** Chỗ hẹp: chỉ hiện công cụ đang chọn, rê chuột/focus/bấm thì bung (CompactGroup). */
+  compact?: boolean;
   tool: DrawTool; onTool(t: DrawTool): void; opts: DrawOpts; onOpts(o: DrawOpts): void;
   /** Đang chọn một lớp Hình mà nét mới sẽ được thêm vào: hiện nút Lớp mới (bỏ chọn để nét sau tạo lớp riêng). */
   canNewLayer: boolean; onNewLayer(): void;
 }) {
   const { i18n } = useI18n();
   const drawing = tool !== 'select';
+  const Active = ICON[tool];
   return (
+    <CompactGroup compact={compact} label={i18n.t('web.draw.tools')} summary={<Active className="h-3.5 w-3.5" />} testId="draw-compact">
     <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1" data-testid="draw-toolbar">
       <div className="seg shrink-0" role="radiogroup" aria-label={i18n.t('web.draw.tools')} onKeyDown={radioKeys}>
         {DRAW_TOOLS.map((t, i) => {
@@ -53,6 +58,7 @@ export function DrawToolbar({ tool, onTool, opts, onOpts, canNewLayer, onNewLaye
         )}
       </>}
     </div>
+    </CompactGroup>
   );
 }
 
