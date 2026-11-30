@@ -3,6 +3,7 @@
 // Giới hạn: 20 MB mỗi tệp, 200 MB mỗi phiên, cạnh ảnh ≤ 8192 px. SVG bị kiểm nội dung (script, on*=, foreignObject, liên kết ngoài, ENTITY):
 // dù chỉ vẽ qua ảnh (không chạy script), tệp nghi ngờ vẫn bị từ chối để gói preset/Project Pack không mang mã độc đi tiếp.
 // Phần thuần ở đây (không DOM); giải mã ảnh và nạp phông nằm sau các hàm tiêm vào. Test ở sessionAssets.test.ts.
+import { BUNDLED_FONTS, fontFamiliesOf, type SceneDocument } from '@dawviz/render-core';
 
 export type AssetKind = 'image' | 'svg' | 'font';
 export interface AssetMeta { id: string; kind: AssetKind; name: string; size: number; /** Phông: họ phông dùng trong kiểu chữ. */ family?: string }
@@ -97,4 +98,12 @@ export function referencedAssets(scene: WidgetsLike): string[] {
 }
 export function missingAssets(scene: WidgetsLike, have: ReadonlySet<string>): string[] {
   return referencedAssets(scene).filter((id) => !have.has(id));
+}
+
+/** Họ phông mà scene dùng (kể cả trong precomp) nhưng chưa nạp vào phiên: không phải phông đóng gói và không có trong `sessionFamilies`
+ *  (họ phông của tài nguyên phiên). Cùng cách xác định "đã nạp" như `fontSet` ở App và cảnh báo WARN_PRESET_FONT_MISSING. Thứ tự ổn định. */
+export function missingFonts(scene: SceneDocument, sessionFamilies: Iterable<string>): string[] {
+  const have = new Set<string>([...BUNDLED_FONTS.map((f) => f.family), ...sessionFamilies]);
+  const widgets = [...scene.widgets, ...Object.values(scene.comps ?? {}).flatMap((c) => c.widgets)];
+  return fontFamiliesOf({ ...scene, widgets }).filter((f) => !have.has(f));
 }

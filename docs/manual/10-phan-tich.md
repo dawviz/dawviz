@@ -166,7 +166,7 @@ Nút **Danh sách / Đồ thị** ở góc phải thanh tiêu đề Timeline đ�
 - **Tốc độ**: trục dọc là giá trị đổi nhanh tới đâu (mỗi giây). Kéo tay cầm sang ngang để đổi độ ảnh hưởng, lên xuống để đổi vận tốc.
 - **Vào / Ra**: khi chọn một keyframe, hai cặp ô bên phải cho gõ **vận tốc** (đơn vị mỗi giây) và **độ ảnh hưởng** (%) của đoạn đi vào và đoạn đi ra. Đoạn đều có ảnh hưởng 0%: đặt ảnh hưởng trước thì tay cầm mới tách khỏi keyframe để kéo được.
 - **Sao chép easing / Dán easing**: chép đường cong đi tới keyframe đang chọn, rồi dán vào các keyframe khác.
-- **Thư viện easing**: chọn một đường cong có hình thu nhỏ để áp cho keyframe đang chọn. **Lưu đường cong này** thêm đường cong của keyframe đang chọn vào mục **Đã lưu** (nhớ trên máy này).
+- **Thư viện easing**: chọn một đường cong có hình thu nhỏ để áp cho keyframe đang chọn. **Lưu đường cong này** thêm đường cong của keyframe đang chọn vào mục **Đã lưu** (nhớ trên máy này). Ô **Chia sẻ thành preset…** trong thư viện tải đường cong của keyframe đang chọn thành gói `.dawviz-preset.zip`; người nhận mở gói bằng ô dấu cộng và đường cong vào mục **Đã lưu**.
 
 Cuộn chuột để đi ngang theo thời gian, Ctrl+cuộn để phóng to quanh con trỏ, nút **Vừa các đường cong** để xem lại toàn bộ. Delete, Ctrl+A, Esc dùng như ở Danh sách; mũi tên trái/phải trên keyframe dời một khung (thêm Shift: một giây), lên/xuống đổi giá trị. Thuộc tính màu không có đồ thị; dùng Danh sách. Đồ thị nhiều thuộc tính cùng lúc sẽ có ở bản 1.1.
 

@@ -7,6 +7,9 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
 import { isBinding, isKeyAnim, type Animation, type EaseSpec, type KeyAnimation, type TempoPoint, type WidgetSpec } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
+import { SharePreset } from './SharePreset.tsx';
+import { buildPresetPack, presetFileName, type PresetInfo } from '../lib/presetPack.ts';
+import { downloadBytes } from '../lib/session.ts';
 import { usePlayback, type Playback } from '../lib/playback.ts';
 import type { Gesture } from '../lib/storeReact.ts';
 import { isTextEntry } from '../lib/a11y.ts';
@@ -299,7 +302,7 @@ export function GraphEditor({ widget, tempoMap, duration, playback, locked, sel,
         <button type="button" className="btn-ghost" disabled={locked || clip === null || !pasteTargets.length} onClick={() => clip !== null && applyToSel(clip ?? undefined)} data-testid="graph-paste-ease">{i18n.t('web.graph.pasteEase')}</button>
         <div className="relative">
           <button ref={libBtn} type="button" className="btn-ghost" aria-expanded={libOpen} aria-haspopup="dialog" onClick={() => setLibOpen((o) => !o)} data-testid="graph-library">{i18n.t('web.graph.library')}</button>
-          {libOpen && <EaseLibrary lib={lib} current={currentBez} canApply={!locked && pasteTargets.length > 0}
+          {libOpen && <EaseLibrary lib={lib} current={currentBez} onShare={currentBez ? async (info) => { downloadBytes(await buildPresetPack(info, { kind: 'easing', bezier: currentBez }), presetFileName(info.name)); } : undefined} canApply={!locked && pasteTargets.length > 0}
             onApply={(e) => { applyToSel(e); }} onSave={() => currentBez && saveLib(addSavedEase(lib, nextEaseName(lib, i18n.t('web.graph.curveName')), currentBez))}
             onRemove={(name) => saveLib(lib.filter((x) => x.name !== name))} onClose={closeLib} />}
         </div>
@@ -388,8 +391,8 @@ function Playhead({ playback, t0, t1, xOf, y0, y1 }: { playback: Playback; t0: n
 }
 
 /** Thư viện easing: đường cong dựng sẵn (bezier tương đương) và đường cong đã lưu, mỗi mục có hình thu nhỏ đúng hàm Render Core. */
-function EaseLibrary({ lib, current, canApply, onApply, onSave, onRemove, onClose }: {
-  lib: readonly SavedEase[]; current: Bezier | null; canApply: boolean;
+function EaseLibrary({ lib, current, canApply, onApply, onSave, onRemove, onClose, onShare }: {
+  lib: readonly SavedEase[]; current: Bezier | null; canApply: boolean; onShare?(info: PresetInfo): Promise<void>;
   onApply(e: EaseSpec | undefined): void; onSave(): void; onRemove(name: string): void; onClose(refocus: boolean): void;
 }) {
   const { i18n } = useI18n();
@@ -412,6 +415,7 @@ function EaseLibrary({ lib, current, canApply, onApply, onSave, onRemove, onClos
     <div ref={ref} role="dialog" aria-label={i18n.t('web.graph.library')} className="absolute bottom-full left-0 z-40 mb-1 max-h-72 w-64 overflow-auto rounded border border-control bg-surface p-1.5 shadow-none"
       onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(true); } }} data-testid="ease-library">
       <button type="button" className="btn-ghost mb-1 w-full !justify-start text-left" disabled={!current} onClick={onSave} data-testid="ease-lib-save">{i18n.t('web.graph.save')}</button>
+      {onShare && <div className="mb-1"><SharePreset kind="easing" defaultName="" onShare={onShare} /></div>}
       {lib.length > 0 && <>
         <p className="px-1.5 pb-0.5 pt-1 text-[11px] font-medium text-muted">{i18n.t('web.graph.saved')}</p>
         <ul>{lib.map((s) => item(`saved-${s.name}`, s.name, { cubicBezier: [...s.bezier] as Bezier }, () => onRemove(s.name)))}</ul>

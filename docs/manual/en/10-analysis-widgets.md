@@ -166,7 +166,7 @@ The **List / Graph** switch at the right of the Timeline title bar changes the v
 - **Speed**: the vertical axis is how fast the value changes (per second). Drag a handle sideways to change the influence, up or down to change the velocity.
 - **In / Out**: with one keyframe selected, two pairs of boxes on the right take the **velocity** (units per second) and **influence** (%) of the incoming and outgoing segments. A linear segment has 0% influence: set an influence first so the handle moves away from the keyframe and can be dragged.
 - **Copy easing / Paste easing**: copy the curve leading into the selected keyframe, then paste it on other keyframes.
-- **Easing library**: pick a curve with a thumbnail to apply it to the selected keyframes. **Save this curve** adds the selected keyframe's curve to **Saved** (kept on this computer).
+- **Easing library**: pick a curve with a thumbnail to apply it to the selected keyframes. **Save this curve** adds the selected keyframe's curve to **Saved** (kept on this computer). **Share as preset…** in the library downloads the selected keyframe's curve as a `.dawviz-preset.zip` pack; the recipient opens it with the plus tile and the curve lands in **Saved**.
 
 Scroll to move along time, Ctrl+scroll to zoom around the pointer, and **Fit the curves** to see everything again. Delete, Ctrl+A and Esc work as in the list; Left/Right on a keyframe moves it one frame (add Shift: one second), Up/Down changes its value. Colour properties have no graph; use the list. Several properties on one graph comes in version 1.1.
 

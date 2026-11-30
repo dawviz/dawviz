@@ -5,7 +5,7 @@ section: "REQ-EXPORT-02: Kiểm soát dòng chảy (R-01)"
 path: "3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.6. Đường ống xuất video ngoại tuyến (BR-06, BR-07) > REQ-EXPORT-02: Kiểm soát dòng chảy (R-01)"
 chunk: req-export-02-kiem-soat-dong-chay-r-01.md
 source_lines: 837-839
-source_sha1: 2f41b0b77c
+source_sha1: a2ad7f947f
 ids: [REQ-EXPORT-02]
 ---
 #### REQ-EXPORT-02: Kiểm soát dòng chảy (R-01)

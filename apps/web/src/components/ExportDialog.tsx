@@ -8,7 +8,7 @@ import { startExport, type ExportHandle } from '../lib/exportClient.ts';
 import { ZIP_WARN_BYTES, estimatePngBytes, safeBase, vp9AlphaSupported, type DirTarget } from '../lib/pngSequence.ts';
 import { radioKeys } from '../lib/a11y.ts';
 import { useAssets, type ExportAssets } from '../lib/assetsRuntime.ts';
-import { missingAssets } from '../lib/sessionAssets.ts';
+import { missingAssets, missingFonts } from '../lib/sessionAssets.ts';
 import type { FileTarget } from '../lib/exportProtocol.ts';
 import { AUDIO_LABEL, CONTAINER_EXT, CONTAINER_LABEL, CONTAINER_MIME, FPS_CHOICES, MAX_EDGE, MIN_SHORT_EDGE, VIDEO_LABEL, autoChoice, detectSupport, exportBaseName, exportDuration, fitRect, heightForWidth, manualChoice, parseAspect, normalizeRange, normalizeSelection, optionsFor, preflight, sizeForClass, sizeFromCustom, sliceAudioForRange, usableContainers, widthForHeight, type AudioId, type CodecChoice, type CodecProbe, type ContainerId, type Fps, type ProgressInfo, type Quality, type ResolutionClass, type Selection, type Support, type VideoId } from '../lib/exportPlan.ts';
 import { downsample, formatExportReport, type ExportReport, type ExportStats } from '../lib/exportStats.ts';
@@ -192,6 +192,9 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
   // Pre-flight tài nguyên (T-21): ảnh widget dùng mà phiên chưa có thì báo trước khi xuất.
   const missing = missingAssets(scene, new Set(derived.images?.keys() ?? []));
   if (missing.length) common.push(i18n.t('web.export.note.MISSING_ASSETS', { n: missing.length }));
+  // Phông chưa nạp (cùng cách xác định "đã nạp" như cảnh báo ở thẻ Phong cách: phông đóng gói + phông tài nguyên phiên).
+  const noFonts = missingFonts(scene, assetsApi.list.flatMap((a) => a.family ? [a.family] : []));
+  if (noFonts.length) common.push(i18n.t('web.export.note.MISSING_FONTS', { n: noFonts.length, list: noFonts.slice(0, 3).join(', ') + (noFonts.length > 3 ? '…' : '') }));
   // Lỗi chặn xuất (nút Bắt đầu bị khoá): nói rõ vì sao.
   const blockers = [tooSmall && i18n.t('web.export.note.TOO_SMALL', { min: MIN_SHORT_EDGE, max: MAX_EDGE }), rangeBad && i18n.t('web.export.note.RANGE_EMPTY'), noLayers && i18n.t('web.export.note.NO_LAYERS')].filter(Boolean) as string[];
   if (!hasFsa) notes.push(NOTE.SAVE_AFTER);

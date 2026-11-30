@@ -525,7 +525,7 @@
   },
   "SRS.md": {
    "title": "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)",
-   "sha1": "2f41b0b77c",
+   "sha1": "a2ad7f947f",
    "chunks": [
     {
      "n": 0,
@@ -2239,7 +2239,7 @@
       "3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40)",
       "REQ-STORAGE-05: Tài nguyên của phiên"
      ],
-     "chars": 1292,
+     "chars": 1476,
      "lines": [
       954,
       958
@@ -2263,7 +2263,7 @@
       "3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40)",
       "REQ-STORAGE-06: Preset mới và chia sẻ"
      ],
-     "chars": 765,
+     "chars": 1045,
      "lines": [
       959,
       962

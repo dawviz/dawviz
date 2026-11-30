@@ -73,6 +73,8 @@ If an export is much slower than real time while your computer is idle, please r
 
 If a file is larger than 1 GB and the browser can't write straight to disk, the app warns you because memory may run out. Lower the size or use Chrome/Edge.
 
+If the frame uses images or fonts that are not loaded in the session (for example a preset from someone else with its files missing), the dialog warns you first: images will be blank and text will use the default font. Load the files in **Settings** and export again to match the design.
+
 ## Audio on Linux
 
 On Ubuntu, both Chrome and Firefox currently report that they can't encode AAC. This is a browser limit; there is no fix inside the app, and we haven't found a library you could install that helps. In Basic mode the app steps down to another codec inside the MP4 (usually Opus), so the file still has sound. Opus plays in Chrome, Firefox, VLC, mpv and recent editors; older software may not open Opus audio in MP4. In that case use Advanced mode and pick **MOV** or **MKV** with **PCM** (uncompressed: a big file, but readable almost everywhere).

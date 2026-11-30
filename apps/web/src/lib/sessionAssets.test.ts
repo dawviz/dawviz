@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ASSET_LIMITS, AssetError, acceptAsset, checkImageSize, fontFamilyFor, missingAssets, packAssetName, parsePackAssetName, sha256Id, sniff, svgProblems } from './sessionAssets.ts';
+import { BUNDLED_FONTS, defaultScene, type SceneDocument } from '@dawviz/render-core';
+import { ASSET_LIMITS, AssetError, acceptAsset, checkImageSize, fontFamilyFor, missingAssets, missingFonts, packAssetName, parsePackAssetName, sha256Id, sniff, svgProblems } from './sessionAssets.ts';
 
 const enc = (s: string) => new TextEncoder().encode(s);
 const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
@@ -49,4 +50,11 @@ test('tên tệp trong Project Pack đọc lại được; pre-flight chỉ ra �
   assert.equal(fontFamilyFor('.ttf', new Set()), 'Font');
   const scene = { widgets: [{ type: 'IMAGE', properties: { asset: id } }, { type: 'IMAGE', properties: { asset: '' } }, { type: 'TEXT', properties: {} }] };
   assert.deepEqual(missingAssets(scene, new Set()), [id]); assert.deepEqual(missingAssets(scene, new Set([id])), []);
+});
+
+test('missingFonts: họ phông chưa nạp vào phiên được báo, phông đóng gói và phông đã nạp thì không', () => {
+  const mk = (font: string) => ({ ...defaultScene(), widgets: [{ id: 't', type: 'TEXT', visible: true, properties: { text: { font } } }] }) as unknown as SceneDocument;
+  assert.deepEqual(missingFonts(mk('Zapfino X'), []), ['Zapfino X']);
+  assert.deepEqual(missingFonts(mk('Zapfino X'), ['Zapfino X']), []);
+  assert.deepEqual(missingFonts(mk(BUNDLED_FONTS[0].family), []), []);
 });

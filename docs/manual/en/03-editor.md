@@ -89,6 +89,8 @@ The **Particles** widget throws out small particles whenever a note starts. Part
 
 For slow, plentiful embers: raise Particles per note and Lifetime, lower Speed. For fast sparks: raise Speed, lower Lifetime. On a light style such as Paper, pick a dark colour, because the default of "One colour" is white. Ready-made particle sets (fire, smoke, mist, snow…) are planned for a later version, so you will not have to pick the settings yourself.
 
+**Share as preset…** at the top of a Particles widget's **Settings** downloads this set of particle values as a `.dawviz-preset.zip` pack (fill it in as on the Settings page). The recipient opens it with the plus tile and gets a new Particles widget.
+
 ## Sheet music
 
 The **Sheet music** widget writes your notes as a two-staff score; playing notes light up and grow. How to use it and every setting: [Sheet music](09-sheet-music.md).
@@ -328,7 +330,7 @@ Styles in **My library** appear as their own group at the end of the **Text styl
 
 Select the Piano roll widget (or click **Edit note look** when nothing is selected) to change how notes are drawn:
 
-- **Presets:** Neon, Soft bars, Flat, Outline. Pick one and adjust from there.
+- **Presets:** Neon, Soft bars, Flat, Outline. Pick one and adjust from there. At the end of the section, **Share as preset…** downloads just the current note style as a `.dawviz-preset.zip` pack.
 - **Colour:** track colour, one custom colour, by pitch, or by velocity. With **By pitch** or **By velocity**, tick **Own colour range** to pick the two end colours yourself: **Lowest note colour** and **Highest note colour** (across the pitch range shown), or **Softest note colour** and **Loudest note colour**; notes in between get a blend of the two. Untick it to go back to the built-in colouring (by pitch: one colour per note name C, C#, D…; by velocity: the track colour, brighter when played harder).
 - **Opacity**, **Note thickness**, **Corner radius**, **Outline width** (Advanced), **Idle opacity** (Advanced: opacity of notes that haven't played yet or have passed).
 - **Pitch range:** **Fit content** follows the lowest and highest notes of the tracks (so a track with few notes is zoomed in); **Custom** (the default, A0–C8, all 88 keys) has two boxes, **Lowest note** and **Highest note**, that show note names. Drag up or down on a box to move one semitone at a time (hold Shift to go faster, Alt to go slower), or click it and type a note name such as `C2`, `C#3`, `Db4` or a MIDI number from 0 to 127. The **88 keys**, **76 keys** (E1–G7), **61 keys** (C2–C7) and **Full range (0–127)** buttons pick the common ranges (the full range runs from C-1 to G9). Notes outside the range are cut off. Preset files store the range as MIDI numbers (`pitchMin`, `pitchMax`).
