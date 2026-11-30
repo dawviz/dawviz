@@ -5,7 +5,7 @@ section: "6. Kế hoạch tách repo (T-16)"
 path: "6. Kế hoạch tách repo (T-16)"
 chunk: 6-ke-hoach-tach-repo-t-16.md
 source_lines: 58-67
-source_sha1: f89d7ee23f
+source_sha1: 349b46f877
 ids: []
 ---
 ## 6. Kế hoạch tách repo (T-16)

@@ -5,7 +5,7 @@
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate';
 import { DEFAULT_NOTE_STYLE, sanitizeScene, sanitizeStyle, sanitizeWidgetProps, silentSanitizer, type NoteStyle, type SceneDocument, type SceneWarning } from '@dawviz/render-core';
 import { clampBezier, type Bezier } from './easeCurve.ts';
-import { packAssetName, sha256Id, sniff } from './sessionAssets.ts';
+import { ASSET_LIMITS, imageDimensions, missingAssets, packAssetName, sha256Id, sniff, svgProblems } from './sessionAssets.ts';
 
 export const PRESET_FORMAT = 'dawviz-preset', PRESET_FORMAT_VERSION = 1;
 export const PRESET_KINDS = ['scene', 'note-style', 'easing', 'particle'] as const;
@@ -22,7 +22,8 @@ export type PresetPayload =
   | { kind: 'particle'; properties: Record<string, unknown> };
 export interface PresetInfo { name: string; author: string; license: string; description: string }
 export interface PresetAsset { name: string; bytes: Uint8Array }
-export type PresetPackErrorCode = 'ERR_PRESET_INVALID' | 'ERR_PRESET_TOO_LARGE' | 'ERR_PRESET_LICENSE' | 'ERR_PRESET_HASH';
+/** Mã của tài nguyên (ERR_ASSET_*, cùng chuỗi dịch với nạp tệp lẻ, T-21) dùng khi MỘT TÀI NGUYÊN trong gói bị từ chối (T-31, EXPRESSIONS §6.2). */
+export type PresetPackErrorCode = 'ERR_PRESET_INVALID' | 'ERR_PRESET_TOO_LARGE' | 'ERR_PRESET_LICENSE' | 'ERR_PRESET_HASH' | 'ERR_ASSET_TOO_LARGE' | 'ERR_ASSET_UNSAFE' | 'ERR_ASSET_UNSUPPORTED' | 'ERR_ASSET_DECODE';
 export class PresetPackError extends Error {
   code: PresetPackErrorCode; details?: Record<string, unknown>;
   constructor(code: PresetPackErrorCode, message: string, details?: Record<string, unknown>) { super(message); this.name = 'PresetPackError'; this.code = code; this.details = details; }
@@ -57,9 +58,9 @@ async function packDoc(info: PresetInfo, kind: string, body: object, assets: rea
   return zipSync(files, { level: 6, mtime: now });
 }
 
-export interface ReadPreset { info: PresetInfo; payload: PresetPayload; assets: PresetAsset[]; warnings: SceneWarning[] }
+export interface ReadPreset { info: PresetInfo; payload: PresetPayload; assets: PresetAsset[]; warnings: SceneWarning[]; /** Ảnh mà scene dùng nhưng gói không mang theo (id `sha256:…`): preset chỉ đủ hình khi người dùng có sẵn ảnh đó. */ missingAssets: string[] }
 /** Mở gói và kiểm phần chung: cỡ, số tệp, tỉ lệ nén, đường dẫn, băm tài nguyên, giấy phép. `kinds` = các loại được nhận; loại khác → ERR_PRESET_INVALID. */
-async function openPack(bytes: Uint8Array, limits: typeof PRESET_PACK_LIMITS, kinds: readonly string[]): Promise<{ kind: string; info: PresetInfo; assets: PresetAsset[]; body: Record<string, unknown> }> {
+async function openPack(bytes: Uint8Array, limits: typeof PRESET_PACK_LIMITS, kinds: readonly string[]): Promise<{ kind: string; info: PresetInfo; assets: PresetAsset[]; ids: Set<string>; body: Record<string, unknown> }> {
   if (bytes.length > limits.maxBytes) throw new PresetPackError('ERR_PRESET_TOO_LARGE', 'pack too large', { size: bytes.length });
   if (!(bytes[0] === 0x50 && bytes[1] === 0x4b)) throw new PresetPackError('ERR_PRESET_INVALID', 'not a zip file');
   let count = 0, total = 0, files: Record<string, Uint8Array>;
@@ -84,24 +85,37 @@ async function openPack(bytes: Uint8Array, limits: typeof PRESET_PACK_LIMITS, ki
   if (!info.name) throw new PresetPackError('ERR_PRESET_INVALID', 'missing name');
   if (!PRESET_LICENSES.includes(info.license)) throw new PresetPackError('ERR_PRESET_LICENSE', 'license not allowed', { license: info.license });
   // tài nguyên: mọi tệp liệt kê phải có, đúng băm, nhận dạng được; tệp thừa không liệt kê thì bỏ
-  const assets: PresetAsset[] = [];
+  const assets: PresetAsset[] = [], ids = new Set<string>();
+  let assetBytes = 0;
   for (const a of Array.isArray(doc.assets) ? doc.assets : []) {
     const f = a as { file?: unknown; sha256?: unknown }, file = typeof f.file === 'string' ? f.file : '', data = files[file];
     if (!data) throw new PresetPackError('ERR_PRESET_INVALID', 'listed asset missing', { file });
     if ((await sha256Id(data)).slice(7) !== f.sha256) throw new PresetPackError('ERR_PRESET_HASH', 'asset hash mismatch', { file });
-    if (!sniff(data)) throw new PresetPackError('ERR_PRESET_INVALID', 'unknown asset type', { file });
+    // Kiểm từng tài nguyên NGAY khi nạp gói (T-31, EXPRESSIONS §6.2): cỡ tệp, tổng cỡ, loại theo magic bytes, SVG không mã chủ động/liên kết ngoài, cạnh ảnh.
+    if (data.length > ASSET_LIMITS.maxBytes) throw new PresetPackError('ERR_ASSET_TOO_LARGE', 'asset too large', { file, size: data.length, max: ASSET_LIMITS.maxBytes });
+    assetBytes += data.length;
+    if (assetBytes > ASSET_LIMITS.maxSessionBytes) throw new PresetPackError('ERR_ASSET_TOO_LARGE', 'assets too large in total', { file, size: assetBytes, max: ASSET_LIMITS.maxSessionBytes });
+    const kindOf = sniff(data);
+    if (!kindOf) throw new PresetPackError('ERR_ASSET_UNSUPPORTED', 'unknown asset type', { file });
+    if (kindOf.kind === 'svg') { const pr = svgProblems(new TextDecoder().decode(data)); if (pr.length) throw new PresetPackError('ERR_ASSET_UNSAFE', 'unsafe SVG', { file, problems: pr }); }
+    if (kindOf.kind === 'image') {
+      const dim = imageDimensions(data);
+      if (!dim) throw new PresetPackError('ERR_ASSET_DECODE', 'image header unreadable', { file });
+      if (Math.max(dim.width, dim.height) > ASSET_LIMITS.maxEdge) throw new PresetPackError('ERR_ASSET_TOO_LARGE', 'image too large', { file, width: dim.width, height: dim.height, max: ASSET_LIMITS.maxEdge });
+    }
+    ids.add(`sha256:${f.sha256}`);
     assets.push({ name: file.replace(/^assets\/asset-[0-9a-f]{16}-/, ''), bytes: data });
   }
   const body = (doc.payload && typeof doc.payload === 'object' ? doc.payload : {}) as Record<string, unknown>;
-  return { kind, info, assets, body };
+  return { kind, info, assets, ids, body };
 }
 
 /** Đọc gói một preset: nội dung qua đúng bộ kiểm của loại. Lỗi → PresetPackError có mã. Gói `collection` bị từ chối ở đây (dùng readCollectionPack). */
 export async function readPresetPack(bytes: Uint8Array, limits = PRESET_PACK_LIMITS): Promise<ReadPreset> {
-  const { kind: k, info, assets, body } = await openPack(bytes, limits, PRESET_KINDS);
+  const { kind: k, info, assets, ids, body } = await openPack(bytes, limits, PRESET_KINDS);
   const kind = k as PresetKind;
-  let payload: PresetPayload, warnings: SceneWarning[] = [];
-  if (kind === 'scene') { const r = sanitizeScene(body.scene); payload = { kind, scene: r.scene }; warnings = r.warnings; }
+  let payload: PresetPayload, warnings: SceneWarning[] = [], missing: string[] = [];
+  if (kind === 'scene') { const r = sanitizeScene(body.scene); payload = { kind, scene: r.scene }; warnings = r.warnings; missing = missingAssets(r.scene, ids); }
   else if (kind === 'note-style') {
     const raw = (body.style && typeof body.style === 'object' ? body.style : {}) as Record<string, unknown>, full = sanitizeStyle({ ...DEFAULT_NOTE_STYLE, ...raw } as NoteStyle);
     payload = { kind, style: Object.fromEntries(Object.keys(raw).filter((k) => k in DEFAULT_NOTE_STYLE).map((k) => [k, (full as unknown as Record<string, unknown>)[k]])) as Partial<NoteStyle> };
@@ -110,7 +124,7 @@ export async function readPresetPack(bytes: Uint8Array, limits = PRESET_PACK_LIM
     if (!Array.isArray(b) || b.length !== 4 || !b.every((x) => typeof x === 'number' && Number.isFinite(x))) throw new PresetPackError('ERR_PRESET_INVALID', 'easing needs bezier [x1, y1, x2, y2]');
     payload = { kind, bezier: clampBezier(b) };
   } else payload = { kind, properties: sanitizeWidgetProps('PARTICLES', body.properties, silentSanitizer()) ?? {} };
-  return { info, payload, assets, warnings };
+  return { info, payload, assets, warnings, missingAssets: missing };
 }
 
 
@@ -118,7 +132,7 @@ export async function readPresetPack(bytes: Uint8Array, limits = PRESET_PACK_LIM
 /** Số scene tối đa trong một bộ (cùng trần số tệp của gói: tài nguyên dùng chung nên số scene có thể nhiều hơn số tệp). */
 export const COLLECTION_MAX_PRESETS = 32;
 export interface CollectionItem { name: string; description: string; scene: SceneDocument }
-export interface ReadCollection { info: PresetInfo; items: CollectionItem[]; assets: PresetAsset[]; warnings: SceneWarning[] }
+export interface ReadCollection { info: PresetInfo; items: CollectionItem[]; assets: PresetAsset[]; warnings: SceneWarning[]; missingAssets: string[] }
 
 /**
  * Đóng gói nhiều scene thành một tệp `.dawviz-preset.zip` loại `collection`. Tài nguyên dùng chung được khử trùng theo SHA-256.
@@ -140,7 +154,7 @@ export async function buildCollectionPack(info: PresetInfo, items: readonly Coll
 
 /** Đọc bộ preset: kiểm như gói lẻ (cỡ, băm, giấy phép), mỗi scene qua `sanitizeScene`. Gói loại khác → ERR_PRESET_INVALID. */
 export async function readCollectionPack(bytes: Uint8Array, limits = PRESET_PACK_LIMITS): Promise<ReadCollection> {
-  const { info, assets, body } = await openPack(bytes, limits, ['collection']);
+  const { info, assets, ids, body } = await openPack(bytes, limits, ['collection']);
   const list = Array.isArray(body.presets) ? body.presets : [];
   if (!list.length) throw new PresetPackError('ERR_PRESET_INVALID', 'collection is empty');
   if (list.length > COLLECTION_MAX_PRESETS) throw new PresetPackError('ERR_PRESET_TOO_LARGE', 'too many presets', { count: list.length, max: COLLECTION_MAX_PRESETS });
@@ -154,5 +168,5 @@ export async function readCollectionPack(bytes: Uint8Array, limits = PRESET_PACK
     const s = sanitizeScene(r.scene);
     items.push({ name, description: clean(r.description, 500), scene: s.scene }); warnings.push(...s.warnings);
   }
-  return { info, items, assets, warnings };
+  return { info, items, assets, warnings, missingAssets: [...new Set(items.flatMap((it) => missingAssets(it.scene, ids)))] };
 }

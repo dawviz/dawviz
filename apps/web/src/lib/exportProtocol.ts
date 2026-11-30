@@ -44,4 +44,6 @@ export type ExportOut =
   | { type: 'progress'; progress: ProgressInfo; stats?: ExportStats; thumb?: ImageBitmap }
   | { type: 'done'; blob: Blob | null; bytes: number; ms: number; report?: ExportReport }
   | { type: 'cancelled' }
+  /** Sắp đóng tệp (sau khung cuối): giao diện nới đồng hồ canh Worker (T-30). */
+  | { type: 'finalizing' }
   | { type: 'error'; code: 'ERR_EXPORT_FAILED'; message: string };

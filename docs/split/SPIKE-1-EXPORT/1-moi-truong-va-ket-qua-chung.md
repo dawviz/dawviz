@@ -5,7 +5,7 @@ section: "1. Môi trường và kết quả chung"
 path: "1. Môi trường và kết quả chung"
 chunk: 1-moi-truong-va-ket-qua-chung.md
 source_lines: 5-11
-source_sha1: cbc774f4af
+source_sha1: c942b63aec
 ids: [AT-05]
 ---
 ## 1. Môi trường và kết quả chung

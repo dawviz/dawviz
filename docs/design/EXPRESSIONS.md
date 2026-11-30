@@ -6,7 +6,7 @@
 
 * **T-29 lõi:** `packages/expr` (zero-dependency) đúng §3–4: tokenizer chỉ nhận ASCII in được, parser Pratt, kiểm kiểu và số đối số lúc biên dịch, cây closure, giới hạn §3.4, hàm §3.3. Thêm so với §3.2: chú thích `//`; `vec2` viết `[x, y]` hoặc `vec(x, y)`; dấu trừ một ngôi đứng dưới `**` (`-2**2 = -4`). Chuỗi chỉ dùng làm tên hằng (chữ và số, ≤ 32 ký tự) và chỉ nhận ở đối số được khai báo (`ease`, `oscillate`, `loop`).
 * **Cắm vào thuộc tính:** `WidgetSpec.animate[đường dẫn] = { expr: "…" }` (preset 0.7.0). Biến cấp cho biểu thức (`EXPR_VARS`): `t`, `time.sec|progress|duration`, `beat.phase|index`, `bar.phase|index|bpm`, `notes.count`, `note.velocity|pitch|hit|active`, `track.volume|pan`, `audio.level|bass|mid|high`, `note.hit.low|mid|high`, `value` (giá trị tĩnh của thuộc tính), `width`, `height`, `index`, `count`, `seed`. Chưa có: `layer.*`, `note.sinceEnd`, `valueAt`/`loop` đọc keyframe thật (một thuộc tính chỉ có một kiểu hoạt hình nên hiện trả `value`).
-* **T-30 (một phần):** ngân sách bước cả khung trong `layoutFrame` (tất định; vượt thì giá trị tĩnh + `derived.onExprIssue`). Watchdog theo thời gian thật chưa làm.
+* **T-30 (phần lớn):** ngân sách bước cả khung trong `layoutFrame` (tất định; vượt thì giá trị tĩnh + `derived.onExprIssue`). Watchdog theo **thời gian thật** (2026-11-30, `apps/web/src/lib/frameWatchdog.ts`, ngoài Render Core): xuất — luồng chính huỷ Worker không có tiến độ quá 10 s, báo `ERR_EXPORT_STALLED`; Xem trước — khung vẽ quá 2 s thì dừng phát, báo `ERR_FRAME_TIMEOUT`. Chi tiết: [Technical Design §7.4](TECHNICAL-DESIGN.md). Còn: tắt riêng biểu thức của phần tử gây lỗi.
 * **T-31 (script):** `npm run preset:check`; phần hạ tầng GitHub là thủ công (T-16/T-39).
 
 ## 1. Nguyên tắc nền
@@ -159,6 +159,7 @@ CI tự động (không có secret, quyền chỉ đọc):
    • Phân tích MỌI biểu thức bằng @dawviz/expr: hợp lệ, trong giới hạn §3.4
    • Đo ngân sách: dựng N khung bằng Render Core trong Node, phải dưới ngưỡng thời gian và bước tính
    • Tài nguyên: kiểm magic bytes, kích thước ảnh, SVG không có <script>, on*=, <foreignObject>, href ngoài
+     (đã làm 2026-11-30, T-31: `readPresetPack` kiểm từng tài nguyên khi nạp gói — ≤ 20 MB mỗi tệp, tổng ≤ 200 MB, loại theo magic bytes, `svgProblems`, cạnh ảnh ≤ 8192 px đọc từ header không giải mã; gói cộng đồng phải tự đủ ảnh mà scene dùng; `npm run preset:check` dùng đúng bộ đọc này)
    • Không trùng băm với tài nguyên có sẵn; không có URL ngoài
    • Sinh ảnh/GIF xem trước gắn vào PR để người duyệt nhìn thấy kết quả thật
    ↓

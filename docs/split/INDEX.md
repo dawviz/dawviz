@@ -100,8 +100,8 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [6. MA TRẬN TRUY XUẤT NGUỒN GỐC YÊU CẦU](SRS/6-ma-tran-truy-xuat-nguon-goc-yeu-cau.md) · 1468 ký tự
 - [7. ĐIỀU KIỆN NGHIỆM THU VÀ BÀN GIAO](SRS/7-dieu-kien-nghiem-thu-va-ban-giao.md) · 8446 ký tự
 - [8. CÁC VẤN ĐỀ CÒN MỞ CỦA SRS](SRS/8-cac-van-de-con-mo-cua-srs.md) · 4118 ký tự
-- [Phụ lục A: Mã lỗi](SRS/phu-luc-a-ma-loi.md) · 3568 ký tự
-- [Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)](SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md) · 1962 ký tự
+- [Phụ lục A: Mã lỗi](SRS/phu-luc-a-ma-loi.md) · 3916 ký tự
+- [Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)](SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md) · 2187 ký tự
 - [Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)](SRS/phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md) · 920 ký tự
 - [Phụ lục A2: Mã cảnh báo của Parser Library](SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md) · 1691 ký tự
 - [Phụ lục B: Ghi chú rà soát](SRS/phu-luc-b-ghi-chu-ra-soat.md) · 2904 ký tự
@@ -151,9 +151,9 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [6.3 Danh sách track 🟢](TECHNICAL-DESIGN/6-3-danh-sach-track.md) · 1860 ký tự
 - [6.4 Store, lệnh, hoàn tác và chế độ chỉnh sửa 🟢 (T-07; giao diện kéo thả widget ⚪ T-68)](TECHNICAL-DESIGN/6-4-store-lenh-hoan-tac-va-che-do-chinh-sua-t-07.md) · 19139 ký tự
 - [7.1 Trình tự](TECHNICAL-DESIGN/7-1-trinh-tu.md) · 1019 ký tự
-- [7.2 Quyết định kỹ thuật](TECHNICAL-DESIGN/7-2-quyet-dinh-ky-thuat.md) · 1109 ký tự
+- [7.2 Quyết định kỹ thuật](TECHNICAL-DESIGN/7-2-quyet-dinh-ky-thuat.md) · 1792 ký tự
 - [7.3 Phần lõi thuần đã làm (T-09, 2026-11-14)](TECHNICAL-DESIGN/7-3-phan-loi-thuan-da-lam-t-09-2026-11-14.md) · 2596 ký tự
-- [7.4 Export Worker và giao diện (T-09, 2026-11-14)](TECHNICAL-DESIGN/7-4-export-worker-va-giao-dien-t-09-2026-11-14.md) · 8175 ký tự
+- [7.4 Export Worker và giao diện (T-09, 2026-11-14)](TECHNICAL-DESIGN/7-4-export-worker-va-giao-dien-t-09-2026-11-14.md) · 9389 ký tự
 - [8. Lưu trữ 🟢 (M4, T-10)](TECHNICAL-DESIGN/8-luu-tru-m4-t-10.md) · 1704 ký tự
 - [9. Đa ngôn ngữ 🟢](TECHNICAL-DESIGN/9-da-ngon-ngu.md) · 492 ký tự
 - [10. Lỗi, ghi nhật ký, quan sát](TECHNICAL-DESIGN/10-loi-ghi-nhat-ky-quan-sat.md) · 470 ký tự
@@ -226,13 +226,13 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 ## EXPRESSIONS.md — Biểu thức người dùng, mô hình bảo mật và kiểm duyệt cộng đồng
 
 - [Biểu thức người dùng, mô hình bảo mật và kiểm duyệt cộng đồng (mở đầu)](EXPRESSIONS/bieu-thuc-nguoi-dung-mo-hinh-bao-mat-va-kiem-duy.md) · 785 ký tự
-- [0. Trạng thái cài đặt (2026-11-22)](EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md) · 1268 ký tự
+- [0. Trạng thái cài đặt (2026-11-22)](EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md) · 1586 ký tự
 - [1. Nguyên tắc nền](EXPRESSIONS/1-nguyen-tac-nen.md) · 690 ký tự
 - [2. "Mã độc" ở đây là gì](EXPRESSIONS/2-ma-doc-o-day-la-gi.md) · 2998 ký tự
 - [3. Ngôn ngữ biểu thức (AD-13)](EXPRESSIONS/3-ngon-ngu-bieu-thuc-ad-13.md) · 3579 ký tự
 - [4. Trình thông dịch an toàn](EXPRESSIONS/4-trinh-thong-dich-an-toan.md) · 2040 ký tự
 - [5. Phòng thủ nhiều lớp cho ứng dụng (AD-14)](EXPRESSIONS/5-phong-thu-nhieu-lop-cho-ung-dung-ad-14.md) · 1642 ký tự
-- [6. Kiểm duyệt template và preset qua cộng đồng (AD-15)](EXPRESSIONS/6-kiem-duyet-template-va-preset-qua-cong-dong-ad.md) · 3216 ký tự
+- [6. Kiểm duyệt template và preset qua cộng đồng (AD-15)](EXPRESSIONS/6-kiem-duyet-template-va-preset-qua-cong-dong-ad.md) · 3506 ký tự
 - [7. Yêu cầu tương ứng (đã đưa vào SRS v1.1)](EXPRESSIONS/7-yeu-cau-tuong-ung-da-dua-vao-srs-v1-1.md) · 497 ký tự
 - [8. Ước lượng](EXPRESSIONS/8-uoc-luong.md) · 451 ký tự
 - [9. Vấn đề mở](EXPRESSIONS/9-van-de-mo.md) · 207 ký tự
@@ -411,7 +411,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [Tài nguyên (assets) và bộ kiểu (presets) do cộng đồng đóng góp (mở đầu)](COMMUNITY-CONTENT/tai-nguyen-assets-va-bo-kieu-presets-do-cong-don.md) · 242 ký tự
 - [1. Hiện trạng và mục tiêu](COMMUNITY-CONTENT/1-hien-trang-va-muc-tieu.md) · 420 ký tự
 - [2. Cấu trúc](COMMUNITY-CONTENT/2-cau-truc.md) · 399 ký tự
-- [3. Định dạng preset kiểu nốt](COMMUNITY-CONTENT/3-dinh-dang-preset-kieu-not.md) · 1134 ký tự
+- [3. Định dạng preset kiểu nốt](COMMUNITY-CONTENT/3-dinh-dang-preset-kieu-not.md) · 1434 ký tự
 - [4. Quy tắc cho assets](COMMUNITY-CONTENT/4-quy-tac-cho-assets.md) · 531 ký tự
 - [5. Cách đóng góp](COMMUNITY-CONTENT/5-cach-dong-gop.md) · 356 ký tự
 - [6. Kế hoạch tách repo (T-16)](COMMUNITY-CONTENT/6-ke-hoach-tach-repo-t-16.md) · 823 ký tự
@@ -429,7 +429,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [1. Môi trường và kết quả chung](SPIKE-1-EXPORT/1-moi-truong-va-ket-qua-chung.md) · 721 ký tự
 - [2. Vấn đề phát sinh và đề xuất](SPIKE-1-EXPORT/2-van-de-phat-sinh-va-de-xuat.md) · 956 ký tự
 - [3. Đồng bộ A/V (KPI-02, AT-03)](SPIKE-1-EXPORT/3-dong-bo-a-v-kpi-02-at-03.md) · 477 ký tự
-- [4. Container và fast-start (SOI-10)](SPIKE-1-EXPORT/4-container-va-fast-start-soi-10.md) · 287 ký tự
+- [4. Container và fast-start (SOI-10)](SPIKE-1-EXPORT/4-container-va-fast-start-soi-10.md) · 636 ký tự
 - [5. Đối chiếu với tài liệu v1.1](SPIKE-1-EXPORT/5-doi-chieu-voi-tai-lieu-v1-1.md) · 1169 ký tự
 
 ## SPIKE-2-PARSER.md — Spike 2: Parser và Unified AST

@@ -5,7 +5,7 @@ section: "4. Trình thông dịch an toàn"
 path: "4. Trình thông dịch an toàn"
 chunk: 4-trinh-thong-dich-an-toan.md
 source_lines: 102-128
-source_sha1: 984c5e80c5
+source_sha1: b25bbecb64
 ids: []
 ---
 ## 4. Trình thông dịch an toàn

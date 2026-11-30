@@ -4,8 +4,8 @@ doc_title: "THIẾT KẾ KỸ THUẬT CHI TIẾT (TECHNICAL DESIGN) — DAW VISU
 section: "12. Bảo mật và quyền riêng tư"
 path: "12. Bảo mật và quyền riêng tư"
 chunk: 12-bao-mat-va-quyen-rieng-tu.md
-source_lines: 498-500
-source_sha1: b8f684ea5d
+source_lines: 499-501
+source_sha1: 8364b242c8
 ids: [OI-07]
 ---
 ## 12. Bảo mật và quyền riêng tư

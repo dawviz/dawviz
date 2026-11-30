@@ -34,6 +34,35 @@ export function sniff(b: Uint8Array): { kind: AssetKind; ext: string } | null {
   return null;
 }
 
+/**
+ * Kích thước ảnh đọc thẳng từ phần đầu tệp (PNG, GIF, JPEG, WebP), KHÔNG giải mã: để gói preset bị từ chối trước khi tốn bộ nhớ giải mã một ảnh khổng lồ
+ * (EXPRESSIONS §6.2 "kích thước ảnh"). Không đọc được → null (tệp cắt cụt hoặc hỏng).
+ */
+export function imageDimensions(b: Uint8Array): { width: number; height: number } | null {
+  const u32 = (o: number) => ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0;
+  const le16 = (o: number) => b[o] | (b[o + 1] << 8);
+  const ok = (w: number, h: number) => (w > 0 && h > 0 ? { width: w, height: h } : null);
+  if (starts(b, [0x89, 0x50, 0x4e, 0x47]) && b.length >= 24) return ok(u32(16), u32(20));
+  if ((ascii(b, 'GIF87a') || ascii(b, 'GIF89a')) && b.length >= 10) return ok(le16(6), le16(8));
+  if (ascii(b, 'RIFF') && ascii(b, 'WEBP', 8) && b.length >= 30) {
+    if (ascii(b, 'VP8X', 12)) return ok((b[24] | (b[25] << 8) | (b[26] << 16)) + 1, (b[27] | (b[28] << 8) | (b[29] << 16)) + 1);
+    if (ascii(b, 'VP8L', 12) && b[20] === 0x2f) { const v = (b[21] | (b[22] << 8) | (b[23] << 16) | (b[24] << 24)) >>> 0; return ok((v & 0x3fff) + 1, ((v >>> 14) & 0x3fff) + 1); }
+    if (ascii(b, 'VP8 ', 12) && b[23] === 0x9d && b[24] === 0x01 && b[25] === 0x2a) return ok(le16(26) & 0x3fff, le16(28) & 0x3fff);
+    return null;
+  }
+  if (starts(b, [0xff, 0xd8])) {
+    for (let p = 2; p + 9 < b.length;) {
+      if (b[p] !== 0xff) { p++; continue; }
+      const m = b[p + 1];
+      if (m === 0xff) { p++; continue; }
+      if (m >= 0xc0 && m <= 0xcf && m !== 0xc4 && m !== 0xc8 && m !== 0xcc) return ok((b[p + 7] << 8) | b[p + 8], (b[p + 5] << 8) | b[p + 6]);
+      if (m === 0xd8 || m === 0x01 || (m >= 0xd0 && m <= 0xd7)) { p += 2; continue; }
+      p += 2 + ((b[p + 2] << 8) | b[p + 3]);
+    }
+  }
+  return null;
+}
+
 /** Lý do một SVG bị từ chối (rỗng = an toàn để vẽ dạng ảnh và mang theo trong gói). */
 export function svgProblems(text: string): string[] {
   const out: string[] = [];

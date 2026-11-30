@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BUNDLED_FONTS, defaultScene, type SceneDocument } from '@dawviz/render-core';
-import { ASSET_LIMITS, AssetError, acceptAsset, checkImageSize, fontFamilyFor, missingAssets, missingFonts, packAssetName, parsePackAssetName, sha256Id, sniff, svgProblems } from './sessionAssets.ts';
+import { ASSET_LIMITS, AssetError, acceptAsset, checkImageSize, fontFamilyFor, imageDimensions, missingAssets, missingFonts, packAssetName, parsePackAssetName, sha256Id, sniff, svgProblems } from './sessionAssets.ts';
 
 const enc = (s: string) => new TextEncoder().encode(s);
 const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
@@ -57,4 +57,18 @@ test('missingFonts: họ phông chưa nạp vào phiên được báo, phông đ
   assert.deepEqual(missingFonts(mk('Zapfino X'), []), ['Zapfino X']);
   assert.deepEqual(missingFonts(mk('Zapfino X'), ['Zapfino X']), []);
   assert.deepEqual(missingFonts(mk(BUNDLED_FONTS[0].family), []), []);
+});
+
+test('imageDimensions: đọc cạnh PNG, GIF, JPEG, WebP (VP8X, VP8L, VP8) từ phần đầu tệp, không giải mã (T-31)', () => {
+  const png = new Uint8Array(33); png.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]); new DataView(png.buffer).setUint32(16, 640); new DataView(png.buffer).setUint32(20, 480);
+  assert.deepEqual(imageDimensions(png), { width: 640, height: 480 });
+  const gif = new Uint8Array(13); gif.set([...'GIF89a'].map((c) => c.charCodeAt(0))); gif[6] = 0x20; gif[7] = 0x03; gif[8] = 0x58; gif[9] = 0x02;
+  assert.deepEqual(imageDimensions(gif), { width: 800, height: 600 });
+  const jpeg = Uint8Array.from([0xff, 0xd8, 0xff, 0xe0, 0, 4, 0, 0, 0xff, 0xc0, 0, 11, 8, 0x01, 0xe0, 0x02, 0x80, 3, 0, 0, 0]);
+  assert.deepEqual(imageDimensions(jpeg), { width: 640, height: 480 });
+  const riff = (tag: string, fill: (b: Uint8Array) => void) => { const b = new Uint8Array(40); b.set([...'RIFF'].map((c) => c.charCodeAt(0))); b.set([...'WEBP'].map((c) => c.charCodeAt(0)), 8); b.set([...tag].map((c) => c.charCodeAt(0)), 12); fill(b); return b; };
+  assert.deepEqual(imageDimensions(riff('VP8X', (b) => { b[24] = 0x1f; b[25] = 0x03; b[27] = 0xe7; b[28] = 0x01; })), { width: 800, height: 488 });
+  assert.deepEqual(imageDimensions(riff('VP8L', (b) => { b[20] = 0x2f; const v = (799) | (599 << 14); b[21] = v & 255; b[22] = (v >> 8) & 255; b[23] = (v >> 16) & 255; b[24] = (v >>> 24) & 255; })), { width: 800, height: 600 });
+  assert.deepEqual(imageDimensions(riff('VP8 ', (b) => { b[23] = 0x9d; b[24] = 0x01; b[25] = 0x2a; b[26] = 0x20; b[27] = 0x03; b[28] = 0x58; b[29] = 0x02; })), { width: 800, height: 600 });
+  assert.equal(imageDimensions(new Uint8Array([1, 2, 3])), null);
 });
