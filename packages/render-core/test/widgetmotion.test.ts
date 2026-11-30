@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { layoutFrame, renderFrame, sanitizeScene, createWidget, SCENE_SCHEMA_VERSION, WIDGET_TYPES, ADDABLE_WIDGETS, widgetFxAt, activeRange, loopPhase, NEUTRAL_WFX, WIDGET_EFFECT_NAMES, LOOP_EFFECT_NAMES,
-  NOTE_TRANSITIONS, NOTE_TRANSITION_NAMES, noteFxAt, applyNoteFx, morphRoundRect, resamplePolygon, morphPolygon, layoutPianoRoll, buildIndex, defaultScene,
+  NOTE_TRANSITIONS, NOTE_TRANSITION_NAMES, shatterShards, MAX_SHATTER_PIECES, MAX_SHATTER_SHARDS_PER_FRAME, noteFxAt, applyNoteFx, morphRoundRect, resamplePolygon, morphPolygon, layoutPianoRoll, buildIndex, defaultScene,
   type SceneDocument, type WidgetMotion, type RectPrim, type Primitive } from '../src/index.ts';
 import { synthAst, derivedOf, recCtx } from './helpers.ts';
 
@@ -73,7 +73,7 @@ test('chuyển cảnh nốt: bốn pha enter/hit/sustain/exit, trung tính ngoà
   assert.equal(noteFxAt(pop, 1, 2, 1).fx.sx, 1); assert.equal(noteFxAt(pop, 1, 2, 1.5).fx.sx, 1);
   const pulse = NOTE_TRANSITIONS.pulse; assert.equal(noteFxAt(pulse, 1, 2, 1).fx.sy, 1.6); assert.equal(noteFxAt(pulse, 1, 2, 1.25).fx.sy, 1, 'hết pha hit; thở ở beatPhase 0 → sin 0 = 0');
   near(noteFxAt(pulse, 1, 2, 1.5, 0.25).fx.sy, 1.08); // thở: sin(2π·0,25) = 1
-  const shat = NOTE_TRANSITIONS.shatter; assert.equal(noteFxAt(shat, 1, 2, 2).fx.alpha, 1); assert.equal(noteFxAt(shat, 1, 2, 2.35).fx.alpha, 0); assert.ok(noteFxAt(shat, 1, 2, 2.1).fx.sy > 1);
+  const shat = NOTE_TRANSITIONS.shatter; assert.equal(noteFxAt(shat, 1, 2, 2).fx.alpha, 1); assert.equal(noteFxAt(shat, 1, 2, 2.1).fx.alpha, 0, 'thân nốt tan nhanh; mảnh vỡ thay chỗ'); assert.ok(noteFxAt(shat, 1, 2, 2.04).fx.alpha > 0 && noteFxAt(shat, 1, 2, 2.04).fx.alpha < 1);
   const mor = NOTE_TRANSITIONS.morph; assert.equal(noteFxAt(mor, 1, 2, 0.5).morph, 0); assert.equal(noteFxAt(mor, 1, 2, 1).morph, 1); assert.equal(noteFxAt(mor, 1, 2, 2.35).morph, 0);
   for (const name of NOTE_TRANSITION_NAMES) for (const t of [0, 0.6, 0.9, 1, 1.4, 2, 2.2, 5]) { const r = noteFxAt(NOTE_TRANSITIONS[name], 1, 2, t, 0.3); assert.deepEqual(r, noteFxAt(NOTE_TRANSITIONS[name], 1, 2, t, 0.3)); for (const v of Object.values(r.fx)) assert.ok(Number.isFinite(v), name); }
   assert.equal(NOTE_TRANSITIONS.none.lead, 0);
@@ -112,4 +112,32 @@ test('Piano Roll: template chuyển cảnh biến đổi hình nốt, none giữ
   assert.deepEqual(sanitizeScene(wd('drop-bounce')).warnings, []); assert.equal((sanitizeScene(wd('drop-bounce')).scene.widgets[0].properties as { transition: string }).transition, 'drop-bounce');
   const bad = sanitizeScene(wd('khong-co')); assert.equal((bad.scene.widgets[0].properties as { transition: string }).transition, 'none'); assert.ok(bad.warnings.length >= 1);
   assert.equal((sanitizeScene({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [{ id: 'p', type: 'PIANO_ROLL', layout: { x: 0, y: 0, width: 600, height: 200 }, properties: {} }] }).scene.widgets[0].properties as { transition: string }).transition, 'none');
+});
+
+test('shatter (T-18): mảnh vỡ tất định theo (id, t), bay ra, mờ dần, chặn số mảnh; ngoài khoảng thì rỗng', () => {
+  const spec = NOTE_TRANSITIONS.shatter, box = { x: 100, y: 50, w: 80, h: 10 };
+  assert.deepEqual(shatterShards(spec, 'n1', 2, 1.99, box), [], 'chưa tắt'); assert.deepEqual(shatterShards(spec, 'n1', 2, 2.7, box), [], 'hết khoảng');
+  const a = shatterShards(spec, 'n1', 2, 2.3, box); assert.equal(a.length, 8); assert.deepEqual(a, shatterShards(spec, 'n1', 2, 2.3, box), 'cùng t cùng ảnh');
+  assert.notDeepEqual(a, shatterShards(spec, 'n2', 2, 2.3, box), 'id khác, mảnh khác');
+  const s0 = shatterShards(spec, 'n1', 2, 2, box), cx = 140; // k = 0: mảnh nằm đúng chỗ thân nốt, đục đủ
+  near(s0.reduce((m, s) => m + s.w * s.h, 0), 80 * 10, 1e-9); assert.ok(s0.every((s) => s.alpha === 1 && s.rotation === 0 && s.x >= 100 - 1e-9 && s.x + s.w <= 180 + 1e-9));
+  const far = (ss: typeof a) => ss.reduce((m, s) => m + Math.hypot(s.x + s.w / 2 - cx, s.y + s.h / 2 - 55), 0);
+  assert.ok(far(shatterShards(spec, 'n1', 2, 2.5, box)) > far(a) && far(a) > far(s0), 'càng về sau càng xa tâm');
+  assert.ok(shatterShards(spec, 'n1', 2, 2.6, box)[0].alpha < a[0].alpha, 'mờ dần');
+  assert.equal(shatterShards(spec, 'n1', 2, 2.3, box, 3).length, 3, 'ngân sách'); assert.deepEqual(shatterShards(spec, 'n1', 2, 2.3, box, 0), []);
+  const many = { ...spec, shatter: { pieces: 999, sec: 1, spread: 3, seed: 1 } }; assert.equal(shatterShards(many, 'n', 0, 0.5, box).length, MAX_SHATTER_PIECES);
+  assert.equal(shatterShards({ ...spec, shatter: { pieces: 1, sec: 1, spread: 3, seed: 1 } }, 'n', 0, 0.5, box).length, 1);
+  assert.equal(shatterShards(NOTE_TRANSITIONS.pulse, 'n1', 2, 2.3, box).length, 0, 'template khác không có mảnh');
+  assert.ok(MAX_SHATTER_SHARDS_PER_FRAME >= MAX_SHATTER_PIECES);
+});
+
+test('shatter (T-18) trong Piano Roll: sau khi nốt tắt có rect xoay (mảnh vỡ), tất định, template none thì không', () => {
+  const ast = synthAst({ duration: 20 });
+  const scene = (transition: string) => sanitizeScene({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [{ id: 'p', type: 'PIANO_ROLL', layout: { x: 0, y: 0, width: 600, height: 200 }, properties: { transition, playheadPositionRatio: 0.5, keyboard: { enabled: false } } }] }).scene; // không bàn phím: vạch phát giữa làn, nốt đã tắt còn nằm bên trái vạch
+  const rot = (tr: string, t: number) => layoutFrame(scene(tr), derivedOf(ast), ast, t)[0].prims.filter((p) => p.kind === 'rect' && p.rotation) as RectPrim[];
+  // mọi nốt vừa tắt 0,2 s: ít nhất một lần có mảnh (nốt nằm ngoài tầm cao độ hoặc khuất sau bàn phím thì không có)
+  const ends = [...new Set(ast.tracks.flatMap((tr) => tr.notes.map((n) => n.endTimeSeconds)))].map((e) => e + 0.2).filter((x) => x < 19);
+  const hit = ends.find((t) => rot('shatter', t).length > 0); assert.ok(hit !== undefined, 'có khung hình có mảnh vỡ');
+  const s = rot('shatter', hit!); assert.deepEqual(s, rot('shatter', hit!)); assert.equal(rot('none', hit!).length, 0);
+  assert.ok(s.length <= MAX_SHATTER_SHARDS_PER_FRAME);
 });

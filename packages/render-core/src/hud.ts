@@ -568,7 +568,7 @@ function animateTextBox(out: Primitive[], p: TextBoxProps, an: TextAnimator, G: 
       if (idx >= n) { out.push(...tmp); continue; }
       const pr = elementProgress(tt, rk[idx], dur, an.stagger, an.ease), m = an.direction === 'in' ? 1 - pr : pr; // m = lượng "từ" còn lại
       const ew = T.width(sp, st), cx = ex + ew / 2, cy = y - st.size * 0.35;
-      transformText(tmp, cx, cy, from.x * m, from.y * m, 1 + (from.scale - 1) * m, 1 + (from.opacity - 1) * m, from.color, m);
+      transformText(tmp, cx, cy, from.x * m, from.y * m, 1 + (from.scale - 1) * m, 1 + (from.opacity - 1) * m, from.color, m, from.rotate * m);
       if (m < 1 || from.opacity > 0) out.push(...tmp); // đang ẩn hẳn: không đẩy primitive
     }
     y += lineH;

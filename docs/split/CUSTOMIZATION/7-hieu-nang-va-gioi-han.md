@@ -5,7 +5,7 @@ section: "7. Hiệu năng và giới hạn"
 path: "7. Hiệu năng và giới hạn"
 chunk: 7-hieu-nang-va-gioi-han.md
 source_lines: 181-206
-source_sha1: 24e38c7000
+source_sha1: fd041a69b8
 ids: []
 ---
 ## 7. Hiệu năng và giới hạn

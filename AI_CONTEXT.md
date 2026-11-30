@@ -284,7 +284,7 @@ Nguồn: `docs/design/CUSTOMIZATION.md` · [thứ tự đọc](docs/split/CUSTOM
 - [Tùy biến tối đa: storyboard, chuyển cảnh nốt, đường cong easing, hạt, tài nguyên và preset cộng đồng (mở đầu)](docs/split/CUSTOMIZATION/tuy-bien-toi-da-storyboard-chuyen-canh-not-duong.md) · 0.9k
 - [1. Mục tiêu và ranh giới](docs/split/CUSTOMIZATION/1-muc-tieu-va-ranh-gioi.md) · 0.9k
 - [2. Nguyên tắc dễ dùng](docs/split/CUSTOMIZATION/2-nguyen-tac-de-dung.md) · 1.6k
-- [3. Mô hình dữ liệu storyboard (AD-08)](docs/split/CUSTOMIZATION/3-mo-hinh-du-lieu-storyboard-ad-08.md) · 5.1k
+- [3. Mô hình dữ liệu storyboard (AD-08)](docs/split/CUSTOMIZATION/3-mo-hinh-du-lieu-storyboard-ad-08.md) · 5.5k
 - [4. Đường cong chuyển động (easing) (AD-09)](docs/split/CUSTOMIZATION/4-duong-cong-chuyen-dong-easing-ad-09.md) · 1.2k
 - [5. Hạt (particles) không trạng thái (AD-10)](docs/split/CUSTOMIZATION/5-hat-particles-khong-trang-thai-ad-10.md) · 1.4k
 - [6. Tài nguyên (assets) của phiên và của cộng đồng (AD-12)](docs/split/CUSTOMIZATION/6-tai-nguyen-assets-cua-phien-va-cua-cong-dong-a.md) · 2.3k
@@ -313,7 +313,7 @@ Nguồn: `docs/design/ANIMATION-CATALOG.md` · [thứ tự đọc](docs/split/AN
 - [10. Hiệu ứng thủ tục (procedural)](docs/split/ANIMATION-CATALOG/10-hieu-ung-thu-tuc-procedural.md) · 0.6k
 - [11. Màu và ánh sáng](docs/split/ANIMATION-CATALOG/11-mau-va-anh-sang.md) · 0.9k
 - [12. Làm mờ, biến dạng điểm ảnh và phong cách hoá](docs/split/ANIMATION-CATALOG/12-lam-mo-bien-dang-diem-anh-va-phong-cach-hoa.md) · 1.0k
-- [13. Chữ (text)](docs/split/ANIMATION-CATALOG/13-chu-text.md) · 0.8k
+- [13. Chữ (text)](docs/split/ANIMATION-CATALOG/13-chu-text.md) · 1.1k
 - [14. Chuyển cảnh (giữa hai cảnh hoặc hai đoạn)](docs/split/ANIMATION-CATALOG/14-chuyen-canh-giua-hai-canh-hoac-hai-doan.md) · 0.7k
 - [15. Camera](docs/split/ANIMATION-CATALOG/15-camera.md) · 0.6k
 - [16. Nhân bản và vệt](docs/split/ANIMATION-CATALOG/16-nhan-ban-va-vet.md) · 0.4k

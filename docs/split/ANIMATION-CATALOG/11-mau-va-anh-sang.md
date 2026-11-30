@@ -5,7 +5,7 @@ section: "11. Màu và ánh sáng"
 path: "11. Màu và ánh sáng"
 chunk: 11-mau-va-anh-sang.md
 source_lines: 175-189
-source_sha1: a8563147e6
+source_sha1: 86f23b7570
 ids: []
 ---
 ## 11. Màu và ánh sáng

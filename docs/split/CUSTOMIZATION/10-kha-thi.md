@@ -5,7 +5,7 @@ section: "10. Khả thi"
 path: "10. Khả thi"
 chunk: 10-kha-thi.md
 source_lines: 230-248
-source_sha1: 24e38c7000
+source_sha1: fd041a69b8
 ids: [D-40]
 ---
 ## 10. Khả thi

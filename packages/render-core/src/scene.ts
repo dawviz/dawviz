@@ -266,7 +266,7 @@ function sanitizeTextAnimator(S: Sanitizer, v: unknown, p: string): TextAnimator
     ease: S.oneOf(A.ease, EASING_NAMES as readonly string[], d.ease, `${p}.ease`),
     fromOpacity: S.num(A.fromOpacity, d.fromOpacity, 0, 1, `${p}.fromOpacity`), fromX: S.num(A.fromX, d.fromX, -2000, 2000, `${p}.fromX`), fromY: S.num(A.fromY, d.fromY, -2000, 2000, `${p}.fromY`),
     fromScale: S.num(A.fromScale, d.fromScale, 0, 10, `${p}.fromScale`), fromColor: S.str(A.fromColor, d.fromColor, `${p}.fromColor`, (s) => s === '' || HEX.test(s)),
-    countUp: S.bool(A.countUp, d.countUp, `${p}.countUp`), seed: Math.round(S.num(A.seed, d.seed, 0, 1e9, `${p}.seed`)),
+    fromRotate: S.num(A.fromRotate, d.fromRotate, -720, 720, `${p}.fromRotate`), countUp: S.bool(A.countUp, d.countUp, `${p}.countUp`), seed: Math.round(S.num(A.seed, d.seed, 0, 1e9, `${p}.seed`)),
   };
 }
 

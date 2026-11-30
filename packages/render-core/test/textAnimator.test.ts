@@ -70,3 +70,17 @@ test('đếm số; tuỳ chỉnh màu "từ"; tắt animator thì như cũ; đ�
   assert.equal(a.effect, DEFAULT_TEXT_ANIMATOR.effect); assert.equal(a.duration, 0); assert.equal(a.stagger, 10); assert.equal(a.fromColor, '');
   assert.ok(r.warnings.length >= 3);
 });
+
+test('xoay từng ký tự (T-35): fromRotate của Tuỳ chỉnh xoay quanh tâm phần tử, về 0 khi xong; tất định; kẹp miền', () => {
+  const sc = box('AB', { effect: 'custom', unit: 'char', duration: 1, stagger: 0, ease: 'linear', fromOpacity: 1, fromY: 0, fromRotate: 90 }).scene;
+  const mid = texts(sc, 0.5), done = texts(sc, 5);
+  assert.deepEqual(mid.map((p) => p.rotation), [45, 45]); assert.ok(done.every((p) => !p.rotation), 'xong thì không xoay');
+  const flat = texts(sc, 5), rotated = texts(sc, 0.5);
+  // điểm neo dời theo phép quay quanh tâm ký tự nên khác chỗ bản không xoay
+  assert.ok(rotated.some((p, i) => p.x !== flat[i].x || p.y !== flat[i].y));
+  assert.deepEqual(texts(sc, 0.37), texts(sc, 0.37));
+  assert.equal(box('A', { effect: 'custom', fromRotate: 99999 }).scene.widgets[0].properties.animator.fromRotate, 720);
+  assert.equal(box('A', { effect: 'custom' }).scene.widgets[0].properties.animator.fromRotate, 0, 'preset cũ thiếu trường = 0');
+  assert.equal(DEFAULT_TEXT_ANIMATOR.fromRotate, 0);
+  const fade = box('AB', { effect: 'fade', duration: 1, stagger: 0, fromRotate: 90 }).scene; assert.ok(texts(fade, 0.5).every((p) => !p.rotation), 'hiệu ứng dựng sẵn không xoay');
+});

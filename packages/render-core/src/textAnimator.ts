@@ -28,28 +28,30 @@ export interface TextAnimator {
   ease: string;
   /** Trạng thái "từ" (chỉ dùng khi effect = custom). dx/dy pt, scale hệ số, color '' = giữ màu. */
   fromOpacity: number; fromX: number; fromY: number; fromScale: number; fromColor: string;
+  /** Góc ban đầu (độ, chiều kim đồng hồ quanh tâm mỗi phần tử; chỉ effect = custom, chỉ chữ thường: chữ nhiều kiểu/rich không xoay). */
+  fromRotate: number;
   /** Đếm số: mọi số trong chữ chạy từ 0 tới giá trị theo tiến độ chung của hiệu ứng. */
   countUp: boolean;
   seed: number;
 }
 export const DEFAULT_TEXT_ANIMATOR: Readonly<TextAnimator> = Object.freeze({
   enabled: false, effect: 'fade', unit: 'char', order: 'forward', direction: 'in', start: 0, duration: 0.4, stagger: 0.05, ease: 'easeOutCubic',
-  fromOpacity: 0, fromX: 0, fromY: 24, fromScale: 1, fromColor: '', countUp: false, seed: 1,
+  fromOpacity: 0, fromX: 0, fromY: 24, fromScale: 1, fromColor: '', fromRotate: 0, countUp: false, seed: 1,
 });
 export const ANIM_UNITS: readonly AnimUnit[] = ['char', 'word', 'line'];
 export const ANIM_ORDERS: readonly AnimOrder[] = ['forward', 'backward', 'center', 'random'];
 export const ANIM_EFFECTS: readonly AnimEffect[] = ['typewriter', 'fade', 'rise', 'pop', 'custom'];
 export const MAX_ANIM_ELEMENTS = 2000;
 
-interface From { opacity: number; x: number; y: number; scale: number; color: string }
+interface From { opacity: number; x: number; y: number; scale: number; color: string; rotate: number }
 /** Trạng thái "từ" của hiệu ứng (bộ dựng sẵn) và thời lượng thật (gõ chữ: bật ngay). */
 export function effectFrom(a: TextAnimator): { from: From; duration: number } {
   switch (a.effect) {
-    case 'typewriter': return { from: { opacity: 0, x: 0, y: 0, scale: 1, color: '' }, duration: 0 };
-    case 'fade': return { from: { opacity: 0, x: 0, y: 0, scale: 1, color: '' }, duration: a.duration };
-    case 'rise': return { from: { opacity: 0, x: 0, y: 24, scale: 1, color: '' }, duration: a.duration };
-    case 'pop': return { from: { opacity: 0, x: 0, y: 0, scale: 0.2, color: '' }, duration: a.duration };
-    default: return { from: { opacity: a.fromOpacity, x: a.fromX, y: a.fromY, scale: a.fromScale, color: a.fromColor }, duration: a.duration };
+    case 'typewriter': return { from: { opacity: 0, x: 0, y: 0, scale: 1, color: '', rotate: 0 }, duration: 0 };
+    case 'fade': return { from: { opacity: 0, x: 0, y: 0, scale: 1, color: '', rotate: 0 }, duration: a.duration };
+    case 'rise': return { from: { opacity: 0, x: 0, y: 24, scale: 1, color: '', rotate: 0 }, duration: a.duration };
+    case 'pop': return { from: { opacity: 0, x: 0, y: 0, scale: 0.2, color: '', rotate: 0 }, duration: a.duration };
+    default: return { from: { opacity: a.fromOpacity, x: a.fromX, y: a.fromY, scale: a.fromScale, color: a.fromColor, rotate: a.fromRotate ?? 0 }, duration: a.duration };
   }
 }
 
@@ -100,13 +102,17 @@ export function countUpText(s: string, k: number): string {
   });
 }
 
-/** Biến đổi các primitive chữ của một phần tử: tỉ lệ quanh (cx, cy), dời (dx, dy), nhân độ đục, pha màu về `color` theo `mix`. */
-export function transformText(prims: Primitive[], cx: number, cy: number, dx: number, dy: number, s: number, alpha: number, color: string, mix: number): void {
+/** Biến đổi các primitive chữ của một phần tử: tỉ lệ quanh (cx, cy), dời (dx, dy), nhân độ đục, pha màu về `color` theo `mix`, xoay `rot` độ quanh (cx, cy) (T-35; chỉ chữ thường). */
+export function transformText(prims: Primitive[], cx: number, cy: number, dx: number, dy: number, s: number, alpha: number, color: string, mix: number, rot = 0): void {
   const X = (x: number) => cx + (x - cx) * s + dx, Y = (y: number) => cy + (y - cy) * s + dy;
   const tint = (c: string) => (color && mix > 0 && isHexColor(c) ? mixColor(c, color, mix) : c);
   for (let i = 0; i < prims.length; i++) {
     const p = prims[i]; if (p.kind !== 'text') continue;
     const q: TextPrim = { ...p, x: X(p.x), y: Y(p.y), size: p.size * s, alpha: p.alpha * alpha, color: tint(p.color) };
+    if (rot && !p.rich) { // xoay quanh tâm phần tử: dời điểm neo theo phép quay, rồi cộng góc (TextPrim.rotation quay quanh điểm neo)
+      const a = rot * Math.PI / 180, ox = q.x - (cx + dx), oy = q.y - (cy + dy);
+      q.x = cx + dx + ox * Math.cos(a) - oy * Math.sin(a); q.y = cy + dy + ox * Math.sin(a) + oy * Math.cos(a); q.rotation = (p.rotation ?? 0) + rot;
+    }
     if (p.rich) {
       const r = p.rich;
       q.rich = { ...r, left: X(r.left), width: r.width * s, ascent: r.ascent * s, descent: r.descent * s, opacity: r.opacity * alpha,
