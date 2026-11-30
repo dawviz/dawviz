@@ -256,6 +256,8 @@ dawviz/
 │     │  │  ├─ timelineRows.ts
 │     │  │  ├─ timeText.test.ts
 │     │  │  ├─ timeText.ts
+│     │  │  ├─ trackRanges.test.ts
+│     │  │  ├─ trackRanges.ts
 │     │  │  ├─ transportKeys.ts
 │     │  │  ├─ trustedTypes.ts
 │     │  │  ├─ undoKeys.test.ts
@@ -1661,6 +1663,9 @@ function layoutKeyboard(index: TimelineIndex, t: number, o: { height: number; pi
 interface FlowFrame   // ---- Góc chảy tự do (T-59, REQ-WIDGET-01). Làn nốt dựng trong hệ toạ độ riêng (u: thời gian, tương lai về +u;…
 function flowFrame(W: number, H: number, angle: number, mirror = false): FlowFrame
 function flowPoint(f: FlowFrame, u: number, v: number):    // Điểm trên làn → điểm trong khung widget.
+function flowChord(f: FlowFrame, u: number): [number, number] | null   // Đoạn của đường u = const (vuông góc hướng chảy) nằm TRONG khung widget, theo toạ độ làn [v đầu, v cuối] (T-59…
+function flowInside(f: FlowFrame, u: number, v: number): boolean   // Điểm làn (u, v) có nằm trong khung widget không.
+function flowPoly<T extends { pts: readonly number[] }>(f: FlowFrame, q: T): T   // Đa giác trên làn (mũi tên vạch phát) → trong khung: đổi từng đỉnh bằng `flowPoint` (T-59: trước đây giữ toạ đ…
 function flowRect(f: FlowFrame, r: RectPrim): RectPrim   // Hình chữ nhật trên làn → hình chữ nhật trong khung (góc bội 90°: vẫn thẳng trục, đổi rộng/cao; góc khác: xoay…
 function flowLabel(f: FlowFrame, o: { cu: number; cv: number; ax: number; align: 'left' | 'center' | 'right'; text: string; size: number; color: string; alpha: number; font: string; weight: number; maxWidth?: number; upright: boolean }): TextPrim   // Nhãn chữ một dòng đặt theo TÂM (cu, cv) trên làn. `upright`: chữ luôn đứng thẳng (chỉ dời điểm neo); không th…
 ```
@@ -1726,8 +1731,10 @@ function playheadHitAt(tracks: TrackIndex[], t: number, ms: number, pitchMin: nu
 function keyboardScaleAt(mode: KeyboardStyle['scale'], tonic: number | undefined, tracks: TrackIndex[], t: number):    // Thang âm đánh dấu trên bàn phím tại t (T-51/T-41): tập lớp cao độ và nốt chủ; null = tắt hoặc chưa đủ nốt để …
 const KEY_WINDOW_SEC   // Cửa sổ nhận diện giọng cho đánh dấu thang âm (giây), như mặc định widget Giọng.
 const pianoRollRenderer
-function playheadPrims(p: Pick<PianoRollProps, 'playheadColor' | 'playheadWidth' | 'playheadStyle' | 'playheadArrows' | 'playheadLength' | 'playheadGlow' | 'playheadHit'> & { playheadRound?: boolean }, u: number, laneH: number, pitchSpan: number, hit: { k: number; color: string | null }): RectPrim[]   // Vạch phát (T-58) trên làn, vuông góc với hướng chảy, căn giữa theo chiều cao làn. Kiểu LINE mặc định ra đúng …
-function playheadArrowPrims(p: Pick<PianoRollProps, 'playheadColor' | 'playheadWidth' | 'playheadArrows' | 'playheadLength'>, u: number, laneH: number, pitchSpan: number): PolyPrim[]   // Đầu mũi tên hai đầu của vạch phát (T-58): hai tam giác đặc chỉ vào trong, nằm gọn trong đoạn vạch. Rỗng khi `…
+const arrowHalfWidth = (playheadWidth: number) =>   // Nửa bề rộng đáy mũi tên vạch phát.
+function chordAround(f: FlowFrame, u: number, half: number): [number, number] | null   // Giao của các đoạn khung cắt tại u − half, u, u + half (khung lồi nên cả dải bề ngang `half` nằm trong khung).
+function playheadPrims(p: Pick<PianoRollProps, 'playheadColor' | 'playheadWidth' | 'playheadStyle' | 'playheadArrows' | 'playheadLength' | 'playheadGlow' | 'playheadHit'> & { playheadRound?: boolean }, u: number, laneH: number, pitchSpan: number, hit: { k: number; color: string | null }, chord?: [number, number]): RectPrim[]   // Vạch phát (T-58) trên làn, vuông góc với hướng chảy, căn giữa theo chiều cao làn. Kiểu LINE mặc định ra đúng …
+function playheadArrowPrims(p: Pick<PianoRollProps, 'playheadColor' | 'playheadWidth' | 'playheadArrows' | 'playheadLength'>, u: number, laneH: number, pitchSpan: number, chord?: [number, number]): PolyPrim[]   // Đầu mũi tên hai đầu của vạch phát (T-58): hai tam giác đặc chỉ vào trong, nằm gọn trong đoạn vạch. Rỗng khi `…
 function keyLabels(f: FlowFrame, keys: KeyRect[], ks: KeyboardStyle, kb: number, kbU: number, rowH: number, naming: NoteNaming, upright: boolean): TextPrim[]   // Tên nốt trên phím (T-51, P-12). Cỡ chữ theo chiều cao một hàng phím; quá nhỏ (< 5 pt) thì không vẽ. Tâm nhãn …
 const WIDGET_RENDERERS   // Bảng renderer theo loại. Widget chưa có renderer được bỏ qua khi vẽ (vẫn giữ trong Scene).
 const buildSceneHud = (scene: SceneDocument, ast: UnifiedProjectAST, index: TimelineIndex) =>   // HudData cho một scene: số đếm, lưới ô nhịp và hợp âm của mọi widget Chord Detection. Gọi ở bước derived (một …
@@ -1818,6 +1825,8 @@ function normalizeAngle(deg: number): number   // Đưa góc về (−180, 180].
 function rotatedBounds(l: SnapLayout): Rect   // Khung bao thẳng trục của widget sau khi xoay quanh điểm neo. Góc 0 trả đúng `x, y, width, height`.
 function snapAngle(deg: number, opts: { shift?: boolean; step?: number } = {}): number   // Góc khi kéo tay nắm xoay: bắt dính bội số `step` (mặc định 15°); giữ Shift thì tự do. Kết quả chuẩn hoá về (−…
 function rotateGroup<L extends SnapLayout>(group: readonly L[], delta: number): L[]   // Xoay cả nhóm widget thêm `delta` độ quanh tâm khung bao chung (REQ-GRAPHICS-03): điểm neo của từng widget qua…
+function rotateAbout<L extends SnapLayout>(l: L, pivot: { x: number; y: number }, delta: number): L   // Xoay MỘT widget thêm `delta` độ quanh điểm `pivot` (toạ độ canvas): điểm neo quay quanh `pivot`, góc riêng cộ…
+function oppositeCorner(l: SnapLayout, p: { x: number; y: number }):    // Góc ĐỐI DIỆN (toạ độ canvas) của góc gần điểm `p` nhất, theo hình đã xoay của widget (T-68: Alt-xoay quanh gó…
 function toWidgetLocal(l: SnapLayout, px: number, py: number):    // Đổi điểm trên canvas về toạ độ trong widget (gốc ở góc trên trái khung chưa xoay). Dùng cho nhấp chọn widget …
 function pointInWidget(l: SnapLayout, px: number, py: number): boolean   // Điểm (toạ độ canvas) có nằm trong hình đã xoay của widget không (tính cả cạnh).
 interface Guide
@@ -2636,7 +2645,7 @@ const hasWidgetSettings   // Widget nào có mục Thiết lập.
 const placeholderNames = (type: string) =>   // Tên chỗ giữ dùng được trong mẫu của widget: riêng của widget trước, rồi chỗ giữ chung (T-73).
 interface TrackChoice
 interface WidgetSettingsProps
-function WidgetSettings({ widget, advanced, disabled, reference, onProps, tracks, onTracks, lanes = [], onAnimate }: WidgetSettingsProps)
+function WidgetSettings({ widget, advanced, disabled, reference, onProps, tracks, onTracks, onTrackRanges, lanes = [], onAnimate }: WidgetSettingsProps)
 ```
 
 #### `apps/web/src/i18n/I18nProvider.tsx`
@@ -2948,6 +2957,7 @@ const patchLayout = (d: Doc, widgetId: string, patch: Partial<WidgetLayout>) => 
 const patchLayouts = (d: Doc, patches: Record<string, Partial<WidgetLayout>>) =>   // Đổi layout của một hoặc nhiều widget trong MỘT lệnh (Editor: kéo, đổi cỡ, xoay, xoay nhóm). Gộp theo tập widg…
 const renameWidget = (d: Doc, widgetId: string, name: string | null) =>   // Đổi tên lớp (widget). `name` null = bỏ tên riêng, dùng tên theo loại. Kiểm trùng tên làm ở `lib/layerName.ts`…
 const setWidgetTracks = (d: Doc, widgetId: string, mode: 'ALL' | 'MANUAL', indices: number[]) =>   // Chọn track cho một widget (T-73): `ALL` = mọi track đang hiện, `MANUAL` = chỉ các track có chỉ số trong `indi…
+const setWidgetTrackRanges = (d: Doc, widgetId: string, ranges: readonly TrackRange[]) =>   // Đổi tập track theo đoạn của widget (T-52, `WidgetSpec.trackRanges`). Rỗng = bỏ hẳn trường (widget theo `track…
 const patchWidgetProps = (d: Doc, widgetId: string, patch: Record<string, unknown>) =>   // Đổi một số thuộc tính (`properties`) của widget.
 const patchTextRef = (d: Doc, widgetId: string, field: string, next: TextRef, path: string) =>   // Đổi ghi đè kiểu chữ của một chỗ chữ (T-72). `path` là thuộc tính vừa đổi: kéo/gõ liên tiếp cùng thuộc tính gộ…
 type TextStylesKind   // Đổi bộ kiểu chữ của scene ("Lưu thành kiểu mới", "Cập nhật kiểu", chọn một kiểu từ Thư viện của tôi: chép vào…
@@ -4173,6 +4183,18 @@ function formatTime(sec: number): string   // Giây → `m:ss`, thêm phần l�
 function parseTimeInput(text: string, current: number | null): number | null   // Như ô số thường (`parseNumberInput`): nhận phép tính `+ - /` và ngoặc giữa các giá trị thời gian (`1:30+15`, …
 ```
 
+#### `apps/web/src/lib/trackRanges.ts`
+
+Đổi tập track theo đoạn (T-52, REQ-GRAPHICS-14): hàm thuần cho giao diện chỉnh `WidgetSpec.trackRanges`. Quy tắc như Render Core
+
+```text
+function addTrackRange(ranges: readonly TrackRange[], tracks: readonly number[]): TrackRange[] | null   // Thêm một đoạn mới ngay sau đoạn cuối (hoặc từ 0 s nếu chưa có đoạn nào), mở tới hết bài, mang `tracks` ban đầ…
+const removeTrackRange = (ranges: readonly TrackRange[], i: number) =>
+function setTrackRangeTime(ranges: readonly TrackRange[], i: number, edge: 'from' | 'to', v: number | null): TrackRange[] | null   // Đổi một mốc của đoạn `i`. `to` = null: tới hết bài. Mốc không hợp lệ (âm, hoặc to ≤ from) trả null (giữ nguyê…
+function toggleTrackRangeTrack(ranges: readonly TrackRange[], i: number, trackIndex: number): TrackRange[] | null   // Bật/tắt một track trong đoạn `i`.
+function trackRangesOverlap(ranges: readonly TrackRange[]): boolean   // Có hai đoạn chồng nhau không (đoạn bắt đầu trước thắng, đoạn sau bị che một phần) — dùng để báo cho người dùn…
+```
+
 #### `apps/web/src/lib/transportKeys.ts`
 
 Phím tắt thanh phát kiểu DAW cho thẻ Preview: Space phát/dừng, Home về đầu.
@@ -4513,6 +4535,7 @@ type SpectrumOut
 - `apps/web/src/lib/timeText.test.ts`
 - `apps/web/src/lib/timeline.test.ts`
 - `apps/web/src/lib/timelineRows.test.ts`
+- `apps/web/src/lib/trackRanges.test.ts`
 - `apps/web/src/lib/undoKeys.test.ts`
 - `apps/web/src/lib/useStageWidth.test.ts`
 - `apps/web/src/lib/userPresets.test.ts`
@@ -4580,4 +4603,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2100 ký hiệu công khai -->
+<!-- 11 thư mục src, 2113 ký hiệu công khai -->

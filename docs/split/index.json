@@ -525,7 +525,7 @@
   },
   "SRS.md": {
    "title": "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)",
-   "sha1": "29b4b6b037",
+   "sha1": "42f046aa2b",
    "chunks": [
     {
      "n": 0,
@@ -1236,7 +1236,7 @@
       "3.3. Đồ họa Canvas, hệ tọa độ & bắt dính (BR-02)",
       "REQ-GRAPHICS-03: Xoay widget tự do (D-54, thay D-15)"
      ],
-     "chars": 1998,
+     "chars": 2121,
      "lines": [
       453,
       461
@@ -1312,7 +1312,7 @@
       "3.3. Đồ họa Canvas, hệ tọa độ & bắt dính (BR-02)",
       "REQ-GRAPHICS-07: Kiểu dáng nốt tuỳ chỉnh và bàn phím"
      ],
-     "chars": 4312,
+     "chars": 4449,
      "lines": [
       482,
       502
@@ -1325,7 +1325,8 @@
       "REQ-GRAPHICS-06",
       "REQ-GRAPHICS-07",
       "REQ-STORAGE-02",
-      "REQ-STORAGE-05"
+      "REQ-STORAGE-05",
+      "WARN_PRESET_FONT_MISSING"
      ]
     },
     {
@@ -1507,7 +1508,7 @@
       "3.4. Đặc tả 8 widget HUD (BR-02, BR-03, BR-04)",
       "REQ-WIDGET-01: Piano Roll"
      ],
-     "chars": 2757,
+     "chars": 2997,
      "lines": [
       582,
       593
@@ -2194,10 +2195,10 @@
       "3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40)",
       "REQ-GRAPHICS-14: Khoảng hiển thị theo thời gian và theo track"
      ],
-     "chars": 1148,
+     "chars": 1626,
      "lines": [
       939,
-      944
+      945
      ],
      "ids": [
       "P-04",
@@ -2220,8 +2221,8 @@
      ],
      "chars": 1874,
      "lines": [
-      945,
-      953
+      946,
+      954
      ],
      "ids": [
       "D-47",
@@ -2241,8 +2242,8 @@
      ],
      "chars": 1476,
      "lines": [
-      954,
-      958
+      955,
+      959
      ],
      "ids": [
       "ERR_ASSET_DECODE",
@@ -2265,8 +2266,8 @@
      ],
      "chars": 1045,
      "lines": [
-      959,
-      962
+      960,
+      963
      ],
      "ids": [
       "D-14",
@@ -2284,8 +2285,8 @@
      ],
      "chars": 5167,
      "lines": [
-      963,
-      1009
+      964,
+      1010
      ],
      "ids": [
       "ARC-07",
@@ -2336,8 +2337,8 @@
      ],
      "chars": 4893,
      "lines": [
-      1012,
-      1049
+      1013,
+      1050
      ],
      "ids": [
       "D-57",
@@ -2354,8 +2355,8 @@
      ],
      "chars": 364,
      "lines": [
-      1050,
-      1054
+      1051,
+      1055
      ],
      "ids": [
       "REQ-GRAPHICS-05"
@@ -2371,8 +2372,8 @@
      ],
      "chars": 18661,
      "lines": [
-      1055,
-      1128
+      1056,
+      1129
      ],
      "ids": [
       "ARC-05",
@@ -2435,8 +2436,8 @@
      ],
      "chars": 1468,
      "lines": [
-      1129,
-      1144
+      1130,
+      1145
      ],
      "ids": [
       "BR-01",
@@ -2499,8 +2500,8 @@
      ],
      "chars": 8446,
      "lines": [
-      1145,
-      1182
+      1146,
+      1183
      ],
      "ids": [
       "ARC-01",
@@ -2572,8 +2573,8 @@
      ],
      "chars": 4118,
      "lines": [
-      1183,
-      1209
+      1184,
+      1210
      ],
      "ids": [
       "D-20",
@@ -2628,8 +2629,8 @@
      ],
      "chars": 3916,
      "lines": [
-      1212,
-      1245
+      1213,
+      1246
      ],
      "ids": [
       "D-79",
@@ -2676,8 +2677,8 @@
      ],
      "chars": 2187,
      "lines": [
-      1246,
-      1265
+      1247,
+      1266
      ],
      "ids": [
       "D-75",
@@ -2708,8 +2709,8 @@
      ],
      "chars": 920,
      "lines": [
-      1266,
-      1276
+      1267,
+      1277
      ],
      "ids": [
       "D-79",
@@ -2731,8 +2732,8 @@
      ],
      "chars": 1691,
      "lines": [
-      1277,
-      1282
+      1278,
+      1283
      ],
      "ids": [
       "REQ-AUDIO-01",
@@ -2792,8 +2793,8 @@
      ],
      "chars": 2904,
      "lines": [
-      1283,
-      1314
+      1284,
+      1315
      ],
      "ids": [
       "D-20",
@@ -2979,7 +2980,7 @@
   },
   "TECHNICAL-DESIGN.md": {
    "title": "THIẾT KẾ KỸ THUẬT CHI TIẾT (TECHNICAL DESIGN) — DAW VISUALIZER",
-   "sha1": "8364b242c8",
+   "sha1": "6d4c3ab685",
    "chunks": [
     {
      "n": 0,
@@ -3142,7 +3143,7 @@
       "5. Render Core (chi tiết) 🟢 Scene, Piano Roll; ⚪ widget còn lại",
       "5.4 Piano Roll 🟢"
      ],
-     "chars": 2033,
+     "chars": 2432,
      "lines": [
       146,
       154
@@ -3525,7 +3526,7 @@
       "6. Ứng dụng web và phát lại 🟡",
       "6.4 Store, lệnh, hoàn tác và chế độ chỉnh sửa 🟢 (T-07; giao diện kéo thả widget ⚪ T-68)"
      ],
-     "chars": 19139,
+     "chars": 19763,
      "lines": [
       358,
       419
@@ -10089,6 +10090,10 @@
    "TECHNICAL-DESIGN/5-1-giao-dien-chinh.md",
    "COMMUNITY-CONTENT/3-dinh-dang-preset-kieu-not.md"
   ],
+  "WARN_PRESET_FONT_MISSING": [
+   "SRS/req-graphics-07-kieu-dang-not-tuy-chinh-va-ban-p.md",
+   "TECHNICAL-DESIGN/5-9-kieu-chu-cho-moi-chu-trong-video-t-72-srs-re.md"
+  ],
   "REQ-GRAPHICS-08": [
    "SRS/req-graphics-08-hieu-ung-chuyen-dong-tat-dinh-d.md",
    "SRS/req-graphics-18-kieu-chu-cho-moi-chu-trong-video.md"
@@ -10611,9 +10616,6 @@
   ],
   "ERR_FONT_LOAD": [
    "TECHNICAL-DESIGN/5-7-primitive-chu-va-nap-phong-t-69-srs-req-widg.md"
-  ],
-  "WARN_PRESET_FONT_MISSING": [
-   "TECHNICAL-DESIGN/5-9-kieu-chu-cho-moi-chu-trong-video-t-72-srs-re.md"
   ],
   "ERR_PRESET_": [
    "TECHNICAL-DESIGN/6-4-store-lenh-hoan-tac-va-che-do-chinh-sua-t-07.md"

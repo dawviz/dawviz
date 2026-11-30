@@ -5,7 +5,7 @@ section: "6.4 Store, lệnh, hoàn tác và chế độ chỉnh sửa 🟢 (T-07
 path: "6. Ứng dụng web và phát lại 🟡 > 6.4 Store, lệnh, hoàn tác và chế độ chỉnh sửa 🟢 (T-07; giao diện kéo thả widget ⚪ T-68)"
 chunk: 6-4-store-lenh-hoan-tac-va-che-do-chinh-sua-t-07.md
 source_lines: 358-419
-source_sha1: 8364b242c8
+source_sha1: 6d4c3ab685
 ids: [ARC-05, D-55, D-57, ERR_PRESET_, ERR_PRESET_INVALID, ERR_PRESET_TOO_LARGE, ERR_SCHEMA_NEWER, NFR-SEC-04, NFR-SEC-06, REQ-GRAPHICS-03, REQ-STORAGE-04, REQ-UI-02, REQ-UI-14, WARN_PRESET_, WARN_PRESET_MIGRATED, WARN_PRESET_UNSAFE_KEY, WARN_PRESET_VERSION]
 ---
 ### 6.4 Store, lệnh, hoàn tác và chế độ chỉnh sửa 🟢 (T-07; giao diện kéo thả widget ⚪ T-68)
@@ -61,7 +61,7 @@ Thứ tự: (1) tính khung bao đã xoay của `moving` ở vị trí đề xu�
 - *Chọn bằng khung kéo:* nhấn trên chỗ trống rồi kéo (`Drag.kind = 'marquee'`), chọn widget hiện, không khoá, có khung bao đã xoay giao với khung kéo (`marqueeHits`); Shift cộng vào vùng chọn cũ. Chỉ đổi vùng chọn, không vào lịch sử.
 - *Căn chỉnh / chia đều* (mục **Căn chỉnh**): `alignLayouts(items, mode, frame)` theo khung bao đã xoay; một widget căn theo khung video, nhiều widget theo khung bao chung; `distributeLayouts(items, axis)` (≥ 3 widget) giữ hai widget ngoài cùng, chia đều khoảng trống. Một lệnh `patchLayouts` cho cả nhóm; lớp khoá đứng yên.
 - *Mục **Thiết lập*** (`components/WidgetSettings.tsx`, thuộc tính riêng từng widget chữ, phần còn lại của T-06): Track Info (tên bài/nghệ sĩ), Event Counter (bật dòng, mẫu chữ, số chữ số), Live Note Trigger (cách bày, số dòng, tên track, mẫu, đuôi mờ), Time & Bar (hàng, kiểu số, nhãn, vạch), Chord (chế độ, luôn hiện nốt, hợp âm không nhận ra), Progress Bar (hướng, độ dày, màu, chữ thời gian). Cơ bản/Nâng cao theo `ADVANCED_WIDGET_KEYS`; ô chữ áp khi Enter/rời ô; chú thích khi rê ô mẫu liệt kê chỗ giữ của widget (`TEMPLATE_KEYS`). Lệnh `patchWidgetProps`.
-- *Chưa làm:* gióng cạnh giữa các widget cùng góc xoay, Alt-xoay quanh góc đối diện.
+- *Đã làm 2026-11-30 (T-68):* **gióng cạnh giữa các widget cùng góc xoay** (`snap()` → `snapSameAngle`: với góc không bội 90° và có widget khác cùng góc, so trái/giữa/phải và trên/giữa/dưới trong hệ toạ độ xoay −θ quanh gốc canvas, ngưỡng như Smart Guides; `Guide.rot` cho lớp phủ vẽ đường nghiêng; Shift/Alt tắt; không có widget cùng góc hoặc không cạnh nào trong ngưỡng thì dùng khung bao thẳng trục như trước), **Alt-xoay quanh góc đối diện** (`oppositeCorner` chọn góc đối diện góc gần điểm bấm nhất, `rotateAbout` xoay một widget quanh điểm đó; chỉ một widget, nhóm vẫn quanh tâm nhóm). Làm tròn toạ độ nguyên khi lưu nên cạnh lệch tối đa ±0,5 pt ở góc xiên. Chưa làm: so ảnh Preview↔Export thật (T-09).
 
 **Preset `.json`** (`apps/web/src/lib/presetFile.ts` + `packages/render-core/src/scene.ts`):
 - *Lược đồ* 🟢: `SceneDocument` như 5.1, thêm `layout.anchor {x,y}` (0..1, mặc định tâm). Lược đồ máy đọc `presets/schema/scene.schema.json` (cùng kiểu với `note-style.schema.json`) dùng cho tài liệu và cho test "mọi tệp trong `presets/scene/` qua lược đồ"; việc kiểm lúc chạy vẫn là `sanitizeScene` (kiểm kiểu, kẹp khoảng, bỏ trường lạ).

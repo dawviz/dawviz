@@ -5,7 +5,7 @@ section: "9. Đa ngôn ngữ 🟢"
 path: "9. Đa ngôn ngữ 🟢"
 chunk: 9-da-ngon-ngu.md
 source_lines: 480-482
-source_sha1: 8364b242c8
+source_sha1: 6d4c3ab685
 ids: []
 ---
 ## 9. Đa ngôn ngữ 🟢

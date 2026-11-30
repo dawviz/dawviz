@@ -5,7 +5,7 @@ section: "11. Hiệu năng và bộ nhớ (ngân sách)"
 path: "11. Hiệu năng và bộ nhớ (ngân sách)"
 chunk: 11-hieu-nang-va-bo-nho-ngan-sach.md
 source_lines: 488-498
-source_sha1: 8364b242c8
+source_sha1: 6d4c3ab685
 ids: [D-63, NFR-PERF-04, NFR-PERF-05]
 ---
 ## 11. Hiệu năng và bộ nhớ (ngân sách)
