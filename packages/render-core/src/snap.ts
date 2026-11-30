@@ -61,6 +61,25 @@ export function rotateGroup<L extends SnapLayout>(group: readonly L[], delta: nu
   });
 }
 
+/** Xoay MỘT widget thêm `delta` độ quanh điểm `pivot` (toạ độ canvas): điểm neo quay quanh `pivot`, góc riêng cộng `delta`. */
+export function rotateAbout<L extends SnapLayout>(l: L, pivot: { x: number; y: number }, delta: number): L {
+  const [c, s] = cosSin(delta);
+  const ax = (l.anchor?.x ?? 0.5) * l.width, ay = (l.anchor?.y ?? 0.5) * l.height;
+  const px = l.x + ax - pivot.x, py = l.y + ay - pivot.y;
+  return { ...l, x: pivot.x + px * c - py * s - ax, y: pivot.y + px * s + py * c - ay, rotation: normalizeAngle(l.rotation + delta) };
+}
+/**
+ * Góc ĐỐI DIỆN (toạ độ canvas) của góc gần điểm `p` nhất, theo hình đã xoay của widget (T-68: Alt-xoay quanh góc đối diện).
+ * Gần nhất xét theo nửa trái/phải và trên/dưới của widget (trong hệ cục bộ); đúng giữa thì coi là trái/trên.
+ */
+export function oppositeCorner(l: SnapLayout, p: { x: number; y: number }): { x: number; y: number } {
+  const q = toWidgetLocal(l, p.x, p.y), right = q.x > l.width / 2, bottom = q.y > l.height / 2;
+  const [c, s] = cosSin(l.rotation), ax = (l.anchor?.x ?? 0.5) * l.width, ay = (l.anchor?.y ?? 0.5) * l.height;
+  const lx = right ? 0 : l.width, ly = bottom ? 0 : l.height; // góc đối diện, toạ độ trong widget
+  const dx = lx - ax, dy = ly - ay;
+  return { x: l.x + ax + dx * c - dy * s, y: l.y + ay + dx * s + dy * c };
+}
+
 /** Đổi điểm trên canvas về toạ độ trong widget (gốc ở góc trên trái khung chưa xoay). Dùng cho nhấp chọn widget đã xoay. */
 export function toWidgetLocal(l: SnapLayout, px: number, py: number): { x: number; y: number } {
   const ax = (l.anchor?.x ?? 0.5) * l.width, ay = (l.anchor?.y ?? 0.5) * l.height;
@@ -81,6 +100,11 @@ export interface Guide {
   kind: 'edge' | 'center';
   /** Đối tượng gióng theo: mép/tâm canvas, hoặc chỉ số trong `others`. */
   with: 'canvas' | number;
+  /**
+   * Gióng theo cạnh của widget CÙNG GÓC XOAY (REQ-GRAPHICS-03, T-68): có `rot` (độ) thì `axis`, `pos`, `from`, `to` tính trong hệ toạ độ đã xoay
+   * `rot` quanh gốc canvas (điểm canvas = R(rot)·điểm cục bộ), tức đường nằm dọc cạnh nghiêng của widget. Vắng = đường thẳng trục như trước.
+   */
+  rot?: number;
 }
 
 export interface SnapInput {
@@ -133,6 +157,10 @@ export function snap(i: SnapInput): SnapResult {
   const at = (px: number, py: number): Rect => rotatedBounds({ ...i.moving, x: px, y: py });
   let b = at(x, y);
   if (i.alt) return { x, y, bounds: b, guides: [], spacings: [] };
+  if (i.guides && !i.shift) { // T-68: widget xiên (góc không bội 90°) gióng theo cạnh của widget cùng góc, trong hệ toạ độ đã xoay
+    const r = snapSameAngle(i, x, y, threshold);
+    if (r) return { ...r, bounds: at(r.x, r.y), spacings: [] };
+  }
 
   const lockedX = !!(i.shift && i.from && x === i.from.x && y !== i.from.y);
   const lockedY = !!(i.shift && i.from && y === i.from.y && x !== i.from.x);
@@ -189,6 +217,50 @@ export function snap(i: SnapInput): SnapResult {
     for (const e of equalSpacing(b, otherBounds, axis)) if (Math.abs(e.low - (axis === 'x' ? b.x : b.y)) <= EPS) spacings.push(e.spacing);
   }
   return { x, y, bounds: b, guides, spacings };
+}
+
+/** Hình chữ nhật của widget trong hệ toạ độ đã xoay −θ quanh gốc canvas: cạnh widget trở thành cạnh thẳng trục. */
+function localRect(l: SnapLayout, c: number, s: number): Rect {
+  const ax = l.x + (l.anchor?.x ?? 0.5) * l.width, ay = l.y + (l.anchor?.y ?? 0.5) * l.height;
+  const lx = ax * c + ay * s, ly = -ax * s + ay * c; // R(−θ)·A
+  return { x: l.x + lx - ax, y: l.y + ly - ay, width: l.width, height: l.height };
+}
+/**
+ * Gióng theo cạnh/tâm của các widget CÙNG góc xoay (T-68). Chỉ khi góc không bội 90° (bội 90° đã thẳng trục, `rotatedBounds` lo).
+ * Trả vị trí `layout.x, layout.y` đã hút và các đường gióng (có `rot`); null khi không có widget cùng góc hoặc không cạnh nào trong ngưỡng.
+ */
+function snapSameAngle(i: SnapInput, x: number, y: number, threshold: number): { x: number; y: number; guides: Guide[] } | null {
+  const th = normalizeAngle(i.moving.rotation);
+  if (th % 90 === 0) return null;
+  const [c, s] = cosSin(th);
+  const peers = i.others.map((o, k) => ({ o, k })).filter(({ o }) => Math.abs(normalizeAngle(o.rotation - th)) < 1e-6);
+  if (!peers.length) return null;
+  const targets = peers.map(({ o, k }) => ({ r: localRect(o, c, s), k }));
+  const mineAt = (px: number, py: number) => localRect({ ...i.moving, x: px, y: py }, c, s);
+  const m = mineAt(x, y);
+  let dl = [0, 0], found = false;
+  (['x', 'y'] as const).forEach((axis, ai) => {
+    let best: number | null = null;
+    for (const t of targets) for (const tl of lines(t.r, axis)) for (const ml of lines(m, axis)) {
+      const d = tl - ml;
+      if (Math.abs(d) <= threshold && (best === null || Math.abs(d) < Math.abs(best) - EPS)) best = d;
+    }
+    if (best !== null) { dl[ai] = best; found = true; }
+  });
+  if (!found) return null;
+  x += dl[0] * c - dl[1] * s; y += dl[0] * s + dl[1] * c; // vector cục bộ → canvas: R(θ)·d
+  const m2 = mineAt(x, y), guides: Guide[] = [];
+  for (const axis of ['x', 'y'] as const) {
+    const other = axis === 'x' ? 'y' : 'x', mySpan = lines(m2, other);
+    for (const t of targets) {
+      const ts = lines(t.r, other);
+      lines(m2, axis).forEach((ml, mi) => lines(t.r, axis).forEach((tv) => {
+        if (Math.abs(tv - ml) > EPS) return;
+        guides.push({ axis, pos: tv, from: Math.min(mySpan[0], ts[0]), to: Math.max(mySpan[2], ts[2]), kind: mi === 1 ? 'center' : 'edge', with: t.k, rot: th });
+      }));
+    }
+  }
+  return { x, y, guides };
 }
 
 /** Khoảng chồng nhau trên trục kia (để coi là "thẳng hàng"). */

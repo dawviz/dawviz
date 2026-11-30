@@ -45,7 +45,8 @@ In Advanced, with nothing selected, the **Frame size** part lets you type any **
 - **Move:** drag the widget. Or use the arrow keys for 1 point, Shift + arrow for 10 points.
 - **Resize:** drag the square handles on the corners and edges. Hold Alt to resize evenly around the centre. While resizing, the edge snaps to the edges and middle of the video frame, and to the edges and centres of other widgets.
 - **Drag a shared edge:** select two widgets whose edges touch (side by side, or one above the other) and a small handle appears on the shared edge. Drag it and one widget grows while the other shrinks, so their combined size stays the same. The edge also snaps to the video frame's edges and middle; hold Ctrl (⌘ on Mac) to turn snapping off. It only works for widgets that are not rotated or locked. The whole drag is one undo step.
-- **Rotate:** drag the round handle above the selection box. The angle steps by 15°; hold Shift to rotate freely. Double-click the round handle to go back to 0°.
+- **Rotate:** drag the round handle above the selection box. The angle steps by 15°; hold Shift to rotate freely. Hold Alt to rotate around the corner opposite the one nearest to where you pressed (that corner stays put). Double-click the round handle to go back to 0°.
+- **Guides for rotated widgets:** drag a rotated widget (an angle that is not a multiple of 90°) near another widget with the **same angle** and their edges and centres snap together; the guide runs along the tilted edge. Hold Alt while dragging to turn this off.
 - **Exact numbers:** in **Position and size**, X and Y are the top-left corner, W and H the width and height. Units are points on the design frame (on a frame 1,080 points wide, 540 is the middle), whatever your screen size or video resolution.
 
 With several widgets selected, you move and rotate them as a group; **Rotate group by** turns the group around its own centre.

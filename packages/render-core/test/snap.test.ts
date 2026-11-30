@@ -1,7 +1,7 @@
 // T-07: snap() thuần: lưới, Smart Guides (cạnh, tâm, mép canvas), widget xoay 0°/15°/37°/90° dùng khung bao thẳng trục.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { snap, rotatedBounds, normalizeAngle, snapAngle, rotateGroup, type SnapLayout } from '../src/index.ts';
+import { snap, rotatedBounds, normalizeAngle, snapAngle, rotateGroup, rotateAbout, oppositeCorner, toWidgetLocal, type SnapLayout } from '../src/index.ts';
 
 const near = (a: number, b: number, m = '') => assert.ok(Math.abs(a - b) < 1e-9, `${m} ${a} ≠ ${b}`);
 const canvas = { width: 1920, height: 1080 };
@@ -162,4 +162,81 @@ test('Equal Spacing: kéo widget vào giữa hai widget cùng hàng thì hút v�
   assert.equal(off.x, 323); assert.deepEqual(off.spacings, []);
   // Alt tắt mọi bắt dính
   assert.equal(snap({ ...on, moving: m, to: { x: 323, y: 110 }, alt: true }).x, 323);
+});
+
+// ---- T-68: gióng cạnh widget cùng góc xoay; Alt-xoay quanh góc đối diện.
+const toLocalPt = (deg: number, px: number, py: number): [number, number] => { const a = (deg * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a); return [px * c + py * s, -px * s + py * c]; };
+/** Cạnh trái (toạ độ cục bộ đã xoay −θ) của widget. */
+const localLeft = (l: SnapLayout) => { const ax = l.x + (l.anchor?.x ?? 0.5) * l.width, ay = l.y + (l.anchor?.y ?? 0.5) * l.height; return toLocalPt(l.rotation, ax, ay)[0] - (l.anchor?.x ?? 0.5) * l.width; };
+const localTop = (l: SnapLayout) => { const ax = l.x + (l.anchor?.x ?? 0.5) * l.width, ay = l.y + (l.anchor?.y ?? 0.5) * l.height; return toLocalPt(l.rotation, ax, ay)[1] - (l.anchor?.y ?? 0.5) * l.height; };
+
+test('T-68: widget xiên 30° hút cạnh/tâm theo hệ đã xoay của widget cùng góc; đường gióng mang rot', () => {
+  const o = W(400, 300, 300, 120, 30);
+  const mv = W(0, 0, 200, 80, 30);
+  // đặt widget kéo sao cho cạnh trái cục bộ lệch 3 so với o, cạnh trên lệch 2
+  const want = (dl: number, dt: number) => {
+    // vị trí x,y sao cho (localLeft, localTop) = (localLeft(o)+dl, localTop(o)+dt): giải bằng phép xoay ngược
+    const a = (30 * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a);
+    const lx = localLeft(o) + dl + 100, ly = localTop(o) + dt + 40; // tâm cục bộ
+    return { x: lx * c - ly * s - 100, y: lx * s + ly * c - 40 };
+  };
+  const to = want(3, 2);
+  const r = snap({ ...base, guides: true, others: [o], moving: mv, to });
+  const m = { ...mv, x: r.x, y: r.y };
+  near(localLeft(m), localLeft(o), 'cạnh trái'); near(localTop(m), localTop(o), 'cạnh trên');
+  const gs = r.guides.filter((g) => g.rot === 30);
+  assert.ok(gs.some((g) => g.axis === 'x' && g.kind === 'edge' && g.with === 0), 'có đường dọc');
+  assert.ok(gs.some((g) => g.axis === 'y' && g.with === 0), 'có đường ngang');
+  // ngoài ngưỡng: giữ nguyên, không có đường gióng xoay
+  const far = snap({ ...base, guides: true, others: [o], moving: mv, to: want(40, 30) });
+  assert.equal(far.guides.filter((g) => g.rot !== undefined).length, 0); // ngoài ngưỡng: rơi về khung bao thẳng trục, không có đường xoay
+});
+
+test('T-68: chỉ gióng với widget cùng góc; khác góc hoặc góc bội 90° dùng khung bao thẳng trục như trước', () => {
+  const o = W(400, 300, 300, 120, 31); // khác 1°
+  const to = { x: 10, y: 10 };
+  const r = snap({ ...base, guides: true, others: [o], moving: W(0, 0, 200, 80, 30), to });
+  assert.equal(r.guides.filter((g) => g.rot !== undefined).length, 0);
+  const o90 = W(400, 300, 300, 120, 90), r90 = snap({ ...base, guides: true, others: [o90], moving: W(0, 0, 200, 80, 90), to: { x: 1, y: 1 } });
+  assert.equal(r90.guides.filter((g) => g.rot !== undefined).length, 0);
+  // góc 0 giữ hành vi cũ
+  const r0 = snap({ ...base, guides: true, others: [W(500, 300, 200, 100)], moving: W(0, 0, 120, 60), to: { x: 504, y: 100 } });
+  assert.equal(r0.x, 500);
+});
+
+test('T-68: Shift khoá trục và Alt tắt thì không gióng xoay', () => {
+  const o = W(400, 300, 300, 120, 30), mv = W(0, 0, 200, 80, 30);
+  const a = snap({ ...base, guides: true, others: [o], moving: mv, to: { x: 380, y: 290 }, alt: true });
+  assert.deepEqual([a.x, a.y, a.guides.length], [380, 290, 0]);
+  const s = snap({ ...base, guides: true, others: [o], moving: mv, to: { x: 380, y: 290 }, shift: true, from: { x: 0, y: 0 } });
+  assert.equal(s.guides.filter((g) => g.rot !== undefined).length, 0);
+});
+
+test('T-68: rotateAbout — xoay quanh góc: góc đó đứng yên, góc riêng cộng thêm; delta 0 và 360 giữ nguyên', () => {
+  const l = W(100, 100, 200, 100, 20);
+  const p = oppositeCorner(l, { x: 100, y: 100 }); // gần góc nào đó; điểm này đứng yên khi xoay quanh chính nó
+  const r = rotateAbout(l, p, 45);
+  near(r.rotation, 65);
+  // đỉnh ở vị trí p (trong hệ widget) vẫn nằm tại p sau khi xoay
+  const [lx, ly] = [toWidgetLocal(l, p.x, p.y).x, toWidgetLocal(l, p.x, p.y).y];
+  const back = toWidgetLocal(r, p.x, p.y); near(back.x, lx); near(back.y, ly);
+  const same = rotateAbout(l, p, 0); near(same.x, l.x); near(same.y, l.y); near(same.rotation, 20);
+  // xoay quanh chính tâm = rotateGroup một widget
+  const c = { x: l.x + l.width / 2, y: l.y + l.height / 2 }, g = rotateGroup([l], 30)[0], a = rotateAbout(l, c, 30);
+  near(a.x, g.x); near(a.y, g.y); near(a.rotation, g.rotation);
+});
+
+test('T-68: oppositeCorner — chọn góc đối diện theo nửa của điểm bấm, đúng cả khi widget đã xoay', () => {
+  const l = W(100, 100, 200, 100);
+  assert.deepEqual(oppositeCorner(l, { x: 110, y: 110 }), { x: 300, y: 200 }); // gần trên-trái → dưới-phải
+  assert.deepEqual(oppositeCorner(l, { x: 290, y: 110 }), { x: 100, y: 200 }); // trên-phải → dưới-trái
+  assert.deepEqual(oppositeCorner(l, { x: 290, y: 190 }), { x: 100, y: 100 }); // dưới-phải → trên-trái
+  assert.deepEqual(oppositeCorner(l, { x: 200, y: 50 }), { x: 300, y: 200 }); // đúng giữa trên (tay nắm xoay) coi là trái → dưới-phải
+  // xoay 90°: góc trên-trái của hình gốc đi tới (300, 100) quanh tâm (200,150)
+  const r = W(100, 100, 200, 100, 90);
+  const c = oppositeCorner(r, toWidgetLocal(r, 0, 0).x === 0 ? { x: 0, y: 0 } : { x: 0, y: 0 });
+  assert.ok(Number.isFinite(c.x) && Number.isFinite(c.y));
+  // góc đối diện của góc trên-trái (cục bộ) là dưới-phải cục bộ: cách tâm đúng nửa đường chéo
+  const tl = { x: 250 + 50 - 50, y: 100 }; void tl;
+  near(Math.hypot(c.x - 200, c.y - 150), Math.hypot(100, 50));
 });

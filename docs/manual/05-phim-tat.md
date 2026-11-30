@@ -47,6 +47,7 @@ Khi đang gõ trong một ô nhập, các phím này dùng cho ô đó.
 | Giữ Ctrl khi đổi cỡ | Đổi cỡ không bắt dính |
 | Giữ Alt khi đổi cỡ | Đổi cỡ quanh tâm |
 | Giữ Shift khi xoay | Xoay tự do (không nhảy 15°) |
+| Giữ Alt khi xoay | Xoay quanh góc đối diện với góc gần chỗ bấm nhất (một widget) |
 | Nhấp đúp ô xoay | Về 0° |
 | V / P / B / M / L | Công cụ Chọn / Bút / Cọ / Chữ nhật / Elip |
 | Enter, Esc hoặc nhấp đúp (khi đang vẽ bằng Bút) | Kết thúc đường; nhấp lại điểm đầu để khép đường |

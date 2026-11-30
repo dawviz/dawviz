@@ -47,6 +47,7 @@ While you're typing in a field, these keys go to the field.
 | Hold Ctrl while resizing | Resize without snapping |
 | Hold Alt while resizing | Resize around the centre |
 | Hold Shift while rotating | Rotate freely (no 15° steps) |
+| Hold Alt while rotating | Rotate around the corner opposite the one nearest to where you pressed (one widget) |
 | Double-click the rotate handle | Back to 0° |
 | V / P / B / M / L | Select / Pen / Brush / Rectangle / Ellipse tool |
 | Enter, Esc or double-click (while drawing with the Pen) | End the path; click the first point again to close it |

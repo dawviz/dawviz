@@ -3,7 +3,7 @@
 // Render Core nên không bao giờ vào video xuất. Một màu cho cả lớp chỉnh sửa: token `guide` (D-55), khác mọi màu nhấn.
 // Mọi thay đổi đi qua `onLayouts` (một lệnh hoàn tác cho cả cử chỉ, lib/commands.ts patchLayouts).
 import { useContext, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { rotateGroup, rotatedBounds, snap, snapAngle, toWidgetLocal, type Guide, type SceneDocument, type Spacing, type WidgetLayout } from '@dawviz/render-core';
+import { oppositeCorner, rotateAbout, rotateGroup, rotatedBounds, snap, snapAngle, toWidgetLocal, type Guide, type SceneDocument, type Spacing, type WidgetLayout } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { GestureContext } from '../lib/storeReact.ts';
 import { HANDLES, hasCanvasFrame, hitTest, marqueeHits, pointerAngle, resizeShared, round, setAnchor, sharedEdges, snapEdge, snapResize, toCanvas, type Handle, type SharedEdge } from '../lib/editorGeometry.ts';
@@ -28,7 +28,7 @@ interface Props {
 type Drag =
   | { kind: 'move'; p0: Pt; primary: string; starts: Record<string, WidgetLayout>; moved: boolean }
   | { kind: 'resize'; handle: Handle; id: string; start: WidgetLayout }
-  | { kind: 'rotate'; ids: string[]; starts: Record<string, WidgetLayout>; pivot: [number, number]; a0: number }
+  | { kind: 'rotate'; ids: string[]; starts: Record<string, WidgetLayout>; pivot: [number, number]; a0: number; /** Alt (một widget): xoay quanh góc đối diện góc gần chỗ bấm nhất (T-68). */ alt?: { pivot: [number, number]; a0: number } }
   | { kind: 'anchor'; id: string; start: WidgetLayout }
   /** Cạnh chung của hai widget đang chọn (D-79): kéo thì bên này to ra, bên kia nhỏ lại. */
   | { kind: 'edge'; edge: SharedEdge; a: WidgetLayout; b: WidgetLayout }
@@ -83,7 +83,8 @@ export function EditorOverlay({ scene, cssWidth, selected, locked, onSelect, onL
     if (handle === 'rotate' && sel.length) {
       const ids = sel.map((w) => w.id), starts = Object.fromEntries(sel.map((w) => [w.id, w.layout]));
       const pivot: [number, number] = single ? toCanvas(single.layout, single.layout.anchor.x * single.layout.width, single.layout.anchor.y * single.layout.height) : groupCenter(sel.map((w) => w.layout));
-      begin({ kind: 'rotate', ids, starts, pivot, a0: pointerAngle(pivot, p) }, e); return;
+      const oc = single ? oppositeCorner(single.layout, p) : null, altPivot: [number, number] | null = oc ? [oc.x, oc.y] : null;
+      begin({ kind: 'rotate', ids, starts, pivot, a0: pointerAngle(pivot, p), ...(altPivot ? { alt: { pivot: altPivot, a0: pointerAngle(altPivot, p) } } : {}) }, e); return;
     }
     if (handle?.startsWith('edge:')) {
       const edge = shared[Number(handle.slice(5))], a = edge && byId.get(edge.a), b = edge && byId.get(edge.b);
@@ -145,7 +146,11 @@ export function EditorOverlay({ scene, cssWidth, selected, locked, onSelect, onL
       onLayouts({ [d.edge.a]: r.a, [d.edge.b]: r.b });
     } else if (d.kind === 'rotate') {
       const raw = pointerAngle(d.pivot, p) - d.a0;
-      if (d.ids.length === 1) {
+      if (d.ids.length === 1 && e.altKey && d.alt) { // Alt: quanh góc đối diện — góc đó đứng yên, tâm hình quay quanh nó
+        const s = d.starts[d.ids[0]], rot = Math.round(snapAngle(s.rotation + pointerAngle(d.alt.pivot, p) - d.alt.a0, { shift: e.shiftKey }));
+        const o = round(rotateAbout(s, { x: d.alt.pivot[0], y: d.alt.pivot[1] }, rot - s.rotation));
+        onLayouts({ [d.ids[0]]: { x: o.x, y: o.y, rotation: o.rotation } });
+      } else if (d.ids.length === 1) {
         const s = d.starts[d.ids[0]];
         onLayouts({ [d.ids[0]]: { rotation: Math.round(snapAngle(s.rotation + raw, { shift: e.shiftKey })) } });
       } else {
@@ -209,9 +214,9 @@ export function EditorOverlay({ scene, cssWidth, selected, locked, onSelect, onL
           {box && <rect x={box.x} y={box.y} width={box.width} height={box.height} fill="rgb(var(--guide))" fillOpacity={0.08} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" pointerEvents="none" data-testid="marquee" />}
           {groupBox && <rect x={groupBox.x} y={groupBox.y} width={groupBox.width} height={groupBox.height} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" pointerEvents="none" />}
           {sel.map((w) => <rect key={w.id} transform={transform(w.layout)} width={w.layout.width} height={w.layout.height} strokeWidth={1.5} vectorEffect="non-scaling-stroke" pointerEvents="none" />)}
-          {guides.g.map((g, i) => g.axis === 'x'
-            ? <line key={`g${i}`} x1={g.pos} x2={g.pos} y1={g.from} y2={g.to} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
-            : <line key={`g${i}`} y1={g.pos} y2={g.pos} x1={g.from} x2={g.to} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />)}
+          {guides.g.map((g, i) => g.axis === 'x' // `rot`: đường dọc cạnh nghiêng của widget cùng góc (T-68), vẽ trong hệ xoay quanh gốc canvas
+            ? <line key={`g${i}`} x1={g.pos} x2={g.pos} y1={g.from} y2={g.to} strokeWidth={1.5} vectorEffect="non-scaling-stroke" transform={g.rot ? `rotate(${g.rot})` : undefined} />
+            : <line key={`g${i}`} y1={g.pos} y2={g.pos} x1={g.from} x2={g.to} strokeWidth={1.5} vectorEffect="non-scaling-stroke" transform={g.rot ? `rotate(${g.rot})` : undefined} />)}
           {guides.s.map((s, i) => s.gaps.map(([a, b], j) => s.axis === 'x'
             ? <path key={`s${i}${j}`} d={`M${a} ${s.at}H${b}M${a} ${s.at - px(4)}V${s.at + px(4)}M${b} ${s.at - px(4)}V${s.at + px(4)}`} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
             : <path key={`s${i}${j}`} d={`M${s.at} ${a}V${b}M${s.at - px(4)} ${a}H${s.at + px(4)}M${s.at - px(4)} ${b}H${s.at + px(4)}`} strokeWidth={1.5} vectorEffect="non-scaling-stroke" />))}
