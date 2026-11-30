@@ -205,13 +205,13 @@
         "apps/web/src/lib/presetPack.ts",
         "locales/en.json#web.share."
       ],
-      "uiHash": "dba68cd989c4",
-      "viHash": "da6573c694e9",
-      "enHash": "5e105c7114c6",
+      "uiHash": "e030e0cb6e0c",
+      "viHash": "5b059d9fff80",
+      "enHash": "10ed05ac071a",
       "coverHashes": {
         "apps/web/src/components/ThemeSelect.tsx": "59f8201a72ab",
         "apps/web/src/components/VideoStyles.tsx": "ce1a34daac5c",
-        "locales/en.json#web.settings.": "abc072e87d51",
+        "locales/en.json#web.settings.": "eff2b48730c6",
         "locales/en.json#web.theme.": "05a823a18b7d",
         "locales/en.json#web.preset.": "e1d1d39254ad",
         "apps/web/src/components/SessionSettings.tsx": "c219b962dda8",
