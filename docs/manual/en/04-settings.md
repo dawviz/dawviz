@@ -14,6 +14,8 @@ These change the app only. The colours in the video come from the video style.
 
 **Print-proof frame (crop marks around the frames):** adds crop marks at the four corners of the preview, the Editor frame, the Settings sheet and the file drop zone, plus a size label on the preview, like a print proof. Off removes them everywhere. They are never part of the exported video.
 
+**Editor: keep the frame size when the properties panel is widened:** on (default), widening the Properties panel in the Editor tab does not shrink the frame; what no longer fits scrolls sideways in the middle area. Off makes the frame shrink to the space left.
+
 ## Device latency
 
 Sound always reaches you a little late through speakers or headphones, and the browser can only guess how late. If the picture in Preview doesn't line up with the sound (common with wireless headphones), measure the offset of the device you are using.

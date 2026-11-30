@@ -314,6 +314,7 @@
   "web.notices.summary": "{n, plural, other {# cảnh báo}}",
   "web.settings.appearance": "Giao diện ứng dụng",
   "web.settings.stage": "Sân khấu",
+  "web.settings.holdStage": "Chỉnh sửa: giữ cỡ khung khi kéo rộng bảng thuộc tính (vùng giữa cuộn ngang)",
   "web.settings.proof": "Khung bản in thử (dấu cắt quanh các khung)",
   "web.editor.title": "Chỉnh sửa",
   "web.drop.empty": "Chưa có dự án",

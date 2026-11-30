@@ -141,11 +141,11 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "3ecdffe822e5",
+      "uiHash": "abe802477822",
       "viHash": "297e1c3e73e4",
       "enHash": "9d8eb3cf5ebb",
       "coverHashes": {
-        "apps/web/src/components/Editor.tsx": "3d38a39ce721",
+        "apps/web/src/components/Editor.tsx": "6e9415a8e8f1",
         "apps/web/src/components/EditorOverlay.tsx": "6637611f3304",
         "apps/web/src/components/StylePanel.tsx": "2315a68da217",
         "locales/en.json#web.editor.": "41667ee453e5",
@@ -205,13 +205,13 @@
         "apps/web/src/lib/presetPack.ts",
         "locales/en.json#web.share."
       ],
-      "uiHash": "dba68cd989c4",
-      "viHash": "da6573c694e9",
-      "enHash": "5e105c7114c6",
+      "uiHash": "e030e0cb6e0c",
+      "viHash": "5b059d9fff80",
+      "enHash": "10ed05ac071a",
       "coverHashes": {
         "apps/web/src/components/ThemeSelect.tsx": "59f8201a72ab",
         "apps/web/src/components/VideoStyles.tsx": "ce1a34daac5c",
-        "locales/en.json#web.settings.": "abc072e87d51",
+        "locales/en.json#web.settings.": "eff2b48730c6",
         "locales/en.json#web.theme.": "05a823a18b7d",
         "locales/en.json#web.preset.": "e1d1d39254ad",
         "apps/web/src/components/SessionSettings.tsx": "c219b962dda8",
@@ -238,7 +238,7 @@
         "apps/web/src/components/LayerTimeline.tsx",
         "apps/web/src/components/DrawLayer.tsx"
       ],
-      "uiHash": "09225bf9255a",
+      "uiHash": "df7be2119aa5",
       "viHash": "6a77e5d9e89c",
       "enHash": "3c76fe09c67d",
       "coverHashes": {
@@ -246,7 +246,7 @@
         "apps/web/src/lib/undoKeys.ts": "07c2c99f5cf4",
         "apps/web/src/components/EditorOverlay.tsx": "6637611f3304",
         "apps/web/src/lib/numberInput.ts": "8e27c53523c3",
-        "apps/web/src/components/Editor.tsx": "3d38a39ce721",
+        "apps/web/src/components/Editor.tsx": "6e9415a8e8f1",
         "apps/web/src/components/KeyframeTimeline.tsx": "82277bf7d57f",
         "apps/web/src/components/Splitter.tsx": "7ae82f8548cb",
         "apps/web/src/components/LayerTimeline.tsx": "7ab2276816da",

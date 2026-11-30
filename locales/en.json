@@ -314,6 +314,7 @@
   "web.notices.summary": "{n, plural, one {# warning} other {# warnings}}",
   "web.settings.appearance": "App appearance",
   "web.settings.stage": "Stage",
+  "web.settings.holdStage": "Editor: keep the frame size when the properties panel is widened (the area scrolls sideways)",
   "web.settings.proof": "Print-proof frame (crop marks around the frames)",
   "web.editor.title": "Editor",
   "web.drop.empty": "No project yet",
