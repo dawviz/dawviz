@@ -89,6 +89,8 @@ Widget **Hạt** phát ra các hạt nhỏ mỗi khi có nốt. Hạt chỉ ph�
 
 Muốn tàn lửa chậm và nhiều hơn: tăng Số hạt và Tuổi thọ, giảm Tốc độ. Muốn tia lửa nhanh: tăng Tốc độ, giảm Tuổi thọ. Trên nền sáng như phong cách Paper, nhớ chọn màu đậm vì mặc định của "Một màu" là trắng. Các bộ hạt dựng sẵn (lửa, khói, sương, tuyết…) sẽ có ở bản sau để bạn khỏi phải tự đặt thông số.
 
+Ô **Chia sẻ thành preset…** ở đầu mục **Thiết lập** của widget Hạt tải về bộ thông số hạt này thành một gói `.dawviz-preset.zip` (cách điền như ở trang Cài đặt). Người nhận mở gói bằng ô dấu cộng và được một widget Hạt mới.
+
 ## Bản nhạc
 
 Widget **Bản nhạc** viết nốt của dự án thành bản nhạc khuông đôi; nốt đang phát sáng và phóng to. Cách dùng và mọi thiết lập: [Bản nhạc](09-ban-nhac.md).
@@ -328,7 +330,7 @@ Kiểu trong **Thư viện của tôi** hiện thành một nhóm riêng cuối 
 
 Chọn widget Piano roll (hoặc bấm **Chỉnh hình thức nốt** khi chưa chọn gì) để đổi cách vẽ nốt:
 
-- **Bộ dựng sẵn:** Neon, Thanh bo tròn, Phẳng, Chỉ viền. Chọn một bộ rồi chỉnh tiếp nếu muốn.
+- **Bộ dựng sẵn:** Neon, Thanh bo tròn, Phẳng, Chỉ viền. Chọn một bộ rồi chỉnh tiếp nếu muốn. Cuối mục có **Chia sẻ thành preset…** để tải riêng kiểu nốt đang dùng thành gói `.dawviz-preset.zip`.
 - **Màu:** theo màu track, một màu tuỳ chọn, theo cao độ, hoặc theo cường độ đánh. Khi chọn **Theo cao độ** hoặc **Theo cường độ**, tick **Dải màu riêng** để tự chọn hai màu đầu và cuối: **Màu nốt thấp nhất** và **Màu nốt cao nhất** (theo dải cao độ đang hiện), hoặc **Màu nốt nhẹ nhất** và **Màu nốt mạnh nhất**; nốt ở giữa lấy màu pha giữa hai màu đó. Bỏ tick thì về cách tô sẵn có (theo cao độ: mỗi tên nốt C, C#, D… một màu; theo cường độ: màu track sáng hơn khi đánh mạnh).
 - **Độ đục**, **Độ dày nốt**, **Bo góc**, **Độ dày viền** (Nâng cao), **Độ đục khi chờ** (Nâng cao: độ đục của nốt chưa tới hoặc đã qua).
 - **Dải cao độ:** **Vừa nội dung** lấy theo nốt thấp nhất và cao nhất của các track (nên một track ít nốt sẽ được phóng to); **Tuỳ chọn** (mặc định, A0–C8, đủ 88 phím) có hai ô **Nốt thấp nhất** và **Nốt cao nhất** hiện tên nốt. Kéo lên hoặc xuống trên ô để đổi từng nửa cung (giữ Shift để đổi nhanh, Alt để chậm), hoặc bấm vào ô rồi gõ tên nốt như `C2`, `C#3`, `Db4` hay số MIDI từ 0 đến 127. Nút **88 phím**, **76 phím** (E1–G7), **61 phím** (C2–C7) và **Toàn dải (0–127)** chọn nhanh các dải thường dùng (toàn dải là từ C-1 tới G9). Nốt nằm ngoài khoảng bị cắt. Tệp preset lưu dải này bằng số MIDI (`pitchMin`, `pitchMax`).

@@ -83,7 +83,8 @@ import { parseInWorker } from './lib/parseInWorker.ts';
 import { AssetsContext, decodeImage, loadFontBytes, type SessionAsset } from './lib/assetsRuntime.ts';
 import { acceptAsset, type AssetMeta } from './lib/sessionAssets.ts';
 import { BUNDLED_FONTS } from '@dawviz/render-core';
-import { buildCollectionPack, buildPresetPack, presetFileName as packFileName, readCollectionPack, readPresetPack, PresetPackError } from './lib/presetPack.ts';
+import { SharePreset } from './components/SharePreset.tsx';
+import { buildCollectionPack, buildPresetPack, presetFileName as packFileName, readCollectionPack, readPresetPack, PresetPackError, type PresetPayload } from './lib/presetPack.ts';
 import { EASE_LIBRARY_KEY, addSavedEase, parseEaseLibrary } from './lib/graphEditor.ts';
 import { referencedAssets } from './lib/sessionAssets.ts';
 import { createScratch } from './lib/scratchCanvas.ts';
@@ -610,6 +611,8 @@ export function App() {
     const bytes = await buildPresetPack(info, { kind: 'scene', scene: { ...sc, presetName: info.name.trim().slice(0, 60) } }, await Promise.all(files.map(async (a) => ({ name: a.meta.name, bytes: await bytesOf(a.file) }))));
     downloadBytes(bytes, packFileName(info.name));
   };
+  // Chia sẻ một kiểu nốt / hạt thành gói .dawviz-preset.zip (T-24): không kèm tài nguyên (kiểu nốt và hạt không dùng ảnh/phông của phiên).
+  const shareKind = (payload: PresetPayload) => async (info: { name: string; author: string; license: string; description: string }) => { downloadBytes(await buildPresetPack(info, payload), packFileName(info.name)); };
   const [presetStatus, setPresetStatus] = useState<string | null>(null);
   const onPickUserPreset = (id: string) => {
     const pr = userPresets.find((x) => x.id === id); if (!pr) return;
@@ -767,10 +770,11 @@ export function App() {
   const lookSection = (n: number) => (
     <InspectorSection key="look" n={n} id="look" title={i18n.t('web.section.look')} more={more('look', elookEdited)}>
       {epiano
-        ? <StylePanel style={estyle} keyboard={ekeyboard} onStyle={(n2) => erun((d) => Cmds.patchNoteStyle(d, n2.base))} onKeyboard={(n2) => erun((d) => Cmds.patchKeyboard(d, n2))} lanes={lanes} laneInfo={laneChoices} advanced={showAdv('look')} notePresets={NOTE_PRESETS} onNotePreset={(id) => erun((d) => Cmds.applyNotePreset(d, noteStylePreset(id), id))}
+        ? <><StylePanel style={estyle} keyboard={ekeyboard} onStyle={(n2) => erun((d) => Cmds.patchNoteStyle(d, n2.base))} onKeyboard={(n2) => erun((d) => Cmds.patchKeyboard(d, n2))} lanes={lanes} laneInfo={laneChoices} advanced={showAdv('look')} notePresets={NOTE_PRESETS} onNotePreset={(id) => erun((d) => Cmds.applyNotePreset(d, noteStylePreset(id), id))}
             pitchRange={{ value: Cmds.pitchRangeOf(epiano.properties), reference: epianoRef && typeof epianoRef.pitchRangeMode === 'string' ? { mode: epianoRef.pitchRangeMode as 'FIT_CONTENT' | 'CUSTOM', min: Number(epianoRef.pitchMin), max: Number(epianoRef.pitchMax) } : undefined, onChange: (v) => erun((d) => Cmds.setPitchRange(d, v)) }}
             reference={ref} keyboardRef={(edoc.propsRef[epiano.id] as { keyboard?: { enabled?: boolean } } | undefined)?.keyboard?.enabled}
             playhead={{ scrollMode: epiano.properties.scrollMode, scrollModeRef: epianoRef?.scrollMode as 'SCROLL' | 'PAGE' | undefined, onScrollMode: (m) => erun((d) => Cmds.setScrollMode(d, m)), visibleSeconds: epiano.properties.visibleSeconds, visibleSecondsRef: typeof epianoRef?.visibleSeconds === 'number' ? epianoRef.visibleSeconds : undefined, onVisibleSeconds: (v) => erun((d) => Cmds.setVisibleSeconds(d, v)), page: { unit: epiano.properties.pageUnit, bars: epiano.properties.pageBars, reveal: epiano.properties.revealAhead, unitRef: epianoRef?.pageUnit as 'SECONDS' | 'BARS' | undefined, barsRef: typeof epianoRef?.pageBars === 'number' ? epianoRef.pageBars : undefined, revealRef: typeof epianoRef?.revealAhead === 'number' ? epianoRef.revealAhead : undefined, onUnit: (u) => erun((d) => Cmds.setPageProp(d, 'pageUnit', u)), onBars: (n) => erun((d) => Cmds.setPageProp(d, 'pageBars', n)), onReveal: (s) => erun((d) => Cmds.setPageProp(d, 'revealAhead', s)) }, ratio: epiano.properties.playheadPositionRatio, visible: epiano.properties.playheadVisible, visibleRef: (edoc.propsRef[epiano.id] as { playheadVisible?: boolean } | undefined)?.playheadVisible, reference: playheadRef, onChange: (r) => erun((d) => Cmds.setPlayheadRatio(d, r)), onVisible: (v) => erun((d) => Cmds.setPlayheadVisible(d, v)) }} />
+          <div className="mt-2"><SharePreset kind="note-style" defaultName="" onShare={shareKind({ kind: 'note-style', style: estyle.base })} /></div></>
         : <p className="text-xs text-muted">{i18n.t('web.look.noPiano')}</p>}
     </InspectorSection>
   );
@@ -798,6 +802,7 @@ export function App() {
     const edited = advancedEdited(w, w.properties as Record<string, unknown>, reference);
     return (
       <InspectorSection key="settings" n={n} id="settings" title={i18n.t('web.section.settings')} more={more('settings', edited)}>
+        {w.type === 'PARTICLES' && <div className="mb-2"><SharePreset kind="particle" defaultName={w.name ?? ''} onShare={shareKind({ kind: 'particle', properties: w.properties as Record<string, unknown> })} /></div>}
         <WidgetSettings widget={w} advanced={showAdv('settings')} disabled={locked} reference={reference} onProps={(patch) => erun((d) => Cmds.patchWidgetProps(d, w.id, patch))}
           tracks={loaded?.ast.tracks.map((t) => ({ index: t.index, name: t.name }))} onTracks={(mode, idx) => erun((d) => Cmds.setWidgetTracks(d, w.id, mode, idx))} lanes={laneChoices}
           onAnimate={(path, a) => erun((d) => Cmds.editWidgetAnimation(d, { [w.id]: { animate: { [path]: a } } }))} />

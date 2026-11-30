@@ -82,6 +82,7 @@ dawviz/
 │     │  │  ├─ Select.tsx
 │     │  │  ├─ SessionSettings.tsx
 │     │  │  ├─ SettingsSearch.tsx
+│     │  │  ├─ SharePreset.tsx
 │     │  │  ├─ SliderField.tsx
 │     │  │  ├─ Splitter.tsx
 │     │  │  ├─ Stage.tsx
@@ -288,6 +289,7 @@ dawviz/
 │     │  ├─ confirmDialog.test.tsx
 │     │  ├─ pianoRollLook.test.tsx
 │     │  ├─ setup.ts
+│     │  ├─ sharePreset.test.tsx
 │     │  └─ textStyles.test.tsx
 │     ├─ DESIGN.md
 │     ├─ index.html
@@ -2460,6 +2462,15 @@ function SettingsSearchBox()   // Ô tìm: Esc xoá chữ (và không lọt ra E
 function SearchEmpty()   // Dòng "Không có thiết lập nào khớp" cuối bảng: hiện khi đang tìm mà không mục nào trong cùng bảng có kết quả.
 ```
 
+#### `apps/web/src/components/SharePreset.tsx`
+
+"Chia sẻ thành preset…" (T-24): biểu mẫu dùng chung cho cột Phong cách video (cả khung), mục Hình thức (kiểu nốt), thư viện easing (đường cong) và Thiết lập hạt.
+
+```text
+function SharePreset({ onShare, defaultName, kind }: { onShare(info: PresetInfo): Promise<void>; defaultName: string; /** Loại preset (kiểu nốt, đường cong, hạt): thêm hậu tố vào data-testid để nhiều nút cùng hiện không trùng. */ kind?: string })   // "Chia sẻ thành preset" (T-24, CUSTOMIZATION §6.2): biểu mẫu tại chỗ (tên, tác giả, giấy phép SPDX bắt buộc, m…
+const AUTHOR_KEY
+```
+
 #### `apps/web/src/components/SliderField.tsx`
 
 Dòng thông số số dùng chung cho mọi bảng (REQ-UI-15, D-57): nhãn | ô số kéo được | nút ↺.
@@ -3895,6 +3906,7 @@ const packAssetName = (m: Pick<AssetMeta, 'id' | 'name'>) =>   // Tên tệp tà
 const parsePackAssetName = (n: string) =>
 function referencedAssets(scene: WidgetsLike): string[]   // Ảnh mà scene dùng, kể cả ảnh trong precomp (D-69).
 function missingAssets(scene: WidgetsLike, have: ReadonlySet<string>): string[]
+function missingFonts(scene: SceneDocument, sessionFamilies: Iterable<string>): string[]   // Họ phông mà scene dùng (kể cả trong precomp) nhưng chưa nạp vào phiên: không phải phông đóng gói và không có …
 ```
 
 #### `apps/web/src/lib/settingsSearch.ts`
@@ -4481,6 +4493,7 @@ type SpectrumOut
 - `apps/web/test/components.test.tsx`
 - `apps/web/test/confirmDialog.test.tsx`
 - `apps/web/test/pianoRollLook.test.tsx`
+- `apps/web/test/sharePreset.test.tsx`
 - `apps/web/test/textStyles.test.tsx`
 - `packages/expr/test/expr.test.ts`
 - `packages/render-core/test/animate-scale.test.ts`
@@ -4537,4 +4550,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2081 ký hiệu công khai -->
+<!-- 11 thư mục src, 2084 ký hiệu công khai -->
