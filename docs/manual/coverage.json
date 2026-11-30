@@ -73,15 +73,15 @@
         "locales/en.json#web.comp.styleApplied",
         "locales/en.json#web.preset.paste"
       ],
-      "uiHash": "ffde7150c403",
-      "viHash": "c14cd7a0e753",
-      "enHash": "61f2bf1cff66",
+      "uiHash": "64fc1b766349",
+      "viHash": "c112883cf296",
+      "enHash": "0775013ada6c",
       "coverHashes": {
         "apps/web/src/components/Transport.tsx": "be55054850a6",
         "apps/web/src/components/VideoStyles.tsx": "ce1a34daac5c",
         "apps/web/src/components/AudioPanel.tsx": "11547f9d52e7",
         "apps/web/src/components/TrackPanel.tsx": "ae75cba2ca51",
-        "apps/web/src/components/Stage.tsx": "6b8d74b8cb33",
+        "apps/web/src/components/Stage.tsx": "b49dbbaed63b",
         "locales/en.json#web.audio.": "833abe622053",
         "locales/en.json#web.track": "679422632b29",
         "locales/en.json#web.brightness.": "0cf9c6022fb9",
@@ -205,9 +205,9 @@
         "apps/web/src/lib/presetPack.ts",
         "locales/en.json#web.share."
       ],
-      "uiHash": "6868f86a0e00",
-      "viHash": "c9aa0ab76086",
-      "enHash": "6419f31b72b5",
+      "uiHash": "dba68cd989c4",
+      "viHash": "da6573c694e9",
+      "enHash": "5e105c7114c6",
       "coverHashes": {
         "apps/web/src/components/ThemeSelect.tsx": "59f8201a72ab",
         "apps/web/src/components/VideoStyles.tsx": "ce1a34daac5c",
@@ -220,7 +220,7 @@
         "locales/en.json#web.latency.": "fcb231e3ca77",
         "apps/web/src/lib/session.ts": "47a9a04d5209",
         "apps/web/src/lib/assetsRuntime.ts": "1175970574d8",
-        "apps/web/src/lib/presetPack.ts": "1b5c1c101deb",
+        "apps/web/src/lib/presetPack.ts": "65fdd9df18c3",
         "locales/en.json#web.share.": "f17d0658590c"
       }
     },
@@ -261,11 +261,11 @@
         "locales/en.json#web.export",
         "apps/web/src/lib/pngSequence.ts"
       ],
-      "uiHash": "573c25fa13f8",
-      "viHash": "b69debe12358",
-      "enHash": "6a84e1c44f73",
+      "uiHash": "0c432ea5a678",
+      "viHash": "91cc59634b4f",
+      "enHash": "5c0cc4f6bd54",
       "coverHashes": {
-        "apps/web/src/components/ExportDialog.tsx": "50b8280dd62d",
+        "apps/web/src/components/ExportDialog.tsx": "8e6d1e782368",
         "locales/en.json#web.export": "f9c2e010fe45",
         "apps/web/src/lib/pngSequence.ts": "2f21f016ccdb"
       }
