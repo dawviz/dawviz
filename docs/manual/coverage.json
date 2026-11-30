@@ -141,7 +141,7 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "3da386ab463b",
+      "uiHash": "c12250db4062",
       "viHash": "7e47c908e785",
       "enHash": "a0654b2c2f20",
       "coverHashes": {
@@ -175,7 +175,7 @@
         "packages/render-core/src/spectrum.ts": "6a857180db47",
         "packages/render-core/src/textAnimator.ts": "1749e3f50679",
         "packages/render-core/src/image.ts": "314b9694a52b",
-        "apps/web/src/lib/sessionAssets.ts": "9b7eaf90f2e1",
+        "apps/web/src/lib/sessionAssets.ts": "4b7d4b364be5",
         "locales/en.json#web.asset.": "dffd9c37b639",
         "apps/web/src/components/LayerTimeline.tsx": "7ab2276816da",
         "apps/web/src/lib/layerTimeline.ts": "d310694f5b96",
