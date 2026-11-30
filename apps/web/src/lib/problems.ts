@@ -1,7 +1,7 @@
 // Lỗi/cảnh báo của thư viện → chuỗi đã dịch theo mã (REQ-I18N-04). Thông điệp gốc của thư viện chỉ là "chi tiết kỹ thuật".
 import type { I18n } from '@dawviz/i18n';
 
-export interface Problem { kind: 'error' | 'warning'; code: string; text: string; technical?: string; cosmetic?: boolean }
+export interface Problem { kind: 'error' | 'warning'; code: string; text: string; technical?: string; cosmetic?: boolean; /** WARN_PRESET_FONT_MISSING: họ phông bị thiếu, để ẩn cảnh báo khi phông đã được nạp vào phiên. */ family?: string }
 
 /** Cảnh báo KHÔNG làm đổi hình người dùng thấy: chỉ là xấp xỉ đường cong automation, automation chưa đọc (độ sáng nền mặc định
  *  là đều nhau, không dùng automation), thông tin xác nhận (tempo đọc từ tệp, tempo do chính người dùng ghi đè),
@@ -23,5 +23,6 @@ export function describeProblem(i18n: Pick<I18n, 'has' | 't'>, kind: 'error' | '
   const text = i18n.has(key) ? i18n.t(key, flat(details)) : (message ?? code);
   const p: Problem = { kind, code, text, technical: message && message !== text ? message : undefined };
   if (kind === 'warning' && COSMETIC_WARNINGS.has(code)) p.cosmetic = true;
+  if (kind === 'warning' && code === 'WARN_PRESET_FONT_MISSING' && typeof details?.value === 'string') p.family = details.value;
   return p;
 }

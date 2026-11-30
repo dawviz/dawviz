@@ -64,7 +64,7 @@ DAW Visualizer: trình duyệt đọc tệp dự án DAW (Ableton `.als/.alp`, R
 
 ```bash
 npm install                      # cần mạng; Node >= 22.18
-npm test                         # parser 113 + render-core 292 + expr 7 + logic web 399 + docs-site 6 + công cụ 7 (số 2026-11-24, xem PROGRESS §3)
+npm test                         # parser 177 + render-core 416 + expr 8 + logic web 479 + docs-site 6 + công cụ 21 + thành phần 165 (số 2026-11-30, xem PROGRESS §3)
 npm run test:components          # Vitest (thành phần React) — cần npm install
 npm run test:tools               # skill dawviz khớp app: SKILL.md, preset mẫu, api.md, gui.md (D-70)
 npm run typecheck && npm run build

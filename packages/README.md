@@ -14,7 +14,7 @@ Monorepo các package ES module độc lập, không phụ thuộc bên ngoài (
 | `@dawviz/expr` | ngôn ngữ biểu thức an toàn cho thuộc tính (AD-13, T-29): tokenizer + parser Pratt viết tay, danh sách trắng, cây closure, giới hạn bước; không `eval` |
 | `@dawviz/i18n` | đa ngôn ngữ: danh mục JSON (`locales/`), `{tham_số}`, số nhiều, dự phòng, chọn locale; hướng dẫn đóng góp: `docs/I18N.md` |
 
-`npm run bundle` (hoặc `node scripts/bundle.mjs`, từ gốc monorepo) → `dist/dawviz-parser.bundle.js` (một file ES module cho Worker). `npm run test:parser` → 66 test. `npm run i18n:check` kiểm danh mục ngôn ngữ. `node bin/dawparse.mjs <file> [--json] [--inventory] [--tempo BPM] [--files thư_mục] [--schema s.json] [--ref ref.mid]`. Demo trình duyệt: `apps/parser-lab/`. Tài liệu: `docs/parser/` (xem `docs/README.md`).
+`npm run bundle` (hoặc `node scripts/bundle.mjs`, từ gốc monorepo) → `dist/dawviz-parser.bundle.js` (một file ES module cho Worker). `npm run test:parser` → 177 test (12 tự bỏ qua khi thiếu tệp mẫu). `npm run i18n:check` kiểm danh mục ngôn ngữ. `node bin/dawparse.mjs <file> [--json] [--inventory] [--tempo BPM] [--files thư_mục] [--schema s.json] [--ref ref.mid]`. Demo trình duyệt: `apps/parser-lab/`. Tài liệu: `docs/parser/` (xem `docs/README.md`).
 
 ## API
 ```js
