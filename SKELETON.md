@@ -89,6 +89,7 @@ dawviz/
 │     │  │  ├─ SettingsSearch.tsx
 │     │  │  ├─ SharePreset.tsx
 │     │  │  ├─ SliderField.tsx
+│     │  │  ├─ SongFold.tsx
 │     │  │  ├─ Splitter.tsx
 │     │  │  ├─ Stage.tsx
 │     │  │  ├─ StatusIcon.tsx
@@ -311,7 +312,8 @@ dawviz/
 │     │  ├─ pianoRollLook.test.tsx
 │     │  ├─ setup.ts
 │     │  ├─ sharePreset.test.tsx
-│     │  └─ textStyles.test.tsx
+│     │  ├─ textStyles.test.tsx
+│     │  └─ uiPolish.test.tsx
 │     ├─ DESIGN.md
 │     ├─ index.html
 │     ├─ package.json
@@ -2657,6 +2659,15 @@ Dòng thông số số dùng chung cho mọi bảng (REQ-UI-15, D-57): nhãn | �
 function SliderField({ id, label, value, min, max, step, hardMin, hardMax, disabled, describedBy, reset, onChange }: { id: string; label: string; value: number; min: number; max: number; step: number; hardMin?: number; hardMax?: number; disabled?: boolean; describedBy?: string; reset?: number; onChange(v: number): void })   // `disabled` + `describedBy`: khoá ô, nối với chú thích lý do. `reset`: giá trị tham chiếu (bộ dựng sẵn đang ch…
 ```
 
+#### `apps/web/src/components/SongFold.tsx`
+
+Gập chi tiết mục "Bài" ở chế độ Nâng cao (1.0): mặc định gập, dòng tóm tắt hiện tên tệp âm thanh và độ lệch. Mẫu `details` + `.disclosure` như tempo-fold.
+
+```text
+function songSummary(t: (k: string, v?: Record<string, string | number>) => string, audioName: string | null, offsetMs: number): string   // Dòng tóm tắt: tên tệp âm thanh (hoặc "Chưa có âm thanh") và độ lệch khi khác 0. Hàm thuần để test.
+function SongFold({ audioName, offsetMs, children }: { audioName: string | null; offsetMs: number; children: ReactNode })
+```
+
 #### `apps/web/src/components/Splitter.tsx`
 
 Thanh chia panel (DESIGN.md "Panel đổi cỡ", mẫu WAI-ARIA Window Splitter): kéo để đổi cỡ, nhấp đúp về cỡ mặc định,
@@ -2806,7 +2817,7 @@ const hasWidgetSettings   // Widget nào có mục Thiết lập.
 const placeholderNames = (type: string) =>   // Tên chỗ giữ dùng được trong mẫu của widget: riêng của widget trước, rồi chỗ giữ chung (T-73).
 interface TrackChoice
 interface WidgetSettingsProps
-function WidgetSettings({ widget, advanced, disabled, reference, onProps, tracks, onTracks, onTrackRanges, lanes = [], onAnimate }: WidgetSettingsProps)
+function WidgetSettings({ widget, advanced, disabled, reference, onProps, tracks, onTracks, onTrackRanges, lanes = [], onAnimate, onResetAll, atDefaults }: WidgetSettingsProps)
 ```
 
 #### `apps/web/src/i18n/I18nProvider.tsx`
@@ -3128,6 +3139,9 @@ const renameWidget = (d: Doc, widgetId: string, name: string | null) =>   // Đ�
 const setWidgetTracks = (d: Doc, widgetId: string, mode: 'ALL' | 'MANUAL', indices: number[]) =>   // Chọn track cho một widget (T-73): `ALL` = mọi track đang hiện, `MANUAL` = chỉ các track có chỉ số trong `indi…
 const setWidgetTrackRanges = (d: Doc, widgetId: string, ranges: readonly TrackRange[]) =>   // Đổi tập track theo đoạn của widget (T-52, `WidgetSpec.trackRanges`). Rỗng = bỏ hẳn trường (widget theo `track…
 const patchWidgetProps = (d: Doc, widgetId: string, patch: Record<string, unknown>) =>   // Đổi một số thuộc tính (`properties`) của widget.
+const widgetResetProps = (scene: SceneDocument, w: WidgetSpec) =>   // Thuộc tính mặc định của loại widget này trong scene hiện tại (Bản nhạc: mực theo màu nền khung, như lúc thêm …
+const widgetAtDefaults = (scene: SceneDocument, w: WidgetSpec) =>   // Widget đã ở mặc định của loại (thuộc tính bằng mặc định và không còn hoạt hình thuộc tính): nút "Đặt lại cả w…
+const resetWidgetProps = (d: Doc, widgetId: string) =>   // "Đặt lại cả widget" (1.0): đưa MỌI thuộc tính riêng của widget về mặc định của loại, bỏ hoạt hình của các thu…
 const patchTextRef = (d: Doc, widgetId: string, field: string, next: TextRef, path: string) =>   // Đổi ghi đè kiểu chữ của một chỗ chữ (T-72). `path` là thuộc tính vừa đổi: kéo/gõ liên tiếp cùng thuộc tính gộ…
 type TextStylesKind   // Đổi bộ kiểu chữ của scene ("Lưu thành kiểu mới", "Cập nhật kiểu", chọn một kiểu từ Thư viện của tôi: chép vào…
 const setTextStyles = (d: Doc, styles: TextStyleSet, widgetId: string, field: string, ref: TextRef, kind: TextStylesKind) =>
@@ -4513,6 +4527,7 @@ Chiều rộng khung xem trước (px), tính theo chỗ còn lại thực sự 
 
 ```text
 const STAGE_CHROME   // `proof`: Xem trước có khung bản in thử; `plain`: không có (dòng bộ chọn tỉ lệ riêng); `editor`: thẻ Chỉnh sửa…
+const STAGE_MIN_WIDTH   // Sàn bề rộng khung (px). Hạ từ 280 xuống 200 (1.0): khung dọc 9:16 vẫn thu nhỏ được khi người dùng mở rộng Tim…
 const TRANSPORT_WRAP   // Thanh phát xuống hai hàng khi khung hẹp hơn `below` px (container query 34 rem trong index.css); hàng thêm ca…
 const TRANSPORT_WRAP_DURATION   // Hẹp hơn nữa (container query 22,5 rem): độ dài bài xuống thêm một dòng dưới thanh tua (T-128), cao thêm `extr…
 function fitStageWidth(o: { availW: number; availH: number; aspect: number; chrome: number; extra: number }): number   // Hàm thuần: rộng nhất sao cho khối sân khấu vừa cả chiều ngang lẫn chiều dọc.
@@ -4775,6 +4790,7 @@ type SpectrumOut
 - `apps/web/test/pianoRollLook.test.tsx`
 - `apps/web/test/sharePreset.test.tsx`
 - `apps/web/test/textStyles.test.tsx`
+- `apps/web/test/uiPolish.test.tsx`
 - `packages/expr/test/expr.test.ts`
 - `packages/render-core/test/animate-scale.test.ts`
 - `packages/render-core/test/animation.test.ts`
@@ -4836,4 +4852,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2210 ký hiệu công khai -->
+<!-- 11 thư mục src, 2216 ký hiệu công khai -->

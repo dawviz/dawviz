@@ -73,9 +73,9 @@
         "locales/en.json#web.comp.styleApplied",
         "locales/en.json#web.preset.paste"
       ],
-      "uiHash": "01aa7a2e452b",
-      "viHash": "afd8ab6ad757",
-      "enHash": "df427e98616c",
+      "uiHash": "d95f359d3550",
+      "viHash": "5c99e1d92c15",
+      "enHash": "105a6b1edbad",
       "coverHashes": {
         "apps/web/src/components/Transport.tsx": "be55054850a6",
         "apps/web/src/components/VideoStyles.tsx": "1827d4bbb847",
@@ -86,7 +86,7 @@
         "locales/en.json#web.track": "679422632b29",
         "locales/en.json#web.brightness.": "0cf9c6022fb9",
         "locales/en.json#web.styles.": "30148f821b5e",
-        "locales/en.json#web.song.": "450cd586901d",
+        "locales/en.json#web.song.": "54a79f8c8c35",
         "locales/en.json#web.loop": "8c94626e4227",
         "apps/web/src/components/TempoPanel.tsx": "32ea85e734b1",
         "locales/en.json#web.tempo.": "019df55f4650",
@@ -141,9 +141,9 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "8a55019cb7fb",
-      "viHash": "55e9c78a60c9",
-      "enHash": "a6ac11a9dff2",
+      "uiHash": "c7d37650580e",
+      "viHash": "a5854a2b4b61",
+      "enHash": "3eda39b7ea0a",
       "coverHashes": {
         "apps/web/src/components/Editor.tsx": "4324f2f7ea9e",
         "apps/web/src/components/EditorOverlay.tsx": "6637611f3304",
@@ -155,8 +155,8 @@
         "locales/en.json#web.playhead.": "a9aab88bc783",
         "apps/web/src/components/TextPanel.tsx": "b34cb7993b1e",
         "locales/en.json#web.text.": "078c1ecc2e8e",
-        "apps/web/src/components/WidgetSettings.tsx": "e78887263918",
-        "locales/en.json#web.ws.": "6d84464c5b47",
+        "apps/web/src/components/WidgetSettings.tsx": "5cc71cf042c0",
+        "locales/en.json#web.ws.": "15b2dd7c9d00",
         "apps/web/src/components/TimeSections.tsx": "aa30f2bb1dd2",
         "apps/web/src/components/TimeField.tsx": "4627c46c0bf7",
         "locales/en.json#web.vis.": "97d170e1550e",
@@ -296,12 +296,12 @@
         "locales/en.json#web.widget.",
         "locales/en.json#web.tonic."
       ],
-      "uiHash": "ba617ddd5dc5",
+      "uiHash": "a1b2b2f6be4b",
       "viHash": "216c8437a483",
       "enHash": "5724e204947a",
       "coverHashes": {
-        "apps/web/src/components/WidgetSettings.tsx": "e78887263918",
-        "locales/en.json#web.ws.": "6d84464c5b47",
+        "apps/web/src/components/WidgetSettings.tsx": "5cc71cf042c0",
+        "locales/en.json#web.ws.": "15b2dd7c9d00",
         "locales/en.json#web.widget.": "331b9b16accd",
         "locales/en.json#web.tonic.": "2b1a6b41c82b"
       }

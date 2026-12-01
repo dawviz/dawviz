@@ -5,7 +5,8 @@ import { useLayoutEffect, useState, type RefObject } from 'react';
 /** Chiều cao cố định (px) của phần quanh canvas trong khối sân khấu: dòng thông số, dòng thời gian, khoảng cách, thanh phát. */
 /** `proof`: Xem trước có khung bản in thử; `plain`: không có (dòng bộ chọn tỉ lệ riêng); `editor`: thẻ Chỉnh sửa (chưa tính bàn đệm và dòng chữ phụ). */
 export const STAGE_CHROME = { proof: 135, plain: 134, editor: 88 } as const;
-const MIN_WIDTH = 280;
+/** Sàn bề rộng khung (px). Hạ từ 280 xuống 200 (1.0): khung dọc 9:16 vẫn thu nhỏ được khi người dùng mở rộng Timeline/Thuộc tính, thay vì kẹt ở cỡ lớn và bắt vùng giữa cuộn. */
+export const STAGE_MIN_WIDTH = 200;
 /** Thanh phát xuống hai hàng khi khung hẹp hơn `below` px (container query 34 rem trong index.css); hàng thêm cao `extra` px. */
 export const TRANSPORT_WRAP = { below: 546, extra: 32 } as const;
 /** Hẹp hơn nữa (container query 22,5 rem): độ dài bài xuống thêm một dòng dưới thanh tua (T-128), cao thêm `extra` px. */
@@ -18,7 +19,7 @@ export function fitStageWidth(o: { availW: number; availH: number; aspect: numbe
   const w = fit(o.chrome);
   // Khung hẹp → thanh phát hai hàng, cao thêm: tính lại với phần cao đó (chỉ thu nhỏ, không bao giờ phóng to).
   const w2 = w < TRANSPORT_WRAP.below ? Math.min(w, fit(o.chrome + TRANSPORT_WRAP.extra)) : w;
-  return Math.max(MIN_WIDTH, w2 < TRANSPORT_WRAP_DURATION.below ? Math.min(w2, fit(o.chrome + TRANSPORT_WRAP.extra + TRANSPORT_WRAP_DURATION.extra)) : w2);
+  return Math.max(STAGE_MIN_WIDTH, w2 < TRANSPORT_WRAP_DURATION.below ? Math.min(w2, fit(o.chrome + TRANSPORT_WRAP.extra + TRANSPORT_WRAP_DURATION.extra)) : w2);
 }
 
 /** `stage` là phần tử bọc khối sân khấu; chỗ còn lại theo chiều dọc = phần vùng cuộn dưới mép trên của nó

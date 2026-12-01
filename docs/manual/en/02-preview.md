@@ -42,7 +42,7 @@ The **Song** section on the right shows the file name, format, length, tempo, nu
 
 ### Tempo
 
-In Advanced, the tempo table sits in the collapsible **Edit tempo** part of the **Song** section: click to open it. It opens by itself when the file has no tempo or you have set your own.
+In Advanced, the **Song** section keeps its details folded: you see one summary line (the audio file name, plus the offset when it is not 0; "No audio" before you load audio). Click that line to open the song facts, **Load audio** and **Offset**; finding a setting opens it too. The tempo table sits in the collapsible **Edit tempo** part inside; it opens by itself when the file has no tempo or you have set your own. In Basic, the **Song** section shows everything as before.
 
 If the file has no tempo (some MIDI files), the app uses 120 BPM for now and says so in the **Song** section; type the real tempo in the **BPM** box and press **Apply tempo**. The song is read again with the new tempo and your other settings stay. **Use the file's tempo** removes the tempo you set.
 
