@@ -1,7 +1,7 @@
 // T-53: FFT, dải log, đỉnh/RMS; kết quả không phụ thuộc cách chia khối.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeMono, createSpectralAccumulator, fft, frameAt, u8ToDb, dbToU8, DEFAULT_ANALYSIS, type AudioFeatures } from '../src/index.ts';
+import { analyzeMono, analyzeStereo, createSpectralAccumulator, fft, frameAt, u8ToDb, dbToU8, DEFAULT_ANALYSIS, type AudioFeatures } from '../src/index.ts';
 
 const SR = 48000;
 const sine = (hz: number, sec: number, amp = 0.5) => Float32Array.from({ length: Math.round(SR * sec) }, (_, i) => amp * Math.sin(2 * Math.PI * hz * i / SR));
@@ -52,6 +52,23 @@ test('kết quả không phụ thuộc cách chia khối', () => {
     const r = a.finish();
     assert.equal(r.frames, whole.frames, `chunk ${chunk}`); assert.deepEqual(r.spectrum, whole.spectrum); assert.deepEqual(r.peak, whole.peak); assert.deepEqual(r.rms, whole.rms);
   }
+});
+
+test('stereo: scopeL/scopeR không phụ thuộc cách chia khối; mono L = R; phổ như trộn mono', () => {
+  const n = Math.round(SR * 0.9), l = new Float32Array(n), r = new Float32Array(n);
+  for (let i = 0; i < n; i++) { l[i] = 0.7 * Math.sin(i * 0.03) + 0.05 * Math.sin(i * 1.1); r[i] = -0.4 * Math.sin(i * 0.05); }
+  const whole = analyzeStereo(l, r, SR);
+  assert.equal(whole.scopeL!.length, whole.scope!.length); assert.equal(whole.scopeR!.length, whole.scope!.length);
+  assert.ok(Math.max(...whole.scopeL!) > 70 && Math.max(...whole.scopeR!) < 55 && Math.max(...whole.scopeR!) > 30, 'kênh trái biên độ ≈ 0,7, kênh phải ≈ 0,4');
+  const mixed = new Float32Array(n); for (let i = 0; i < n; i++) mixed[i] = (l[i] + r[i]) * 0.5;
+  const ref = analyzeMono(mixed, SR); assert.deepEqual(whole.spectrum, ref.spectrum); assert.deepEqual(whole.peak, ref.peak); assert.deepEqual(whole.scope, ref.scope);
+  for (const chunk of [1, 333, 4096, 100000]) {
+    const a = createSpectralAccumulator(SR);
+    for (let p = 0; p < n; p += chunk) a.pushStereo(l.subarray(p, Math.min(n, p + chunk)), r.subarray(p, Math.min(n, p + chunk)));
+    const g = a.finish();
+    assert.deepEqual(g.scopeL, whole.scopeL, `L khối ${chunk}`); assert.deepEqual(g.scopeR, whole.scopeR, `R khối ${chunk}`); assert.deepEqual(g.scope, whole.scope); assert.deepEqual(g.spectrum, whole.spectrum);
+  }
+  const m = analyzeMono(l, SR); assert.deepEqual(m.scopeL, m.scopeR); assert.deepEqual(m.scopeL, m.scope);
 });
 
 test('bảng rỗng (không mẫu) và frameAt', () => {

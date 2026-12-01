@@ -7,7 +7,7 @@
 // widget (lồng được: `lines.played.x`…). Thuộc tính bật/tắt và lựa chọn (chuỗi không phải màu: kiểu chữ, căn lề, chế độ…) animate theo bậc
 // (`kind: 'discrete'`: giữ rồi đổi đúng tại keyframe). Piano Roll nhận một danh sách đường dẫn riêng (`PIANO_PATHS`: tỉ lệ thời gian, vạch phát,
 // bàn phím, kiểu nốt chung) — phần cấu trúc (dải cao độ, chế độ trang, kiểu nốt theo track) không animate. Bản nhạc chỉ nhận `layout.*`, `opacity`,
-// `scale` (đổi thuộc tính bản nhạc phải dựng lại trong Worker). Mọi loại widget còn nhận `effects.blur|brightness|contrast|saturate|hue|vignette` (T-34a).
+// `scale` (đổi thuộc tính bản nhạc phải dựng lại trong Worker). Mọi loại widget còn nhận `effects.blur|brightness|contrast|saturate|hue|vignette` (T-34a) và `effects.reflect.opacity` (T-106).
 import { activeNotes, notesInRange, type TrackIndex } from './notes.ts';
 import { barPosAt, hudOf, shown } from './hud.ts';
 import { isLaneId, laneUnit } from './glow.ts';
@@ -18,7 +18,7 @@ import { DEFAULT_NOTE_STYLE, sanitizeStyle, type NoteStyle } from './style.ts';
 import { EASINGS, interpolate, parseEase, type EaseSpec } from './motion.ts';
 import { ExprError, colorToHex, compile, isFiniteValue, type Budget, type Compiled, type ExprErrorCode } from '@dawviz/expr';
 import { keyTimeSec } from './keyframes.ts';
-import { EFFECT_LIMITS, EFFECT_NUMBER_KEYS, NEUTRAL_EFFECTS, type EffectNumberKey, type WidgetEffects } from './effects.ts';
+import { DEFAULT_REFLECT, EFFECT_LIMITS, EFFECT_NUMBER_KEYS, NEUTRAL_EFFECTS, type EffectNumberKey, type WidgetEffects } from './effects.ts';
 import { strHash } from './particles.ts';
 import { normalizeAngle } from './snap.ts';
 import { HEX_COLOR } from './color.ts';
@@ -131,6 +131,7 @@ export function animatablePaths(type: WidgetType): Map<string, AnimKind> {
   out.set('opacity', 'number');
   out.set('scale', 'number');
   for (const k of EFFECT_NUMBER_KEYS) out.set(`effects.${k}`, 'number'); // hiệu ứng lớp (T-34a)
+  out.set('effects.reflect.opacity', 'number'); // phản chiếu (0.15.0, T-106)
   if (type === 'PIANO_ROLL') for (const [p, k] of PIANO_PATHS) out.set(p, k);
   else if (type === 'NOTATION') for (const [p, k] of NOTATION_PATHS) out.set(p, k);
   else leaves(widgetDefaults(type), [], out);
@@ -320,6 +321,7 @@ function animValue(a: Animation, kind: AnimKind, c: BindCtx, w: WidgetSpec, path
 function baseValue(w: WidgetSpec, path: string): KeyValue {
   if (path === 'opacity') return 1;
   if (path === 'scale') return 100;
+  if (path === 'effects.reflect.opacity') return w.effects?.reflect?.opacity ?? DEFAULT_REFLECT.opacity;
   if (path.startsWith('effects.')) { const k = path.slice(8) as EffectNumberKey; return (w.effects ?? NEUTRAL_EFFECTS)[k] as number; }
   let v: unknown = path.startsWith('layout.') ? (w.layout as unknown as Obj)[path.slice(7)] : w.properties;
   if (!path.startsWith('layout.')) for (const k of path.split('.')) v = isObj(v) ? v[k] : undefined;
@@ -344,6 +346,9 @@ export function resolveAnimated(w: WidgetSpec, c: BindCtx, canvas: SceneDocument
       if (!Number.isFinite(n)) continue;
       const lim = f === 'x' ? [-dw, 2 * dw] : f === 'y' ? [-dh, 2 * dh] : f === 'width' ? [1, 4 * dw] : f === 'height' ? [1, 4 * dh] : [-360, 360];
       layout = { ...layout, [f]: f === 'rotation' ? normalizeAngle(Math.min(lim[1], Math.max(lim[0], n))) : Math.min(lim[1], Math.max(lim[0], n)) };
+    } else if (path === 'effects.reflect.opacity') { // bật phản chiếu mặc định nếu lớp chưa có (animate đồng nghĩa muốn có)
+      const n = Number(v), r = effects?.reflect ?? DEFAULT_REFLECT;
+      if (Number.isFinite(n)) effects = { ...(effects ?? NEUTRAL_EFFECTS), reflect: { ...r, opacity: Math.min(1, Math.max(0, n)) } };
     } else if (path.startsWith('effects.')) { // hiệu ứng lớp (T-34a): ghép vào bản sao của widget, kẹp theo giới hạn
       const k = path.slice(8) as EffectNumberKey, n = Number(v);
       if (Number.isFinite(n)) effects = { ...(effects ?? NEUTRAL_EFFECTS), [k]: Math.min(EFFECT_LIMITS[k][1], Math.max(EFFECT_LIMITS[k][0], n)) };

@@ -438,6 +438,7 @@ dawviz/
 │  │  │  ├─ thumbnail.ts
 │  │  │  ├─ types.ts
 │  │  │  ├─ typography.ts
+│  │  │  ├─ vectorscope.ts
 │  │  │  ├─ visibility.ts
 │  │  │  └─ widgetMotion.ts
 │  │  ├─ test/
@@ -486,6 +487,7 @@ dawviz/
 │  │  │  ├─ stems.test.ts
 │  │  │  ├─ textAnimator.test.ts
 │  │  │  ├─ typography.test.ts
+│  │  │  ├─ vectorscope.test.ts
 │  │  │  ├─ visibility.test.ts
 │  │  │  └─ widgetmotion.test.ts
 │  │  ├─ package.json
@@ -989,6 +991,7 @@ function fft(re: Float64Array, im: Float64Array): void   // FFT cơ số 2 tại
 interface SpectralAccumulator
 function createSpectralAccumulator(sampleRate: number, opt: AnalysisOptions = {}): SpectralAccumulator   // Bộ cộng dồn theo khối: kết quả KHÔNG phụ thuộc cách chia khối (khung `i` luôn dùng mẫu [i·hop − N/2, i·hop + …
 const analyzeMono = (mono: Float32Array, sampleRate: number, opt?: AnalysisOptions) =>   // Chạy một lần trên cả bài (test, so sánh bit).
+const analyzeStereo = (left: Float32Array, right: Float32Array, sampleRate: number, opt?: AnalysisOptions) =>   // Như `analyzeMono` nhưng cho PCM stereo (trái/phải riêng): cùng bảng phổ như trộn mono rồi phân tích, thêm `sc…
 const frameAt = (f: AudioFeatures, sec: number) =>   // Chỉ số khung ứng với thời điểm `sec` của TỆP ÂM THANH (kẹp trong bảng); −1 khi `sec` < 0 hoặc bảng rỗng.
 ```
 
@@ -1164,9 +1167,11 @@ Hiệu ứng lớp (T-34a, ANIMATION-CATALOG §11 và §12): bộ lọc màu/là
 
 ```text
 interface EffectFlash   // Loé sáng đều theo nhịp: độ sáng tăng `amount` (0..1 → tới ×3) ở đầu mỗi vòng rồi tắt dần.
+interface EffectReflect   // Phản chiếu (0.15.0, T-106): bản lật dọc của cả lớp dưới mép dưới widget, độ đục giảm tuyến tính từ `opacity` …
 interface WidgetEffects
 const EFFECT_LIMITS
 const NEUTRAL_EFFECTS
+const DEFAULT_REFLECT
 const DEFAULT_FLASH
 const EFFECT_NUMBER_KEYS   // Các trường số animate được (đường dẫn `effects.<tên>`).
 type EffectNumberKey
@@ -1328,6 +1333,7 @@ re-export * from './placeholders.ts'
 re-export * from './visibility.ts'
 re-export * from './audioFeatures.ts'
 re-export * from './spectrum.ts'
+re-export * from './vectorscope.ts'
 re-export * from './musicAnalysis.ts'
 re-export * from './background.ts'
 re-export * from './particles.ts'
@@ -2095,6 +2101,21 @@ function textWidth(content: string | readonly TextSpan[], style: TextStyle, meas
 function templateSpans(template: string, values: Readonly<Record<string, PV>>, valueStyle?: TextRef): TextSpan[]   // Mẫu chữ → các đoạn: chữ cố định theo kiểu dòng, giá trị của chỗ giữ theo `valueStyle` (vắng/rỗng = cùng kiểu)…
 ```
 
+#### `packages/render-core/src/vectorscope.ts`
+
+Widget Vectorscope / goniometer (T-105, 0.15.0): mỗi mẫu (L, R) của bảng `scopeL`/`scopeR` (audioFeatures.ts) thành một điểm
+
+```text
+type VectorscopeStyle
+const VECTORSCOPE_STYLES
+interface VectorscopeProps
+const DEFAULT_VECTORSCOPE
+function vectorscopePoints(p: Pick<VectorscopeProps, 'trailMs' | 'gain'>, audio: Derived['audio'], t: number, side: number): Float64Array   // Các điểm (x, y) theo pt trong khung vuông cạnh `side`, tâm (0, 0), từ CŨ tới MỚI. Rỗng khi chưa có âm thanh ở…
+function stereoAt(audio: Derived['audio'], t: number, sec = 0.4):    // Số đo stereo trong cửa sổ `sec` (mặc định 400 ms) kết thúc tại t: tương quan L/R (−1…1; 1 = mono, −1 = ngược …
+function vectorscopePrims(p: VectorscopeProps, W: number, H: number, audio: Derived['audio'], t: number): Primitive[]
+const vectorscopeRenderer
+```
+
 #### `packages/render-core/src/visibility.ts`
 
 Khoảng hiển thị theo thời gian của widget và phase của bài (T-81, SRS REQ-GRAPHICS-14). Hàm thuần, không phụ thuộc DOM/AST.
@@ -2313,7 +2334,7 @@ function EditorOverlay({ scene, cssWidth, selected, locked, onSelect, onLayouts,
 
 #### `apps/web/src/components/EffectsSection.tsx`
 
-Mục "Hiệu ứng" của một widget (T-34a): bộ lọc màu và làm mờ cả lớp, tối góc, loé sáng theo nhịp. Giá trị tĩnh; muốn đổi theo thời gian hoặc theo nhạc
+Mục "Hiệu ứng" của một widget (T-34a): bộ lọc màu và làm mờ cả lớp, tối góc, loé sáng theo nhịp, phản chiếu (0.15.0). Giá trị tĩnh; muốn đổi theo thời gian hoặc theo nhạc
 
 ```text
 function EffectsSection({ n, value, disabled, supported = canvasFilterSupported(), onChange }: { n: number; value: WidgetEffects | undefined; disabled?: boolean; supported?: boolean; onChange(v: WidgetEffects | null, key?: string): void })
@@ -4111,7 +4132,7 @@ function filterByQuery<T>(items: readonly T[], label: (x: T) => string, q: strin
 
 #### `apps/web/src/lib/spectrumClient.ts`
 
-Client phân tích phổ (T-53): gửi PCM mono sang Worker từng khối (chờ ack, bộ nhớ tạm ~4 MB), có bộ đệm theo định danh tệp (SHA-256).
+Client phân tích phổ (T-53): gửi PCM sang Worker từng khối (mono: một mảng; stereo: trái + phải, T-105; chờ ack, bộ nhớ tạm ~8 MB), có bộ đệm theo định danh tệp (SHA-256).
 
 ```text
 interface SpectrumWorkerLike
@@ -4587,7 +4608,7 @@ type PsdOut
 
 #### `apps/web/src/workers/spectrum.worker.ts`
 
-Worker phân tích phổ (T-53): nhận PCM mono theo khối, cộng dồn bảng đặc trưng (FFT 2048, dải log) rồi trả về một lần. Không giữ PCM.
+Worker phân tích phổ (T-53): nhận PCM theo khối (mono, hoặc trái + phải khi tệp stereo — T-105), cộng dồn bảng đặc trưng (FFT 2048, dải log) rồi trả về một lần. Không giữ PCM.
 
 ```text
 type SpectrumIn
@@ -4756,6 +4777,7 @@ type SpectrumOut
 - `packages/render-core/test/stems.test.ts`
 - `packages/render-core/test/textAnimator.test.ts`
 - `packages/render-core/test/typography.test.ts`
+- `packages/render-core/test/vectorscope.test.ts`
 - `packages/render-core/test/visibility.test.ts`
 - `packages/render-core/test/widgetmotion.test.ts`
 - `test/als.test.js`
@@ -4772,4 +4794,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2177 ký hiệu công khai -->
+<!-- 11 thư mục src, 2189 ký hiệu công khai -->

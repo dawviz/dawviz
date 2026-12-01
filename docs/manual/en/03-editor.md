@@ -160,6 +160,18 @@ For both: **Bars** (8 to 256) and **Colour**. In Advanced there is also:
 
 To get a shape at some other angle you can also drag the rotate handle of the whole widget; **Angle** here turns the line without turning the frame.
 
+## Vectorscope (0.15.0)
+
+The **Vectorscope** widget draws the **left/right stereo picture** of the sound: each sample is one point, so mono music shows as an upright line, sound only in the left ear leans to the left, only in the right ear leans to the right, and the wider the sound the more the picture spreads sideways. You need to load stereo audio in the Preview tab (a mono file gives the upright line). With no audio the widget draws nothing except the **Square frame** and **Crosshair** if you turn them on. The picture follows the project's **Audio offset** and always sits in a square in the middle of the widget.
+
+Its settings are split into the groups **Style**, **Colour** and **Frame**:
+
+- **Style:** **Line** joins the samples with a solid stroke, **Dots** only dots each sample. **Trail length (ms)** (10 to 500, default 60) is how much of the sound just played is drawn; the older part fades. **Gain** (0.5 to 8, default 2) enlarges the picture; at 1 a full-scale mono sound reaches the edge of the frame.
+- **Colour** (more in Advanced): **Colour**, **Line width** (for Dots, the dot size), **Opacity**, **Glow**.
+- **Frame** (Advanced): **Square frame** draws a thin border, **Crosshair** draws two faint axes.
+
+Two new placeholders work in any text: `{correlation}` (the left/right correlation over the last 400 ms, from −1 to 1: 1 is mono, 0 is two unrelated channels or silence, −1 is out of phase) and `{width}` (the stereo width from 0 to 1: 0 is mono, 0.5 is one channel only, 1 is out of phase), both with two decimals; see [Placeholders](08-placeholders.md).
+
 ## Key
 
 When no widget is selected, the **Key** section lets you pick the song's key note (C to B). With a key set, `{bass}` shows the **scale degree** of the bass note (1, ♭2, 2, … 7); without one it shows note names.
@@ -170,9 +182,9 @@ Select a widget and open **Motion** to give it an entrance, an exit and a repeat
 
 ## Effects
 
-Select a widget and open **Effects** to adjust the whole layer at once: **Blur**, **Brightness**, **Contrast**, **Saturation**, **Hue shift**, **Dark corners** (a black shade from the edges inward, inside the widget's frame) and **Flash on the beat** (brightness jumps at the start of each beat and fades; set **Flash strength** and **Flash every**). With every box at its default the widget has no effect. It works for every kind of widget; each change to a box is one **Undo** step.
+Select a widget and open **Effects** to adjust the whole layer at once: **Blur**, **Brightness**, **Contrast**, **Saturation**, **Hue shift**, **Dark corners** (a black shade from the edges inward, inside the widget's frame) **Flash on the beat** (brightness jumps at the start of each beat and fades; set **Flash strength** and **Flash every**) and **Reflection** (0.15.0: a vertically flipped copy of the whole layer under the widget's bottom edge, fading out; set **Opacity**, **Length** as a share of the widget's height and **Gap** below the edge, negative to overlap the widget). For a rotated layer the reflection still flips along the screen's vertical, about the bottom of the layer's bounding box. With every box at its default the widget has no effect. It works for every kind of widget; each change to a box is one **Undo** step.
 
-A browser that cannot draw blur and colour filters (Safari) skips them and the section says so; dark corners and flash still work. To change brightness or blur over time or with the music, ask an AI agent or edit the preset to animate `effects.brightness`, `effects.blur`… (see [AI agent](11-ai-agent.md)).
+A browser that cannot draw blur and colour filters (Safari) skips them and the section says so; dark corners, flash and reflection still work. To change brightness or blur over time or with the music, ask an AI agent or edit the preset to animate `effects.brightness`, `effects.blur`… (see [AI agent](11-ai-agent.md)).
 
 ## Timeline & keyframes
 

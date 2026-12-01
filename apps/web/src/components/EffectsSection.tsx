@@ -1,6 +1,6 @@
-// Mục "Hiệu ứng" của một widget (T-34a): bộ lọc màu và làm mờ cả lớp, tối góc, loé sáng theo nhịp. Giá trị tĩnh; muốn đổi theo thời gian hoặc theo nhạc
+// Mục "Hiệu ứng" của một widget (T-34a): bộ lọc màu và làm mờ cả lớp, tối góc, loé sáng theo nhịp, phản chiếu (0.15.0). Giá trị tĩnh; muốn đổi theo thời gian hoặc theo nhạc
 // thì animate đường dẫn `effects.<tên>` (preset JSON hoặc AI agent).
-import { DEFAULT_FLASH, EFFECT_LIMITS, NEUTRAL_EFFECTS, isNeutralEffects, type EffectNumberKey, type WidgetEffects } from '@dawviz/render-core';
+import { DEFAULT_FLASH, DEFAULT_REFLECT, EFFECT_LIMITS, NEUTRAL_EFFECTS, isNeutralEffects, type EffectNumberKey, type WidgetEffects } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { canvasFilterSupported } from '../lib/canvasFilter.ts';
 import { InspectorSection, ResetButton } from './Inspector.tsx';
@@ -17,7 +17,11 @@ export function EffectsSection({ n, value, disabled, supported = canvasFilterSup
   const { i18n } = useI18n();
   const cur = value ?? NEUTRAL_EFFECTS;
   const put = (patch: Partial<WidgetEffects>, key: string) => { const next = { ...cur, ...patch }; onChange(isNeutralEffects(next) ? null : next, key); };
-  const f = cur.flash;
+  const f = cur.flash, rf = cur.reflect ?? null;
+  /** Ba ô của Phản chiếu: [khoá, nhãn, hệ số hiển thị, đơn vị, giới hạn, khoảng kéo]. */
+  const RF: readonly ['opacity' | 'length' | 'gap', number, string, readonly [number, number], [number, number]][] = [
+    ['opacity', 100, '%', L.reflectOpacity, [0, 100]], ['length', 100, '%', L.reflectLength, [5, 100]], ['gap', 1, 'pt', L.reflectGap, [-50, 200]],
+  ];
   return (
     <InspectorSection n={n} id="effects" title={i18n.t('web.effects.title')}>
       {!supported && <p className="text-xs leading-snug text-muted" role="status" data-testid="effects-unsupported">{i18n.t('web.effects.unsupported')}</p>}
@@ -49,6 +53,17 @@ export function EffectsSection({ n, value, disabled, supported = canvasFilterSup
           </div>
         </>
       )}
+      <label className="flex items-center gap-2 text-xs text-muted"><input type="checkbox" checked={!!rf} disabled={disabled} data-testid="effects-reflect" onChange={(e) => put({ reflect: e.target.checked ? { ...DEFAULT_REFLECT } : null }, 'reflect')} />{i18n.t('web.effects.reflect')}</label>
+      {rf && RF.map(([k, scale, unit, [lo, hi], range]) => {
+        const label = i18n.t(`web.effects.reflect.${k}`);
+        return (
+          <div key={k} className={row}>
+            <span className="min-w-0 break-words leading-tight">{label}</span>
+            <NumberField label={label} value={Math.round(rf[k] * scale * 100) / 100} spec={{ min: lo * scale, max: hi * scale, step: 1, units: { [unit]: 1 } }} range={range} disabled={disabled} testId={`effects-reflect-${k}`} onChange={(v) => put({ reflect: { ...rf, [k]: v / scale } }, `reflect.${k}`)} />
+            <ResetButton label={label} changed={rf[k] !== DEFAULT_REFLECT[k]} disabled={disabled} onReset={() => put({ reflect: { ...rf, [k]: DEFAULT_REFLECT[k] } }, `reflect.${k}`)} />
+          </div>
+        );
+      })}
     </InspectorSection>
   );
 }

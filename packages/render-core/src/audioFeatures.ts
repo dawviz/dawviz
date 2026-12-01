@@ -18,6 +18,8 @@ export interface AudioFeatures {
   peak: Uint8Array; rms: Uint8Array;
   /** Dạng sóng thu nhỏ cho Oscilloscope (T-53): trung bình mỗi `scopeStep` mẫu, −127…127 (≈ 4 kHz). Vắng ở bảng cũ. */
   scope?: Int8Array; scopeRate?: number;
+  /** Dạng sóng thu nhỏ từng kênh trái/phải (T-105, Vectorscope): cùng `scopeRate`, cùng quy tắc trung bình mỗi bước, cùng độ dài với `scope`. Tệp mono: L = R. Vắng ở bảng cũ. */
+  scopeL?: Int8Array; scopeR?: Int8Array;
 }
 /** Tốc độ mẫu (Hz) xấp xỉ của bảng dạng sóng thu nhỏ. */
 export const SCOPE_RATE = 4000;
@@ -62,7 +64,14 @@ export function fft(re: Float64Array, im: Float64Array): void {
   }
 }
 
-export interface SpectralAccumulator { push(mono: Float32Array): void; finish(): AudioFeatures }
+const growI8 = (a: Int8Array) => { const g = new Int8Array(a.length * 2); g.set(a); return g; };
+export interface SpectralAccumulator {
+  /** PCM mono (tệp mono): kênh trái = phải = `mono`. */
+  push(mono: Float32Array): void;
+  /** PCM stereo: phổ/đỉnh/RMS tính trên (L + R) / 2 ở Float32 (đúng như trộn mono), còn `scopeL`/`scopeR` giữ riêng từng kênh. `left` và `right` cùng độ dài. */
+  pushStereo(left: Float32Array, right: Float32Array): void;
+  finish(): AudioFeatures;
+}
 
 /**
  * Bộ cộng dồn theo khối: kết quả KHÔNG phụ thuộc cách chia khối (khung `i` luôn dùng mẫu [i·hop − N/2, i·hop + N/2), ngoài tệp là 0),
@@ -84,13 +93,16 @@ export function createSpectralAccumulator(sampleRate: number, opt: AnalysisOptio
   let total = 0;
   // Dạng sóng thu nhỏ: trung bình từng nhóm `scopeStep` mẫu theo vị trí TUYỆT ĐỐI (không phụ thuộc cách chia khối).
   const scopeStep = Math.max(1, Math.round(sampleRate / SCOPE_RATE));
-  let scope = new Int8Array(4096), sn = 0, sacc = 0, scnt = 0;
-  const scopePush = (mono: Float32Array) => {
+  // Ba bảng cùng nhịp (mid, trái, phải), mỗi bảng 1 byte/mẫu ≈ 4 kB/s mỗi bảng: bài 10 phút ≈ 2,4 MB mỗi bảng.
+  let scope = new Int8Array(4096), scopeL = new Int8Array(4096), scopeR = new Int8Array(4096), sn = 0, sacc = 0, saccL = 0, saccR = 0, scnt = 0;
+  const q8 = (v: number) => Math.max(-127, Math.min(127, Math.round(v * 127)));
+  const scopePush = (mono: Float32Array, l: Float32Array, r: Float32Array) => {
     for (let i = 0; i < mono.length; i++) {
-      sacc += mono[i];
+      sacc += mono[i]; saccL += l[i]; saccR += r[i];
       if (++scnt === scopeStep) {
-        if (sn === scope.length) { const g = new Int8Array(scope.length * 2); g.set(scope); scope = g; }
-        scope[sn++] = Math.max(-127, Math.min(127, Math.round((sacc / scopeStep) * 127))); sacc = 0; scnt = 0;
+        if (sn === scope.length) { scope = growI8(scope); scopeL = growI8(scopeL); scopeR = growI8(scopeR); }
+        scope[sn] = q8(sacc / scopeStep); scopeL[sn] = q8(saccL / scopeStep); scopeR[sn] = q8(saccR / scopeStep); sn++;
+        sacc = 0; saccL = 0; saccR = 0; scnt = 0;
       }
     }
   };
@@ -149,18 +161,24 @@ export function createSpectralAccumulator(sampleRate: number, opt: AnalysisOptio
       frame(); trim();
     }
   };
-  return {
-    push(mono) {
+  const feed = (mono: Float32Array, l: Float32Array, r: Float32Array) => {
       if (len + mono.length > buf.length) { const g = new Float32Array(Math.max(buf.length * 2, len + mono.length)); g.set(buf.subarray(0, len)); buf = g; }
       buf.set(mono, len); len += mono.length; total += mono.length;
-      scopePush(mono);
+      scopePush(mono, l, r);
       drain(false);
+  };
+  return {
+    push(mono) { feed(mono, mono, mono); },
+    pushStereo(left, right) {
+      const n = Math.min(left.length, right.length), mono = new Float32Array(n);
+      for (let i = 0; i < n; i++) mono[i] = (left[i] + right[i]) * 0.5;
+      feed(mono, left.length === n ? left : left.subarray(0, n), right.length === n ? right : right.subarray(0, n));
     },
     finish() {
       drain(true);
       return { sampleRate, hopSamples, hop: hopSamples / sampleRate, frames, bands, minHz, maxHz,
         spectrum: spec.slice(0, frames * bands), peak: pk.slice(0, frames), rms: rm.slice(0, frames),
-        scope: scope.slice(0, sn), scopeRate: sampleRate / scopeStep };
+        scope: scope.slice(0, sn), scopeRate: sampleRate / scopeStep, scopeL: scopeL.slice(0, sn), scopeR: scopeR.slice(0, sn) };
     },
   };
 }
@@ -168,6 +186,11 @@ export function createSpectralAccumulator(sampleRate: number, opt: AnalysisOptio
 /** Chạy một lần trên cả bài (test, so sánh bit). */
 export const analyzeMono = (mono: Float32Array, sampleRate: number, opt?: AnalysisOptions): AudioFeatures => {
   const a = createSpectralAccumulator(sampleRate, opt); a.push(mono); return a.finish();
+};
+
+/** Như `analyzeMono` nhưng cho PCM stereo (trái/phải riêng): cùng bảng phổ như trộn mono rồi phân tích, thêm `scopeL`/`scopeR` khác nhau. */
+export const analyzeStereo = (left: Float32Array, right: Float32Array, sampleRate: number, opt?: AnalysisOptions): AudioFeatures => {
+  const a = createSpectralAccumulator(sampleRate, opt); a.pushStereo(left, right); return a.finish();
 };
 
 /** Chỉ số khung ứng với thời điểm `sec` của TỆP ÂM THANH (kẹp trong bảng); −1 khi `sec` < 0 hoặc bảng rỗng. */
