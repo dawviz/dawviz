@@ -4,8 +4,8 @@ doc_title: "Danh mục hiệu ứng chuyển động và đường cong nội su
 section: "15. Camera"
 path: "15. Camera"
 chunk: 15-camera.md
-source_lines: 238-249
-source_sha1: 9c923dd63d
+source_lines: 240-251
+source_sha1: c3b89408a2
 ids: [REQ-GRAPHICS-15]
 ---
 ## 15. Camera

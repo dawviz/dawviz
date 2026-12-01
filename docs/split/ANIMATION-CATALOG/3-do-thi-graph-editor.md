@@ -4,8 +4,8 @@ doc_title: "Danh mục hiệu ứng chuyển động và đường cong nội su
 section: "3. Đồ thị (Graph Editor)"
 path: "3. Đồ thị (Graph Editor)"
 chunk: 3-do-thi-graph-editor.md
-source_lines: 57-76
-source_sha1: 9c923dd63d
+source_lines: 59-78
+source_sha1: c3b89408a2
 ids: []
 ---
 ## 3. Đồ thị (Graph Editor)

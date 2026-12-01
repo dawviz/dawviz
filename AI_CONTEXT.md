@@ -103,7 +103,7 @@ Nguồn: `docs/product/BRD.md` · [thứ tự đọc](docs/split/BRD/_index.md)
 - [4. PHẠM VI DỰ ÁN (PROJECT SCOPE) › 4.2. Ngoài phạm vi phiên bản 1.0 (Out-of-Scope)](docs/split/BRD/4-2-ngoai-pham-vi-phien-ban-1-0-out-of-scope.md) · 1.2k
 - [5. PHÂN TÍCH RỦI RO & PHƯƠNG ÁN GIẢM THIỂU (RISK MANAGEMENT)](docs/split/BRD/5-phan-tich-rui-ro-phuong-an-giam-thieu-risk-man.md) · 4.3k
 - [6. GIẢ ĐỊNH (ASSUMPTIONS)](docs/split/BRD/6-gia-dinh-assumptions.md) · 0.6k
-- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](docs/split/BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 47.5k
+- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](docs/split/BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 48.3k
 - [8. CÁC VẤN ĐỀ CÒN MỞ (OPEN ISSUES)](docs/split/BRD/8-cac-van-de-con-mo-open-issues.md) · 8.1k
 
 ### SRS.md — ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)
@@ -301,7 +301,7 @@ Nguồn: `docs/design/CUSTOMIZATION.md` · [thứ tự đọc](docs/split/CUSTOM
 Nguồn: `docs/design/ANIMATION-CATALOG.md` · [thứ tự đọc](docs/split/ANIMATION-CATALOG/_index.md)
 
 - [Danh mục hiệu ứng chuyển động và đường cong nội suy (mở đầu)](docs/split/ANIMATION-CATALOG/danh-muc-hieu-ung-chuyen-dong-va-duong-cong-noi.md) · 0.9k
-- [0. Cách đọc bảng](docs/split/ANIMATION-CATALOG/0-cach-doc-bang.md) · 0.6k
+- [0. Cách đọc bảng](docs/split/ANIMATION-CATALOG/0-cach-doc-bang.md) · 1.2k
 - [1. Kiểu nội suy keyframe (theo thời gian)](docs/split/ANIMATION-CATALOG/1-kieu-noi-suy-keyframe-theo-thoi-gian.md) · 1.1k
 - [2. Thư viện easing đặt sẵn](docs/split/ANIMATION-CATALOG/2-thu-vien-easing-dat-san.md) · 1.3k
 - [3. Đồ thị (Graph Editor)](docs/split/ANIMATION-CATALOG/3-do-thi-graph-editor.md) · 1.5k
