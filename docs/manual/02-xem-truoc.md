@@ -30,7 +30,7 @@ Khi bạn đã chỉnh gì đó, tên phong cách có thêm chữ "đã chỉnh"
 
 **Khi video có precomp** (tạo ở thẻ Chỉnh sửa, xem [Precomp](03-chinh-sua.md#precomp)): nếu vạch phát đang nằm trong một precomp, bấm một ô phong cách hoặc preset sẽ áp nó vào riêng precomp đó (precomp trên cùng nếu có nhiều cái chồng nhau). Phần còn lại của video giữ nguyên, nên mỗi đoạn bài có thể mang một phong cách khác. Vạch phát không nằm trong precomp nào thì ô áp cho cả video như thường. Cả hai cách đều hoàn tác được.
 
-Phía trên khung có dòng ghi kích thước và tỉ lệ khung (ví dụ `1,080 × 1,080 · 1:1`) và tên phong cách đang dùng.
+Phía trên khung có dòng ghi kích thước và tỉ lệ khung (ví dụ `1,920 × 1,080 · 16:9`) và tên phong cách đang dùng.
 
 ## Tỉ lệ khung
 

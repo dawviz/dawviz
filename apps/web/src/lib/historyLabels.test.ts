@@ -170,7 +170,7 @@ test('setAspect: khung đổi cỡ, widget và bố cục ↺ co giãn theo tỉ
   assert.ok(Math.abs(b.width - a.width * w1 / w0) < 0.01 && Math.abs(b.height - a.height * h1 / h0) < 0.01 && b.rotation === a.rotation);
   const id = d.scene.widgets[0].id;
   assert.ok(Math.abs(n.layoutRef[id].y - d.layoutRef[id].y * h1 / h0) < 0.01);
-  assert.equal(describeCommand(s.state().history.timeline[0], ctx), 'Frame ratio 1:1 → 9:16');
+  assert.equal(describeCommand(s.state().history.timeline[0], ctx), 'Frame ratio 16:9 → 9:16');
   assert.equal(C.setAspect(n, '9:16'), null);   // đang đúng tỉ lệ đó: không ghi mục rỗng
   assert.equal(C.setAspect(n, '4:3'), null);    // tỉ lệ không có trong danh sách
   s.undo();

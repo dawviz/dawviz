@@ -1,8 +1,8 @@
-// Phong cách video = một scene hoàn chỉnh (D-51): "Paper" là preset đọc từ presets/scene/paper-1x1.json (phong cách mặc định khi mở tệp);
+// Phong cách video = một scene hoàn chỉnh (D-51): "Paper" là preset đọc từ presets/scene/paper-16x9.json (phong cách mặc định khi mở tệp, khung 16:9 theo quyết định 2026-12-01);
 // các phong cách còn lại là scene mặc định (Piano Roll phủ kín khung) với bộ kiểu nốt dựng sẵn. Kiểu nốt và bàn phím người dùng chỉnh
 // ở inspector được ghép vào Piano Roll của scene (T-07 sẽ đưa scene vào store + hoàn tác + Preset).
 import { DEFAULT_NOTE_STYLE, STYLE_PRESETS, defaultScene, sanitizeScene, type KeyboardStyle, type NoteStyle, type PianoRollProps, type SceneDocument, type StyleConfig, type WidgetSpec } from '@dawviz/render-core';
-import paperJson from '../../../../presets/scene/paper-1x1.json' with { type: 'json' };
+import paperJson from '../../../../presets/scene/paper-16x9.json' with { type: 'json' };
 
 export const PAPER_SCENE: SceneDocument = sanitizeScene(paperJson).scene;
 const pianoOf = (s: SceneDocument) => s.widgets.find((w) => w.type === 'PIANO_ROLL') as WidgetSpec<PianoRollProps>;

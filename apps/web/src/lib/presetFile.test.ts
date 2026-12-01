@@ -9,8 +9,8 @@ import { PAPER_SCENE } from './videoScenes.ts';
 const file = (text: string, size = text.length, name = 'x.json') => ({ name, size, text: async () => { read++; return text; } });
 let read = 0;
 
-test('paper-1x1 (T-69) qua được lược đồ không cảnh báo; lưu → mở lại cho đúng scene đó', async () => {
-  const raw = fs.readFileSync(new URL('../../../../presets/scene/paper-1x1.json', import.meta.url), 'utf8');
+test('paper-16x9 (T-69) qua được lược đồ không cảnh báo; lưu → mở lại cho đúng scene đó', async () => {
+  const raw = fs.readFileSync(new URL('../../../../presets/scene/paper-16x9.json', import.meta.url), 'utf8');
   const r = parsePresetText(raw);
   assert.deepEqual(r.warnings, []);
   assert.deepEqual(r.scene, PAPER_SCENE);
