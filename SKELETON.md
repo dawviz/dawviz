@@ -225,6 +225,7 @@ dawviz/
 │     │  │  ├─ presetFile.ts
 │     │  │  ├─ presetPack.test.ts
 │     │  │  ├─ presetPack.ts
+│     │  │  ├─ presetPackAssets.test.ts
 │     │  │  ├─ problems.test.ts
 │     │  │  ├─ problems.ts
 │     │  │  ├─ projectPack.test.ts
@@ -286,6 +287,8 @@ dawviz/
 │     │  │  ├─ videoScenes.ts
 │     │  │  ├─ widgetFields.test.ts
 │     │  │  ├─ widgetFields.ts
+│     │  │  ├─ widgetPreviews.test.ts
+│     │  │  ├─ widgetPreviews.ts
 │     │  │  ├─ workspaceStore.test.ts
 │     │  │  ├─ workspaceStore.ts
 │     │  │  └─ workspaceStyles.ts
@@ -302,6 +305,7 @@ dawviz/
 │     │  ├─ index.css
 │     │  └─ main.tsx
 │     ├─ test/
+│     │  ├─ addMenuPreview.test.tsx
 │     │  ├─ app.test.tsx
 │     │  ├─ compactNotice.test.tsx
 │     │  ├─ components.test.tsx
@@ -442,7 +446,8 @@ dawviz/
 │  │  │  ├─ typography.ts
 │  │  │  ├─ vectorscope.ts
 │  │  │  ├─ visibility.ts
-│  │  │  └─ widgetMotion.ts
+│  │  │  ├─ widgetMotion.ts
+│  │  │  └─ widgetPreview.ts
 │  │  ├─ test/
 │  │  │  ├─ fixtures/   # tệp mẫu
 │  │  │  ├─ golden/
@@ -493,7 +498,8 @@ dawviz/
 │  │  │  ├─ typography.test.ts
 │  │  │  ├─ vectorscope.test.ts
 │  │  │  ├─ visibility.test.ts
-│  │  │  └─ widgetmotion.test.ts
+│  │  │  ├─ widgetmotion.test.ts
+│  │  │  └─ widgetPreview.test.ts
 │  │  ├─ package.json
 │  │  └─ tsconfig.json
 │  ├─ rpp/   # @dawviz/parser-rpp: Reaper .rpp
@@ -580,6 +586,11 @@ dawviz/
 │  │  ├─ check.mjs
 │  │  ├─ check.test.mjs
 │  │  ├─ cli.mjs
+│  │  ├─ encoders.test.mjs
+│  │  ├─ gif.mjs
+│  │  ├─ png.mjs
+│  │  ├─ preview.mjs
+│  │  ├─ preview.test.mjs
 │  │  └─ skill.test.mjs
 │  ├─ references/
 │  │  ├─ fetch.sh
@@ -1337,6 +1348,7 @@ re-export * from './text.ts'
 re-export * from './fonts.ts'
 re-export * from './hud.ts'
 re-export * from './thumbnail.ts'
+re-export * from './widgetPreview.ts'
 re-export * from './typography.ts'
 re-export * from './placeholders.ts'
 re-export * from './visibility.ts'
@@ -2175,6 +2187,30 @@ function loopPhase(l: MotionLoop, t: number, tempoMap: readonly TempoPoint[]): n
 function widgetFxAt(m: WidgetMotion, range: { from: number; to: number } | null, t: number, tempoMap: readonly TempoPoint[]): WidgetFx   // Biến đổi của widget tại t. `range` = khoảng hiển thị đang chứa t (activeRange).
 ```
 
+#### `packages/render-core/src/widgetPreview.ts`
+
+Ảnh xem trước cho TỪNG loại widget (T-31): vẽ một widget với dữ liệu mẫu tất định tại một mốc đại diện, dùng chung renderFrame (thấy gì ở ảnh thì khung video ra thế đó).
+
+```text
+const PREVIEW_SAMPLE_SECONDS   // Thời lượng bài mẫu (giây) và mốc vẽ ảnh xem trước (40% như ảnh thu nhỏ của phong cách).
+const WIDGET_PREVIEW_TIME
+const PREVIEW_ASPECT   // Khung hình của mọi ảnh xem trước: 16:9, nền tối của khung mặc định.
+type PreviewTone   // Nền của ảnh xem trước: tối (nền khung mặc định) hoặc sáng (nền giấy của phong cách Paper). Mực mặc định của m…
+const PREVIEW_BACKGROUND
+const LIGHT_PREVIEW_TYPES   // Loại widget có mực mặc định tối: vẽ trên nền sáng. Danh sách đo bằng cách vẽ cả hai nền và chọn nền cho nhiều…
+const previewTone = (type: WidgetType) =>
+function previewSampleAst(): UnifiedProjectAST   // AST tổng hợp nhỏ, tất định: 120 BPM 4/4, 16 s. Track 1 chơi hợp âm (C, Am, F, G mỗi hợp âm 2 s, tức 1 ô nhịp)…
+function previewSampleAudio(): DerivedAudio   // Bảng đặc trưng âm thanh GIẢ (tất định) cho widget phổ, Vectorscope, độ ồn: chỉ để ảnh xem trước có hình, KHÔN…
+function widgetPreviewScene(type: WidgetType, tone: PreviewTone = previewTone(type)): SceneDocument   // Scene chỉ có một widget `type` (thuộc tính mặc định), đặt giữa khung 16:9 vừa đủ chứa nó kèm lề; cỡ thiết kế …
+const widgetPreviewSize = (widthPx: number) =>   // Cỡ điểm ảnh của ảnh xem trước bề rộng `widthPx` (tỉ lệ 16:9).
+function previewDerived(scene: SceneDocument, ast: UnifiedProjectAST): Derived   // Derived cho một scene và AST mẫu (độ sáng mặc định, phông coi như đã nạp: nơi gọi tự bảo đảm).
+function renderWidgetPreview(type: WidgetType, target: Omit<RenderTarget, 'width' | 'height'>, widthPx: number, ast: UnifiedProjectAST = previewSampleAst()):    // Vẽ ảnh xem trước của loại widget `type` vào `target.ctx` (cỡ `widthPx` × 16:9). Không bộ đệm: nơi gọi giữ the…
+const widgetPreviewKey = (type: WidgetType, widthPx: number) =>   // Khoá bộ đệm theo loại và bề rộng.
+function averageHash(rgba: ArrayLike<number>, width: number, height: number): string   // Băm trung bình 64 bit của ảnh RGBA: thu về lưới 8×8 (trung bình độ sáng mỗi ô), mỗi ô ≥ trung bình toàn ảnh l…
+function hashDistance(a: string, b: string): number   // Khoảng cách Hamming giữa hai băm 16 hex (0 = giống hệt, 64 = đối nhau). Băm sai dạng → 64.
+const PREVIEW_NEAR_DUPLICATE   // Hai ảnh xem trước coi là "gần trùng" khi khoảng cách băm không quá ngưỡng này (trên 64 bit).
+```
+
 ### packages/rpp — @dawviz/parser-rpp: Reaper .rpp
 
 #### `packages/rpp/src/index.js`
@@ -2337,6 +2373,7 @@ Thẻ Editor (T-68, UI-DIRECTION 5.3 mục 3, SRS 5.3 Edit Mode): bố cục wid
 interface EditorActions
 function useWidgetNames(widgets: readonly WidgetSpec[]): (id: string) => string   // Tên hiển thị của widget: tên loại theo ngôn ngữ, đánh số khi có nhiều widget cùng loại.
 function Editor({ proof = true, holdStage = true, holdStageTimeline = false, styleName, scene, root, compPath, onCompPath, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props)
+function AddMenu({ onAdd, onText, onPsd }: { onAdd(type: WidgetType): void; onText(): void; onPsd(f: File): void })
 ```
 
 #### `apps/web/src/components/EditorOverlay.tsx`
@@ -3993,6 +4030,7 @@ class PresetPackError extends Error
   constructor(code: PresetPackErrorCode, message: string, details?: Record<string, unknown>)
 function presetFileName(name: string): string   // Tên tệp gói: slug chữ thường a-z0-9- (bỏ dấu), thêm đuôi `.dawviz-preset.zip`.
 async function buildPresetPack(info: PresetInfo, payload: PresetPayload, assets: readonly PresetAsset[] = [], now = new Date()): Promise<Uint8Array>   // Đóng gói. Ném PresetPackError khi thiếu tên/tác giả hoặc giấy phép không nằm trong danh sách.
+async function planPackAssets(have: readonly { id: string; name: string }[], assets: readonly PresetAsset[]): Promise<   // Kiểm trùng băm tài nguyên của gói với tài nguyên có sẵn trong phiên (T-31): cùng băm → dùng lại bản có sẵn (k…
 interface ReadPreset
 async function readPresetPack(bytes: Uint8Array, limits = PRESET_PACK_LIMITS): Promise<ReadPreset>   // Đọc gói một preset: nội dung qua đúng bộ kiểm của loại. Lỗi → PresetPackError có mã. Gói `collection` bị từ c…
 const COLLECTION_MAX_PRESETS   // Số scene tối đa trong một bộ (cùng trần số tệp của gói: tài nguyên dùng chung nên số scene có thể nhiều hơn s…
@@ -4561,6 +4599,17 @@ function advancedEdited(widget: Pick<WidgetSpec, 'type' | 'trackMappingMode'>, P
 const TRACK_WIDGETS   // Widget đọc số liệu từ các track nên có mục chọn track (Ô chữ ở Cơ bản, còn lại ở Nâng cao).
 ```
 
+#### `apps/web/src/lib/widgetPreviews.ts`
+
+Ảnh xem trước cho TỪNG loại widget trong menu "Thêm" (T-31): Render Core vẽ widget với dữ liệu mẫu (renderWidgetPreview), bộ đệm theo loại.
+
+```text
+const WIDGET_PREVIEW_WIDTH   // Bề rộng ảnh (điểm ảnh): gấp đôi ô hiển thị (80 px) cho màn hình mật độ cao.
+const cachedWidgetPreview = (type: WidgetType, width = WIDGET_PREVIEW_WIDTH) =>   // Ảnh đã có trong bộ đệm (data URL), hoặc undefined.
+function widgetPreview(type: WidgetType, width = WIDGET_PREVIEW_WIDTH): string | undefined   // Dựng (nếu chưa có) và trả ảnh data URL của loại `type`; undefined khi không dựng được. Đồng bộ, vài mili giây…
+function queueWidgetPreviews(types: readonly WidgetType[], onEach: (type: WidgetType, url: string) => void, opts: { width?: number; schedule?: (fn: () => void) => unknown; build?: typeof widgetPreview } = {}): () => void   // Dựng lần lượt ảnh của `types` (bỏ qua loại đã có), mỗi lượt một loại rồi `schedule` lượt kế (mặc định setTime…
+```
+
 #### `apps/web/src/lib/workspaceStore.ts`
 
 Tự lưu phiên (T-10, REQ-STORAGE-01): bảng `workspace_state` (JSON) + bảng `blobs` (tệp dự án, âm thanh, ảnh nền, phông).
@@ -4684,7 +4733,12 @@ type SpectrumOut
 - `scripts/perf/run.mjs` — Đo thời gian khung hình trong trình duyệt thật (T-27, SPIKE-5). Không phải mã ứng dụng, không vào bản build.
 - `scripts/preset-check/check.mjs` — Kiểm preset cộng đồng (T-31, EXPRESSIONS §6.2, COMMUNITY-CONTENT §3): hàm thuần `checkPreset` + CLI. Không cần mạng, không có secret: chạy được trong CI
 - `scripts/preset-check/check.test.mjs` — Test của checkPreset (T-31): preset dựng sẵn và preset cộng đồng hợp lệ đạt; giấy phép, URL ngoài, biểu thức lỗi, khoá nguy hiểm, tên tệp bị chặn.
-- `scripts/preset-check/cli.mjs` — npm run preset:check -- [--community] <tệp.json | tệp.dawviz-preset.zip…> (thoát mã 1 nếu có lỗi; in cảnh báo để người duyệt xem)
+- `scripts/preset-check/cli.mjs` — npm run preset:check -- [--community] [--preview <ra.png|ra.gif|thư mục>] [--preview-format png|gif] [--preview-width N] [--known <thư mục>] [--json <tệp>] <tệp.json | tệp.dawviz-…
+- `scripts/preset-check/encoders.test.mjs` — Test bộ mã hoá PNG/GIF của preset:check --preview (T-31): đọc lại bằng bộ giải độc lập.
+- `scripts/preset-check/gif.mjs` — Mã hoá GIF động (Node, không phụ thuộc): lượng tử hoá cắt trung vị (median cut) một bảng màu chung ≤ 256 màu cho cả đoạn, LZW chuẩn GIF89a, lặp vô hạn.
+- `scripts/preset-check/png.mjs` — Mã hoá PNG RGBA 8 bit từ điểm ảnh (Node, không phụ thuộc): cùng điểm ảnh → cùng byte, nên băm SHA-256 của PNG ổn định giữa các lần chạy. Dùng cho preset:check --preview.
+- `scripts/preset-check/preview.mjs` — Ảnh xem trước cho preset:check (T-31): PNG (hoặc GIF 2–3 s) vẽ bằng ĐÚNG Render Core của ứng dụng, chạy trong Chromium của Playwright (cần có sẵn; không thêm phụ thuộc).
+- `scripts/preset-check/preview.test.mjs` — Test ảnh xem trước của preset:check (T-31): nguồn vẽ, kiểm trùng băm tài nguyên và ảnh; dựng thật cần Chromium của Playwright (không có thì bỏ qua).
 - `scripts/preset-check/skill.test.mjs` — Skill dawviz cho AI agent (T-113): SKILL.md đúng chuẩn, preset mẫu qua bộ kiểm cộng đồng, tài liệu API liệt kê đủ hàm của window.dawviz.
 - `scripts/references/shot.mjs` — Chụp khung xem trước của một preset scene ở các mốc thời gian, để đặt cạnh khung tham chiếu (references/frames). Không vào bản build.
 - `scripts/rewrite-imports.mjs` — Công cụ một lần: viết lại import tương đối giữa các package khi tách monorepo.
@@ -4740,6 +4794,7 @@ type SpectrumOut
 - `apps/web/src/lib/prefs.test.ts`
 - `apps/web/src/lib/presetFile.test.ts`
 - `apps/web/src/lib/presetPack.test.ts`
+- `apps/web/src/lib/presetPackAssets.test.ts`
 - `apps/web/src/lib/problems.test.ts`
 - `apps/web/src/lib/projectPack.test.ts`
 - `apps/web/src/lib/psdImport.test.ts`
@@ -4763,7 +4818,9 @@ type SpectrumOut
 - `apps/web/src/lib/useStageWidth.test.ts`
 - `apps/web/src/lib/userPresets.test.ts`
 - `apps/web/src/lib/widgetFields.test.ts`
+- `apps/web/src/lib/widgetPreviews.test.ts`
 - `apps/web/src/lib/workspaceStore.test.ts`
+- `apps/web/test/addMenuPreview.test.tsx`
 - `apps/web/test/app.test.tsx`
 - `apps/web/test/compactNotice.test.tsx`
 - `apps/web/test/components.test.tsx`
@@ -4819,6 +4876,7 @@ type SpectrumOut
 - `packages/render-core/test/typography.test.ts`
 - `packages/render-core/test/vectorscope.test.ts`
 - `packages/render-core/test/visibility.test.ts`
+- `packages/render-core/test/widgetPreview.test.ts`
 - `packages/render-core/test/widgetmotion.test.ts`
 - `test/als.test.js`
 - `test/binary-closed.test.js`
@@ -4834,4 +4892,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2208 ký hiệu công khai -->
+<!-- 11 thư mục src, 2232 ký hiệu công khai -->

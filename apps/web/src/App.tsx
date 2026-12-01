@@ -86,7 +86,7 @@ import { acceptAsset, type AssetMeta } from './lib/sessionAssets.ts';
 import { BUNDLED_FONTS, type ExprIssue } from '@dawviz/render-core';
 import { NO_DISABLED, exprKey, liveDisabled, recordExprIssues, withoutDisabledExprs, type DisabledExprs } from './lib/exprGuard.ts';
 import { SharePreset } from './components/SharePreset.tsx';
-import { buildCollectionPack, buildPresetPack, presetFileName as packFileName, readCollectionPack, readPresetPack, PresetPackError, type PresetPayload } from './lib/presetPack.ts';
+import { planPackAssets, buildCollectionPack, buildPresetPack, presetFileName as packFileName, readCollectionPack, readPresetPack, PresetPackError, type PresetPayload } from './lib/presetPack.ts';
 import { EASE_LIBRARY_KEY, addSavedEase, parseEaseLibrary } from './lib/graphEditor.ts';
 import { referencedAssets } from './lib/sessionAssets.ts';
 import { createScratch } from './lib/scratchCanvas.ts';
@@ -590,8 +590,11 @@ export function App() {
   // Bộ preset (T-111, D-66): thêm cả bộ vào cột Phong cách, KHÔNG áp lên bài. Trùng tên khác nội dung thì hỏi ghi đè hoặc đổi tên.
   const openCollection = async (bytes: Uint8Array) => {
     const r = await readCollectionPack(bytes);
-    for (const a of r.assets) await addAsset(new File([a.bytes.slice().buffer as ArrayBuffer], a.name)).catch(() => { /* tài nguyên hỏng: pre-flight báo thiếu */ });
+    const plan0 = await planPackAssets(assetsRef.current.map((x) => x.meta), r.assets);
+    for (const a of plan0.fresh) await addAsset(new File([a.bytes.slice().buffer as ArrayBuffer], a.name)).catch(() => { /* tài nguyên hỏng: pre-flight báo thiếu */ });
     const warn = r.warnings.map((w) => describeProblem(i18n, 'warning', w.code, w.message, w.details as Record<string, unknown>));
+    if (plan0.reused.length) warn.push(describeProblem(i18n, 'warning', 'WARN_PRESET_ASSET_REUSED', undefined, { count: plan0.reused.length }));
+    if (plan0.sameName.length) warn.push(describeProblem(i18n, 'warning', 'WARN_PRESET_ASSET_NAME_CLASH', undefined, { count: plan0.sameName.length }));
     const plan = planCollectionImport(userPresets, r.items);
     setPresetProblems(warn);
     if (plan.conflicts.length) { setPendingCollection({ plan, warn, name: r.info.name }); return; }
@@ -602,8 +605,11 @@ export function App() {
     let r: Awaited<ReturnType<typeof readPresetPack>>;
     try { r = await readPresetPack(bytes); }
     catch (e) { if (e instanceof PresetPackError && e.details?.kind === 'collection') { await openCollection(bytes); return; } throw e; }
-    for (const a of r.assets) await addAsset(new File([a.bytes.slice().buffer as ArrayBuffer], a.name)).catch(() => { /* tài nguyên hỏng: pre-flight báo thiếu */ });
+    const plan = await planPackAssets(assetsRef.current.map((x) => x.meta), r.assets);
+    for (const a of plan.fresh) await addAsset(new File([a.bytes.slice().buffer as ArrayBuffer], a.name)).catch(() => { /* tài nguyên hỏng: pre-flight báo thiếu */ });
     const warn = r.warnings.map((w) => describeProblem(i18n, 'warning', w.code, w.message, w.details as Record<string, unknown>));
+    if (plan.reused.length) warn.push(describeProblem(i18n, 'warning', 'WARN_PRESET_ASSET_REUSED', undefined, { count: plan.reused.length }));
+    if (plan.sameName.length) warn.push(describeProblem(i18n, 'warning', 'WARN_PRESET_ASSET_NAME_CLASH', undefined, { count: plan.sameName.length }));
     if (r.missingAssets.length) warn.push(describeProblem(i18n, 'warning', 'WARN_PRESET_ASSET_MISSING', undefined, { count: r.missingAssets.length }));
     const p = r.payload;
     if (p.kind === 'scene') {

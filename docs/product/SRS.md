@@ -1259,6 +1259,8 @@ Mọi cảnh báo có `details.path` (đường dẫn JSON, ví dụ `$.widgets[
 | `WARN_PACK_AUDIO_MISSING` | Manifest nêu âm thanh nhưng gói không có tệp đó | Nạp lại âm thanh. |
 | `WARN_STORAGE_LOW` | Còn trống < 50 MB hoặc `QuotaExceededError`: chỉ lưu JSON, Blob cần nạp lại ở phiên sau | Giải phóng bộ nhớ hoặc lưu Project Pack. |
 | `WARN_PRESET_MIGRATED` | Preset 0.3.x được di trú lên 0.4.0 (thêm `layout.anchor` = tâm); `details.from`, `details.to` | Dùng bản đã di trú; lưu lại để giữ. Preset dựng sẵn đã ở 0.4.0 nên không báo |
+| `WARN_PRESET_ASSET_REUSED` | Tài nguyên của gói trùng băm SHA-256 với tài nguyên đã có trong phiên (T-31); `details.count` | Dùng lại bản có sẵn, không thêm lần hai |
+| `WARN_PRESET_ASSET_NAME_CLASH` | Tài nguyên của gói trùng tên nhưng khác nội dung với tài nguyên có sẵn (T-31); `details.count` | Giữ cả hai (băm là danh tính) |
 | `WARN_PRESET_ASSET_MISSING` | Gói `.dawviz-preset.zip` có widget Ảnh dùng ảnh mà gói không kèm (T-31); `details.count` | Widget để trống tới khi chọn lại ảnh; gói cộng đồng phải tự đủ (`preset:check --community` báo lỗi) |
 | `WARN_PRESET_UNSAFE_KEY` | Có khoá `__proto__`, `constructor` hoặc `prototype` ở bất kỳ độ sâu nào (NFR-SEC-04) | Bỏ khoá đó, giữ phần còn lại |
 | `WARN_MATTE_INVALID` | Mặt nạ lớp (0.11.0, D-75) trỏ tới lớp không có cùng cấp, lớp precomp, hoặc lớp tự có mặt nạ | Bỏ `matte`, vẽ lớp như không có mặt nạ |

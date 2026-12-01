@@ -12,6 +12,7 @@ import { NO_DISABLED, withoutDisabledExprs, type DisabledExprs } from '../lib/ex
 import { GestureContext } from '../lib/storeReact.ts';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { menuWidgets, type TextTemplate } from '../lib/textTemplates.ts';
+import { cachedWidgetPreview, queueWidgetPreviews } from '../lib/widgetPreviews.ts';
 import { TextDialog, templateLabelKey } from './TextDialog.tsx';
 import { projectLanes } from '../lib/animateFields.ts';
 import type { Playback } from '../lib/playback.ts';
@@ -607,7 +608,7 @@ function LayerNameInput({ initial, label, onCommit, onCancel }: { initial: strin
 
 /** Nút "Thêm" ở đầu danh sách Lớp: mở danh sách loại widget (T-68). Phím: Enter/Space mở, ↑/↓ chọn, Esc đóng. */
 const MENU_WIDGETS = menuWidgets(ADDABLE_WIDGETS);
-function AddMenu({ onAdd, onText, onPsd }: { onAdd(type: WidgetType): void; onText(): void; onPsd(f: File): void }) {
+export function AddMenu({ onAdd, onText, onPsd }: { onAdd(type: WidgetType): void; onText(): void; onPsd(f: File): void }) {
   const { i18n } = useI18n();
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null), menuEl = useRef<HTMLDivElement>(null);
@@ -615,6 +616,12 @@ function AddMenu({ onAdd, onText, onPsd }: { onAdd(type: WidgetType): void; onTe
   const place = useMenuPlacement(open, menuEl, { anchor: box, fixed: true });
   const items = () => [...(menuEl.current?.querySelectorAll<HTMLButtonElement>('[role=menuitem]') ?? [])];
   const pick = (t: WidgetType) => { setOpen(false); onAdd(t); };
+  // Ảnh xem trước từng loại (T-31): tên hiện ngay; ảnh dựng lười từng cái sau khi menu mở, bộ đệm theo loại giữ cho lần mở sau.
+  const [previews, setPreviews] = useState<Partial<Record<WidgetType, string>>>(() => Object.fromEntries(MENU_WIDGETS.flatMap((t) => { const u = cachedWidgetPreview(t); return u ? [[t, u]] : []; })));
+  useEffect(() => {
+    if (!open) return;
+    return queueWidgetPreviews(MENU_WIDGETS, (t, url) => setPreviews((p) => (p[t] === url ? p : { ...p, [t]: url })));
+  }, [open]);
   const psdInput = useRef<HTMLInputElement>(null);
   return (
     <div ref={box} className="relative inline-block" onBlur={(e) => { const to = e.relatedTarget as Node | null; if (!box.current?.contains(to) && !menuEl.current?.contains(to)) setOpen(false); }}
@@ -626,7 +633,7 @@ function AddMenu({ onAdd, onText, onPsd }: { onAdd(type: WidgetType): void; onTe
         data-testid="layers-add"><Plus className="h-3.5 w-3.5" />{i18n.t('web.editor.add')}</button>
       <input ref={psdInput} type="file" accept=".psd,image/vnd.adobe.photoshop" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onPsd(f); }} data-testid="psd-file" />
       {open && createPortal(
-        <div ref={menuEl} role="menu" aria-label={i18n.t('web.editor.add')} style={place.style ?? { position: 'fixed', visibility: 'hidden' }} className={`z-50 min-w-[11rem] max-h-[calc(10*2rem+0.5rem)] overflow-y-auto border border-line-strong bg-surface py-1`} data-testid="add-menu">
+        <div ref={menuEl} role="menu" aria-label={i18n.t('web.editor.add')} style={place.style ?? { position: 'fixed', visibility: 'hidden' }} className={`z-50 min-w-[14rem] max-h-[calc(7*3.25rem+0.5rem)] overflow-y-auto border border-line-strong bg-surface py-1`} data-testid="add-menu">
           {/* Mục đầu: Chữ… mở hộp thoại mẫu (D-78); các loại chữ không còn mục riêng. */}
           <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left text-xs text-fg hover:bg-raised focus:bg-raised focus:outline-none" onClick={() => { setOpen(false); onText(); }} data-testid="add-text">
             {i18n.t('web.editor.addText')}
@@ -636,8 +643,9 @@ function AddMenu({ onAdd, onText, onPsd }: { onAdd(type: WidgetType): void; onTe
             {i18n.t('web.editor.addPsd')}
           </button>
           {MENU_WIDGETS.map((t) => (
-            <button key={t} type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left text-xs text-fg hover:bg-raised focus:bg-raised focus:outline-none" onClick={() => pick(t)} data-testid={`add-${t}`}>
-              {i18n.t(`web.widget.${t}`)}
+            <button key={t} type="button" role="menuitem" className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs text-fg hover:bg-raised focus:bg-raised focus:outline-none" onClick={() => pick(t)} data-testid={`add-${t}`}>
+              <span className="aspect-video w-20 shrink-0 border border-line bg-raised" aria-hidden>{previews[t] && <img src={previews[t]} alt="" width={80} className="block h-full w-full object-cover" data-testid={`add-preview-${t}`} />}</span>
+              <span className="min-w-0 break-words">{i18n.t(`web.widget.${t}`)}</span>
             </button>
           ))}
         </div>,

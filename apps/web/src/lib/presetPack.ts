@@ -58,6 +58,22 @@ async function packDoc(info: PresetInfo, kind: string, body: object, assets: rea
   return zipSync(files, { level: 6, mtime: now });
 }
 
+/**
+ * Kiểm trùng băm tài nguyên của gói với tài nguyên có sẵn trong phiên (T-31): cùng băm → dùng lại bản có sẵn (không thêm bản thứ hai);
+ * cùng tên nhưng khác nội dung → vẫn thêm (băm là danh tính) nhưng báo để người dùng biết có hai bản.
+ */
+export async function planPackAssets(have: readonly { id: string; name: string }[], assets: readonly PresetAsset[]): Promise<{ fresh: PresetAsset[]; reused: { name: string; id: string }[]; sameName: string[] }> {
+  const fresh: PresetAsset[] = [], reused: { name: string; id: string }[] = [], sameName: string[] = [], seen = new Set<string>();
+  for (const a of assets) {
+    const id = await sha256Id(a.bytes);
+    if (seen.has(id)) continue; // trùng trong chính gói: chỉ tính một
+    seen.add(id);
+    if (have.some((h) => h.id === id)) reused.push({ name: a.name, id });
+    else { fresh.push(a); if (have.some((h) => h.name === a.name)) sameName.push(a.name); }
+  }
+  return { fresh, reused, sameName };
+}
+
 export interface ReadPreset { info: PresetInfo; payload: PresetPayload; assets: PresetAsset[]; warnings: SceneWarning[]; /** Ảnh mà scene dùng nhưng gói không mang theo (id `sha256:…`): preset chỉ đủ hình khi người dùng có sẵn ảnh đó. */ missingAssets: string[] }
 /** Mở gói và kiểm phần chung: cỡ, số tệp, tỉ lệ nén, đường dẫn, băm tài nguyên, giấy phép. `kinds` = các loại được nhận; loại khác → ERR_PRESET_INVALID. */
 async function openPack(bytes: Uint8Array, limits: typeof PRESET_PACK_LIMITS, kinds: readonly string[]): Promise<{ kind: string; info: PresetInfo; assets: PresetAsset[]; ids: Set<string>; body: Record<string, unknown> }> {
