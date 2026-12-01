@@ -229,16 +229,19 @@ export function App() {
   useEffect(() => { playback.setDuration(playDuration); }, [playback, playDuration]);
   useEffect(() => { playback.setAudioOffset(offsetMs); }, [playback, offsetMs]);
   const dropAudio = useCallback(() => { audioGate.begin(); playback.attachAudio(null); setAudio(null); setAudioFile(null); setPeaks(null); setFeatures(null); setAudioBusy(false); }, [audioGate, playback]);
+  const [featBusy, setFeatBusy] = useState(false);
   const onLoadAudio = useCallback(async (file: File) => {
     const ticket = audioGate.begin();
     // Bỏ buffer cũ TRƯỚC khi giải mã tệp mới (đỉnh bộ nhớ, §6.2.1).
-    playback.attachAudio(null); setAudio(null); setPeaks(null); setFeatures(null); setAudioError(null); setAudioBusy(true);
+    playback.attachAudio(null); setAudio(null); setPeaks(null); setFeatures(null); setAudioError(null); setAudioBusy(true); setFeatBusy(false);
     try {
       const asset = await loadAudioAsset(file, browserDeps);
       if (!audioGate.isLatest(ticket)) return;
       setAudio(asset); setAudioFile(file); playback.attachAudio(asset.buffer);
-      void peaksInWorker(asset.id, asset.buffer).then((p) => { if (audioGate.isLatest(ticket)) setPeaks(p); }).catch(() => {}); // không có sóng âm vẫn phát được
-      void spectrumInWorker(asset.id, asset.buffer).then((f) => { if (audioGate.isLatest(ticket)) setFeatures(f); }).catch(() => {}); // không có phổ thì widget vẽ cột thấp nhất
+      setFeatBusy(true);
+      const pk = peaksInWorker(asset.id, asset.buffer).then((p) => { if (audioGate.isLatest(ticket)) setPeaks(p); }).catch(() => {}); // không có sóng âm vẫn phát được
+      const sp = spectrumInWorker(asset.id, asset.buffer).then((f) => { if (audioGate.isLatest(ticket)) setFeatures(f); }).catch(() => {}); // không có phổ thì widget vẽ cột thấp nhất
+      void Promise.all([pk, sp]).then(() => { if (audioGate.isLatest(ticket)) setFeatBusy(false); }); // agent: frame() chờ phổ/sóng xong
     } catch (e) {
       if (!audioGate.isLatest(ticket)) return;
       const f = e as AudioLoadError;
@@ -943,7 +946,7 @@ export function App() {
   const hostRef = useRef<AgentHost | null>(null);
   hostRef.current = {
     status: () => ({
-      version: 1, busy,
+      version: 1, busy: busy || audioBusy || featBusy || [...notation.busy].some((id) => !notation.errors.has(id)), // Bản nhạc đang dựng cũng tính là bận (frame() chờ xong, không chụp khuông trống)
       project: loaded ? { name: loaded.name, duration, tracks: loaded.ast.tracks.map((t) => ({ id: t.id, name: t.name, notes: t.notes.length })) } : null,
       audio: audio && audioFile ? { name: audioFile.name, duration: audio.durationSec } : null,
       tab, t: playback.get().t, playing: playback.get().playing, videoStyle: doc.videoStyle, styles: [...VIDEO_STYLES],
