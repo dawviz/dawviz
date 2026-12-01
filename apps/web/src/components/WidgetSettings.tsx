@@ -14,7 +14,7 @@ import { animFields, laneLabel, type LaneChoice } from '../lib/animateFields.ts'
 import { QuickMusicButton } from './QuickMusic.tsx';
 import { TRACK_WIDGETS, fieldChanged, fieldGroups, getIn, hasWidgetFields, resetPatch, sectionOn, setIn, withNestedDefaults, type FieldDef, type FieldGroup } from '../lib/widgetFields.ts';
 import { useSectionOpen } from '../lib/sectionState.ts';
-import { ChevronRight, Close, Plus } from './Icons.tsx';
+import { ChevronRight, Close, Plus, RotateReset } from './Icons.tsx';
 import { TimeField } from './TimeField.tsx';
 import { addTrackRange, removeTrackRange, setTrackRangeTime, toggleTrackRangeTrack, trackRangesOverlap } from '../lib/trackRanges.ts';
 import { NumberField } from './NumberField.tsx';
@@ -48,9 +48,12 @@ export interface WidgetSettingsProps {
   lanes?: readonly LaneChoice[];
   /** Gắn nhạc nhanh (T-137): gắn (hoặc bỏ, null) hoạt hình cho một ô. Thiếu thì không có nút ♪. */
   onAnimate?(path: string, anim: Animation | null): void;
+  /** "Đặt lại cả widget" (1.0): đưa mọi thuộc tính về mặc định của loại, một bước hoàn tác. Thiếu thì không có nút. `atDefaults`: đã ở mặc định (nút tắt). */
+  onResetAll?(): void;
+  atDefaults?: boolean;
 }
 
-export function WidgetSettings({ widget, advanced, disabled, reference, onProps, tracks, onTracks, onTrackRanges, lanes = [], onAnimate }: WidgetSettingsProps) {
+export function WidgetSettings({ widget, advanced, disabled, reference, onProps, tracks, onTracks, onTrackRanges, lanes = [], onAnimate, onResetAll, atDefaults }: WidgetSettingsProps) {
   const { i18n } = useI18n();
   const gesture = useContext(GestureContext);
   const P = withNestedDefaults(widget.type, widget.properties as Obj), groups = fieldGroups(widget.type);
@@ -176,6 +179,11 @@ export function WidgetSettings({ widget, advanced, disabled, reference, onProps,
       {groups.map(group)}
       {showTracks && <TrackPicker widget={widget} tracks={tracks!} disabled={disabled} onTracks={onTracks!} />}
       {showRanges && <TrackRangesEditor widget={widget} tracks={tracks!} disabled={disabled} onRanges={onTrackRanges!} />}
+      {onResetAll && !q && (
+        <button type="button" className="btn-ghost flex items-center gap-1.5" disabled={disabled || atDefaults} onClick={onResetAll} title={T('resetAllHint')} data-testid="reset-all">
+          <RotateReset className="h-3.5 w-3.5" />{T('resetAll')}
+        </button>
+      )}
     </div>
   );
 }

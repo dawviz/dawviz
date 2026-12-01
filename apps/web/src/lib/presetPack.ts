@@ -3,12 +3,12 @@
 // băm từng tài nguyên, đọc nội dung qua đúng bộ kiểm của loại (trường lạ bỏ, giá trị ngoài miền kẹp). Lược đồ: presets/schema/preset-pack.schema.json.
 // Không DOM; test ở presetPack.test.ts. Preset mở từ gói luôn mang nhãn "chưa kiểm duyệt" (thư viện cộng đồng có kiểm duyệt là 1.1).
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate';
-import { DEFAULT_NOTE_STYLE, sanitizeScene, sanitizeStyle, sanitizeWidgetProps, silentSanitizer, type NoteStyle, type SceneDocument, type SceneWarning } from '@dawviz/render-core';
+import { DEFAULT_NOTE_STYLE, sanitizeCustomTransition, sanitizeScene, sanitizeStyle, sanitizeWidgetProps, silentSanitizer, type CustomNoteTransition, type NoteStyle, type Sanitizer, type SceneDocument, type SceneWarning } from '@dawviz/render-core';
 import { clampBezier, type Bezier } from './easeCurve.ts';
 import { ASSET_LIMITS, imageDimensions, missingAssets, packAssetName, sha256Id, sniff, svgProblems } from './sessionAssets.ts';
 
 export const PRESET_FORMAT = 'dawviz-preset', PRESET_FORMAT_VERSION = 1;
-export const PRESET_KINDS = ['scene', 'note-style', 'easing', 'particle'] as const;
+export const PRESET_KINDS = ['scene', 'note-style', 'easing', 'particle', 'note-transition'] as const;
 export type PresetKind = (typeof PRESET_KINDS)[number];
 /** Giấy phép SPDX được nhận (cùng danh sách với scripts/preset-check, COMMUNITY-CONTENT §3–4). */
 export const PRESET_LICENSES = Object.freeze(['CC0-1.0', 'CC-BY-4.0', 'CC-BY-SA-4.0', 'MIT', 'Apache-2.0', 'OFL-1.1', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC']);
@@ -19,7 +19,9 @@ export type PresetPayload =
   | { kind: 'scene'; scene: SceneDocument }
   | { kind: 'note-style'; style: Partial<NoteStyle> }
   | { kind: 'easing'; bezier: Bezier }
-  | { kind: 'particle'; properties: Record<string, unknown> };
+  | { kind: 'particle'; properties: Record<string, unknown> }
+  /** Chuyển động nốt tự dựng (T-18/T-24, 0.15.0): bốn pha, mỗi pha có độ dài, easing và sáu kênh số; tên/giấy phép lấy từ vỏ gói. */
+  | { kind: 'note-transition'; transition: CustomNoteTransition };
 export interface PresetInfo { name: string; author: string; license: string; description: string }
 export interface PresetAsset { name: string; bytes: Uint8Array }
 /** Mã của tài nguyên (ERR_ASSET_*, cùng chuỗi dịch với nạp tệp lẻ, T-21) dùng khi MỘT TÀI NGUYÊN trong gói bị từ chối (T-31, EXPRESSIONS §6.2). */
@@ -39,6 +41,7 @@ export function presetFileName(name: string): string {
 /** Đóng gói. Ném PresetPackError khi thiếu tên/tác giả hoặc giấy phép không nằm trong danh sách. */
 export async function buildPresetPack(info: PresetInfo, payload: PresetPayload, assets: readonly PresetAsset[] = [], now = new Date()): Promise<Uint8Array> {
   const { kind, ...body } = payload;
+  if (payload.kind === 'note-transition') (body as { transition: CustomNoteTransition }).transition = { ...payload.transition, name: clean(info.name, 60), license: info.license };
   return packDoc(info, kind, body, assets, now);
 }
 async function packDoc(info: PresetInfo, kind: string, body: object, assets: readonly PresetAsset[], now: Date): Promise<Uint8Array> {
@@ -72,6 +75,18 @@ export async function planPackAssets(have: readonly { id: string; name: string }
     else { fresh.push(a); if (have.some((h) => h.name === a.name)) sameName.push(a.name); }
   }
   return { fresh, reused, sameName };
+}
+
+/** Bộ kiểm giá trị kẹp về miền hợp lệ và GHI cảnh báo `WARN_PRESET_VALUE` vào `out` (dùng cho nội dung gói chưa có bộ đọc riêng ghi cảnh báo). */
+function collectingSanitizer(out: SceneWarning[]): Sanitizer {
+  const base = silentSanitizer(), warn = (path: string, value: unknown, message: string) => { out.push({ code: 'WARN_PRESET_VALUE', message, details: { path, value } }); };
+  return {
+    warn,
+    num: (v, d, lo, hi, path) => { const r = base.num(v, d, lo, hi, path); if (v !== undefined && r !== v) warn(path, v, `ngoài [${lo}, ${hi}] hoặc không phải số; dùng ${r}`); return r; },
+    str: (v, d, path, ok) => { const r = base.str(v, d, path, ok); if (v !== undefined && r !== v) warn(path, v, 'giá trị không hợp lệ; dùng mặc định'); return r; },
+    bool: (v, d, path) => { const r = base.bool(v, d, path); if (v !== undefined && r !== v) warn(path, v, 'không phải true/false; dùng mặc định'); return r; },
+    oneOf: (v, list, d, path) => { const r = base.oneOf(v, list, d, path); if (v !== undefined && r !== v) warn(path, v, `không thuộc ${list.join('/')}; dùng ${d}`); return r; },
+  };
 }
 
 export interface ReadPreset { info: PresetInfo; payload: PresetPayload; assets: PresetAsset[]; warnings: SceneWarning[]; /** Ảnh mà scene dùng nhưng gói không mang theo (id `sha256:…`): preset chỉ đủ hình khi người dùng có sẵn ảnh đó. */ missingAssets: string[] }
@@ -139,6 +154,9 @@ export async function readPresetPack(bytes: Uint8Array, limits = PRESET_PACK_LIM
     const b = body.bezier;
     if (!Array.isArray(b) || b.length !== 4 || !b.every((x) => typeof x === 'number' && Number.isFinite(x))) throw new PresetPackError('ERR_PRESET_INVALID', 'easing needs bezier [x1, y1, x2, y2]');
     payload = { kind, bezier: clampBezier(b) };
+  } else if (kind === 'note-transition') {
+    const t = sanitizeCustomTransition(collectingSanitizer(warnings), body.transition, 'transition');
+    payload = { kind, transition: { ...t, name: info.name, license: info.license } };
   } else payload = { kind, properties: sanitizeWidgetProps('PARTICLES', body.properties, silentSanitizer()) ?? {} };
   return { info, payload, assets, warnings, missingAssets: missing };
 }

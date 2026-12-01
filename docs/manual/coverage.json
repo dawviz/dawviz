@@ -73,9 +73,9 @@
         "locales/en.json#web.comp.styleApplied",
         "locales/en.json#web.preset.paste"
       ],
-      "uiHash": "01aa7a2e452b",
-      "viHash": "afd8ab6ad757",
-      "enHash": "df427e98616c",
+      "uiHash": "d95f359d3550",
+      "viHash": "5c99e1d92c15",
+      "enHash": "105a6b1edbad",
       "coverHashes": {
         "apps/web/src/components/Transport.tsx": "be55054850a6",
         "apps/web/src/components/VideoStyles.tsx": "1827d4bbb847",
@@ -86,7 +86,7 @@
         "locales/en.json#web.track": "679422632b29",
         "locales/en.json#web.brightness.": "0cf9c6022fb9",
         "locales/en.json#web.styles.": "30148f821b5e",
-        "locales/en.json#web.song.": "450cd586901d",
+        "locales/en.json#web.song.": "54a79f8c8c35",
         "locales/en.json#web.loop": "8c94626e4227",
         "apps/web/src/components/TempoPanel.tsx": "32ea85e734b1",
         "locales/en.json#web.tempo.": "019df55f4650",
@@ -141,13 +141,13 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "fce80e9df97b",
-      "viHash": "83c22f712f16",
-      "enHash": "2a94d0e1f81c",
+      "uiHash": "428dec1a0df1",
+      "viHash": "63dc8119b4f9",
+      "enHash": "55b0a06eccf8",
       "coverHashes": {
         "apps/web/src/components/Editor.tsx": "48b8febb20c7",
         "apps/web/src/components/EditorOverlay.tsx": "6637611f3304",
-        "apps/web/src/components/StylePanel.tsx": "2cda7f20ee5a",
+        "apps/web/src/components/StylePanel.tsx": "55d0edc82a8d",
         "locales/en.json#web.editor.": "be9a5adb13f9",
         "locales/en.json#web.style.": "2157a180c776",
         "locales/en.json#web.glow.": "a02382b4889a",
@@ -155,8 +155,8 @@
         "locales/en.json#web.playhead.": "a9aab88bc783",
         "apps/web/src/components/TextPanel.tsx": "b34cb7993b1e",
         "locales/en.json#web.text.": "078c1ecc2e8e",
-        "apps/web/src/components/WidgetSettings.tsx": "e78887263918",
-        "locales/en.json#web.ws.": "ad4ca8a079fc",
+        "apps/web/src/components/WidgetSettings.tsx": "5cc71cf042c0",
+        "locales/en.json#web.ws.": "7751094fe6d3",
         "apps/web/src/components/TimeSections.tsx": "aa30f2bb1dd2",
         "apps/web/src/components/TimeField.tsx": "4627c46c0bf7",
         "locales/en.json#web.vis.": "97d170e1550e",
@@ -205,22 +205,22 @@
         "apps/web/src/lib/presetPack.ts",
         "locales/en.json#web.share."
       ],
-      "uiHash": "04277b9716ea",
-      "viHash": "91286b103b8c",
-      "enHash": "7277b66926b4",
+      "uiHash": "3ca1300dbb4b",
+      "viHash": "39a35bd1a38c",
+      "enHash": "3688574eb9de",
       "coverHashes": {
         "apps/web/src/components/ThemeSelect.tsx": "59f8201a72ab",
         "apps/web/src/components/VideoStyles.tsx": "1827d4bbb847",
         "locales/en.json#web.settings.": "324cc95c9e1f",
         "locales/en.json#web.theme.": "05a823a18b7d",
-        "locales/en.json#web.preset.": "e1d1d39254ad",
+        "locales/en.json#web.preset.": "2098267b7c76",
         "apps/web/src/components/SessionSettings.tsx": "c219b962dda8",
         "locales/en.json#web.session.": "7d5771692537",
         "apps/web/src/components/DeviceLatency.tsx": "ed2df71b09ac",
         "locales/en.json#web.latency.": "fcb231e3ca77",
         "apps/web/src/lib/session.ts": "47a9a04d5209",
         "apps/web/src/lib/assetsRuntime.ts": "1175970574d8",
-        "apps/web/src/lib/presetPack.ts": "7935d6cb2f10",
+        "apps/web/src/lib/presetPack.ts": "d46737af16ad",
         "locales/en.json#web.share.": "f17d0658590c"
       }
     },
@@ -261,13 +261,13 @@
         "locales/en.json#web.export",
         "apps/web/src/lib/pngSequence.ts"
       ],
-      "uiHash": "1f4d60842555",
-      "viHash": "91cc59634b4f",
-      "enHash": "5c0cc4f6bd54",
+      "uiHash": "b829e330359b",
+      "viHash": "9e20a160df7e",
+      "enHash": "950cfe059bfa",
       "coverHashes": {
-        "apps/web/src/components/ExportDialog.tsx": "e110a0ceb914",
+        "apps/web/src/components/ExportDialog.tsx": "2fafb60a7d03",
         "locales/en.json#web.export": "f9c2e010fe45",
-        "apps/web/src/lib/pngSequence.ts": "2f21f016ccdb"
+        "apps/web/src/lib/pngSequence.ts": "70c8f9553082"
       }
     },
     "07-thu-nghiem": {
@@ -316,13 +316,13 @@
         "locales/en.json#warn.WARN_NOTATION",
         "locales/en.json#web.export.notationPending"
       ],
-      "uiHash": "2beb4b6432de",
-      "viHash": "2d95833e126f",
-      "enHash": "b6abb9667f02",
+      "uiHash": "480d7903b406",
+      "viHash": "e074ad77607b",
+      "enHash": "74b1968e5e92",
       "coverHashes": {
-        "apps/web/src/lib/notation/useNotation.ts": "075b60f5a5f9",
-        "packages/render-core/src/notation/widget.ts": "915d91c5dda7",
-        "locales/en.json#web.ws.nt": "132da127b73f",
+        "apps/web/src/lib/notation/useNotation.ts": "290dfa874581",
+        "packages/render-core/src/notation/widget.ts": "55455bcdb6ba",
+        "locales/en.json#web.ws.nt": "675ea9ac4253",
         "locales/en.json#warn.WARN_NOTATION": "a54d2c6c5a70",
         "locales/en.json#web.export.notationPending": "8d3b9fd42ea6"
       }
@@ -357,9 +357,9 @@
         "apps/web/src/lib/animateFields.ts",
         "packages/render-core/src/parenting.ts"
       ],
-      "uiHash": "4f23c057e480",
-      "viHash": "ca5fa9ea2d94",
-      "enHash": "8ef7ff6ce243",
+      "uiHash": "3cab3845ca58",
+      "viHash": "9098436806dd",
+      "enHash": "11ff93d5fcd0",
       "coverHashes": {
         "packages/render-core/src/insight.ts": "9e3bb7981cb1",
         "packages/render-core/src/naming.ts": "9a90045d7e7c",
@@ -367,9 +367,9 @@
         "locales/en.json#web.naming.": "2386cbe2d200",
         "locales/en.json#web.ws.in": "2f3c720cd774",
         "packages/render-core/src/widgetMotion.ts": "af5c6fb0654c",
-        "packages/render-core/src/noteTransition.ts": "1d3201dee71a",
+        "packages/render-core/src/noteTransition.ts": "304d1b38f7d1",
         "locales/en.json#web.motion.": "94c102d691fc",
-        "locales/en.json#web.ws.pianoTransition": "6854e00bf28f",
+        "locales/en.json#web.ws.pianoTransition": "8aba5dc1455b",
         "packages/render-core/src/animation.ts": "ab9a91bbb698",
         "locales/en.json#web.anim.": "77fabb513347",
         "apps/web/src/components/KeyframeTimeline.tsx": "82277bf7d57f",

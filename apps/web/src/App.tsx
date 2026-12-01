@@ -72,6 +72,7 @@ import { mergeExtras, missingMidiLevel, type ExternalMidiInfo } from './lib/exte
 import { loadPref, savePref } from './lib/prefs.ts';
 import { usePref, DEFAULT_UI, sanitizeUi, type UiMode, type UiPrefs } from './lib/usePref.ts';
 import { ConfirmDialog } from './components/ConfirmDialog.tsx';
+import { SongFold } from './components/SongFold.tsx';
 import { SearchEmpty, SettingsSearchBox, SettingsSearchContext } from './components/SettingsSearch.tsx';
 import { createPlayback, usePlayback } from './lib/playback.ts';
 import { radioKeys, radioTab } from './lib/a11y.ts';
@@ -83,9 +84,10 @@ import { createLatestGate, ParseFailure } from './lib/parserClient.ts';
 import { parseInWorker } from './lib/parseInWorker.ts';
 import { AssetsContext, decodeImage, loadFontBytes, type SessionAsset } from './lib/assetsRuntime.ts';
 import { acceptAsset, type AssetMeta } from './lib/sessionAssets.ts';
-import { BUNDLED_FONTS, type ExprIssue } from '@dawviz/render-core';
+import { BUNDLED_FONTS, DEFAULT_CUSTOM_TRANSITION, type CustomNoteTransition, type ExprIssue } from '@dawviz/render-core';
 import { NO_DISABLED, exprKey, liveDisabled, recordExprIssues, withoutDisabledExprs, type DisabledExprs } from './lib/exprGuard.ts';
 import { SharePreset } from './components/SharePreset.tsx';
+import { NoteTransitionEditor } from './components/NoteTransitionEditor.tsx';
 import { planPackAssets, buildCollectionPack, buildPresetPack, presetFileName as packFileName, readCollectionPack, readPresetPack, PresetPackError, type PresetPayload } from './lib/presetPack.ts';
 import { EASE_LIBRARY_KEY, addSavedEase, parseEaseLibrary } from './lib/graphEditor.ts';
 import { referencedAssets } from './lib/sessionAssets.ts';
@@ -624,6 +626,9 @@ export function App() {
     } else if (p.kind === 'easing') {
       try { localStorage.setItem(EASE_LIBRARY_KEY, JSON.stringify(addSavedEase(parseEaseLibrary(localStorage.getItem(EASE_LIBRARY_KEY)), r.info.name, p.bezier))); } catch { /* bộ nhớ bị chặn */ }
       setPresetProblems([]); setPresetOpened(null); setPresetStatus(i18n.t('web.preset.easingAdded', { name: r.info.name }));
+    } else if (p.kind === 'note-transition') {
+      prun((d) => { const pr = Cmds.pianoOf(d.scene); return pr ? Cmds.patchWidgetProps(d, pr.id, { transition: 'custom', transitionCustom: p.transition }) : null; });
+      setPresetProblems(warn); setPresetOpened(null); setPresetStatus(i18n.t('web.preset.noteTransitionApplied', { name: r.info.name }));
     } else {
       run((d) => { const w = createWidget(d.scene, 'PARTICLES'); return Cmds.addWidget(d, { ...w, properties: { ...(w.properties as object), ...p.properties }, name: r.info.name.slice(0, 60) }); });
       setPresetProblems([]); setPresetOpened(null); setPresetStatus(i18n.t('web.preset.particleAdded', { name: r.info.name }));
@@ -802,7 +807,7 @@ export function App() {
         ? <><StylePanel style={estyle} keyboard={ekeyboard} onStyle={(n2) => erun((d) => Cmds.patchNoteStyle(d, n2.base))} onKeyboard={(n2) => erun((d) => Cmds.patchKeyboard(d, n2))} lanes={lanes} laneInfo={laneChoices} advanced={showAdv('look')} notePresets={NOTE_PRESETS} onNotePreset={(id) => erun((d) => Cmds.applyNotePreset(d, noteStylePreset(id), id))}
             pitchRange={{ value: Cmds.pitchRangeOf(epiano.properties), reference: epianoRef && typeof epianoRef.pitchRangeMode === 'string' ? { mode: epianoRef.pitchRangeMode as 'FIT_CONTENT' | 'CUSTOM', min: Number(epianoRef.pitchMin), max: Number(epianoRef.pitchMax) } : undefined, onChange: (v) => erun((d) => Cmds.setPitchRange(d, v)) }}
             reference={ref}
-            playhead={{ scrollMode: epiano.properties.scrollMode, scrollModeRef: epianoRef?.scrollMode as 'SCROLL' | 'PAGE' | undefined, onScrollMode: (m) => erun((d) => Cmds.setScrollMode(d, m)), visibleSeconds: epiano.properties.visibleSeconds, visibleSecondsRef: typeof epianoRef?.visibleSeconds === 'number' ? epianoRef.visibleSeconds : undefined, onVisibleSeconds: (v) => erun((d) => Cmds.setVisibleSeconds(d, v)), page: { unit: epiano.properties.pageUnit, bars: epiano.properties.pageBars, reveal: epiano.properties.revealAhead, fade: epiano.properties.revealFade, onFade: (v) => erun((d) => Cmds.setPageProp(d, 'revealFade', v)), unitRef: epianoRef?.pageUnit as 'SECONDS' | 'BARS' | undefined, barsRef: typeof epianoRef?.pageBars === 'number' ? epianoRef.pageBars : undefined, revealRef: typeof epianoRef?.revealAhead === 'number' ? epianoRef.revealAhead : undefined, onUnit: (u) => erun((d) => Cmds.setPageProp(d, 'pageUnit', u)), onBars: (n) => erun((d) => Cmds.setPageProp(d, 'pageBars', n)), onReveal: (s) => erun((d) => Cmds.setPageProp(d, 'revealAhead', s)) }, ratio: epiano.properties.playheadPositionRatio, visible: epiano.properties.playheadVisible, visibleRef: typeof epianoRef?.playheadVisible === 'boolean' ? epianoRef.playheadVisible : undefined, reference: edoc.propsRef[epiano.id] ? playheadRef : (typeof epianoRef?.playheadPositionRatio === 'number' ? epianoRef.playheadPositionRatio : playheadRef), onChange: (r) => erun((d) => Cmds.setPlayheadRatio(d, r)), onVisible: (v) => erun((d) => Cmds.setPlayheadVisible(d, v)) }} />
+            playhead={{ scrollMode: epiano.properties.scrollMode, scrollModeRef: epianoRef?.scrollMode as 'SCROLL' | 'PAGE' | undefined, onScrollMode: (m) => erun((d) => Cmds.setScrollMode(d, m)), visibleSeconds: epiano.properties.visibleSeconds, visibleSecondsRef: typeof epianoRef?.visibleSeconds === 'number' ? epianoRef.visibleSeconds : undefined, onVisibleSeconds: (v) => erun((d) => Cmds.setVisibleSeconds(d, v)), widthPt: epiano.layout.width, page: { unit: epiano.properties.pageUnit, bars: epiano.properties.pageBars, reveal: epiano.properties.revealAhead, fade: epiano.properties.revealFade, onFade: (v) => erun((d) => Cmds.setPageProp(d, 'revealFade', v)), unitRef: epianoRef?.pageUnit as 'SECONDS' | 'BARS' | undefined, barsRef: typeof epianoRef?.pageBars === 'number' ? epianoRef.pageBars : undefined, revealRef: typeof epianoRef?.revealAhead === 'number' ? epianoRef.revealAhead : undefined, onUnit: (u) => erun((d) => Cmds.setPageProp(d, 'pageUnit', u)), onBars: (n) => erun((d) => Cmds.setPageProp(d, 'pageBars', n)), onReveal: (s) => erun((d) => Cmds.setPageProp(d, 'revealAhead', s)) }, ratio: epiano.properties.playheadPositionRatio, visible: epiano.properties.playheadVisible, visibleRef: typeof epianoRef?.playheadVisible === 'boolean' ? epianoRef.playheadVisible : undefined, reference: edoc.propsRef[epiano.id] ? playheadRef : (typeof epianoRef?.playheadPositionRatio === 'number' ? epianoRef.playheadPositionRatio : playheadRef), onChange: (r) => erun((d) => Cmds.setPlayheadRatio(d, r)), onVisible: (v) => erun((d) => Cmds.setPlayheadVisible(d, v)) }} />
           <div className="mt-2"><SharePreset kind="note-style" defaultName="" onShare={shareKind({ kind: 'note-style', style: estyle.base })} /></div></>
         : <p className="text-xs text-muted">{i18n.t('web.look.noPiano')}</p>}
     </InspectorSection>
@@ -834,13 +839,19 @@ export function App() {
         {w.type === 'PARTICLES' && <div className="mb-2"><SharePreset kind="particle" defaultName={w.name ?? ''} onShare={shareKind({ kind: 'particle', properties: w.properties as Record<string, unknown> })} /></div>}
         <WidgetSettings widget={w} advanced={showAdv('settings')} disabled={locked} reference={reference} onProps={(patch) => erun((d) => Cmds.patchWidgetProps(d, w.id, patch))}
           tracks={loaded?.ast.tracks.map((t) => ({ index: t.index, name: t.name }))} onTracks={(mode, idx) => erun((d) => Cmds.setWidgetTracks(d, w.id, mode, idx))} onTrackRanges={(r) => erun((d) => Cmds.setWidgetTrackRanges(d, w.id, r))} lanes={laneChoices}
-          onAnimate={(path, a) => erun((d) => Cmds.editWidgetAnimation(d, { [w.id]: { animate: { [path]: a } } }))} />
+          onAnimate={(path, a) => erun((d) => Cmds.editWidgetAnimation(d, { [w.id]: { animate: { [path]: a } } }))}
+          onResetAll={() => erun((d) => Cmds.resetWidgetProps(d, w.id))} atDefaults={Cmds.widgetAtDefaults(edoc.scene, w)} />
+        {w.type === 'PIANO_ROLL' && (w.properties as { transition?: string }).transition === 'custom' && (() => {
+          const tc = (w.properties as { transitionCustom?: CustomNoteTransition }).transitionCustom ?? (DEFAULT_CUSTOM_TRANSITION as CustomNoteTransition);
+          return <NoteTransitionEditor value={tc} disabled={locked} onChange={(v) => erun((d) => Cmds.patchWidgetProps(d, w.id, { transitionCustom: v }))}
+            share={<SharePreset kind="note-transition" defaultName={tc.name} onShare={shareKind({ kind: 'note-transition', transition: tc })} />} />;
+        })()}
       </InspectorSection>
     );
   };
   const sections: Record<'song' | 'tracks', (n: number) => React.ReactNode> = loaded && trackProps ? {
-    song: (n) => (
-      <InspectorSection key="song" n={n} id="song" title={i18n.t('web.section.song')} more={audio ? more('song', offsetMs !== 0) : undefined}>
+    song: (n) => {
+      const body = (<>
         <Facts rows={[
           [i18n.t('web.song.file'), <span title={loaded.name}>{loaded.name}</span>],
           ...(advanced ? [[i18n.t('web.song.format'), loaded.format] as [string, React.ReactNode]] : []),
@@ -865,8 +876,14 @@ export function App() {
         })()}
         <AudioPanel audio={audio ? { name: audio.name, durationSec: audio.durationSec } : null} busy={audioBusy} offsetMs={offsetMs} showOffset={showAdv('song')}
           onLoad={onLoadAudio} onRemove={dropAudio} onOffset={(ms) => run((d) => Cmds.setAudioOffset(d, ms))} />
-      </InspectorSection>
-    ),
+      </>);
+      // Nâng cao: chi tiết bài gập lại, dòng tóm tắt chỉ tên tệp âm thanh và độ lệch (1.0). Cơ bản giữ nguyên.
+      return (
+        <InspectorSection key="song" n={n} id="song" title={i18n.t('web.section.song')} more={audio ? more('song', offsetMs !== 0) : undefined}>
+          {advanced ? <SongFold key={loaded.name} audioName={audio?.name ?? null} offsetMs={offsetMs}>{body}</SongFold> : body}
+        </InspectorSection>
+      );
+    },
     tracks: (n) => (
       <InspectorSection key="tracks" n={n} id="tracks" title={`${i18n.t('web.section.tracks')} · ${i18n.number(loaded.ast.tracks.length)}`} more={more('tracks', tracksEdited)}>
         <TrackLayoutBar value={trackLayout} onChange={setTrackLayout} count={loaded.ast.tracks.length} reference={TRACK_LAYOUT_DEFAULT} />

@@ -7,7 +7,8 @@ import { layoutPianoRoll, layoutKeyboard, flowFrame, flowChord, flowInside, flow
 import { notesInRange } from './notes.ts';
 import { keyAt } from './insight.ts';
 import { DEFAULT_NAMING, noteNameFor, pitchClassNameFor, type NoteNaming } from './naming.ts';
-import { NOTE_TRANSITIONS, rippleAt, shatterShards, MAX_SHATTER_SHARDS_PER_FRAME } from './noteTransition.ts';
+import { rippleAt, shatterShards, MAX_SHATTER_SHARDS_PER_FRAME } from './noteTransition.ts';
+import { resolveNoteTransition } from './noteTransitionCustom.ts';
 import { barPosAt, gridLinesIn } from './hud.ts';
 import { DEFAULT_KEYBOARD_STYLE, DEFAULT_ROLL_GRID, mixHex, noteColor, resolveNoteStyle, scalePitchClasses, type KeyboardStyle } from './style.ts';
 import { rgbaOf } from './color.ts';
@@ -220,7 +221,7 @@ export const pianoRollRenderer: WidgetRenderer<PianoRollProps> = {
     const L = pianoRollLane(p, width, height, t, page), { f, kb, kbU, playU, pageStart } = L, Lh = f.Lh;
     const rects = layoutPianoRoll({ tracks, duration: derived.index.duration }, ast.tempoMap, t,
       { width: L.layoutWidth, height: Lh, windowSeconds: L.windowSeconds, playheadRatio: L.ratio, pitchMin, pitchMax, brightness: derived.brightness, style: p.noteStyle, left: L.left, pageStart, revealAhead: p.scrollMode === 'PAGE' && p.revealAhead > 0 ? p.revealAhead : undefined, revealFade: p.revealFade || undefined,
-        transition: p.transition && p.transition !== 'none' && NOTE_TRANSITIONS[p.transition] ? { spec: NOTE_TRANSITIONS[p.transition], beatPhase: barPosAt(hudOf(derived, ast).bars, t).beatPhase } : undefined });
+        transition: resolveNoteTransition(p.transition, p.transitionCustom) ? { spec: resolveNoteTransition(p.transition, p.transitionCustom)!, beatPhase: barPosAt(hudOf(derived, ast).bars, t).beatPhase } : undefined });
     const out: Primitive[] = []; // toạ độ làn; đổi sang toạ độ khung ở cuối (góc 0: trùng nhau)
     const labels: TextPrim[] = [];
     const upright = p.labelsUpright;
@@ -255,10 +256,10 @@ export const pianoRollRenderer: WidgetRenderer<PianoRollProps> = {
       if (alpha <= 0.004) continue;
       out.push({ kind: 'rect', x: r.x, y: r.y, w: r.w, h: r.h, fill: r.color, alpha: Math.max(0.05, alpha), radius: r.radius > 0.5 ? r.radius : 0,
         glowColor: r.color, glowBlur: r.glow > 0 && r.glowRadius > 0 ? r.glowRadius * r.glow * (0.4 + 0.6 * r.brightness) : 0,
-        stroke: r.borderColor, strokeWidth: r.borderWidth });
+        stroke: r.borderColor, strokeWidth: r.borderWidth, ...(r.rotation ? { rotation: r.rotation } : {}) });
     }
     // Vòng gợn (template ripple, T-18): viền tròn toả từ đầu nốt, không tô; vẽ trên nốt, dưới vạch phát.
-    const tr = p.transition ? NOTE_TRANSITIONS[p.transition] : undefined;
+    const tr = resolveNoteTransition(p.transition, p.transitionCustom);
     if (tr?.ripple) for (const r of rects) {
       if (r.start === undefined) continue;
       const g = rippleAt(tr, r.start, t, r.h); if (!g) continue;

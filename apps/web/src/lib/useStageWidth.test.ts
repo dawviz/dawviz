@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fitStageWidth, TRANSPORT_WRAP, TRANSPORT_WRAP_DURATION } from './useStageWidth.ts';
+import { fitStageWidth, STAGE_MIN_WIDTH, TRANSPORT_WRAP, TRANSPORT_WRAP_DURATION } from './useStageWidth.ts';
 
 test('khung rộng (≥ ngưỡng): không chừa thêm cho hàng thứ hai của thanh phát', () => {
   const o = { availW: 2000, availH: 900, aspect: 1, chrome: 100, extra: 0 };
@@ -17,8 +17,8 @@ test('khung hẹp (9:16): thanh phát hai hàng, chừa thêm TRANSPORT_WRAP.ext
 });
 
 test('chỉ thu nhỏ, không phóng to; không nhỏ hơn mức tối thiểu', () => {
-  assert.ok(fitStageWidth({ availW: 300, availH: 900, aspect: 1, chrome: 100, extra: 0 }) <= 300 || fitStageWidth({ availW: 300, availH: 900, aspect: 1, chrome: 100, extra: 0 }) === 280);
-  assert.equal(fitStageWidth({ availW: 100, availH: 100, aspect: 1, chrome: 100, extra: 0 }), 280);
+  assert.ok(fitStageWidth({ availW: 300, availH: 900, aspect: 1, chrome: 100, extra: 0 }) <= 300 || fitStageWidth({ availW: 300, availH: 900, aspect: 1, chrome: 100, extra: 0 }) === STAGE_MIN_WIDTH);
+  assert.equal(fitStageWidth({ availW: 100, availH: 100, aspect: 1, chrome: 100, extra: 0 }), STAGE_MIN_WIDTH);
 });
 
 test('khung rất hẹp (< 22,5 rem): độ dài bài xuống dòng thứ ba, chừa thêm TRANSPORT_WRAP_DURATION.extra (T-128)', () => {
@@ -41,4 +41,12 @@ test('fitStageWidth: cộng thêm chiều cao giữ lại (availH) làm khung gi
   const base = { availW: 2000, availH: 700, aspect: 1, chrome: 100, extra: 0 };
   assert.equal(fitStageWidth(base), 600);
   assert.equal(fitStageWidth({ ...base, availH: 700 + 200 }), 800); // reserveH = 200 bù đúng phần Timeline lấn
+});
+
+test('sàn khung 200 px (1.0): khung dọc 9:16 thu xuống được dưới 280 px khi chỗ còn lại hẹp', () => {
+  assert.equal(STAGE_MIN_WIDTH, 200);
+  // Chỗ còn lại cao 450 px: khung rộng khoảng (450 − 100 − 32 − 14) × 9/16 ≈ 171, kẹp ở sàn 200 (trước đây bị nâng lên 280).
+  assert.equal(fitStageWidth({ availW: 2000, availH: 450, aspect: 9 / 16, chrome: 100, extra: 0 }), 200);
+  // Chỗ còn lại rộng 230 px thì khung đúng 230 px.
+  assert.equal(fitStageWidth({ availW: 230, availH: 2000, aspect: 9 / 16, chrome: 100, extra: 0 }), 230);
 });

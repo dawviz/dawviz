@@ -27,6 +27,8 @@ export interface EngraveOptions {
   measureNumberScale?: number;
   /** BPM ghi ở đầu bài (vắng = không ghi). */
   tempoBpm?: number;
+  /** Chỉ cuộn đều: nhân tốc độ px/giây chung (1–6; 1 = vừa đủ cho ô dày nhất) → cuộn chậm hơn, nốt thưa hơn. */
+  stretch?: number;
   tickToSec: (tick: number) => number;
   /** Giây thật và track của nốt AST theo id. */
   noteInfo: (id: string) => { on: number; off: number; track: number } | undefined;
@@ -131,7 +133,8 @@ export function engrave(model: ScoreModel, o: EngraveOptions): NotationLayout {
   });
   // Cuộn đều: một tốc độ px/giây chung, đủ rộng cho ô dày nhất; ô thưa được kéo rộng ra tương ứng.
   const barSec = model.measures.map((m) => Math.max(1e-3, o.tickToSec(m.endTick) - o.tickToSec(m.startTick)));
-  const pps = steady ? Math.max(...minW.map((w, i) => w / barSec[i])) : 0;
+  const stretch = Math.min(6, Math.max(1, o.stretch ?? 1));
+  const pps = steady ? Math.max(...minW.map((w, i) => w / barSec[i])) * stretch : 0;
   const barW = (mi: number) => (steady ? Math.max(minW[mi], pps * barSec[mi]) : minW[mi]);
   const sigChanged = (mi: number) => mi > 0 && (model.measures[mi - 1].num !== model.measures[mi].num || model.measures[mi - 1].den !== model.measures[mi].den);
   const headerW = (withTime: boolean) => { const s = new Stave(0, 0, 500).addClef('treble').addKeySignature(keySpec); if (withTime) s.addTimeSignature('4/4'); return s.getNoteStartX() + 10; };

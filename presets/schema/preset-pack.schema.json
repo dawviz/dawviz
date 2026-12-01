@@ -2,25 +2,29 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "DAW Visualizer shared preset (preset.json inside .dawviz-preset.zip, formatVersion 1)",
   "description": "T-24, REQ-STORAGE-06. Vỏ chung cho mọi loại preset chia sẻ; nội dung theo loại nằm trong payload. Tài nguyên nằm trong assets/ của gói, liệt kê kèm SHA-256.",
+  "$defs": {
+    "transitionPhase": { "type": "object", "properties": { "ms": { "type": "number", "minimum": 0, "maximum": 3000 }, "ease": { "description": "Tên easing hoặc đối tượng một khoá { cubicBezier | steps | spring | curve } (xem motion.ts)." }, "scaleX": { "type": "number", "minimum": 0, "maximum": 4 }, "scaleY": { "type": "number", "minimum": 0, "maximum": 4 }, "dx": { "type": "number", "minimum": -16, "maximum": 16 }, "dy": { "type": "number", "minimum": -16, "maximum": 16 }, "opacity": { "type": "number", "minimum": 0, "maximum": 1 }, "rotate": { "type": "number", "minimum": -720, "maximum": 720 } } }
+  },
   "type": "object",
   "required": ["format", "formatVersion", "kind", "name", "author", "license", "payload", "assets"],
   "properties": {
     "format": { "const": "dawviz-preset" },
     "formatVersion": { "type": "integer", "minimum": 1, "maximum": 1 },
-    "kind": { "enum": ["scene", "note-style", "easing", "particle", "collection"] },
+    "kind": { "enum": ["scene", "note-style", "easing", "particle", "note-transition", "collection"] },
     "name": { "type": "string", "minLength": 1, "maxLength": 60 },
     "author": { "type": "string", "minLength": 1, "maxLength": 60 },
     "license": { "enum": ["CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "MIT", "Apache-2.0", "OFL-1.1", "BSD-2-Clause", "BSD-3-Clause", "ISC"] },
     "description": { "type": "string", "maxLength": 500 },
     "createdAt": { "type": "string" },
     "payload": {
-      "description": "scene: { scene } theo scene.schema.json; note-style: { style } theo note-style.schema.json (một phần NoteStyle); easing: { bezier: [x1, y1, x2, y2] }, x trong 0..1, y trong -1..2; particle: { properties } của widget Hạt.",
+      "description": "scene: { scene } theo scene.schema.json; note-style: { style } theo note-style.schema.json (một phần NoteStyle); easing: { bezier: [x1, y1, x2, y2] }, x trong 0..1, y trong -1..2; particle: { properties } của widget Hạt; note-transition (0.15.0): { transition } = { name, license, enter, hit, sustain, exit } như `transitionCustom` của Piano Roll trong scene.schema.json (mỗi pha: ms 0–3000, ease, scaleX, scaleY, dx, dy, opacity, rotate; ngoài miền thì kẹp kèm cảnh báo).",
       "type": "object",
       "properties": {
         "scene": { "$ref": "scene.schema.json" },
         "style": { "type": "object" },
         "bezier": { "type": "array", "items": { "type": "number" }, "minItems": 4, "maxItems": 4 },
         "properties": { "type": "object" },
+        "transition": { "type": "object", "properties": { "name": { "type": "string", "maxLength": 60 }, "license": { "type": "string", "maxLength": 40 }, "enter": { "$ref": "#/$defs/transitionPhase" }, "hit": { "$ref": "#/$defs/transitionPhase" }, "sustain": { "$ref": "#/$defs/transitionPhase" }, "exit": { "$ref": "#/$defs/transitionPhase" } } },
         "presets": { "description": "collection (T-111, D-66): bộ scene, KHÔNG kèm mốc thời gian hay tệp DAW. Mỗi mục: { kind: \"scene\", name, description?, scene }; tên không trùng; tối đa 32.", "type": "array", "minItems": 1, "maxItems": 32, "items": { "type": "object", "required": ["kind", "name", "scene"], "properties": { "kind": { "const": "scene" }, "name": { "type": "string", "minLength": 1, "maxLength": 60 }, "description": { "type": "string", "maxLength": 500 }, "scene": { "$ref": "scene.schema.json" } } } }
       }
     },

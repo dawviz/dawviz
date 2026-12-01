@@ -75,6 +75,7 @@ dawviz/
 │     │  │  ├─ LayerTimeline.tsx
 │     │  │  ├─ LiveLayout.tsx
 │     │  │  ├─ MissingMidiPanel.tsx
+│     │  │  ├─ NoteTransitionEditor.tsx
 │     │  │  ├─ Notices.tsx
 │     │  │  ├─ NumberField.tsx
 │     │  │  ├─ PalettePanel.tsx
@@ -89,6 +90,7 @@ dawviz/
 │     │  │  ├─ SettingsSearch.tsx
 │     │  │  ├─ SharePreset.tsx
 │     │  │  ├─ SliderField.tsx
+│     │  │  ├─ SongFold.tsx
 │     │  │  ├─ Splitter.tsx
 │     │  │  ├─ Stage.tsx
 │     │  │  ├─ StatusIcon.tsx
@@ -200,6 +202,8 @@ dawviz/
 │     │  │  ├─ masterClock.ts
 │     │  │  ├─ menuPlacement.test.ts
 │     │  │  ├─ notation.test.ts
+│     │  │  ├─ noteTransitionEdit.test.ts
+│     │  │  ├─ noteTransitionEdit.ts
 │     │  │  ├─ numberInput.test.ts
 │     │  │  ├─ numberInput.ts
 │     │  │  ├─ paintDrag.ts
@@ -312,10 +316,12 @@ dawviz/
 │     │  ├─ confirmDialog.test.tsx
 │     │  ├─ exprOff.test.tsx
 │     │  ├─ frameTimeout.test.tsx
+│     │  ├─ noteTransitionEditor.test.tsx
 │     │  ├─ pianoRollLook.test.tsx
 │     │  ├─ setup.ts
 │     │  ├─ sharePreset.test.tsx
-│     │  └─ textStyles.test.tsx
+│     │  ├─ textStyles.test.tsx
+│     │  └─ uiPolish.test.tsx
 │     ├─ DESIGN.md
 │     ├─ index.html
 │     ├─ package.json
@@ -330,6 +336,7 @@ dawviz/
 ├─ bin/
 │  └─ dawparse.mjs
 ├─ docs/   # tài liệu; xem AI_CONTEXT.md
+├─ impeccable-design/
 ├─ locales/   # danh mục ngôn ngữ
 │  ├─ en.json
 │  ├─ index.json
@@ -426,6 +433,7 @@ dawviz/
 │  │  │  ├─ noteGrid.ts
 │  │  │  ├─ notes.ts
 │  │  │  ├─ noteTransition.ts
+│  │  │  ├─ noteTransitionCustom.ts
 │  │  │  ├─ parenting.ts
 │  │  │  ├─ parser-core.d.ts
 │  │  │  ├─ particles.ts
@@ -1361,6 +1369,7 @@ re-export * from './particles.ts'
 re-export * from './motion.ts'
 re-export * from './keyframes.ts'
 re-export * from './noteTransition.ts'
+re-export * from './noteTransitionCustom.ts'
 re-export * from './widgetMotion.ts'
 re-export * from './camera.ts'
 re-export * from './effects.ts'
@@ -1709,6 +1718,27 @@ const MAX_SHATTER_SHARDS_PER_FRAME
 interface Shard   // Một mảnh vỡ: hộp chưa xoay (x, y, w, h), góc xoay (độ, quanh tâm hộp) và độ đục 0..1.
 function hashId(id: string): number   // Băm chuỗi id nốt thành số nguyên không dấu (FNV-1a) làm hạt giống cho các mảnh.
 function shatterShards(spec: NoteTransitionSpec, id: string, end: number, t: number, box: { x: number; y: number; w: number; h: number }, budget = MAX_SHATTER_SHARDS_PER_FRAME): Shard[]   // Mảnh vỡ của một nốt tại `t` (thuần, tất định theo (id, seed, t): không Date/Math.random). `box` là hộp nốt lú…
+```
+
+#### `packages/render-core/src/noteTransitionCustom.ts`
+
+Chuyển động nốt do người dùng tự dựng (T-18, T-24 `note-transition`; 0.15.0): một tham số hoá JSON nhỏ gọn, KHÔNG có biểu thức tự do.
+
+```text
+interface CustomPhase
+interface CustomNoteTransition
+const CUSTOM_TRANSITION   // Giá trị của `transition` khi dùng dữ liệu tự dựng (`transitionCustom` của Piano Roll).
+const NOTE_TRANSITION_CHOICES   // Mọi giá trị hợp lệ của `transition`: template dựng sẵn và `custom`.
+const CUSTOM_PHASES
+type CustomPhaseName
+const CUSTOM_CHANNELS
+type CustomChannel
+const CUSTOM_LIMITS   // Miền hợp lệ [nhỏ, lớn] của từng kênh và độ dài pha (ms); ngoài miền thì kẹp kèm cảnh báo.
+const CUSTOM_NEUTRAL   // Giá trị trung tính của từng kênh.
+const DEFAULT_CUSTOM_TRANSITION   // Khởi điểm khi chọn "Tuỳ chỉnh": nốt bật to dần, nảy cao lúc chạm, mờ nhẹ khi tắt.
+function sanitizeCustomTransition(S: Sanitizer, v: unknown, path: string): CustomNoteTransition   // Đọc dữ liệu tự dựng từ nguồn ngoài (scene, gói preset): thiếu → mặc định, ngoài miền → kẹp kèm cảnh báo, khoá…
+function customToSpec(c: CustomNoteTransition): NoteTransitionSpec   // Đổi dữ liệu tự dựng (đã qua sanitizeCustomTransition) thành NoteTransitionSpec để noteFxAt dùng. Nhớ theo đối…
+function resolveNoteTransition(name: string | undefined, custom?: CustomNoteTransition): NoteTransitionSpec | undefined   // Template hiệu lực của một Piano Roll: tên dựng sẵn, hoặc `custom` kèm dữ liệu (thiếu dữ liệu → mặc định). `no…
 ```
 
 #### `packages/render-core/src/parenting.ts`
@@ -2571,6 +2601,14 @@ REQ-UI-08: dự án Reaper tham chiếu file .mid ngoài mà người dùng chư
 function MissingMidiPanel({ info, level, busy, onAdd }: { info: ExternalMidiInfo; level: 'error' | 'warning'; busy: boolean; onAdd(files: File[]): void })
 ```
 
+#### `apps/web/src/components/NoteTransitionEditor.tsx`
+
+"Tự dựng chuyển động nốt" (T-18): bốn hàng pha (đang tới, chạm, đang kêu, vừa tắt), mỗi pha có độ dài, easing và sáu kênh số; xem trước một nốt lặp
+
+```text
+function NoteTransitionEditor({ value, onChange, disabled, share }: { value: CustomNoteTransition | undefined; onChange(v: CustomNoteTransition): void; disabled?: boolean; share?: ReactNode })
+```
+
 #### `apps/web/src/components/Notices.tsx`
 
 Lỗi và cảnh báo khi đọc tệp, đã dịch. Lỗi (chặn việc dùng tệp) hiện đầy đủ từng cái.
@@ -2694,6 +2732,15 @@ Dòng thông số số dùng chung cho mọi bảng (REQ-UI-15, D-57): nhãn | �
 function SliderField({ id, label, value, min, max, step, hardMin, hardMax, disabled, describedBy, reset, onChange }: { id: string; label: string; value: number; min: number; max: number; step: number; hardMin?: number; hardMax?: number; disabled?: boolean; describedBy?: string; reset?: number; onChange(v: number): void })   // `disabled` + `describedBy`: khoá ô, nối với chú thích lý do. `reset`: giá trị tham chiếu (bộ dựng sẵn đang ch…
 ```
 
+#### `apps/web/src/components/SongFold.tsx`
+
+Gập chi tiết mục "Bài" ở chế độ Nâng cao (1.0): mặc định gập, dòng tóm tắt hiện tên tệp âm thanh và độ lệch. Mẫu `details` + `.disclosure` như tempo-fold.
+
+```text
+function songSummary(t: (k: string, v?: Record<string, string | number>) => string, audioName: string | null, offsetMs: number): string   // Dòng tóm tắt: tên tệp âm thanh (hoặc "Chưa có âm thanh") và độ lệch khi khác 0. Hàm thuần để test.
+function SongFold({ audioName, offsetMs, children }: { audioName: string | null; offsetMs: number; children: ReactNode })
+```
+
 #### `apps/web/src/components/Splitter.tsx`
 
 Thanh chia panel (DESIGN.md "Panel đổi cỡ", mẫu WAI-ARIA Window Splitter): kéo để đổi cỡ, nhấp đúp về cỡ mặc định,
@@ -2728,7 +2775,7 @@ Mục "Hình thức" của inspector: kiểu dáng nốt (toàn cục) và bàn 
 
 ```text
 const ADVANCED_STYLE_KEYS   // Trường chỉ có ở Nâng cao (REQ-UI-13). Dùng để biết phần nâng cao đang khác mặc định hay không.
-function StylePanel({ style, keyboard, onStyle, onKeyboard, lanes = [], laneInfo = [], advanced = true, notePresets, onNotePreset, playhead, reference, pitchRange }: { /** Dải cao độ Piano Roll: Fit content hoặc Custom (nhập theo tên nốt). */ pitchRange?: { value: PitchRange; reference?: PitchRange; onChange(next: PitchRange): void }; reference?: NoteStyle; playhead?: { ratio: number; visible: boolean; scrollMode: 'SCROLL' | 'PAGE'; scrollModeRef?: 'SCROLL' | 'PAGE'; onScrollMode(m: 'SCROLL' | 'PAGE'): void; visibleSeconds: number; visibleSecondsRef?: number; onVisibleSeconds(v: number): void; /** Chế độ trang: đơn vị trang, số ô nhịp mỗi trang, thời gian nốt hiện trước (T-84). */ page?: { unit: 'SECONDS' | 'BARS'; bars: number; reveal: number; /** Nốt sắp tới đậm dần (revealFade). */ fade?: boolean; onFade?: (v: boolean) => void; unitRef?: 'SECONDS' | 'BARS'; barsRef?: number; revealRef?: number; onUnit(u: 'SECONDS' | 'BARS'): void; onBars(n: number): void; onReveal(s: number): void }; /** Vạch phát hiện/ẩn của bộ dựng sẵn áp gần nhất. */ visibleRef?: boolean; reference?: number; onChange(ratio: number): void; onVisible(visible: boolean): void }; notePresets?: readonly string[]; onNotePreset?(id: string): void; style: StyleConfig; keyboard: KeyboardStyle; onStyle(next: StyleConfig): void; onKeyboard(next: KeyboardStyle): void; lanes?: string[]; /** Tên lane của dự án (T-66): ô chọn lane gọi theo tên ("Mod Wheel (CC1)"). */ laneInfo?: readonly LaneChoice[]; advanced?: boolean })   // `lanes`: tên lane automation có trong dự án đang mở (cho nguồn phát sáng "automation"). `playhead`: vị trí vạ…
+function StylePanel({ style, keyboard, onStyle, onKeyboard, lanes = [], laneInfo = [], advanced = true, notePresets, onNotePreset, playhead, reference, pitchRange }: { /** Dải cao độ Piano Roll: Fit content hoặc Custom (nhập theo tên nốt). */ pitchRange?: { value: PitchRange; reference?: PitchRange; onChange(next: PitchRange): void }; reference?: NoteStyle; playhead?: { ratio: number; visible: boolean; scrollMode: 'SCROLL' | 'PAGE'; scrollModeRef?: 'SCROLL' | 'PAGE'; onScrollMode(m: 'SCROLL' | 'PAGE'): void; visibleSeconds: number; visibleSecondsRef?: number; onVisibleSeconds(v: number): void; /** Bề rộng widget (pt thiết kế): có thì chế độ Cuộn hiện tốc độ = bề rộng / số giây hiển thị và ô "Tốc độ" tương đương. */ widthPt?: number; /** Chế độ trang: đơn vị trang, số ô nhịp mỗi trang, thời gian nốt hiện trước (T-84). */ page?: { unit: 'SECONDS' | 'BARS'; bars: number; reveal: number; /** Nốt sắp tới đậm dần (revealFade). */ fade?: boolean; onFade?: (v: boolean) => void; unitRef?: 'SECONDS' | 'BARS'; barsRef?: number; revealRef?: number; onUnit(u: 'SECONDS' | 'BARS'): void; onBars(n: number): void; onReveal(s: number): void }; /** Vạch phát hiện/ẩn của bộ dựng sẵn áp gần nhất. */ visibleRef?: boolean; reference?: number; onChange(ratio: number): void; onVisible(visible: boolean): void }; notePresets?: readonly string[]; onNotePreset?(id: string): void; style: StyleConfig; keyboard: KeyboardStyle; onStyle(next: StyleConfig): void; onKeyboard(next: KeyboardStyle): void; lanes?: string[]; /** Tên lane của dự án (T-66): ô chọn lane gọi theo tên ("Mod Wheel (CC1)"). */ laneInfo?: readonly LaneChoice[]; advanced?: boolean })   // `lanes`: tên lane automation có trong dự án đang mở (cho nguồn phát sáng "automation"). `playhead`: vị trí vạ…
 ```
 
 #### `apps/web/src/components/TempoPanel.tsx`
@@ -2843,7 +2890,7 @@ const hasWidgetSettings   // Widget nào có mục Thiết lập.
 const placeholderNames = (type: string) =>   // Tên chỗ giữ dùng được trong mẫu của widget: riêng của widget trước, rồi chỗ giữ chung (T-73).
 interface TrackChoice
 interface WidgetSettingsProps
-function WidgetSettings({ widget, advanced, disabled, reference, onProps, tracks, onTracks, onTrackRanges, lanes = [], onAnimate }: WidgetSettingsProps)
+function WidgetSettings({ widget, advanced, disabled, reference, onProps, tracks, onTracks, onTrackRanges, lanes = [], onAnimate, onResetAll, atDefaults }: WidgetSettingsProps)
 ```
 
 #### `apps/web/src/i18n/I18nProvider.tsx`
@@ -3165,6 +3212,9 @@ const renameWidget = (d: Doc, widgetId: string, name: string | null) =>   // Đ�
 const setWidgetTracks = (d: Doc, widgetId: string, mode: 'ALL' | 'MANUAL', indices: number[]) =>   // Chọn track cho một widget (T-73): `ALL` = mọi track đang hiện, `MANUAL` = chỉ các track có chỉ số trong `indi…
 const setWidgetTrackRanges = (d: Doc, widgetId: string, ranges: readonly TrackRange[]) =>   // Đổi tập track theo đoạn của widget (T-52, `WidgetSpec.trackRanges`). Rỗng = bỏ hẳn trường (widget theo `track…
 const patchWidgetProps = (d: Doc, widgetId: string, patch: Record<string, unknown>) =>   // Đổi một số thuộc tính (`properties`) của widget.
+const widgetResetProps = (scene: SceneDocument, w: WidgetSpec) =>   // Thuộc tính mặc định của loại widget này trong scene hiện tại (Bản nhạc: mực theo màu nền khung, như lúc thêm …
+const widgetAtDefaults = (scene: SceneDocument, w: WidgetSpec) =>   // Widget đã ở mặc định của loại (thuộc tính bằng mặc định và không còn hoạt hình thuộc tính): nút "Đặt lại cả w…
+const resetWidgetProps = (d: Doc, widgetId: string) =>   // "Đặt lại cả widget" (1.0): đưa MỌI thuộc tính riêng của widget về mặc định của loại, bỏ hoạt hình của các thu…
 const patchTextRef = (d: Doc, widgetId: string, field: string, next: TextRef, path: string) =>   // Đổi ghi đè kiểu chữ của một chỗ chữ (T-72). `path` là thuộc tính vừa đổi: kéo/gõ liên tiếp cùng thuộc tính gộ…
 type TextStylesKind   // Đổi bộ kiểu chữ của scene ("Lưu thành kiểu mới", "Cập nhật kiểu", chọn một kiểu từ Thư viện của tôi: chép vào…
 const setTextStyles = (d: Doc, styles: TextStyleSet, widgetId: string, field: string, ref: TextRef, kind: TextStylesKind) =>
@@ -3830,6 +3880,18 @@ function notationRequestFor(w: WidgetSpec<NotationProps>, ast: UnifiedProjectAST
 function useNotation(scene: SceneDocument, ast: UnifiedProjectAST | null, index: TimelineIndex | null, projectId: string): NotationState
 ```
 
+#### `apps/web/src/lib/noteTransitionEdit.ts`
+
+Phần thuần của trình dựng chuyển động nốt (T-18): sửa một ô của một pha (kẹp theo miền) và khung xem trước một nốt lặp.
+
+```text
+function setPhaseNumber(c: CustomNoteTransition, phase: CustomPhaseName, key: CustomChannel | 'ms', v: number): CustomNoteTransition   // Đổi một ô số của một pha; giá trị không hữu hạn bị bỏ, ngoài miền thì kẹp. Trả bản mới (không sửa bản vào).
+function setPhaseEase(c: CustomNoteTransition, phase: CustomPhaseName, ease: CustomNoteTransition['enter']['ease']): CustomNoteTransition
+interface PreviewFrame
+const previewLoop = (c: CustomNoteTransition) =>   // Chu kỳ lặp (giây) của xem trước với dữ liệu này.
+function previewFrame(c: CustomNoteTransition, time: number): PreviewFrame   // Khung xem trước tại `time` giây (lặp theo previewLoop). Thuần và tất định theo (dữ liệu, time).
+```
+
 #### `apps/web/src/lib/numberInput.ts`
 
 Đọc và bước giá trị cho ô nhập số dùng chung (REQ-UI-15). Hàm thuần, không phụ thuộc DOM; không dùng eval/Function.
@@ -3986,7 +4048,9 @@ interface SequenceSink   // Đích ghi chuỗi tệp. `finish` trả Blob zip (�
 function zipSink(): SequenceSink   // Gói zip phát luồng (fflate Zip + ZipPassThrough): PNG đã nén nên lưu nguyên, không tốn CPU nén lại. Các mảnh …
 interface DirTarget   // Thư mục do người dùng chọn (showDirectoryPicker): tay cầm clone được sang Worker. Ghi từng tệp ngay, không gi…
 function dirSink(dir: DirTarget): SequenceSink
-async function vp9AlphaSupported(width: number, height: number, encoder?: { isConfigSupported(c: object): Promise<{ supported?: boolean }> }): Promise<boolean>   // Pre-flight của VP9 có alpha (chỉ phát hiện). `encoder` tiêm vào để test; vắng VideoEncoder → false.
+interface AlphaProbeDeps   // Phần phụ thuộc trình duyệt của phép dò alpha thật; tiêm vào để test.
+async function vp9AlphaUsable(width: number, height: number, deps: AlphaProbeDeps = {}, timeoutMs = 3000): Promise<boolean>   // Dò VP9 có alpha bằng một lần mã hoá thật (T-09). `isConfigSupported` một mình KHÔNG đủ: đo 2026-12-01, Firefo…
+async function vp9AlphaSupported(width: number, height: number, encoder?: { isConfigSupported(c: object): Promise<{ supported?: boolean }> }): Promise<boolean>   // Pre-flight của VP9 có alpha (chỉ phát hiện, theo `isConfigSupported`; dùng `vp9AlphaUsable` khi cần chắc). `e…
 ```
 
 #### `apps/web/src/lib/prefs.ts`
@@ -4549,6 +4613,7 @@ Chiều rộng khung xem trước (px), tính theo chỗ còn lại thực sự 
 
 ```text
 const STAGE_CHROME   // `proof`: Xem trước có khung bản in thử; `plain`: không có (dòng bộ chọn tỉ lệ riêng); `editor`: thẻ Chỉnh sửa…
+const STAGE_MIN_WIDTH   // Sàn bề rộng khung (px). Hạ từ 280 xuống 200 (1.0): khung dọc 9:16 vẫn thu nhỏ được khi người dùng mở rộng Tim…
 const TRANSPORT_WRAP   // Thanh phát xuống hai hàng khi khung hẹp hơn `below` px (container query 34 rem trong index.css); hàng thêm ca…
 const TRANSPORT_WRAP_DURATION   // Hẹp hơn nữa (container query 22,5 rem): độ dài bài xuống thêm một dòng dưới thanh tua (T-128), cao thêm `extr…
 function fitStageWidth(o: { availW: number; availH: number; aspect: number; chrome: number; extra: number }): number   // Hàm thuần: rộng nhất sao cho khối sân khấu vừa cả chiều ngang lẫn chiều dọc.
@@ -4783,6 +4848,7 @@ type SpectrumOut
 - `apps/web/src/lib/masterClock.test.ts`
 - `apps/web/src/lib/menuPlacement.test.ts`
 - `apps/web/src/lib/notation.test.ts`
+- `apps/web/src/lib/noteTransitionEdit.test.ts`
 - `apps/web/src/lib/numberInput.test.ts`
 - `apps/web/src/lib/palette.test.ts`
 - `apps/web/src/lib/panelLayout.test.ts`
@@ -4827,9 +4893,11 @@ type SpectrumOut
 - `apps/web/test/confirmDialog.test.tsx`
 - `apps/web/test/exprOff.test.tsx`
 - `apps/web/test/frameTimeout.test.tsx`
+- `apps/web/test/noteTransitionEditor.test.tsx`
 - `apps/web/test/pianoRollLook.test.tsx`
 - `apps/web/test/sharePreset.test.tsx`
 - `apps/web/test/textStyles.test.tsx`
+- `apps/web/test/uiPolish.test.tsx`
 - `packages/expr/test/expr.test.ts`
 - `packages/render-core/test/animate-scale.test.ts`
 - `packages/render-core/test/animation.test.ts`
@@ -4892,4 +4960,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2232 ký hiệu công khai -->
+<!-- 11 thư mục src, 2261 ký hiệu công khai -->
