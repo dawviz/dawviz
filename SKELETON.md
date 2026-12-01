@@ -62,6 +62,7 @@ dawviz/
 │     │  │  ├─ EaseGraph.tsx
 │     │  │  ├─ Editor.tsx
 │     │  │  ├─ EditorOverlay.tsx
+│     │  │  ├─ EffectsSection.tsx
 │     │  │  ├─ ExportDialog.tsx
 │     │  │  ├─ FileDrop.tsx
 │     │  │  ├─ GraphEditor.tsx
@@ -140,6 +141,7 @@ dawviz/
 │     │  │  ├─ calibrationRunner.test.ts
 │     │  │  ├─ calibrationRunner.ts
 │     │  │  ├─ calibrationSounds.ts
+│     │  │  ├─ canvasFilter.ts
 │     │  │  ├─ clock.test.ts
 │     │  │  ├─ clock.ts
 │     │  │  ├─ color.test.ts
@@ -399,6 +401,7 @@ dawviz/
 │  │  │  ├─ dashboard.ts
 │  │  │  ├─ degree.ts
 │  │  │  ├─ draw.ts
+│  │  │  ├─ effects.ts
 │  │  │  ├─ fontMetrics.generated.ts
 │  │  │  ├─ fonts.ts
 │  │  │  ├─ glow.ts
@@ -451,6 +454,7 @@ dawviz/
 │  │  │  ├─ color.test.ts
 │  │  │  ├─ comp.test.ts
 │  │  │  ├─ dashboard.test.ts
+│  │  │  ├─ effects.test.ts
 │  │  │  ├─ expr.test.ts
 │  │  │  ├─ fonts.test.ts
 │  │  │  ├─ glow.test.ts
@@ -1151,6 +1155,25 @@ function drawPianoRoll(ctx: Ctx2D, rects: NoteRect[], size: { width: number; hei
 function drawKeyboard(ctx: Ctx2D, keys: KeyRect[], o: { width: number; height: number; whiteColor: string; separator?: string }): void   // Vẽ bàn phím lên vùng bên trái (gọi SAU drawPianoRoll nên che phần nốt đã trôi qua).
 ```
 
+#### `packages/render-core/src/effects.ts`
+
+Hiệu ứng lớp (T-34a, ANIMATION-CATALOG §11 và §12): bộ lọc màu/làm mờ của cả lớp, Vignette (tối góc) và Flash theo nhịp.
+
+```text
+interface EffectFlash   // Loé sáng đều theo nhịp: độ sáng tăng `amount` (0..1 → tới ×3) ở đầu mỗi vòng rồi tắt dần.
+interface WidgetEffects
+const EFFECT_LIMITS
+const NEUTRAL_EFFECTS
+const DEFAULT_FLASH
+const EFFECT_NUMBER_KEYS   // Các trường số animate được (đường dẫn `effects.<tên>`).
+type EffectNumberKey
+const isNeutralEffects = (e: WidgetEffects | undefined) =>
+interface EffectValues   // Giá trị đã tính tại t (đã cộng Flash vào độ sáng).
+function effectsAt(e: WidgetEffects | undefined, t: number, tempoMap: readonly TempoPoint[]): EffectValues | null   // Hiệu ứng của lớp tại t; `null` khi trung tính.
+const hasFilter = (v: EffectValues) =>   // Có phần nào cần `ctx.filter` không (Vignette không cần).
+function cssFilter(v: EffectValues, k: number): string   // Chuỗi `ctx.filter`; `k` = điểm ảnh đích mỗi pt (độ mờ tính theo điểm ảnh, không theo phép biến đổi của canvas…
+```
+
 #### `packages/render-core/src/fontMetrics.generated.ts`
 
 TỆP SINH TỰ ĐỘNG bởi scripts/gen-font-metrics.mjs — không sửa tay. Sinh lại khi đổi tệp phông (test so mã băm).
@@ -1310,6 +1333,7 @@ re-export * from './keyframes.ts'
 re-export * from './noteTransition.ts'
 re-export * from './widgetMotion.ts'
 re-export * from './camera.ts'
+re-export * from './effects.ts'
 re-export * from './animation.ts'
 re-export * from './parenting.ts'
 re-export * from './textAnimator.ts'
@@ -2265,6 +2289,14 @@ Lớp tương tác của Editor (T-68, SRS 5.3 Edit Mode, REQ-GRAPHICS-02/03): k
 function EditorOverlay({ scene, cssWidth, selected, locked, onSelect, onLayouts, name, advanced, onEditPoints }: Props)
 ```
 
+#### `apps/web/src/components/EffectsSection.tsx`
+
+Mục "Hiệu ứng" của một widget (T-34a): bộ lọc màu và làm mờ cả lớp, tối góc, loé sáng theo nhịp. Giá trị tĩnh; muốn đổi theo thời gian hoặc theo nhạc
+
+```text
+function EffectsSection({ n, value, disabled, supported = canvasFilterSupported(), onChange }: { n: number; value: WidgetEffects | undefined; disabled?: boolean; supported?: boolean; onChange(v: WidgetEffects | null, key?: string): void })
+```
+
 #### `apps/web/src/components/ExportDialog.tsx`
 
 Hộp thoại Xuất video (T-09, REQ-EXPORT-00/05/06). Chọn cỡ/FPS/chất lượng → tóm tắt pre-flight (kích thước thực, dung lượng,
@@ -2943,6 +2975,14 @@ function synthKick(sampleRate: number): Float32Array   // Kick: sin quét từ 1
 function synthSnare(sampleRate: number): Float32Array   // Snare: nhiễu trắng (LCG cố định) trộn âm 190 Hz, tắt nhanh, ~140 ms. Sắc hơn kick để dễ nghe ra phách 3.
 ```
 
+#### `apps/web/src/lib/canvasFilter.ts`
+
+Trình duyệt có vẽ được `ctx.filter` không (Safari thì không). Render Core không dò, nên giao diện báo để người dùng biết bộ lọc sẽ bị bỏ qua (T-34a).
+
+```text
+const canvasFilterSupported = () =>   // Trình duyệt có vẽ được `ctx.filter` không (Safari thì không). Render Core không dò, nên giao diện báo để ngườ…
+```
+
 #### `apps/web/src/lib/clock.ts`
 
 Đồng hồ phát: hàm thuần, kiểm thử được không cần DOM. Thời gian chỉ là số `t` (giây); khung hình là hàm của t (ARC-01).
@@ -3045,6 +3085,7 @@ const setWidgetAnimate = (d: Doc, widgetId: string, path: string, next: Animatio
 interface AnimEdit   // Một lần sửa gồm bố cục tĩnh và/hoặc nhiều hoạt hình của một widget (`null` = bỏ hoạt hình đường dẫn đó).
 const editWidgetAnimation = (d: Doc, edits: Record<string, AnimEdit>, key?: string) =>   // Sửa bố cục và nhiều hoạt hình của một hay nhiều widget trong MỘT lệnh (D-64): kéo hình thoi Vị trí (x + y), k…
 const setWidgetMotion = (d: Doc, widgetId: string, next: WidgetMotion | null, key?: string) =>   // Đặt chuyển động của widget (vào, ra, lặp theo nhịp; mọi loại widget); `null` = bỏ. `key` gộp các lần chỉnh li…
+const setWidgetEffects = (d: Doc, widgetId: string, next: WidgetEffects | null, key?: string) =>   // Đặt hiệu ứng lớp của widget (T-34a: bộ lọc, tối góc, loé sáng); `null` = bỏ. `key` gộp các lần chỉnh liên tiế…
 const setPhases = (d: Doc, phases: Phase[], key?: string) =>   // Đặt danh sách phase của bài (đã sắp theo `start`, tên không rỗng). Rỗng = bỏ hết.
 const setCamera = (d: Doc, cam: CameraSpec | null, key?: string) =>   // Camera 2D của cả cảnh (T-34c); `null` = bỏ camera. `key` gộp các lần chỉnh liên tiếp cùng một ô thành một bướ…
 const setTonic = (d: Doc, tonic: number | null) =>   // Đặt nốt chủ của bài (0 = C … 11 = B); `null` = bỏ (chỗ giữ `{bass}` hiện tên nốt thay vì bậc).
@@ -4663,6 +4704,7 @@ type SpectrumOut
 - `packages/render-core/test/color.test.ts`
 - `packages/render-core/test/comp.test.ts`
 - `packages/render-core/test/dashboard.test.ts`
+- `packages/render-core/test/effects.test.ts`
 - `packages/render-core/test/expr.test.ts`
 - `packages/render-core/test/fonts.test.ts`
 - `packages/render-core/test/glow.test.ts`
@@ -4707,4 +4749,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2149 ký hiệu công khai -->
+<!-- 11 thư mục src, 2165 ký hiệu công khai -->

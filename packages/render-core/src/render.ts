@@ -27,6 +27,7 @@ import { resolveAnimated } from './animation.ts';
 import { FRAME_BUDGET } from '@dawviz/expr';
 import { deltaMatrix, mul, resolveParents, widgetMatrix, type Mat } from './parenting.ts';
 import { cameraAt, cameraMatrix } from './camera.ts';
+import { cssFilter, effectsAt, hasFilter, type EffectValues } from './effects.ts';
 import { activeRange, hasMotion, NEUTRAL_WFX, widgetFxAt, type WidgetFx, type WidgetReveal } from './widgetMotion.ts';
 import { spectrumRenderer } from './spectrum.ts';
 import { particleRenderer, particlesInCanvasSpace } from './particles.ts';
@@ -41,6 +42,8 @@ export interface RenderCtx extends Ctx2D {
   save(): void; restore(): void;
   /** Chế độ hoà trộn lớp (`WidgetSpec.blend`); đích vẽ không có thì mọi lớp vẽ thường. */
   globalCompositeOperation?: string;
+  /** Bộ lọc CSS của canvas (hiệu ứng lớp, T-34a); đích không hỗ trợ thì gán vào bị bỏ qua. */
+  filter?: string;
   setTransform(a: number, b: number, c: number, d: number, e: number, f: number): void;
   translate(x: number, y: number): void;
   rotate(rad: number): void;
@@ -464,7 +467,8 @@ export function layoutFrame(scene0: SceneDocument, derived0: Derived, ast: Unifi
     const prims = renderers[w.type]!.layout({ ast, derived, tracks: wTracks, measure, textStyles, fonts: derived.fonts, emitter }, we, t);
     const ka = fx ? k * fx.alpha : k;
     if (fx && (ka <= 0 || (fx.reveal && fx.reveal.p <= 0))) continue; // vào/ra: đang ẩn hẳn
-    out.push({ widget: we, prims: ka >= 1 ? prims : prims.map((p) => fadePrim(p, ka)), ...(fx ? { fx } : {}), ...(par && !isIdentity(par.m) ? { pm: par.m } : {}) });
+    const efx = effectsAt(we.effects, t, ast.tempoMap);
+    out.push({ widget: we, prims: ka >= 1 ? prims : prims.map((p) => fadePrim(p, ka)), ...(fx ? { fx } : {}), ...(efx ? { efx } : {}), ...(par && !isIdentity(par.m) ? { pm: par.m } : {}) });
   }
   if (!M.layers.size) return out;
   // Lớp mặt nạ không tự vẽ; lớp dùng mặt nạ mang theo bản dựng của mặt nạ. Tối đa MAX_MATTES lớp có mặt nạ mỗi khung (theo thứ tự vẽ), phần còn lại vẽ thường.
@@ -486,6 +490,8 @@ export function layoutFrame(scene0: SceneDocument, derived0: Derived, ast: Unifi
 /** Một lớp đã dựng của khung: primitive (toạ độ trong widget), chuyển động cấp widget, phần thay đổi của chuỗi cha và mặt nạ (T-136). */
 export interface FrameEntry {
   widget: WidgetSpec; prims: Primitive[]; fx?: WidgetFx;
+  /** Hiệu ứng lớp tại t (T-34a); vắng = không có. */
+  efx?: EffectValues;
   /** Phần thay đổi của chuỗi cha (parenting), áp trước biến đổi của chính widget. */
   pm?: Mat;
   /** Mặt nạ lớp: bản dựng của lớp mặt nạ trong cùng khung và cách dùng. */
@@ -534,7 +540,23 @@ export function renderFrame(scene0: SceneDocument, derived: Derived, ast: Unifie
     if (only && !only.has(e.widget.id)) continue; // cha chỉ được giữ để dẫn con (parenting), không vẽ
     const fe = K >= 1 ? e : { ...e, prims: e.prims.map((p) => fadePrim(p, K)) }; // chuỗi cảnh: làm mờ cả cảnh (mặt nạ giữ nguyên)
     const A = fe.matte && target.scratch?.(0, target.width, target.height), B = A && target.scratch?.(1, target.width, target.height);
-    if (!fe.matte || !A || !B) { drawEntry(g, fe, true); continue; } // không có canvas phụ: vẽ như không có mặt nạ
+    // Hiệu ứng lớp (T-34a): bộ lọc áp cho CẢ lớp một lần khi ghép từ canvas phụ (không áp từng nét). Không có canvas phụ: bộ lọc bỏ qua, lớp vẽ thường.
+    const flt = fe.efx && hasFilter(fe.efx) ? cssFilter(fe.efx, scale * (pose ? pose.zoom : 1)) : '';
+    if (!fe.matte || !A || !B) {
+      const F = flt && !fe.matte ? target.scratch?.(0, target.width, target.height) : null;
+      if (!F) { drawEntry(g, fe, true); continue; } // không bộ lọc hoặc không có canvas phụ: vẽ như cũ
+      const c = F.ctx;
+      c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.shadowBlur = 0; c.globalCompositeOperation = 'source-over'; c.filter = 'none';
+      c.clearRect(0, 0, target.width, target.height);
+      if (cm) c.setTransform(cm[0], cm[1], cm[2], cm[3], cm[4], cm[5]); else c.setTransform(scale, 0, 0, scale, 0, 0);
+      drawEntry(c, fe, false);
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+      if (fe.widget.blend && fe.widget.blend !== 'normal') g.globalCompositeOperation = compositeOf(fe.widget.blend);
+      g.filter = flt;
+      g.drawImage(F.canvas, 0, 0, target.width, target.height, 0, 0, target.width, target.height);
+      g.restore();
+      continue;
+    } // có mặt nạ mà thiếu canvas phụ: vẽ như không có mặt nạ
     // Mặt nạ (T-136): lớp vào canvas phụ A, mặt nạ vào B (cùng phép biến đổi khung), giữ/xoá phần A theo alpha (hoặc độ sáng) của B, rồi ghép A lên khung.
     const { mode } = fe.matte;
     for (const [s, en] of [[A, fe], [B, fe.matte.entry]] as const) {
@@ -556,12 +578,13 @@ export function renderFrame(scene0: SceneDocument, derived: Derived, ast: Unifie
     a.globalCompositeOperation = 'source-over';
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
     if (fe.widget.blend && fe.widget.blend !== 'normal') g.globalCompositeOperation = compositeOf(fe.widget.blend);
+    if (flt) g.filter = flt;
     g.drawImage(A.canvas, 0, 0, target.width, target.height, 0, 0, target.width, target.height);
     g.restore();
   }
 
   /** Vẽ một lớp đã dựng lên `c` (đang ở phép biến đổi của khung). `blend` = áp chế độ hoà trộn của lớp (tắt khi vẽ vào canvas phụ của mặt nạ). */
-  function drawEntry(c: RenderCtx, { widget, prims, fx, pm }: FrameEntry, blend: boolean): void {
+  function drawEntry(c: RenderCtx, { widget, prims, fx, pm, efx }: FrameEntry, blend: boolean): void {
     const L = widget.layout;
     c.save();
     if (blend && widget.blend && widget.blend !== 'normal') c.globalCompositeOperation = compositeOf(widget.blend); // restore() trả về như cũ
@@ -579,8 +602,16 @@ export function renderFrame(scene0: SceneDocument, derived: Derived, ast: Unifie
     c.beginPath(); c.rect(0, 0, L.width, L.height); c.clip();
     if (fx?.reveal) clipReveal(c, fx.reveal, L.width, L.height); // lộ bằng mặt nạ (T-34d): cắt thêm theo hình đang lộ
     drawPrimitives(c, derived.fontsReady === false ? prims.filter((p) => p.kind !== 'text') : prims, { scale, rotation: rot, images: derived.images }); // phông chưa nạp: không vẽ chữ (TECHNICAL-DESIGN 5.7)
+    if (efx && efx.vignette > 0) drawVignette(c, L.width, L.height, efx.vignette); // tối góc trong khung widget (T-34a)
     c.restore();
   }
+}
+
+/** Tối góc: lớp phủ đen từ rìa vào tâm trong khung `W × H` (toạ độ cục bộ của widget). */
+function drawVignette(c: RenderCtx, W: number, H: number, amount: number): void {
+  const cx = W / 2, cy = H / 2, R = Math.hypot(W, H) / 2, gr = c.createRadialGradient(cx, cy, R * 0.45, cx, cy, R);
+  gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, `rgba(0,0,0,${Math.min(1, Math.max(0, amount))})`);
+  c.globalAlpha = 1; c.fillStyle = gr; c.fillRect(0, 0, W, H);
 }
 
 /** Cắt vùng vẽ theo phần đang lộ của widget (toạ độ cục bộ, gốc ở góc trên trái widget). Vòng cung vẽ bằng đa giác cố định số đỉnh nên tất định. */

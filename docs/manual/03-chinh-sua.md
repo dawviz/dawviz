@@ -166,6 +166,12 @@ Khi không chọn widget nào, mục **Nốt chủ** cho bạn chọn nốt ch�
 
 Chọn widget rồi mở mục **Chuyển động** để cho nó hiệu ứng vào, hiệu ứng ra và một chuyển động lặp theo nhịp. Dùng được cho mọi loại widget. Chi tiết ở [Widget phân tích](10-phan-tich.md#chuyển-động-cho-mọi-widget).
 
+## Hiệu ứng
+
+Chọn widget rồi mở mục **Hiệu ứng** để chỉnh cả lớp một lần: **Làm mờ**, **Độ sáng**, **Tương phản**, **Bão hoà màu**, **Xoay màu**, **Tối góc** (phủ đen từ rìa vào tâm trong khung của widget) và **Loé sáng theo nhịp** (độ sáng bật lên ở đầu mỗi phách rồi tắt dần; chỉnh **Độ loé** và **Loé mỗi**). Mọi ô ở giá trị gốc thì widget không có hiệu ứng. Dùng được cho mọi loại widget; mỗi lần chỉnh một ô là một bước **Hoàn tác**.
+
+Trình duyệt không vẽ được làm mờ và bộ lọc màu (Safari) sẽ bỏ qua chúng và mục này có lời báo; tối góc và loé sáng vẫn chạy. Muốn độ sáng hay độ mờ đổi theo thời gian hoặc theo nhạc, nhờ AI agent hoặc sửa preset để animate `effects.brightness`, `effects.blur`… (xem [AI agent](11-ai-agent.md)).
+
 ## Timeline và keyframe
 
 Panel **Timeline và keyframe** dưới khung có hai tầng. Thanh tiêu đề cho biết bạn đang ở đâu, ví dụ **Timeline chính › Mở đầu › Keyframe · Hợp âm**; bấm một mục trong đó để quay lên.

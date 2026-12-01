@@ -222,3 +222,14 @@ test('setCamera: nhãn bật/tắt camera, gộp các lần chỉnh cùng ô th�
   assert.equal(C.setCamera(s.get(), null), null); // đã không có camera
   s.undo(); s.undo(); assert.equal(JSON.stringify(s.get()), before);
 });
+
+test('setWidgetEffects: nhãn bật/tắt, gộp cùng ô, giá trị trung tính thì bỏ hẳn trường, hoàn tác về đúng như cũ', () => {
+  const s = createStore<C.Doc>(doc()), id = s.get().scene.widgets[0].id, before = JSON.stringify(s.get());
+  const E = (o: object) => ({ blur: 0, brightness: 1, contrast: 1, saturate: 1, hue: 0, vignette: 0, flash: null, ...o }) as never;
+  s.dispatch(C.setWidgetEffects(s.get(), id, E({ blur: 3 }), 'blur')); s.dispatch(C.setWidgetEffects(s.get(), id, E({ blur: 5 }), 'blur'));
+  assert.equal(s.state().history.timeline.length, 1, 'cùng ô: một bước'); assert.equal(s.get().scene.widgets[0].effects?.blur, 5);
+  i18n.setLocale('en'); assert.match(describeCommand(s.state().history.timeline[0], ctx), /^Set effects of /);
+  s.dispatch(C.setWidgetEffects(s.get(), id, E({}))); assert.equal(s.get().scene.widgets[0].effects, undefined); assert.match(describeCommand(s.state().history.timeline.at(-1)!, ctx), /^Remove effects of /);
+  assert.equal(C.setWidgetEffects(s.get(), 'khong-co', E({ blur: 1 })), null); assert.equal(C.setWidgetEffects(s.get(), id, null), null);
+  s.undo(); s.undo(); assert.equal(JSON.stringify(s.get()), before);
+});

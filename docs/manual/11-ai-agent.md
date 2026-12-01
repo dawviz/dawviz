@@ -2,7 +2,7 @@
 
 [Mục lục](README.md) · [English](en/11-ai-agent.md)
 
-Bạn có thể nhờ một AI (Claude hoặc chatbot khác) dàn dựng video: AI viết **preset** (tệp mô tả lớp, lúc mỗi lớp xuất hiện, precomp, keyframe, phase), bạn hoặc AI đưa preset đó vào ứng dụng rồi xuất video. Tệp dự án và âm thanh của bạn vẫn chỉ nằm trong trình duyệt của bạn.
+Bạn có thể nhờ một AI (Claude hoặc chatbot khác) dàn dựng video: AI viết **preset** (tệp mô tả lớp, lúc mỗi lớp xuất hiện, precomp, keyframe, phase, hiệu ứng lớp và camera), bạn hoặc AI đưa preset đó vào ứng dụng rồi xuất video. Tệp dự án và âm thanh của bạn vẫn chỉ nằm trong trình duyệt của bạn.
 
 Hướng dẫn cho AI nằm ở skill `dawviz` trong repo (`plugins/dawviz/skills/dawviz/SKILL.md`). Trong Claude Code: `/plugin marketplace add dawviz/dawviz` rồi `/plugin install dawviz@dawviz`. Với AI khác, đưa cho nó tệp SKILL.md đó.
 

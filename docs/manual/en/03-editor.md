@@ -166,6 +166,12 @@ When no widget is selected, the **Key** section lets you pick the song's key not
 
 Select a widget and open **Motion** to give it an entrance, an exit and a repeating move on the beat. It works for every kind of widget. Details in [Analysis widgets](10-analysis-widgets.md#motion-for-every-widget).
 
+## Effects
+
+Select a widget and open **Effects** to adjust the whole layer at once: **Blur**, **Brightness**, **Contrast**, **Saturation**, **Hue shift**, **Dark corners** (a black shade from the edges inward, inside the widget's frame) and **Flash on the beat** (brightness jumps at the start of each beat and fades; set **Flash strength** and **Flash every**). With every box at its default the widget has no effect. It works for every kind of widget; each change to a box is one **Undo** step.
+
+A browser that cannot draw blur and colour filters (Safari) skips them and the section says so; dark corners and flash still work. To change brightness or blur over time or with the music, ask an AI agent or edit the preset to animate `effects.brightness`, `effects.blur`… (see [AI agent](11-ai-agent.md)).
+
 ## Timeline & keyframes
 
 The **Timeline & keyframes** panel under the frame has two levels. Its title bar shows where you are, for example **Main timeline › Intro › Keyframes · Chord**; click an item there to go back up.

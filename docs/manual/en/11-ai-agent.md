@@ -2,7 +2,7 @@
 
 [Contents](README.md) · [Tiếng Việt](../11-ai-agent.md)
 
-You can ask an AI (Claude or another chatbot) to design the video: the AI writes a **preset** (a file describing the layers, when each one appears, precomps, keyframes and phases), you or the AI put it into the app, then export. Your project and audio files stay in your browser.
+You can ask an AI (Claude or another chatbot) to design the video: the AI writes a **preset** (a file describing the layers, when each one appears, precomps, keyframes, phases, layer effects and the camera), you or the AI put it into the app, then export. Your project and audio files stay in your browser.
 
 The instructions for the AI are the `dawviz` skill in the repo (`plugins/dawviz/skills/dawviz/SKILL.md`). In Claude Code: `/plugin marketplace add dawviz/dawviz`, then `/plugin install dawviz@dawviz`. For another AI, give it that SKILL.md file.
 

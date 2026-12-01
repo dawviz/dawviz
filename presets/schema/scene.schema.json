@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "DAW Visualizer scene preset (schemaVersion 0.12.x)",
+  "title": "DAW Visualizer scene preset (schemaVersion 0.13.x)",
   "description": "Mô tả lược đồ cho tài liệu và test. Việc kiểm lúc chạy là sanitizeScene (packages/render-core/src/scene.ts): trường lạ bị bỏ, giá trị sai về mặc định kèm WARN_PRESET_*.",
   "type": "object",
   "required": ["schemaVersion", "canvas", "widgets"],
   "additionalProperties": true,
   "properties": {
-    "schemaVersion": { "type": "string", "pattern": "^0\\.([3-9]|1[0-2])\\.\\d+$" },
+    "schemaVersion": { "type": "string", "pattern": "^0\\.([3-9]|1[0-3])\\.\\d+$" },
     "presetName": { "type": "string", "maxLength": 200 },
     "author": { "type": "string", "maxLength": 200 },
     "canvas": {
@@ -91,6 +91,9 @@
             "bind": { "anyOf": [{ "enum": ["beat.phase", "bar.phase", "progress", "notes.count", "notes.velocity", "note.hit", "track.volume", "track.pan", "audio.level", "audio.bass", "audio.mid", "audio.high", "note.hit.low", "note.hit.mid", "note.hit.high"] }, { "type": "string", "pattern": "^track\\.automation\\.[A-Za-z0-9_.:-]{1,64}$", "description": "Lane automation bất kỳ theo id (T-66): track.automation.cc1, track.automation.pitchBend… Giá trị 0..1 theo loại lane." }] },
             "from": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }, "to": { "type": "array", "minItems": 2, "maxItems": 2 }, "ease": {},
             "expr": { "type": "string", "maxLength": 2000, "description": "Biểu thức @dawviz/expr (T-29, AD-13); lỗi thì bị bỏ kèm cảnh báo." } } } },
+        "effects": { "type": "object", "description": "Hiệu ứng lớp (0.13.0, T-34a): bộ lọc màu/mờ của cả lớp, tối góc, loé sáng theo nhịp. Vắng = không hiệu ứng. Trường số animate được qua animate[\"effects.<tên>\"].", "additionalProperties": false,
+          "properties": { "blur": { "type": "number", "minimum": 0, "maximum": 100 }, "brightness": { "type": "number", "minimum": 0, "maximum": 3 }, "contrast": { "type": "number", "minimum": 0, "maximum": 3 }, "saturate": { "type": "number", "minimum": 0, "maximum": 3 }, "hue": { "type": "number", "minimum": -180, "maximum": 180 }, "vignette": { "type": "number", "minimum": 0, "maximum": 1 },
+            "flash": { "oneOf": [{ "type": "null" }, { "type": "object", "additionalProperties": false, "properties": { "amount": { "type": "number", "minimum": 0, "maximum": 1 }, "every": { "type": "number", "minimum": 0.05, "maximum": 64 }, "unit": { "enum": ["BEATS", "SECONDS"] } } }] } } },
         "motion": { "type": "object", "description": "Chuyển động cấp widget (vào, ra, lặp theo nhịp) cho mọi loại widget. Vắng = không chuyển động.", "additionalProperties": false,
           "properties": {
             "enter": { "oneOf": [{ "type": "null" }, { "$ref": "#/$defs/motionPhase" }] },

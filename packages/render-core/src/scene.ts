@@ -36,10 +36,11 @@ import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, type Text
 import { EASING_NAMES } from './motion.ts';
 import { ASSET_REF, DEFAULT_IMAGE, IMAGE_FITS, type ImageProps } from './image.ts';
 import { DEFAULT_SHAPE, SHAPE_KINDS, SHAPE_REPEATS, STROKE_CAPS, STROKE_JOINS, type ShapePath, type ShapeProps } from './shape.ts';
+import { DEFAULT_FLASH, EFFECT_LIMITS, EFFECT_NUMBER_KEYS, NEUTRAL_EFFECTS, isNeutralEffects, type WidgetEffects } from './effects.ts';
 import { CAMERA_LIMITS, DEFAULT_CAMERA, DEFAULT_CAMERA_DRIFT, DEFAULT_CAMERA_SHAKE, isNeutralCamera, type CameraPose, type CameraSpec } from './camera.ts';
 import { COMP_SEP, MAX_COMPS, MAX_COMP_DEPTH, MAX_COMP_ID, MAX_COMP_NAME, MAX_FLAT_WIDGETS, canPlaceComp, compOf, flatCount, type CompProps, type CompSpec } from './comp.ts';
 
-export const SCENE_SCHEMA_VERSION = '0.12.0';
+export const SCENE_SCHEMA_VERSION = '0.13.0';
 
 export const WIDGET_TYPES = ['TRACK_INFO', 'PIANO_ROLL', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'TIME_BAR', 'CHORD_DETECTION', 'AUDIO_SPECTRUM', 'PROGRESS_BAR', 'TEXT', 'PARTICLES', 'NOTATION', ...INSIGHT_TYPES, ...DASHBOARD_TYPES, 'IMAGE', 'SHAPE', 'COMP'] as const;
 export type WidgetType = typeof WIDGET_TYPES[number];
@@ -76,6 +77,8 @@ export interface WidgetSpec<P = unknown> {
   trackRanges?: TrackRange[];
   /** Chế độ hoà trộn với những gì vẽ bên dưới (VISUAL-LAYERS §1.3). Vắng = `normal`. Lớp precomp truyền cho lớp con chưa đặt chế độ riêng. */
   blend?: BlendMode;
+  /** Hiệu ứng lớp (0.13.0, T-34a): bộ lọc màu/mờ, Vignette, Flash theo nhịp. Vắng = không hiệu ứng. Trường số animate được qua `animate['effects.<tên>']`. */
+  effects?: WidgetEffects;
   /** Mặt nạ lớp (0.11.0, D-75): lớp cùng cấp làm mặt nạ và cách dùng. Vắng = không có mặt nạ. Lớp được chọn làm mặt nạ không tự vẽ. */
   matte?: WidgetMatte;
   properties: P;
@@ -339,7 +342,8 @@ const parseVersion = (v: unknown): [number, number, number] | null => {
  *  bằng `legacyGridProps`, nên ở đây chỉ nâng số phiên bản. Preset cũ vẽ như cũ.
  *  0.9.x → 0.10.0: không đổi cấu trúc; thêm loại lớp `SHAPE` (D-74, T-134) và trường `blend` của lớp. Preset cũ vẽ như cũ.
  *  0.10.x → 0.11.0: không đổi cấu trúc; thêm trường `matte` của lớp (mặt nạ lớp, D-75, T-136). Preset cũ vẽ như cũ.
- *  0.11.x → 0.12.0: không đổi cấu trúc; thêm `canvas.camera` (camera 2D, T-34c). Preset cũ vẽ như cũ. */
+ *  0.11.x → 0.12.0: không đổi cấu trúc; thêm `canvas.camera` (camera 2D, T-34c). Preset cũ vẽ như cũ.
+ *  0.12.x → 0.13.0: không đổi cấu trúc; thêm trường `effects` của lớp (hiệu ứng lớp, T-34a). Preset cũ vẽ như cũ. */
 export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   if (!isObj(raw)) throw new SceneError('preset không phải đối tượng JSON', '$');
   if (typeof raw.schemaVersion !== 'string') throw new SceneError('thiếu schemaVersion', '$.schemaVersion');
@@ -348,7 +352,7 @@ export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   const cur = parseVersion(SCENE_SCHEMA_VERSION)!;
   if (v[0] > cur[0] || (v[0] === cur[0] && v[1] > cur[1]))
     throw new SceneError(`preset phiên bản ${raw.schemaVersion} mới hơn ứng dụng (đọc được tới ${cur[0]}.${cur[1]}.x)`, '$.schemaVersion', 'ERR_SCHEMA_NEWER', { found: raw.schemaVersion, supported: SCENE_SCHEMA_VERSION });
-  if (v[0] !== 0 || v[1] < 3) throw new SceneError(`schemaVersion ${raw.schemaVersion} không đọc được (cần 0.3.x đến 0.12.x)`, '$.schemaVersion');
+  if (v[0] !== 0 || v[1] < 3) throw new SceneError(`schemaVersion ${raw.schemaVersion} không đọc được (cần 0.3.x đến 0.13.x)`, '$.schemaVersion');
   let out: Obj = structuredClone(raw);
   if (v[1] === 3) {
     if (Array.isArray(out.widgets)) for (const w of out.widgets) if (isObj(w) && isObj(w.layout) && w.layout.anchor === undefined) w.layout.anchor = { x: DEFAULT_ANCHOR.x, y: DEFAULT_ANCHOR.y };
@@ -361,6 +365,7 @@ export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   if (v[1] <= 8) out = { ...out, schemaVersion: '0.9.0' };
   if (v[1] <= 10) out = { ...out, schemaVersion: '0.11.0' };
   if (v[1] <= 11) out = { ...out, schemaVersion: '0.12.0' };
+  if (v[1] <= 12) out = { ...out, schemaVersion: '0.13.0' };
   return { raw: out, from: raw.schemaVersion };
 }
 
@@ -458,6 +463,7 @@ export function sanitizeScene(input: unknown, opts: { fonts?: readonly string[] 
     };
     if (rw.motion !== undefined) { const mo = sanitizeMotion(S, rw.motion, `${p}.motion`); if (mo) base.motion = mo; }
     if (rw.blend !== undefined) { const bl = oneOf(rw.blend, BLEND_MODES, 'normal', `${p}.blend`); if (bl !== 'normal') base.blend = bl; }
+    if (rw.effects !== undefined) { const fx = sanitizeEffects(S, rw.effects, `${p}.effects`); if (fx) base.effects = fx; }
     if (rw.matte !== undefined) {
       const M = isObj(rw.matte) ? rw.matte : null;
       if (M && typeof M.layer === 'string' && M.layer && M.layer.length <= 64 && M.layer !== id) base.matte = { layer: M.layer, mode: oneOf(M.mode, MATTE_MODES, 'ALPHA', `${p}.matte.mode`) };
@@ -812,6 +818,15 @@ const groups = (S: Sanitizer, v: unknown, d: readonly number[], path: string): [
 };
 
 /** Chuyển động của widget: hiệu ứng lạ về mặc định kèm cảnh báo; không còn gì (vào, ra, lặp đều trống) thì bỏ hẳn. */
+function sanitizeEffects(S: Sanitizer, v: unknown, path: string): WidgetEffects | undefined {
+  if (!isObj(v)) { S.warn(path, v, 'không phải đối tượng; bỏ'); return undefined; }
+  const L = EFFECT_LIMITS, out: WidgetEffects = { ...NEUTRAL_EFFECTS };
+  for (const k of EFFECT_NUMBER_KEYS) out[k] = S.num(v[k], NEUTRAL_EFFECTS[k], L[k][0], L[k][1], `${path}.${k}`);
+  if (isObj(v.flash)) { const f = v.flash; out.flash = { amount: S.num(f.amount, DEFAULT_FLASH.amount, L.amount[0], L.amount[1], `${path}.flash.amount`), every: S.num(f.every, DEFAULT_FLASH.every, L.every[0], L.every[1], `${path}.flash.every`), unit: S.oneOf(f.unit, ['BEATS', 'SECONDS'] as const, DEFAULT_FLASH.unit, `${path}.flash.unit`) }; }
+  else if (v.flash !== undefined && v.flash !== null) S.warn(`${path}.flash`, v.flash, 'không phải đối tượng; bỏ');
+  return isNeutralEffects(out) ? undefined : out;
+}
+
 function sanitizeCamera(S: Sanitizer, v: unknown, path: string): CameraSpec | undefined {
   if (v === undefined || v === null) return undefined;
   if (!isObj(v)) { S.warn(path, v, 'không phải đối tượng; bỏ'); return undefined; }
