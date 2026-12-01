@@ -84,9 +84,10 @@ import { createLatestGate, ParseFailure } from './lib/parserClient.ts';
 import { parseInWorker } from './lib/parseInWorker.ts';
 import { AssetsContext, decodeImage, loadFontBytes, type SessionAsset } from './lib/assetsRuntime.ts';
 import { acceptAsset, type AssetMeta } from './lib/sessionAssets.ts';
-import { BUNDLED_FONTS, type ExprIssue } from '@dawviz/render-core';
+import { BUNDLED_FONTS, DEFAULT_CUSTOM_TRANSITION, type CustomNoteTransition, type ExprIssue } from '@dawviz/render-core';
 import { NO_DISABLED, exprKey, liveDisabled, recordExprIssues, withoutDisabledExprs, type DisabledExprs } from './lib/exprGuard.ts';
 import { SharePreset } from './components/SharePreset.tsx';
+import { NoteTransitionEditor } from './components/NoteTransitionEditor.tsx';
 import { buildCollectionPack, buildPresetPack, presetFileName as packFileName, readCollectionPack, readPresetPack, PresetPackError, type PresetPayload } from './lib/presetPack.ts';
 import { EASE_LIBRARY_KEY, addSavedEase, parseEaseLibrary } from './lib/graphEditor.ts';
 import { referencedAssets } from './lib/sessionAssets.ts';
@@ -619,6 +620,9 @@ export function App() {
     } else if (p.kind === 'easing') {
       try { localStorage.setItem(EASE_LIBRARY_KEY, JSON.stringify(addSavedEase(parseEaseLibrary(localStorage.getItem(EASE_LIBRARY_KEY)), r.info.name, p.bezier))); } catch { /* bộ nhớ bị chặn */ }
       setPresetProblems([]); setPresetOpened(null); setPresetStatus(i18n.t('web.preset.easingAdded', { name: r.info.name }));
+    } else if (p.kind === 'note-transition') {
+      prun((d) => { const pr = Cmds.pianoOf(d.scene); return pr ? Cmds.patchWidgetProps(d, pr.id, { transition: 'custom', transitionCustom: p.transition }) : null; });
+      setPresetProblems(warn); setPresetOpened(null); setPresetStatus(i18n.t('web.preset.noteTransitionApplied', { name: r.info.name }));
     } else {
       run((d) => { const w = createWidget(d.scene, 'PARTICLES'); return Cmds.addWidget(d, { ...w, properties: { ...(w.properties as object), ...p.properties }, name: r.info.name.slice(0, 60) }); });
       setPresetProblems([]); setPresetOpened(null); setPresetStatus(i18n.t('web.preset.particleAdded', { name: r.info.name }));
@@ -831,6 +835,11 @@ export function App() {
           tracks={loaded?.ast.tracks.map((t) => ({ index: t.index, name: t.name }))} onTracks={(mode, idx) => erun((d) => Cmds.setWidgetTracks(d, w.id, mode, idx))} onTrackRanges={(r) => erun((d) => Cmds.setWidgetTrackRanges(d, w.id, r))} lanes={laneChoices}
           onAnimate={(path, a) => erun((d) => Cmds.editWidgetAnimation(d, { [w.id]: { animate: { [path]: a } } }))}
           onResetAll={() => erun((d) => Cmds.resetWidgetProps(d, w.id))} atDefaults={Cmds.widgetAtDefaults(edoc.scene, w)} />
+        {w.type === 'PIANO_ROLL' && (w.properties as { transition?: string }).transition === 'custom' && (() => {
+          const tc = (w.properties as { transitionCustom?: CustomNoteTransition }).transitionCustom ?? (DEFAULT_CUSTOM_TRANSITION as CustomNoteTransition);
+          return <NoteTransitionEditor value={tc} disabled={locked} onChange={(v) => erun((d) => Cmds.patchWidgetProps(d, w.id, { transitionCustom: v }))}
+            share={<SharePreset kind="note-transition" defaultName={tc.name} onShare={shareKind({ kind: 'note-transition', transition: tc })} />} />;
+        })()}
       </InspectorSection>
     );
   };

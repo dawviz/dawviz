@@ -14,7 +14,7 @@ import { normalizeAngle } from './snap.ts';
 import { HEX_COLOR, HEX_OPAQUE } from './color.ts';
 import { DEFAULT_BACKGROUND, type BackgroundImageSpec } from './background.ts';
 import { DEFAULT_PARTICLES, type ParticleProps } from './particles.ts';
-import { NOTE_TRANSITION_NAMES } from './noteTransition.ts';
+import { NOTE_TRANSITION_CHOICES, sanitizeCustomTransition, type CustomNoteTransition } from './noteTransitionCustom.ts';
 import { DEFAULT_NAMING, NAMING_SYSTEMS, type NoteNaming } from './naming.ts';
 import {
   DEFAULT_AUTOMATION, DEFAULT_BAR_BEAT, DEFAULT_DRUM_PAD, DEFAULT_KEY_SCALE, DEFAULT_LYRICS, DEFAULT_PITCH_WHEEL, DEFAULT_SECTION, DEFAULT_TEMPO_INFO, DEFAULT_VELOCITY,
@@ -112,6 +112,8 @@ export interface PianoRollProps {
   revealFade: boolean;
   /** Chuyển cảnh nốt (T-18): tên template trong NOTE_TRANSITIONS; `none` = Piano Roll thường. */
   transition: string;
+  /** (0.15.0) Dữ liệu của template tự dựng, dùng khi `transition` = `custom`; vẫn giữ khi đổi sang template khác để chọn lại được. Xem noteTransitionCustom.ts. */
+  transitionCustom?: CustomNoteTransition;
   noteStyle: StyleConfig;
   keyboard: KeyboardStyle;
   playheadColor: string;
@@ -515,7 +517,8 @@ export function sanitizeScene(input: unknown, opts: { fonts?: readonly string[] 
         pageBars: Math.round(num(P.pageBars, d.pageBars, 1, 32, `${p}.properties.pageBars`)),
         revealAhead: num(P.revealAhead, d.revealAhead, 0, 30, `${p}.properties.revealAhead`),
         revealFade: bool(P.revealFade, d.revealFade, `${p}.properties.revealFade`),
-        transition: oneOf(P.transition, NOTE_TRANSITION_NAMES as readonly string[], d.transition, `${p}.properties.transition`),
+        transition: oneOf(P.transition, NOTE_TRANSITION_CHOICES, d.transition, `${p}.properties.transition`),
+        ...(P.transitionCustom !== undefined || P.transition === 'custom' ? { transitionCustom: sanitizeCustomTransition(S, P.transitionCustom, `${p}.properties.transitionCustom`) } : {}),
         noteStyle: { base: sanitizeStyle(nsBase), tracks },
         keyboard: {
           enabled: bool(kb.enabled, d.keyboard.enabled, `${p}.properties.keyboard.enabled`),
