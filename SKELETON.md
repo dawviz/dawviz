@@ -1624,6 +1624,7 @@ interface NotationLayout
 function pageIndexAt(layout: NotationLayout, t: number): number   // Trang chứa thời điểm t (tìm nhị phân theo `start`).
 function systemXSmooth(s: NotationSystem, t: number, h: number): number   // x trung bình của vạch phát trong cửa sổ [t − h, t + h] (tính đúng bằng tích phân, không lấy mẫu). Dùng cho ch…
 function systemXSteady(s: NotationSystem, t: number): number   // Cuộn đều: x của vạch phát đi theo MỘT đường thẳng theo thời gian (tốc độ không đổi suốt bài), không theo từng…
+function itemSpanY(it: NotationItem, glyphs: readonly PathData[]): readonly [number, number]   // Khoảng dọc thật của phần tử trong trang (đơn vị trang): nốt có dòng kẻ phụ, móc, số ô nhịp… có thể vượt ra ng…
 function layoutExtentY(lay: NotationLayout): readonly [number, number]   // Khoảng dọc của cả bản dựng (mọi trang), không hẹp hơn [0, maxHeight]. Đệm theo layout.
 function systemX(s: NotationSystem, t: number): number   // x của vạch phát trong một hàng tại t (nội suy tuyến tính giữa các mốc).
 ```
@@ -1650,6 +1651,7 @@ function eraseAt(p: Pick<NotationProps, 'eraseAfterBars' | 'eraseMs'>, off: numb
 function itemSpanX(it: NotationItem, glyphs: readonly PathData[]): readonly [number, number]   // Hộp bao theo chiều ngang của một phần tử (đơn vị trang), có lề nhỏ cho bề dày nét. Đệm theo phần tử.
 function notationFit(lay: NotationLayout, W: number, H: number, pageH: number, align: NotationProps['align'])   // Phép đặt trang vào khung widget: tỉ lệ theo bề rộng và chiều cao thật của bản dựng (kể cả nốt có dòng kẻ phụ …
 const STAFF_WINDOW   // Cửa sổ dọc (đơn vị trang của engraver: khuông trên có dòng kẻ ở y 70–110, khuông dưới ở 170–210) cho `staffVi…
+const STAFF_SPLIT_Y   // Ranh giới dọc giữa khuông trên và khuông dưới (đơn vị trang của engraver).
 const SCROLL_SMOOTH_SEC   // Cửa sổ làm trơn tốc độ cuộn (giây, nửa bề rộng).
 function notationPrims(lay: NotationLayout, p: NotationProps, W: number, H: number, t: number, trackColor: (track: number) => string | undefined, pos?: MusicPos, after?: (t: number, bars: number) => number): Primitive[]   // Primitive của một khung: mỗi phần tử của trang hiện tại thành một PathPrim (màu theo trạng thái nốt), nốt đan…
 const notationRenderer
@@ -4959,4 +4961,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2261 ký hiệu công khai -->
+<!-- 11 thư mục src, 2263 ký hiệu công khai -->

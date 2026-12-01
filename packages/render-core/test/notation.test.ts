@@ -365,6 +365,17 @@ test('staffView: TREBLE/BASS dùng cửa sổ dọc cố định, độc lập v
   assert.ok(Math.abs(ty('BASS', 0).ty - (-130 * 180 / 160)) < 1e-9); // cửa sổ khuông dưới cao 160
 });
 
+test('inkColorLower: phần tử ở nửa dưới dùng màu khuông dưới, nửa trên giữ màu mực; rỗng thì như cũ', async () => {
+  const { notationPrims, DEFAULT_NOTATION } = await import('../src/index.ts');
+  const sys = { y0: 0, y1: 100, start: 0, end: 4, at: [0, 4], ax: [0, 400] };
+  const it = (y: number) => ({ o: -1, k: 1 as const, d: [0, 100, y, 1, 300, y], lw: 1 });
+  const lay = { version: 1, width: 1000, maxHeight: 300, pages: [{ start: 0, end: 4, height: 300, firstBar: 0, lastBar: 0, items: [it(80), it(200)], systems: [sys] }], owners: [], glyphs: [] } as unknown as NotationLayout;
+  const run = (o: object) => notationPrims(lay, { ...DEFAULT_NOTATION, layoutMode: 'SCROLL', staffView: 'GRAND', staticOpacity: 1, inkColor: '#ff0000', ...o } as never, 400, 330, 1, () => undefined) as { color?: string }[];
+  const a = run({ inkColorLower: '#0000ff' }), b = run({});
+  assert.deepEqual(a.map((p) => p.color).sort(), ['#0000ff', '#ff0000']);
+  assert.deepEqual(b.map((p) => p.color), ['#ff0000', '#ff0000']);
+});
+
 test('Cuộn: systemXSmooth liên tục, khớp systemX trên đoạn đều; fit theo khoảng dọc thật (nốt có dòng kẻ phụ không bị cắt)', async () => {
   const { systemXSmooth, layoutExtentY, notationFit } = await import('../src/index.ts');
   const sys = { y0: 0, y1: 100, start: 0, end: 4, at: [0, 1, 1.05, 2, 4], ax: [0, 100, 300, 400, 600] }; // nhảy vọt 200 đơn vị trong 0,05 s
