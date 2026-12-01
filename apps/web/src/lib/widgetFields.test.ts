@@ -217,3 +217,11 @@ test('T-125 (D-72): ô không có tác dụng với kiểu đang chọn thì ẩ
     for (const s of shown) assert.equal(visible(type, path, s), true, `${type}.${path} phải hiện khi ${JSON.stringify(s)}`);
   }
 });
+
+test('Piano Roll thêm từ menu Thêm: mặc định của loại đủ mốc ↺ cho bảng Hình thức (dải cao độ, cách nốt chạy, trang, vạch phát)', () => {
+  const R = widgetDefaults('PIANO_ROLL') as Obj;
+  assert.equal(typeof R.pitchRangeMode, 'string');
+  for (const k of ['pitchMin', 'pitchMax', 'visibleSeconds', 'pageBars', 'revealAhead', 'playheadPositionRatio']) assert.equal(typeof R[k], 'number', k);
+  for (const k of ['scrollMode', 'pageUnit']) assert.equal(typeof R[k], 'string', k);
+  assert.equal(typeof R.playheadVisible, 'boolean');
+});

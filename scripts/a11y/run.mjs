@@ -1,5 +1,5 @@
 // Kiểm trợ năng tự động (M5, G8): axe-core (WCAG 2.0/2.1/2.2 mức A–AA, gồm vùng bấm 24 px `target-size`) trên ứng dụng thật (Vite dev + Chromium),
-// ở thẻ Xem trước, Chỉnh sửa (widget đang chọn, Timeline mở), Cài đặt và hộp thoại Xuất video; theme tối và sáng. Kèm một vòng phím Tab:
+// ở thẻ Xem trước, Chỉnh sửa (widget đang chọn, Timeline mở), Cài đặt, hộp thoại Xuất video, menu Thêm, menu Lịch sử, hộp thoại Chữ và Photoshop, mẫu Chia sẻ preset; theme tối và sáng. Kèm một vòng phím Tab:
 // mỗi điểm dừng phải có vòng focus nhìn thấy. Không phải mã ứng dụng, không vào bản build.
 // node scripts/a11y/run.mjs [tệp dự án] [--json]   (thoát mã 1 nếu có vi phạm mức serious/critical, hoặc điểm dừng Tab không thấy focus)
 import { chromium } from 'playwright-core';
@@ -59,9 +59,24 @@ for (const theme of ['dark', 'light']) {
   if (!(await pg.locator('[data-testid="timeline-panel"][data-open]').count())) await pg.locator('[data-testid="timeline-toggle"]').click();
   await pg.waitForTimeout(300);
   await audit(pg, `${theme} · Chỉnh sửa`);
+  // Menu và hộp thoại của Editor (T-87 mục 10): menu Thêm, menu Lịch sử, hộp thoại Chữ, hộp thoại ảnh Photoshop.
+  await pg.locator('[data-testid="layers-add"]').click(); await pg.locator('[data-testid="add-menu"]').waitFor();
+  await audit(pg, `${theme} · Menu Thêm`);
+  await pg.locator('[data-testid="add-text"]').click(); await pg.locator('[role="dialog"]').waitFor(); await pg.waitForTimeout(300);
+  await audit(pg, `${theme} · Hộp thoại Chữ`);
+  await pg.keyboard.press('Escape'); await pg.waitForTimeout(200);
+  await pg.locator('[data-testid="psd-file"]').setInputFiles({ name: 'x.psd', mimeType: 'image/vnd.adobe.photoshop', buffer: Buffer.from('8BPS') });
+  await pg.locator('[role="dialog"]').waitFor(); await pg.waitForTimeout(300);
+  await audit(pg, `${theme} · Hộp thoại Photoshop`);
+  await pg.keyboard.press('Escape'); await pg.waitForTimeout(200);
+  await pg.locator('[data-testid="history-toggle"]').click(); await pg.locator('[data-testid="history-menu"]').waitFor();
+  await audit(pg, `${theme} · Menu Lịch sử`);
+  await pg.keyboard.press('Escape'); await pg.waitForTimeout(200);
   await pg.locator('#tab-settings').click(); await pg.waitForTimeout(500);
   await audit(pg, `${theme} · Cài đặt`);
   await pg.locator('#tab-preview').click(); await pg.waitForTimeout(300);
+  await pg.locator('[data-testid="preset-share"]').first().click(); await pg.locator('[data-testid="preset-share-form"]').waitFor();
+  await audit(pg, `${theme} · Chia sẻ preset`);
   await pg.locator('button', { hasText: /Xuất video/ }).first().click(); await pg.locator('[data-testid="export-dialog"]').waitFor();
   await pg.waitForTimeout(600);
   await audit(pg, `${theme} · Hộp thoại Xuất`);

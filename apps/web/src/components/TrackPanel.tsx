@@ -209,7 +209,7 @@ function TrackHeader({ tr, i, p, expanded, onExpand, focusRef }: { tr: ProjectTr
         value={p.overrides[tr.id]?.customColor ?? tr.color} onChange={(c) => p.onStyle(tr.id, { colorMode: 'custom', customColor: c })} />
       {onExpand ? (
         <button type="button" data-track-focus aria-expanded={expanded} onClick={onExpand} onKeyDown={onKey} title={tr.name}
-          className="flex min-h-[var(--hit)] min-w-0 flex-1 items-center gap-1 rounded-sm py-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-focus">
+          className="flex min-h-[var(--hit)] min-w-0 flex-1 items-center gap-1 rounded-sm py-0.5 transition hover:bg-raised focus:outline-none focus-visible:ring-1 focus-visible:ring-focus">
           <ChevronRight className={`h-3.5 w-3.5 shrink-0 text-muted transition-transform ${expanded ? 'rotate-90' : ''}`} />
           <span className={nameCls}>{tr.name}</span>
         </button>
