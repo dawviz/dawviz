@@ -36,3 +36,9 @@ test('ngưỡng px khớp container query trong index.css (rem × 16 + 2 px vi�
   assert.match(dur!.body, /grid-template-areas: 'clock bar' '\. dur'/);
   assert.match(css, /\.tp-dur\s*\{\s*min-width:\s*max-content/);
 });
+
+test('fitStageWidth: cộng thêm chiều cao giữ lại (availH) làm khung giữ cỡ khi Timeline kéo cao', () => {
+  const base = { availW: 2000, availH: 700, aspect: 1, chrome: 100, extra: 0 };
+  assert.equal(fitStageWidth(base), 600);
+  assert.equal(fitStageWidth({ ...base, availH: 700 + 200 }), 800); // reserveH = 200 bù đúng phần Timeline lấn
+});

@@ -994,7 +994,7 @@ export function App() {
       <main className="min-h-0 flex-1">
         <div role="tabpanel" id="panel-preview" aria-labelledby="tab-preview" hidden={tab !== 'preview'} className="h-full">{preview}</div>
         <div role="tabpanel" id="panel-editor" aria-labelledby="tab-editor" hidden={tab !== 'editor'} className="h-full">
-          <Editor proof={ui.proofFrame} holdStage={ui.holdStage} styleName={styleLabel} scene={edoc.scene} root={scene} compPath={livePath} onCompPath={setCompPath} flatFull={flatFull} derived={derived} ast={renderAst} playback={playback} fonts={fonts} exprOff={exprOff} advanced={advanced} actions={editorActions} active={tab === 'editor'}
+          <Editor proof={ui.proofFrame} holdStage={ui.holdStage} holdStageTimeline={ui.holdStageTimeline} styleName={styleLabel} scene={edoc.scene} root={scene} compPath={livePath} onCompPath={setCompPath} flatFull={flatFull} derived={derived} ast={renderAst} playback={playback} fonts={fonts} exprOff={exprOff} advanced={advanced} actions={editorActions} active={tab === 'editor'}
             layoutRef={edoc.layoutRef} trackLocks={trackLocks} onLockTrack={onLockTrack} trackEdit={trackEdit}
             widgetSections={(w, n, lk) => (w.type === 'PIANO_ROLL' ? [w.id === epiano?.id ? lookSection(n) : null, settingsSection(w, n + (w.id === epiano?.id ? 1 : 0), lk)] : hasWidgetSettings(w.type) ? [settingsSection(w, n, lk), textSection(w, n + 1, lk)] : [textSection(w, n, lk)])}
             transport={loaded ? <Transport playback={playback} duration={playDuration} offsetMs={offsetMs} wave={audio && peaks ? { peaks, durationSec: audio.durationSec } : null} /> : undefined} />
@@ -1014,6 +1014,10 @@ export function App() {
               <label className="mt-2 flex items-start gap-2 text-[13px] text-fg">
                 <input type="checkbox" className="mt-0.5" checked={ui.holdStage} onChange={(e) => setUi((u) => ({ ...u, holdStage: e.target.checked }))} data-testid="hold-stage-toggle" />
                 <span>{i18n.t('web.settings.holdStage')}</span>
+              </label>
+              <label className="mt-2 flex items-start gap-2 text-[13px] text-fg">
+                <input type="checkbox" className="mt-0.5" checked={ui.holdStageTimeline} onChange={(e) => setUi((u) => ({ ...u, holdStageTimeline: e.target.checked }))} data-testid="hold-stage-timeline-toggle" />
+                <span>{i18n.t('web.settings.holdStageTimeline')}</span>
               </label>
             </InspectorSection>
             <InspectorSection n={3} id="device-latency" title={i18n.t('web.latency.title')}>
