@@ -53,8 +53,8 @@
       "name": "Analysis Dashboard",
       "author": "DAW Visualizer",
       "license": "CC0-1.0",
-      "bytes": 21806,
-      "sha256": "edd566388a9d287179810257da0b54f4556518206471a7bbf3e5f7af77cdcde1"
+      "bytes": 21811,
+      "sha256": "9c175c13f9445ab013cb82a3394f476e3c37691f445c32dfda1baca528a0751f"
     },
     {
       "path": "presets/scene/dark-score-16x9.json",

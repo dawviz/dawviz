@@ -330,11 +330,11 @@
         "stats": [
           {
             "label": "MOMENTARY",
-            "value": "{level} dB"
+            "value": "{lufs_m} LUFS"
           },
           {
-            "label": "AVERAGE",
-            "value": "{level_avg} dB"
+            "label": "INTEGRATED",
+            "value": "{lufs_i} LUFS"
           },
           {
             "label": "PEAK",

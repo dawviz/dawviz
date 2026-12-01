@@ -4,8 +4,8 @@ doc_title: "Video tham chiếu: ý tưởng, mức tái hiện và lộ trình"
 section: "Quyết định: chuỗi cảnh và chia sẻ preset (D-66)"
 path: "Quyết định: chuỗi cảnh và chia sẻ preset (D-66)"
 chunk: quyet-dinh-chuoi-canh-va-chia-se-preset-d-66.md
-source_lines: 97-109
-source_sha1: dad2cbe552
+source_lines: 92-104
+source_sha1: 364c3cd8a1
 ids: [D-66, D-69]
 ---
 ## Quyết định: chuỗi cảnh và chia sẻ preset (D-66)
