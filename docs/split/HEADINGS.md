@@ -548,6 +548,12 @@
   - [6. Việc tiếp theo đề xuất](UI-DIRECTION/6-viec-tiep-theo-de-xuat.md#6-việc-tiếp-theo-đề-xuất)
 - [7. Nguyên tắc sản phẩm: trình dựng thật, mặc định đơn giản (D-54)](UI-DIRECTION/7-nguyen-tac-san-pham-trinh-dung-that-mac-dinh-d.md)
   - [7. Nguyên tắc sản phẩm: trình dựng thật, mặc định đơn giản (D-54)](UI-DIRECTION/7-nguyen-tac-san-pham-trinh-dung-that-mac-dinh-d.md#7-nguyên-tắc-sản-phẩm-trình-dựng-thật-mặc-định-đơn-giản-d-54)
+- [8. Thiết kế lại cho 1.1 (D-82)](UI-DIRECTION/8-thiet-ke-lai-cho-1-1-d-82.md)
+  - [8. Thiết kế lại cho 1.1 (D-82)](UI-DIRECTION/8-thiet-ke-lai-cho-1-1-d-82.md#8-thiết-kế-lại-cho-11-d-82)
+    - [8.1 Quyết định và phạm vi](UI-DIRECTION/8-thiet-ke-lai-cho-1-1-d-82.md#81-quyết-định-và-phạm-vi)
+    - [8.2 Ứng viên cho vòng chọn hướng](UI-DIRECTION/8-thiet-ke-lai-cho-1-1-d-82.md#82-ứng-viên-cho-vòng-chọn-hướng)
+    - [8.3 Các bước (T-160)](UI-DIRECTION/8-thiet-ke-lai-cho-1-1-d-82.md#83-các-bước-t-160)
+    - [8.4 Prompt sinh ảnh thử](UI-DIRECTION/8-thiet-ke-lai-cho-1-1-d-82.md#84-prompt-sinh-ảnh-thử)
 
 ## FIREFOX-FONT-SLOWDOWN.md
 

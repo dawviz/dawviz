@@ -4,9 +4,9 @@ doc_title: "Định hướng hình ảnh: khung preview và giao diện web"
 section: "4. Nhật ký thử và hướng được chọn"
 path: "4. Nhật ký thử và hướng được chọn"
 chunk: 4-nhat-ky-thu-va-huong-duoc-chon.md
-source_lines: 285-304
-source_sha1: a14f74399e
-ids: [D-51, D-53]
+source_lines: 286-306
+source_sha1: c0a06c5317
+ids: [D-51, D-53, D-82]
 ---
 ## 4. Nhật ký thử và hướng được chọn
 
@@ -23,6 +23,7 @@ ids: [D-51, D-53]
 | 2026-11-13 | Vòng 2: E. Phòng tối / bản in thử | Gemini | Dấu cắt, dải xám, chữ kỹ thuật dọc mép làm preview thành "bản in thử", rất hợp D-51. Chữ "lùi/tới" bị lọt thành nhãn nút. | Đạt 1, 2, 6. Giữ **cách đóng khung sân khấu** (làm nhẹ, bật/tắt được). |
 | 2026-11-13 | Vòng 2: F. Tạp chí chữ | Gemini | Chữ "PREVIEW"/"EDITOR" khổng lồ tốn khoảng 20% bề rộng mà không mang thông tin; công tắc "Theme/Basic" gây nhầm. | Trượt 4. Không chọn. |
 | 2026-11-13 | Vòng 2: thư viện 6 preset video | ChatGPT | Ý tưởng **duyệt preset bằng ảnh thu nhỏ** hay. Vẫn lọt nội dung ảnh tham chiếu (chim, núi), có nút cửa sổ hệ điều hành, và trộn lẫn theme app với preset video. | Giữ ý tưởng ảnh thu nhỏ cho cột Presets (mục 6). |
+| 2026-12-01 | (tham chiếu) thư viện thế giới của impeccable, 239 ảnh | impeccable | So ba phương án: tinh chỉnh D + A + E, chỉ làm Thư viện, thiết kế lại cả hai. Chủ dự án chọn thiết kế lại cả hai cho 1.1 (D-82). Loại các thế giới mang hình thiết bị (đồng hồ VU, bàn phần cứng, drum machine) vì thành đồ hoá trang trên màn hình thao tác, và nhóm poster/pop-culture vì phá mật độ. | Ứng viên ở mục 8.2; ảnh thử sinh theo prompt ở mục 8.4. |
 
 **Hướng web được chọn (2026-11-13):** cấu trúc **D + A + E** (D-53), chi tiết ở mục 5.3 và bảng màu ở mục 5.4. Ảnh tham chiếu: tờ 2×2 của vòng 2 hướng D và tờ 2×2 cam có dấu cắt quanh preview ở lượt thử kế tiếp (cùng ngày). Lưu ý: mọi ảnh là ảnh AI minh hoạ hướng nhìn, **không phải giao diện hiện có** và có lỗi do mô hình sinh (biểu tượng lặp, nhãn méo, số vô lý); khi làm thật theo tài liệu, không theo từng chi tiết ảnh. Khi chọn, ghi ở đây: hướng, ảnh tham chiếu, bảng token (màu sáng/tối, phông display/nhãn/số, bán kính, độ dày kẻ, khoảng cách), rồi thêm quyết định `D-xx` vào BRD.
 

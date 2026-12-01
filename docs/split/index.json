@@ -4,7 +4,7 @@
  "docs": {
   "BRD.md": {
    "title": "TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)",
-   "sha1": "6da2bce063",
+   "sha1": "fe31e39fa7",
    "chunks": [
     {
      "n": 0,
@@ -31,10 +31,10 @@
       "DỰ ÁN: TRÌNH TRỰC QUAN HÓA DỮ LIỆU DỰ ÁN ÂM NHẠC & XUẤT VIDEO TRÊN TRÌNH DUYỆT (BROWSER-BASED DAW VISUALIZER STUDIO)",
       "Lịch sử phiên bản"
      ],
-     "chars": 5620,
+     "chars": 5873,
      "lines": [
       6,
-      26
+      27
      ],
      "ids": [
       "BR-09",
@@ -74,6 +74,7 @@
       "D-63",
       "D-79",
       "D-80",
+      "D-82",
       "OI-09",
       "OI-10",
       "OI-11",
@@ -101,8 +102,8 @@
      ],
      "chars": 426,
      "lines": [
-      27,
-      35
+      28,
+      36
      ],
      "ids": []
     },
@@ -115,8 +116,8 @@
      ],
      "chars": 1753,
      "lines": [
-      36,
-      50
+      37,
+      51
      ],
      "ids": [
       "D-54"
@@ -131,8 +132,8 @@
      ],
      "chars": 4778,
      "lines": [
-      51,
-      89
+      52,
+      90
      ],
      "ids": [
       "BR-01",
@@ -167,8 +168,8 @@
      ],
      "chars": 1453,
      "lines": [
-      90,
-      109
+      91,
+      110
      ],
      "ids": [
       "D-62"
@@ -184,8 +185,8 @@
      ],
      "chars": 3226,
      "lines": [
-      112,
-      138
+      113,
+      139
      ],
      "ids": [
       "BR-09",
@@ -214,8 +215,8 @@
      ],
      "chars": 892,
      "lines": [
-      139,
-      148
+      140,
+      149
      ],
      "ids": [
       "AT-05",
@@ -230,10 +231,10 @@
       "4. PHẠM VI DỰ ÁN (PROJECT SCOPE)",
       "4.4. Phân bổ theo bản phát hành (D-40, chốt ở tài liệu v1.1)"
      ],
-     "chars": 2924,
+     "chars": 3068,
      "lines": [
-      149,
-      160
+      150,
+      161
      ],
      "ids": [
       "D-14",
@@ -245,6 +246,8 @@
       "D-48",
       "D-49",
       "D-50",
+      "D-53",
+      "D-82",
       "P-01",
       "P-13",
       "REQ-AST-02",
@@ -268,8 +271,8 @@
      ],
      "chars": 1202,
      "lines": [
-      161,
-      175
+      162,
+      176
      ],
      "ids": [
       "D-12",
@@ -293,8 +296,8 @@
      ],
      "chars": 4347,
      "lines": [
-      176,
-      196
+      177,
+      197
      ],
      "ids": [
       "D-01",
@@ -319,8 +322,8 @@
      ],
      "chars": 554,
      "lines": [
-      197,
-      205
+      198,
+      206
      ],
      "ids": [
       "D-01"
@@ -333,10 +336,10 @@
      "path": [
       "7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)"
      ],
-     "chars": 48251,
+     "chars": 49967,
      "lines": [
-      206,
-      296
+      207,
+      298
      ],
      "ids": [
       "AD-07",
@@ -428,6 +431,7 @@
       "D-79",
       "D-80",
       "D-81",
+      "D-82",
       "KPI-04",
       "NFR-ACC-02",
       "NFR-SEC-01",
@@ -476,8 +480,8 @@
      ],
      "chars": 8146,
      "lines": [
-      297,
-      321
+      299,
+      323
      ],
      "ids": [
       "D-01",
@@ -4946,17 +4950,17 @@
   },
   "UI-DIRECTION.md": {
    "title": "Định hướng hình ảnh: khung preview và giao diện web",
-   "sha1": "a14f74399e",
+   "sha1": "c0a06c5317",
    "chunks": [
     {
      "n": 0,
      "file": "UI-DIRECTION/dinh-huong-hinh-anh-khung-preview-va-giao-dien-w.md",
      "title": "Định hướng hình ảnh: khung preview và giao diện web (mở đầu)",
      "path": [],
-     "chars": 2242,
+     "chars": 2467,
      "lines": [
       1,
-      20
+      21
      ],
      "ids": [
       "D-51",
@@ -4964,6 +4968,7 @@
       "D-53",
       "D-54",
       "D-55",
+      "D-82",
       "REQ-GRAPHICS-02",
       "REQ-UI-10",
       "REQ-UI-13"
@@ -4978,8 +4983,8 @@
      ],
      "chars": 4153,
      "lines": [
-      21,
-      57
+      22,
+      58
      ],
      "ids": [
       "D-51",
@@ -5006,8 +5011,8 @@
      ],
      "chars": 1523,
      "lines": [
-      58,
-      77
+      59,
+      78
      ],
      "ids": []
     },
@@ -5021,8 +5026,8 @@
      ],
      "chars": 483,
      "lines": [
-      80,
-      86
+      81,
+      87
      ],
      "ids": []
     },
@@ -5036,8 +5041,8 @@
      ],
      "chars": 1703,
      "lines": [
-      87,
-      100
+      88,
+      101
      ],
      "ids": []
     },
@@ -5051,8 +5056,8 @@
      ],
      "chars": 4292,
      "lines": [
-      101,
-      132
+      102,
+      133
      ],
      "ids": []
     },
@@ -5066,8 +5071,8 @@
      ],
      "chars": 441,
      "lines": [
-      133,
-      137
+      134,
+      138
      ],
      "ids": []
     },
@@ -5081,8 +5086,8 @@
      ],
      "chars": 1290,
      "lines": [
-      138,
-      149
+      139,
+      150
      ],
      "ids": [
       "REQ-UI-10"
@@ -5098,8 +5103,8 @@
      ],
      "chars": 559,
      "lines": [
-      150,
-      159
+      151,
+      160
      ],
      "ids": [
       "REQ-UI-10",
@@ -5117,8 +5122,8 @@
      ],
      "chars": 1585,
      "lines": [
-      160,
-      177
+      161,
+      178
      ],
      "ids": [
       "D-69",
@@ -5135,8 +5140,8 @@
      ],
      "chars": 9757,
      "lines": [
-      178,
-      284
+      179,
+      285
      ],
      "ids": []
     },
@@ -5147,14 +5152,15 @@
      "path": [
       "4. Nhật ký thử và hướng được chọn"
      ],
-     "chars": 3486,
+     "chars": 3927,
      "lines": [
-      285,
-      304
+      286,
+      306
      ],
      "ids": [
       "D-51",
-      "D-53"
+      "D-53",
+      "D-82"
      ]
     },
     {
@@ -5167,8 +5173,8 @@
      ],
      "chars": 779,
      "lines": [
-      307,
-      315
+      309,
+      317
      ],
      "ids": [
       "NFR-SEC-05",
@@ -5185,8 +5191,8 @@
      ],
      "chars": 1000,
      "lines": [
-      316,
-      328
+      318,
+      330
      ],
      "ids": [
       "REQ-GRAPHICS-02"
@@ -5202,8 +5208,8 @@
      ],
      "chars": 4556,
      "lines": [
-      329,
-      351
+      331,
+      353
      ],
      "ids": [
       "D-53",
@@ -5224,8 +5230,8 @@
      ],
      "chars": 4454,
      "lines": [
-      352,
-      414
+      354,
+      416
      ],
      "ids": [
       "REQ-GRAPHICS-02"
@@ -5240,8 +5246,8 @@
      ],
      "chars": 988,
      "lines": [
-      415,
-      421
+      417,
+      423
      ],
      "ids": [
       "D-57",
@@ -5261,8 +5267,8 @@
      ],
      "chars": 1117,
      "lines": [
-      422,
-      432
+      424,
+      435
      ],
      "ids": [
       "D-15",
@@ -5271,6 +5277,30 @@
       "REQ-GRAPHICS-15",
       "REQ-UI-13",
       "REQ-WIDGET-07"
+     ]
+    },
+    {
+     "n": 18,
+     "file": "UI-DIRECTION/8-thiet-ke-lai-cho-1-1-d-82.md",
+     "title": "8. Thiết kế lại cho 1.1 (D-82)",
+     "path": [
+      "8. Thiết kế lại cho 1.1 (D-82)"
+     ],
+     "chars": 4728,
+     "lines": [
+      436,
+      473
+     ],
+     "ids": [
+      "D-48",
+      "D-49",
+      "D-51",
+      "D-52",
+      "D-53",
+      "D-54",
+      "D-57",
+      "D-59",
+      "D-82"
      ]
     }
    ]
@@ -8256,21 +8286,25 @@
    "REFERENCE-VIDEOS/video-1-usagin-p-da-lam.md",
    "UI-DIRECTION/dinh-huong-hinh-anh-khung-preview-va-giao-dien-w.md",
    "UI-DIRECTION/1-khung-preview-huong-ban-in-da-chot-huong-chua.md",
-   "UI-DIRECTION/4-nhat-ky-thu-va-huong-duoc-chon.md"
+   "UI-DIRECTION/4-nhat-ky-thu-va-huong-duoc-chon.md",
+   "UI-DIRECTION/8-thiet-ke-lai-cho-1-1-d-82.md"
   ],
   "D-52": [
    "BRD/lich-su-phien-ban.md",
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
    "SRS/lich-su-phien-ban.md",
    "SRS/5-3-yeu-cau-giao-dien.md",
-   "UI-DIRECTION/dinh-huong-hinh-anh-khung-preview-va-giao-dien-w.md"
+   "UI-DIRECTION/dinh-huong-hinh-anh-khung-preview-va-giao-dien-w.md",
+   "UI-DIRECTION/8-thiet-ke-lai-cho-1-1-d-82.md"
   ],
   "D-53": [
    "BRD/lich-su-phien-ban.md",
+   "BRD/4-4-phan-bo-theo-ban-phat-hanh-d-40-chot-o-tai-l.md",
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
    "UI-DIRECTION/dinh-huong-hinh-anh-khung-preview-va-giao-dien-w.md",
    "UI-DIRECTION/4-nhat-ky-thu-va-huong-duoc-chon.md",
-   "UI-DIRECTION/5-3-cau-truc-giao-dien-d-a-e-d-53-da-chot-2026-1.md"
+   "UI-DIRECTION/5-3-cau-truc-giao-dien-d-a-e-d-53-da-chot-2026-1.md",
+   "UI-DIRECTION/8-thiet-ke-lai-cho-1-1-d-82.md"
   ],
   "D-54": [
    "BRD/lich-su-phien-ban.md",
@@ -8283,7 +8317,8 @@
    "SRS/req-widget-07-audio-spectrum-meter-d-10-arc-03-a.md",
    "TECHNICAL-DESIGN/5-1-giao-dien-chinh.md",
    "UI-DIRECTION/dinh-huong-hinh-anh-khung-preview-va-giao-dien-w.md",
-   "UI-DIRECTION/7-nguyen-tac-san-pham-trinh-dung-that-mac-dinh-d.md"
+   "UI-DIRECTION/7-nguyen-tac-san-pham-trinh-dung-that-mac-dinh-d.md",
+   "UI-DIRECTION/8-thiet-ke-lai-cho-1-1-d-82.md"
   ],
   "D-55": [
    "BRD/lich-su-phien-ban.md",
@@ -8304,7 +8339,8 @@
    "SRS/5-3-yeu-cau-giao-dien.md",
    "TECHNICAL-DESIGN/6-4-store-lenh-hoan-tac-va-che-do-chinh-sua-t-07.md",
    "UI-DIRECTION/5-3-cau-truc-giao-dien-d-a-e-d-53-da-chot-2026-1.md",
-   "UI-DIRECTION/6-viec-tiep-theo-de-xuat.md"
+   "UI-DIRECTION/6-viec-tiep-theo-de-xuat.md",
+   "UI-DIRECTION/8-thiet-ke-lai-cho-1-1-d-82.md"
   ],
   "D-58": [
    "BRD/lich-su-phien-ban.md",
@@ -8315,7 +8351,8 @@
   ],
   "D-59": [
    "BRD/lich-su-phien-ban.md",
-   "BRD/7-nhat-ky-quyet-dinh-decision-log.md"
+   "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
+   "UI-DIRECTION/8-thiet-ke-lai-cho-1-1-d-82.md"
   ],
   "D-60": [
    "BRD/lich-su-phien-ban.md",
@@ -8383,6 +8420,14 @@
    "PARSER-SRS/3-9-binary-theo-schema.md",
    "CLOSED-DAW-FORMATS/logic-pro-pro-tools-cubase-dinh-dang-dong-va-ke.md",
    "CLOSED-DAW-FORMATS/1-nguyen-tac-d-80.md"
+  ],
+  "D-82": [
+   "BRD/lich-su-phien-ban.md",
+   "BRD/4-4-phan-bo-theo-ban-phat-hanh-d-40-chot-o-tai-l.md",
+   "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
+   "UI-DIRECTION/dinh-huong-hinh-anh-khung-preview-va-giao-dien-w.md",
+   "UI-DIRECTION/4-nhat-ky-thu-va-huong-duoc-chon.md",
+   "UI-DIRECTION/8-thiet-ke-lai-cho-1-1-d-82.md"
   ],
   "OI-09": [
    "BRD/lich-su-phien-ban.md",
@@ -8741,13 +8786,15 @@
    "BRD/4-4-phan-bo-theo-ban-phat-hanh-d-40-chot-o-tai-l.md",
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
    "SRS/lich-su-phien-ban.md",
-   "SRS/5-3-yeu-cau-giao-dien.md"
+   "SRS/5-3-yeu-cau-giao-dien.md",
+   "UI-DIRECTION/8-thiet-ke-lai-cho-1-1-d-82.md"
   ],
   "D-49": [
    "BRD/4-4-phan-bo-theo-ban-phat-hanh-d-40-chot-o-tai-l.md",
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
    "SRS/lich-su-phien-ban.md",
-   "SRS/5-3-yeu-cau-giao-dien.md"
+   "SRS/5-3-yeu-cau-giao-dien.md",
+   "UI-DIRECTION/8-thiet-ke-lai-cho-1-1-d-82.md"
   ],
   "D-50": [
    "BRD/4-4-phan-bo-theo-ban-phat-hanh-d-40-chot-o-tai-l.md",

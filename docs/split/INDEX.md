@@ -5,18 +5,18 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 ## BRD.md — TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)
 
 - [DỰ ÁN: TRÌNH TRỰC QUAN HÓA DỮ LIỆU DỰ ÁN ÂM NHẠC & XUẤT VIDEO TRÊN TRÌNH DUYỆT (BROWSER-BASED DAW VISUALIZER STUDIO)](BRD/du-an-trinh-truc-quan-hoa-du-lieu-du-an-am-nhac.md) · 528 ký tự
-- [Lịch sử phiên bản](BRD/lich-su-phien-ban.md) · 5620 ký tự
+- [Lịch sử phiên bản](BRD/lich-su-phien-ban.md) · 5873 ký tự
 - [Quy ước nhãn trong tài liệu](BRD/quy-uoc-nhan-trong-tai-lieu.md) · 426 ký tự
 - [1. THÔNG TIN CHUNG & BỐI CẢNH DỰ ÁN](BRD/1-thong-tin-chung-boi-canh-du-an.md) · 1753 ký tự
 - [2. MỤC TIÊU KINH DOANH, CHỈ SỐ ĐO LƯỜNG & YÊU CẦU NGHIỆP VỤ](BRD/2-muc-tieu-kinh-doanh-chi-so-do-luong-yeu-cau-ng.md) · 4778 ký tự
 - [3. CHÂN DUNG NGƯỜI DÙNG MỤC TIÊU (USER PERSONAS)](BRD/3-chan-dung-nguoi-dung-muc-tieu-user-personas.md) · 1453 ký tự
 - [4.1. Trong phạm vi phiên bản 1.0 (In-Scope)](BRD/4-1-trong-pham-vi-phien-ban-1-0-in-scope.md) · 3226 ký tự
 - [4.3. Lộ trình phát hành (Milestones)](BRD/4-3-lo-trinh-phat-hanh-milestones.md) · 892 ký tự
-- [4.4. Phân bổ theo bản phát hành (D-40, chốt ở tài liệu v1.1)](BRD/4-4-phan-bo-theo-ban-phat-hanh-d-40-chot-o-tai-l.md) · 2924 ký tự
+- [4.4. Phân bổ theo bản phát hành (D-40, chốt ở tài liệu v1.1)](BRD/4-4-phan-bo-theo-ban-phat-hanh-d-40-chot-o-tai-l.md) · 3068 ký tự
 - [4.2. Ngoài phạm vi phiên bản 1.0 (Out-of-Scope)](BRD/4-2-ngoai-pham-vi-phien-ban-1-0-out-of-scope.md) · 1202 ký tự
 - [5. PHÂN TÍCH RỦI RO & PHƯƠNG ÁN GIẢM THIỂU (RISK MANAGEMENT)](BRD/5-phan-tich-rui-ro-phuong-an-giam-thieu-risk-man.md) · 4347 ký tự
 - [6. GIẢ ĐỊNH (ASSUMPTIONS)](BRD/6-gia-dinh-assumptions.md) · 554 ký tự
-- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 48251 ký tự
+- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 49967 ký tự
 - [8. CÁC VẤN ĐỀ CÒN MỞ (OPEN ISSUES)](BRD/8-cac-van-de-con-mo-open-issues.md) · 8146 ký tự
 
 ## SRS.md — ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)
@@ -251,7 +251,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 
 ## UI-DIRECTION.md — Định hướng hình ảnh: khung preview và giao diện web
 
-- [Định hướng hình ảnh: khung preview và giao diện web (mở đầu)](UI-DIRECTION/dinh-huong-hinh-anh-khung-preview-va-giao-dien-w.md) · 2242 ký tự
+- [Định hướng hình ảnh: khung preview và giao diện web (mở đầu)](UI-DIRECTION/dinh-huong-hinh-anh-khung-preview-va-giao-dien-w.md) · 2467 ký tự
 - [1. Khung preview: hướng "Bản in" 🟡 đã chốt hướng, chưa làm (D-51)](UI-DIRECTION/1-khung-preview-huong-ban-in-da-chot-huong-chua.md) · 4153 ký tự
 - [2. Giao diện web: vì sao đang trông "AI slop"](UI-DIRECTION/2-giao-dien-web-vi-sao-dang-trong-ai-slop.md) · 1523 ký tự
 - [3.1 Cách dùng](UI-DIRECTION/3-1-cach-dung.md) · 483 ký tự
@@ -262,13 +262,14 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [3.6 Tiêu chí chọn](UI-DIRECTION/3-6-tieu-chi-chon.md) · 559 ký tự
 - [3.7 Khung bố cục chung (từ vòng 1, dùng cho vòng 2)](UI-DIRECTION/3-7-khung-bo-cuc-chung-tu-vong-1-dung-cho-vong-2.md) · 1585 ký tự
 - [3.8 Prompt vòng 2 (dùng kèm tệp đính kèm)](UI-DIRECTION/3-8-prompt-vong-2-dung-kem-tep-dinh-kem.md) · 9757 ký tự
-- [4. Nhật ký thử và hướng được chọn](UI-DIRECTION/4-nhat-ky-thu-va-huong-duoc-chon.md) · 3486 ký tự
+- [4. Nhật ký thử và hướng được chọn](UI-DIRECTION/4-nhat-ky-thu-va-huong-duoc-chon.md) · 3927 ký tự
 - [5.1 Quyết định](UI-DIRECTION/5-1-quyet-dinh.md) · 779 ký tự
 - [5.2 Bộ token (đề xuất, chốt khi làm)](UI-DIRECTION/5-2-bo-token-de-xuat-chot-khi-lam.md) · 1000 ký tự
 - [5.3 Cấu trúc giao diện: D + A + E (D-53, đã chốt 2026-11-13)](UI-DIRECTION/5-3-cau-truc-giao-dien-d-a-e-d-53-da-chot-2026-1.md) · 4556 ký tự
 - [5.4 Bảng màu dựng sẵn (đã kiểm AA, v0.5)](UI-DIRECTION/5-4-bang-mau-dung-san-da-kiem-aa-v0-5.md) · 4454 ký tự
 - [6. Việc tiếp theo đề xuất](UI-DIRECTION/6-viec-tiep-theo-de-xuat.md) · 988 ký tự
 - [7. Nguyên tắc sản phẩm: trình dựng thật, mặc định đơn giản (D-54)](UI-DIRECTION/7-nguyen-tac-san-pham-trinh-dung-that-mac-dinh-d.md) · 1117 ký tự
+- [8. Thiết kế lại cho 1.1 (D-82)](UI-DIRECTION/8-thiet-ke-lai-cho-1-1-d-82.md) · 4728 ký tự
 
 ## FIREFOX-FONT-SLOWDOWN.md — Firefox xuất chậm dần: điều tra và cách giảm nhẹ
 

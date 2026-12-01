@@ -4,8 +4,8 @@ doc_title: "Định hướng hình ảnh: khung preview và giao diện web"
 section: "2. Giao diện web: vì sao đang trông \"AI slop\""
 path: "2. Giao diện web: vì sao đang trông \"AI slop\""
 chunk: 2-giao-dien-web-vi-sao-dang-trong-ai-slop.md
-source_lines: 58-77
-source_sha1: a14f74399e
+source_lines: 59-78
+source_sha1: c0a06c5317
 ids: []
 ---
 ## 2. Giao diện web: vì sao đang trông "AI slop"

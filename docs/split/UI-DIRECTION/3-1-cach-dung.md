@@ -4,8 +4,8 @@ doc_title: "Định hướng hình ảnh: khung preview và giao diện web"
 section: "3.1 Cách dùng"
 path: "3. Bộ prompt sinh ảnh giao diện web > 3.1 Cách dùng"
 chunk: 3-1-cach-dung.md
-source_lines: 80-86
-source_sha1: a14f74399e
+source_lines: 81-87
+source_sha1: c0a06c5317
 ids: []
 ---
 ### 3.1 Cách dùng
