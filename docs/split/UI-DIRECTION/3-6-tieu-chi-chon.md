@@ -5,7 +5,7 @@ section: "3.6 Tiêu chí chọn"
 path: "3. Bộ prompt sinh ảnh giao diện web > 3.6 Tiêu chí chọn"
 chunk: 3-6-tieu-chi-chon.md
 source_lines: 152-161
-source_sha1: 9e8e8cf680
+source_sha1: a99c0534f9
 ids: [REQ-UI-10, REQ-UI-13, REQ-UI-14]
 ---
 ### 3.6 Tiêu chí chọn

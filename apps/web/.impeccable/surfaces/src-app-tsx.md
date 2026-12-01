@@ -25,8 +25,12 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 - Ảnh chụp đã commit: `docs/design/images/datamatics/*.webp`. Là ảnh phác thảo, không phải giao diện dựng xong; thanh phát của bản nền trắng chưa hoàn thiện.
 - Thước đo chất lượng của thế giới: thẻ catalog ikeda-datamatics (bản cục bộ ở `.impeccable/reference/`, không commit vì giấy phép ảnh).
 
-## Quyết định còn mở (người dựng không được tự bịa)
-- Chữ mono chiếm chỗ: chuỗi tiếng Việt dài xuống dòng trên phác thảo ("Mở tệp thiết bị", "Độ đục nốt sắp tới"). Cần đo và chọn: JetBrains Mono ở 11–12 px, hay một mono hẹp hơn có giấy phép OFL; kiểm bằng chuỗi vi dài nhất.
-- Bộ màu nhấn theo D-52 trong thế giới mới: Đỏ tín hiệu (mặc định), Cam studio, Đồng, Hồng riso, mỗi bảng có sáng/tối; phải kiểm AA lại và ánh xạ lựa chọn đã lưu của người dùng.
-- Thanh phát nền trắng (nút tua, lùi) chưa có phác thảo hoàn chỉnh.
-- Cách vẽ mã vạch hiệu quả cho 15+ track và dự án nhiều nốt (canvas hay SVG, lấy mẫu theo bề rộng điểm ảnh).
+## Quyết định đã đo và chốt (2026-12-01, D-84, UI-DIRECTION §8.7)
+- Phông: JetBrains Mono (OFL, tự host); nhãn và nút 11 px giãn −0,02 em, giá trị và tiêu đề mục 12 px; cột nhãn inspector ≥ 144 px. Còn phải kiểm lại bề rộng bằng ảnh chụp giao diện đã dựng.
+- Mã vạch: canvas 2D, gom nốt theo cột điểm ảnh một lần cho mỗi (dự án, bề rộng), phần đã phát là lớp phủ cắt; aria-hidden.
+- Màu nhấn: Đỏ tín hiệu sáng #CE261C; ba bảng còn lại giữ giá trị ở §8.7; AA kiểm tự động trên token thật.
+- Thanh phát: năm nút 32 px, Phát là nút duy nhất tô đặc, Lặp bật = đảo nền + chấm nhấn.
+
+## Còn mở
+- Đo bề rộng chuỗi tiếng Việt trên giao diện đã dựng (ô số có đơn vị, hàng track).
+- Đo mã vạch trên máy yếu (T-27).

@@ -560,6 +560,8 @@
     - [8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01)](UI-DIRECTION/8-5-huong-da-chon-datamatics-chot-2026-12-01.md#85-hướng-đã-chọn-datamatics-chốt-2026-12-01)
 - [8.6 Giao diện 1.0 (D-83)](UI-DIRECTION/8-6-giao-dien-1-0-d-83.md)
     - [8.6 Giao diện 1.0 (D-83)](UI-DIRECTION/8-6-giao-dien-1-0-d-83.md#86-giao-diện-10-d-83)
+- [8.7 Bốn việc còn mở: kết quả đo và quyết định (2026-12-01)](UI-DIRECTION/8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md)
+    - [8.7 Bốn việc còn mở: kết quả đo và quyết định (2026-12-01)](UI-DIRECTION/8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md#87-bốn-việc-còn-mở-kết-quả-đo-và-quyết-định-2026-12-01)
 
 ## FIREFOX-FONT-SLOWDOWN.md
 
