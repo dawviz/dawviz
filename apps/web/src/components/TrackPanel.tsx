@@ -209,7 +209,7 @@ function TrackHeader({ tr, i, p, expanded, onExpand, focusRef }: { tr: ProjectTr
         value={p.overrides[tr.id]?.customColor ?? tr.color} onChange={(c) => p.onStyle(tr.id, { colorMode: 'custom', customColor: c })} />
       {onExpand ? (
         <button type="button" data-track-focus aria-expanded={expanded} onClick={onExpand} onKeyDown={onKey} title={tr.name}
-          className="flex min-h-[var(--hit)] min-w-0 flex-1 items-center gap-1 rounded-sm py-0.5 focus:outline-none focus-visible:ring-1 focus-visible:ring-focus">
+          className="flex min-h-[var(--hit)] min-w-0 flex-1 items-center gap-1 rounded-sm py-0.5 transition hover:bg-raised focus:outline-none focus-visible:ring-1 focus-visible:ring-focus">
           <ChevronRight className={`h-3.5 w-3.5 shrink-0 text-muted transition-transform ${expanded ? 'rotate-90' : ''}`} />
           <span className={nameCls}>{tr.name}</span>
         </button>
@@ -233,13 +233,14 @@ function TrackHeader({ tr, i, p, expanded, onExpand, focusRef }: { tr: ProjectTr
 function Brightness({ tr, c, p }: { tr: ProjectTrack; c: BrightnessConfig; p: Props }) {
   return p.playback ? <LiveBrightness tr={tr} c={c} tempoMap={p.tempoMap ?? []} playback={p.playback} /> : <BrightnessValue tr={tr} c={c} tempoMap={p.tempoMap ?? []} t={p.t ?? 0} />;
 }
-function LiveBrightness({ playback, ...rest }: { tr: ProjectTrack; c: BrightnessConfig; tempoMap: TempoPoint[]; playback: Playback }) {
-  const t = usePlayback(playback, (s) => s.t);
-  return <BrightnessValue {...rest} t={t} />;
+/** Đồng hồ chạy 60 khung/giây nhưng số hiện là phần trăm nguyên: chọn đúng giá trị làm tròn để chỉ vẽ lại khi số đổi (đo: bớt vẽ lại mỗi khung). */
+function LiveBrightness({ playback, tr, c, tempoMap }: { tr: ProjectTrack; c: BrightnessConfig; tempoMap: TempoPoint[]; playback: Playback }) {
+  const v = usePlayback(playback, (s) => Math.round(trackBrightness(tr, tempoMap, s.t, c) * 100) / 100);
+  return <BrightnessValue tr={tr} c={c} tempoMap={tempoMap} v={v} />;
 }
-function BrightnessValue({ tr, c, tempoMap, t }: { tr: ProjectTrack; c: BrightnessConfig; tempoMap: TempoPoint[]; t: number }) {
+function BrightnessValue({ tr, c, tempoMap, t, v }: { tr: ProjectTrack; c: BrightnessConfig; tempoMap: TempoPoint[]; t?: number; v?: number }) {
   const { i18n } = useI18n();
-  const pct = i18n.number(trackBrightness(tr, tempoMap, t, c), { style: 'percent', maximumFractionDigits: 0 });
+  const pct = i18n.number(v ?? trackBrightness(tr, tempoMap, t ?? 0, c), { style: 'percent', maximumFractionDigits: 0 });
   return <span className="w-9 shrink-0 text-right text-xs tabular-nums text-fg" title={i18n.t('web.brightness.now')} data-testid={`brightness-now-${tr.id}`}>{pct}</span>;
 }
 

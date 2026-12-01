@@ -21,6 +21,7 @@ export function SceneCanvas({ scene, derived, ast, t, blocked = false, onFrameTi
   const { designWidth: W, designHeight: H } = scene.canvas;
   useEffect(() => {
     const c = ref.current; if (!c || blocked) return;
+    if (!c.clientWidth) return; // thẻ đang ẩn (hidden): không vẽ khung 1 × 1 điểm ảnh mỗi nhịp; hiện lại thì ResizeObserver đổi cssWidth và vẽ ngay
     const dpr = window.devicePixelRatio || 1;
     const pw = Math.max(1, Math.round(c.clientWidth * dpr)), ph = Math.max(1, Math.round(pw * H / W));
     if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; }

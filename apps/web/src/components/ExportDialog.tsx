@@ -471,7 +471,7 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
             : <>
                 <button type="button" className="btn-ghost border border-control" onClick={onClose} data-testid="export-close">{i18n.t('web.export.close')}</button>
                 {phase !== 'done' && <button ref={startBtn} type="button" disabled={(kind === 'video' && (choice === 'checking' || unsupported)) || busy || notationPending || invalid} onClick={() => void start()}
-                  className="rounded border border-accent px-3 py-1.5 text-[13px] font-medium text-accent disabled:cursor-not-allowed disabled:opacity-50" data-testid="export-start">{i18n.t('web.export.start')}</button>}
+                  className="rounded border border-accent px-3 py-1.5 text-[13px] font-medium text-accent transition hover:bg-raised disabled:cursor-not-allowed disabled:opacity-50" data-testid="export-start">{i18n.t('web.export.start')}</button>}
               </>}
         </div>
       </div>

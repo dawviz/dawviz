@@ -53,7 +53,7 @@ export interface UserPresets {
   problems: Problem[];
   status?: string;
 }
-const act = 'flex h-6 w-6 items-center justify-center rounded border border-control bg-surface text-fg shadow-sm transition hover:border-line-strong';
+const act = 'flex h-6 w-6 items-center justify-center rounded border border-control bg-surface text-fg transition hover:border-line-strong';
 /** `edited`: ô đang chọn đã được chỉnh so với bản gốc. */
 export function VideoStyles({ value, edited, onPick, thumb, presets, headerAction }: { value: string; edited: boolean; onPick(id: string): void; thumb?(id: string): string | undefined; presets?: UserPresets; /** Nút ở cuối hàng tiêu đề (vd. thu gọn cột). */ headerAction?: ReactNode }) {
   const { i18n } = useI18n();

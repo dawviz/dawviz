@@ -615,7 +615,7 @@ function AddMenu({ onAdd, onText, onPsd }: { onAdd(type: WidgetType): void; onTe
         data-testid="layers-add"><Plus className="h-3.5 w-3.5" />{i18n.t('web.editor.add')}</button>
       <input ref={psdInput} type="file" accept=".psd,image/vnd.adobe.photoshop" className="sr-only" tabIndex={-1} aria-hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onPsd(f); }} data-testid="psd-file" />
       {open && createPortal(
-        <div ref={menuEl} role="menu" aria-label={i18n.t('web.editor.add')} style={place.style ?? { position: 'fixed', visibility: 'hidden' }} className={`z-50 min-w-[11rem] max-h-[calc(10*2rem+0.5rem)] overflow-y-auto border border-line bg-surface py-1 shadow-sm`} data-testid="add-menu">
+        <div ref={menuEl} role="menu" aria-label={i18n.t('web.editor.add')} style={place.style ?? { position: 'fixed', visibility: 'hidden' }} className={`z-50 min-w-[11rem] max-h-[calc(10*2rem+0.5rem)] overflow-y-auto border border-line-strong bg-surface py-1`} data-testid="add-menu">
           {/* Mục đầu: Chữ… mở hộp thoại mẫu (D-78); các loại chữ không còn mục riêng. */}
           <button type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left text-xs text-fg hover:bg-raised focus:bg-raised focus:outline-none" onClick={() => { setOpen(false); onText(); }} data-testid="add-text">
             {i18n.t('web.editor.addText')}

@@ -61,7 +61,7 @@ export function HistoryMenu({ history, items, undoName, undoTitle, redoName, red
       </button>
       {open && (
         <div ref={menu} id={menuId} role="menu" aria-label={i18n.t('web.history.list')} data-testid="history-menu" onKeyDown={onMenuKey}
-          style={place.maxHeight !== undefined ? { maxHeight: place.maxHeight } : undefined} className={`absolute right-0 z-40 ${place.up ? 'bottom-full mb-1' : 'top-full mt-1'} max-h-80 w-72 overflow-y-auto border border-line-strong bg-surface py-1 shadow-lg`}>
+          style={place.maxHeight !== undefined ? { maxHeight: place.maxHeight } : undefined} className={`absolute right-0 z-40 ${place.up ? 'bottom-full mb-1' : 'top-full mt-1'} max-h-80 w-72 overflow-y-auto border border-line-strong bg-surface py-1`}>
           {items.map((it) => {
             const current = it.position === history.position;
             return (

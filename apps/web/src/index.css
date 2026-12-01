@@ -191,6 +191,9 @@
   border: 0; border-radius: 9999px; background: transparent; cursor: pointer; flex-shrink: 0;
 }
 .color-swatch:disabled { cursor: not-allowed; opacity: 0.6; }
+.color-swatch:not(:disabled):hover .color-chip { box-shadow: inset 0 0 0 1px rgb(var(--line-strong)), 0 0 0 1px rgb(var(--line-strong)); }
+/* Ô tick / nút radio gốc nằm trong <label> bấm được cả dòng: rê chuột vào dòng thì ô hiện viền line-strong (nhãn không đổi màu được vì đã là text hoặc muted tuỳ chỗ). */
+label:hover > input[type='checkbox']:not(:disabled), label:hover > input[type='radio']:not(:disabled) { outline: 1px solid rgb(var(--line-strong)); outline-offset: 1px; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; }

@@ -361,7 +361,7 @@ function StyleBar(p: StyleBarProps) {
       {naming && (
         <div className="flex items-center gap-1.5">
           <label htmlFor={inputId} className="sr-only">{i18n.t('web.text.newName')}</label>
-          <input id={inputId} autoFocus className="min-w-0 flex-1 border border-line bg-surface px-2 py-1 text-xs text-fg" value={name} maxLength={60} placeholder={i18n.t('web.text.newName')}
+          <input id={inputId} autoFocus className="field min-w-0 flex-1 px-2 py-1 text-xs" value={name} maxLength={60} placeholder={i18n.t('web.text.newName')}
             onChange={(e) => setName(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') done(); else if (e.key === 'Escape') { e.stopPropagation(); setNaming(null); } }} data-testid="text-new-name" />
           <button type="button" className={btn} disabled={!name.trim()} onClick={done} data-testid="text-name-ok">{i18n.t('web.text.saveOk')}</button>
         </div>
@@ -369,7 +369,7 @@ function StyleBar(p: StyleBarProps) {
       {note && <p role="status" className="text-xs leading-snug text-muted" data-testid="text-style-note">{note}</p>}
       {open && createPortal(
         <div ref={menu} id={menuId} role="menu" aria-label={i18n.t('web.text.styleMenu')} onKeyDown={onMenuKey} data-testid="text-style-menu-list"
-          style={place.style ?? { position: 'fixed', visibility: 'hidden' }} className="z-50 w-64 max-w-[calc(100vw-1rem)] overflow-y-auto border border-line bg-surface py-1 shadow-sm">
+          style={place.style ?? { position: 'fixed', visibility: 'hidden' }} className="z-50 w-64 max-w-[calc(100vw-1rem)] overflow-y-auto border border-line-strong bg-surface py-1">
           {view === 'main' ? <>
             {item('text-save-style', i18n.t('web.text.saveStyle'), () => startNaming('save'), stylesFull, i18n.t('web.text.stylesFull'))}
             {item('text-update-style', i18n.t('web.text.updateStyleN', { name: label, n: count }), () => { close(); p.onUpdate(); }, !n, i18n.t('web.text.noChanges'))}
