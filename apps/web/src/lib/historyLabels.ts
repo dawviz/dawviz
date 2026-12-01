@@ -153,7 +153,7 @@ export function describeCommand(cmd: Cmd, c: LabelCtx): string {
     case 'setVisibleSeconds': return i18n.t('web.hist.change', { name: i18n.t('web.visible.label'), from: `${i18n.number(Number(cmd.before))} s`, to: `${i18n.number(Number(cmd.after))} s` });
     case 'setPageProp': {
       const k = String(p.key), name = i18n.t(`web.page.${k}`);
-      const v = (x: unknown) => (k === 'pageUnit' ? i18n.t(`web.page.unit.${String(x)}`) : k === 'revealAhead' ? `${i18n.number(Number(x))} s` : i18n.number(Number(x)));
+      const v = (x: unknown) => (k === 'revealFade' ? fmt(c, '', x) : k === 'pageUnit' ? i18n.t(`web.page.unit.${String(x)}`) : k === 'revealAhead' ? `${i18n.number(Number(x))} s` : i18n.number(Number(x)));
       return i18n.t('web.hist.change', { name, from: v(cmd.before), to: v(cmd.after) });
     }
     case 'setPlayheadVisible': return i18n.t('web.hist.change', { name: i18n.t('web.playhead.show'), from: fmt(c, '', cmd.before), to: fmt(c, '', cmd.after) });

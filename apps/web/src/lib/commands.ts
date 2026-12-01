@@ -108,11 +108,11 @@ export const setVisibleSeconds = (d: Doc, sec: number): Cmd | null => {
   const v = Math.round(Math.min(60, Math.max(0.5, sec)) * 100) / 100;
   return slice(d, 'setVisibleSeconds', 'web.cmd.visibleSeconds', (x) => pianoOf(x.scene)!.properties.visibleSeconds, (x, r) => withPiano(x, (p) => ({ ...p, visibleSeconds: r })), v, 'visible.seconds');
 };
-/** Thuộc tính của chế độ trang (T-84): đơn vị trang, số ô nhịp mỗi trang, thời gian nốt hiện trước. Kéo liên tiếp cùng một thuộc tính gộp một bước. */
-export type PageKey = 'pageUnit' | 'pageBars' | 'revealAhead';
+/** Thuộc tính của chế độ trang (T-84): đơn vị trang, số ô nhịp mỗi trang, thời gian nốt hiện trước, nốt sắp tới đậm dần. Kéo liên tiếp cùng một thuộc tính gộp một bước. */
+export type PageKey = 'pageUnit' | 'pageBars' | 'revealAhead' | 'revealFade';
 export const setPageProp = <K extends PageKey>(d: Doc, key: K, value: PianoRollProps[K]): Cmd | null => {
   if (!pianoOf(d.scene)) return null;
-  const v = (key === 'revealAhead' ? Math.round(Math.min(30, Math.max(0, Number(value))) * 10) / 10 : key === 'pageBars' ? Math.round(Math.min(32, Math.max(1, Number(value)))) : value) as PianoRollProps[K];
+  const v = (key === 'revealAhead' ? Math.round(Math.min(30, Math.max(0, Number(value))) * 10) / 10 : key === 'pageBars' ? Math.round(Math.min(32, Math.max(1, Number(value)))) : key === 'revealFade' ? !!value : value) as PianoRollProps[K];
   return slice(d, 'setPageProp', 'web.cmd.pageProp', (x) => pianoOf(x.scene)!.properties[key], (x, r) => withPiano(x, (p) => ({ ...p, [key]: r })), v, `page:${key}`, { key });
 };
 /** Hiện/ẩn vạch phát (REQ-GRAPHICS-16). Ẩn chỉ bỏ nét vẽ; nốt vẫn phát tại vị trí vạch. */

@@ -1210,6 +1210,7 @@
   "web.page.unit.BARS": "Bars",
   "web.page.pageBars": "Bars per page",
   "web.page.revealAhead": "Show notes ahead (s, 0 = whole page)",
+  "web.page.revealFade": "Fade in as it nears",
   "web.cmd.background": "background change",
   "web.hist.what.background": "Background image",
   "web.bg.title": "Background image",

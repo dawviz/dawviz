@@ -158,6 +158,18 @@ test('cách nốt chạy và thời gian hiển thị: hoàn tác được, nhã
   assert.equal(C.pianoOf(s.get().scene)!.properties.scrollMode, 'SCROLL');
 });
 
+test('Đậm dần khi tới gần (revealFade): hoàn tác được, nhãn lịch sử, bật lại cùng giá trị thì null', () => {
+  const s = createStore<C.Doc>(doc());
+  assert.equal(C.pianoOf(s.get().scene)!.properties.revealFade, false);
+  assert.equal(C.setPageProp(s.get(), 'revealFade', false), null);
+  s.dispatch(C.setPageProp(s.get(), 'revealFade', true));
+  assert.equal(C.pianoOf(s.get().scene)!.properties.revealFade, true);
+  const items = s.state().history.timeline;
+  i18n.setLocale('en'); assert.match(describeCommand(items[0], ctx), /Fade in as it nears/);
+  s.undo();
+  assert.equal(C.pianoOf(s.get().scene)!.properties.revealFade, false);
+});
+
 test('setAspect: khung đổi cỡ, widget và bố cục ↺ co giãn theo tỉ lệ, nhãn lịch sử, hoàn tác về đúng như cũ', () => {
   const d0 = doc(); const d: C.Doc = { ...d0, layoutRef: Object.fromEntries(d0.scene.widgets.map((w) => [w.id, w.layout])) }; const before = JSON.stringify(d);
   const s = createStore<C.Doc>(d);
