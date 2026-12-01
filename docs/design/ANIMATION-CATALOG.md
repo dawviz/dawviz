@@ -8,6 +8,8 @@
 
 **Ưu tiên** (đã chốt, là phạm vi chính thức): `v1.0` = bản phát hành 1.0, `v1.1` = bản 1.1, `sau` = bản 1.2 trở đi.
 
+**Điều chỉnh phạm vi 1.0 (D-81, 2026-12-01):** các mục cần mô hình đường dẫn/mặt nạ hình học hoặc chạy cả cảnh nhiều lần mỗi khung (Mask animate, Trim path, Dash offset, Round corners, Repeater, Grid/Radial clone, Echo/Ghost trail, Instancing có stagger) chuyển từ `v1.0` sang `v1.1`. Phần còn lại của T-34 làm theo bốn gói nhỏ: T-34a hoà trộn và màu (hiệu ứng lớp: bộ lọc, Flash, Vignette), T-34b chuyển động thủ tục và vật lý (Wiggle, Oscillate, Shake, Squash, Bounce, Spring, Overshoot, Anticipation, Stagger), T-34c camera 2D, T-34d lộ (wipe tuyến tính/xuyên tâm, Iris). Chế độ hoà trộn (§20) đã có từ T-134.
+
 **Kỹ thuật:**
 
 * `C2D`: làm được bằng Canvas 2D hiện có.
@@ -128,10 +130,10 @@ Quyết định giá trị thay đổi **thế nào** giữa hai keyframe.
 | Radial / Clock wipe | Lộ theo cung tròn như kim đồng hồ | v1.0 | C2D |
 | Iris / Circle reveal | Lộ từ tâm ra ngoài | v1.0 | C2D |
 | Venetian blinds | Lộ theo dải song song | v1.1 | C2D |
-| Mask animate | Mặt nạ hình học có keyframe, độ mềm viền (thiết kế: lớp Hình làm mặt nạ, [WIDGET-REVAMP §4.4](WIDGET-REVAMP.md), D-75) | v1.0 | C2D |
+| Mask animate | Mặt nạ hình học có keyframe, độ mềm viền (thiết kế: lớp Hình làm mặt nạ, [WIDGET-REVAMP §4.4](WIDGET-REVAMP.md), D-75) | v1.1 | C2D |
 | Track matte (alpha/luma) | Lớp này làm mặt nạ cho lớp khác (thiết kế D-75, [WIDGET-REVAMP §4.4](WIDGET-REVAMP.md)) | v1.1 | C2D $ |
-| Trim path / Draw-on | Nét vẽ tự hiện dần (vẽ chữ ký, đường viền); thiết kế: **Cắt nét** của lớp Hình ([WIDGET-REVAMP §4.1](WIDGET-REVAMP.md), D-74) | v1.0 | C2D |
-| Dash offset | Nét đứt chạy dọc đường | v1.0 | C2D |
+| Trim path / Draw-on | Nét vẽ tự hiện dần (vẽ chữ ký, đường viền); thiết kế: **Cắt nét** của lớp Hình ([WIDGET-REVAMP §4.1](WIDGET-REVAMP.md), D-74) | v1.1 | C2D |
+| Dash offset | Nét đứt chạy dọc đường | v1.1 | C2D |
 
 ## 8. Hình dạng (shape) và biến dạng hình học
 
@@ -139,13 +141,13 @@ Quyết định giá trị thay đổi **thế nào** giữa hai keyframe.
 |---|---|---|---|
 | Morph cùng họ | AD-11 | v1.0 | C2D |
 | Morph SVG tự do | Bản 1.2 (D-44) | sau | C2D $ |
-| Round corners | Bo góc có keyframe | v1.0 | C2D |
+| Round corners | Bo góc có keyframe | v1.1 | C2D |
 | Pucker & Bloat | Phình ra / hóp vào các cạnh | v1.1 | C2D |
 | Twist | Xoắn hình quanh tâm | v1.1 | C2D |
 | Zig-zag / Roughen | Cạnh răng cưa hoặc gồ ghề tất định | v1.1 | C2D |
 | Wiggle path | Đỉnh dao động theo nhiễu | v1.1 | C2D |
 | Offset path | Nở hoặc co viền | sau | C2D $ |
-| Repeater | Nhân bản hình theo biến đổi tích luỹ (tia, vòng, xoắn) | v1.0 | C2D |
+| Repeater | Nhân bản hình theo biến đổi tích luỹ (tia, vòng, xoắn) | v1.1 | C2D |
 | Squash & Stretch | Bẹp/giãn giữ thể tích khi nảy hoặc chạm | v1.0 | C2D |
 
 ## 9. Chuyển động "có vật lý" (cảm giác tự nhiên)
@@ -251,10 +253,10 @@ Chuyển cảnh gắn được vào **mốc nhạc**: đầu bar, marker của d
 
 | Hiệu ứng | Mô tả | Ưu tiên | Kỹ thuật |
 |---|---|---|---|
-| Grid / Array / Radial clone | Nhân bản theo lưới, hàng, vòng | v1.0 | C2D |
-| Echo / Ghost trail | Vẽ thêm các bản ở thời điểm `t − k·Δ` mờ dần (không giữ trạng thái) | v1.0 | C2D $ |
+| Grid / Array / Radial clone | Nhân bản theo lưới, hàng, vòng | v1.1 | C2D |
+| Echo / Ghost trail | Vẽ thêm các bản ở thời điểm `t − k·Δ` mờ dần (không giữ trạng thái) | v1.1 | C2D $ |
 | Motion trail | Vệt liền theo quỹ đạo | v1.1 | C2D |
-| Instancing có stagger | Mỗi bản sao lệch thời gian, màu, seed | v1.0 | C2D |
+| Instancing có stagger | Mỗi bản sao lệch thời gian, màu, seed | v1.1 | C2D |
 
 ## 17. Hạt (bổ sung cho CUSTOMIZATION §5)
 

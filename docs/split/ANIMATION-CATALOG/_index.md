@@ -1,11 +1,11 @@
 # Chỉ mục ANIMATION-CATALOG.md — Danh mục hiệu ứng chuyển động và đường cong nội suy
 
-nguồn: `ANIMATION-CATALOG.md` (sha1 9c923dd63d)
+nguồn: `ANIMATION-CATALOG.md` (sha1 c3b89408a2)
 
 | # | Mục | File | Ký tự | ID |
 |---|---|---|---|---|
 | 0 | Danh mục hiệu ứng chuyển động và đường cong nội suy (mở đầu) | [danh-muc-hieu-ung-chuyen-dong-va-duong-cong-noi.md](danh-muc-hieu-ung-chuyen-dong-va-duong-cong-noi.md) | 856 | AD-08, AD-12, AD-13, D-40 |
-| 1 | 0. Cách đọc bảng | [0-cach-doc-bang.md](0-cach-doc-bang.md) | 575 | AD-07 |
+| 1 | 0. Cách đọc bảng | [0-cach-doc-bang.md](0-cach-doc-bang.md) | 1189 | AD-07, D-81 |
 | 2 | 1. Kiểu nội suy keyframe (theo thời gian) | [1-kieu-noi-suy-keyframe-theo-thoi-gian.md](1-kieu-noi-suy-keyframe-theo-thoi-gian.md) | 1129 |  |
 | 3 | 2. Thư viện easing đặt sẵn | [2-thu-vien-easing-dat-san.md](2-thu-vien-easing-dat-san.md) | 1334 | AD-13 |
 | 4 | 3. Đồ thị (Graph Editor) | [3-do-thi-graph-editor.md](3-do-thi-graph-editor.md) | 1487 |  |
