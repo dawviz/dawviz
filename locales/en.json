@@ -320,6 +320,7 @@
   "web.notices.summary": "{n, plural, one {# warning} other {# warnings}}",
   "web.settings.appearance": "App appearance",
   "web.settings.stage": "Stage",
+  "web.settings.holdStageTimeline": "Editor: keep the frame size when the timeline and keyframe panel are made taller (the area scrolls vertically)",
   "web.settings.holdStage": "Editor: keep the frame size when the properties panel is widened (the area scrolls sideways)",
   "web.device.title": "This device is not supported yet",
   "web.device.body": "DAW Visualizer is made for computers (desktop Chrome, Edge or Firefox). On a phone or tablet the layout may be hard to use, and video export can fail or drift out of sync.",

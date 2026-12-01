@@ -45,6 +45,12 @@ export const setSize = (l: PanelLayout, id: PanelId, v: number, pf: Profile = PR
 export const toggle = (l: PanelLayout, id: CollapsibleId, open: boolean): PanelLayout => ({ ...l, collapsed: { ...l.collapsed, [id]: !open } });
 export const resetSize = (l: PanelLayout, id: PanelId, pf: Profile = PROFILES.editor): PanelLayout => setSize(l, id, pf.defaults[id], pf);
 
+/** Phần chiều rộng/cao (px) cộng thêm cho phép tính cỡ khung để khung giữ nguyên khi kéo bảng to hơn mặc định (vùng giữa cuộn thay vì thu nhỏ khung).
+ *  Mỗi bảng bật/tắt độc lập; bảng thu gọn hoặc nhỏ hơn mặc định thì không cộng (khung vẫn có thể lớn hơn theo chỗ trống). */
+export function stageReserve(r: Pick<Resolved, 'props' | 'timeline'>, hold: { props: boolean; timeline: boolean }, base: PanelLayout['size'] = DEFAULT_LAYOUT.size): { w: number; h: number } {
+  return { w: hold.props ? Math.max(0, r.props - base.props) : 0, h: hold.timeline ? Math.max(0, r.timeline - base.timeline) : 0 };
+}
+
 export interface Resolved { layers: number; props: number; timeline: number; tree: number; open: Record<CollapsibleId, boolean> }
 /**
  * Cỡ thật để vẽ trong khung `view` (px): panel thu gọn còn dải RAIL/TIMELINE_BAR; nếu cửa sổ hẹp tới mức sân khấu dưới STAGE_MIN thì
