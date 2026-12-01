@@ -4251,7 +4251,7 @@
   },
   "ANIMATION-CATALOG.md": {
    "title": "Danh mục hiệu ứng chuyển động và đường cong nội suy",
-   "sha1": "86f23b7570",
+   "sha1": "9c923dd63d",
    "chunks": [
     {
      "n": 0,
@@ -4475,7 +4475,7 @@
      "path": [
       "13. Chữ (text)"
      ],
-     "chars": 1074,
+     "chars": 1092,
      "lines": [
       209,
       221

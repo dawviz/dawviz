@@ -141,9 +141,9 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "6aca74290ac6",
-      "viHash": "723270489dd6",
-      "enHash": "7cd9607c68d7",
+      "uiHash": "f74111d184cc",
+      "viHash": "fa601ec0cb1c",
+      "enHash": "c16ae1c9b7d5",
       "coverHashes": {
         "apps/web/src/components/Editor.tsx": "852e2e835d5e",
         "apps/web/src/components/EditorOverlay.tsx": "6637611f3304",
@@ -173,7 +173,7 @@
         "apps/web/src/components/PanelChrome.tsx": "c223c6acc992",
         "apps/web/src/components/LiveLayout.tsx": "bbb99682cb91",
         "packages/render-core/src/spectrum.ts": "6a857180db47",
-        "packages/render-core/src/textAnimator.ts": "1749e3f50679",
+        "packages/render-core/src/textAnimator.ts": "192c7f101f12",
         "packages/render-core/src/image.ts": "314b9694a52b",
         "apps/web/src/lib/sessionAssets.ts": "4b7d4b364be5",
         "locales/en.json#web.asset.": "dffd9c37b639",
