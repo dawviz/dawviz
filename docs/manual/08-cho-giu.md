@@ -49,6 +49,7 @@ Chữ của widget có sẵn vẫn như cũ. Ở chế độ **Nâng cao**, ô c
 | `{lows}`, `{mids}`, `{highs}` | phần trăm năng lượng âm thanh ở dải trầm (dưới 250 Hz), giữa và cao (trên 4 kHz) |
 | `{level}` | mức âm hiện tại tính bằng dB, trong khoảng 400 ms gần nhất |
 | `{level_avg}`, `{peak_db}` | mức âm trung bình và mức đỉnh, tính bằng dB |
+| `{lufs_m}`, `{lufs_s}`, `{lufs_i}` | độ ồn LUFS thật (lọc K-weighting theo ITU-R BS.1770, cổng EBU R128), một chữ số thập phân: momentary (400 ms gần nhất), short-term (3 giây gần nhất), integrated (từ đầu bài tới giờ, bỏ các đoạn dưới −70 LUFS và dưới mức trung bình 10 LU) (0.15.0) |
 | `{correlation}` | tương quan trái/phải trong 400 ms gần nhất, từ −1 tới 1, hai chữ số thập phân (1 = mono, 0 = hai kênh độc lập hoặc im lặng, −1 = ngược pha) (0.15.0) |
 | `{width}` | độ rộng stereo từ 0 tới 1, hai chữ số thập phân (0 = mono, 0,5 = chỉ một kênh, 1 = ngược pha) (0.15.0) |
 
@@ -62,7 +63,7 @@ Một số widget có thêm tên riêng và chúng được ưu tiên hơn tên 
 
 Giọng của `{key}`, `{degree}`, `{next_degree}`: lấy nốt chủ đã đặt ở Editor; chưa đặt thì tự nhận trong 16 giây gần nhất.
 
-Các số `{lows}`, `{mids}`, `{highs}`, `{level}`, `{level_avg}`, `{peak_db}`, `{correlation}`, `{width}` cần tệp âm thanh; không có âm thanh thì hiện "—". Mức âm là dBFS tính từ độ to trung bình (RMS), **không phải LUFS** (chưa lọc theo tai người).
+Các số `{lows}`, `{mids}`, `{highs}`, `{level}`, `{level_avg}`, `{peak_db}`, `{lufs_m}`, `{lufs_s}`, `{lufs_i}`, `{correlation}`, `{width}` cần tệp âm thanh; không có âm thanh thì hiện "—" (độ ồn LUFS cũng hiện "—" khi im lặng dưới −70 LUFS, và `{lufs_i}` chưa có số trong 0,4 giây đầu). `{level}`, `{level_avg}`, `{peak_db}` là dBFS tính từ độ to trung bình (RMS), **không phải LUFS**; cần độ ồn đúng chuẩn thì dùng `{lufs_m}`, `{lufs_s}`, `{lufs_i}`. Tệp mono tính như hai kênh giống nhau.
 
 ## Chọn cách hiện số
 

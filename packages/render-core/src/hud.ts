@@ -12,7 +12,7 @@ import { chordNameFor, noteNameFor, pitchClassNameFor } from './naming.ts';
 import { phaseInfoAt, type PhaseInfo } from './visibility.ts';
 import { keyAt } from './keyDetect.ts';
 import { chordDegree, romanAscii } from './degree.ts';
-import { bandShareAt, dbText, levelsAt } from './loudness.ts';
+import { bandShareAt, dbText, levelsAt, lufsAt } from './loudness.ts';
 import { stereoAt } from './vectorscope.ts';
 import { RECENT_ONSETS, degreeName, formatUnits, ioiSixteenths, pitchClassName, quarterFraction, recentOnsets } from './musicAnalysis.ts';
 import { listV, numV, timeV, type PV } from './placeholders.ts';
@@ -297,6 +297,7 @@ export function globalValues(src: PlaceholderSource, t: number): Record<string, 
   let tn: number | null | undefined; const tonic = () => (tn !== undefined ? tn : (tn = derived.tonic ?? keyAt(shown(tracks), t, 16)?.tonic ?? null));
   let bs: ReturnType<typeof bandShareAt> | undefined; const share = (k: 'low' | 'mid' | 'high'): PV => { bs ??= bandShareAt(derived.audio, t); const v = bs ? bs[k] * 100 : 0; return numV(v, bs ? `${Math.round(v)}%` : '—'); };
   let lv: ReturnType<typeof levelsAt> | undefined; const lvl = (k: 'short' | 'average' | 'peak'): PV => { lv ??= levelsAt(derived.audio, t); const v = lv ? lv[k] : -Infinity; return numV(Number.isFinite(v) ? v : -120, lv ? dbText(v) : '—'); };
+  let lf: ReturnType<typeof lufsAt> | undefined; const lufs = (k: 'momentary' | 'shortTerm' | 'integrated'): PV => { lf ??= lufsAt(derived.audio, t); const v = lf ? lf[k] : null; return numV(v ?? -120, v === null ? '—' : v.toFixed(1)); };
   let st: ReturnType<typeof stereoAt> | undefined; const stereo = (k: 'correlation' | 'width'): PV => { st ??= stereoAt(derived.audio, t); const v = st ? st[k] : 0; return numV(v, st ? v.toFixed(2) : '—'); };
   const make: Record<string, () => PV> = {
     time: () => timeV(tt), elapsed: () => timeV(tt), remaining: () => timeV(Math.max(0, dur - t)), total_time: () => timeV(dur),
@@ -317,6 +318,7 @@ export function globalValues(src: PlaceholderSource, t: number): Record<string, 
     key: () => { const k = tonic(); return k === null ? '' : pcN(k); },
     lows: () => share('low'), mids: () => share('mid'), highs: () => share('high'),
     correlation: () => stereo('correlation'), width: () => stereo('width'),
+    lufs_m: () => lufs('momentary'), lufs_s: () => lufs('shortTerm'), lufs_i: () => lufs('integrated'),
     level: () => lvl('short'), level_avg: () => lvl('average'), peak_db: () => lvl('peak'),
     played: () => count().played, total: () => count().total, events: () => count().events, events_total: () => count().eventsTotal,
     events_pct: () => { const c = count(), v = c.eventsTotal ? c.events / c.eventsTotal * 100 : 0; return numV(v, String(Math.round(v))); },

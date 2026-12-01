@@ -4809,7 +4809,7 @@
   },
   "REFERENCE-VIDEOS.md": {
    "title": "Video tham chiếu: ý tưởng, mức tái hiện và lộ trình",
-   "sha1": "0dd0021bee",
+   "sha1": "364c3cd8a1",
    "chunks": [
     {
      "n": 0,
@@ -4874,7 +4874,7 @@
      "path": [
       "Video 3 (Emocute): lộ trình"
      ],
-     "chars": 2340,
+     "chars": 2579,
      "lines": [
       44,
       59
@@ -4933,7 +4933,7 @@
      "path": [
       "Task đề xuất (đã vào `PROGRESS`)"
      ],
-     "chars": 968,
+     "chars": 995,
      "lines": [
       105,
       116

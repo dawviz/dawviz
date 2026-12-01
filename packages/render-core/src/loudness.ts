@@ -1,8 +1,8 @@
 // Số đo âm thanh dạng chữ cho chỗ giữ dùng chung (tham chiếu bảng phân tích nhạc, T-108 phần làm được với một tệp mix):
 // mức ngắn hạn (RMS trung bình công suất 400 ms), mức trung bình từ đầu bài tới t, đỉnh lớn nhất tới t, và tỉ lệ năng lượng trầm/trung/cao.
-// ĐÂY LÀ dBFS TỪ RMS, KHÔNG PHẢI LUFS (chưa lọc K-weighting, chưa cổng tuyệt đối/tương đối của EBU R128): tài liệu ghi rõ.
+// `levelsAt` (`{level}`, `{level_avg}`, `{peak_db}`) là dBFS TỪ RMS, KHÔNG PHẢI LUFS; LUFS thật (`{lufs_m}`, `{lufs_s}`, `{lufs_i}`) đọc từ `lufsAt`.
 // Hàm thuần, chỉ đọc bảng đặc trưng đã phân tích (DerivedAudio); không có âm thanh → null.
-import { frameAt, u8ToDb, type AudioFeatures } from './audioFeatures.ts';
+import { frameAt, lufsFromI16, u8ToDb, type AudioFeatures } from './audioFeatures.ts';
 import type { DerivedAudio } from './spectrum.ts';
 
 const pow = (u8: number) => 10 ** (u8ToDb(u8) / 10); // công suất tương đối (dB → lần)
@@ -23,6 +23,15 @@ export function levelsAt(audio: DerivedAudio | undefined, t: number, shortSec = 
   if (f < 0) return null;
   const { sum, peak } = prefixOf(ft), n = Math.max(1, Math.round(shortSec / ft.hop)), a = Math.max(0, f + 1 - n);
   return { short: toDb((sum[f + 1] - sum[a]) / (f + 1 - a)), average: toDb(sum[f + 1] / (f + 1)), peak: u8ToDb(peak[f]) };
+}
+export interface LufsReading { momentary: number | null; shortTerm: number | null; integrated: number | null }
+/** Độ ồn LUFS THẬT tại t (T-108; K-weighting + cổng R128, tính sẵn trong bảng đặc trưng nên mỗi khung chỉ đọc 3 số): momentary 400 ms, short-term 3 s,
+ *  integrated từ đầu bài tới t. Mỗi trường `null` khi im lặng dưới −70 LUFS. Không có âm thanh, t ngoài tệp, hoặc bảng cũ chưa có LUFS → null cả hàm. */
+export function lufsAt(audio: DerivedAudio | undefined, t: number): LufsReading | null {
+  if (!audio) return null;
+  const ft = audio.features, f = frameAt(ft, t - audio.offsetSec);
+  if (f < 0 || !ft.lufsM || !ft.lufsS || !ft.lufsI) return null;
+  return { momentary: lufsFromI16(ft.lufsM[f]), shortTerm: lufsFromI16(ft.lufsS[f]), integrated: lufsFromI16(ft.lufsI[f]) };
 }
 /** Biên dải (Hz) cho trầm / trung / cao. */
 export const LOW_HZ = 250, HIGH_HZ = 4000;
