@@ -5,7 +5,7 @@ section: "3.2 Khối chung (luôn dán)"
 path: "3. Bộ prompt sinh ảnh giao diện web > 3.2 Khối chung (luôn dán)"
 chunk: 3-2-khoi-chung-luon-dan.md
 source_lines: 89-102
-source_sha1: a99c0534f9
+source_sha1: 71d5debd55
 ids: []
 ---
 ### 3.2 Khối chung (luôn dán)

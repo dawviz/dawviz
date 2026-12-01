@@ -4954,7 +4954,7 @@
   },
   "UI-DIRECTION.md": {
    "title": "Định hướng hình ảnh: khung preview và giao diện web",
-   "sha1": "a99c0534f9",
+   "sha1": "71d5debd55",
    "chunks": [
     {
      "n": 0,
@@ -5365,10 +5365,10 @@
       "8. Thiết kế lại cho 1.1 (D-82)",
       "8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01)"
      ],
-     "chars": 3019,
+     "chars": 3183,
      "lines": [
       479,
-      511
+      512
      ],
      "ids": [
       "D-51",
@@ -5385,8 +5385,8 @@
      ],
      "chars": 469,
      "lines": [
-      512,
-      514
+      513,
+      515
      ],
      "ids": [
       "D-52",
@@ -5403,12 +5403,27 @@
      ],
      "chars": 4219,
      "lines": [
-      515,
-      550
+      516,
+      552
      ],
      "ids": [
       "D-84"
      ]
+    },
+    {
+     "n": 25,
+     "file": "UI-DIRECTION/8-8-man-khoi-dau-chua-co-du-an.md",
+     "title": "8.8 Màn khởi đầu (chưa có dự án)",
+     "path": [
+      "8. Thiết kế lại cho 1.1 (D-82)",
+      "8.8 Màn khởi đầu (chưa có dự án)"
+     ],
+     "chars": 621,
+     "lines": [
+      553,
+      554
+     ],
+     "ids": []
     }
    ]
   },

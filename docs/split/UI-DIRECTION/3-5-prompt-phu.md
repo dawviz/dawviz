@@ -5,7 +5,7 @@ section: "3.5 Prompt phụ"
 path: "3. Bộ prompt sinh ảnh giao diện web > 3.5 Prompt phụ"
 chunk: 3-5-prompt-phu.md
 source_lines: 140-151
-source_sha1: a99c0534f9
+source_sha1: 71d5debd55
 ids: [REQ-UI-10]
 ---
 ### 3.5 Prompt phụ
