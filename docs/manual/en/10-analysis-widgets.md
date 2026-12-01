@@ -104,7 +104,7 @@ Not only the analysis widgets: **every widget** (Piano roll, text, spectrum, par
 
 - **Entrance** runs at the start of each of the widget's display ranges (the widget's bars on the Timeline, see [Display range](03-editor.md#display-range)); a widget with no range runs it at the start of the song. Pick a style (fade, slide from the left/right/top/bottom, pop, zoom, drop, spin) and a length in seconds.
 - **Exit** runs just before the end of the display range, with the same styles.
-- **Repeating**: breathe, float, sway, pulse on the beat, blink, wobble. Adjust **Strength** and **Repeat every** (in beats or seconds). Counted in beats, it stays on the beat when the tempo changes.
+- **Repeating**: breathe, float, sway, pulse on the beat, blink, wobble, wiggle, side to side, shake (fades out), squash and stretch, bouncing ball. Adjust **Strength** and **Repeat every** (in beats or seconds). Counted in beats, it stays on the beat when the tempo changes.
 
 You can combine them: for example the entrance "Slide from the left" with the repeating "Pulse on the beat" on the same widget. Scaling and rotation happen around the widget's **anchor point**. Preview and the exported video are identical.
 
