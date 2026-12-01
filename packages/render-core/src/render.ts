@@ -30,6 +30,7 @@ import { cameraAt, cameraMatrix } from './camera.ts';
 import { cssFilter, effectsAt, hasFilter, type EffectReflect, type EffectValues } from './effects.ts';
 import { activeRange, hasMotion, NEUTRAL_WFX, widgetFxAt, type WidgetFx, type WidgetReveal } from './widgetMotion.ts';
 import { spectrumRenderer } from './spectrum.ts';
+import { vectorscopeRenderer } from './vectorscope.ts';
 import { particleRenderer, particlesInCanvasSpace } from './particles.ts';
 import { DEFAULT_BACKGROUND, placeImage, type BackgroundImage } from './background.ts';
 import { notationRenderer } from './notation/widget.ts';
@@ -385,7 +386,7 @@ export function keyLabels(f: FlowFrame, keys: KeyRect[], ks: KeyboardStyle, kb: 
 }
 
 /** Bảng renderer theo loại. Widget chưa có renderer được bỏ qua khi vẽ (vẫn giữ trong Scene). */
-export const WIDGET_RENDERERS: Partial<Record<WidgetSpec['type'], WidgetRenderer<any>>> = { IMAGE: imageRenderer, SHAPE: shapeRenderer, PIANO_ROLL: pianoRollRenderer, AUDIO_SPECTRUM: spectrumRenderer, PARTICLES: particleRenderer, NOTATION: notationRenderer, ...INSIGHT_RENDERERS, ...DASHBOARD_RENDERERS, ...HUD_RENDERERS };
+export const WIDGET_RENDERERS: Partial<Record<WidgetSpec['type'], WidgetRenderer<any>>> = { IMAGE: imageRenderer, SHAPE: shapeRenderer, PIANO_ROLL: pianoRollRenderer, AUDIO_SPECTRUM: spectrumRenderer, VECTORSCOPE: vectorscopeRenderer, PARTICLES: particleRenderer, NOTATION: notationRenderer, ...INSIGHT_RENDERERS, ...DASHBOARD_RENDERERS, ...HUD_RENDERERS };
 
 /** Bố cục toàn khung (thuần): danh sách widget đã sắp theo zIndex kèm primitive của từng widget. Dùng để test tất định. */
 /** HudData cho một scene: số đếm, lưới ô nhịp và hợp âm của mọi widget Chord Detection. Gọi ở bước derived (một lần cho mỗi dự án × scene). */

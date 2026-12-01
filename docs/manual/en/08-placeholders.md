@@ -49,6 +49,8 @@ Built-in widgets look the same as before. In **Advanced** mode, the text of ever
 | `{lows}`, `{mids}`, `{highs}` | percent of the audio energy in the low (below 250 Hz), middle and high (above 4 kHz) bands |
 | `{level}` | the current sound level in dB, over the last 400 ms |
 | `{level_avg}`, `{peak_db}` | the average and the peak sound level in dB |
+| `{correlation}` | left/right correlation over the last 400 ms, from −1 to 1, two decimals (1 = mono, 0 = two unrelated channels or silence, −1 = out of phase) (0.15.0) |
+| `{width}` | stereo width from 0 to 1, two decimals (0 = mono, 0.5 = one channel only, 1 = out of phase) (0.15.0) |
 
 `{tempo}` is the old name of `{bpm}`: it still works and gives exactly the same result, but the app no longer suggests it.
 
@@ -60,7 +62,7 @@ Some widgets have names of their own, and those win over the general ones: live 
 
 The key behind `{key}`, `{degree}` and `{next_degree}` is the tonic you set in the Editor; if none is set, it is found from the last 16 seconds.
 
-`{lows}`, `{mids}`, `{highs}`, `{level}`, `{level_avg}` and `{peak_db}` need an audio file; with no audio they show "—". The level is dBFS from the average loudness (RMS), **not LUFS** (no ear-weighting filter).
+`{lows}`, `{mids}`, `{highs}`, `{level}`, `{level_avg}`, `{peak_db}`, `{correlation}` and `{width}` need an audio file; with no audio they show "—". The level is dBFS from the average loudness (RMS), **not LUFS** (no ear-weighting filter).
 
 ## Choosing how a number looks
 

@@ -158,6 +158,18 @@ Chung cho cả hai: **Số cột** (8 đến 256), **Màu**. Ở Nâng cao còn 
 
 Muốn một hình khác góc, kéo tay nắm xoay cả widget cũng được; **Góc** ở đây xoay đường mà không xoay khung.
 
+## Vectorscope (0.15.0)
+
+Widget **Vectorscope** vẽ hình **lập thể trái/phải** của âm thanh: mỗi mẫu là một điểm, nên nhạc mono hiện thành một đường thẳng đứng, tiếng chỉ ở tai trái nghiêng về trái, chỉ ở tai phải nghiêng về phải, và tiếng càng rộng thì hình càng toả ra hai bên. Cần nạp âm thanh stereo ở thẻ Xem trước (tệp mono cho đường thẳng đứng). Chưa có âm thanh thì widget không vẽ gì ngoài **Khung vuông** và **Trục chữ thập** nếu bạn bật. Hình đi theo **Offset âm thanh** của dự án và luôn nằm trong khung vuông ở giữa widget.
+
+Thiết lập chia thành các nhóm **Kiểu**, **Màu** và **Khung**:
+
+- **Kiểu:** **Đường** nối các mẫu bằng nét liền, **Chấm** chỉ chấm từng mẫu. **Độ dài vệt (ms)** (10 đến 500, mặc định 60) là đoạn âm thanh vừa qua được vẽ; phần cũ mờ dần. **Độ khuếch đại** (0,5 đến 8, mặc định 2) phóng hình to ra; ở 1 một tiếng mono đầy thang chạm mép khung.
+- **Màu** (Nâng cao có thêm): **Màu**, **Độ dày nét** (với Chấm là cỡ chấm), **Độ đục**, **Phát sáng**.
+- **Khung** (Nâng cao): **Khung vuông** vẽ viền mảnh, **Trục chữ thập** vẽ hai trục mờ.
+
+Hai chỗ giữ mới dùng được trong mọi ô chữ: `{correlation}` (hệ số tương quan trái/phải trong 400 ms gần nhất, từ −1 tới 1: 1 là mono, 0 là hai kênh độc lập hoặc im lặng, −1 là ngược pha) và `{width}` (độ rộng stereo từ 0 tới 1: 0 là mono, 0,5 là chỉ một kênh, 1 là ngược pha), đều hai chữ số thập phân; xem [Chỗ giữ](08-cho-giu.md).
+
 ## Nốt chủ
 
 Khi không chọn widget nào, mục **Nốt chủ** cho bạn chọn nốt chủ của bài (C đến B). Có nốt chủ thì số liệu `{bass}` hiện **bậc** của nốt bass (1, ♭2, 2, … 7); chưa đặt thì hiện tên nốt.

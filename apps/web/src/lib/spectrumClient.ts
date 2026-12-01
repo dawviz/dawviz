@@ -1,7 +1,6 @@
-// Client phân tích phổ (T-53): gửi PCM mono sang Worker từng khối (chờ ack, bộ nhớ tạm ~4 MB), có bộ đệm theo định danh tệp (SHA-256).
+// Client phân tích phổ (T-53): gửi PCM sang Worker từng khối (mono: một mảng; stereo: trái + phải, T-105; chờ ack, bộ nhớ tạm ~8 MB), có bộ đệm theo định danh tệp (SHA-256).
 // Worker tiêm vào để test. Kết quả là `AudioFeatures` của Render Core; cùng một bảng dùng cho Xem trước và Export.
-import { analyzeMono, type AudioFeatures } from '@dawviz/render-core';
-import { downmixMono } from './audioPeaks.ts';
+import { analyzeMono, analyzeStereo, type AudioFeatures } from '@dawviz/render-core';
 import type { PcmBuffer } from './audioAsset.ts';
 import { CHUNK_SAMPLES } from './peaksClient.ts';
 
@@ -20,8 +19,8 @@ export function computeSpectrumViaWorker(buf: PcmBuffer, makeWorker: () => Spect
     const next = () => {
       if (!started) { started = true; w.postMessage({ type: 'init', sampleRate: buf.sampleRate }); return; }
       if (pos >= buf.length) { w.postMessage({ type: 'end' }); return; }
-      const end = Math.min(buf.length, pos + chunk), data = downmixMono(channels, pos, end); pos = end;
-      w.postMessage({ type: 'chunk', data }, [data.buffer]);
+      const end = Math.min(buf.length, pos + chunk), data = channels[0].slice(pos, end), right = channels.length > 1 ? channels[1].slice(pos, end) : undefined; pos = end;
+      w.postMessage(right ? { type: 'chunk', data, right } : { type: 'chunk', data }, right ? [data.buffer, right.buffer] : [data.buffer]);
     };
     w.onmessage = (e) => { if (e.data.type === 'ack') next(); else { w.terminate(); resolve(e.data.features); } };
     w.onerror = (e) => { w.terminate(); reject(e instanceof Error ? e : new Error('spectrum worker failed')); };
@@ -32,7 +31,7 @@ export function computeSpectrumViaWorker(buf: PcmBuffer, makeWorker: () => Spect
 /** Cùng kết quả, chạy ngay trên luồng gọi (test). */
 export function computeSpectrumSync(buf: PcmBuffer): AudioFeatures {
   const channels = Array.from({ length: buf.numberOfChannels }, (_, c) => buf.getChannelData(c));
-  return analyzeMono(downmixMono(channels, 0, buf.length), buf.sampleRate);
+  return channels.length > 1 ? analyzeStereo(channels[0], channels[1], buf.sampleRate) : analyzeMono(channels[0], buf.sampleRate);
 }
 
 const cache = new Map<string, AudioFeatures>();
