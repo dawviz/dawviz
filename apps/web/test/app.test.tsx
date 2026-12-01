@@ -466,6 +466,25 @@ describe('khoảng hiển thị và phase (T-81)', () => {
     expect(undoBtn().title).toMatch(/Fade|Hiện dần/);
     ctrlZ(); await waitFor(() => expect(bar.querySelector('[data-testid="fade-ramp-in"]')).toBeNull());
   });
+  it('T-52: kéo mốc giữa hai đoạn track trên timeline dời cả hai đầu, một bước hoàn tác', async () => {
+    localStorage.setItem('dawviz.prefs.v1.ui', JSON.stringify({ mode: 'advanced', modeChosen: true, more: {} }));
+    await openProject();
+    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(layerBtn(/Chord|Hợp âm/));
+    fireEvent.click(await screen.findByTestId('track-range-add'));
+    fireEvent.click(await screen.findByTestId('track-range-add'));
+    await waitFor(() => expect(document.querySelector('[data-range-edge="to"]')).toBeInTheDocument());
+    const to0 = () => (screen.getByTestId('track-range-to-0') as HTMLInputElement).value, from1 = () => (screen.getByTestId('track-range-from-1') as HTMLInputElement).value;
+    const before = to0(); expect(from1()).toBe(before);
+    const handle = document.querySelector<HTMLElement>('[data-range-edge="to"]')!;
+    fireEvent.pointerDown(handle, { button: 0, clientX: 100, clientY: 2 });
+    fireEvent.pointerMove(window, { clientX: 160, clientY: 2 });
+    fireEvent.pointerUp(window, {});
+    await waitFor(() => expect(to0()).not.toBe(before));
+    expect(from1()).toBe(to0());
+    ctrlZ(); await waitFor(() => expect(to0()).toBe(before));
+    expect(from1()).toBe(before);
+  });
   it('nốt chủ: chọn một nốt, hoàn tác về chưa đặt', async () => {
     await openProject();
     fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));

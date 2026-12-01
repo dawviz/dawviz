@@ -7,7 +7,7 @@
 // Bàn phím (khi timeline có focus): Ctrl+K tách lớp tại vạch phát, Ctrl+G gom thành precomp, [ / ] đưa đầu/cuối thanh tới vạch phát,
 // Alt+[ / Alt+] cắt đầu/cuối tại vạch phát, Alt+←/→ dời 1/30 s (thêm Shift: 1 s), ↑/↓ chọn lớp trên/dưới, Enter mở. Phép thuần ở lib/layerTimeline.ts.
 import { memo, useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
-import { MAX_PHASES, MAX_PHASE_NAME, compOf, isKeyAnim, type ChordSeg, type NoteStyle, type Phase, type ProjectTrack, type SceneDocument, type TempoPoint, type TrackIndex, type WidgetSpec } from '@dawviz/render-core';
+import { MAX_PHASES, MAX_PHASE_NAME, compOf, isKeyAnim, type ChordSeg, type NoteStyle, type Phase, type ProjectTrack, type SceneDocument, type TempoPoint, type TrackIndex, type TrackRange, type WidgetSpec } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { Playback } from '../lib/playback.ts';
 import type { Gesture } from '../lib/storeReact.ts';
@@ -15,6 +15,7 @@ import { isTextEntry } from '../lib/a11y.ts';
 import { clickIsKeyboard } from '../lib/paintDrag.ts';
 import { formatClock } from '../lib/timeFormat.ts';
 import { DRAG_SLOP, ROW_H, RULER_H, beatTimes, clampPps, fitPps, keySecs, rulerLabel, rulerStep, rulerTicks, snapTime, xToTime, zoomAround } from '../lib/timeline.ts';
+import { dragTrackRangeEdge } from '../lib/trackRanges.ts';
 import { clipEdges, clipsOf, lengthTargets, markersToPhases, moveLayers, setFade, trimLayer, trimMany, type Clip } from '../lib/layerTimeline.ts';
 import type { LayerEdit } from '../lib/commands.ts';
 import { PANEL_LIMITS } from '../lib/panelLayout.ts';
@@ -45,6 +46,8 @@ export interface LayerTimelineProps {
   playback: Playback;
   phases: Phase[];
   onPhases(list: Phase[], key?: string): void;
+  /** Đổi các đoạn track của một lớp bằng cách kéo mép đoạn trên làn (T-52). Vắng: làn đoạn chỉ để xem. */
+  onTrackRanges?(id: string, ranges: TrackRange[]): void;
   selected: string[];
   onSelect(ids: string[]): void;
   locked: ReadonlySet<string>;
@@ -111,6 +114,7 @@ interface MusicRow { id: string; name: string; color: string; ti?: TrackIndex; s
 type DragState =
   | { kind: 'clip'; mode: 'move' | 'in' | 'out'; id: string; clip: Clip; ids: string[]; snap0: WidgetSpec[]; x0: number; moved: boolean; targets: number[]; lens: { t: number; id: string; len: number }[] }
   | { kind: 'fade'; which: 'in' | 'out'; id: string; fade0: number; snap0: WidgetSpec[]; x0: number; moved: boolean }
+  | { kind: 'range'; id: string; i: number; edge: 'from' | 'to'; snap0: TrackRange[]; x0: number; t0: number; moved: boolean; targets: number[] }
   | { kind: 'phase'; i: number; snap0: Phase[]; x0: number; moved: boolean; targets: number[] };
 
 export function LayerTimeline(props: LayerTimelineProps) {
@@ -212,6 +216,15 @@ export function LayerTimeline(props: LayerTimelineProps) {
       return;
     }
     const y = layers.findIndex((w) => w.id === d.id) * L.rowH + L.head; // dưới làn phase và làn nhạc
+    if (d.kind === 'range') {
+      const want = d.t0 + raw, s = e.altKey ? { t: want, snapped: false } : snapTime(want, d.targets, L.pps);
+      const next = dragTrackRangeEdge(d.snap0, d.i, d.edge, s.t);
+      if (!next) return;
+      const at = next[d.i][d.edge] as number;
+      props.onTrackRanges?.(d.id, next);
+      setSnapLine(s.snapped && Math.abs(at - s.t) < 1e-3 ? at : null); setChip({ t: at, y });
+      return;
+    }
     if (d.kind === 'fade') {
       // tay nắm hiện dần kéo sang phải thì dài hơn; tay nắm ẩn dần kéo sang trái thì dài hơn
       const w0 = d.snap0.find((w) => w.id === d.id)!, w1 = setFade(w0, d.which, d.fade0 + (d.which === 'in' ? raw : -raw), duration);
@@ -267,6 +280,21 @@ export function LayerTimeline(props: LayerTimelineProps) {
     const lens = mode === 'move' ? [] : lengthTargets(scene.widgets, skip, duration, mode === 'out' ? clip.from : clip.to, mode);
     drag.current = { kind: 'clip', mode, id: w.id, clip, ids, snap0: scene.widgets, x0: e.clientX, moved: false, targets: targetsFor(skip), lens };
     listen();
+  };
+  const startRange = (e: RPointerEvent<HTMLElement>, w: WidgetSpec, i: number, edge: 'from' | 'to') => {
+    const r = w.trackRanges?.[i];
+    if (e.button !== 0 || !r || locked.has(w.id)) return;
+    e.stopPropagation();
+    if (!sel.has(w.id)) onSelect([w.id]);
+    drag.current = { kind: 'range', id: w.id, i, edge, snap0: w.trackRanges!, x0: e.clientX, t0: (edge === 'from' ? r.from : r.to) as number, moved: false, targets: targetsFor(new Set([w.id])) };
+    listen();
+  };
+  const nudgeRange = (e: KeyboardEvent<HTMLElement>, w: WidgetSpec, i: number, edge: 'from' | 'to') => {
+    const r = w.trackRanges?.[i];
+    if ((e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') || !r || locked.has(w.id)) return;
+    e.preventDefault(); e.stopPropagation();
+    const next = dragTrackRangeEdge(w.trackRanges!, i, edge, (edge === 'from' ? r.from : (r.to as number)) + (e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 1 : FRAME));
+    if (next) props.onTrackRanges?.(w.id, next);
   };
   const startPhase = (e: RPointerEvent<HTMLElement>, i: number) => {
     if (e.button !== 0) return;
@@ -654,8 +682,9 @@ export function LayerTimeline(props: LayerTimelineProps) {
               {music && musicOpen && <MusicLanes chords={music.chords} rows={trackRows} pps={pps} left={view.left} width={Math.max(0, view.w - tree)} top={2 * ROW_H} duration={duration} skip={allRow ? 1 : 0} />}
               {layers.map((w, i) => (
                 <div key={w.id} className={`absolute inset-x-0 border-b border-line/70 ${sel.has(w.id) ? 'bg-raised/60' : ''}`} style={{ top: head + i * rowH, height: rowH }} data-lane={w.id}>
-                  <Bars w={w} name={name(w.id)} pps={pps} duration={duration} tempoMap={tempoMap} on={sel.has(w.id)} locked={locked.has(w.id)} rowH={rowH}
+                  <Bars w={w} name={name(w.id)} pps={pps} duration={duration} tempoMap={tempoMap} on={sel.has(w.id)} locked={locked.has(w.id)} rowH={rowH} ranges={!props.bounds && !!w.trackRanges?.length}
                     onDown={(e, c) => startClip(e, w, c)} onOpen={() => open(w.id)} />
+                  {!props.bounds && !!w.trackRanges?.length && <RangeStrip w={w} pps={pps} duration={duration} on={sel.has(w.id)} locked={locked.has(w.id)} editable={!!props.onTrackRanges} onDown={(e, i, edge) => startRange(e, w, i, edge)} onKey={(e, i, edge) => nudgeRange(e, w, i, edge)} />}
                 </div>
               ))}
               {outside.map((g) => <span key={`o${g.from}`} aria-hidden className="pointer-events-none absolute bottom-0 z-[5] bg-page/70" style={{ top: head, left: PAD + g.from * pps, width: (g.to - g.from) * pps }} data-testid="comp-outside" />)}
@@ -685,8 +714,8 @@ function gaps(bounds: readonly { from: number; to: number }[], duration: number)
 }
 
 /** Các thanh của một lớp + vạch keyframe trên thanh. Mép thanh (EDGE px) là chỗ nắm để cắt. */
-const Bars = memo(function Bars({ w, name, pps, duration, tempoMap, on, locked, rowH, onDown, onOpen }: {
-  w: WidgetSpec; name: string; pps: number; duration: number; tempoMap: readonly TempoPoint[]; on: boolean; locked: boolean; rowH: number;
+const Bars = memo(function Bars({ w, name, pps, duration, tempoMap, on, locked, rowH, ranges, onDown, onOpen }: {
+  w: WidgetSpec; name: string; pps: number; duration: number; tempoMap: readonly TempoPoint[]; on: boolean; locked: boolean; rowH: number; ranges: boolean;
   onDown(e: RPointerEvent<HTMLElement>, c: Clip): void; onOpen(): void;
 }) {
   const { i18n } = useI18n();
@@ -701,7 +730,7 @@ const Bars = memo(function Bars({ w, name, pps, duration, tempoMap, on, locked, 
             title={`${label}${locked ? '' : ` — ${i18n.t(comp ? 'web.layers.clipHintComp' : 'web.layers.clipHint')}`}`}
             onPointerDown={(e) => onDown(e, c)} onDoubleClick={(e) => { e.stopPropagation(); onOpen(); }}
             className={`group absolute top-1 flex items-center overflow-clip rounded-sm border text-left text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-focus ${w.visible ? '' : 'opacity-50'} ${on ? 'border-accent bg-accent/15 text-fg' : 'border-control bg-raised text-muted hover:border-line-strong'} ${locked ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'}`}
-            style={{ left: PAD + c.from * pps, width: Math.max(4, (c.to - c.from) * pps), bottom: 4 }}>
+            style={{ left: PAD + c.from * pps, width: Math.max(4, (c.to - c.from) * pps), bottom: ranges ? RANGE_H + 4 : 4 }}>
             {!locked && <span aria-hidden className="absolute inset-y-0 left-0 w-1.5 cursor-ew-resize group-hover:bg-control/60" />}
             {!locked && <span aria-hidden className="absolute inset-y-0 right-0 w-1.5 cursor-ew-resize group-hover:bg-control/60" />}
             {/* Hiện dần / ẩn dần (như Premiere): dốc mờ ở hai đầu thanh, tay nắm vuông nhỏ ở góc trên kéo để đổi. */}
@@ -726,6 +755,40 @@ const Bars = memo(function Bars({ w, name, pps, duration, tempoMap, on, locked, 
         );
       })}
     </>
+  );
+});
+
+/** Cao dải đoạn track dưới thanh (px). Tay nắm 8 px như tay nắm hiện dần. */
+const RANGE_H = 8;
+
+/**
+ * Dải "Đổi track theo đoạn" (T-52) dưới thanh của lớp có `trackRanges`: mỗi đoạn một ô, hai mép là tay nắm kéo được
+ * (mốc chung giữa hai đoạn kề dời cùng nhau, bắt dính như thanh). Đoạn tới hết bài không có tay nắm cuối.
+ */
+const RangeStrip = memo(function RangeStrip({ w, pps, duration, on, locked, editable, onDown, onKey }: {
+  w: WidgetSpec; pps: number; duration: number; on: boolean; locked: boolean; editable: boolean;
+  onDown(e: RPointerEvent<HTMLElement>, i: number, edge: 'from' | 'to'): void; onKey(e: KeyboardEvent<HTMLElement>, i: number, edge: 'from' | 'to'): void;
+}) {
+  const { i18n } = useI18n();
+  const ranges = w.trackRanges ?? [], grab = editable && !locked;
+  return (
+    <div className="pointer-events-none absolute inset-x-0 z-[6]" style={{ bottom: 2, height: RANGE_H }} data-testid={`ranges-${w.id}`}>
+      {ranges.map((r, i) => {
+        const to = r.to ?? duration, from = Math.min(r.from, duration);
+        if (to <= from) return null;
+        const label = i18n.t('web.layers.range', { n: i + 1, from: formatClock(r.from), to: r.to === null ? i18n.t('web.layers.toEnd') : formatClock(r.to), tracks: r.tracks.length });
+        return (
+          <div key={i} className={`absolute inset-y-0 border ${on ? 'border-accent bg-accent/15' : 'border-control bg-raised'} ${w.visible ? '' : 'opacity-50'}`} style={{ left: PAD + from * pps, width: Math.max(4, (to - from) * pps) }} title={label} data-range={i} data-testid={`range-${w.id}-${i}`}>
+            {(['from', 'to'] as const).map((edge) => (edge === 'to' && r.to === null ? null : (
+              <button key={edge} type="button" disabled={!grab} aria-label={i18n.t(edge === 'from' ? 'web.layers.rangeFrom' : 'web.layers.rangeTo', { n: i + 1 })}
+                title={`${label} — ${i18n.t('web.layers.rangeHint')}`} data-range-edge={edge} data-testid={`range-${edge}-${w.id}-${i}`}
+                onPointerDown={(e) => onDown(e, i, edge)} onKeyDown={(e) => onKey(e, i, edge)}
+                className={`pointer-events-auto absolute inset-y-0 w-2 outline-none focus-visible:ring-2 focus-visible:ring-focus enabled:cursor-ew-resize enabled:hover:bg-control ${edge === 'from' ? '-left-1' : '-right-1'}`} />
+            )))}
+          </div>
+        );
+      })}
+    </div>
   );
 });
 

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MAX_TRACK_RANGES, trackRangeAt, type TrackRange } from '@dawviz/render-core';
-import { addTrackRange, removeTrackRange, setTrackRangeTime, toggleTrackRangeTrack, trackRangesOverlap } from './trackRanges.ts';
+import { addTrackRange, dragTrackRangeEdge, removeTrackRange, setTrackRangeTime, toggleTrackRangeTrack, trackRangesOverlap } from './trackRanges.ts';
 
 test('T-52: thêm đoạn đầu từ 0 s mở tới hết bài, mang tập track ban đầu (sắp, không trùng)', () => {
   assert.deepEqual(addTrackRange([], [2, 0, 2]), [{ from: 0, to: null, tracks: [0, 2] }]);
@@ -49,4 +49,25 @@ test('T-52: bật/tắt track trong đoạn, xoá đoạn, phát hiện chồng 
   assert.equal(trackRangesOverlap(r), false);
   assert.deepEqual(trackRangeAt({ trackRanges: r }, 3)?.tracks, [0]);
   assert.deepEqual(trackRangeAt({ trackRanges: r }, 10)?.tracks, [1]);
+});
+
+test('T-52: kéo mốc chung giữa hai đoạn kề thì cả hai cùng dời; kẹp theo đoạn ngắn nhất', () => {
+  const r: TrackRange[] = [{ from: 0, to: 10, tracks: [0] }, { from: 10, to: 20, tracks: [1] }, { from: 20, to: null, tracks: [2] }];
+  const a = dragTrackRangeEdge(r, 0, 'to', 12.3456)!;
+  assert.deepEqual([a[0].to, a[1].from], [12.346, 12.346]);
+  assert.deepEqual(r[0].to, 10); // không đổi đầu vào
+  const b = dragTrackRangeEdge(r, 1, 'from', 99)!; // kẹp trước mốc cuối của đoạn mình
+  assert.deepEqual([b[0].to, b[1].from], [19.99, 19.99]);
+  const c = dragTrackRangeEdge(r, 1, 'to', 0)!; // kẹp sau đầu đoạn mình
+  assert.deepEqual([c[1].to, c[2].from], [10.01, 10.01]);
+  assert.equal(trackRangesOverlap(c), false);
+});
+
+test('T-52: kéo mốc không dính đoạn kề chỉ đổi đoạn đó; đoạn mở không kéo được đuôi', () => {
+  const r: TrackRange[] = [{ from: 2, to: 5, tracks: [0] }, { from: 8, to: null, tracks: [1] }];
+  const a = dragTrackRangeEdge(r, 0, 'to', 7)!;
+  assert.deepEqual([a[0].to, a[1].from], [7, 8]);
+  assert.equal(dragTrackRangeEdge(r, 1, 'to', 30), null);
+  assert.deepEqual(dragTrackRangeEdge(r, 0, 'from', -4)![0].from, 0);
+  assert.equal(dragTrackRangeEdge(r, 5, 'from', 1), null);
 });
