@@ -396,11 +396,11 @@
         "locales/en.json#web.agent.",
         "plugins/dawviz/skills/dawviz/SKILL.md"
       ],
-      "uiHash": "3028cc6ae855",
+      "uiHash": "687799d73960",
       "viHash": "8afe552ca871",
       "enHash": "d723d6d5c097",
       "coverHashes": {
-        "apps/web/src/lib/agentApi.ts": "9ce50bf9bf8f",
+        "apps/web/src/lib/agentApi.ts": "ed0947f27271",
         "locales/en.json#web.agent.": "f45a58e74448",
         "plugins/dawviz/skills/dawviz/SKILL.md": "c9688f47fdf7"
       }
