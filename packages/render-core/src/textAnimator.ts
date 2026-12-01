@@ -102,22 +102,24 @@ export function countUpText(s: string, k: number): string {
   });
 }
 
-/** Biến đổi các primitive chữ của một phần tử: tỉ lệ quanh (cx, cy), dời (dx, dy), nhân độ đục, pha màu về `color` theo `mix`, xoay `rot` độ quanh (cx, cy) (T-35; chỉ chữ thường). */
+/** Biến đổi các primitive chữ của một phần tử: tỉ lệ quanh (cx, cy), dời (dx, dy), nhân độ đục, pha màu về `color` theo `mix`, xoay `rot` độ quanh (cx, cy) (T-35; chữ thường quay quanh điểm neo (x, y), chữ `rich` quanh (rich.left, y) = đầu dòng ở baseline). */
 export function transformText(prims: Primitive[], cx: number, cy: number, dx: number, dy: number, s: number, alpha: number, color: string, mix: number, rot = 0): void {
   const X = (x: number) => cx + (x - cx) * s + dx, Y = (y: number) => cy + (y - cy) * s + dy;
   const tint = (c: string) => (color && mix > 0 && isHexColor(c) ? mixColor(c, color, mix) : c);
   for (let i = 0; i < prims.length; i++) {
     const p = prims[i]; if (p.kind !== 'text') continue;
     const q: TextPrim = { ...p, x: X(p.x), y: Y(p.y), size: p.size * s, alpha: p.alpha * alpha, color: tint(p.color) };
-    if (rot && !p.rich) { // xoay quanh tâm phần tử: dời điểm neo theo phép quay, rồi cộng góc (TextPrim.rotation quay quanh điểm neo)
-      const a = rot * Math.PI / 180, ox = q.x - (cx + dx), oy = q.y - (cy + dy);
-      q.x = cx + dx + ox * Math.cos(a) - oy * Math.sin(a); q.y = cy + dy + ox * Math.sin(a) + oy * Math.cos(a); q.rotation = (p.rotation ?? 0) + rot;
-    }
     if (p.rich) {
       const r = p.rich;
       q.rich = { ...r, left: X(r.left), width: r.width * s, ascent: r.ascent * s, descent: r.descent * s, opacity: r.opacity * alpha,
         runs: r.runs.map((u) => ({ ...u, dx: u.dx * s, width: u.width * s, size: u.size * s, shift: u.shift * s, decoThickness: u.decoThickness * s, stroke: { ...u.stroke, width: u.stroke.width * s },
           ...(u.xs ? { xs: u.xs.map((x) => x * s) } : {}), color: tint(u.color) })) };
+    }
+    if (rot) { // xoay quanh tâm phần tử: dời điểm neo theo phép quay, rồi cộng góc (TextPrim.rotation quay quanh điểm neo)
+      const a = rot * Math.PI / 180, co = Math.cos(a), si = Math.sin(a), ax = q.rich ? q.rich.left : q.x;
+      const ox = ax - (cx + dx), oy = q.y - (cy + dy), nx = cx + dx + ox * co - oy * si;
+      q.x += nx - ax; q.y = cy + dy + ox * si + oy * co; q.rotation = (p.rotation ?? 0) + rot;
+      if (q.rich) q.rich = { ...q.rich, left: nx };
     }
     prims[i] = q;
   }
