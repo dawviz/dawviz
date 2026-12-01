@@ -50,11 +50,11 @@
     {
       "path": "presets/scene/analysis-dashboard-16x9.json",
       "kind": "scene",
-      "name": "Analysis Dashboard 16:9",
+      "name": "Analysis Dashboard",
       "author": "DAW Visualizer",
       "license": "CC0-1.0",
-      "bytes": 19231,
-      "sha256": "4a66812f8ca147ecc0b5faea47bc4225c312cb90edca0153387c5c0c261dca11"
+      "bytes": 21806,
+      "sha256": "edd566388a9d287179810257da0b54f4556518206471a7bbf3e5f7af77cdcde1"
     },
     {
       "path": "presets/scene/dark-score-16x9.json",
@@ -62,8 +62,8 @@
       "name": "Dark Score",
       "author": "DAW Visualizer",
       "license": "Apache-2.0",
-      "bytes": 8918,
-      "sha256": "1f0e6b4d585e1eea96635e7ba7d9c0b62334dc47c3b8cc92b000d2ed492a011f"
+      "bytes": 13199,
+      "sha256": "6af9af86802ab499a262b40abe6c996969ac9f95745e71ef8dd743102e25121a"
     },
     {
       "path": "presets/scene/glow-score-scroll-16x9.json",
@@ -72,7 +72,16 @@
       "author": "DAW Visualizer",
       "license": "Apache-2.0",
       "bytes": 9008,
-      "sha256": "ad08d7c200adf8899e6de0aef1a5115415bb07f633706bef572675c97272026a"
+      "sha256": "35e910074bb5ffb428f6efebc8a6adf59a2f1209e9b298422286bd1602bb2c4b"
+    },
+    {
+      "path": "presets/scene/mirror-panels-16x9.json",
+      "kind": "scene",
+      "name": "Mirror Panels",
+      "author": "DAW Visualizer",
+      "license": "Apache-2.0",
+      "bytes": 4404,
+      "sha256": "a916b8c116a91700d2a67746a41cfef0dca8d838f7f901ff0db97b0fe0e2ebe5"
     },
     {
       "path": "presets/scene/paper-16x9.json",
@@ -81,7 +90,7 @@
       "author": "DAW Visualizer",
       "license": "Apache-2.0",
       "bytes": 6494,
-      "sha256": "5ff743df3b3b7ea6ace31ee5187259dfc6b71719c4d3e4c039e9c5f9582a6fcf"
+      "sha256": "2cd8a8c140ecbf44133c8d0cb0ff0a9864e79d96676eb0bdc3178272f75f6b42"
     },
     {
       "path": "presets/scene/paper-1x1.json",
@@ -90,7 +99,7 @@
       "author": "DAW Visualizer",
       "license": "Apache-2.0",
       "bytes": 5006,
-      "sha256": "d88c4a42a7d7dfcd0526df91e4e0e7d62446126b429cfea5c207807250a4d05f"
+      "sha256": "d727133b7b7f5807adbb3a056eb278afdcc6c72696b0477b2e29281c99c958ec"
     },
     {
       "path": "presets/scene/paper-light-1x1.json",
@@ -99,7 +108,7 @@
       "author": "DAW Visualizer",
       "license": "Apache-2.0",
       "bytes": 6781,
-      "sha256": "04f3c6b466ee765be7c285e8582a7ec92599046cf210e65329a57539162f741a"
+      "sha256": "97009ebfe66f98ce74b0f671a7367865b16b19d8996705735f6fc0f89eb908b8"
     }
   ]
 }

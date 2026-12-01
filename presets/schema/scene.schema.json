@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "DAW Visualizer scene preset (schemaVersion 0.14.x)",
+  "title": "DAW Visualizer scene preset (schemaVersion 0.15.x)",
   "description": "Mô tả lược đồ cho tài liệu và test. Việc kiểm lúc chạy là sanitizeScene (packages/render-core/src/scene.ts): trường lạ bị bỏ, giá trị sai về mặc định kèm WARN_PRESET_*.",
   "type": "object",
   "required": ["schemaVersion", "canvas", "widgets"],
   "additionalProperties": true,
   "properties": {
-    "schemaVersion": { "type": "string", "pattern": "^0\\.([3-9]|1[0-4])\\.\\d+$" },
+    "schemaVersion": { "type": "string", "pattern": "^0\\.([3-9]|1[0-5])\\.\\d+$" },
     "presetName": { "type": "string", "maxLength": 200 },
     "author": { "type": "string", "maxLength": 200 },
     "canvas": {

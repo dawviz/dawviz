@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "0.14.0",
+  "schemaVersion": "0.15.0",
   "presetName": "Dark Score",
   "author": "DAW Visualizer",
   "license": "Apache-2.0",
@@ -69,7 +69,7 @@
         "y": 290,
         "width": 1480,
         "height": 470,
-        "rotation": 0,
+        "rotation": -8,
         "anchor": {
           "x": 0.5,
           "y": 0.5
@@ -391,6 +391,210 @@
           "countUp": false,
           "seed": 1
         }
+      }
+    },
+    {
+      "id": "clock",
+      "type": "TEXT",
+      "zIndex": 9,
+      "visible": true,
+      "layout": {
+        "x": 1500,
+        "y": 24,
+        "width": 380,
+        "height": 50,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "align": "right",
+        "text": "{time}",
+        "style": {
+          "styleId": "caption",
+          "size": 34,
+          "color": "#ffffff"
+        }
+      }
+    },
+    {
+      "id": "tempo-info",
+      "type": "TEXT",
+      "zIndex": 9,
+      "visible": true,
+      "layout": {
+        "x": 24,
+        "y": 990,
+        "width": 420,
+        "height": 40,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "align": "left",
+        "text": "J={bpm:0}  ♩",
+        "style": {
+          "styleId": "caption",
+          "size": 22,
+          "color": "#ffffff"
+        }
+      }
+    },
+    {
+      "id": "credit",
+      "type": "TEXT",
+      "zIndex": 9,
+      "visible": true,
+      "layout": {
+        "x": 1500,
+        "y": 990,
+        "width": 380,
+        "height": 40,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "align": "right",
+        "text": "{artist}",
+        "style": {
+          "styleId": "caption",
+          "size": 26,
+          "color": "#ffffff"
+        }
+      }
+    },
+    {
+      "id": "confetti-0",
+      "type": "PARTICLES",
+      "zIndex": 1,
+      "visible": true,
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "originX": "AMBIENT",
+        "rate": 10,
+        "life": 10,
+        "speed": 40,
+        "speedSpread": 0.8,
+        "angle": 35,
+        "spread": 80,
+        "gravity": -6,
+        "sizeStart": 16,
+        "sizeEnd": 10,
+        "sizeSpread": 0.8,
+        "shape": "SQUARE",
+        "colorMode": "SOLID",
+        "color": "#ff4fa3",
+        "opacity": 0.75,
+        "fade": true,
+        "glow": 0.9,
+        "seed": 9,
+        "maxParticles": 300
+      }
+    },
+    {
+      "id": "confetti-1",
+      "type": "PARTICLES",
+      "zIndex": 1,
+      "visible": true,
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "originX": "AMBIENT",
+        "rate": 10,
+        "life": 10,
+        "speed": 40,
+        "speedSpread": 0.8,
+        "angle": 35,
+        "spread": 80,
+        "gravity": -6,
+        "sizeStart": 16,
+        "sizeEnd": 10,
+        "sizeSpread": 0.8,
+        "shape": "SQUARE",
+        "colorMode": "SOLID",
+        "color": "#41d7ff",
+        "opacity": 0.75,
+        "fade": true,
+        "glow": 0.9,
+        "seed": 10,
+        "maxParticles": 300
+      }
+    },
+    {
+      "id": "confetti-2",
+      "type": "PARTICLES",
+      "zIndex": 1,
+      "visible": true,
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "originX": "AMBIENT",
+        "rate": 10,
+        "life": 10,
+        "speed": 40,
+        "speedSpread": 0.8,
+        "angle": 35,
+        "spread": 80,
+        "gravity": -6,
+        "sizeStart": 16,
+        "sizeEnd": 10,
+        "sizeSpread": 0.8,
+        "shape": "SQUARE",
+        "colorMode": "SOLID",
+        "color": "#ffb347",
+        "opacity": 0.75,
+        "fade": true,
+        "glow": 0.9,
+        "seed": 11,
+        "maxParticles": 300
       }
     }
   ]

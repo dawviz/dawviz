@@ -5,7 +5,7 @@ section: "Video 3 (Emocute): lộ trình"
 path: "Video 3 (Emocute): lộ trình"
 chunk: video-3-emocute-lo-trinh.md
 source_lines: 44-59
-source_sha1: ec9c171f2c
+source_sha1: 0dd0021bee
 ids: []
 ---
 ## Video 3 (Emocute): lộ trình
