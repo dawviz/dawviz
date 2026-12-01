@@ -77,7 +77,7 @@ export const DEFAULT_AUTOMATION: Readonly<AutomationProps> = Object.freeze({ lan
 
 /** Chỗ giữ riêng của từng widget phân tích (ngoài chỗ giữ chung). */
 export const INSIGHT_TEMPLATE_KEYS = {
-  TEMPO_INFO: [], BAR_BEAT: [], KEY_SCALE: ['key', 'scale', 'confidence'], VELOCITY: [], PITCH_WHEEL: [], DRUM_PAD: [], NOTE_GRID: ['poly'],
+  TEMPO_INFO: [], BAR_BEAT: [], KEY_SCALE: ['key', 'scale', 'confidence'], VELOCITY: [], PITCH_WHEEL: [], DRUM_PAD: [], NOTE_GRID: ['poly'], STEMS: [],
   SECTION: ['section', 'next', 'next_in', 'section_no', 'section_elapsed'], LYRICS: [], AUTOMATION: [],
 } as const;
 export const INSIGHT_TYPES = ['TEMPO_INFO', 'BAR_BEAT', 'KEY_SCALE', 'VELOCITY', 'PITCH_WHEEL', 'DRUM_PAD', 'SECTION', 'LYRICS', 'AUTOMATION'] as const;

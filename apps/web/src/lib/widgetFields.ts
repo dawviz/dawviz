@@ -351,6 +351,26 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
     L(['showPolyphony'], 'check', 'inShowPoly'),
     L(['polyTemplate'], 'text', 'inPolyTemplate', { adv: true, when: (P) => !!P.showPolyphony, text: { max: 200 } }),
   ],
+  // Sóng từng track (stems.ts, T-108): mỗi track một hàng, đường sóng dựng từ nốt. Ô không áp dụng với Màu / Nhãn / Vạch phát thì ẩn (D-72).
+  STEMS: [
+    L(['maxRows'], 'num', 'dtMaxRows', { num: { min: 1, max: 32, step: 1, range: [1, 16] } }),
+    L(['windowSec'], 'num', 'stWindow', { num: { min: 2, max: 120, step: 1, range: [4, 60] } }),
+    L(['playheadRatio'], 'num', 'dgPlayhead', { adv: true, num: { min: 0, max: 1, step: 0.01 } }),
+    L(['cols'], 'num', 'dtCols', { adv: true, num: { min: 40, max: 600, step: 10, range: [60, 400] } }),
+    L(['texture'], 'num', 'stTexture', { num: { min: 0, max: 1, step: 0.05 } }),
+    L(['rowGap'], 'num', 'inRowGap', { adv: true, num: { min: 0, max: 40, step: 1, range: [0, 20] } }),
+    L(['colorMode'], 'choice', 'stColorMode', { options: ['ACCENT', 'TRACK'], prefix: 'web.ws.stColor.' }),
+    L(['activeColor'], 'color', 'stActive', { when: (P) => P.colorMode !== 'TRACK' }),
+    L(['playedColor'], 'color', 'stPlayed', { when: (P) => P.colorMode !== 'TRACK' }),
+    L(['upcomingColor'], 'colorOpt', 'stUpcoming', { adv: true }),
+    L(['upcomingAlpha'], 'num', 'inUpcomingAlpha', { adv: true, num: { min: 0, max: 1, step: 0.05 } }),
+    L(['labels'], 'choice', 'stLabels', { options: ['NONE', 'SHORT', 'FULL'], prefix: 'web.ws.stLabels.' }),
+    L(['labelWidth'], 'num', 'stLabelWidth', { when: (P) => P.labels !== 'NONE', num: { min: 0, max: 200, step: 1, range: [20, 120] } }),
+    L(['labelSize'], 'num', 'stLabelSize', { adv: true, when: (P) => P.labels !== 'NONE', num: { min: 0, max: 100, step: 1, range: [0, 24] } }),
+    L(['playhead'], 'check', 'stPlayhead'),
+    L(['playheadColor'], 'colorOpt', 'inPlayheadColor', { when: (P) => P.playhead !== false }),
+    L(['playheadWidth'], 'num', 'inPlayheadWidth', { adv: true, when: (P) => P.playhead !== false && !!P.playheadColor, num: { min: 0, max: 20, step: 0.5 } }),
+  ],
   DRUM_PAD: [
     L(['source'], 'choice', 'inPadSource', { options: ['DRUMS', 'ALL'], prefix: 'web.ws.inPadSource.' }),
     L(['cols'], 'num', 'inPadCols', { num: { min: 1, max: 8, step: 1 } }),
@@ -607,6 +627,11 @@ export const WIDGET_SECTIONS: Readonly<Partial<Record<WidgetType, readonly Secti
     SEC('playhead', ['playheadRatio', 'playheadColor', 'playheadMark', 'playheadWidth']),
     SEC('polyphony', ['showPolyphony', 'polyTemplate'], { head: 'showPolyphony' }),
   ],
+  STEMS: [
+    SEC('colour', ['colorMode', 'activeColor', 'playedColor', 'upcomingColor', 'upcomingAlpha']),
+    SEC('labels', ['labels', 'labelWidth', 'labelSize']),
+    SEC('playhead', ['playhead', 'playheadColor', 'playheadWidth'], { head: 'playhead' }),
+  ],
   DRUM_PAD: [
     SEC('colour', ['colorMode', 'hitColor', 'padColor']),
     SEC('pads', ['gap', 'radius']),
@@ -707,6 +732,7 @@ export const SETTINGS_EXEMPT: Readonly<Record<string, readonly string[]>> = {
   PANEL: ['titleStyle', 'labelStyle', 'valueStyle'],
   DEGREE: ['labelStyle', 'smallStyle'],
   NOTE_GRID: ['polyStyle', 'labelStyle'],
+  STEMS: ['labelStyle'],
   DRUM_PAD: ['labelStyle'],
   SECTION: ['align', 'style', 'nextStyle'],
   LYRICS: ['align', 'style', 'unsungStyle', 'nextStyle'],
@@ -747,4 +773,4 @@ export function advancedEdited(widget: Pick<WidgetSpec, 'type' | 'trackMappingMo
   return adv || (widget.type !== 'TEXT' && widget.type !== 'NOTATION' && TRACK_WIDGETS.includes(widget.type) && widget.trackMappingMode === 'MANUAL');
 }
 /** Widget đọc số liệu từ các track nên có mục chọn track (Ô chữ ở Cơ bản, còn lại ở Nâng cao). */
-export const TRACK_WIDGETS: readonly string[] = ['TEXT', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'CHORD_DETECTION', 'PARTICLES', 'NOTATION', 'KEY_SCALE', 'VELOCITY', 'PITCH_WHEEL', 'DRUM_PAD', 'AUTOMATION', 'PANEL', 'DEGREE', 'NOTE_GRID', 'SHAPE', 'IMAGE'];
+export const TRACK_WIDGETS: readonly string[] = ['TEXT', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'CHORD_DETECTION', 'PARTICLES', 'NOTATION', 'KEY_SCALE', 'VELOCITY', 'PITCH_WHEEL', 'DRUM_PAD', 'AUTOMATION', 'PANEL', 'DEGREE', 'NOTE_GRID', 'STEMS', 'SHAPE', 'IMAGE'];

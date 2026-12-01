@@ -16,6 +16,7 @@ Ngoài Piano Roll và các widget chữ, Editor có mười hai widget cho biế
 | **Khung ô** | Khung có số thứ tự, tiêu đề và hàng số liệu nhỏ ở đáy, để ghép các widget khác thành một bảng. |
 | **Bậc hợp âm** | Dải khối hợp âm theo bậc (I, V, vi…), khối đang chơi tô đậm. |
 | **Lưới nốt** | Lưới theo thời gian: mỗi hàng là một track hoặc một cao độ, ô sáng khi có nốt, đậm theo mật độ hoặc cường độ; xem cả bài hoặc quanh vạch phát. Xem [Lưới nốt](#lưới-nốt). |
+| **Sóng từng track** | Mỗi track một hàng đường sóng dựng từ nốt của nó (không cần âm thanh), có nhãn 3 chữ in hoa bên phải; hàng đang có nốt vang tô nổi. Xem [Sóng từng track](#sóng-từng-track) (0.15.0). |
 
 ## Khung ô, Bậc hợp âm
 
@@ -57,6 +58,17 @@ Muốn có hình như widget cũ:
 | Tổng quan bản phối | **Track**, **Cả bài**, **Có nốt**, **Ô đầy** |
 | Lưới chấm | **Cao độ**, **Quanh vạch phát**, **Có nốt**, **Chấm tròn**, **Kiểu vạch phát** là **Khung cột** |
 
+## Sóng từng track
+
+Sóng từng track vẽ mỗi track thành một hàng đường sóng, giống ô STEMS của video tham chiếu. Chỉ có một tệp âm thanh nên mỗi "stem" ở đây là một track của dự án, và đường sóng dựng từ **nốt** của track (cường độ các nốt đang vang), không cần nạp âm thanh. Chọn track ở **Nâng cao**; mỗi track được chọn là một hàng, theo thứ tự trong dự án (0.15.0).
+
+Ở **Thiết lập**:
+
+- **Số hàng tối đa** (1 đến 32; track thừa bị bỏ), **Cửa sổ (giây)** (đoạn thời gian nhìn thấy quanh vạch phát), **Độ nhám của sóng** (0 là đường bao trơn).
+- Nhóm **Màu**: **Tô nổi hàng đang vang** (hàng có nốt đang vang tô **Màu hàng đang có nốt vang**, các hàng còn lại **Màu các hàng còn lại**, thường là xám) hoặc **Màu track**; phần sắp tới mờ hơn theo **Độ đục phần sắp tới**, có thể đặt **Màu phần sắp tới**.
+- Nhóm **Nhãn**: **Nhãn bên phải** là **Không**, **3 chữ in hoa** (3 chữ cái đầu tên track) hoặc **Cả tên track** (cắt theo **Độ rộng nhãn**); **Cỡ chữ nhãn**.
+- Nhóm **Vạch phát**: bật rồi chỉnh **Màu vạch phát**, **Độ dày vạch phát**. **Vị trí vạch phát**, **Số cột** và **Khoảng cách giữa các hàng** ở **Nâng cao**.
+
 ## Vòng cao độ: tuỳ chọn thêm
 
 Trong **Thiết lập** của Vòng cao độ:
@@ -78,7 +90,7 @@ Trong **Thiết lập** của Vòng cao độ:
 - **Automation** lấy từ envelope âm lượng và pan của Reaper, automation âm lượng và pan của track Ableton, và Points của DAWproject. FL Studio đọc được âm lượng và pan của kênh. File MIDI: mỗi Control Change (Mod Wheel, Expression, Sustain, Cutoff…) và Pitch Bend thành một lane riêng, tên như "Mod Wheel (CC1)" hay "Pitch Bend". Trong **Cài đặt** của widget, ô **Lane** liệt kê các lane có trong dự án theo tên; lane không có trong dự án vẫn giữ lại và ghi "không có trong dự án". Track không có lane đó thì widget không vẽ gì. Cùng các lane này dùng được ở mục **Theo nhạc** (nguồn "Lane: …") để điều khiển thuộc tính của mọi widget.
 - **Pad trống** chỉ lấy track có nốt ở kênh MIDI 10 hoặc tên có "Drums"; đổi **Track dùng** thành "Mọi track đã chọn" để lấy cả track khác.
 - **Hợp âm:** khi để **Track dùng** ở "Track đầu tiên có nốt giai điệu" (mặc định của widget Hợp âm), widget ưu tiên track có tên Piano, Keys/Keyboard hoặc Guitar; không có thì lấy track giai điệu đầu tiên. Muốn dùng track khác, chọn thủ công ở **Nâng cao**.
-- Các widget đọc nốt (Giọng, Cường độ, Vòng cao độ, Lưới nốt, Pad trống, Automation) có mục chọn track ở **Nâng cao**.
+- Các widget đọc nốt (Giọng, Cường độ, Vòng cao độ, Lưới nốt, Sóng từng track, Pad trống, Automation) có mục chọn track ở **Nâng cao**.
 
 ## Cách ghi tên nốt
 
