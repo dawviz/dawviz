@@ -1,7 +1,7 @@
 // Bảng khai báo mục Thiết lập của từng loại widget (T-73 bổ sung, REQ-UI-13/15, D-57): MỖI thiết lập khai báo MỘT lần ở đây;
 // `WidgetSettings` vẽ điều khiển, nút ↺ và dấu "đã chỉnh nâng cao" từ chính bảng này, nên thêm một thiết lập mới là tự có ↺
 // (test `widgetFields.test.ts` bắt thiết lập có trong mặc định mà thiếu trong bảng). Hàm thuần, không DOM.
-import { NOTE_TRANSITION_NAMES, type WidgetSpec, type WidgetType } from '@dawviz/render-core';
+import { NOTE_TRANSITION_CHOICES, type WidgetSpec, type WidgetType } from '@dawviz/render-core';
 import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, EASING_NAMES, PEAK_STYLES, SPECTRUM_STYLES, VECTORSCOPE_STYLES } from '@dawviz/render-core';
 import { DEFAULT_KEYBOARD_STYLE, DEFAULT_ROLL_GRID, KEYBOARD_SCALES, KEYBOARD_SHAPES, KEY_LABEL_MODES, PLAYHEAD_HITS, PLAYHEAD_STYLES, widgetDefaults } from '@dawviz/render-core';
 
@@ -426,7 +426,7 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
   // Piano Roll: hình thức nốt, dải cao độ, bật bàn phím, vị trí vạch phát ở mục Hình thức (StylePanel); ở đây là phần còn lại (T-58, T-51, T-59, lưới ô nhịp).
   // Hiện vạch phát và bàn phím còn là công tắc ở tiêu đề nhóm Vạch phát/Bàn phím (D-71), cùng thuộc tính với ô tick ở Hình thức.
   PIANO_ROLL: [
-    L(['transition'], 'select', 'pianoTransition', { options: NOTE_TRANSITION_NAMES, prefix: 'web.ws.pianoTransition.' }),
+    L(['transition'], 'select', 'pianoTransition', { options: NOTE_TRANSITION_CHOICES, prefix: 'web.ws.pianoTransition.' }),
     // Hướng chảy (T-59)
     L(['flowAngle'], 'num', 'prFlowAngle', { num: { min: 0, max: 360, step: 1 }, testId: 'ws-pr-angle' }),
     L(['flowMirror'], 'check', 'prFlowMirror'),

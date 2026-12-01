@@ -6,8 +6,8 @@ import { parseEase, type EaseFn, type EaseSpec } from './motion.ts';
 import { unit } from './particles.ts';
 
 /** Trạng thái biến đổi của một nốt. Trung tính: dời 0, tỉ lệ 1, độ đục ×1, phát sáng +0. */
-export interface NoteFx { dx: number; dy: number; sx: number; sy: number; alpha: number; glow: number }
-export const NEUTRAL_FX: Readonly<NoteFx> = Object.freeze({ dx: 0, dy: 0, sx: 1, sy: 1, alpha: 1, glow: 0 });
+export interface NoteFx { dx: number; dy: number; sx: number; sy: number; alpha: number; glow: number; /** Góc xoay quanh tâm nốt (độ; 0.15.0, template tự dựng). */ rot: number }
+export const NEUTRAL_FX: Readonly<NoteFx> = Object.freeze({ dx: 0, dy: 0, sx: 1, sy: 1, alpha: 1, glow: 0, rot: 0 });
 export interface NoteTransitionSpec {
   /** Giây trước khi nốt bắt đầu mà pha `enter` chạy. */
   lead: number; enter: Partial<NoteFx>; enterEase: EaseSpec;
@@ -15,6 +15,8 @@ export interface NoteTransitionSpec {
   hitSec: number; hit: Partial<NoteFx>; hitEase: EaseSpec;
   /** Pha kêu: nốt "thở" theo nhịp, biên độ là phần của kích thước (0 = tắt). */
   breathe: number;
+  /** Pha kêu của template tự dựng: mỗi kênh dao động quanh giá trị trung tính, đỉnh = giá trị đã cho, một chu kỳ mỗi nhịp (`sin(2π·beatPhase)`). Vắng = không. */
+  sustain?: Partial<NoteFx>;
   /** Giây sau khi nốt tắt mà pha `exit` chạy. */
   exitSec: number; exit: Partial<NoteFx>; exitEase: EaseSpec;
   /** Morph (AD-11): nốt chờ là viên tròn (dài = cao, bo hết cỡ) rồi duỗi thành thanh khi bắt đầu; `exit` thu lại thành viên tròn. */
@@ -43,7 +45,7 @@ export const NOTE_TRANSITIONS: Readonly<Record<string, NoteTransitionSpec>> = Ob
 export const NOTE_TRANSITION_NAMES: readonly string[] = Object.freeze(Object.keys(NOTE_TRANSITIONS));
 
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
-const mix = (from: NoteFx, to: NoteFx, k: number): NoteFx => ({ dx: from.dx + (to.dx - from.dx) * k, dy: from.dy + (to.dy - from.dy) * k, sx: from.sx + (to.sx - from.sx) * k, sy: from.sy + (to.sy - from.sy) * k, alpha: from.alpha + (to.alpha - from.alpha) * k, glow: from.glow + (to.glow - from.glow) * k });
+const mix = (from: NoteFx, to: NoteFx, k: number): NoteFx => ({ dx: from.dx + (to.dx - from.dx) * k, dy: from.dy + (to.dy - from.dy) * k, sx: from.sx + (to.sx - from.sx) * k, sy: from.sy + (to.sy - from.sy) * k, alpha: from.alpha + (to.alpha - from.alpha) * k, glow: from.glow + (to.glow - from.glow) * k, rot: from.rot + (to.rot - from.rot) * k });
 const full = (p: Partial<NoteFx>): NoteFx => ({ ...NEUTRAL_FX, ...p });
 const easeMemo = new WeakMap<object, Record<string, EaseFn>>();
 const easeOf = (spec: NoteTransitionSpec, key: 'enterEase' | 'hitEase' | 'exitEase'): EaseFn => {
@@ -62,7 +64,11 @@ export function noteFxAt(spec: NoteTransitionSpec, start: number, end: number, t
   }
   if (spec.hitSec > 0 && t >= start && t < start + spec.hitSec) {
     const h = mix(full(spec.hit), NEUTRAL_FX, easeOf(spec, 'hitEase')(clamp01((t - start) / spec.hitSec)));
-    fx = { dx: fx.dx + h.dx, dy: fx.dy + h.dy, sx: fx.sx * h.sx, sy: fx.sy * h.sy, alpha: fx.alpha * h.alpha, glow: fx.glow + h.glow };
+    fx = { dx: fx.dx + h.dx, dy: fx.dy + h.dy, sx: fx.sx * h.sx, sy: fx.sy * h.sy, alpha: fx.alpha * h.alpha, glow: fx.glow + h.glow, rot: fx.rot + h.rot };
+  }
+  if (spec.sustain && t >= start && t < end) {
+    const s = mix(NEUTRAL_FX, full(spec.sustain), Math.sin(2 * Math.PI * beatPhase));
+    fx = { dx: fx.dx + s.dx, dy: fx.dy + s.dy, sx: fx.sx * s.sx, sy: fx.sy * s.sy, alpha: fx.alpha * Math.max(0, Math.min(1, s.alpha)), glow: fx.glow + s.glow, rot: fx.rot + s.rot };
   }
   if (spec.breathe > 0 && t >= start && t < end) {
     const b = 1 + spec.breathe * Math.sin(2 * Math.PI * beatPhase);
@@ -70,19 +76,19 @@ export function noteFxAt(spec: NoteTransitionSpec, start: number, end: number, t
   }
   if (spec.exitSec > 0 && t >= end) {
     const k = easeOf(spec, 'exitEase')(clamp01((t - end) / spec.exitSec)), e = mix(NEUTRAL_FX, full(spec.exit), k);
-    fx = { dx: fx.dx + e.dx, dy: fx.dy + e.dy, sx: fx.sx * e.sx, sy: fx.sy * e.sy, alpha: fx.alpha * e.alpha, glow: fx.glow + e.glow };
+    fx = { dx: fx.dx + e.dx, dy: fx.dy + e.dy, sx: fx.sx * e.sx, sy: fx.sy * e.sy, alpha: fx.alpha * e.alpha, glow: fx.glow + e.glow, rot: fx.rot + e.rot };
     if (spec.morphExit) morph = 1 - k;
   }
   return { fx, morph };
 }
 
-export interface BoxLike { x: number; y: number; w: number; h: number; radius: number; opacity: number; glow: number }
+export interface BoxLike { x: number; y: number; w: number; h: number; radius: number; opacity: number; glow: number; rotation?: number }
 /** Áp biến đổi lên một hình chữ nhật nốt: morph độ dài (giữ mép trái) và bo góc, rồi co giãn quanh tâm, dời theo chiều cao. Trả bản mới (không sửa bản vào). */
 export function applyNoteFx<B extends BoxLike>(r: B, fx: NoteFx, morph: number, restRadius = r.radius): B {
   const m = clamp01(morph);
   const w0 = r.h + (r.w - r.h) * m, radius = (r.h / 2) + (restRadius - r.h / 2) * m;
   const w = Math.max(0.5, w0 * fx.sx), h = Math.max(0.5, r.h * fx.sy), cx = r.x + w0 / 2, cy = r.y + r.h / 2;
-  return { ...r, x: cx - w / 2 + fx.dx * r.h, y: cy - h / 2 + fx.dy * r.h, w, h, radius: Math.min(radius, h / 2, w / 2), opacity: r.opacity * Math.max(0, Math.min(1, fx.alpha)), glow: Math.min(1, Math.max(0, r.glow + fx.glow)) };
+  return { ...r, x: cx - w / 2 + fx.dx * r.h, y: cy - h / 2 + fx.dy * r.h, w, h, radius: Math.min(radius, h / 2, w / 2), opacity: r.opacity * Math.max(0, Math.min(1, fx.alpha)), glow: Math.min(1, Math.max(0, r.glow + fx.glow)), ...(fx.rot ? { rotation: (r.rotation ?? 0) + fx.rot } : {}) };
 }
 
 // ───────────── morph cùng họ (AD-11) ─────────────

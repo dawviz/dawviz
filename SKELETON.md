@@ -75,6 +75,7 @@ dawviz/
 │     │  │  ├─ LayerTimeline.tsx
 │     │  │  ├─ LiveLayout.tsx
 │     │  │  ├─ MissingMidiPanel.tsx
+│     │  │  ├─ NoteTransitionEditor.tsx
 │     │  │  ├─ Notices.tsx
 │     │  │  ├─ NumberField.tsx
 │     │  │  ├─ PalettePanel.tsx
@@ -200,6 +201,8 @@ dawviz/
 │     │  │  ├─ masterClock.ts
 │     │  │  ├─ menuPlacement.test.ts
 │     │  │  ├─ notation.test.ts
+│     │  │  ├─ noteTransitionEdit.test.ts
+│     │  │  ├─ noteTransitionEdit.ts
 │     │  │  ├─ numberInput.test.ts
 │     │  │  ├─ numberInput.ts
 │     │  │  ├─ paintDrag.ts
@@ -308,6 +311,7 @@ dawviz/
 │     │  ├─ confirmDialog.test.tsx
 │     │  ├─ exprOff.test.tsx
 │     │  ├─ frameTimeout.test.tsx
+│     │  ├─ noteTransitionEditor.test.tsx
 │     │  ├─ pianoRollLook.test.tsx
 │     │  ├─ setup.ts
 │     │  ├─ sharePreset.test.tsx
@@ -422,6 +426,7 @@ dawviz/
 │  │  │  ├─ noteGrid.ts
 │  │  │  ├─ notes.ts
 │  │  │  ├─ noteTransition.ts
+│  │  │  ├─ noteTransitionCustom.ts
 │  │  │  ├─ parenting.ts
 │  │  │  ├─ parser-core.d.ts
 │  │  │  ├─ particles.ts
@@ -1349,6 +1354,7 @@ re-export * from './particles.ts'
 re-export * from './motion.ts'
 re-export * from './keyframes.ts'
 re-export * from './noteTransition.ts'
+re-export * from './noteTransitionCustom.ts'
 re-export * from './widgetMotion.ts'
 re-export * from './camera.ts'
 re-export * from './effects.ts'
@@ -1697,6 +1703,27 @@ const MAX_SHATTER_SHARDS_PER_FRAME
 interface Shard   // Một mảnh vỡ: hộp chưa xoay (x, y, w, h), góc xoay (độ, quanh tâm hộp) và độ đục 0..1.
 function hashId(id: string): number   // Băm chuỗi id nốt thành số nguyên không dấu (FNV-1a) làm hạt giống cho các mảnh.
 function shatterShards(spec: NoteTransitionSpec, id: string, end: number, t: number, box: { x: number; y: number; w: number; h: number }, budget = MAX_SHATTER_SHARDS_PER_FRAME): Shard[]   // Mảnh vỡ của một nốt tại `t` (thuần, tất định theo (id, seed, t): không Date/Math.random). `box` là hộp nốt lú…
+```
+
+#### `packages/render-core/src/noteTransitionCustom.ts`
+
+Chuyển động nốt do người dùng tự dựng (T-18, T-24 `note-transition`; 0.15.0): một tham số hoá JSON nhỏ gọn, KHÔNG có biểu thức tự do.
+
+```text
+interface CustomPhase
+interface CustomNoteTransition
+const CUSTOM_TRANSITION   // Giá trị của `transition` khi dùng dữ liệu tự dựng (`transitionCustom` của Piano Roll).
+const NOTE_TRANSITION_CHOICES   // Mọi giá trị hợp lệ của `transition`: template dựng sẵn và `custom`.
+const CUSTOM_PHASES
+type CustomPhaseName
+const CUSTOM_CHANNELS
+type CustomChannel
+const CUSTOM_LIMITS   // Miền hợp lệ [nhỏ, lớn] của từng kênh và độ dài pha (ms); ngoài miền thì kẹp kèm cảnh báo.
+const CUSTOM_NEUTRAL   // Giá trị trung tính của từng kênh.
+const DEFAULT_CUSTOM_TRANSITION   // Khởi điểm khi chọn "Tuỳ chỉnh": nốt bật to dần, nảy cao lúc chạm, mờ nhẹ khi tắt.
+function sanitizeCustomTransition(S: Sanitizer, v: unknown, path: string): CustomNoteTransition   // Đọc dữ liệu tự dựng từ nguồn ngoài (scene, gói preset): thiếu → mặc định, ngoài miền → kẹp kèm cảnh báo, khoá…
+function customToSpec(c: CustomNoteTransition): NoteTransitionSpec   // Đổi dữ liệu tự dựng (đã qua sanitizeCustomTransition) thành NoteTransitionSpec để noteFxAt dùng. Nhớ theo đối…
+function resolveNoteTransition(name: string | undefined, custom?: CustomNoteTransition): NoteTransitionSpec | undefined   // Template hiệu lực của một Piano Roll: tên dựng sẵn, hoặc `custom` kèm dữ liệu (thiếu dữ liệu → mặc định). `no…
 ```
 
 #### `packages/render-core/src/parenting.ts`
@@ -2532,6 +2559,14 @@ REQ-UI-08: dự án Reaper tham chiếu file .mid ngoài mà người dùng chư
 
 ```text
 function MissingMidiPanel({ info, level, busy, onAdd }: { info: ExternalMidiInfo; level: 'error' | 'warning'; busy: boolean; onAdd(files: File[]): void })
+```
+
+#### `apps/web/src/components/NoteTransitionEditor.tsx`
+
+"Tự dựng chuyển động nốt" (T-18): bốn hàng pha (đang tới, chạm, đang kêu, vừa tắt), mỗi pha có độ dài, easing và sáu kênh số; xem trước một nốt lặp
+
+```text
+function NoteTransitionEditor({ value, onChange, disabled, share }: { value: CustomNoteTransition | undefined; onChange(v: CustomNoteTransition): void; disabled?: boolean; share?: ReactNode })
 ```
 
 #### `apps/web/src/components/Notices.tsx`
@@ -3793,6 +3828,18 @@ function notationRequestFor(w: WidgetSpec<NotationProps>, ast: UnifiedProjectAST
 function useNotation(scene: SceneDocument, ast: UnifiedProjectAST | null, index: TimelineIndex | null, projectId: string): NotationState
 ```
 
+#### `apps/web/src/lib/noteTransitionEdit.ts`
+
+Phần thuần của trình dựng chuyển động nốt (T-18): sửa một ô của một pha (kẹp theo miền) và khung xem trước một nốt lặp.
+
+```text
+function setPhaseNumber(c: CustomNoteTransition, phase: CustomPhaseName, key: CustomChannel | 'ms', v: number): CustomNoteTransition   // Đổi một ô số của một pha; giá trị không hữu hạn bị bỏ, ngoài miền thì kẹp. Trả bản mới (không sửa bản vào).
+function setPhaseEase(c: CustomNoteTransition, phase: CustomPhaseName, ease: CustomNoteTransition['enter']['ease']): CustomNoteTransition
+interface PreviewFrame
+const previewLoop = (c: CustomNoteTransition) =>   // Chu kỳ lặp (giây) của xem trước với dữ liệu này.
+function previewFrame(c: CustomNoteTransition, time: number): PreviewFrame   // Khung xem trước tại `time` giây (lặp theo previewLoop). Thuần và tất định theo (dữ liệu, time).
+```
+
 #### `apps/web/src/lib/numberInput.ts`
 
 Đọc và bước giá trị cho ô nhập số dùng chung (REQ-UI-15). Hàm thuần, không phụ thuộc DOM; không dùng eval/Function.
@@ -4729,6 +4776,7 @@ type SpectrumOut
 - `apps/web/src/lib/masterClock.test.ts`
 - `apps/web/src/lib/menuPlacement.test.ts`
 - `apps/web/src/lib/notation.test.ts`
+- `apps/web/src/lib/noteTransitionEdit.test.ts`
 - `apps/web/src/lib/numberInput.test.ts`
 - `apps/web/src/lib/palette.test.ts`
 - `apps/web/src/lib/panelLayout.test.ts`
@@ -4770,6 +4818,7 @@ type SpectrumOut
 - `apps/web/test/confirmDialog.test.tsx`
 - `apps/web/test/exprOff.test.tsx`
 - `apps/web/test/frameTimeout.test.tsx`
+- `apps/web/test/noteTransitionEditor.test.tsx`
 - `apps/web/test/pianoRollLook.test.tsx`
 - `apps/web/test/sharePreset.test.tsx`
 - `apps/web/test/textStyles.test.tsx`
@@ -4834,4 +4883,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2208 ký hiệu công khai -->
+<!-- 11 thư mục src, 2229 ký hiệu công khai -->

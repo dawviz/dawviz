@@ -197,3 +197,45 @@ test('T-34d: lộ bằng mặt nạ — p theo easing, bỏ trường khi lộ h
   const ok = sanitizeScene({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [{ id: 'w', type: 'TEXT', layout: { x: 0, y: 0, width: 100, height: 50 }, properties: {}, motion: { enter: { effect: 'clock-wipe', sec: 1, ease: 'linear' }, exit: { effect: 'iris', sec: 1, ease: 'linear' }, loop: null } }] });
   assert.deepEqual(ok.warnings, []); assert.equal(ok.scene.widgets[0].motion?.enter?.effect, 'clock-wipe');
 });
+
+test('T-18 chuyển động nốt tự dựng: bốn pha cho đúng giá trị ở điểm cực, tất định, kênh xoay và pha kêu', async () => {
+  const { customToSpec, resolveNoteTransition, DEFAULT_CUSTOM_TRANSITION, CUSTOM_NEUTRAL } = await import('../src/index.ts');
+  const ph = (o: object) => ({ ms: 0, ease: 'linear', ...CUSTOM_NEUTRAL, ...o });
+  const c = { name: 'x', license: 'CC0-1.0', enter: ph({ ms: 500, scaleX: 0, dy: 2, opacity: 0 }), hit: ph({ ms: 200, scaleY: 2, rotate: 90 }), sustain: ph({ scaleY: 1.5 }), exit: ph({ ms: 400, opacity: 0, dx: 3 }) };
+  const sp = customToSpec(c); assert.equal(customToSpec(c), sp, 'nhớ theo đối tượng');
+  const at = (t: number, bp = 0) => noteFxAt(sp, 1, 2, t, bp).fx;
+  near(at(0.5).sx, 0); near(at(0.5).dy, 2); near(at(0.5).alpha, 0); near(at(0.75).sx, 0.5); near(at(0.75).dy, 1); near(at(1).sx, 1);
+  near(at(1).sy, 2); near(at(1).rot, 90); near(at(1.1).sy, 1.5); near(at(1.1).rot, 45); near(at(1.2).sy, 1);
+  near(at(1.5, 0.25).sy, 1.5, 1e-9); near(at(1.5, 0).sy, 1); near(at(1.5, 0.75).sy, 0.5, 1e-9);
+  near(at(2).alpha, 1); near(at(2.2).alpha, 0.5); near(at(2.2).dx, 1.5); near(at(3).alpha, 0); near(at(3).dx, 3);
+  assert.deepEqual(at(0.8, 0.3), at(0.8, 0.3)); assert.deepEqual(noteFxAt(sp, 1, 2, 1.3), noteFxAt(sp, 1, 2, 1.3));
+  assert.equal(resolveNoteTransition('none'), undefined); assert.equal(resolveNoteTransition('lạ'), undefined);
+  assert.equal(resolveNoteTransition('pop-in'), NOTE_TRANSITIONS['pop-in']); assert.equal(resolveNoteTransition('custom', c), sp);
+  assert.ok(resolveNoteTransition('custom'), 'thiếu dữ liệu → dùng mặc định'); assert.ok(DEFAULT_CUSTOM_TRANSITION.enter.ms > 0);
+  // xoay áp lên hộp nốt; không xoay thì không có khoá rotation
+  const box = { x: 0, y: 0, w: 10, h: 4, radius: 1, opacity: 1, glow: 0 };
+  assert.equal(applyNoteFx(box, at(1), 1).rotation, 90); assert.ok(!('rotation' in applyNoteFx(box, NOTE_TRANSITIONS.pulse && noteFxAt(NOTE_TRANSITIONS.pulse, 1, 2, 1).fx, 1)));
+});
+
+test('T-18 chuyển động nốt tự dựng: bộ đọc kẹp giá trị kèm cảnh báo, bỏ khoá lạ, easing sai về mặc định; scene giữ dữ liệu và tương thích bản cũ', async () => {
+  const { sanitizeCustomTransition, silentSanitizer, DEFAULT_CUSTOM_TRANSITION } = await import('../src/index.ts');
+  const warns: string[] = [], S = { ...silentSanitizer(), warn: (p: string) => { warns.push(p); }, num: (v: unknown, d: number, lo: number, hi: number, p: string) => { if (v === undefined) return d; if (typeof v !== 'number' || !Number.isFinite(v)) { warns.push(p); return d; } if (v < lo || v > hi) warns.push(p); return Math.min(hi, Math.max(lo, v)); } };
+  const r = sanitizeCustomTransition(S, { name: 'a', evil: 1, enter: { ms: 99999, ease: 'khong-co', scaleX: -3, rotate: 1e6, junk: 1 }, hit: { ease: { cubicBezier: [0.1, 0.2, 0.3, 0.4], x: 1 } }, exit: 5 }, 'p');
+  assert.equal(r.enter.ms, 3000); assert.equal(r.enter.scaleX, 0); assert.equal(r.enter.rotate, 720); assert.equal(r.enter.ease, DEFAULT_CUSTOM_TRANSITION.enter.ease);
+  assert.deepEqual(r.hit.ease, { cubicBezier: [0.1, 0.2, 0.3, 0.4] }); assert.ok(!('evil' in r) && !('junk' in r.enter));
+  assert.ok(warns.includes('p.enter.ms') && warns.includes('p.enter.scaleX') && warns.includes('p.enter.rotate') && warns.includes('p.exit'), warns.join());
+  assert.deepEqual(sanitizeCustomTransition(S, undefined, 'p'), DEFAULT_CUSTOM_TRANSITION);
+  const wd = (properties: object) => ({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [{ id: 'p', type: 'PIANO_ROLL', layout: { x: 0, y: 0, width: 600, height: 200 }, properties }] });
+  const props = (s: unknown) => (s as ReturnType<typeof sanitizeScene>).scene.widgets[0].properties as { transition: string; transitionCustom?: { hit: { scaleY: number } } };
+  const a = sanitizeScene(wd({ transition: 'custom', transitionCustom: { hit: { ms: 100, scaleY: 9 } } }));
+  assert.equal(props(a).transition, 'custom'); assert.equal(props(a).transitionCustom!.hit.scaleY, 4); assert.ok(a.warnings.some((x) => String((x.details as { path: string }).path).endsWith('transitionCustom.hit.scaleY')));
+  assert.ok(props(sanitizeScene(wd({ transition: 'custom' }))).transitionCustom, 'chọn custom mà thiếu dữ liệu → mặc định');
+  assert.ok(!('transitionCustom' in props(sanitizeScene(wd({ transition: 'pop-in' })))), 'bản cũ không có khoá mới');
+  assert.ok(props(sanitizeScene(wd({ transition: 'pop-in', transitionCustom: {} }))).transitionCustom, 'đổi sang template khác vẫn giữ dữ liệu để chọn lại');
+  // Piano Roll vẽ nốt xoay: có rotation ở hộp nốt khi pha hit đang chạy
+  const ast = synthAst(), index = buildIndex(ast.tracks, 10), n = ast.tracks[0].notes[0].startTimeSeconds;
+  const spec = customToSpecOf({ hit: { ms: 400, rotate: 45 } });
+  const rs = layoutPianoRoll(index, ast.tempoMap, n + 0.01, { width: 600, height: 200, windowSeconds: 4, playheadRatio: 0.3, pitchMin: 40, pitchMax: 90, transition: { spec, beatPhase: 0 } });
+  assert.ok(rs.some((x) => (x.rotation ?? 0) > 40));
+  function customToSpecOf(o: { hit: { ms: number; rotate: number } }) { return NOTE_TRANSITIONS.none && { ...NOTE_TRANSITIONS.none, hitSec: o.hit.ms / 1000, hit: { rot: o.hit.rotate }, hitEase: 'linear' as const }; }
+});

@@ -25,7 +25,7 @@ export interface PianoRollOptions {
   transition?: { spec: NoteTransitionSpec; beatPhase: number };
 }
 export interface NoteRect { id: string; trackId: string; x: number; y: number; w: number; h: number; color: string; brightness: number; active: boolean; velocity: number; /** giây bắt đầu của nốt */ start?: number; /** giây kết thúc của nốt (T-18 shatter) */ end?: number;
-  pitch: number; opacity: number; radius: number; glow: number; glowRadius: number; borderWidth: number; borderColor: string }
+  pitch: number; opacity: number; radius: number; glow: number; glowRadius: number; borderWidth: number; borderColor: string; /** Góc xoay quanh tâm (độ) của template tự dựng; vắng = 0. */ rotation?: number }
 
 /** Bề ngang tối thiểu (px) của mảnh nốt bị cắt ở biên trang (chế độ trang); hẹp hơn thì không vẽ. */
 export const MIN_CLIP_PX = 3;

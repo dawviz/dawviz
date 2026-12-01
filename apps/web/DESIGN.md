@@ -229,6 +229,9 @@ Thanh trượt luôn đi kèm ô số căn phải (REQ-UI-15, D-49): không thu�
 
 Mọi component dùng token màu qua lớp Tailwind (`bg-surface`, `text-muted`, `border-control`…), không màu cứng. Trạng thái chung: hover nền `surface-raised`, focus vòng 2 px `focus` (lệch 2 px, quy tắc chung trong `index.css`), tắt `opacity` 40–60% kèm con trỏ cấm.
 
+### Hộp tự dựng chuyển động nốt (`NoteTransitionEditor`)
+Hộp viền `line` bo 4 px trong mục Thiết lập của Piano Roll, chỉ hiện khi chọn Tuỳ chỉnh: khung xem trước (canvas 240×64, nền `surface-raised`, nốt tô theo màu `accent`), rồi bốn `fieldset` pha (tiêu đề 12 px đậm 500, đường kẻ `line` phân cách), mỗi pha lưới 2 cột gồm `NumberField` và `Select` dùng chung; không có màu hay cỡ riêng. Xem trước đứng yên khi hệ thống bật giảm chuyển động.
+
 ### Nút
 - **Nút chính** ("Export video"): nền `accent`, chữ `accent-text`, bo 4 px; hover là vòng `line-strong` cách 2 px, không làm nhạt nền.
 - **Nút phụ**: nền `surface-raised`, viền `line-control`, chữ 12 px đậm 500, cao 24 px; hover viền `line-strong`.

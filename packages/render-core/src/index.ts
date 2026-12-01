@@ -30,6 +30,7 @@ export * from './particles.ts';
 export * from './motion.ts';
 export * from './keyframes.ts';
 export * from './noteTransition.ts';
+export * from './noteTransitionCustom.ts';
 export * from './widgetMotion.ts';
 export * from './camera.ts';
 export * from './effects.ts';

@@ -26,7 +26,7 @@ test('scene: đóng gói kèm tài nguyên (băm), đọc lại đúng scene, t�
   const doc = JSON.parse(strFromU8(files['preset.json']));
   const schema = JSON.parse(fs.readFileSync(new URL('../../../../presets/schema/preset-pack.schema.json', import.meta.url), 'utf8'));
   for (const k of schema.required) assert.ok(k in doc, `thiếu ${k} theo preset-pack.schema.json`);
-  assert.deepEqual(schema.properties.kind.enum, ['scene', 'note-style', 'easing', 'particle', 'collection']);
+  assert.deepEqual(schema.properties.kind.enum, ['scene', 'note-style', 'easing', 'particle', 'note-transition', 'collection']);
   assert.deepEqual(schema.properties.license.enum, [...PRESET_LICENSES]);
   const r = await readPresetPack(zip);
   assert.equal(r.info.name, 'Neon dọc'); assert.equal(r.payload.kind, 'scene');
@@ -124,4 +124,22 @@ test('T-31: ảnh mà scene dùng nhưng gói không mang theo được báo ở
   assert.deepEqual(without.missingAssets, [id]);
   const withIt = await readPresetPack(await buildPresetPack(info, { kind: 'scene', scene: sc }, [{ name: 'logo.png', bytes: png }]));
   assert.deepEqual(withIt.missingAssets, []);
+});
+
+test('note-transition: đóng gói và đọc lại đúng, tên/giấy phép lấy từ vỏ gói, giá trị ngoài miền được kẹp kèm cảnh báo', async () => {
+  const { DEFAULT_CUSTOM_TRANSITION } = await import('@dawviz/render-core');
+  const tr = { ...DEFAULT_CUSTOM_TRANSITION, hit: { ...DEFAULT_CUSTOM_TRANSITION.hit, ms: 321, rotate: 30 } };
+  const zip = await buildPresetPack(info, { kind: 'note-transition', transition: tr });
+  const rd = await readPresetPack(zip);
+  assert.equal(rd.payload.kind, 'note-transition'); assert.deepEqual(rd.warnings, []);
+  const got = (rd.payload as { transition: typeof tr }).transition;
+  assert.equal(got.hit.ms, 321); assert.equal(got.hit.rotate, 30); assert.equal(got.name, info.name); assert.equal(got.license, info.license);
+  const files = unzipSync(zip), doc = JSON.parse(strFromU8(files['preset.json']));
+  assert.equal(doc.kind, 'note-transition'); assert.equal(doc.payload.transition.name, info.name);
+  doc.payload.transition.enter.ms = 1e9; doc.payload.transition.exit.ease = 'khong-co'; doc.payload.transition.zzz = 1;
+  const bad = await readPresetPack(zipSync({ ...files, 'preset.json': strToU8(JSON.stringify(doc)) }));
+  const t2 = (bad.payload as { transition: typeof tr & { zzz?: number } }).transition;
+  assert.equal(t2.enter.ms, 3000); assert.equal(t2.exit.ease, DEFAULT_CUSTOM_TRANSITION.exit.ease); assert.ok(!('zzz' in t2));
+  assert.ok(bad.warnings.length >= 2 && bad.warnings.every((w) => w.code === 'WARN_PRESET_VALUE'));
+  assert.equal(await code(buildPresetPack({ ...info, license: 'GPL' }, { kind: 'note-transition', transition: tr })), 'ERR_PRESET_LICENSE');
 });
