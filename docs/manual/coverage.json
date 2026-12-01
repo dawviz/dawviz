@@ -141,11 +141,11 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "2b0cb21caf80",
-      "viHash": "a5854a2b4b61",
-      "enHash": "3eda39b7ea0a",
+      "uiHash": "9cec7a251ec5",
+      "viHash": "63dc8119b4f9",
+      "enHash": "55b0a06eccf8",
       "coverHashes": {
-        "apps/web/src/components/Editor.tsx": "4324f2f7ea9e",
+        "apps/web/src/components/Editor.tsx": "48b8febb20c7",
         "apps/web/src/components/EditorOverlay.tsx": "6637611f3304",
         "apps/web/src/components/StylePanel.tsx": "55d0edc82a8d",
         "locales/en.json#web.editor.": "be9a5adb13f9",
@@ -156,7 +156,7 @@
         "apps/web/src/components/TextPanel.tsx": "b34cb7993b1e",
         "locales/en.json#web.text.": "078c1ecc2e8e",
         "apps/web/src/components/WidgetSettings.tsx": "5cc71cf042c0",
-        "locales/en.json#web.ws.": "7751094fe6d3",
+        "locales/en.json#web.ws.": "454f4e2a8a1c",
         "apps/web/src/components/TimeSections.tsx": "aa30f2bb1dd2",
         "apps/web/src/components/TimeField.tsx": "4627c46c0bf7",
         "locales/en.json#web.vis.": "97d170e1550e",
@@ -205,9 +205,9 @@
         "apps/web/src/lib/presetPack.ts",
         "locales/en.json#web.share."
       ],
-      "uiHash": "943a7f0fd896",
-      "viHash": "b6453a50a2ae",
-      "enHash": "6cea00f683ea",
+      "uiHash": "3ca1300dbb4b",
+      "viHash": "39a35bd1a38c",
+      "enHash": "3688574eb9de",
       "coverHashes": {
         "apps/web/src/components/ThemeSelect.tsx": "59f8201a72ab",
         "apps/web/src/components/VideoStyles.tsx": "1827d4bbb847",
@@ -220,7 +220,7 @@
         "locales/en.json#web.latency.": "fcb231e3ca77",
         "apps/web/src/lib/session.ts": "47a9a04d5209",
         "apps/web/src/lib/assetsRuntime.ts": "1175970574d8",
-        "apps/web/src/lib/presetPack.ts": "9c7797ccfd27",
+        "apps/web/src/lib/presetPack.ts": "d46737af16ad",
         "locales/en.json#web.share.": "f17d0658590c"
       }
     },
@@ -238,7 +238,7 @@
         "apps/web/src/components/LayerTimeline.tsx",
         "apps/web/src/components/DrawLayer.tsx"
       ],
-      "uiHash": "5abd080d4b66",
+      "uiHash": "a616c8dcbedc",
       "viHash": "6a77e5d9e89c",
       "enHash": "3c76fe09c67d",
       "coverHashes": {
@@ -246,7 +246,7 @@
         "apps/web/src/lib/undoKeys.ts": "07c2c99f5cf4",
         "apps/web/src/components/EditorOverlay.tsx": "6637611f3304",
         "apps/web/src/lib/numberInput.ts": "8e27c53523c3",
-        "apps/web/src/components/Editor.tsx": "4324f2f7ea9e",
+        "apps/web/src/components/Editor.tsx": "48b8febb20c7",
         "apps/web/src/components/KeyframeTimeline.tsx": "82277bf7d57f",
         "apps/web/src/components/Splitter.tsx": "7ae82f8548cb",
         "apps/web/src/components/LayerTimeline.tsx": "b32a4c580ad5",
@@ -296,12 +296,12 @@
         "locales/en.json#web.widget.",
         "locales/en.json#web.tonic."
       ],
-      "uiHash": "813047cf369b",
+      "uiHash": "b6768d7b547c",
       "viHash": "216c8437a483",
       "enHash": "5724e204947a",
       "coverHashes": {
         "apps/web/src/components/WidgetSettings.tsx": "5cc71cf042c0",
-        "locales/en.json#web.ws.": "7751094fe6d3",
+        "locales/en.json#web.ws.": "454f4e2a8a1c",
         "locales/en.json#web.widget.": "331b9b16accd",
         "locales/en.json#web.tonic.": "2b1a6b41c82b"
       }
@@ -316,13 +316,13 @@
         "locales/en.json#warn.WARN_NOTATION",
         "locales/en.json#web.export.notationPending"
       ],
-      "uiHash": "480d7903b406",
-      "viHash": "e074ad77607b",
-      "enHash": "74b1968e5e92",
+      "uiHash": "b572022e2a91",
+      "viHash": "964b0d178ccb",
+      "enHash": "f8ef0be8a0f5",
       "coverHashes": {
         "apps/web/src/lib/notation/useNotation.ts": "290dfa874581",
-        "packages/render-core/src/notation/widget.ts": "55455bcdb6ba",
-        "locales/en.json#web.ws.nt": "675ea9ac4253",
+        "packages/render-core/src/notation/widget.ts": "27a13fea6bba",
+        "locales/en.json#web.ws.nt": "cc022ce052d0",
         "locales/en.json#warn.WARN_NOTATION": "a54d2c6c5a70",
         "locales/en.json#web.export.notationPending": "8d3b9fd42ea6"
       }
