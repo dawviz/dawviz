@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { unzipSync, strFromU8 } from 'fflate';
-import { dirSink, estimatePngBytes, pngName, safeBase, vp9AlphaSupported, wavBytes, zipSink } from './pngSequence.ts';
+import { dirSink, estimatePngBytes, pngName, safeBase, vp9AlphaSupported, vp9AlphaUsable, wavBytes, zipSink } from './pngSequence.ts';
 
 test('tên tệp: đếm từ 1, đủ chữ số (tối thiểu 6); tên gốc an toàn', () => {
   assert.equal(pngName('bai', 0, 10), 'bai_000001.png');
@@ -42,4 +42,40 @@ test('phát hiện VP9 alpha: theo isConfigSupported; không có VideoEncoder ho
   assert.equal(await vp9AlphaSupported(1920, 1080, { isConfigSupported: async (c) => ({ supported: (c as { alpha?: string }).alpha === 'keep' }) }), true);
   assert.equal(await vp9AlphaSupported(1920, 1080, { isConfigSupported: async () => { throw new Error('x'); } }), false);
   assert.equal(await vp9AlphaSupported(1920, 1080, { isConfigSupported: async () => ({}) }), false);
+});
+
+type FakeEnc = NonNullable<Parameters<typeof vp9AlphaUsable>[2]>['Encoder'];
+/** Bộ mã hoá giả: `supported` do ca thử quy định; `alphaBytes` > 0 thì gói đầu ra mang alphaSideData. */
+function fakeEncoder(o: { supported: boolean; alphaBytes?: number; configureThrows?: boolean; hang?: boolean }) {
+  const log = { closed: 0, frameClosed: 0, cfg: null as null | { alpha?: string; codec?: string } };
+  class E {
+    static isConfigSupported = async (c: object) => { log.cfg = c as { alpha?: string; codec?: string }; return { supported: o.supported }; };
+    out: (c: unknown, m?: { alphaSideData?: { byteLength: number } }) => void;
+    constructor(init: { output: E['out']; error(e: Error): void }) { this.out = init.output; }
+    configure() { if (o.configureThrows) throw new Error('Alpha encoding is not currently supported.'); }
+    encode() { this.out({}, o.alphaBytes ? { alphaSideData: { byteLength: o.alphaBytes } } : {}); }
+    flush() { return o.hang ? new Promise<void>(() => {}) : Promise.resolve(); }
+    close() { log.closed++; }
+  }
+  return { Encoder: E as unknown as FakeEnc, log, makeFrame: () => ({ close: () => { log.frameClosed++; } }) };
+}
+
+test('dò VP9 alpha bằng mã hoá thật: chỉ true khi gói có alphaSideData (ca Chrome, Firefox, hợp lệ, lỗi, treo)', async () => {
+  // Chrome 157/159: isConfigSupported false
+  const chrome = fakeEncoder({ supported: false });
+  assert.equal(await vp9AlphaUsable(1920, 1080, chrome), false);
+  assert.equal(chrome.log.cfg?.alpha, 'keep'); assert.equal(chrome.log.cfg?.codec, 'vp09.00.10.08');
+  // Chrome khi cố tình configure: ném lỗi → false, vẫn dọn
+  const ex = fakeEncoder({ supported: true, configureThrows: true });
+  assert.equal(await vp9AlphaUsable(1920, 1080, ex), false); assert.equal(ex.log.closed, 1);
+  // Firefox 159: báo supported nhưng không phát alpha → false
+  const ff = fakeEncoder({ supported: true });
+  assert.equal(await vp9AlphaUsable(1920, 1080, ff), false); assert.equal(ff.log.frameClosed, 1); assert.equal(ff.log.closed, 1);
+  // Trình duyệt thật sự hỗ trợ
+  const ok = fakeEncoder({ supported: true, alphaBytes: 120 });
+  assert.equal(await vp9AlphaUsable(1920, 1080, ok), true); assert.equal(ok.log.frameClosed, 1); assert.equal(ok.log.closed, 1);
+  // Treo → quá hạn → false
+  assert.equal(await vp9AlphaUsable(640, 360, fakeEncoder({ supported: true, alphaBytes: 1, hang: true }), 20), false);
+  // Không có VideoEncoder (node) → false
+  assert.equal(await vp9AlphaUsable(640, 360), false);
 });
