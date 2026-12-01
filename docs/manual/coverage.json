@@ -357,7 +357,7 @@
         "apps/web/src/lib/animateFields.ts",
         "packages/render-core/src/parenting.ts"
       ],
-      "uiHash": "648a08650a2d",
+      "uiHash": "4ca819e01e0c",
       "viHash": "ca5fa9ea2d94",
       "enHash": "8ef7ff6ce243",
       "coverHashes": {
@@ -370,7 +370,7 @@
         "packages/render-core/src/noteTransition.ts": "1d3201dee71a",
         "locales/en.json#web.motion.": "94c102d691fc",
         "locales/en.json#web.ws.pianoTransition": "6854e00bf28f",
-        "packages/render-core/src/animation.ts": "1fe7e0df84af",
+        "packages/render-core/src/animation.ts": "0bcc938e9a86",
         "locales/en.json#web.anim.": "77fabb513347",
         "apps/web/src/components/KeyframeTimeline.tsx": "82277bf7d57f",
         "apps/web/src/components/AnimationInspector.tsx": "2994e9d6fe01",
