@@ -141,7 +141,7 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "5dbe4e91fa2a",
+      "uiHash": "90ee87259419",
       "viHash": "25be5c25d05c",
       "enHash": "936edfd5619e",
       "coverHashes": {
@@ -156,7 +156,7 @@
         "apps/web/src/components/TextPanel.tsx": "b34cb7993b1e",
         "locales/en.json#web.text.": "078c1ecc2e8e",
         "apps/web/src/components/WidgetSettings.tsx": "e78887263918",
-        "locales/en.json#web.ws.": "778faf8b3ba5",
+        "locales/en.json#web.ws.": "3eb641fcf599",
         "apps/web/src/components/TimeSections.tsx": "aa30f2bb1dd2",
         "apps/web/src/components/TimeField.tsx": "4627c46c0bf7",
         "locales/en.json#web.vis.": "97d170e1550e",
@@ -296,12 +296,12 @@
         "locales/en.json#web.widget.",
         "locales/en.json#web.tonic."
       ],
-      "uiHash": "d5514a541622",
+      "uiHash": "d8234c89ade2",
       "viHash": "216c8437a483",
       "enHash": "5724e204947a",
       "coverHashes": {
         "apps/web/src/components/WidgetSettings.tsx": "e78887263918",
-        "locales/en.json#web.ws.": "778faf8b3ba5",
+        "locales/en.json#web.ws.": "3eb641fcf599",
         "locales/en.json#web.widget.": "331b9b16accd",
         "locales/en.json#web.tonic.": "2b1a6b41c82b"
       }
@@ -316,13 +316,13 @@
         "locales/en.json#warn.WARN_NOTATION",
         "locales/en.json#web.export.notationPending"
       ],
-      "uiHash": "76f1e5145567",
-      "viHash": "1b3e886fa1e1",
-      "enHash": "8180075e9321",
+      "uiHash": "d942b1f18d43",
+      "viHash": "691b68f6147a",
+      "enHash": "ab93d9971c8c",
       "coverHashes": {
         "apps/web/src/lib/notation/useNotation.ts": "075b60f5a5f9",
-        "packages/render-core/src/notation/widget.ts": "67d3f8edf359",
-        "locales/en.json#web.ws.nt": "bdcac265335a",
+        "packages/render-core/src/notation/widget.ts": "255e2a2f29c8",
+        "locales/en.json#web.ws.nt": "cbbf62b32472",
         "locales/en.json#warn.WARN_NOTATION": "a54d2c6c5a70",
         "locales/en.json#web.export.notationPending": "8d3b9fd42ea6"
       }

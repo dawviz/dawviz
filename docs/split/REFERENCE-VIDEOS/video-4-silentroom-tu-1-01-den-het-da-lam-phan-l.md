@@ -5,7 +5,7 @@ section: "Video 4 (Silentroom, từ 1:01 đến hết): đã làm phần lớn"
 path: "Video 4 (Silentroom, từ 1:01 đến hết): đã làm phần lớn"
 chunk: video-4-silentroom-tu-1-01-den-het-da-lam-phan-l.md
 source_lines: 60-71
-source_sha1: 364c3cd8a1
+source_sha1: c9b51e9769
 ids: []
 ---
 ## Video 4 (Silentroom, từ 1:01 đến hết): đã làm phần lớn

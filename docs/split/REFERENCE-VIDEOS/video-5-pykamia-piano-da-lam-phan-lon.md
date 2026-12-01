@@ -5,7 +5,7 @@ section: "Video 5 (PYKAMIA, piano): đã làm phần lớn"
 path: "Video 5 (PYKAMIA, piano): đã làm phần lớn"
 chunk: video-5-pykamia-piano-da-lam-phan-lon.md
 source_lines: 72-91
-source_sha1: 364c3cd8a1
+source_sha1: c9b51e9769
 ids: []
 ---
 ## Video 5 (PYKAMIA, piano): đã làm phần lớn
@@ -14,7 +14,7 @@ Bản nhạc **hai khuông tách rời**: khuông trên (tay phải) màu vàng 
 
 `glow-score-scroll-16x9.json` làm bằng:
 
-- **Hai widget Bản nhạc**, mỗi cái gán một track (tay phải / tay trái), `splitPitch` ép mọi nốt vào một khuông, cắt bằng **mặt nạ lớp** (`matte`, chế độ `LUMA`) từ một hình chữ nhật: nửa trên cho khuông vàng, nửa dưới cho khuông tím. Hai widget dàn riêng nên cuộn độc lập như video.
+- **Hai widget Bản nhạc** chồng nhau trên mọi track, `splitPitch` 60, `staffView: TREBLE` (vàng) và `BASS` (tím): mỗi widget chỉ hiện một khuông trong cửa sổ dọc cố định nên bố cục không phụ thuộc tầm nốt của dự án (bản trước dùng mặt nạ cố định, hỏng với dự án thật). Hai khuông cuộn cùng nhịp (một bản dàn), chưa độc lập như video; mặt nạ `LUMA` chỉ dùng để làm mờ dòng kẻ bên phải vạch phát. Trên dự án lớn (BigProject4) nốt có thể tới vạch phát lệch khoảng 0,1–0,2 giây.
 - **Cuộn đều** (`layoutMode: SCROLL`, `scrollSpeed: STEADY`, lược đồ 0.14.0): bề rộng ô tỉ lệ thời lượng, một tốc độ không đổi, nốt tới vạch phát đúng lúc (lệch dưới 0,1 giây); `scrollAnchor: 0.375`.
 - **Viết tay** (`reveal: WRITE`, `writeMs: 120`) để nốt chỉ hiện khi tới lượt; mặt nạ `LUMA` có dải chuyển sáng → xám làm dòng kẻ bên phải vạch phát mờ đi; `glow` + `aura: STEADY` cho quầng sáng; `zoom` nhấp nhẹ ở nốt đang vang.
 - Hai widget gán track 0 (tay phải) và track 1 (tay trái); dự án khác thứ tự track thì đổi `assignedTrackIndices` (và `trackMappingMode: MANUAL`).
