@@ -21,7 +21,9 @@ The right-hand panel of Preview and Editor starts with **Find a setting… / Tì
 - **Video styles / Phong cách video** column (`video-styles`, each tile is a `role=radio`): click a tile to apply a style. When the playhead is inside a precomp, the tile applies to that precomp only.
 - **Add preset from file / Thêm preset từ tệp** (`preset-add`): pick a `.json` preset or `.dawviz-preset.zip`.
 - **Paste preset / Dán preset** (`preset-paste-open`): a text box (`preset-paste-text`) for the JSON you wrote, then **Add preset / Thêm preset** (`preset-paste-add`). Result text appears in `preset-status`; warnings and errors appear right below it.
-- **Song / Bài** section: **Load audio / Nạp âm thanh** (`audio-load`, input `audio-input`) for the mixed audio; **Offset** (`audio-offset`) shifts it in milliseconds.
+- **Song / Bài** section: **Load audio / Nạp âm thanh** (`audio-load`, input `audio-input`) for the mixed audio; **Offset** (`audio-offset`) shifts it in milliseconds. In Advanced mode the section body is folded by default into one summary line (`song-fold`, summary `song-fold-summary`: audio file name + offset); click it, or use `settings-search`, to reach the song facts, `audio-load` and `audio-offset`. Basic mode shows them directly.
+- Widget **Settings** section ends with **Reset whole widget / Đặt lại cả widget** (`reset-all`): sets every property of the selected widget back to its type defaults and drops the animation of those properties; id, name, layout, visible range, parent, tracks, effects and motion stay. One Undo step, no confirm dialog; disabled when already at defaults or the layer is locked.
+- The frame can shrink to about 200 px wide (was 280) so a 9:16 frame still shrinks when the Timeline or properties panel is widened.
 - Transport under the frame: play/pause (Space), the **Seek / Tua** slider and the time.
 
 ## Editor tab

@@ -72,6 +72,7 @@ import { mergeExtras, missingMidiLevel, type ExternalMidiInfo } from './lib/exte
 import { loadPref, savePref } from './lib/prefs.ts';
 import { usePref, DEFAULT_UI, sanitizeUi, type UiMode, type UiPrefs } from './lib/usePref.ts';
 import { ConfirmDialog } from './components/ConfirmDialog.tsx';
+import { SongFold } from './components/SongFold.tsx';
 import { SearchEmpty, SettingsSearchBox, SettingsSearchContext } from './components/SettingsSearch.tsx';
 import { createPlayback, usePlayback } from './lib/playback.ts';
 import { radioKeys, radioTab } from './lib/a11y.ts';
@@ -828,13 +829,14 @@ export function App() {
         {w.type === 'PARTICLES' && <div className="mb-2"><SharePreset kind="particle" defaultName={w.name ?? ''} onShare={shareKind({ kind: 'particle', properties: w.properties as Record<string, unknown> })} /></div>}
         <WidgetSettings widget={w} advanced={showAdv('settings')} disabled={locked} reference={reference} onProps={(patch) => erun((d) => Cmds.patchWidgetProps(d, w.id, patch))}
           tracks={loaded?.ast.tracks.map((t) => ({ index: t.index, name: t.name }))} onTracks={(mode, idx) => erun((d) => Cmds.setWidgetTracks(d, w.id, mode, idx))} onTrackRanges={(r) => erun((d) => Cmds.setWidgetTrackRanges(d, w.id, r))} lanes={laneChoices}
-          onAnimate={(path, a) => erun((d) => Cmds.editWidgetAnimation(d, { [w.id]: { animate: { [path]: a } } }))} />
+          onAnimate={(path, a) => erun((d) => Cmds.editWidgetAnimation(d, { [w.id]: { animate: { [path]: a } } }))}
+          onResetAll={() => erun((d) => Cmds.resetWidgetProps(d, w.id))} atDefaults={Cmds.widgetAtDefaults(edoc.scene, w)} />
       </InspectorSection>
     );
   };
   const sections: Record<'song' | 'tracks', (n: number) => React.ReactNode> = loaded && trackProps ? {
-    song: (n) => (
-      <InspectorSection key="song" n={n} id="song" title={i18n.t('web.section.song')} more={audio ? more('song', offsetMs !== 0) : undefined}>
+    song: (n) => {
+      const body = (<>
         <Facts rows={[
           [i18n.t('web.song.file'), <span title={loaded.name}>{loaded.name}</span>],
           ...(advanced ? [[i18n.t('web.song.format'), loaded.format] as [string, React.ReactNode]] : []),
@@ -859,8 +861,14 @@ export function App() {
         })()}
         <AudioPanel audio={audio ? { name: audio.name, durationSec: audio.durationSec } : null} busy={audioBusy} offsetMs={offsetMs} showOffset={showAdv('song')}
           onLoad={onLoadAudio} onRemove={dropAudio} onOffset={(ms) => run((d) => Cmds.setAudioOffset(d, ms))} />
-      </InspectorSection>
-    ),
+      </>);
+      // Nâng cao: chi tiết bài gập lại, dòng tóm tắt chỉ tên tệp âm thanh và độ lệch (1.0). Cơ bản giữ nguyên.
+      return (
+        <InspectorSection key="song" n={n} id="song" title={i18n.t('web.section.song')} more={audio ? more('song', offsetMs !== 0) : undefined}>
+          {advanced ? <SongFold key={loaded.name} audioName={audio?.name ?? null} offsetMs={offsetMs}>{body}</SongFold> : body}
+        </InspectorSection>
+      );
+    },
     tracks: (n) => (
       <InspectorSection key="tracks" n={n} id="tracks" title={`${i18n.t('web.section.tracks')} · ${i18n.number(loaded.ast.tracks.length)}`} more={more('tracks', tracksEdited)}>
         <TrackLayoutBar value={trackLayout} onChange={setTrackLayout} count={loaded.ast.tracks.length} reference={TRACK_LAYOUT_DEFAULT} />

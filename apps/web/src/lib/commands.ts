@@ -1,7 +1,7 @@
 // Tài liệu có hoàn tác và các lệnh (T-07, Technical Design §6.4). Hàm dựng lệnh nhận `doc` hiện tại để lấy giá trị "trước";
 // trả null khi không có gì đổi (không ghi mục lịch sử rỗng). `redo`/`undo` là hàm thuần trên Doc bất biến.
 import type { Animation, TrackRange, BrightnessConfig, CompSpec, NoteNaming, WidgetMotion, NoteStyle, KeyboardStyle, PianoRollProps, Phase, SceneDocument, TextRef, TextStyleSet, WidgetLayout, WidgetSpec, WidgetVisibility } from '@dawviz/render-core';
-import { ASPECTS, BLEND_MODES, isNeutralEffects, type CameraSpec, type WidgetEffects, DEFAULT_BACKGROUND, MATTE_MODES, hasMotion, matteCandidates, widgetDefaults, type BackgroundImageSpec, type BlendMode, type WidgetMatte } from '@dawviz/render-core';
+import { ASPECTS, BLEND_MODES, isNeutralEffects, type CameraSpec, type WidgetEffects, DEFAULT_BACKGROUND, MATTE_MODES, hasMotion, matteCandidates, widgetDefaults, notationInkFor, type BackgroundImageSpec, type BlendMode, type WidgetMatte } from '@dawviz/render-core';
 import type { Command } from './store.ts';
 import { clampOffsetMs } from './audioMap.ts';
 import { sceneForStyle, videoStyleBase, videoStyleKeyboard, withTrackOverrides } from './videoScenes.ts';
@@ -245,6 +245,35 @@ export const patchWidgetProps = (d: Doc, widgetId: string, patch: Record<string,
   if (!w) return null;
   const get = (x: Doc) => x.scene.widgets.find((q) => q.id === widgetId)!.properties;
   return slice(d, 'patchWidgetProps', 'web.cmd.widgetProps', get, (x, v) => withWidget(x, widgetId, (q) => ({ ...q, properties: v })), { ...(w.properties as object), ...patch }, `prop:${widgetId}:${Object.keys(patch).join(',')}`, { widget: widgetId });
+};
+/** Thuộc tính mặc định của loại widget này trong scene hiện tại (Bản nhạc: mực theo màu nền khung, như lúc thêm mới). */
+export const widgetResetProps = (scene: SceneDocument, w: WidgetSpec): Record<string, unknown> => {
+  const props = widgetDefaults(w.type);
+  if (w.type === 'NOTATION') Object.assign(props, notationInkFor(scene.canvas.backgroundColor));
+  return props;
+};
+/** Khoá hoạt hình thuộc về bố cục/độ đục/hiệu ứng lớp: "Đặt lại cả widget" giữ lại; mọi khoá khác là hoạt hình của thuộc tính riêng của loại widget. */
+const keepsOnReset = (k: string) => k.startsWith('layout.') || k.startsWith('effects.') || k === 'opacity' || k === 'scale';
+/** Widget đã ở mặc định của loại (thuộc tính bằng mặc định và không còn hoạt hình thuộc tính): nút "Đặt lại cả widget" tắt. */
+export const widgetAtDefaults = (scene: SceneDocument, w: WidgetSpec): boolean =>
+  same(w.properties, widgetResetProps(scene, w)) && !Object.keys(w.animate ?? {}).some((k) => !keepsOnReset(k));
+/**
+ * "Đặt lại cả widget" (1.0): đưa MỌI thuộc tính riêng của widget về mặc định của loại, bỏ hoạt hình của các thuộc tính đó và lấy mặc định làm mốc ↺.
+ * Giữ nguyên id, tên, bố cục/vị trí, khoảng hiển thị, widget cha, track gán, hiệu ứng lớp, mặt nạ, chuyển động. Một bước hoàn tác, không gộp.
+ */
+export const resetWidgetProps = (d: Doc, widgetId: string): Cmd | null => {
+  const w = d.scene.widgets.find((x) => x.id === widgetId);
+  if (!w) return null;
+  interface S { properties: unknown; animate?: Record<string, Animation>; ref?: Record<string, unknown> }
+  const get = (x: Doc): S => { const q = x.scene.widgets.find((y) => y.id === widgetId)!; return { properties: q.properties, animate: q.animate, ref: x.propsRef[widgetId] }; };
+  const set = (x: Doc, v: S): Doc => {
+    const y = withWidget(x, widgetId, (q) => { const { animate: _a, ...rest } = q; return { ...rest, properties: v.properties, ...(v.animate ? { animate: v.animate } : {}) }; });
+    const { [widgetId]: _r, ...others } = y.propsRef;
+    return { ...y, propsRef: v.ref ? { ...others, [widgetId]: v.ref } : others };
+  };
+  const kept = Object.fromEntries(Object.entries(w.animate ?? {}).filter(([k]) => keepsOnReset(k)));
+  const after: S = { properties: widgetResetProps(d.scene, w), animate: Object.keys(kept).length ? kept : undefined, ref: widgetResetProps(d.scene, w) };
+  return slice(d, 'resetWidgetProps', 'web.cmd.widgetReset', get, set, after, undefined, { widget: widgetId });
 };
 /**
  * Đổi ghi đè kiểu chữ của một chỗ chữ (T-72). `path` là thuộc tính vừa đổi: kéo/gõ liên tiếp cùng thuộc tính gộp một bước,
