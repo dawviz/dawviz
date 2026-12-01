@@ -4,8 +4,8 @@ doc_title: "Định hướng hình ảnh: khung preview và giao diện web"
 section: "3.4 Khối tránh (luôn dán cuối)"
 path: "3. Bộ prompt sinh ảnh giao diện web > 3.4 Khối tránh (luôn dán cuối)"
 chunk: 3-4-khoi-tranh-luon-dan-cuoi.md
-source_lines: 134-138
-source_sha1: c0a06c5317
+source_lines: 135-139
+source_sha1: 9e8e8cf680
 ids: []
 ---
 ### 3.4 Khối tránh (luôn dán cuối)

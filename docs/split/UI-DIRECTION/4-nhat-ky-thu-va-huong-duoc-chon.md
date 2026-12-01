@@ -4,8 +4,8 @@ doc_title: "Định hướng hình ảnh: khung preview và giao diện web"
 section: "4. Nhật ký thử và hướng được chọn"
 path: "4. Nhật ký thử và hướng được chọn"
 chunk: 4-nhat-ky-thu-va-huong-duoc-chon.md
-source_lines: 286-306
-source_sha1: c0a06c5317
+source_lines: 287-310
+source_sha1: 9e8e8cf680
 ids: [D-51, D-53, D-82]
 ---
 ## 4. Nhật ký thử và hướng được chọn
@@ -24,6 +24,9 @@ ids: [D-51, D-53, D-82]
 | 2026-11-13 | Vòng 2: F. Tạp chí chữ | Gemini | Chữ "PREVIEW"/"EDITOR" khổng lồ tốn khoảng 20% bề rộng mà không mang thông tin; công tắc "Theme/Basic" gây nhầm. | Trượt 4. Không chọn. |
 | 2026-11-13 | Vòng 2: thư viện 6 preset video | ChatGPT | Ý tưởng **duyệt preset bằng ảnh thu nhỏ** hay. Vẫn lọt nội dung ảnh tham chiếu (chim, núi), có nút cửa sổ hệ điều hành, và trộn lẫn theme app với preset video. | Giữ ý tưởng ảnh thu nhỏ cho cột Presets (mục 6). |
 | 2026-12-01 | (tham chiếu) thư viện thế giới của impeccable, 239 ảnh | impeccable | So ba phương án: tinh chỉnh D + A + E, chỉ làm Thư viện, thiết kế lại cả hai. Chủ dự án chọn thiết kế lại cả hai cho 1.1 (D-82). Loại các thế giới mang hình thiết bị (đồng hồ VU, bàn phần cứng, drum machine) vì thành đồ hoá trang trên màn hình thao tác, và nhóm poster/pop-culture vì phá mật độ. | Ứng viên ở mục 8.2; ảnh thử sinh theo prompt ở mục 8.4. |
+| 2026-12-01 | Vòng chọn hướng 1 (impeccable, lượt quay seed:ee1cf3d9033787e2) | impeccable | Lượt quay giao "Ấn bản khắc nhạc"; kèm Danh mục hãng đĩa, Bìa băng cassette, Ứng dụng tiêu dùng ấm, chuẩn thể loại; 4 hướng bị loại. Phác thảo HTML cho từng thẻ. | Chủ dự án quay lại. |
+| 2026-12-01 | Vòng chọn hướng 2 (quay lại lần 1) | impeccable | Lượt quay giao "Chương trình hoà nhạc Thuỵ Sĩ"; kèm Đĩa test pressing nhãn trắng, Datamatics đen trắng; 5 hướng bị loại. | Chủ dự án nhờ Gemini nhận xét và giữ 3 bản vào chung kết: Thuỵ Sĩ, Datamatics, Bìa băng cassette. |
+| 2026-12-01 | Chung kết | impeccable + Gemini | Ba bản sửa theo nhận xét: Thuỵ Sĩ thêm viền khung và tô đỏ phần đã phát; Datamatics dịu tương phản (#121212 / #E0E0E0), track gọn hơn, thêm một đỏ; Cassette có khay sân khấu và gáy cố định. | **Chọn Datamatics**, làm thêm bản nền trắng và các màn Chỉnh sửa, Thư viện, Cài đặt (mục 8.5). |
 
 **Hướng web được chọn (2026-11-13):** cấu trúc **D + A + E** (D-53), chi tiết ở mục 5.3 và bảng màu ở mục 5.4. Ảnh tham chiếu: tờ 2×2 của vòng 2 hướng D và tờ 2×2 cam có dấu cắt quanh preview ở lượt thử kế tiếp (cùng ngày). Lưu ý: mọi ảnh là ảnh AI minh hoạ hướng nhìn, **không phải giao diện hiện có** và có lỗi do mô hình sinh (biểu tượng lặp, nhãn méo, số vô lý); khi làm thật theo tài liệu, không theo từng chi tiết ảnh. Khi chọn, ghi ở đây: hướng, ảnh tham chiếu, bảng token (màu sáng/tối, phông display/nhãn/số, bán kính, độ dày kẻ, khoảng cách), rồi thêm quyết định `D-xx` vào BRD.
 

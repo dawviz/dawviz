@@ -56,7 +56,7 @@ Mục tiêu đo được (BRD §2): từ file DAW đến MP4 cho đoạn ≤ 60 
 - Riêng tư là cam kết sản phẩm: không gửi dữ liệu dự án lên server, không telemetry (BR-08, D-13).
 - Tài liệu dự án viết bằng tiếng Việt (D-46); giao diện ứng dụng đa ngôn ngữ.
 - Host trên tổ chức GitHub riêng của dự án (D-41).
-- **Nguồn sự thật về hình ảnh:** `docs/design/UI-DIRECTION.md` (mục 5.3 cấu trúc D + A + E, mục 5.4 token màu, mục 7 nguyên tắc) và BRD D-51…D-54. Khung preview mặc định "Bản in" (D-51) chỉ lấy ngôn ngữ trình bày từ ảnh tham chiếu, **không** dùng tên, bài hay nhận diện của kênh gốc. Giao diện web theo cấu trúc D + A + E (D-53) với bốn bảng màu dựng sẵn (Studio cam mặc định, Bản in đỏ, Đồng, Riso hồng), mỗi bảng có sáng và tối; thay đổi hướng hình ảnh phải sửa tài liệu đó và thêm quyết định `D-xx` vào BRD trước.
+- **Nguồn sự thật về hình ảnh:** `docs/design/UI-DIRECTION.md` (mục 5.3 cấu trúc D + A + E, mục 5.4 token màu, mục 7 nguyên tắc) và BRD D-51…D-54. Khung preview mặc định "Bản in" (D-51) chỉ lấy ngôn ngữ trình bày từ ảnh tham chiếu, **không** dùng tên, bài hay nhận diện của kênh gốc. Giao diện web bản 1.0 theo cấu trúc D + A + E (D-53) với bốn bảng màu dựng sẵn (Studio cam mặc định, Bản in đỏ, Đồng, Riso hồng), mỗi bảng có sáng và tối; từ bản 1.1 theo thế giới **Datamatics** (D-82, UI-DIRECTION mục 8.5: mã vạch nốt, một phông mono, một mực, một đỏ, nền tối và nền trắng) và giao diện 1.0 được giữ cố định ở `/app/1.0/` (D-83); thay đổi hướng hình ảnh phải sửa tài liệu đó và thêm quyết định `D-xx` vào BRD trước.
 
 ## Evidence on Hand
 

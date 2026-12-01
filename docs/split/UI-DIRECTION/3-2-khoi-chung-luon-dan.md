@@ -4,8 +4,8 @@ doc_title: "Định hướng hình ảnh: khung preview và giao diện web"
 section: "3.2 Khối chung (luôn dán)"
 path: "3. Bộ prompt sinh ảnh giao diện web > 3.2 Khối chung (luôn dán)"
 chunk: 3-2-khoi-chung-luon-dan.md
-source_lines: 88-101
-source_sha1: c0a06c5317
+source_lines: 89-102
+source_sha1: 9e8e8cf680
 ids: []
 ---
 ### 3.2 Khối chung (luôn dán)

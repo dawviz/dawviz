@@ -4,8 +4,8 @@ doc_title: "Định hướng hình ảnh: khung preview và giao diện web"
 section: "5.1 Quyết định"
 path: "5. Theme giao diện chỉ đổi màu (D-52) > 5.1 Quyết định"
 chunk: 5-1-quyet-dinh.md
-source_lines: 309-317
-source_sha1: c0a06c5317
+source_lines: 313-321
+source_sha1: 9e8e8cf680
 ids: [NFR-SEC-05, REQ-UI-10]
 ---
 ### 5.1 Quyết định

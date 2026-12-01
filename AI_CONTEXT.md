@@ -21,7 +21,7 @@ DAW Visualizer: trình duyệt đọc tệp dự án DAW (Ableton `.als/.alp`, R
 2. **Dẫn chiếu bằng ID** (`REQ-…`, `D-…`, `PD-…`, `AD-…`, `OI-…`, `SOI-…`, `AT-…`) thay vì chép lại nội dung. Không đổi số ID cũ; ID mới thêm ở cuối nhóm.
 3. **Mã và tài liệu đổi cùng lúc.** Đổi hành vi → cập nhật tài liệu gốc trong `docs/` (SRS → SDD/Technical Design → TDD; parser dùng bộ `PARSER-*`) → chạy `npm run docs:sync`. Không bao giờ sửa tay: `SKELETON.md`, khối mục lục bên dưới, `docs/split/**`.
 3a. **Hướng dẫn sử dụng đi cùng giao diện (D-59).** Thêm, bỏ, đổi tên hay đổi cách dùng một nút, ô, thẻ, phím tắt hoặc tính năng người dùng thấy → sửa trang tương ứng trong [docs/manual/](docs/manual/README.md) **và** bản tiếng Anh `docs/manual/en/` trong cùng lần sửa; tính năng mới chưa có trang thì thêm mục (và thêm vào menu `scripts/docs-site/config.json`). Gọi đúng tên nút như trên màn hình, câu ngắn, không từ kỹ thuật. Không đưa đoạn hướng dẫn lên giao diện (chỉ cảnh báo, thông báo theo tình huống, chú thích khi rê chuột). Ghi vào báo cáo cuối phiên trang nào đã sửa, hoặc vì sao không cần sửa. `npm run docs:check` tự báo trang có thể đã cũ theo `docs/manual/coverage.json` (tệp giao diện + nhóm chuỗi mà mỗi trang mô tả): sửa trang cả hai thứ tiếng rồi `npm run docs:sync` (tự ghi nhận); trang vẫn đúng thì `node scripts/sync-docs.mjs --manual-ok <trang>`. Thêm trang mới thì thêm mục vào `coverage.json`.
-3b. **Giao diện theo hệ thiết kế.** Trước khi thêm hoặc sửa bất kỳ thành phần giao diện nào trong `apps/web` (panel, inspector, nút, ô nhập, bố cục), đọc `apps/web/DESIGN.md`: token màu, quy tắc có tên (One Signal, No-Shadow-Card, 24-Pixel Hit, Long-String…) và mục Components. Dùng lại component và lớp sẵn có thay vì tự đặt cỡ, màu, bo góc riêng; khi hai nơi lệch nhau thì [UI-DIRECTION](docs/design/UI-DIRECTION.md) và BRD thắng. Thêm component hoặc mẫu bố cục mới → cập nhật DESIGN.md (mục Components/Layout) trong cùng lần sửa. Bản 1.1 thiết kế lại toàn bộ giao diện và màn hình Thư viện (D-82, T-160); trước khi hướng mới được chốt, DESIGN.md hiện hành vẫn là chuẩn.
+3b. **Giao diện theo hệ thiết kế.** Trước khi thêm hoặc sửa bất kỳ thành phần giao diện nào trong `apps/web` (panel, inspector, nút, ô nhập, bố cục), đọc `apps/web/DESIGN.md`: token màu, quy tắc có tên (One Signal, No-Shadow-Card, 24-Pixel Hit, Long-String…) và mục Components. Dùng lại component và lớp sẵn có thay vì tự đặt cỡ, màu, bo góc riêng; khi hai nơi lệch nhau thì [UI-DIRECTION](docs/design/UI-DIRECTION.md) và BRD thắng. Thêm component hoặc mẫu bố cục mới → cập nhật DESIGN.md (mục Components/Layout) trong cùng lần sửa. Bản 1.1 thiết kế lại toàn bộ giao diện và màn hình Thư viện theo thế giới Datamatics (D-82, T-160, UI-DIRECTION §8.5; hợp đồng hướng đi ở `apps/web/.impeccable/surfaces/src-app-tsx.md`); đến khi dựng xong và DESIGN.md được viết lại, DESIGN.md hiện hành vẫn là chuẩn.
 4. **Không đoán điều chưa kiểm.** Mục `[VERIFY]`/`[PROVISIONAL]` giữ nguyên nhãn; muốn đổi cần dữ liệu thật hoặc quyết định của người dùng. Không "sửa" giới hạn đã chốt (ARCHITECTURE §6, PROGRESS §2) mà không xin ý kiến.
 5. **Tính tất định của Render Core.** Không `Date`, `performance`, `Math.random`, `requestAnimationFrame` trong `packages/render-core`; kết quả chỉ phụ thuộc `(scene, derived, ast, t, scale)`.
 6. **Parser ném lỗi có mã.** Chỉ `DawParseError{code}` và cảnh báo `{code, message, details?}`; không để mất dữ liệu thầm lặng (mọi thứ bỏ qua đều có `WARN_*`).
@@ -85,14 +85,14 @@ node plugins/dawviz/skills/dawviz/scripts/dawviz.mjs --help   # điều khiển 
 <!-- sync:begin docs-index -->
 <!-- Khối này do scripts/sync-docs.mjs sinh ra; đừng sửa tay. -->
 
-Có 28 tài liệu, 394 mảnh. Mỗi mục là **một tệp nhỏ**; chỉ mở mảnh cần dùng. Mọi heading (kể cả cấp thấp) và neo `#…`: [docs/split/HEADINGS.md](docs/split/HEADINGS.md). Tìm nhanh: `node scripts/sync-docs.mjs --find "từ khóa"`.
+Có 28 tài liệu, 399 mảnh. Mỗi mục là **một tệp nhỏ**; chỉ mở mảnh cần dùng. Mọi heading (kể cả cấp thấp) và neo `#…`: [docs/split/HEADINGS.md](docs/split/HEADINGS.md). Tìm nhanh: `node scripts/sync-docs.mjs --find "từ khóa"`.
 
 ### BRD.md — TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)
 
 Nguồn: `docs/product/BRD.md` · [thứ tự đọc](docs/split/BRD/_index.md)
 
 - [DỰ ÁN: TRÌNH TRỰC QUAN HÓA DỮ LIỆU DỰ ÁN ÂM NHẠC & XUẤT VIDEO TRÊN TRÌNH DUYỆT (BROWSER-BASED DAW VISUALIZER STUDIO)](docs/split/BRD/du-an-trinh-truc-quan-hoa-du-lieu-du-an-am-nhac.md) · 0.5k
-- [DỰ ÁN: TRÌNH TRỰC QUAN HÓA DỮ LIỆU DỰ ÁN ÂM NHẠC & XUẤT VIDEO TRÊN TRÌNH DUYỆT (BROWSER-BASED DAW VISUALIZER STUDIO) › Lịch sử phiên bản](docs/split/BRD/lich-su-phien-ban.md) · 5.9k
+- [DỰ ÁN: TRÌNH TRỰC QUAN HÓA DỮ LIỆU DỰ ÁN ÂM NHẠC & XUẤT VIDEO TRÊN TRÌNH DUYỆT (BROWSER-BASED DAW VISUALIZER STUDIO) › Lịch sử phiên bản](docs/split/BRD/lich-su-phien-ban.md) · 6.1k
 - [DỰ ÁN: TRÌNH TRỰC QUAN HÓA DỮ LIỆU DỰ ÁN ÂM NHẠC & XUẤT VIDEO TRÊN TRÌNH DUYỆT (BROWSER-BASED DAW VISUALIZER STUDIO) › Quy ước nhãn trong tài liệu](docs/split/BRD/quy-uoc-nhan-trong-tai-lieu.md) · 0.4k
 - [1. THÔNG TIN CHUNG & BỐI CẢNH DỰ ÁN](docs/split/BRD/1-thong-tin-chung-boi-canh-du-an.md) · 1.8k
 - [2. MỤC TIÊU KINH DOANH, CHỈ SỐ ĐO LƯỜNG & YÊU CẦU NGHIỆP VỤ](docs/split/BRD/2-muc-tieu-kinh-doanh-chi-so-do-luong-yeu-cau-ng.md) · 4.8k
@@ -103,7 +103,7 @@ Nguồn: `docs/product/BRD.md` · [thứ tự đọc](docs/split/BRD/_index.md)
 - [4. PHẠM VI DỰ ÁN (PROJECT SCOPE) › 4.2. Ngoài phạm vi phiên bản 1.0 (Out-of-Scope)](docs/split/BRD/4-2-ngoai-pham-vi-phien-ban-1-0-out-of-scope.md) · 1.2k
 - [5. PHÂN TÍCH RỦI RO & PHƯƠNG ÁN GIẢM THIỂU (RISK MANAGEMENT)](docs/split/BRD/5-phan-tich-rui-ro-phuong-an-giam-thieu-risk-man.md) · 4.3k
 - [6. GIẢ ĐỊNH (ASSUMPTIONS)](docs/split/BRD/6-gia-dinh-assumptions.md) · 0.6k
-- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](docs/split/BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 50.0k
+- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](docs/split/BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 51.2k
 - [8. CÁC VẤN ĐỀ CÒN MỞ (OPEN ISSUES)](docs/split/BRD/8-cac-van-de-con-mo-open-issues.md) · 8.1k
 
 ### SRS.md — ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)
@@ -358,7 +358,7 @@ Nguồn: `docs/design/REFERENCE-VIDEOS.md` · [thứ tự đọc](docs/split/REF
 
 Nguồn: `docs/design/UI-DIRECTION.md` · [thứ tự đọc](docs/split/UI-DIRECTION/_index.md)
 
-- [Định hướng hình ảnh: khung preview và giao diện web (mở đầu)](docs/split/UI-DIRECTION/dinh-huong-hinh-anh-khung-preview-va-giao-dien-w.md) · 2.5k
+- [Định hướng hình ảnh: khung preview và giao diện web (mở đầu)](docs/split/UI-DIRECTION/dinh-huong-hinh-anh-khung-preview-va-giao-dien-w.md) · 2.7k
 - [1. Khung preview: hướng "Bản in" 🟡 đã chốt hướng, chưa làm (D-51)](docs/split/UI-DIRECTION/1-khung-preview-huong-ban-in-da-chot-huong-chua.md) · 4.2k
 - [2. Giao diện web: vì sao đang trông "AI slop"](docs/split/UI-DIRECTION/2-giao-dien-web-vi-sao-dang-trong-ai-slop.md) · 1.5k
 - [3. Bộ prompt sinh ảnh giao diện web › 3.1 Cách dùng](docs/split/UI-DIRECTION/3-1-cach-dung.md) · 0.5k
@@ -369,14 +369,19 @@ Nguồn: `docs/design/UI-DIRECTION.md` · [thứ tự đọc](docs/split/UI-DIRE
 - [3. Bộ prompt sinh ảnh giao diện web › 3.6 Tiêu chí chọn](docs/split/UI-DIRECTION/3-6-tieu-chi-chon.md) · 0.6k
 - [3. Bộ prompt sinh ảnh giao diện web › 3.7 Khung bố cục chung (từ vòng 1, dùng cho vòng 2)](docs/split/UI-DIRECTION/3-7-khung-bo-cuc-chung-tu-vong-1-dung-cho-vong-2.md) · 1.6k
 - [3. Bộ prompt sinh ảnh giao diện web › 3.8 Prompt vòng 2 (dùng kèm tệp đính kèm)](docs/split/UI-DIRECTION/3-8-prompt-vong-2-dung-kem-tep-dinh-kem.md) · 9.8k
-- [4. Nhật ký thử và hướng được chọn](docs/split/UI-DIRECTION/4-nhat-ky-thu-va-huong-duoc-chon.md) · 3.9k
+- [4. Nhật ký thử và hướng được chọn](docs/split/UI-DIRECTION/4-nhat-ky-thu-va-huong-duoc-chon.md) · 4.8k
 - [5. Theme giao diện chỉ đổi màu (D-52) › 5.1 Quyết định](docs/split/UI-DIRECTION/5-1-quyet-dinh.md) · 0.8k
 - [5. Theme giao diện chỉ đổi màu (D-52) › 5.2 Bộ token (đề xuất, chốt khi làm)](docs/split/UI-DIRECTION/5-2-bo-token-de-xuat-chot-khi-lam.md) · 1.0k
 - [5. Theme giao diện chỉ đổi màu (D-52) › 5.3 Cấu trúc giao diện: D + A + E (D-53, đã chốt 2026-11-13)](docs/split/UI-DIRECTION/5-3-cau-truc-giao-dien-d-a-e-d-53-da-chot-2026-1.md) · 4.6k
 - [5. Theme giao diện chỉ đổi màu (D-52) › 5.4 Bảng màu dựng sẵn (đã kiểm AA, v0.5)](docs/split/UI-DIRECTION/5-4-bang-mau-dung-san-da-kiem-aa-v0-5.md) · 4.5k
 - [6. Việc tiếp theo đề xuất](docs/split/UI-DIRECTION/6-viec-tiep-theo-de-xuat.md) · 1.0k
 - [7. Nguyên tắc sản phẩm: trình dựng thật, mặc định đơn giản (D-54)](docs/split/UI-DIRECTION/7-nguyen-tac-san-pham-trinh-dung-that-mac-dinh-d.md) · 1.1k
-- [8. Thiết kế lại cho 1.1 (D-82)](docs/split/UI-DIRECTION/8-thiet-ke-lai-cho-1-1-d-82.md) · 4.7k
+- [8. Thiết kế lại cho 1.1 (D-82) › 8.1 Quyết định và phạm vi](docs/split/UI-DIRECTION/8-1-quyet-dinh-va-pham-vi.md) · 1.3k
+- [8. Thiết kế lại cho 1.1 (D-82) › 8.2 Ứng viên cho vòng chọn hướng](docs/split/UI-DIRECTION/8-2-ung-vien-cho-vong-chon-huong.md) · 1.9k
+- [8. Thiết kế lại cho 1.1 (D-82) › 8.3 Các bước (T-160)](docs/split/UI-DIRECTION/8-3-cac-buoc-t-160.md) · 0.9k
+- [8. Thiết kế lại cho 1.1 (D-82) › 8.4 Prompt sinh ảnh thử](docs/split/UI-DIRECTION/8-4-prompt-sinh-anh-thu.md) · 0.6k
+- [8. Thiết kế lại cho 1.1 (D-82) › 8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01)](docs/split/UI-DIRECTION/8-5-huong-da-chon-datamatics-chot-2026-12-01.md) · 3.1k
+- [8. Thiết kế lại cho 1.1 (D-82) › 8.6 Giao diện 1.0 (D-83)](docs/split/UI-DIRECTION/8-6-giao-dien-1-0-d-83.md) · 0.5k
 
 ### FIREFOX-FONT-SLOWDOWN.md — Firefox xuất chậm dần: điều tra và cách giảm nhẹ
 
