@@ -5,7 +5,7 @@ section: "Video tham chiếu: ý tưởng, mức tái hiện và lộ trình (m�
 path: "Video tham chiếu: ý tưởng, mức tái hiện và lộ trình (mở đầu)"
 chunk: video-tham-chieu-y-tuong-muc-tai-hien-va-lo-trin.md
 source_lines: 1-12
-source_sha1: 364c3cd8a1
+source_sha1: c9b51e9769
 ids: []
 ---
 # Video tham chiếu: ý tưởng, mức tái hiện và lộ trình

@@ -71,8 +71,8 @@
       "name": "Glow Score Scroll",
       "author": "DAW Visualizer",
       "license": "Apache-2.0",
-      "bytes": 9008,
-      "sha256": "35e910074bb5ffb428f6efebc8a6adf59a2f1209e9b298422286bd1602bb2c4b"
+      "bytes": 9025,
+      "sha256": "606c55a736f5b595e2887b8d021303b20545d558ddb08465769a5e363cda34bb"
     },
     {
       "path": "presets/scene/mirror-panels-16x9.json",

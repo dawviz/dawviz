@@ -29,6 +29,8 @@ export interface NotationProps {
   layoutMode: 'PAGES' | 'SCROLL';
   /** Chỉ SCROLL: FOLLOW (mặc định) = bản nhạc trượt theo từng nốt (làm trơn); STEADY = cuộn đều: engraver dàn bề rộng ô tỉ lệ thời lượng và bản nhạc chạy một tốc độ không đổi suốt bài. */
   scrollSpeed: 'FOLLOW' | 'STEADY';
+  /** Chỉ SCROLL (0.15.0): BOTH (mặc định) = cả hai khuông, khớp theo khoảng dọc thật của bản dựng; TREBLE / BASS = chỉ cửa sổ dọc cố định quanh khuông trên / khuông dưới (độc lập với tầm nốt của dự án), phần ngoài cửa sổ bị cắt bởi khung widget; dùng hai widget chồng nhau để tách hai khuông. */
+  staffView: 'BOTH' | 'TREBLE' | 'BASS';
   /** Chỉ SCROLL: vị trí vạch phát trên bề rộng widget (0,05–0,95). */
   scrollAnchor: number;
   /** Số ô mỗi hàng (0 = tự dàn theo bề rộng) và số hàng mỗi trang (chỉ PAGES). */
@@ -76,7 +78,7 @@ export interface NotationProps {
 
 export const DEFAULT_NOTATION: Readonly<NotationProps> = Object.freeze({
   division: 16, triplets: true, simplify: 1, splitPitch: 60, voices: 2, keyMode: 'AUTO', keyFifths: 0, keyMinor: false,
-  layoutMode: 'PAGES', scrollSpeed: 'FOLLOW', scrollAnchor: 0.3, barsPerSystem: 2, systemsPerPage: 1, musicFont: 'BRAVURA', measureNumbers: true, tempoMark: true, measureNumberSize: 1,
+  layoutMode: 'PAGES', scrollSpeed: 'FOLLOW', staffView: 'BOTH', scrollAnchor: 0.3, barsPerSystem: 2, systemsPerPage: 1, musicFont: 'BRAVURA', measureNumbers: true, tempoMark: true, measureNumberSize: 1,
   inkColor: '#e8ecf4', playedColor: '#8a93a8', activeColor: '#ffb347', colorMode: 'SOLID', upcomingOpacity: 1, playedOpacity: 0.7, staticOpacity: 1, opacity: 1,
   zoom: 1.35, zoomMode: 'PULSE', zoomMs: 350, glow: 0.6, glowSize: 2.5, glowMode: 'HALO',
   playhead: 'NONE', playheadColor: '#ffb347', playheadWidth: 2, rough: 0, boilFps: 0, seed: 1, align: 'CENTER', pageFadeMs: 250,
@@ -222,6 +224,8 @@ export function notationFit(lay: NotationLayout, W: number, H: number, pageH: nu
   const ty = (align === 'TOP' ? 0 : (H - boxH * s) / 2) - y0 * s;
   return { s, tx, ty };
 }
+/** Cửa sổ dọc (đơn vị trang của engraver: khuông trên có dòng kẻ ở y 70–110, khuông dưới ở 170–210) cho `staffView`; chừa chỗ cho dòng kẻ phụ. */
+export const STAFF_WINDOW: Partial<Record<NotationProps['staffView'], readonly [number, number]>> = { TREBLE: [-40, 140], BASS: [130, 290] };
 /** Cửa sổ làm trơn tốc độ cuộn (giây, nửa bề rộng). */
 export const SCROLL_SMOOTH_SEC = 0.35;
 
@@ -240,7 +244,7 @@ export function notationPrims(lay: NotationLayout, p: NotationProps, W: number, 
   // Cuộn: tỉ lệ theo chiều cao, vạch phát đứng yên ở scrollAnchor, bản nhạc trượt ngang; chỉ phần tử trong khung nhìn được vẽ.
   let vis0 = -Infinity, vis1 = Infinity;
   if (scroll) {
-    const [y0, y1] = layoutExtentY(lay);
+    const [ey0, ey1] = layoutExtentY(lay), [y0, y1] = STAFF_WINDOW[p.staffView] ?? [ey0, ey1];
     s = H / Math.max(1, y1 - y0); ty = -y0 * s;
     tx = W * p.scrollAnchor - (page.systems[0] ? (p.scrollSpeed === 'STEADY' ? systemXSteady(page.systems[0], t) : systemXSmooth(page.systems[0], t, SCROLL_SMOOTH_SEC)) : 0) * s;
     vis0 = (-tx) / s - 30; vis1 = (W - tx) / s + 30;

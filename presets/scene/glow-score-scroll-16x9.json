@@ -107,9 +107,9 @@
       "visible": true,
       "layout": {
         "x": 0,
-        "y": 0,
+        "y": 30,
         "width": 1920,
-        "height": 380,
+        "height": 450,
         "rotation": 0,
         "anchor": {
           "x": 0.5,
@@ -158,9 +158,9 @@
       "visible": true,
       "layout": {
         "x": 0,
-        "y": 380,
+        "y": 424,
         "width": 1920,
-        "height": 700,
+        "height": 400,
         "rotation": 0,
         "anchor": {
           "x": 0.5,
@@ -209,24 +209,22 @@
       "visible": true,
       "layout": {
         "x": 0,
-        "y": 150,
+        "y": 30,
         "width": 1920,
-        "height": 520,
+        "height": 450,
         "rotation": 0,
         "anchor": {
           "x": 0.5,
           "y": 0.5
         }
       },
-      "trackMappingMode": "MANUAL",
-      "assignedTrackIndices": [
-        0
-      ],
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
       "properties": {
         "division": 16,
         "triplets": true,
         "simplify": 1,
-        "splitPitch": 21,
+        "splitPitch": 60,
         "voices": 1,
         "keyMode": "AUTO",
         "barsPerSystem": 2,
@@ -256,7 +254,8 @@
         "auraGlow": 0.4,
         "auraColor": "#f6d98c",
         "reveal": "WRITE",
-        "writeMs": 120
+        "writeMs": 20,
+        "staffView": "TREBLE"
       },
       "matte": {
         "layer": "mask-top",
@@ -270,24 +269,22 @@
       "visible": true,
       "layout": {
         "x": 0,
-        "y": 150,
+        "y": 424,
         "width": 1920,
-        "height": 520,
+        "height": 400,
         "rotation": 0,
         "anchor": {
           "x": 0.5,
           "y": 0.5
         }
       },
-      "trackMappingMode": "MANUAL",
-      "assignedTrackIndices": [
-        1
-      ],
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
       "properties": {
         "division": 16,
         "triplets": true,
         "simplify": 1,
-        "splitPitch": 108,
+        "splitPitch": 60,
         "voices": 1,
         "keyMode": "AUTO",
         "barsPerSystem": 2,
@@ -317,7 +314,8 @@
         "auraGlow": 0.4,
         "auraColor": "#b9a4ff",
         "reveal": "WRITE",
-        "writeMs": 120
+        "writeMs": 20,
+        "staffView": "BASS"
       },
       "matte": {
         "layer": "mask-bottom",
