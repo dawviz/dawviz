@@ -3,22 +3,17 @@
 // hợp lệ (@dawviz/expr), không có URL ngoài, và dựng thử N khung bằng Render Core để đo ngân sách bước biểu thức và thời gian (cảnh báo, không chặn).
 // Gói .dawviz-preset.zip (checkPresetPack) dùng đúng bộ đọc của ứng dụng: băm, giấy phép, cỡ, magic bytes, SVG không mã chủ động/liên kết ngoài, cạnh ảnh (T-31).
 import path from 'node:path';
-import { sanitizeScene, sanitizeStyle, DEFAULT_NOTE_STYLE, layoutFrame, buildIndex, buildSceneHud, compileExpr, animatablePaths, SceneError } from '../../packages/render-core/src/index.ts';
+import fs from 'node:fs';
+import crypto from 'node:crypto';
+import { previewSampleAst, sanitizeScene, sanitizeStyle, DEFAULT_NOTE_STYLE, layoutFrame, buildIndex, buildSceneHud, compileExpr, animatablePaths, SceneError } from '../../packages/render-core/src/index.ts';
 
 /** Giấy phép SPDX được nhận (COMMUNITY-CONTENT §3–4): phân phối lại được. */
 export const ALLOWED_LICENSES = Object.freeze(['CC0-1.0', 'CC-BY-4.0', 'CC-BY-SA-4.0', 'MIT', 'Apache-2.0', 'OFL-1.1', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC']);
 export const LIMITS = Object.freeze({ noteStyleBytes: 16 * 1024, sceneBytes: 1024 * 1024, frames: 60, frameMsWarn: 50 });
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*\.json$/;
 
-/** AST tổng hợp nhỏ, tất định (4 track, 16 s) để dựng thử khung. */
-export function sampleAst() {
-  const tracks = [0, 1, 2, 3].map((k) => {
-    const notes = [];
-    for (let i = 0; i < 64; i++) { const st = i * 0.25 + k * 0.05, d = 0.2; notes.push({ id: `n${k}-${i}`, pitch: 48 + ((i * 7 + k * 5) % 36), pitchName: '', startTick: 0, durationTick: 0, endTick: 0, startTimeSeconds: st, durationSeconds: d, endTimeSeconds: st + d, velocity: 60 + ((i * 13) % 60) }); }
-    return { id: `t${k}`, index: k, name: `Track ${k + 1}`, color: ['#4488ff', '#ff8844', '#44cc88', '#cc44aa'][k], isMuted: false, isVisible: true, notes, pitchRange: { min: 48, max: 84 } };
-  });
-  return { meta: { title: 'Preset check', totalDurationSeconds: 16, totalTicks: 0, internalPPQ: 960 }, tempoMap: [{ tick: 0, timeSeconds: 0, bpm: 120, timeSigNumerator: 4, timeSigDenominator: 4 }], tracks, chordTimeline: [] };
-}
+/** AST tổng hợp (4 track, 16 s, có marker/lời/automation) để dựng thử khung: dùng chung với ảnh xem trước (Render Core: previewSampleAst). */
+export const sampleAst = previewSampleAst;
 
 /** Mọi URL trong chuỗi của tài liệu (preset không được trỏ ra ngoài). */
 function urls(v, out = []) {
@@ -112,6 +107,33 @@ export async function checkPresetPack(name, bytes, opts = {}) {
   // mà gói không mang theo là lỗi chặn; ở chế độ thường chỉ cảnh báo), và tài nguyên thừa không ai dùng là cảnh báo cho người duyệt.
   const missing = r.missingAssets ?? [];
   if (missing.length) (opts.community ? res.errors : res.warnings).push(`ảnh được dùng nhưng không có trong gói (${missing.length}): ${missing.map((m) => m.slice(0, 19)).join(', ')}`);
+  // Kiểm trùng băm tài nguyên (T-31): trùng nhau trong gói, và trùng với tài nguyên có sẵn (`opts.known` = Map băm → nhãn, xem knownAssetHashes): người duyệt nên bảo gói dùng lại bản có sẵn.
+  const hashes = r.assets.map((a) => ({ name: a.name, sha256: crypto.createHash('sha256').update(a.bytes).digest('hex') }));
+  const seen = new Map();
+  for (const h of hashes) {
+    if (seen.has(h.sha256)) res.warnings.push(`tài nguyên "${h.name}" trùng băm với "${seen.get(h.sha256)}" trong cùng gói (sha256:${h.sha256.slice(0, 12)}…)`);
+    else seen.set(h.sha256, h.name);
+    const known = opts.known?.get(h.sha256);
+    if (known) res.warnings.push(`tài nguyên "${h.name}" trùng băm với tài nguyên có sẵn: ${known} (sha256:${h.sha256.slice(0, 12)}…); nên dùng lại bản có sẵn`);
+  }
   res.ok = res.errors.length === 0;
-  return { ...res, stats: { ...res.stats, assets: r.assets.length } };
+  return { ...res, stats: { ...res.stats, assets: r.assets.length, assetHashes: hashes.map((h) => h.sha256) } };
+}
+
+/**
+ * Băm SHA-256 của mọi tài nguyên có sẵn dưới thư mục `dir` (tệp lẻ, và tài nguyên bên trong các gói `.dawviz-preset.zip`) → Map băm hex → nhãn (đường dẫn tương đối).
+ * Gói hỏng bị bỏ qua (chúng sẽ báo lỗi khi tự được kiểm). Thư mục không tồn tại → Map rỗng.
+ */
+export async function knownAssetHashes(dir) {
+  const out = new Map();
+  if (!fs.existsSync(dir)) return out;
+  const { readPresetPack } = await import('../../apps/web/src/lib/presetPack.ts');
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name)).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
+  for (const f of walk(dir)) {
+    const rel = path.relative(dir, f).split(path.sep).join('/'), bytes = fs.readFileSync(f);
+    if (/\.dawviz-preset\.zip$/i.test(f)) {
+      try { for (const a of (await readPresetPack(new Uint8Array(bytes))).assets) { const h = crypto.createHash('sha256').update(a.bytes).digest('hex'); if (!out.has(h)) out.set(h, `${rel} › ${a.name}`); } } catch { /* gói hỏng */ }
+    } else { const h = crypto.createHash('sha256').update(bytes).digest('hex'); if (!out.has(h)) out.set(h, rel); }
+  }
+  return out;
 }

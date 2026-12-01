@@ -5,7 +5,7 @@ section: "REQ-STORAGE-05: Tài nguyên của phiên"
 path: "3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40) > REQ-STORAGE-05: Tài nguyên của phiên"
 chunk: req-storage-05-tai-nguyen-cua-phien.md
 source_lines: 955-959
-source_sha1: 592ad6bde7
+source_sha1: 25b82ae17f
 ids: [ERR_ASSET_DECODE, ERR_ASSET_SESSION_FULL, ERR_ASSET_TOO_LARGE, ERR_ASSET_UNSAFE, ERR_ASSET_UNSUPPORTED, REQ-STORAGE-05, WARN_PRESET_UNSUPPORTED]
 ---
 #### REQ-STORAGE-05: Tài nguyên của phiên

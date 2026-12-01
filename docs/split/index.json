@@ -526,7 +526,7 @@
   },
   "SRS.md": {
    "title": "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)",
-   "sha1": "592ad6bde7",
+   "sha1": "25b82ae17f",
    "chunks": [
     {
      "n": 0,
@@ -2676,10 +2676,10 @@
       "9. PHỤ LỤC",
       "Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)"
      ],
-     "chars": 2187,
+     "chars": 2520,
      "lines": [
       1247,
-      1266
+      1268
      ],
      "ids": [
       "D-75",
@@ -2691,6 +2691,8 @@
       "WARN_PACK_NEWER_MINOR",
       "WARN_PACK_UNLISTED_FILE",
       "WARN_PRESET_ASSET_MISSING",
+      "WARN_PRESET_ASSET_NAME_CLASH",
+      "WARN_PRESET_ASSET_REUSED",
       "WARN_PRESET_MIGRATED",
       "WARN_PRESET_UNSAFE_KEY",
       "WARN_PRESET_UNSUPPORTED",
@@ -2710,8 +2712,8 @@
      ],
      "chars": 920,
      "lines": [
-      1267,
-      1277
+      1269,
+      1279
      ],
      "ids": [
       "D-79",
@@ -2733,8 +2735,8 @@
      ],
      "chars": 1759,
      "lines": [
-      1278,
-      1283
+      1280,
+      1285
      ],
      "ids": [
       "REQ-AUDIO-01",
@@ -2796,8 +2798,8 @@
      ],
      "chars": 2904,
      "lines": [
-      1284,
-      1315
+      1286,
+      1317
      ],
      "ids": [
       "D-20",
@@ -10491,6 +10493,12 @@
    "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"
   ],
   "WARN_PRESET_ASSET_MISSING": [
+   "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"
+  ],
+  "WARN_PRESET_ASSET_NAME_CLASH": [
+   "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"
+  ],
+  "WARN_PRESET_ASSET_REUSED": [
    "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"
   ],
   "WARN_PRESET_WIDGET_UNKNOWN": [

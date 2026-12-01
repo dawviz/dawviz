@@ -18,6 +18,7 @@ export * from './text.ts';
 export * from './fonts.ts';
 export * from './hud.ts';
 export * from './thumbnail.ts';
+export * from './widgetPreview.ts';
 export * from './typography.ts';
 export * from './placeholders.ts';
 export * from './visibility.ts';

@@ -1,6 +1,6 @@
 # Writing a DawViz preset (scene JSON, schemaVersion 0.15.0)
 
-The preset is the whole video design. The app reads it with a forgiving checker: wrong values fall back to defaults **with a warning**, unknown fields are dropped, and only broken structure is an error. Your goal is a preset with **no warnings**. The full JSON Schema is `presets/schema/scene.schema.json` in the repo; the examples in `../examples/` pass the repo's checker (`npm run preset:check -- --community file.json`).
+The preset is the whole video design. The app reads it with a forgiving checker: wrong values fall back to defaults **with a warning**, unknown fields are dropped, and only broken structure is an error. Your goal is a preset with **no warnings**. The full JSON Schema is `presets/schema/scene.schema.json` in the repo; the examples in `../examples/` pass the repo's checker (`npm run preset:check -- --community file.json`; add `--preview out.png` (or `out.gif`, 2.4 s) to also draw a preview with the real Render Core, needs Playwright Chromium; `--known <dir>` warns about assets whose SHA-256 matches existing ones).
 
 ## Skeleton
 

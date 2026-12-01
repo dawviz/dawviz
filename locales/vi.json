@@ -354,6 +354,8 @@
   "warn.WARN_PACK_AUDIO_MISSING": "Gói cho biết có tệp âm thanh nhưng không thấy. Hãy nạp lại âm thanh.",
   "warn.WARN_STORAGE_LOW": "Bộ nhớ trình duyệt gần đầy: tệp âm thanh/dự án sẽ cần nạp lại ở phiên sau.",
   "warn.WARN_PRESET_ASSET_MISSING": "Preset dùng {count} ảnh mà tệp không kèm theo. Những chỗ đó để trống cho tới khi bạn chọn lại ảnh.",
+  "warn.WARN_PRESET_ASSET_REUSED": "{count} tệp của gói đã có sẵn trong phiên (trùng băm). Đã dùng lại, không thêm lần thứ hai.",
+  "warn.WARN_PRESET_ASSET_NAME_CLASH": "{count} tệp của gói trùng tên với một tệp khác đã có trong phiên. Giữ cả hai.",
   "warn.WARN_PRESET_UNSAFE_KEY": "Preset có một trường không được phép ({path}); trường đó đã bị bỏ qua.",
   "warn.WARN_PRESET_UNSUPPORTED": "Preset dùng một tính năng bản này chưa hỗ trợ ({path}); phần đó đã bị bỏ qua.",
   "warn.WARN_PRESET_VALUE": "Một giá trị trong preset sai hoặc ngoài khoảng cho phép ({path}); đã được thay hoặc giới hạn lại.",

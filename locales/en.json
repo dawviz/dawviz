@@ -354,6 +354,8 @@
   "warn.WARN_PACK_AUDIO_MISSING": "The pack says it has an audio file but it is missing. Load the audio again.",
   "warn.WARN_STORAGE_LOW": "Browser storage is almost full: audio and project files will need to be loaded again next time.",
   "warn.WARN_PRESET_ASSET_MISSING": "The preset uses {count} image(s) that its file does not include. Those spots stay empty until you choose the image again.",
+  "warn.WARN_PRESET_ASSET_REUSED": "The pack's {count} file(s) already exist in this session (same hash). They were reused, not added twice.",
+  "warn.WARN_PRESET_ASSET_NAME_CLASH": "{count} file(s) in the pack share a name with a different file already in this session. Both are kept.",
   "warn.WARN_PRESET_UNSAFE_KEY": "The preset contained a field that is not allowed ({path}); it was ignored.",
   "warn.WARN_PRESET_UNSUPPORTED": "The preset uses a feature this version does not support yet ({path}); it was ignored.",
   "warn.WARN_PRESET_VALUE": "A preset value was invalid or out of range ({path}); it was replaced or limited.",

@@ -4,8 +4,8 @@ doc_title: "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICA
 section: "Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)"
 path: "9. PHỤ LỤC > Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)"
 chunk: phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md
-source_lines: 1267-1277
-source_sha1: 592ad6bde7
+source_lines: 1269-1279
+source_sha1: 25b82ae17f
 ids: [D-79, WARN_PSD_ADJUSTMENT, WARN_PSD_BLEND, WARN_PSD_EFFECTS, WARN_PSD_FLATTENED, WARN_PSD_LAYER_SKIPPED, WARN_PSD_MASK_DROPPED]
 ---
 ### Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)

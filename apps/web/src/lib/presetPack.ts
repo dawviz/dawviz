@@ -61,6 +61,22 @@ async function packDoc(info: PresetInfo, kind: string, body: object, assets: rea
   return zipSync(files, { level: 6, mtime: now });
 }
 
+/**
+ * Kiểm trùng băm tài nguyên của gói với tài nguyên có sẵn trong phiên (T-31): cùng băm → dùng lại bản có sẵn (không thêm bản thứ hai);
+ * cùng tên nhưng khác nội dung → vẫn thêm (băm là danh tính) nhưng báo để người dùng biết có hai bản.
+ */
+export async function planPackAssets(have: readonly { id: string; name: string }[], assets: readonly PresetAsset[]): Promise<{ fresh: PresetAsset[]; reused: { name: string; id: string }[]; sameName: string[] }> {
+  const fresh: PresetAsset[] = [], reused: { name: string; id: string }[] = [], sameName: string[] = [], seen = new Set<string>();
+  for (const a of assets) {
+    const id = await sha256Id(a.bytes);
+    if (seen.has(id)) continue; // trùng trong chính gói: chỉ tính một
+    seen.add(id);
+    if (have.some((h) => h.id === id)) reused.push({ name: a.name, id });
+    else { fresh.push(a); if (have.some((h) => h.name === a.name)) sameName.push(a.name); }
+  }
+  return { fresh, reused, sameName };
+}
+
 /** Bộ kiểm giá trị kẹp về miền hợp lệ và GHI cảnh báo `WARN_PRESET_VALUE` vào `out` (dùng cho nội dung gói chưa có bộ đọc riêng ghi cảnh báo). */
 function collectingSanitizer(out: SceneWarning[]): Sanitizer {
   const base = silentSanitizer(), warn = (path: string, value: unknown, message: string) => { out.push({ code: 'WARN_PRESET_VALUE', message, details: { path, value } }); };
