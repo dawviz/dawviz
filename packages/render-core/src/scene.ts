@@ -27,7 +27,7 @@ import { ROMAN_STYLES } from './degree.ts';
 import { DEFAULT_SPECTRUM, PEAK_STYLES, SPECTRUM_STYLES, type SpectrumProps } from './spectrum.ts';
 import { sanitizeAnimate, type Animation } from './animation.ts';
 import { DEFAULT_LOOP, DEFAULT_PHASE, LOOP_EFFECT_NAMES, WIDGET_EFFECT_NAMES, hasMotion, type MotionLoop, type MotionPhase, type WidgetMotion } from './widgetMotion.ts';
-import { parseEase } from './motion.ts';
+import { parseEase, type EaseSpec } from './motion.ts';
 import { MAX_FADE, MAX_PHASES, MAX_PHASE_NAME, MAX_RANGES, type Phase, type TimeRange, type WidgetVisibility } from './visibility.ts';
 import { isLaneId } from './glow.ts';
 import { DEFAULT_KEYBOARD_STYLE, DEFAULT_NOTE_STYLE, DEFAULT_ROLL_GRID, KEYBOARD_SCALES, KEYBOARD_SHAPES, KEY_LABEL_MODES, PLAYHEAD_HITS, PLAYHEAD_STYLES, sanitizeStyle, type KeyboardStyle, type NoteStyle, type PlayheadHit, type PlayheadStyle, type RollGrid, type StyleConfig } from './style.ts';
@@ -36,9 +36,10 @@ import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, type Text
 import { EASING_NAMES } from './motion.ts';
 import { ASSET_REF, DEFAULT_IMAGE, IMAGE_FITS, type ImageProps } from './image.ts';
 import { DEFAULT_SHAPE, SHAPE_KINDS, SHAPE_REPEATS, STROKE_CAPS, STROKE_JOINS, type ShapePath, type ShapeProps } from './shape.ts';
+import { CAMERA_LIMITS, DEFAULT_CAMERA, DEFAULT_CAMERA_DRIFT, DEFAULT_CAMERA_SHAKE, isNeutralCamera, type CameraPose, type CameraSpec } from './camera.ts';
 import { COMP_SEP, MAX_COMPS, MAX_COMP_DEPTH, MAX_COMP_ID, MAX_COMP_NAME, MAX_FLAT_WIDGETS, canPlaceComp, compOf, flatCount, type CompProps, type CompSpec } from './comp.ts';
 
-export const SCENE_SCHEMA_VERSION = '0.11.0';
+export const SCENE_SCHEMA_VERSION = '0.12.0';
 
 export const WIDGET_TYPES = ['TRACK_INFO', 'PIANO_ROLL', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'TIME_BAR', 'CHORD_DETECTION', 'AUDIO_SPECTRUM', 'PROGRESS_BAR', 'TEXT', 'PARTICLES', 'NOTATION', ...INSIGHT_TYPES, ...DASHBOARD_TYPES, 'IMAGE', 'SHAPE', 'COMP'] as const;
 export type WidgetType = typeof WIDGET_TYPES[number];
@@ -144,6 +145,8 @@ export interface CanvasSpec {
   backgroundImageData: null;          // luôn null: ảnh nền là tài nguyên của phiên, không nằm trong preset (xem `backgroundImage`)
   /** Cách đặt ảnh nền khi phiên có ảnh (T-21). Vắng = mặc định (phủ kín, độ đục 1, không làm tối). */
   backgroundImage?: BackgroundImageSpec;
+  /** Camera 2D của cả cảnh (0.12.0, T-34c): phóng, dời, xoay, trôi (Ken Burns), rung. Vắng = không camera. */
+  camera?: CameraSpec;
   snapping: { gridEnabled: boolean; gridSize: number; smartGuidesEnabled: boolean };
 }
 
@@ -335,7 +338,8 @@ const parseVersion = (v: unknown): [number, number, number] | null => {
  *  0.8.x → 0.9.0: `DENSITY`, `ARRANGEMENT`, `DOTS` gộp thành `NOTE_GRID` (D-77). Việc đổi loại làm ở `readWidgets` (mọi phiên bản, cả trong comp)
  *  bằng `legacyGridProps`, nên ở đây chỉ nâng số phiên bản. Preset cũ vẽ như cũ.
  *  0.9.x → 0.10.0: không đổi cấu trúc; thêm loại lớp `SHAPE` (D-74, T-134) và trường `blend` của lớp. Preset cũ vẽ như cũ.
- *  0.10.x → 0.11.0: không đổi cấu trúc; thêm trường `matte` của lớp (mặt nạ lớp, D-75, T-136). Preset cũ vẽ như cũ. */
+ *  0.10.x → 0.11.0: không đổi cấu trúc; thêm trường `matte` của lớp (mặt nạ lớp, D-75, T-136). Preset cũ vẽ như cũ.
+ *  0.11.x → 0.12.0: không đổi cấu trúc; thêm `canvas.camera` (camera 2D, T-34c). Preset cũ vẽ như cũ. */
 export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   if (!isObj(raw)) throw new SceneError('preset không phải đối tượng JSON', '$');
   if (typeof raw.schemaVersion !== 'string') throw new SceneError('thiếu schemaVersion', '$.schemaVersion');
@@ -344,7 +348,7 @@ export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   const cur = parseVersion(SCENE_SCHEMA_VERSION)!;
   if (v[0] > cur[0] || (v[0] === cur[0] && v[1] > cur[1]))
     throw new SceneError(`preset phiên bản ${raw.schemaVersion} mới hơn ứng dụng (đọc được tới ${cur[0]}.${cur[1]}.x)`, '$.schemaVersion', 'ERR_SCHEMA_NEWER', { found: raw.schemaVersion, supported: SCENE_SCHEMA_VERSION });
-  if (v[0] !== 0 || v[1] < 3) throw new SceneError(`schemaVersion ${raw.schemaVersion} không đọc được (cần 0.3.x đến 0.11.x)`, '$.schemaVersion');
+  if (v[0] !== 0 || v[1] < 3) throw new SceneError(`schemaVersion ${raw.schemaVersion} không đọc được (cần 0.3.x đến 0.12.x)`, '$.schemaVersion');
   let out: Obj = structuredClone(raw);
   if (v[1] === 3) {
     if (Array.isArray(out.widgets)) for (const w of out.widgets) if (isObj(w) && isObj(w.layout) && w.layout.anchor === undefined) w.layout.anchor = { x: DEFAULT_ANCHOR.x, y: DEFAULT_ANCHOR.y };
@@ -356,6 +360,7 @@ export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   if (v[1] <= 7) out = { ...out, schemaVersion: '0.8.0' };
   if (v[1] <= 8) out = { ...out, schemaVersion: '0.9.0' };
   if (v[1] <= 10) out = { ...out, schemaVersion: '0.11.0' };
+  if (v[1] <= 11) out = { ...out, schemaVersion: '0.12.0' };
   return { raw: out, from: raw.schemaVersion };
 }
 
@@ -405,6 +410,7 @@ export function sanitizeScene(input: unknown, opts: { fonts?: readonly string[] 
   if (c.backgroundImageData != null) w('WARN_PRESET_UNSUPPORTED', '$.canvas.backgroundImageData', '(ảnh)', 'preset không chứa ảnh nền (ảnh là tài nguyên của phiên); bỏ qua');
   const bi = isObj(c.backgroundImage) ? c.backgroundImage : undefined;
   const sn = isObj(c.snapping) ? c.snapping : {};
+  const camera = sanitizeCamera(S, c.camera, '$.canvas.camera');
   const canvas: CanvasSpec = {
     aspectRatio: str(c.aspectRatio, `${dw}:${dh}`, '$.canvas.aspectRatio'),
     designWidth: dw, designHeight: dh,
@@ -412,6 +418,7 @@ export function sanitizeScene(input: unknown, opts: { fonts?: readonly string[] 
     backgroundImageData: null,
     ...(bi ? { backgroundImage: { fit: oneOf(bi.fit, ['COVER', 'CONTAIN', 'STRETCH'] as const, DEFAULT_BACKGROUND.fit, '$.canvas.backgroundImage.fit'),
       opacity: num(bi.opacity, DEFAULT_BACKGROUND.opacity, 0, 1, '$.canvas.backgroundImage.opacity'), dim: num(bi.dim, DEFAULT_BACKGROUND.dim, 0, 1, '$.canvas.backgroundImage.dim') } } : {}),
+    ...(camera ? { camera } : {}),
     snapping: {
       gridEnabled: bool(sn.gridEnabled, true, '$.canvas.snapping.gridEnabled'),
       gridSize: num(sn.gridSize, 8, 1, 256, '$.canvas.snapping.gridSize'),
@@ -805,6 +812,23 @@ const groups = (S: Sanitizer, v: unknown, d: readonly number[], path: string): [
 };
 
 /** Chuyển động của widget: hiệu ứng lạ về mặc định kèm cảnh báo; không còn gì (vào, ra, lặp đều trống) thì bỏ hẳn. */
+function sanitizeCamera(S: Sanitizer, v: unknown, path: string): CameraSpec | undefined {
+  if (v === undefined || v === null) return undefined;
+  if (!isObj(v)) { S.warn(path, v, 'không phải đối tượng; bỏ'); return undefined; }
+  const L = CAMERA_LIMITS, pose = (o: Obj, d: CameraPose, p: string): CameraPose => ({ zoom: S.num(o.zoom, d.zoom, L.zoom[0], L.zoom[1], `${p}.zoom`), x: S.num(o.x, d.x, L.x[0], L.x[1], `${p}.x`), y: S.num(o.y, d.y, L.y[0], L.y[1], `${p}.y`), rotation: S.num(o.rotation, d.rotation, L.rotation[0], L.rotation[1], `${p}.rotation`) });
+  const base = pose(v, DEFAULT_CAMERA, path);
+  let drift: CameraSpec['drift'] = null, shake: CameraSpec['shake'] = null;
+  if (isObj(v.drift)) {
+    const d = v.drift, ease = d.ease === undefined ? DEFAULT_CAMERA_DRIFT.ease : d.ease;
+    if (!parseEase(ease).ok) S.warn(`${path}.drift.ease`, ease, 'easing lạ; dùng mặc định');
+    drift = { to: pose(isObj(d.to) ? d.to : {}, DEFAULT_CAMERA_DRIFT.to, `${path}.drift.to`), sec: S.num(d.sec, DEFAULT_CAMERA_DRIFT.sec, L.sec[0], L.sec[1], `${path}.drift.sec`), ease: parseEase(ease).ok ? (ease as EaseSpec) : DEFAULT_CAMERA_DRIFT.ease };
+  } else if (v.drift !== undefined && v.drift !== null) S.warn(`${path}.drift`, v.drift, 'không phải đối tượng; bỏ');
+  if (isObj(v.shake)) { const s = v.shake; shake = { amount: S.num(s.amount, DEFAULT_CAMERA_SHAKE.amount, L.amount[0], L.amount[1], `${path}.shake.amount`), every: S.num(s.every, DEFAULT_CAMERA_SHAKE.every, L.every[0], L.every[1], `${path}.shake.every`), unit: S.oneOf(s.unit, ['BEATS', 'SECONDS'] as const, DEFAULT_CAMERA_SHAKE.unit, `${path}.shake.unit`) }; }
+  else if (v.shake !== undefined && v.shake !== null) S.warn(`${path}.shake`, v.shake, 'không phải đối tượng; bỏ');
+  const cam: CameraSpec = { ...base, drift, shake };
+  return isNeutralCamera(cam) ? undefined : cam;
+}
+
 function sanitizeMotion(S: Sanitizer, v: unknown, path: string): WidgetMotion | undefined {
   if (!isObj(v)) { S.warn(path, v, 'không phải đối tượng; bỏ'); return undefined; }
   const phase = (raw: unknown, p: string): MotionPhase | null => {

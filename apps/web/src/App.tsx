@@ -697,6 +697,7 @@ export function App() {
     phases: (list, key) => run((d) => Cmds.setPhases(d, list, key)),
     trackRanges: (id, ranges) => erun((d) => Cmds.setWidgetTrackRanges(d, id, ranges)),
     tonic: (t) => run((d) => Cmds.setTonic(d, t)),
+    camera: (c, key) => run((d) => Cmds.setCamera(d, c, key)),
     noteNaming: (n) => run((d) => Cmds.setNoteNaming(d, n)),
     background: { pick: (f) => void onBackground(f), remove: dropBackground, spec: (p) => run((d) => Cmds.setBackgroundSpec(d, p)) },
     add: (type, props, layout) => {
