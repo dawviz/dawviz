@@ -102,6 +102,16 @@ The **Sheet music** widget writes your notes as a two-staff score; playing notes
 
 The **Background image** section is gone from the Properties panel: to put a picture behind everything, add an **Image** widget (**Add** button) and move it to the bottom of the layers list. Older sessions that already have a background image still show it as before.
 
+## Camera (Advanced)
+
+With nothing selected, in **Advanced** mode, the Properties panel has a **Camera** section: a virtual camera that looks at the whole frame (the background and every widget).
+
+- **Zoom** (100–400%), **Pan sideways**, **Pan up or down** and **Tilt** set the camera's pose. With every box at its default the camera switches itself off.
+- **Drift from the start to the end (Ken Burns)**: turn it on, then set the pose it ends at. The camera moves slowly from the first pose to the last over **Drift length** (0 = the whole song), then holds. Good for a slowly zooming background picture.
+- **Shake on the beat**: every **Shake every** beats (or seconds) the camera jolts and settles. **Shake strength** goes from 0 to 100%.
+
+The **Edit** tab always draws the frame **without** the camera so the selection box and handles sit on the widgets. **Preview** and the exported video include it. Each change to a box is one **Undo** step.
+
 ## Image
 
 The **Image** widget (from **Add** at the top left of the Timeline) draws one of your pictures on the frame, such as a logo or a character. In **Settings**, press **Choose an image file…** to add a PNG, JPEG, WebP, GIF (first frame) or SVG; added images show in the **Image** box so other widgets can reuse them. **Fit**: **Fit inside** (whole picture visible), **Fill** (crop the overflow) or **Stretch**.

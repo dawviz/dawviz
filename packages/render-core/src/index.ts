@@ -30,6 +30,7 @@ export * from './motion.ts';
 export * from './keyframes.ts';
 export * from './noteTransition.ts';
 export * from './widgetMotion.ts';
+export * from './camera.ts';
 export * from './animation.ts';
 export * from './parenting.ts';
 export * from './textAnimator.ts';

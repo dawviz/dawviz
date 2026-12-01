@@ -6,7 +6,7 @@
 // Khoá là trạng thái của phiên chỉnh sửa (không vào preset video, không vào lịch sử); ẩn/hiện, vị trí, cỡ, góc, neo, thứ tự lớp
 // và bắt dính đều là lệnh hoàn tác được (lib/commands.ts).
 import { Suspense, lazy, useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { ADDABLE_WIDGETS, BLEND_MODES, MATTE_MODES, matteCandidates, type BlendMode, type MatteMode, type WidgetMatte, COMP_SEP, IDENTITY_TIME, buildHud, chordTimeline, MAX_COMP_DEPTH, MAX_COMPS, MAX_FLAT_WIDGETS, canPlaceComp, compOf, newCompId, resolveCompPath, isKeyAnim, defaultScene, normalizeAngle, rotateGroup, type Animation, type Derived, type NoteNaming, type WidgetMotion, type Phase, type TrackRange, type SceneDocument, type UnifiedProjectAST, type WidgetLayout, type WidgetSpec, type WidgetType, type WidgetVisibility, type BackgroundImageSpec } from '@dawviz/render-core';
+import { ADDABLE_WIDGETS, BLEND_MODES, type CameraSpec, MATTE_MODES, matteCandidates, type BlendMode, type MatteMode, type WidgetMatte, COMP_SEP, IDENTITY_TIME, buildHud, chordTimeline, MAX_COMP_DEPTH, MAX_COMPS, MAX_FLAT_WIDGETS, canPlaceComp, compOf, newCompId, resolveCompPath, isKeyAnim, defaultScene, normalizeAngle, rotateGroup, type Animation, type Derived, type NoteNaming, type WidgetMotion, type Phase, type TrackRange, type SceneDocument, type UnifiedProjectAST, type WidgetLayout, type WidgetSpec, type WidgetType, type WidgetVisibility, type BackgroundImageSpec } from '@dawviz/render-core';
 import { startPaintDrag } from '../lib/paintDrag.ts';
 import { NO_DISABLED, withoutDisabledExprs, type DisabledExprs } from '../lib/exprGuard.ts';
 import { GestureContext } from '../lib/storeReact.ts';
@@ -39,6 +39,7 @@ import { checkLayerName } from '../lib/layerName.ts';
 import { MAX_WIDGET_NAME, createWidget, flatCount } from '@dawviz/render-core';
 import { StatusIcon } from './StatusIcon.tsx';
 import { BackgroundSection, type BackgroundState } from './BackgroundSection.tsx';
+import { CameraSection } from './CameraSection.tsx';
 import { AnimationInspector, hasInspectorTarget } from './AnimationInspector.tsx';
 import { LiveLayout, LiveOverlay, type LiveCtx } from './LiveLayout.tsx';
 import { DEFAULT_DRAW_OPTS, DRAW_TOOLS, DrawLayer, DrawToolbar, TOOL_KEYS, type DrawOpts, type DrawTool } from './DrawLayer.tsx';
@@ -108,6 +109,8 @@ export interface EditorActions {
   /** Nốt chủ của bài (0 = C … 11 = B); null = chưa đặt. */
   tonic(t: number | null): void;
   noteNaming(n: NoteNaming | null): void;
+  /** Camera 2D của cả cảnh (T-34c); null = bỏ. `key` gộp các lần chỉnh cùng một ô. */
+  camera(c: CameraSpec | null, key?: string): void;
   /** Ảnh nền của phiên (T-21): nạp, bỏ, đổi cách đặt. */
   background: { pick(f: File): void; remove(): void; spec(p: Partial<BackgroundImageSpec>): void };
   /** Thêm widget loại `type` (T-68); `props` ghi đè thuộc tính mặc định (mẫu của hộp thoại Chữ, cũng là mốc ↺ của widget mới); `layout` đặt chỗ và cỡ (Bút/Cọ). Trả id mới để chọn ngay. */
@@ -218,7 +221,8 @@ export function Editor({ proof = true, holdStage = true, styleName, scene, root,
     if (report) out.onExprIssue = (i) => report({ ...i, widgetId: prefix + i.widgetId });
     return out;
   }, [derived0, prefix]);
-  const liveScene = useMemo(() => withoutDisabledExprs(scene, exprOff?.disabled ?? NO_DISABLED, prefix), [scene, exprOff?.disabled, prefix]);
+  // Khung của thẻ Chỉnh sửa vẽ KHÔNG có camera (T-34c): khung chọn, tay nắm và đường gióng nằm đúng chỗ widget; Xem trước và video xuất có camera.
+  const liveScene = useMemo(() => { const s = withoutDisabledExprs(scene, exprOff?.disabled ?? NO_DISABLED, prefix); if (!s.canvas.camera) return s; const { camera: _c, ...canvas } = s.canvas; return { ...s, canvas }; }, [scene, exprOff?.disabled, prefix]);
   const duration = derived?.index.duration ?? 0;
   const bounds = useMemo(() => {
     const f = frames.at(-1); if (!f) return null;
@@ -698,6 +702,7 @@ function Properties({ background, scene, selected, locked, name, advanced, actio
         {piano && <button type="button" className={btn} onClick={() => onPick(piano.id)} data-testid="editor-open-look">{i18n.t('web.editor.openLook')}</button>}
       </InspectorSection>
       {advanced && <FrameSection n={next()} width={W} height={H} onSize={actions.canvasSize} />}
+      {advanced && <CameraSection n={next()} cam={scene.canvas.camera} onChange={actions.camera} />}
       <KeySection n={next()} tonic={scene.tonic} onChange={actions.tonic} />
       <NamingSection n={next()} naming={scene.noteNaming} onChange={actions.noteNaming} />
       {background && <BackgroundSection n={next()} state={background} spec={scene.canvas.backgroundImage} onPick={actions.background.pick} onRemove={actions.background.remove} onSpec={actions.background.spec} />}

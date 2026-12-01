@@ -102,6 +102,16 @@ Widget **Bản nhạc** viết nốt của dự án thành bản nhạc khuông 
 
 Mục **Ảnh nền** đã bỏ khỏi bảng Thuộc tính: muốn có ảnh phía sau, thêm widget **Ảnh** (nút **Thêm**) rồi kéo xuống dưới cùng trong cột lớp của Timeline. Phiên cũ đã có ảnh nền vẫn hiển thị như trước.
 
+## Camera (Nâng cao)
+
+Khi không chọn widget, ở chế độ **Nâng cao**, bảng Thuộc tính có mục **Camera**: một chiếc máy quay ảo nhìn cả khung (nền và mọi widget).
+
+- **Phóng to** (100–400%), **Dời ngang**, **Dời lên xuống** và **Nghiêng**: đặt tư thế của camera. Mọi ô ở giá trị gốc thì camera tự tắt.
+- **Trôi dần từ đầu đến cuối (Ken Burns)**: bật lên rồi đặt tư thế ở cuối. Camera đi chậm từ tư thế đầu sang tư thế cuối trong **Thời gian trôi** (0 là hết cả bài), rồi giữ nguyên. Hợp với ảnh nền phóng chậm.
+- **Rung theo nhịp**: mỗi **Rung mỗi** phách (hoặc giây), camera giật một cú rồi lắng dần. **Độ rung** từ 0 đến 100%.
+
+Thẻ **Chỉnh sửa** luôn vẽ khung **không** có camera, để khung chọn và tay nắm nằm đúng chỗ widget. **Xem trước** và video xuất có camera. Mỗi lần chỉnh một ô là một bước **Hoàn tác**.
+
 ## Ảnh
 
 Widget **Ảnh** (thêm từ **Thêm** ở góc trên bên trái Timeline) vẽ một ảnh của bạn lên khung, ví dụ logo hay hình nhân vật. Ở mục **Thiết lập**, bấm **Chọn tệp ảnh…** để thêm PNG, JPEG, WebP, GIF (lấy khung đầu) hoặc SVG; ảnh đã thêm hiện trong ô **Ảnh** để dùng lại cho widget khác. **Cách khớp**: **Vừa khung** (thấy trọn ảnh), **Phủ kín** (cắt phần thừa) hoặc **Kéo giãn**.
