@@ -82,13 +82,12 @@ describe('LanguageSelect', () => {
 });
 
 describe('StylePanel', () => {
-  it('ô số phát ra StyleConfig mới; bàn phím bật/tắt được', () => {
-    let st = defaultStyleConfig(), kb = { ...DEFAULT_KEYBOARD_STYLE };
-    wrap(<StylePanel style={st} keyboard={kb} onStyle={(n) => (st = n)} onKeyboard={(n) => (kb = n)} />);
+  it('ô số phát ra StyleConfig mới; không còn ô tick Bàn phím (nằm ở tiêu đề nhóm Thiết lập, T-125)', () => {
+    let st = defaultStyleConfig();
+    wrap(<StylePanel style={st} keyboard={{ ...DEFAULT_KEYBOARD_STYLE }} onStyle={(n) => (st = n)} onKeyboard={() => {}} />);
     typeIn(screen.getByRole('spinbutton', { name: /^(Opacity|Độ đục(?! khi))/ }), '0.4');
     expect(st.base.opacity).toBe(0.4);
-    fireEvent.click(screen.getByRole('checkbox', { name: /keyboard|bàn phím/i }));
-    expect(kb.enabled).toBe(false);
+    expect(screen.queryByRole('checkbox', { name: /keyboard|bàn phím/i })).toBeNull();
   });
   it('Cơ bản ẩn dòng nâng cao (REQ-UI-13); Nâng cao hiện, không có nhãn NC/ADV ở đâu (D-57)', () => {
     const props = { style: defaultStyleConfig(), keyboard: { ...DEFAULT_KEYBOARD_STYLE }, onStyle: () => {}, onKeyboard: () => {} };
@@ -102,7 +101,7 @@ describe('StylePanel', () => {
   });
 });
 describe('StylePanel: ô vạch phát ẩn khi bật bàn phím (T-71)', () => {
-  it('bàn phím tắt: chỉnh được, gửi tỉ lệ 0..1; bàn phím bật: cả ô Hiện vạch phát và Vị trí vạch phát đều ẩn', () => {
+  it('bàn phím tắt: chỉnh được, gửi tỉ lệ 0..1; bàn phím bật: ô Vị trí vạch phát ẩn; ô Hiện vạch phát không ở đây (T-125)', () => {
     let ratio = 0.3, visible = true;
     const props = { style: defaultStyleConfig(), onStyle: () => {}, onKeyboard: () => {}, playhead: { ratio, visible, scrollMode: 'SCROLL' as const, onScrollMode: () => {}, visibleSeconds: 4, onVisibleSeconds: () => {}, onChange: (r: number) => (ratio = r), onVisible: (v: boolean) => (visible = v) } };
     const v = wrap(<StylePanel {...props} keyboard={{ ...DEFAULT_KEYBOARD_STYLE, enabled: false }} />);
@@ -110,8 +109,7 @@ describe('StylePanel: ô vạch phát ẩn khi bật bàn phím (T-71)', () => {
     expect(slider()!.disabled).toBe(false);
     typeIn(slider()!, '45');
     expect(ratio).toBe(0.45);
-    fireEvent.click(screen.getByTestId('playhead-visible'));
-    expect(visible).toBe(false);
+    expect(screen.queryByTestId('playhead-visible')).toBeNull();
     v.rerender(<I18nProvider><StylePanel {...props} keyboard={{ ...DEFAULT_KEYBOARD_STYLE, enabled: true }} /></I18nProvider>);
     expect(slider()).toBeNull();
     expect(screen.queryByTestId('playhead-visible')).toBeNull();
@@ -120,15 +118,13 @@ describe('StylePanel: ô vạch phát ẩn khi bật bàn phím (T-71)', () => {
 });
 
 describe('StylePanel: cách nốt chạy Cuộn/Trang', () => {
-  it('chọn Trang gửi PAGE; chế độ Trang: ô vị trí vạch phát ẩn, ô Hiện vạch phát còn kể cả khi bật bàn phím; ô thời gian đổi nhãn thành độ dài trang', () => {
+  it('chọn Trang gửi PAGE; chế độ Trang: ô vị trí vạch phát ẩn; ô thời gian đổi nhãn thành độ dài trang', () => {
     let mode: 'SCROLL' | 'PAGE' = 'SCROLL', secs = 4;
     const base = { ratio: 0.3, visible: true, onScrollMode: (m: 'SCROLL' | 'PAGE') => (mode = m), visibleSeconds: 4, onVisibleSeconds: (n: number) => (secs = n), onChange: () => {}, onVisible: () => {} };
     const props = { style: defaultStyleConfig(), onStyle: () => {}, onKeyboard: () => {}, keyboard: { ...DEFAULT_KEYBOARD_STYLE, enabled: true } };
     const v = wrap(<StylePanel {...props} playhead={{ ...base, scrollMode: 'SCROLL' }} />);
-    expect(screen.queryByTestId('playhead-visible')).toBeNull(); // cuộn + bàn phím: vạch ghim ở mép phím
     fireEvent.click(screen.getByTestId('scroll-PAGE')); expect(mode).toBe('PAGE');
     v.rerender(<I18nProvider><StylePanel {...props} playhead={{ ...base, scrollMode: 'PAGE' }} /></I18nProvider>);
-    expect(screen.getByTestId('playhead-visible')).toBeInTheDocument();
     expect(document.getElementById('st-playhead')).toBeNull();
     typeIn(document.getElementById('st-visible') as HTMLInputElement, '2.5'); expect(secs).toBe(2.5);
     expect(screen.getByTestId('field-st-visible').textContent).toMatch(/Page length|Độ dài trang/);
@@ -975,7 +971,7 @@ describe('Tìm thiết lập (T-60, REQ-UI-13)', () => {
     const r = render(ui(query));
     return { ...r, again: (q: string) => r.rerender(ui(q)) };
   };
-  const colorRe = /^(Bar colour|Màu vạch)$/;
+  const colorRe = /^(Bar colour|Màu vạch)(: #[0-9A-F]{6,8})?$/; // tên truy cập kèm giá trị màu đang hiện
 
   for (const advanced of [false, true]) {
     it(`${advanced ? 'Nâng cao' : 'Cơ bản'}: gõ nhãn ô nâng cao thì hiện đúng ô đó, ẩn ô và mục không khớp; xoá chữ thì về như cũ`, async () => {
@@ -983,7 +979,7 @@ describe('Tìm thiết lập (T-60, REQ-UI-13)', () => {
       expect(!!screen.queryByLabelText(colorRe)).toBe(advanced); // Cơ bản: ô nâng cao ẩn
       expect(screen.getByTestId('section-s-other')).toBeVisible();
       again('mau vach'); // không dấu vẫn khớp "Màu vạch"
-      const hit = screen.queryByLabelText(/^(Màu vạch)$/) ?? screen.queryByLabelText(colorRe);
+      const hit = screen.queryByLabelText(/^(Màu vạch)(: #[0-9A-F]{6,8})?$/) ?? screen.queryByLabelText(colorRe);
       // nhãn theo ngôn ngữ đang dùng: thử cả câu tìm tiếng Anh
       if (!hit) again('bar colour');
       expect(screen.getByLabelText(colorRe)).toBeInTheDocument();

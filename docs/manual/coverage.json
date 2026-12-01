@@ -141,13 +141,13 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "62ec3f9b8696",
-      "viHash": "3f7bba9d92b1",
-      "enHash": "f9747c112b5c",
+      "uiHash": "f74111d184cc",
+      "viHash": "fa601ec0cb1c",
+      "enHash": "c16ae1c9b7d5",
       "coverHashes": {
         "apps/web/src/components/Editor.tsx": "852e2e835d5e",
         "apps/web/src/components/EditorOverlay.tsx": "6637611f3304",
-        "apps/web/src/components/StylePanel.tsx": "2315a68da217",
+        "apps/web/src/components/StylePanel.tsx": "8a27b2e6cabc",
         "locales/en.json#web.editor.": "41667ee453e5",
         "locales/en.json#web.style.": "8d0ea4d4a6ca",
         "locales/en.json#web.glow.": "a02382b4889a",

@@ -48,7 +48,8 @@ export function ColorField({ label, value, onChange, alpha = true, disabled, var
   useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
   const close = (refocus: boolean) => { setOpen(false); if (refocus) btn.current?.focus(); };
   const common = {
-    ref: btn, type: 'button' as const, 'aria-label': label, 'aria-haspopup': 'dialog' as const, 'aria-expanded': open, disabled, title: title ?? shown, 'data-testid': testId,
+    ref: btn, type: 'button' as const, 'aria-label': variant === 'field' ? `${label}: ${shown}` : label, // tên truy cập chứa chữ đang hiện (WCAG 2.5.3)
+    'aria-haspopup': 'dialog' as const, 'aria-expanded': open, disabled, title: title ?? shown, 'data-testid': testId,
     onClick: () => setOpen((o) => !o),
   };
   return (
