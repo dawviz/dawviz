@@ -71,6 +71,29 @@ export function systemXSmooth(s: NotationSystem, t: number, h: number): number {
   return (systemXIntegral(s, t + h) - systemXIntegral(s, t - h)) / (2 * h);
 }
 
+const steadyFit = new WeakMap<NotationSystem, readonly [number, number, number]>();
+/**
+ * Cuộn đều: x của vạch phát đi theo MỘT đường thẳng theo thời gian (tốc độ không đổi suốt bài), không theo từng nốt. Đường thẳng là
+ * bình phương tối thiểu của các mốc (giây, x); engraver đã dàn bề rộng ô tỉ lệ thời lượng (EngraveOptions.steady) nên lệch giữa nốt và vạch phát dưới 0,1 giây; ngoài [mốc đầu, mốc cuối] thì giữ nguyên ở hai đầu.
+ */
+export function systemXSteady(s: NotationSystem, t: number): number {
+  const at = s.at, ax = s.ax, n = at.length;
+  if (!n) return 0;
+  if (n === 1) return ax[0];
+  let f = steadyFit.get(s);
+  if (!f) {
+    let st = 0, sx = 0;
+    for (let i = 0; i < n; i++) { st += at[i]; sx += ax[i]; }
+    const mt = st / n, mx = sx / n;
+    let num = 0, den = 0;
+    for (let i = 0; i < n; i++) { num += (at[i] - mt) * (ax[i] - mx); den += (at[i] - mt) * (at[i] - mt); }
+    f = [mt, mx, den > 0 ? Math.max(0, num / den) : 0]; // [t trung bình, x trung bình, tốc độ]
+    steadyFit.set(s, f);
+  }
+  const x = (u: number) => f[1] + f[2] * (u - f[0]);
+  return x(Math.min(at[n - 1], Math.max(at[0], t)));
+}
+
 const extents = new WeakMap<object, readonly [number, number]>();
 /** Khoảng dọc thật của phần tử trong trang (đơn vị trang): nốt có dòng kẻ phụ, móc, số ô nhịp… có thể vượt ra ngoài [0, page.height]. */
 function itemSpanY(it: NotationItem, glyphs: readonly PathData[]): readonly [number, number] {

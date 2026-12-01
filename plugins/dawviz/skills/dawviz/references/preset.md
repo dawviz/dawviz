@@ -1,4 +1,4 @@
-# Writing a DawViz preset (scene JSON, schemaVersion 0.13.0)
+# Writing a DawViz preset (scene JSON, schemaVersion 0.14.0)
 
 The preset is the whole video design. The app reads it with a forgiving checker: wrong values fall back to defaults **with a warning**, unknown fields are dropped, and only broken structure is an error. Your goal is a preset with **no warnings**. The full JSON Schema is `presets/schema/scene.schema.json` in the repo; the examples in `../examples/` pass the repo's checker (`npm run preset:check -- --community file.json`).
 
@@ -6,7 +6,7 @@ The preset is the whole video design. The app reads it with a forgiving checker:
 
 ```json
 {
-  "schemaVersion": "0.13.0",
+  "schemaVersion": "0.14.0",
   "presetName": "My video",
   "author": "",
   "canvas": { "aspectRatio": "9:16", "designWidth": 1080, "designHeight": 1920, "backgroundColor": "#0c0e16", "backgroundImageData": null,
@@ -52,7 +52,7 @@ The preset is the whole video design. The app reads it with a forgiving checker:
 | `TIME_BAR` | time / bar.beat | `showBars`, `barColor` |
 | `EVENT_COUNTER` | notes played | `align`, `decimals` |
 | `LIVE_TRIGGER` | notes being played | `mode` `list`/`inline`, `template`, `maxLines` |
-| `NOTATION` | sheet music | `barsPerSystem` [2], `inkColor`, `activeColor`; handwriting `reveal` `NONE`/`WRITE` [`NONE`] with `writeMs` [250] (each note is written left to right when its turn comes); erasing `erase` `NONE`/`AFTER`/`RANDOM` [`NONE`], `eraseAfterBars` [1] (bars after the note ends), `eraseAmount` [0.5] (share erased with `RANDOM`), `eraseMs` [400], `eraseStyle` `FADE`/`WIPE`, `eraseSeed` [1] (picks which notes `RANDOM` erases) |
+| `NOTATION` | sheet music | `layoutMode` `PAGES`/`SCROLL` [`PAGES`] (`SCROLL` = the whole song as one long line moving past a fixed playhead), `scrollSpeed` `FOLLOW`/`STEADY` [`FOLLOW`] (0.14.0; only with `SCROLL`: `FOLLOW` glides with the notes, `STEADY` re-spaces the score so each bar's width follows its real duration and moves it at one constant speed for the whole song; notes still reach the playhead on time, the score gets much longer; it also needs `reveal: "WRITE"` + `upcomingOpacity: 0` to look like a ticker where notes appear as they are played), `scrollAnchor` [0.3] (playhead position across the widget, 0.05–0.95), `barsPerSystem` [2], `inkColor`, `activeColor`; handwriting `reveal` `NONE`/`WRITE` [`NONE`] with `writeMs` [250] (each note is written left to right when its turn comes); erasing `erase` `NONE`/`AFTER`/`RANDOM` [`NONE`], `eraseAfterBars` [1] (bars after the note ends), `eraseAmount` [0.5] (share erased with `RANDOM`), `eraseMs` [400], `eraseStyle` `FADE`/`WIPE`, `eraseSeed` [1] (picks which notes `RANDOM` erases) |
 | `AUDIO_SPECTRUM` | spectrum (needs audio) | `style` `BARS`/`AREA`/`LINE`/`DOTS`/`SCOPE`/`WAVE`/`METER`, `shape` `LINE`/`CIRCLE`, `bars` [48], `color`, `peakCap` (falling caps, `BARS`/`DOTS`), `peakStyle` `LINE`/`DOT`, `capFall` [0.6], `peakHold` [0] (s), `peakGravity` [0], `peakColor` ['' = bar colour] |
 | `PARTICLES` | particles on notes | `originX` `NOTE` (sparks where notes hit the playhead) |
 | `PANEL` | frame with a number, a title and a bottom row of figures | `number`, `title`, `numberColor`, `frame` [true], `frameColor`, `frameWidth`, `fillColor`, `fillAlpha`, `stats` `[{ "label": "BAR", "value": "{bar}.{beat}" }]` (max 6; `value` takes placeholders) |
@@ -132,7 +132,7 @@ A precomp is a list of layers stored once in `comps` and placed on the timeline 
 
 ## Checklist before handing over
 
-1. `schemaVersion` is `"0.13.0"`, `canvas` matches the shape the user wants.
+1. `schemaVersion` is `"0.14.0"`, `canvas` matches the shape the user wants.
 2. Every `id` is unique in its list and has no `/`; every `parent` and every COMP `properties.comp` exists.
 3. Every layer box is inside the canvas (unless it slides in on purpose); nothing important overlaps.
 4. Text has a size and a colour that reads on the background; placeholders are from the list above.

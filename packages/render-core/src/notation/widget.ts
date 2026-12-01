@@ -2,7 +2,7 @@
 // bản dựng nằm trong Derived.notation (engraver chạy ngoài Render Core). Thiếu bản dựng (đang dựng) thì widget không vẽ gì.
 import type { LayoutCtx, PathPrim, Primitive, RectPrim, WidgetRenderer } from '../prims.ts';
 import type { WidgetSpec } from '../scene.ts';
-import { PATH_ARGS, layoutExtentY, pageIndexAt, systemX, systemXSmooth, type NotationItem, type NotationLayout, type NotationOwner, type PathData } from './types.ts';
+import { PATH_ARGS, layoutExtentY, pageIndexAt, systemX, systemXSmooth, systemXSteady, type NotationItem, type NotationLayout, type NotationOwner, type PathData } from './types.ts';
 import { barPosAt, barStartSec, buildBarGrid, type BarGrid } from '../hud.ts';
 import { hashSigned } from './draw.ts';
 import type { UnifiedProjectAST } from '../types.ts';
@@ -27,6 +27,8 @@ export interface NotationProps {
   keyMode: 'AUTO' | 'MANUAL'; keyFifths: number; keyMinor: boolean;
   /** Cách bày: PAGES = lật từng trang (mặc định); SCROLL = cả bài là một hàng dài cuộn ngang qua vạch phát cố định. */
   layoutMode: 'PAGES' | 'SCROLL';
+  /** Chỉ SCROLL: FOLLOW (mặc định) = bản nhạc trượt theo từng nốt (làm trơn); STEADY = cuộn đều: engraver dàn bề rộng ô tỉ lệ thời lượng và bản nhạc chạy một tốc độ không đổi suốt bài. */
+  scrollSpeed: 'FOLLOW' | 'STEADY';
   /** Chỉ SCROLL: vị trí vạch phát trên bề rộng widget (0,05–0,95). */
   scrollAnchor: number;
   /** Số ô mỗi hàng (0 = tự dàn theo bề rộng) và số hàng mỗi trang (chỉ PAGES). */
@@ -74,7 +76,7 @@ export interface NotationProps {
 
 export const DEFAULT_NOTATION: Readonly<NotationProps> = Object.freeze({
   division: 16, triplets: true, simplify: 1, splitPitch: 60, voices: 2, keyMode: 'AUTO', keyFifths: 0, keyMinor: false,
-  layoutMode: 'PAGES', scrollAnchor: 0.3, barsPerSystem: 2, systemsPerPage: 1, musicFont: 'BRAVURA', measureNumbers: true, tempoMark: true, measureNumberSize: 1,
+  layoutMode: 'PAGES', scrollSpeed: 'FOLLOW', scrollAnchor: 0.3, barsPerSystem: 2, systemsPerPage: 1, musicFont: 'BRAVURA', measureNumbers: true, tempoMark: true, measureNumberSize: 1,
   inkColor: '#e8ecf4', playedColor: '#8a93a8', activeColor: '#ffb347', colorMode: 'SOLID', upcomingOpacity: 1, playedOpacity: 0.7, staticOpacity: 1, opacity: 1,
   zoom: 1.35, zoomMode: 'PULSE', zoomMs: 350, glow: 0.6, glowSize: 2.5, glowMode: 'HALO',
   playhead: 'NONE', playheadColor: '#ffb347', playheadWidth: 2, rough: 0, boilFps: 0, seed: 1, align: 'CENTER', pageFadeMs: 250,
@@ -95,7 +97,7 @@ export function notationInkFor(background: string): Pick<NotationProps, 'inkColo
 }
 
 /** Thuộc tính ảnh hưởng bản dựng: đổi một trong số này thì phải engrave lại (khoá đệm). */
-export const NOTATION_ENGRAVE_KEYS = ['division', 'triplets', 'simplify', 'splitPitch', 'voices', 'keyMode', 'keyFifths', 'keyMinor', 'layoutMode', 'barsPerSystem', 'systemsPerPage', 'musicFont', 'measureNumbers', 'measureNumberSize', 'tempoMark'] as const;
+export const NOTATION_ENGRAVE_KEYS = ['division', 'triplets', 'simplify', 'splitPitch', 'voices', 'keyMode', 'keyFifths', 'keyMinor', 'layoutMode', 'scrollSpeed', 'barsPerSystem', 'systemsPerPage', 'musicFont', 'measureNumbers', 'measureNumberSize', 'tempoMark'] as const;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (x: number) => { const k = clamp01(x); return k * k * (3 - 2 * k); };
@@ -240,7 +242,7 @@ export function notationPrims(lay: NotationLayout, p: NotationProps, W: number, 
   if (scroll) {
     const [y0, y1] = layoutExtentY(lay);
     s = H / Math.max(1, y1 - y0); ty = -y0 * s;
-    tx = W * p.scrollAnchor - (page.systems[0] ? systemXSmooth(page.systems[0], t, SCROLL_SMOOTH_SEC) : 0) * s;
+    tx = W * p.scrollAnchor - (page.systems[0] ? (p.scrollSpeed === 'STEADY' ? systemXSteady(page.systems[0], t) : systemXSmooth(page.systems[0], t, SCROLL_SMOOTH_SEC)) : 0) * s;
     vis0 = (-tx) / s - 30; vis1 = (W - tx) / s + 30;
   }
   const inView = (it: NotationItem) => { if (!scroll) return true; const [a, b] = itemSpanX(it, lay.glyphs); return b >= vis0 && a <= vis1; };

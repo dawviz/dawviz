@@ -73,12 +73,12 @@
         "locales/en.json#web.comp.styleApplied",
         "locales/en.json#web.preset.paste"
       ],
-      "uiHash": "74d0c75b231d",
+      "uiHash": "c448a7ad0f1c",
       "viHash": "afd8ab6ad757",
       "enHash": "df427e98616c",
       "coverHashes": {
         "apps/web/src/components/Transport.tsx": "be55054850a6",
-        "apps/web/src/components/VideoStyles.tsx": "d1d1f0bfb270",
+        "apps/web/src/components/VideoStyles.tsx": "c16f8b792f16",
         "apps/web/src/components/AudioPanel.tsx": "11547f9d52e7",
         "apps/web/src/components/TrackPanel.tsx": "186c1f131351",
         "apps/web/src/components/Stage.tsx": "61b9a72f628c",
@@ -141,7 +141,7 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "467910db9ccb",
+      "uiHash": "4c18f4ea7a75",
       "viHash": "e655dbed1b4f",
       "enHash": "fd361c3d37e1",
       "coverHashes": {
@@ -156,7 +156,7 @@
         "apps/web/src/components/TextPanel.tsx": "b34cb7993b1e",
         "locales/en.json#web.text.": "078c1ecc2e8e",
         "apps/web/src/components/WidgetSettings.tsx": "e78887263918",
-        "locales/en.json#web.ws.": "1bcfc281de82",
+        "locales/en.json#web.ws.": "26f48af0fb62",
         "apps/web/src/components/TimeSections.tsx": "aa30f2bb1dd2",
         "apps/web/src/components/TimeField.tsx": "4627c46c0bf7",
         "locales/en.json#web.vis.": "97d170e1550e",
@@ -205,12 +205,12 @@
         "apps/web/src/lib/presetPack.ts",
         "locales/en.json#web.share."
       ],
-      "uiHash": "50066c810c13",
+      "uiHash": "e901b7df0206",
       "viHash": "5b059d9fff80",
       "enHash": "10ed05ac071a",
       "coverHashes": {
         "apps/web/src/components/ThemeSelect.tsx": "59f8201a72ab",
-        "apps/web/src/components/VideoStyles.tsx": "d1d1f0bfb270",
+        "apps/web/src/components/VideoStyles.tsx": "c16f8b792f16",
         "locales/en.json#web.settings.": "eff2b48730c6",
         "locales/en.json#web.theme.": "05a823a18b7d",
         "locales/en.json#web.preset.": "e1d1d39254ad",
@@ -296,12 +296,12 @@
         "locales/en.json#web.widget.",
         "locales/en.json#web.tonic."
       ],
-      "uiHash": "191afc6d6fdc",
+      "uiHash": "180da399b28a",
       "viHash": "520e25c819a5",
       "enHash": "9056fbae1c66",
       "coverHashes": {
         "apps/web/src/components/WidgetSettings.tsx": "e78887263918",
-        "locales/en.json#web.ws.": "1bcfc281de82",
+        "locales/en.json#web.ws.": "26f48af0fb62",
         "locales/en.json#web.widget.": "c06d3900f54f",
         "locales/en.json#web.tonic.": "2b1a6b41c82b"
       }
@@ -316,13 +316,13 @@
         "locales/en.json#warn.WARN_NOTATION",
         "locales/en.json#web.export.notationPending"
       ],
-      "uiHash": "096991dc9650",
-      "viHash": "8e31b86877ef",
-      "enHash": "4ef4af607e85",
+      "uiHash": "76f1e5145567",
+      "viHash": "1b3e886fa1e1",
+      "enHash": "8180075e9321",
       "coverHashes": {
-        "apps/web/src/lib/notation/useNotation.ts": "d7521e3769df",
-        "packages/render-core/src/notation/widget.ts": "430d68f75906",
-        "locales/en.json#web.ws.nt": "90bac6e4b5f5",
+        "apps/web/src/lib/notation/useNotation.ts": "075b60f5a5f9",
+        "packages/render-core/src/notation/widget.ts": "67d3f8edf359",
+        "locales/en.json#web.ws.nt": "bdcac265335a",
         "locales/en.json#warn.WARN_NOTATION": "a54d2c6c5a70",
         "locales/en.json#web.export.notationPending": "8d3b9fd42ea6"
       }
@@ -396,13 +396,13 @@
         "locales/en.json#web.agent.",
         "plugins/dawviz/skills/dawviz/SKILL.md"
       ],
-      "uiHash": "cee0ddd9a474",
+      "uiHash": "3028cc6ae855",
       "viHash": "8afe552ca871",
       "enHash": "d723d6d5c097",
       "coverHashes": {
-        "apps/web/src/lib/agentApi.ts": "bd68e61d9ede",
+        "apps/web/src/lib/agentApi.ts": "9ce50bf9bf8f",
         "locales/en.json#web.agent.": "f45a58e74448",
-        "plugins/dawviz/skills/dawviz/SKILL.md": "0eadd535b537"
+        "plugins/dawviz/skills/dawviz/SKILL.md": "c9688f47fdf7"
       }
     }
   }

@@ -1582,6 +1582,7 @@ interface NotationWarning
 interface NotationLayout
 function pageIndexAt(layout: NotationLayout, t: number): number   // Trang chứa thời điểm t (tìm nhị phân theo `start`).
 function systemXSmooth(s: NotationSystem, t: number, h: number): number   // x trung bình của vạch phát trong cửa sổ [t − h, t + h] (tính đúng bằng tích phân, không lấy mẫu). Dùng cho ch…
+function systemXSteady(s: NotationSystem, t: number): number   // Cuộn đều: x của vạch phát đi theo MỘT đường thẳng theo thời gian (tốc độ không đổi suốt bài), không theo từng…
 function layoutExtentY(lay: NotationLayout): readonly [number, number]   // Khoảng dọc của cả bản dựng (mọi trang), không hẹp hơn [0, maxHeight]. Đệm theo layout.
 function systemX(s: NotationSystem, t: number): number   // x của vạch phát trong một hàng tại t (nội suy tuyến tính giữa các mốc).
 ```
@@ -4749,4 +4750,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2165 ký hiệu công khai -->
+<!-- 11 thư mục src, 2166 ký hiệu công khai -->
