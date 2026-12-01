@@ -49,6 +49,7 @@ Built-in widgets look the same as before. In **Advanced** mode, the text of ever
 | `{lows}`, `{mids}`, `{highs}` | percent of the audio energy in the low (below 250 Hz), middle and high (above 4 kHz) bands |
 | `{level}` | the current sound level in dB, over the last 400 ms |
 | `{level_avg}`, `{peak_db}` | the average and the peak sound level in dB |
+| `{lufs_m}`, `{lufs_s}`, `{lufs_i}` | real loudness in LUFS (K-weighting from ITU-R BS.1770, EBU R128 gating), one decimal: momentary (last 400 ms), short-term (last 3 seconds), integrated (from the start up to now, ignoring parts below −70 LUFS and parts 10 LU below the running average) (0.15.0) |
 | `{correlation}` | left/right correlation over the last 400 ms, from −1 to 1, two decimals (1 = mono, 0 = two unrelated channels or silence, −1 = out of phase) (0.15.0) |
 | `{width}` | stereo width from 0 to 1, two decimals (0 = mono, 0.5 = one channel only, 1 = out of phase) (0.15.0) |
 
@@ -62,7 +63,7 @@ Some widgets have names of their own, and those win over the general ones: live 
 
 The key behind `{key}`, `{degree}` and `{next_degree}` is the tonic you set in the Editor; if none is set, it is found from the last 16 seconds.
 
-`{lows}`, `{mids}`, `{highs}`, `{level}`, `{level_avg}`, `{peak_db}`, `{correlation}` and `{width}` need an audio file; with no audio they show "—". The level is dBFS from the average loudness (RMS), **not LUFS** (no ear-weighting filter).
+`{lows}`, `{mids}`, `{highs}`, `{level}`, `{level_avg}`, `{peak_db}`, `{lufs_m}`, `{lufs_s}`, `{lufs_i}`, `{correlation}` and `{width}` need an audio file; with no audio they show "—" (the LUFS values also show "—" in silence below −70 LUFS, and `{lufs_i}` has no number during the first 0.4 seconds). `{level}`, `{level_avg}` and `{peak_db}` are dBFS from the average loudness (RMS), **not LUFS**; for standard loudness use `{lufs_m}`, `{lufs_s}` and `{lufs_i}`. A mono file counts as two identical channels.
 
 ## Choosing how a number looks
 

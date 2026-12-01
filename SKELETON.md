@@ -464,6 +464,7 @@ dawviz/
 │  │  │  ├─ inert-props.test.ts
 │  │  │  ├─ insight.test.ts
 │  │  │  ├─ legacy.test.ts
+│  │  │  ├─ lufs.test.ts
 │  │  │  ├─ matte.test.ts
 │  │  │  ├─ motion.test.ts
 │  │  │  ├─ musicAnalysis.test.ts
@@ -980,12 +981,16 @@ Phân tích âm thanh cho widget phổ (T-53, REQ-WIDGET-07). Hàm thuần, khô
 const FFT_SIZE
 const DB_FLOOR
 interface AudioFeatures
+const LUFS_NONE   // Giá trị "không có" của bảng LUFS (im lặng dưới −70 LUFS, hoặc integrated chưa có khối nào qua cổng).
+const lufsFromI16 = (v: number) =>   // Số Int16 (0,1 LU) → LUFS; `null` khi `LUFS_NONE`.
 const SCOPE_RATE   // Tốc độ mẫu (Hz) xấp xỉ của bảng dạng sóng thu nhỏ.
 interface AnalysisOptions
 const DEFAULT_ANALYSIS
 const dbToU8 = (db: number) =>   // dBFS → 0..255 (kẹp).
 const u8ToDb = (v: number) =>
 function fft(re: Float64Array, im: Float64Array): void   // FFT cơ số 2 tại chỗ (re, im cùng độ dài, luỹ thừa của 2).
+function kWeightingCoefficients(fs: number): [number[], number[]]   // Hệ số hai biquad K-weighting của BS.1770 theo tốc độ mẫu (tầng 1: kệ cao ≈ +4 dB; tầng 2: lọc thông cao RLB).…
+const lufsOfPower = (p: number) =>   // Bình phương trung bình → LUFS (BS.1770: −0,691 + 10·log10 của tổng công suất các kênh, trọng số trái/phải 1).
 interface SpectralAccumulator
 function createSpectralAccumulator(sampleRate: number, opt: AnalysisOptions = {}): SpectralAccumulator   // Bộ cộng dồn theo khối: kết quả KHÔNG phụ thuộc cách chia khối (khung `i` luôn dùng mẫu [i·hop − N/2, i·hop + …
 const analyzeMono = (mono: Float32Array, sampleRate: number, opt?: AnalysisOptions) =>   // Chạy một lần trên cả bài (test, so sánh bit).
@@ -1447,6 +1452,8 @@ Số đo âm thanh dạng chữ cho chỗ giữ dùng chung (tham chiếu bảng
 ```text
 interface LevelReading
 function levelsAt(audio: DerivedAudio | undefined, t: number, shortSec = 0.4): LevelReading | null   // Mức tại t (dBFS, −∞ khi im lặng): `short` = trung bình công suất 400 ms gần nhất, `average` = từ đầu tới t, `…
+interface LufsReading
+function lufsAt(audio: DerivedAudio | undefined, t: number): LufsReading | null   // Độ ồn LUFS THẬT tại t (T-108; K-weighting + cổng R128, tính sẵn trong bảng đặc trưng nên mỗi khung chỉ đọc 3 …
 const LOW_HZ   // Biên dải (Hz) cho trầm / trung / cao.
 function bandShareAt(audio: DerivedAudio | undefined, t: number, shortSec = 0.4):    // Tỉ lệ công suất (0–1) của dải trầm (< 250 Hz), trung, cao (> 4 kHz) trong 400 ms gần nhất; tổng = 1. Im lặng …
 const dbText = (db: number) =>   // Chữ dB một chữ số thập phân; −∞ khi im lặng.
@@ -4735,6 +4742,7 @@ type SpectrumOut
 - `packages/render-core/test/inert-props.test.ts`
 - `packages/render-core/test/insight.test.ts`
 - `packages/render-core/test/legacy.test.ts`
+- `packages/render-core/test/lufs.test.ts`
 - `packages/render-core/test/matte.test.ts`
 - `packages/render-core/test/motion.test.ts`
 - `packages/render-core/test/musicAnalysis.test.ts`
@@ -4773,4 +4781,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2178 ký hiệu công khai -->
+<!-- 11 thư mục src, 2184 ký hiệu công khai -->

@@ -20,7 +20,15 @@ export interface AudioFeatures {
   scope?: Int8Array; scopeRate?: number;
   /** Dạng sóng thu nhỏ từng kênh trái/phải (T-105, Vectorscope): cùng `scopeRate`, cùng quy tắc trung bình mỗi bước, cùng độ dài với `scope`. Tệp mono: L = R. Vắng ở bảng cũ. */
   scopeL?: Int8Array; scopeR?: Int8Array;
+  /** Độ ồn LUFS thật (T-108, ITU-R BS.1770 / EBU R128), mỗi khung một số Int16 theo 0,1 LU; `LUFS_NONE` khi chưa có hoặc dưới −70 LUFS.
+   *  `lufsM`: momentary (cửa sổ 400 ms kết thúc ở khung), `lufsS`: short-term (3 s), `lufsI`: integrated từ đầu bài tới khung (cổng tuyệt đối −70 LUFS,
+   *  cổng tương đối −10 LU, khối 400 ms chồng 75%). Tệp mono: L = R. Vắng ở bảng cũ. */
+  lufsM?: Int16Array; lufsS?: Int16Array; lufsI?: Int16Array;
 }
+/** Giá trị "không có" của bảng LUFS (im lặng dưới −70 LUFS, hoặc integrated chưa có khối nào qua cổng). */
+export const LUFS_NONE = -32768;
+/** Số Int16 (0,1 LU) → LUFS; `null` khi `LUFS_NONE`. */
+export const lufsFromI16 = (v: number): number | null => (v === LUFS_NONE ? null : v / 10);
 /** Tốc độ mẫu (Hz) xấp xỉ của bảng dạng sóng thu nhỏ. */
 export const SCOPE_RATE = 4000;
 export interface AnalysisOptions { bands?: number; minHz?: number; maxHz?: number; hopSamples?: number }
@@ -64,6 +72,54 @@ export function fft(re: Float64Array, im: Float64Array): void {
   }
 }
 
+/** Hệ số hai biquad K-weighting của BS.1770 theo tốc độ mẫu (tầng 1: kệ cao ≈ +4 dB; tầng 2: lọc thông cao RLB). Mỗi bộ: [b0, b1, b2, a1, a2] (a0 = 1). */
+export function kWeightingCoefficients(fs: number): [number[], number[]] {
+  const f1 = 1681.974450955533, G = 3.999843853973347, Q1 = 0.7071752369554196;
+  let K = Math.tan(Math.PI * f1 / fs); const Vh = 10 ** (G / 20), Vb = Vh ** 0.4996667741545416, a0 = 1 + K / Q1 + K * K;
+  const s1 = [(Vh + Vb * K / Q1 + K * K) / a0, 2 * (K * K - Vh) / a0, (Vh - Vb * K / Q1 + K * K) / a0, 2 * (K * K - 1) / a0, (1 - K / Q1 + K * K) / a0];
+  const f2 = 38.13547087602444, Q2 = 0.5003270373238773; K = Math.tan(Math.PI * f2 / fs);
+  const d = 1 + K / Q2 + K * K, s2 = [1, -2, 1, 2 * (K * K - 1) / d, (1 - K / Q2 + K * K) / d];
+  return [s1, s2];
+}
+/** Bình phương trung bình → LUFS (BS.1770: −0,691 + 10·log10 của tổng công suất các kênh, trọng số trái/phải 1). */
+export const lufsOfPower = (p: number) => (p > 0 ? -0.691 + 10 * Math.log10(p) : -Infinity);
+const MOMENTARY_SEC = 0.4, SHORT_SEC = 3, GATE_STEP_SEC = 0.1, ABS_GATE = -70, REL_GATE = -10;
+const toI16 = (lufs: number) => (lufs > ABS_GATE ? Math.max(-32767, Math.min(32767, Math.round(lufs * 10))) : LUFS_NONE);
+
+/**
+ * Bảng LUFS theo khung từ năng lượng K-weighted của từng khối `hop` (khối k phủ [k·hop − hop/2, k·hop + hop/2) như cửa sổ RMS/đỉnh).
+ * Momentary/short-term: trung bình năng lượng của n khối gần nhất (đầu bài: chỉ các khối đã có). Integrated: các khối cổng 400 ms bước 100 ms
+ * đã trọn tới khung `f`; lọc cổng tuyệt đối −70 LUFS rồi cổng tương đối (trung bình các khối còn lại − 10 LU), tính chính xác (không xếp thùng).
+ */
+function lufsTables(energy: Float64Array, frames: number, hop: number): { lufsM: Int16Array; lufsS: Int16Array; lufsI: Int16Array } {
+  const P = new Float64Array(frames + 1); // tổng tích luỹ theo khối; khối vượt phần đã nhận = 0
+  for (let k = 0; k < frames; k++) P[k + 1] = P[k] + (k < energy.length ? energy[k] : 0);
+  const lufsM = new Int16Array(frames), lufsS = new Int16Array(frames), lufsI = new Int16Array(frames);
+  const nM = Math.max(1, Math.round(MOMENTARY_SEC / hop)), nS = Math.max(1, Math.round(SHORT_SEC / hop)), step = Math.max(1, Math.round(GATE_STEP_SEC / hop));
+  const win = (f: number, n: number) => { const a = Math.max(0, f + 1 - n); return (P[f + 1] - P[a]) / (f + 1 - a); };
+  const gated: number[] = []; // năng lượng các khối cổng đã qua cổng tuyệt đối
+  let nextBlock = 0, cur = LUFS_NONE;
+  for (let f = 0; f < frames; f++) {
+    lufsM[f] = toI16(lufsOfPower(win(f, nM))); lufsS[f] = toI16(lufsOfPower(win(f, nS)));
+    let changed = false;
+    while (nextBlock * step + nM - 1 <= f) { // khối cổng nextBlock gồm các khối hop [nextBlock·step, +nM)
+      const a = nextBlock * step, e = (P[a + nM] - P[a]) / nM; nextBlock++; changed = true;
+      if (lufsOfPower(e) > ABS_GATE) gated.push(e);
+    }
+    if (changed) {
+      cur = LUFS_NONE;
+      if (gated.length) {
+        let s = 0; for (const e of gated) s += e;
+        const thr = (s / gated.length) * 10 ** (REL_GATE / 10); let s2 = 0, c2 = 0;
+        for (const e of gated) if (e > thr) { s2 += e; c2++; }
+        if (c2) cur = toI16(lufsOfPower(s2 / c2));
+      }
+    }
+    lufsI[f] = cur;
+  }
+  return { lufsM, lufsS, lufsI };
+}
+
 const growI8 = (a: Int8Array) => { const g = new Int8Array(a.length * 2); g.set(a); return g; };
 export interface SpectralAccumulator {
   /** PCM mono (tệp mono): kênh trái = phải = `mono`. */
@@ -91,6 +147,30 @@ export function createSpectralAccumulator(sampleRate: number, opt: AnalysisOptio
   let spec = new Uint8Array(bands * 1024), pk = new Uint8Array(1024), rm = new Uint8Array(1024), frames = 0;
   let buf = new Float32Array(N * 4), base = 0, len = 0; // buf[0] là mẫu tuyệt đối `base`; `len` mẫu đang giữ
   let total = 0;
+  // LUFS (T-108): lọc K-weighting từng mẫu theo thứ tự tuyệt đối (trạng thái lọc giữ qua các khối, nên không phụ thuộc cách chia khối),
+  // cộng bình phương vào khối `hop` hiện tại; hết bài mới đổi sang bảng theo khung.
+  const [kc1, kc2] = kWeightingCoefficients(sampleRate);
+  const kst = new Float64Array(8); // trạng thái chuyển vị II: mỗi kênh 4 số (z1, z2 của tầng 1; z1, z2 của tầng 2)
+  const kfilt = (x: number, o: number): number => {
+    let y = kc1[0] * x + kst[o + 0]; // dạng chuyển vị II: z1, z2
+    kst[o + 0] = kc1[1] * x - kc1[3] * y + kst[o + 1]; kst[o + 1] = kc1[2] * x - kc1[4] * y;
+    const x2 = y; y = kc2[0] * x2 + kst[o + 2];
+    kst[o + 2] = kc2[1] * x2 - kc2[3] * y + kst[o + 3]; kst[o + 3] = kc2[2] * x2 - kc2[4] * y;
+    return y;
+  };
+  let energy = new Float64Array(1024), eBlock = 0, eSum = 0; // eSum: tổng bình phương K-weighted (cả hai kênh) của khối đang gom
+  const hopHalf = hopSamples >> 1;
+  const closeBlock = () => { // chốt khối eBlock (chia hopSamples → bình phương trung bình mỗi mẫu)
+    if (eBlock >= energy.length) { const g = new Float64Array(Math.max(energy.length * 2, eBlock + 1)); g.set(energy); energy = g; }
+    energy[eBlock] = eSum / hopSamples;
+  };
+  const lufsPush = (l: Float32Array, r: Float32Array, same: boolean, s0: number) => {
+    for (let i = 0; i < l.length; i++) {
+      const yl = kfilt(l[i], 0), yr = same ? yl : kfilt(r[i], 4), k = Math.floor((s0 + i + hopHalf) / hopSamples);
+      if (k !== eBlock) { closeBlock(); eBlock = k; eSum = 0; }
+      eSum += yl * yl + yr * yr;
+    }
+  };
   // Dạng sóng thu nhỏ: trung bình từng nhóm `scopeStep` mẫu theo vị trí TUYỆT ĐỐI (không phụ thuộc cách chia khối).
   const scopeStep = Math.max(1, Math.round(sampleRate / SCOPE_RATE));
   // Ba bảng cùng nhịp (mid, trái, phải), mỗi bảng 1 byte/mẫu ≈ 4 kB/s mỗi bảng: bài 10 phút ≈ 2,4 MB mỗi bảng.
@@ -163,7 +243,7 @@ export function createSpectralAccumulator(sampleRate: number, opt: AnalysisOptio
   };
   const feed = (mono: Float32Array, l: Float32Array, r: Float32Array) => {
       if (len + mono.length > buf.length) { const g = new Float32Array(Math.max(buf.length * 2, len + mono.length)); g.set(buf.subarray(0, len)); buf = g; }
-      buf.set(mono, len); len += mono.length; total += mono.length;
+      buf.set(mono, len); len += mono.length; lufsPush(l, r, l === r, total); total += mono.length;
       scopePush(mono, l, r);
       drain(false);
   };
@@ -176,7 +256,9 @@ export function createSpectralAccumulator(sampleRate: number, opt: AnalysisOptio
     },
     finish() {
       drain(true);
-      return { sampleRate, hopSamples, hop: hopSamples / sampleRate, frames, bands, minHz, maxHz,
+      if (total > 0) closeBlock();
+      const lufs = lufsTables(energy.subarray(0, total > 0 ? eBlock + 1 : 0), frames, hopSamples / sampleRate);
+      return { ...lufs, sampleRate, hopSamples, hop: hopSamples / sampleRate, frames, bands, minHz, maxHz,
         spectrum: spec.slice(0, frames * bands), peak: pk.slice(0, frames), rms: rm.slice(0, frames),
         scope: scope.slice(0, sn), scopeRate: sampleRate / scopeStep, scopeL: scopeL.slice(0, sn), scopeR: scopeR.slice(0, sn) };
     },

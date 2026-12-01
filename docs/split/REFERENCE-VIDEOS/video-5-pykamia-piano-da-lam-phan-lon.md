@@ -5,7 +5,7 @@ section: "Video 5 (PYKAMIA, piano): đã làm phần lớn"
 path: "Video 5 (PYKAMIA, piano): đã làm phần lớn"
 chunk: video-5-pykamia-piano-da-lam-phan-lon.md
 source_lines: 72-91
-source_sha1: d375d3b5b7
+source_sha1: 534dcf80b2
 ids: []
 ---
 ## Video 5 (PYKAMIA, piano): đã làm phần lớn

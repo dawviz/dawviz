@@ -11,5 +11,5 @@ self.onmessage = (e: MessageEvent<SpectrumIn>) => {
   if (m.type === 'init') { acc = createSpectralAccumulator(m.sampleRate); post({ type: 'ack' }); return; }
   if (m.type === 'chunk') { if (m.right) acc?.pushStereo(m.data, m.right); else acc?.push(m.data); post({ type: 'ack' }); return; }
   const f = acc!.finish(); acc = null;
-  post({ type: 'done', features: f }, [f.spectrum.buffer, f.peak.buffer, f.rms.buffer, f.scope!.buffer, f.scopeL!.buffer, f.scopeR!.buffer]);
+  post({ type: 'done', features: f }, [f.spectrum.buffer, f.peak.buffer, f.rms.buffer, f.scope!.buffer, f.scopeL!.buffer, f.scopeR!.buffer, f.lufsM!.buffer, f.lufsS!.buffer, f.lufsI!.buffer]);
 };

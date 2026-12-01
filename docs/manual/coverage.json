@@ -297,8 +297,8 @@
         "locales/en.json#web.tonic."
       ],
       "uiHash": "8b769dd343f9",
-      "viHash": "7342febba4ed",
-      "enHash": "476a7a7e8336",
+      "viHash": "216c8437a483",
+      "enHash": "5724e204947a",
       "coverHashes": {
         "apps/web/src/components/WidgetSettings.tsx": "e78887263918",
         "locales/en.json#web.ws.": "b86a38ee31f1",
