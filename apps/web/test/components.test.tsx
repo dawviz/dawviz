@@ -18,6 +18,7 @@ import { ExportDialog } from '../src/components/ExportDialog.tsx';
 import { DeviceLatency } from '../src/components/DeviceLatency.tsx';
 import { BackgroundSection } from '../src/components/BackgroundSection.tsx';
 import { CameraSection } from '../src/components/CameraSection.tsx';
+import { EffectsSection } from '../src/components/EffectsSection.tsx';
 import { DrawToolbar, DEFAULT_DRAW_OPTS, type DrawTool } from '../src/components/DrawLayer.tsx';
 import { summarize, addProfile, DEFAULT_DEVICE_PREFS, serializeProfile, type DevicePrefs } from '../src/lib/latencyCalibration.ts';
 import type { Calibration, CalStatus } from '../src/lib/calibrationRunner.ts';
@@ -1212,4 +1213,22 @@ describe('Camera 2D (T-34c)', () => {
     const c = mount({ zoom: 1.2, x: 0, y: 0, rotation: 0, drift: null, shake: null });
     typeIn(screen.getByRole('spinbutton', { name: /^(Zoom|Phóng to)$/ }), '100'); expect(c.at(-1)![0]).toBeNull();
   });
+});
+
+describe('Hiệu ứng lớp (T-34a)', () => {
+  const mount = (value?: object, supported = true) => { const calls: [unknown, string | undefined][] = []; wrap(<EffectsSection n={5} value={value as never} supported={supported} onChange={(v, k) => calls.push([v, k])} />); return calls; };
+  it('chưa có hiệu ứng: gõ độ sáng 150% gửi đủ bộ giá trị với khoá ô; bật Loé sáng hiện thêm ô', () => {
+    const c = mount();
+    expect(screen.queryByTestId('effects-flash-amount')).toBeNull(); expect(screen.queryByTestId('effects-unsupported')).toBeNull();
+    typeIn(screen.getByRole('spinbutton', { name: /^(Brightness|Độ sáng)$/ }), '150');
+    expect(c[0][0]).toMatchObject({ brightness: 1.5, blur: 0, contrast: 1, flash: null }); expect(c[0][1]).toBe('brightness');
+    fireEvent.click(screen.getByTestId('effects-flash')); expect(c.at(-1)![0]).toMatchObject({ flash: { amount: 0.5, every: 1, unit: 'BEATS' } });
+  });
+  it('có hiệu ứng: sửa Loé sáng giữ nguyên các giá trị khác; đưa mọi thứ về trung tính thì gửi null', () => {
+    const c = mount({ blur: 0, brightness: 1.2, contrast: 1, saturate: 1, hue: 0, vignette: 0, flash: { amount: 0.5, every: 2, unit: 'SECONDS' } });
+    fireEvent.click(screen.getByTestId('effects-flash-unit-BEATS')); expect(c.at(-1)![0]).toMatchObject({ brightness: 1.2, flash: { unit: 'BEATS', every: 2 } });
+    fireEvent.click(screen.getByTestId('effects-flash')); expect(c.at(-1)![0]).toMatchObject({ flash: null, brightness: 1.2 });
+    typeIn(screen.getByRole('spinbutton', { name: /^(Brightness|Độ sáng)$/ }), '100'); expect(c.at(-1)![0]).toMatchObject({ brightness: 1 });
+  });
+  it('trình duyệt không vẽ được bộ lọc: hiện lời báo', () => { mount(undefined, false); expect(screen.getByTestId('effects-unsupported').textContent).toMatch(/(cannot draw blur|không vẽ được làm mờ)/); });
 });

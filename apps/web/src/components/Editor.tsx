@@ -6,7 +6,7 @@
 // Khoá là trạng thái của phiên chỉnh sửa (không vào preset video, không vào lịch sử); ẩn/hiện, vị trí, cỡ, góc, neo, thứ tự lớp
 // và bắt dính đều là lệnh hoàn tác được (lib/commands.ts).
 import { Suspense, lazy, useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { ADDABLE_WIDGETS, BLEND_MODES, type CameraSpec, MATTE_MODES, matteCandidates, type BlendMode, type MatteMode, type WidgetMatte, COMP_SEP, IDENTITY_TIME, buildHud, chordTimeline, MAX_COMP_DEPTH, MAX_COMPS, MAX_FLAT_WIDGETS, canPlaceComp, compOf, newCompId, resolveCompPath, isKeyAnim, defaultScene, normalizeAngle, rotateGroup, type Animation, type Derived, type NoteNaming, type WidgetMotion, type Phase, type TrackRange, type SceneDocument, type UnifiedProjectAST, type WidgetLayout, type WidgetSpec, type WidgetType, type WidgetVisibility, type BackgroundImageSpec } from '@dawviz/render-core';
+import { ADDABLE_WIDGETS, BLEND_MODES, type CameraSpec, type WidgetEffects, MATTE_MODES, matteCandidates, type BlendMode, type MatteMode, type WidgetMatte, COMP_SEP, IDENTITY_TIME, buildHud, chordTimeline, MAX_COMP_DEPTH, MAX_COMPS, MAX_FLAT_WIDGETS, canPlaceComp, compOf, newCompId, resolveCompPath, isKeyAnim, defaultScene, normalizeAngle, rotateGroup, type Animation, type Derived, type NoteNaming, type WidgetMotion, type Phase, type TrackRange, type SceneDocument, type UnifiedProjectAST, type WidgetLayout, type WidgetSpec, type WidgetType, type WidgetVisibility, type BackgroundImageSpec } from '@dawviz/render-core';
 import { startPaintDrag } from '../lib/paintDrag.ts';
 import { NO_DISABLED, withoutDisabledExprs, type DisabledExprs } from '../lib/exprGuard.ts';
 import { GestureContext } from '../lib/storeReact.ts';
@@ -40,6 +40,7 @@ import { MAX_WIDGET_NAME, createWidget, flatCount } from '@dawviz/render-core';
 import { StatusIcon } from './StatusIcon.tsx';
 import { BackgroundSection, type BackgroundState } from './BackgroundSection.tsx';
 import { CameraSection } from './CameraSection.tsx';
+import { EffectsSection } from './EffectsSection.tsx';
 import { AnimationInspector, hasInspectorTarget } from './AnimationInspector.tsx';
 import { LiveLayout, LiveOverlay, type LiveCtx } from './LiveLayout.tsx';
 import { DEFAULT_DRAW_OPTS, DRAW_TOOLS, DrawLayer, DrawToolbar, TOOL_KEYS, type DrawOpts, type DrawTool } from './DrawLayer.tsx';
@@ -99,6 +100,8 @@ export interface EditorActions {
   /** Khoảng hiển thị theo thời gian của widget; null = hiện suốt bài. `key` gộp các lần chỉnh liên tiếp cùng một ô. */
   visibility(id: string, v: WidgetVisibility | null, key?: string): void;
   motion(id: string, v: WidgetMotion | null, key?: string): void;
+  /** Hiệu ứng lớp của widget (T-34a); null = bỏ. */
+  effects(id: string, v: WidgetEffects | null, key?: string): void;
   animate(id: string, path: string, v: Animation | null, key?: string): void;
   /** Sửa bố cục tĩnh + nhiều hoạt hình của nhiều widget trong một lệnh (lib/commands.ts editWidgetAnimation). */
   animEdit(edits: Record<string, AnimEdit>, key?: string): void;
@@ -893,8 +896,9 @@ function Properties({ background, scene, selected, locked, name, advanced, actio
       </InspectorSection>
       {/* Khoảng hiển thị và hiện dần/ẩn dần chỉnh trên thanh của lớp ở Timeline (D-69): không còn mục riêng ở đây. */}
       <MotionSection n={4 + k} widgetId={w.id} value={w.motion} disabled={lk} onChange={(v, key) => actions.motion(w.id, v, key)} />
-      <AlignSection n={5 + k} items={[w]} frame={{ width: W, height: H }} onLayouts={actions.layouts} locked={locked} />
-      {snapping(6 + k)}
+      <EffectsSection n={5 + k} value={w.effects} disabled={lk} onChange={(v, key) => actions.effects(w.id, v, key)} />
+      <AlignSection n={6 + k} items={[w]} frame={{ width: W, height: H }} onLayouts={actions.layouts} locked={locked} />
+      {snapping(7 + k)}
     </>
   );
 }

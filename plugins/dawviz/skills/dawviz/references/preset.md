@@ -1,4 +1,4 @@
-# Writing a DawViz preset (scene JSON, schemaVersion 0.12.0)
+# Writing a DawViz preset (scene JSON, schemaVersion 0.13.0)
 
 The preset is the whole video design. The app reads it with a forgiving checker: wrong values fall back to defaults **with a warning**, unknown fields are dropped, and only broken structure is an error. Your goal is a preset with **no warnings**. The full JSON Schema is `presets/schema/scene.schema.json` in the repo; the examples in `../examples/` pass the repo's checker (`npm run preset:check -- --community file.json`).
 
@@ -6,7 +6,7 @@ The preset is the whole video design. The app reads it with a forgiving checker:
 
 ```json
 {
-  "schemaVersion": "0.12.0",
+  "schemaVersion": "0.13.0",
   "presetName": "My video",
   "author": "",
   "canvas": { "aspectRatio": "9:16", "designWidth": 1080, "designHeight": 1920, "backgroundColor": "#0c0e16", "backgroundImageData": null,
@@ -105,6 +105,10 @@ A colour is `#rrggbb`, or `#rrggbbaa` when it should be translucent (`aa` is the
 
 Enter/exit effects: `fade`, `slide-from-left`, `slide-from-right`, `slide-from-top`, `slide-from-bottom`, `pop`, `zoom`, `drop`, `spin`, `bounce-in`, `overshoot`, `spring`, `anticipate` (these four have their own curve and ignore `ease`; the exit plays it in reverse), `wipe-right`, `wipe-left`, `wipe-down`, `wipe-up`, `clock-wipe`, `iris` (reveal through a mask that follows `ease`; the exit plays it in reverse, so a widget that wipes in left to right wipes out right to left); they play at the start/end of each visibility range. Loops: `breathe`, `float`, `sway`, `pulse`, `blink`, `wobble`, `wiggle`, `oscillate`, `shake`, `squash`, `bounce`. Use `null` for a part you do not want.
 
+**Effects** (0.13.0) for any layer: `"effects": { "blur": 0, "brightness": 1, "contrast": 1, "saturate": 1, "hue": 0, "vignette": 0, "flash": null }` — all optional, neutral values shown. `blur` is in canvas pt (0–100), `brightness`/`contrast`/`saturate` 0–3 (1 = unchanged), `hue` −180…180°, `vignette` 0–1 (black shade from the edges inward, inside the layer's frame), `flash` = `{ "amount": 0–1, "every": n, "unit": "BEATS"|"SECONDS" }` (brightness jumps at the start of each cycle and fades). The filters are drawn for the whole layer with `ctx.filter`, which Safari lacks (skipped there). Animate them like any number: `"animate": { "effects.brightness": { "bind": "beat.phase", "from": [0, 1], "to": [1.6, 1] } }` (paths: `effects.blur|brightness|contrast|saturate|hue|vignette`).
+
+**Camera** (0.12.0), on the canvas: `"canvas": { …, "camera": { "zoom": 1.2, "x": 0, "y": 0, "rotation": 0, "drift": { "to": { "zoom": 1.5, "x": 0.1, "y": 0, "rotation": 0 }, "sec": 0, "ease": "easeInOutSine" }, "shake": { "amount": 0.3, "every": 1, "unit": "BEATS" } } }`. `zoom` 1–4, `x`/`y` −1…1 of the frame (positive = look right/down), `rotation` −45…45°. `drift` moves the camera from this pose to `to` over `sec` seconds from the start (0 = the whole song); `shake` jolts it every cycle and settles. The Edit tab draws without the camera; Preview and export include it.
+
 ## Precomps (groups with their own timeline)
 
 A precomp is a list of layers stored once in `comps` and placed on the timeline by a layer of type `COMP`:
@@ -128,7 +132,7 @@ A precomp is a list of layers stored once in `comps` and placed on the timeline 
 
 ## Checklist before handing over
 
-1. `schemaVersion` is `"0.12.0"`, `canvas` matches the shape the user wants.
+1. `schemaVersion` is `"0.13.0"`, `canvas` matches the shape the user wants.
 2. Every `id` is unique in its list and has no `/`; every `parent` and every COMP `properties.comp` exists.
 3. Every layer box is inside the canvas (unless it slides in on purpose); nothing important overlaps.
 4. Text has a size and a colour that reads on the background; placeholders are from the list above.

@@ -37,6 +37,7 @@ roundTrip('duplicateWidgets + bản sao precomp (T-122)', (d) => {
   const w = { id: 'comp-layer-9', type: 'COMP', zIndex: 3, visible: true, layout: d.scene.widgets[0].layout, trackMappingMode: 'ALL', assignedTrackIndices: [], properties: { comp: 'comp-2', start: 0 } } as never;
   return C.addWidgets(d, [w], {}, { 'comp-2': { name: 'Intro 2', widgets: [] } });
 });
+roundTrip('setWidgetEffects (T-34a)', (d) => C.setWidgetEffects(d, d.scene.widgets[0].id, { blur: 4, brightness: 1.3, contrast: 1, saturate: 1, hue: 0, vignette: 0.2, flash: null }));
 roundTrip('setCamera (T-34c)', (d) => C.setCamera(d, { zoom: 1.4, x: 0.1, y: 0, rotation: 2, drift: null, shake: { amount: 0.4, every: 1, unit: 'BEATS' } }));
 roundTrip('patchBrightness', (d) => C.patchBrightness(d, 'a', { ...d.brightness.a, source: 'velocity' } as any));
 roundTrip('toggleHidden', (d) => C.toggleHidden(d, 'b'));
