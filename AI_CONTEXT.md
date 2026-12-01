@@ -328,12 +328,12 @@ Nguồn: `docs/design/ANIMATION-CATALOG.md` · [thứ tự đọc](docs/split/AN
 Nguồn: `docs/design/EXPRESSIONS.md` · [thứ tự đọc](docs/split/EXPRESSIONS/_index.md)
 
 - [Biểu thức người dùng, mô hình bảo mật và kiểm duyệt cộng đồng (mở đầu)](docs/split/EXPRESSIONS/bieu-thuc-nguoi-dung-mo-hinh-bao-mat-va-kiem-duy.md) · 0.8k
-- [0. Trạng thái cài đặt (2026-11-22)](docs/split/EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md) · 1.6k
+- [0. Trạng thái cài đặt (2026-11-22)](docs/split/EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md) · 1.9k
 - [1. Nguyên tắc nền](docs/split/EXPRESSIONS/1-nguyen-tac-nen.md) · 0.7k
 - [2. "Mã độc" ở đây là gì](docs/split/EXPRESSIONS/2-ma-doc-o-day-la-gi.md) · 3.0k
 - [3. Ngôn ngữ biểu thức (AD-13)](docs/split/EXPRESSIONS/3-ngon-ngu-bieu-thuc-ad-13.md) · 3.6k
 - [4. Trình thông dịch an toàn](docs/split/EXPRESSIONS/4-trinh-thong-dich-an-toan.md) · 2.0k
-- [5. Phòng thủ nhiều lớp cho ứng dụng (AD-14)](docs/split/EXPRESSIONS/5-phong-thu-nhieu-lop-cho-ung-dung-ad-14.md) · 1.6k
+- [5. Phòng thủ nhiều lớp cho ứng dụng (AD-14)](docs/split/EXPRESSIONS/5-phong-thu-nhieu-lop-cho-ung-dung-ad-14.md) · 1.7k
 - [6. Kiểm duyệt template và preset qua cộng đồng (AD-15)](docs/split/EXPRESSIONS/6-kiem-duyet-template-va-preset-qua-cong-dong-ad.md) · 3.5k
 - [7. Yêu cầu tương ứng (đã đưa vào SRS v1.1)](docs/split/EXPRESSIONS/7-yeu-cau-tuong-ung-da-dua-vao-srs-v1-1.md) · 0.5k
 - [8. Ước lượng](docs/split/EXPRESSIONS/8-uoc-luong.md) · 0.5k

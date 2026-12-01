@@ -40,6 +40,8 @@ Bộ chọn **9:16 · 1:1 · 16:9** nằm phía trên khung, cùng bộ chọn v
 
 Ở Nâng cao, khi không chọn widget nào, mục **Cỡ khung** cho nhập **Rộng** và **Cao** tuỳ ý (256–4096 điểm). Dùng cho các cỡ khác như 4:5 hay 21:9; lúc đó không ô nào trong bộ chọn được đánh dấu.
 
+Nếu một biểu thức hoạt hình bị lỗi, dải "Đã tắt … biểu thức bị lỗi" hiện ở mép trên khung và khung dùng giá trị đang đặt, giống thẻ Xem trước và video xuất; bấm **Bật lại** để thử lại (xem trang Widget phân tích, mục Biểu thức).
+
 ## Di chuyển, đổi cỡ, xoay
 
 - **Di chuyển:** kéo widget. Hoặc dùng phím mũi tên để dịch 1 điểm, Shift + mũi tên để dịch 10 điểm.

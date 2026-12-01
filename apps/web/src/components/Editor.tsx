@@ -8,6 +8,7 @@
 import { Suspense, lazy, useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { ADDABLE_WIDGETS, BLEND_MODES, MATTE_MODES, matteCandidates, type BlendMode, type MatteMode, type WidgetMatte, COMP_SEP, IDENTITY_TIME, buildHud, chordTimeline, MAX_COMP_DEPTH, MAX_COMPS, MAX_FLAT_WIDGETS, canPlaceComp, compOf, newCompId, resolveCompPath, isKeyAnim, defaultScene, normalizeAngle, rotateGroup, type Animation, type Derived, type NoteNaming, type WidgetMotion, type Phase, type TrackRange, type SceneDocument, type UnifiedProjectAST, type WidgetLayout, type WidgetSpec, type WidgetType, type WidgetVisibility, type BackgroundImageSpec } from '@dawviz/render-core';
 import { startPaintDrag } from '../lib/paintDrag.ts';
+import { NO_DISABLED, withoutDisabledExprs, type DisabledExprs } from '../lib/exprGuard.ts';
 import { GestureContext } from '../lib/storeReact.ts';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { menuWidgets, type TextTemplate } from '../lib/textTemplates.ts';
@@ -138,6 +139,8 @@ interface Props {
   /** Tăng mỗi lần một lệnh bị chặn vì vượt trần số lớp sau khi trải precomp. */
   flatFull?: number;
   derived: Derived | null; ast: UnifiedProjectAST | null; playback: Playback; fonts: FontsStatus;
+  /** Biểu thức lỗi đã tắt trong phiên (T-30): khung vẽ bỏ chúng như Xem trước/Xuất; thẻ báo có nút bật lại. */
+  exprOff?: { disabled: DisabledExprs; onEnable(): void };
   advanced: boolean; actions: EditorActions;
   /** Thanh phát (dùng chung với Preview), đặt ngay dưới khung. */
   transport?: ReactNode;
@@ -172,7 +175,7 @@ export function useWidgetNames(widgets: readonly WidgetSpec[]): (id: string) => 
   }, [widgets, i18n]);
 }
 
-export function Editor({ proof = true, holdStage = true, styleName, scene, root, compPath, onCompPath, flatFull, derived: derived0, ast, playback, fonts, advanced, actions, transport, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props) {
+export function Editor({ proof = true, holdStage = true, styleName, scene, root, compPath, onCompPath, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props) {
   const { i18n } = useI18n();
   const [selected, setSelected] = useState<string[]>([]);
   const [locked, setLocked] = useState<ReadonlySet<string>>(new Set());
@@ -208,11 +211,14 @@ export function Editor({ proof = true, holdStage = true, styleName, scene, root,
   const frames = useMemo(() => resolveCompPath(root, compPath), [root, compPath]);
   const prefix = compPath.length ? compPath.join(COMP_SEP) + COMP_SEP : '';
   const derived = useMemo(() => {
-    if (!derived0 || !prefix || !derived0.notation) return derived0;
-    const m = new Map(derived0.notation);
-    for (const [id, l] of derived0.notation) if (id.startsWith(prefix)) m.set(id.slice(prefix.length), l);
-    return { ...derived0, notation: m };
+    if (!derived0 || !prefix) return derived0;
+    const out: Derived = { ...derived0 };
+    if (derived0.notation) { const m = new Map(derived0.notation); for (const [id, l] of derived0.notation) if (id.startsWith(prefix)) m.set(id.slice(prefix.length), l); out.notation = m; }
+    const report = derived0.onExprIssue; // báo lỗi biểu thức theo id đã trải phẳng của gốc (T-30)
+    if (report) out.onExprIssue = (i) => report({ ...i, widgetId: prefix + i.widgetId });
+    return out;
   }, [derived0, prefix]);
+  const liveScene = useMemo(() => withoutDisabledExprs(scene, exprOff?.disabled ?? NO_DISABLED, prefix), [scene, exprOff?.disabled, prefix]);
   const duration = derived?.index.duration ?? 0;
   const bounds = useMemo(() => {
     const f = frames.at(-1); if (!f) return null;
@@ -498,7 +504,7 @@ export function Editor({ proof = true, holdStage = true, styleName, scene, root,
                   <Crop className="-left-5 -top-5" /><Crop className="-right-5 -top-5 -scale-x-100" />
                   <Crop className="-bottom-5 -left-5 -scale-y-100" /><Crop className="-bottom-5 -right-5 -scale-100" />
                 </>}
-                <LiveCanvas scene={scene} derived={derived} ast={ast} playback={playback} fonts={fonts} />
+                <LiveCanvas scene={liveScene} derived={derived} ast={ast} playback={playback} fonts={fonts} exprOff={exprOff && { count: exprOff.disabled.size, onEnable: exprOff.onEnable }} />
                 <LiveOverlay ctx={liveCtx!} scene={scene} cssWidth={width} selected={live} locked={locked} onSelect={setSelected} onLayouts={editLayouts} name={name} advanced={advanced} onEditPoints={editPointsOf} />
                 {(tool !== 'select' || pointEditW) && (
                   <DrawLayer scene={scene} cssWidth={width} tool={tool} opts={drawOpts} target={drawTarget} editing={pointEditW} onExitEdit={() => setPointEdit(null)} onShapeDone={() => setTool('select')}

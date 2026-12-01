@@ -4604,7 +4604,7 @@
   },
   "EXPRESSIONS.md": {
    "title": "Biểu thức người dùng, mô hình bảo mật và kiểm duyệt cộng đồng",
-   "sha1": "b25bbecb64",
+   "sha1": "15ecce5d35",
    "chunks": [
     {
      "n": 0,
@@ -4636,7 +4636,7 @@
      "path": [
       "0. Trạng thái cài đặt (2026-11-22)"
      ],
-     "chars": 1586,
+     "chars": 1880,
      "lines": [
       5,
       11
@@ -4719,7 +4719,7 @@
      "path": [
       "5. Phòng thủ nhiều lớp cho ứng dụng (AD-14)"
      ],
-     "chars": 1642,
+     "chars": 1661,
      "lines": [
       129,
       141

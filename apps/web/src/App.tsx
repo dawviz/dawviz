@@ -83,7 +83,8 @@ import { createLatestGate, ParseFailure } from './lib/parserClient.ts';
 import { parseInWorker } from './lib/parseInWorker.ts';
 import { AssetsContext, decodeImage, loadFontBytes, type SessionAsset } from './lib/assetsRuntime.ts';
 import { acceptAsset, type AssetMeta } from './lib/sessionAssets.ts';
-import { BUNDLED_FONTS } from '@dawviz/render-core';
+import { BUNDLED_FONTS, type ExprIssue } from '@dawviz/render-core';
+import { NO_DISABLED, exprKey, liveDisabled, recordExprIssues, withoutDisabledExprs, type DisabledExprs } from './lib/exprGuard.ts';
 import { SharePreset } from './components/SharePreset.tsx';
 import { buildCollectionPack, buildPresetPack, presetFileName as packFileName, readCollectionPack, readPresetPack, PresetPackError, type PresetPayload } from './lib/presetPack.ts';
 import { EASE_LIBRARY_KEY, addSavedEase, parseEaseLibrary } from './lib/graphEditor.ts';
@@ -271,6 +272,19 @@ export function App() {
 
   // T-05: khung hình = renderFrame(scene, derived, ast, t). Scene nằm trong store (T-07): kiểu nốt, bàn phím, bố cục widget đều ở đây.
   const scene: SceneDocument = doc.scene;
+  // T-30: biểu thức lỗi bị tắt CHỈ TRONG PHIÊN (lib/exprGuard.ts). Render Core báo qua derived.onExprIssue; gom theo lô rồi ghi một lần. Đổi dự án thì xoá danh sách.
+  const [exprOffRaw, setExprOffRaw] = useState<DisabledExprs>(NO_DISABLED);
+  const exprQueue = useRef(new Map<string, ExprIssue>());
+  const onExprIssue = useCallback((i: ExprIssue) => {
+    const q = exprQueue.current; if (q.has(exprKey(i.widgetId, i.path))) return;
+    if (!q.size) queueMicrotask(() => { const issues = [...exprQueue.current.values()]; exprQueue.current.clear(); setExprOffRaw((p) => recordExprIssues(p, issues, store.get().scene)); });
+    q.set(exprKey(i.widgetId, i.path), i);
+  }, []);
+  useEffect(() => { setExprOffRaw(NO_DISABLED); }, [loaded]);
+  const exprOffMap = useMemo(() => liveDisabled(exprOffRaw, scene), [exprOffRaw, scene]);
+  // Scene để vẽ và để xuất: cùng một hàm nên Preview = Export khi có biểu thức bị tắt.
+  const drawScene = useMemo(() => withoutDisabledExprs(scene, exprOffMap), [scene, exprOffMap]);
+  const exprOff = useMemo(() => ({ disabled: exprOffMap, onEnable: () => setExprOffRaw(NO_DISABLED) }), [exprOffMap]);
   // Số chỗ dùng mỗi kiểu chữ trong cả dự án (gốc và mọi precomp), cho menu ⋯ của thanh Kiểu (T-126).
   const styleUses = useMemo(() => styleUseCounts(doc.scene), [doc.scene]);
   const styleEdited = doc.videoStyle !== CUSTOM_STYLE && isEdited(doc.videoStyle, style.base);
@@ -283,7 +297,7 @@ export function App() {
   const hud = useMemo(() => (renderAst && index ? buildSceneHud(scene, renderAst, index) : undefined), [renderAst, index, chordSig]);
   // Bản nhạc (D-63): dựng trong Worker, theo widget; đổi màu/phóng to không dựng lại.
   const notation = useNotation(flat, renderAst, index, loaded ? projectKey(loaded.name, loaded.ast) : '');
-  const derived: Derived | null = useMemo(() => (index ? { index, brightness, hud, fontsReady: fonts === 'ready', ...(notation.layouts.size ? { notation: notation.layouts } : {}), ...(features ? { audio: { features, offsetSec: offsetMs / 1000 } } : {}), ...(bgBitmap ? { background: { image: bgBitmap, width: bgBitmap.width, height: bgBitmap.height } } : {}), ...(images.size ? { images } : {}), ...(fontSet ? { fonts: fontSet } : {}) } : null), [index, brightness, hud, fonts, features, offsetMs, bgBitmap, notation.layouts, images, fontSet]);
+  const derived: Derived | null = useMemo(() => (index ? { index, brightness, hud, fontsReady: fonts === 'ready', onExprIssue, ...(notation.layouts.size ? { notation: notation.layouts } : {}), ...(features ? { audio: { features, offsetSec: offsetMs / 1000 } } : {}), ...(bgBitmap ? { background: { image: bgBitmap, width: bgBitmap.width, height: bgBitmap.height } } : {}), ...(images.size ? { images } : {}), ...(fontSet ? { fonts: fontSet } : {}) } : null), [index, brightness, hud, fonts, features, offsetMs, bgBitmap, notation.layouts, images, fontSet, onExprIssue]);
 
   // Preset của người dùng (cột Video styles): lưu theo trình duyệt. `activeUser` = ô đang áp khi scene đã bị chỉnh nên không còn khớp từng chữ.
   const [userPresets, setUserPresets] = useState<UserPreset[]>(loadUserPresets);
@@ -885,7 +899,7 @@ export function App() {
         </div>
         {loaded && derived && renderAst && (
           <div ref={stageRef} className={aboveStage ? 'mt-4' : ''}>
-            <Stage onAspect={(a) => run((d) => Cmds.setAspect(d, a))} scene={scene} derived={derived} ast={renderAst} playback={playback} proof={ui.proofFrame} width={stageWidth} fonts={fonts}
+            <Stage onAspect={(a) => run((d) => Cmds.setAspect(d, a))} scene={drawScene} exprOff={{ count: exprOffMap.size, onEnable: exprOff.onEnable }} derived={derived} ast={renderAst} playback={playback} proof={ui.proofFrame} width={stageWidth} fonts={fonts}
               styleName={styleLabel}>
               <Transport playback={playback} duration={playDuration} offsetMs={offsetMs} wave={audio && peaks ? { peaks, durationSec: audio.durationSec } : null} />
             </Stage>
@@ -974,7 +988,7 @@ export function App() {
       <main className="min-h-0 flex-1">
         <div role="tabpanel" id="panel-preview" aria-labelledby="tab-preview" hidden={tab !== 'preview'} className="h-full">{preview}</div>
         <div role="tabpanel" id="panel-editor" aria-labelledby="tab-editor" hidden={tab !== 'editor'} className="h-full">
-          <Editor proof={ui.proofFrame} holdStage={ui.holdStage} styleName={styleLabel} scene={edoc.scene} root={scene} compPath={livePath} onCompPath={setCompPath} flatFull={flatFull} derived={derived} ast={renderAst} playback={playback} fonts={fonts} advanced={advanced} actions={editorActions} active={tab === 'editor'}
+          <Editor proof={ui.proofFrame} holdStage={ui.holdStage} styleName={styleLabel} scene={edoc.scene} root={scene} compPath={livePath} onCompPath={setCompPath} flatFull={flatFull} derived={derived} ast={renderAst} playback={playback} fonts={fonts} exprOff={exprOff} advanced={advanced} actions={editorActions} active={tab === 'editor'}
             layoutRef={edoc.layoutRef} trackLocks={trackLocks} onLockTrack={onLockTrack} trackEdit={trackEdit}
             widgetSections={(w, n, lk) => (w.type === 'PIANO_ROLL' ? [w.id === epiano?.id ? lookSection(n) : null, settingsSection(w, n + (w.id === epiano?.id ? 1 : 0), lk)] : hasWidgetSettings(w.type) ? [settingsSection(w, n, lk), textSection(w, n + 1, lk)] : [textSection(w, n, lk)])}
             transport={loaded ? <Transport playback={playback} duration={playDuration} offsetMs={offsetMs} wave={audio && peaks ? { peaks, durationSec: audio.durationSec } : null} /> : undefined} />
@@ -1006,8 +1020,8 @@ export function App() {
         </div>
       </main>
     </div>
-    {exporting && derived && renderAst && <Suspense fallback={null}><ExportDialog scene={scene} ast={renderAst} derived={derived} audio={audio} offsetMs={offsetMs} projectSec={duration} fileName={loaded?.name ?? 'dawviz'} advanced={advanced} layerName={widgetName} styleId={doc.videoStyle} styleName={VIDEO_STYLES.includes(doc.videoStyle) ? i18n.t(`web.style.video.${doc.videoStyle}`) : undefined} onClose={() => setExporting(false)} /></Suspense>}
-    {agentExport && derived && renderAst && <Suspense fallback={null}><ExportDialog scene={scene} ast={renderAst} derived={derived} audio={audio} offsetMs={offsetMs} projectSec={duration} fileName={loaded?.name ?? 'dawviz'} advanced={advanced} layerName={widgetName} styleId={doc.videoStyle} styleName={VIDEO_STYLES.includes(doc.videoStyle) ? i18n.t(`web.style.video.${doc.videoStyle}`) : undefined} onClose={() => agentExport.onFinish({ error: 'closed' })} auto={agentExport} /></Suspense>}
+    {exporting && derived && renderAst && <Suspense fallback={null}><ExportDialog scene={drawScene} ast={renderAst} derived={derived} audio={audio} offsetMs={offsetMs} projectSec={duration} fileName={loaded?.name ?? 'dawviz'} advanced={advanced} layerName={widgetName} styleId={doc.videoStyle} styleName={VIDEO_STYLES.includes(doc.videoStyle) ? i18n.t(`web.style.video.${doc.videoStyle}`) : undefined} onClose={() => setExporting(false)} /></Suspense>}
+    {agentExport && derived && renderAst && <Suspense fallback={null}><ExportDialog scene={drawScene} ast={renderAst} derived={derived} audio={audio} offsetMs={offsetMs} projectSec={duration} fileName={loaded?.name ?? 'dawviz'} advanced={advanced} layerName={widgetName} styleId={doc.videoStyle} styleName={VIDEO_STYLES.includes(doc.videoStyle) ? i18n.t(`web.style.video.${doc.videoStyle}`) : undefined} onClose={() => agentExport.onFinish({ error: 'closed' })} auto={agentExport} /></Suspense>}
     {/* REQ-UI-13: lần đầu mở app thì hỏi Cơ bản hay Nâng cao (nhớ theo trình duyệt, không hỏi lại). Esc = Cơ bản. Không hỏi khi agent điều khiển (?agent=1). */}
     {!agent && !ui.modeChosen && <ConfirmDialog testId="mode-choice" title={i18n.t('web.modeChoice.title')} message={i18n.t('web.modeChoice.message')}
       cancelLabel={i18n.t('web.modeChoice.basic')} confirmLabel={i18n.t('web.modeChoice.advanced')}

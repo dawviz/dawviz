@@ -243,6 +243,9 @@ Mọi component dùng token màu qua lớp Tailwind (`bg-surface`, `text-muted`,
 ### Nhóm thu gọn (`CompactGroup`) và thẻ báo thiết bị (`DeviceNotice`)
 `CompactGroup` bọc thanh công cụ và bộ chọn tỉ lệ ở đầu sân khấu của thẻ Chỉnh sửa. Dòng đó rộng dưới 560 px (`useElementWidth`) thì mỗi nhóm chỉ còn một nút tóm tắt (công cụ hoặc tỉ lệ đang chọn, thêm ▾); rê chuột, focus bàn phím hoặc bấm thì bung bảng nổi đè lên trên (nền đặc, viền `line-strong`, không bóng, không đẩy bố cục), Esc đóng và trả focus, chọn một mục thì đóng. Dùng `aria-haspopup`/`aria-expanded`. `DeviceNotice`: thẻ nổi ở đầu màn hình cho điện thoại và máy tính bảng, kiểu cảnh báo như Notices (viền `warning/60`, tô `warning/10` trên nền đặc, biểu tượng `StatusIcon`), nút × đóng, nhớ trong `sessionStorage`.
 
+### Thẻ biểu thức đã tắt (`LiveCanvas` trong `Stage.tsx`, T-30)
+Dải ngang ở mép trên khung video (bên trong khung `figure`, ngoài video xuất), `role="status"`: nền đặc `surface`, viền dưới `warning/60`, `StatusIcon` cảnh báo, một câu ngắn có số lượng và nút `btn-ghost` **Bật lại**. Chỉ hiện khi ít nhất một biểu thức lỗi đã bị tắt trong phiên (`lib/exprGuard.ts`); không đóng được vì nút Bật lại là lối ra duy nhất. Cùng chỗ với dải `frame-timeout` (đáy khung), không chồng nhau.
+
 ### Ô nhập
 - **Ô số** (`NumberField`): nền `surface-raised`, viền `line-control`, chữ số đều căn phải, cao 24 px; kéo trên ô để đổi (Shift ×10, Alt ×0,1), gõ phép tính/đơn vị; lỗi hiện chữ + biểu tượng, viền `danger`.
 - **Ô cao độ** (`PitchField`, T-129): chính là `NumberField` với `format`/`parse` riêng: lưu số MIDI 0–127 nhưng hiện và nhận tên nốt (`C#3`), kéo theo nửa cung; dùng mẫu này cho mọi ô số cần hiện giá trị bằng chữ.

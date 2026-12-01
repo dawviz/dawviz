@@ -172,6 +172,8 @@ dawviz/
 │     │  │  ├─ exportStats.test.ts
 │     │  │  ├─ exportStats.ts
 │     │  │  ├─ exportWorker.ts
+│     │  │  ├─ exprGuard.test.ts
+│     │  │  ├─ exprGuard.ts
 │     │  │  ├─ externalMidi.test.ts
 │     │  │  ├─ externalMidi.ts
 │     │  │  ├─ flip.test.ts
@@ -299,6 +301,7 @@ dawviz/
 │     │  ├─ compactNotice.test.tsx
 │     │  ├─ components.test.tsx
 │     │  ├─ confirmDialog.test.tsx
+│     │  ├─ exprOff.test.tsx
 │     │  ├─ frameTimeout.test.tsx
 │     │  ├─ pianoRollLook.test.tsx
 │     │  ├─ setup.ts
@@ -2215,7 +2218,7 @@ Thẻ Editor (T-68, UI-DIRECTION 5.3 mục 3, SRS 5.3 Edit Mode): bố cục wid
 ```text
 interface EditorActions
 function useWidgetNames(widgets: readonly WidgetSpec[]): (id: string) => string   // Tên hiển thị của widget: tên loại theo ngôn ngữ, đánh số khi có nhiều widget cùng loại.
-function Editor({ proof = true, holdStage = true, styleName, scene, root, compPath, onCompPath, flatFull, derived: derived0, ast, playback, fonts, advanced, actions, transport, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props)
+function Editor({ proof = true, holdStage = true, styleName, scene, root, compPath, onCompPath, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props)
 ```
 
 #### `apps/web/src/components/EditorOverlay.tsx`
@@ -2534,9 +2537,10 @@ function Splitter({ axis, grow, label, value, min, max, controls, onResize, onRe
 Sân khấu (UI-DIRECTION 5.3, hướng E): khung video do Render Core vẽ, đặt như một bản in thử. Dấu cắt ở bốn góc,
 
 ```text
-function LiveCanvas({ scene, derived, ast, playback, fonts = 'ready' }: Pick<Props, 'scene' | 'derived' | 'ast' | 'playback' | 'fonts'>)   // Canvas tự theo dõi `t`: chỉ phần này vẽ lại mỗi khung hình.
+interface ExprOff   // Biểu thức lỗi đã tắt trong phiên (T-30, lib/exprGuard.ts): số lượng + nút bật lại.
+function LiveCanvas({ scene, derived, ast, playback, fonts = 'ready', exprOff }: Pick<Props, 'scene' | 'derived' | 'ast' | 'playback' | 'fonts' | 'exprOff'>)   // Canvas tự theo dõi `t`: chỉ phần này vẽ lại mỗi khung hình.
 const Crop = ({ className }: { className: string }) =>
-function Stage({ scene, derived, ast, playback, styleName, proof, width, fonts, onAspect, children }: Props)
+function Stage({ scene, derived, ast, playback, styleName, proof, width, fonts, exprOff, onAspect, children }: Props)
 ```
 
 #### `apps/web/src/components/StatusIcon.tsx`
@@ -3292,6 +3296,20 @@ Tạo Export Worker qua chính sách Trusted Types (NFR-SEC-06), như audioWorke
 
 ```text
 const makeExportWorker = () =>
+```
+
+#### `apps/web/src/lib/exprGuard.ts`
+
+T-30: tắt riêng biểu thức lỗi, CHỈ TRONG PHIÊN (không sửa tài liệu/preset). Render Core không ném khi biểu thức lỗi: nó dùng giá trị tĩnh của thuộc tính và
+
+```text
+interface DisabledExpr   // Một biểu thức đã tắt: `expr` là chuỗi lúc bị tắt (đổi chuỗi thì không còn khớp = bật lại).
+type DisabledExprs
+const NO_DISABLED
+const exprKey = (widgetId: string, path: string) =>   // Khoá theo id đã trải phẳng của gốc (id lớp COMP lồng nhau nối bằng COMP_SEP), đúng như `derived.onExprIssue` …
+function recordExprIssues(prev: DisabledExprs, issues: readonly ExprIssue[], scene: SceneDocument): DisabledExprs   // Ghi các báo lỗi mới (id theo scene gốc đã trải phẳng). Chỉ nhận biểu thức còn có trong scene; không có gì mới…
+function liveDisabled(disabled: DisabledExprs, scene: SceneDocument): DisabledExprs   // Phần danh sách còn hiệu lực với scene hiện tại (biểu thức còn đó và chưa bị sửa).
+function withoutDisabledExprs(scene: SceneDocument, disabled: DisabledExprs, prefix = ''): SceneDocument   // Scene để VẼ: biểu thức đã tắt bị gỡ khỏi `animate` nên thuộc tính lấy giá trị tĩnh (đúng như Render Core làm …
 ```
 
 #### `apps/web/src/lib/externalMidi.ts`
@@ -4540,6 +4558,7 @@ type SpectrumOut
 - `apps/web/src/lib/exportLock.test.ts`
 - `apps/web/src/lib/exportPlan.test.ts`
 - `apps/web/src/lib/exportStats.test.ts`
+- `apps/web/src/lib/exprGuard.test.ts`
 - `apps/web/src/lib/externalMidi.test.ts`
 - `apps/web/src/lib/flip.test.ts`
 - `apps/web/src/lib/frameWatchdog.test.ts`
@@ -4590,6 +4609,7 @@ type SpectrumOut
 - `apps/web/test/compactNotice.test.tsx`
 - `apps/web/test/components.test.tsx`
 - `apps/web/test/confirmDialog.test.tsx`
+- `apps/web/test/exprOff.test.tsx`
 - `apps/web/test/frameTimeout.test.tsx`
 - `apps/web/test/pianoRollLook.test.tsx`
 - `apps/web/test/sharePreset.test.tsx`
@@ -4649,4 +4669,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2121 ký hiệu công khai -->
+<!-- 11 thư mục src, 2129 ký hiệu công khai -->

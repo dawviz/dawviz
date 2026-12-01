@@ -226,12 +226,12 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 ## EXPRESSIONS.md — Biểu thức người dùng, mô hình bảo mật và kiểm duyệt cộng đồng
 
 - [Biểu thức người dùng, mô hình bảo mật và kiểm duyệt cộng đồng (mở đầu)](EXPRESSIONS/bieu-thuc-nguoi-dung-mo-hinh-bao-mat-va-kiem-duy.md) · 785 ký tự
-- [0. Trạng thái cài đặt (2026-11-22)](EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md) · 1586 ký tự
+- [0. Trạng thái cài đặt (2026-11-22)](EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md) · 1880 ký tự
 - [1. Nguyên tắc nền](EXPRESSIONS/1-nguyen-tac-nen.md) · 690 ký tự
 - [2. "Mã độc" ở đây là gì](EXPRESSIONS/2-ma-doc-o-day-la-gi.md) · 2998 ký tự
 - [3. Ngôn ngữ biểu thức (AD-13)](EXPRESSIONS/3-ngon-ngu-bieu-thuc-ad-13.md) · 3579 ký tự
 - [4. Trình thông dịch an toàn](EXPRESSIONS/4-trinh-thong-dich-an-toan.md) · 2040 ký tự
-- [5. Phòng thủ nhiều lớp cho ứng dụng (AD-14)](EXPRESSIONS/5-phong-thu-nhieu-lop-cho-ung-dung-ad-14.md) · 1642 ký tự
+- [5. Phòng thủ nhiều lớp cho ứng dụng (AD-14)](EXPRESSIONS/5-phong-thu-nhieu-lop-cho-ung-dung-ad-14.md) · 1661 ký tự
 - [6. Kiểm duyệt template và preset qua cộng đồng (AD-15)](EXPRESSIONS/6-kiem-duyet-template-va-preset-qua-cong-dong-ad.md) · 3506 ký tự
 - [7. Yêu cầu tương ứng (đã đưa vào SRS v1.1)](EXPRESSIONS/7-yeu-cau-tuong-ung-da-dua-vao-srs-v1-1.md) · 497 ký tự
 - [8. Ước lượng](EXPRESSIONS/8-uoc-luong.md) · 451 ký tự
