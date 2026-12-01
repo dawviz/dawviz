@@ -65,6 +65,7 @@ dawviz/
 │     │  │  ├─ EffectsSection.tsx
 │     │  │  ├─ ExportDialog.tsx
 │     │  │  ├─ FileDrop.tsx
+│     │  │  ├─ FrameSizeFields.tsx
 │     │  │  ├─ GraphEditor.tsx
 │     │  │  ├─ HistoryMenu.tsx
 │     │  │  ├─ Icons.tsx
@@ -182,6 +183,7 @@ dawviz/
 │     │  │  ├─ flip.test.ts
 │     │  │  ├─ flip.ts
 │     │  │  ├─ fonts.ts
+│     │  │  ├─ frameSize.ts
 │     │  │  ├─ frameWatchdog.test.ts
 │     │  │  ├─ frameWatchdog.ts
 │     │  │  ├─ graphEditor.test.ts
@@ -2367,6 +2369,14 @@ interface Picked
 function FileDrop({ onPick, busy, compact = false, slim = false, onSample, proof = true }: { onPick(p: Picked): void; busy: boolean; compact?: boolean; slim?: boolean; onSample?(): void; proof?: boolean })   // `compact`: nút nhỏ ở thanh trên. `slim`: ô thả thu gọn một dòng, dùng khi bảng thiếu .mid đang hiện (hành độn…
 ```
 
+#### `apps/web/src/components/FrameSizeFields.tsx`
+
+Cỡ khung kiểu After Effects (Composition Settings): Cỡ dựng sẵn, Rộng/Cao, Khoá tỉ lệ, Đổi ngang/dọc, tỉ lệ rút gọn.
+
+```text
+function FrameSizeFields({ width, height, onSize }: { width: number; height: number; onSize(w: number, h: number): void })
+```
+
 #### `apps/web/src/components/GraphEditor.tsx`
 
 Graph Editor cơ bản (T-33, ANIMATION-CATALOG §3, DESIGN.md "Graph Editor"): chế độ "Đồ thị" của panel Timeline. Vẽ đường cong của dòng đang chọn
@@ -3471,6 +3481,20 @@ Nạp phông cho khung video ở Preview (TECHNICAL-DESIGN 5.7): FontFace + docu
 const loadBundledFont = (spec: FontFaceSpec) =>   // Nạp một mặt phông (một lần cho mỗi tệp, kể cả khi gọi lại). Lỗi được quên để lần sau thử lại.
 type FontsStatus
 function useFontsStatus(scene: SceneDocument, loader: FontLoader = loadBundledFont): FontsStatus   // Trạng thái phông của scene: scene không có chữ thì luôn sẵn sàng.
+```
+
+#### `apps/web/src/lib/frameSize.ts`
+
+Cỡ khung kiểu After Effects (Composition Settings): danh sách cỡ dựng sẵn, khoá tỉ lệ, đổi ngang/dọc, tỉ lệ rút gọn.
+
+```text
+const FRAME_MIN
+const FRAME_MAX
+const FRAME_PRESETS   // Cỡ dựng sẵn của hộp chọn "Cỡ". `label` là khoá i18n phần mô tả (đi sau "rộng × cao").
+const matchFramePreset = (w: number, h: number) =>   // Mã Preset khớp đúng cỡ; không khớp cái nào thì 'custom'.
+function frameRatioLabel(w: number, h: number): string   // Tỉ lệ rút gọn, vd. 1920×1080 → "16:9". Tỉ lệ lẻ (số hạng > 32, vd. 1366×768) thì ghi dạng thập phân "1.78:1".
+function lockedFrameSize(w: number, h: number, edge: 'w' | 'h', value: number): [number, number]   // Đổi một cạnh (`edge`) sang `value` và giữ tỉ lệ hiện tại (w/h). Cạnh còn lại làm tròn; nếu vượt 256–4096 thì …
+const swapFrameSize = (w: number, h: number) =>   // Đổi ngang/dọc: hoán rộng và cao (kẹp 256–4096 cho chắc).
 ```
 
 #### `apps/web/src/lib/frameWatchdog.ts`
@@ -4803,4 +4827,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2195 ký hiệu công khai -->
+<!-- 11 thư mục src, 2203 ký hiệu công khai -->

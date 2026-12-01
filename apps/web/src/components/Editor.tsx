@@ -35,6 +35,7 @@ import { createPortal } from 'react-dom';
 import { ConfirmDialog } from './ConfirmDialog.tsx';
 import { useMenuPlacement } from '../lib/useMenuPlacement.ts';
 import { Select } from './Select.tsx';
+import { FrameSizeFields } from './FrameSizeFields.tsx';
 import { checkLayerName } from '../lib/layerName.ts';
 import { MAX_WIDGET_NAME, createWidget, flatCount } from '@dawviz/render-core';
 import { StatusIcon } from './StatusIcon.tsx';
@@ -902,18 +903,12 @@ function Properties({ background, scene, selected, locked, name, advanced, actio
 }
 
 /** Dòng số cùng lưới với SliderField (nhãn | ô 4,5rem | ↺ 1,5rem): các ô của Xoay, Neo và Hình thức thẳng một cột. */
-/** Cỡ khung tuỳ ý (Nâng cao): 9:16 / 1:1 / 16:9 đã có bộ chọn ở đầu khung; mục này cho mọi cỡ khác (4:5, 21:9, 1280×720…). */
+/** Cỡ khung kiểu After Effects (Nâng cao): Cỡ dựng sẵn, Rộng/Cao, Khoá tỉ lệ, Đổi ngang/dọc; bộ chọn 9:16 / 1:1 / 16:9 ở đầu khung vẫn còn. */
 function FrameSection({ n, width, height, onSize }: { n: number; width: number; height: number; onSize(w: number, h: number): void }) {
   const { i18n } = useI18n();
-  const spec = { min: 256, max: 4096, step: 1 };
   return (
     <InspectorSection n={n} id="frame" title={i18n.t('web.editor.frame')}>
-      <NumRow label={i18n.t('web.editor.frameW')}>
-        <NumberField label={i18n.t('web.editor.frameW')} value={width} spec={spec} onChange={(v) => onSize(v, height)} />
-      </NumRow>
-      <NumRow label={i18n.t('web.editor.frameH')}>
-        <NumberField label={i18n.t('web.editor.frameH')} value={height} spec={spec} onChange={(v) => onSize(width, v)} />
-      </NumRow>
+      <FrameSizeFields width={width} height={height} onSize={onSize} />
     </InspectorSection>
   );
 }
