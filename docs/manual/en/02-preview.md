@@ -92,3 +92,5 @@ Click a track name (or **Details**) to see its pitch range, fader level, pan, th
 ## A frame that takes too long
 
 If a single frame takes more than 2 seconds to draw (a very heavy scene), playback stops by itself and a message appears at the bottom of the video frame. Hide some layers or reduce particles and glow, then press play again; the message goes away once frames draw quickly again.
+
+If an animation expression fails (for example by dividing by 0), the app turns off just that expression for this session and shows a "Faulty expressions turned off…" strip along the top of the frame; playback carries on. Press **Turn back on** to try again. See Expressions on the [Analysis widgets](10-analysis-widgets.md) page.

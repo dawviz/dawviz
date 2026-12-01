@@ -92,3 +92,5 @@ Bấm tên track (hoặc **Chi tiết**) để xem tầm cao độ, mức fader,
 ## Khung vẽ quá lâu
 
 Nếu một khung mất hơn 2 giây để vẽ (cảnh quá nặng), phát tự dừng và một dòng báo hiện ở cuối khung video. Ẩn bớt lớp hoặc giảm hạt và phát sáng rồi bấm phát lại; dòng báo tắt khi khung vẽ nhanh trở lại.
+
+Nếu một biểu thức hoạt hình bị lỗi (ví dụ chia cho 0), ứng dụng tắt riêng biểu thức đó trong phiên này và hiện dải "Đã tắt … biểu thức bị lỗi" ở mép trên khung; phát vẫn tiếp tục. Bấm **Bật lại** để thử lại. Xem thêm mục Biểu thức ở trang [Widget phân tích](10-phan-tich.md).
