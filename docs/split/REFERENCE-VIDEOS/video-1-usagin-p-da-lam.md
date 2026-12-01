@@ -5,7 +5,7 @@ section: "Video 1 (Usagin_P): đã làm"
 path: "Video 1 (Usagin_P): đã làm"
 chunk: video-1-usagin-p-da-lam.md
 source_lines: 24-31
-source_sha1: 534dcf80b2
+source_sha1: dad2cbe552
 ids: [D-51]
 ---
 ## Video 1 (Usagin_P): đã làm

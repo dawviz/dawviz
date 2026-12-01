@@ -8,6 +8,7 @@ import { chordDegree, chordFunction, romanAscii, type HarmonicFunction, type Rom
 import { templateSpans, type TextRef } from './typography.ts';
 import { chordNameFor } from './naming.ts';
 import { noteGridRenderer } from './noteGrid.ts';
+import { stemsRenderer } from './stems.ts';
 import { poly, type Derived, type Primitive, type RectPrim, type WidgetRenderer } from './prims.ts';
 
 const ts = (styleId: string): TextRef => ({ styleId });
@@ -66,9 +67,9 @@ export const DEFAULT_DEGREE: Readonly<DegreeProps> = Object.freeze({
   tonicColor: '#2ec4b6', subdominantColor: '#ffb3cf', dominantColor: '#ff3d8b', playheadColor: '#222222',
   radius: 6, gap: 4, labelStyle: ts('caption'), smallStyle: ts('label'), labelAlign: 'CENTER', labelSticky: true, showChordName: false,
 });
-export const DASHBOARD_TYPES = ['PANEL', 'DEGREE', 'NOTE_GRID'] as const;
+export const DASHBOARD_TYPES = ['PANEL', 'DEGREE', 'NOTE_GRID', 'STEMS'] as const;
 export const DASHBOARD_TEXT_FIELDS = {
-  PANEL: { titleStyle: 'label', labelStyle: 'label', valueStyle: 'body' }, DEGREE: { labelStyle: 'caption', smallStyle: 'label' }, NOTE_GRID: { labelStyle: 'label', polyStyle: 'caption' },
+  PANEL: { titleStyle: 'label', labelStyle: 'label', valueStyle: 'body' }, DEGREE: { labelStyle: 'caption', smallStyle: 'label' }, NOTE_GRID: { labelStyle: 'label', polyStyle: 'caption' }, STEMS: { labelStyle: 'tiny' },
 } as const;
 export const MAX_PANEL_STATS = 6;
 
@@ -224,6 +225,6 @@ export function roundRectPts(x: number, y: number, w: number, h: number, r: numb
   return out;
 }
 
-export const DASHBOARD_RENDERERS = { PANEL: panelRenderer, DEGREE: degreeRenderer, NOTE_GRID: noteGridRenderer } as const;
+export const DASHBOARD_RENDERERS = { PANEL: panelRenderer, DEGREE: degreeRenderer, NOTE_GRID: noteGridRenderer, STEMS: stemsRenderer } as const;
 void xFor; void clamp01;
 export type { Align };

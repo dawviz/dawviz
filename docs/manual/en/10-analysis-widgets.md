@@ -16,6 +16,7 @@ Besides the Piano roll and the text widgets, the Editor has twelve widgets that 
 | **Panel frame** | A frame with a number, a title and a small row of figures at the bottom, for building other widgets into one board. |
 | **Chord degrees** | A strip of chord blocks shown as degrees (I, V, vi…), the block being played shown bold. |
 | **Note grid** | A grid over time: each row is a track or a pitch, a cell lights where there is a note, darker by density or velocity; shows the whole song or the part around the playhead. See [Note grid](#note-grid). |
+| **Stem waves** | One row of waveform per track, built from its notes (no audio needed), with a 3-letter capital label on the right; the row with a note sounding is highlighted. See [Stem waves](#stem-waves) (0.15.0). |
 
 ## Panel frame, Chord degrees
 
@@ -57,6 +58,17 @@ To get the look of an older widget:
 | Arrangement overview | **Track**, **Whole song**, **Any note**, **Filled cell** |
 | Dot grid | **Pitch**, **Around the playhead**, **Any note**, **Round dot**, **Playhead style** **Column box** |
 
+## Stem waves
+
+Stem waves draws each track as a row of waveform, like the STEMS panel of the reference video. There is only one audio file, so each "stem" here is a track of the project, and its wave is built from the track's **notes** (the velocity of the notes sounding), with no audio needed. Pick the tracks under **Advanced**; each picked track is one row, in project order (0.15.0).
+
+Under **Settings**:
+
+- **Most rows** (1 to 32; extra tracks are left out), **Window (seconds)** (the stretch of time shown around the playhead), **Wave texture** (0 is a smooth outline).
+- The **Colour** group: **Highlight the sounding rows** (a row with a note sounding uses **Colour of rows with a note sounding**, the others use **Colour of the other rows**, usually grey) or **Track colour**; the part to come is fainter by **Opacity of the part to come**, and can have its own **Colour of the part to come**.
+- The **Labels** group: **Label on the right** is **None**, **3 capital letters** (the first 3 letters of the track name) or **Full track name** (cut to **Label width**); **Label size**.
+- The **Playhead** group: switch it on, then set **Playhead colour** and **Playhead width**. **Playhead position**, **Columns** and **Gap between rows** are under **Advanced**.
+
 ## Pitch wheel: more options
 
 In the Pitch wheel's **Settings**:
@@ -78,7 +90,7 @@ In the Pitch wheel's **Settings**:
 - **Automation** comes from Reaper volume and pan envelopes, Ableton track volume and pan automation, and DAWproject Points. FL Studio gives channel volume and pan. In a MIDI file, every Control Change (Mod Wheel, Expression, Sustain, Cutoff…) and Pitch Bend becomes its own lane, named like "Mod Wheel (CC1)" or "Pitch Bend". In the widget's **Settings**, the **Lane** box lists the project's lanes by name; a lane the project lacks is kept and marked "not in this project". A track without that lane draws nothing. The same lanes work in **Follow the music** (source "Lane: …") to drive any widget's property.
 - **Drum pads** takes only tracks with notes on MIDI channel 10 or a name with "Drums"; set **Tracks** to "All chosen tracks" to include others.
 - **Chord:** when **Tracks** is "First melodic track" (the Chord widget's default), the widget prefers a track named Piano, Keys/Keyboard or Guitar; otherwise it takes the first melodic track. To use another, pick tracks by hand under **Advanced**.
-- The widgets that read notes (Key, Velocity, Pitch wheel, Note grid, Drum pads, Automation) have a track picker under **Advanced**.
+- The widgets that read notes (Key, Velocity, Pitch wheel, Note grid, Stem waves, Drum pads, Automation) have a track picker under **Advanced**.
 
 ## Note names
 

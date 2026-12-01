@@ -58,7 +58,7 @@ export const TEXT_FIELDS = {
   LYRICS: { style: 'body', nextStyle: 'caption' }, AUTOMATION: { valueStyle: 'tiny' },
   // bảng phân tích (dashboard.ts)
   PANEL: { titleStyle: 'label', labelStyle: 'label', valueStyle: 'body' }, DEGREE: { labelStyle: 'caption', smallStyle: 'label' },
-  NOTE_GRID: { labelStyle: 'label', polyStyle: 'caption' },
+  NOTE_GRID: { labelStyle: 'label', polyStyle: 'caption' }, STEMS: { labelStyle: 'tiny' },
 } as const satisfies Record<string, Record<string, keyof typeof DEFAULT_TEXT_STYLES | null>>;
 /** Ghi đè một đoạn → trường của dòng chứa nó (kiểu gốc của đoạn là kiểu thật của dòng đó). */
 export const TEXT_SPAN_OF = {

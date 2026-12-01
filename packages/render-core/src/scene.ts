@@ -21,6 +21,7 @@ import {
   INSIGHT_TEMPLATE_KEYS, INSIGHT_TYPES, type AutomationProps, type BarBeatProps, type DrumPadProps, type KeyScaleProps, type LyricsProps, type PitchWheelProps, type SectionProps, type TempoInfoProps, type VelocityProps,
 } from './insight.ts';
 import { DEFAULT_NOTATION, notationInkFor, type NotationProps } from './notation/widget.ts';
+import { DEFAULT_STEMS, STEM_COLOR_MODES, STEM_LABELS, type StemsProps } from './stems.ts';
 import { DEFAULT_NOTE_GRID, GRID_LIGHTS, GRID_MARKS, GRID_ROWS, GRID_SHAPES, GRID_SPANS, GRID_STEPS, isLegacyGridType, legacyGridProps, type NoteGridProps } from './noteGrid.ts';
 import { CHORD_RESOLUTIONS, DASHBOARD_TYPES, DEFAULT_DEGREE, DEGREE_LABEL_ALIGNS, DEFAULT_PANEL, MAX_PANEL_STATS, type DegreeProps, type PanelProps } from './dashboard.ts';
 import { ROMAN_STYLES } from './degree.ts';
@@ -41,7 +42,7 @@ import { DEFAULT_FLASH, DEFAULT_REFLECT, EFFECT_LIMITS, EFFECT_NUMBER_KEYS, NEUT
 import { CAMERA_LIMITS, DEFAULT_CAMERA, DEFAULT_CAMERA_DRIFT, DEFAULT_CAMERA_SHAKE, isNeutralCamera, type CameraPose, type CameraSpec } from './camera.ts';
 import { COMP_SEP, MAX_COMPS, MAX_COMP_DEPTH, MAX_COMP_ID, MAX_COMP_NAME, MAX_FLAT_WIDGETS, canPlaceComp, compOf, flatCount, type CompProps, type CompSpec } from './comp.ts';
 
-export const SCENE_SCHEMA_VERSION = '0.14.0';
+export const SCENE_SCHEMA_VERSION = '0.15.0';
 
 export const WIDGET_TYPES = ['TRACK_INFO', 'PIANO_ROLL', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'TIME_BAR', 'CHORD_DETECTION', 'AUDIO_SPECTRUM', 'VECTORSCOPE', 'PROGRESS_BAR', 'TEXT', 'PARTICLES', 'NOTATION', ...INSIGHT_TYPES, ...DASHBOARD_TYPES, 'IMAGE', 'SHAPE', 'COMP'] as const;
 export type WidgetType = typeof WIDGET_TYPES[number];
@@ -211,7 +212,7 @@ const HUD_DEFAULTS: Record<string, unknown> = {
   TIME_BAR: DEFAULT_TIME_BAR, CHORD_DETECTION: DEFAULT_CHORD, AUDIO_SPECTRUM: DEFAULT_SPECTRUM, VECTORSCOPE: DEFAULT_VECTORSCOPE, PARTICLES: DEFAULT_PARTICLES, NOTATION: DEFAULT_NOTATION, PROGRESS_BAR: DEFAULT_PROGRESS_BAR, TEXT: DEFAULT_TEXT_BOX, IMAGE: DEFAULT_IMAGE, SHAPE: DEFAULT_SHAPE,
   TEMPO_INFO: DEFAULT_TEMPO_INFO, BAR_BEAT: DEFAULT_BAR_BEAT, KEY_SCALE: DEFAULT_KEY_SCALE, VELOCITY: DEFAULT_VELOCITY, PITCH_WHEEL: DEFAULT_PITCH_WHEEL,
   DRUM_PAD: DEFAULT_DRUM_PAD, SECTION: DEFAULT_SECTION, LYRICS: DEFAULT_LYRICS, AUTOMATION: DEFAULT_AUTOMATION,
-  PANEL: DEFAULT_PANEL, DEGREE: DEFAULT_DEGREE, NOTE_GRID: DEFAULT_NOTE_GRID,
+  PANEL: DEFAULT_PANEL, DEGREE: DEFAULT_DEGREE, NOTE_GRID: DEFAULT_NOTE_GRID, STEMS: DEFAULT_STEMS,
 };
 /** Thuộc tính mặc định của một loại widget (bản sao sâu): mốc tham chiếu của nút ↺ khi widget chưa có bộ dựng sẵn nào áp lên nó. */
 export function widgetDefaults(type: WidgetType): Record<string, unknown> {
@@ -223,7 +224,7 @@ const NEW_SIZE: Record<string, (W: number, H: number) => [number, number]> = {
   TIME_BAR: () => [320, 100], CHORD_DETECTION: () => [400, 100], AUDIO_SPECTRUM: (W) => [W * 0.5, 240], VECTORSCOPE: (W, H) => [Math.min(W, H) * 0.3, Math.min(W, H) * 0.3], PARTICLES: (W, H) => [W * 0.5, H * 0.5], NOTATION: (W, H) => [W * 0.8, H * 0.45], PROGRESS_BAR: (W) => [W * 0.8, 24], TEXT: () => [480, 100], SHAPE: (W, H) => [Math.min(W, H) * 0.3, Math.min(W, H) * 0.3], IMAGE: (W, H) => [Math.min(W, H) * 0.4, Math.min(W, H) * 0.4],
   TEMPO_INFO: () => [360, 110], BAR_BEAT: () => [320, 110], KEY_SCALE: () => [320, 110], VELOCITY: () => [360, 160], PITCH_WHEEL: () => [320, 320],
   DRUM_PAD: () => [360, 360], SECTION: () => [420, 100], LYRICS: (W) => [W * 0.7, 120], AUTOMATION: (W) => [W * 0.5, 140],
-  PANEL: (W, H) => [W * 0.4, H * 0.3], DEGREE: (W) => [W * 0.4, 150], NOTE_GRID: (W) => [W * 0.6, 180],
+  PANEL: (W, H) => [W * 0.4, H * 0.3], DEGREE: (W) => [W * 0.4, 150], NOTE_GRID: (W) => [W * 0.6, 180], STEMS: (W, H) => [W * 0.4, H * 0.4],
 };
 /** Độ dài tối đa của tên lớp. */
 export const MAX_WIDGET_NAME = 60;
@@ -345,7 +346,8 @@ const parseVersion = (v: unknown): [number, number, number] | null => {
  *  0.10.x → 0.11.0: không đổi cấu trúc; thêm trường `matte` của lớp (mặt nạ lớp, D-75, T-136). Preset cũ vẽ như cũ.
  *  0.11.x → 0.12.0: không đổi cấu trúc; thêm `canvas.camera` (camera 2D, T-34c). Preset cũ vẽ như cũ.
  *  0.12.x → 0.13.0: không đổi cấu trúc; thêm trường `effects` của lớp (hiệu ứng lớp, T-34a). Preset cũ vẽ như cũ.
- *  0.13.x → 0.14.0: không đổi cấu trúc; thêm thuộc tính `scrollSpeed` của Bản nhạc (cuộn đều). Preset cũ vẽ như cũ. */
+ *  0.13.x → 0.14.0: không đổi cấu trúc; thêm thuộc tính `scrollSpeed` của Bản nhạc (cuộn đều). Preset cũ vẽ như cũ.
+ *  0.14.x → 0.15.0: không đổi cấu trúc; thêm loại lớp `VECTORSCOPE` và `STEMS`, `effects.reflect`, hạt `AMBIENT`/`RING`/`BOKEH` (T-34/T-105/T-106/T-108). Preset cũ vẽ như cũ. */
 export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   if (!isObj(raw)) throw new SceneError('preset không phải đối tượng JSON', '$');
   if (typeof raw.schemaVersion !== 'string') throw new SceneError('thiếu schemaVersion', '$.schemaVersion');
@@ -354,7 +356,7 @@ export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   const cur = parseVersion(SCENE_SCHEMA_VERSION)!;
   if (v[0] > cur[0] || (v[0] === cur[0] && v[1] > cur[1]))
     throw new SceneError(`preset phiên bản ${raw.schemaVersion} mới hơn ứng dụng (đọc được tới ${cur[0]}.${cur[1]}.x)`, '$.schemaVersion', 'ERR_SCHEMA_NEWER', { found: raw.schemaVersion, supported: SCENE_SCHEMA_VERSION });
-  if (v[0] !== 0 || v[1] < 3) throw new SceneError(`schemaVersion ${raw.schemaVersion} không đọc được (cần 0.3.x đến 0.14.x)`, '$.schemaVersion');
+  if (v[0] !== 0 || v[1] < 3) throw new SceneError(`schemaVersion ${raw.schemaVersion} không đọc được (cần 0.3.x đến 0.15.x)`, '$.schemaVersion');
   let out: Obj = structuredClone(raw);
   if (v[1] === 3) {
     if (Array.isArray(out.widgets)) for (const w of out.widgets) if (isObj(w) && isObj(w.layout) && w.layout.anchor === undefined) w.layout.anchor = { x: DEFAULT_ANCHOR.x, y: DEFAULT_ANCHOR.y };
@@ -369,6 +371,7 @@ export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   if (v[1] <= 11) out = { ...out, schemaVersion: '0.12.0' };
   if (v[1] <= 12) out = { ...out, schemaVersion: '0.13.0' };
   if (v[1] <= 13) out = { ...out, schemaVersion: '0.14.0' };
+  if (v[1] <= 14) out = { ...out, schemaVersion: '0.15.0' };
   return { raw: out, from: raw.schemaVersion };
 }
 
@@ -1095,6 +1098,14 @@ const HUD_SANITIZERS = {
       smooth: S.bool(P.smooth, d.smooth, `${p}.smooth`), playheadMark: S.oneOf(P.playheadMark, GRID_MARKS, d.playheadMark, `${p}.playheadMark`), playheadColor: hexOpt(S, P.playheadColor, d.playheadColor, `${p}.playheadColor`), playheadWidth: n('playheadWidth', 0, 20),
       showPolyphony: S.bool(P.showPolyphony, d.showPolyphony, `${p}.showPolyphony`), polyTemplate: tpl(S, P.polyTemplate, d.polyTemplate, `${p}.polyTemplate`, INSIGHT_TEMPLATE_KEYS.NOTE_GRID),
       polyStyle: textRef(S, P.polyStyle, d.polyStyle, `${p}.polyStyle`) };
+  },
+  STEMS(P: Obj, p: string, S: Sanitizer): StemsProps {
+    const d = DEFAULT_STEMS, n = (k: keyof StemsProps, lo: number, hi: number) => S.num(P[k], d[k] as number, lo, hi, `${p}.${k}`);
+    return { maxRows: Math.round(n('maxRows', 1, 32)), windowSec: n('windowSec', 2, 120), playheadRatio: n('playheadRatio', 0, 1), cols: Math.round(n('cols', 40, 600)), texture: n('texture', 0, 1),
+      colorMode: S.oneOf(P.colorMode, STEM_COLOR_MODES, d.colorMode, `${p}.colorMode`), activeColor: hexp(S, P.activeColor, d.activeColor, `${p}.activeColor`), playedColor: hexp(S, P.playedColor, d.playedColor, `${p}.playedColor`),
+      upcomingColor: hexOpt(S, P.upcomingColor, d.upcomingColor, `${p}.upcomingColor`), upcomingAlpha: n('upcomingAlpha', 0, 1), rowGap: n('rowGap', 0, 40),
+      labels: S.oneOf(P.labels, STEM_LABELS, d.labels, `${p}.labels`), labelWidth: n('labelWidth', 0, 200), labelStyle: textRef(S, P.labelStyle, d.labelStyle, `${p}.labelStyle`), labelSize: n('labelSize', 0, 100),
+      playhead: S.bool(P.playhead, d.playhead, `${p}.playhead`), playheadColor: hexOpt(S, P.playheadColor, d.playheadColor, `${p}.playheadColor`), playheadWidth: n('playheadWidth', 0, 20) };
   },
   DRUM_PAD(P: Obj, p: string, S: Sanitizer): DrumPadProps {
     const d = DEFAULT_DRUM_PAD;

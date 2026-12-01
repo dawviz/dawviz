@@ -79,6 +79,11 @@ const CASES: Case[] = [
   { type: 'NOTE_GRID', prop: 'minAlpha', values: NUM(0.1, 0.5), hidden: [{ light: 'NOTES', emptyAlpha: 0.3 }, { light: 'NOTES', span: 'WINDOW', rows: 'PITCH' }], shown: { light: 'VELOCITY' } },
   { type: 'NOTE_GRID', prop: 'emptyColorB', values: ['#ff0000', '#00ff00'], hidden: [{ emptyColor: '', emptyAlpha: 0.5 }, { emptyColor: '', emptyAlpha: 0.5, rows: 'PITCH', span: 'WINDOW' }], shown: { emptyColor: '#123456', emptyAlpha: 0.5 } },
   ...(['playheadMark', 'playheadWidth'] as const).map((prop): Case => ({ type: 'NOTE_GRID', prop, values: prop === 'playheadMark' ? ['LINE', 'COLUMN'] : NUM(1, 4), hidden: [{ playheadColor: '' }, { playheadColor: '', span: 'WINDOW' }], shown: {} })),
+  // Sóng từng track (T-108)
+  ...(['activeColor', 'playedColor'] as const).map((prop): Case => ({ type: 'STEMS', prop, values: ['#ff0000', '#00ff00'], hidden: [{ colorMode: 'TRACK' }], shown: { colorMode: 'ACCENT' } })),
+  ...(['labelWidth', 'labelSize'] as const).map((prop): Case => ({ type: 'STEMS', prop, values: prop === 'labelWidth' ? NUM(30, 90) : NUM(8, 14), hidden: [{ labels: 'NONE' }], shown: { labels: 'SHORT' } })),
+  { type: 'STEMS', prop: 'playheadColor', values: ['#ff0000', '#00ff00'], hidden: [{ playhead: false }], shown: { playhead: true } },
+  { type: 'STEMS', prop: 'playheadWidth', values: NUM(1, 4), hidden: [{ playhead: false }, { playheadColor: '' }], shown: { playhead: true, playheadColor: '#ff3d8b' } },
   { type: 'NOTE_GRID', prop: 'polyTemplate', values: ['A {poly}', 'B {poly}'], hidden: [{ showPolyphony: false }], shown: { showPolyphony: true } },
   // Vòng quãng năm: màu phát sáng chỉ dùng khi có phát sáng
   { type: 'PITCH_WHEEL', prop: 'glowColor', values: ['#ff0000', '#00ff00'], hidden: [{ glow: 0 }], shown: { glow: 0.5 } },

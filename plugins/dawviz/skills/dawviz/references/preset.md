@@ -1,4 +1,4 @@
-# Writing a DawViz preset (scene JSON, schemaVersion 0.14.0)
+# Writing a DawViz preset (scene JSON, schemaVersion 0.15.0)
 
 The preset is the whole video design. The app reads it with a forgiving checker: wrong values fall back to defaults **with a warning**, unknown fields are dropped, and only broken structure is an error. Your goal is a preset with **no warnings**. The full JSON Schema is `presets/schema/scene.schema.json` in the repo; the examples in `../examples/` pass the repo's checker (`npm run preset:check -- --community file.json`).
 
@@ -6,7 +6,7 @@ The preset is the whole video design. The app reads it with a forgiving checker:
 
 ```json
 {
-  "schemaVersion": "0.14.0",
+  "schemaVersion": "0.15.0",
   "presetName": "My video",
   "author": "",
   "canvas": { "aspectRatio": "9:16", "designWidth": 1080, "designHeight": 1920, "backgroundColor": "#0c0e16", "backgroundImageData": null,
@@ -60,6 +60,7 @@ The preset is the whole video design. The app reads it with a forgiving checker:
 | `PANEL` | frame with a number, a title and a bottom row of figures | `number`, `title`, `numberColor`, `frame` [true], `frameColor`, `frameWidth`, `fillColor`, `fillAlpha`, `stats` `[{ "label": "BAR", "value": "{bar}.{beat}" }]` (max 6; `value` takes placeholders) |
 | `DEGREE` | strip of chord blocks as degrees (I, V, vi…) | `windowBars` [8], `resolution` `BAR`/`HALF`/`BEAT`/`CHANGE` [`BAR`], `showDetail`, `showFunction` (T/SD/D strip), `showBars`, `romanStyle` `SUFFIX`/`CASE`, `keyWindowSec` [16], `labelAlign` `START`/`CENTER`/`END` [`CENTER`] (text position in the block), `labelSticky` [true] (text sticks to the left edge while a block scrolls out), `showChordName` [false] (two-tier block: degree large, chord name small below), `accentColor`, `blockColor`, `tonicColor`, `subdominantColor`, `dominantColor`, `pastAlpha` |
 | `NOTE_GRID` | note grid: rows × time (replaces the old `DENSITY`, `ARRANGEMENT`, `DOTS`, which still load and are converted) | `rows` `TRACK`/`PITCH` [TRACK], `span` `SONG` (whole song, cells light where a note starts)/`WINDOW` (scrolls around the playhead, cells light for the whole note) [SONG], `light` `NOTES`/`DENSITY`/`VELOCITY` [NOTES] (the last two go from `minAlpha` to full), `shape` `FILL`/`SQUARE`/`ROUND`/`BAR` [FILL], `cols` [160], `smooth` [true] (WINDOW: glide instead of stepping a column at a time; presets converted from the old dot grid keep `false`), `grid` `4`/`8`/`16`/`32` and `playheadRatio` (WINDOW), `maxRows` [32], `pitchRangeMode` `FIT_CONTENT`/`CUSTOM` with `pitchMin`/`pitchMax` (PITCH), `dotSize`, `cellGap`, `rowGap`, `activeScale`, `colorMode` `TRACK`/`SOLID`, `color`, `upcomingAlpha`, `emptyColor` (empty = row colour), `emptyColorB`, `emptyAlpha` [0], `velocitySize`/`velocityMin`, `beatLines`, `rowLabels` (track names or C note names), `playheadMark` `LINE`/`COLUMN`, `playheadColor`, `playheadWidth`, `showPolyphony` with `polyTemplate` (`{poly}`). Old look: dot grid = `rows: "PITCH", span: "WINDOW", shape: "ROUND", playheadMark: "COLUMN", rowGap: 0` |
+| `STEMS` | one row of waveform per track, built from its notes (no audio; 0.15.0): each selected track (`trackMappingMode`) is a row, in project order | `maxRows` [12] (1–32), `windowSec` [20] (2–120), `playheadRatio` [0.62], `cols` [200] (40–600), `texture` [0.35] (0–1, low-frequency noise on the wave), `colorMode` `ACCENT`/`TRACK` [ACCENT], `activeColor` [`#ff3d8b`] (row with a note sounding, played part), `playedColor` [`#8e8e9b`] (other rows), `upcomingColor` ['' = row colour], `upcomingAlpha` [0.45], `rowGap` [6], `labels` `NONE`/`SHORT` (3 capital letters)/`FULL` [SHORT], `labelWidth` [56], `labelStyle`, `labelSize` [0 = from style], `playhead` [true], `playheadColor`, `playheadWidth`. Amplitude per column = sum of (velocity/127) of sounding notes, soft-saturated (1 − e^−x); at most 3 primitives per row |
 | `PITCH_WHEEL` extras | the wheel can show degrees, circles, a progress ring | `labels` `NAMES`/`DEGREES`, `nodeShape` `TILE`/`CIRCLE`, `polygon` (join sounding notes) with `polygonColor`/`polygonAlpha`, `progress` `OFF`/`BAR`/`SONG` with `progressColor`/`progressWidth`, `beatMarks`, `rootColor` (ring on the bass note), `glow` 0–1 (halo on lit cells; not the polygon or ring) with `glowColor` (empty = lit colour), `chordAs` `NAME`/`DEGREE`, `romanStyle`, `subTemplate` (line under the chord, placeholders ok, e.g. `"BAR {bar}"`) |
 | `AUTOMATION` property `lane` takes a lane id (`volume`, `pan`, `cc1`, `pitchBend`…); see below. | `SECTION`, `LYRICS`, `TEMPO_INFO`, `BAR_BEAT`, `KEY_SCALE`, `VELOCITY`, `PITCH_WHEEL`, `DRUM_PAD`, `AUTOMATION` | analysis widgets | leave properties out at first |
 
@@ -134,7 +135,7 @@ A precomp is a list of layers stored once in `comps` and placed on the timeline 
 
 ## Checklist before handing over
 
-1. `schemaVersion` is `"0.14.0"`, `canvas` matches the shape the user wants.
+1. `schemaVersion` is `"0.15.0"`, `canvas` matches the shape the user wants.
 2. Every `id` is unique in its list and has no `/`; every `parent` and every COMP `properties.comp` exists.
 3. Every layer box is inside the canvas (unless it slides in on purpose); nothing important overlaps.
 4. Text has a size and a colour that reads on the background; placeholders are from the list above.

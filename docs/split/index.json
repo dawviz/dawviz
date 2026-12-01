@@ -4809,14 +4809,14 @@
   },
   "REFERENCE-VIDEOS.md": {
    "title": "Video tham chiếu: ý tưởng, mức tái hiện và lộ trình",
-   "sha1": "534dcf80b2",
+   "sha1": "dad2cbe552",
    "chunks": [
     {
      "n": 0,
      "file": "REFERENCE-VIDEOS/video-tham-chieu-y-tuong-muc-tai-hien-va-lo-trin.md",
      "title": "Video tham chiếu: ý tưởng, mức tái hiện và lộ trình (mở đầu)",
      "path": [],
-     "chars": 1590,
+     "chars": 1762,
      "lines": [
       1,
       12
@@ -4860,7 +4860,7 @@
      "path": [
       "Video 2 (tn-shi): đã làm phần lớn"
      ],
-     "chars": 972,
+     "chars": 1044,
      "lines": [
       32,
       43
@@ -4874,24 +4874,24 @@
      "path": [
       "Video 3 (Emocute): lộ trình"
      ],
-     "chars": 2464,
+     "chars": 3191,
      "lines": [
       44,
-      59
+      64
      ],
      "ids": []
     },
     {
      "n": 5,
-     "file": "REFERENCE-VIDEOS/video-4-silentroom-tu-1-01-den-het-lo-trinh.md",
-     "title": "Video 4 (Silentroom, từ 1:01 đến hết): lộ trình",
+     "file": "REFERENCE-VIDEOS/video-4-silentroom-tu-1-01-den-het-da-lam-phan-l.md",
+     "title": "Video 4 (Silentroom, từ 1:01 đến hết): đã làm phần lớn",
      "path": [
-      "Video 4 (Silentroom, từ 1:01 đến hết): lộ trình"
+      "Video 4 (Silentroom, từ 1:01 đến hết): đã làm phần lớn"
      ],
-     "chars": 1091,
+     "chars": 1263,
      "lines": [
-      60,
-      71
+      65,
+      76
      ],
      "ids": []
     },
@@ -4904,8 +4904,8 @@
      ],
      "chars": 2286,
      "lines": [
-      72,
-      91
+      77,
+      96
      ],
      "ids": []
     },
@@ -4918,8 +4918,8 @@
      ],
      "chars": 1549,
      "lines": [
-      92,
-      104
+      97,
+      109
      ],
      "ids": [
       "D-66",
@@ -4935,8 +4935,8 @@
      ],
      "chars": 995,
      "lines": [
-      105,
-      116
+      110,
+      121
      ],
      "ids": []
     }
