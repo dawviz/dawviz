@@ -16,17 +16,17 @@ function fakeWorker(fail = false): SpectrumWorkerLike & { chunks: number; termin
   let acc: ReturnType<typeof createSpectralAccumulator> | null = null;
   const w = { chunks: 0, terminated: false, onmessage: null as SpectrumWorkerLike['onmessage'], onerror: null as SpectrumWorkerLike['onerror'],
     terminate() { w.terminated = true; },
-    postMessage(m: { type: string; sampleRate?: number; data?: Float32Array }) {
+    postMessage(m: { type: string; sampleRate?: number; data?: Float32Array; right?: Float32Array }) {
       queueMicrotask(() => {
         if (fail) { w.onerror?.(new Error('boom')); return; }
         if (m.type === 'init') { acc = createSpectralAccumulator(m.sampleRate!); w.onmessage?.({ data: { type: 'ack' } }); }
-        else if (m.type === 'chunk') { w.chunks++; acc!.push(m.data!); w.onmessage?.({ data: { type: 'ack' } }); }
+        else if (m.type === 'chunk') { w.chunks++; if (m.right) acc!.pushStereo(m.data!, m.right); else acc!.push(m.data!); w.onmessage?.({ data: { type: 'ack' } }); }
         else w.onmessage?.({ data: { type: 'done', features: acc!.finish() } });
       });
     } };
   return w;
 }
-const same = (a: AudioFeatures, b: AudioFeatures) => { assert.equal(a.frames, b.frames); assert.deepEqual(a.spectrum, b.spectrum); assert.deepEqual(a.peak, b.peak); assert.deepEqual(a.rms, b.rms); };
+const same = (a: AudioFeatures, b: AudioFeatures) => { assert.equal(a.frames, b.frames); assert.deepEqual(a.spectrum, b.spectrum); assert.deepEqual(a.peak, b.peak); assert.deepEqual(a.rms, b.rms); assert.deepEqual(a.scope, b.scope); assert.deepEqual(a.scopeL, b.scopeL); assert.deepEqual(a.scopeR, b.scopeR); };
 
 test('qua Worker (chia nhiều khối) = tính thẳng, bit-by-bit; Worker được đóng', async () => {
   const buf = stereo(1.2), want = computeSpectrumSync(buf);
@@ -35,6 +35,13 @@ test('qua Worker (chia nhiều khối) = tính thẳng, bit-by-bit; Worker đư�
 });
 test('trộn stereo thành mono trước khi phân tích: biên độ ≈ (0,6 + 0,2)/2 = 0,4 → ≈ −8 dBFS đỉnh', () => {
   const f = computeSpectrumSync(stereo(0.5)); assert.ok(f.peak[25] > 0 && Math.abs(f.peak[25] / 255 * 80 - 80 - -7.96) < 0.6);
+});
+test('stereo: scopeL/scopeR giữ riêng từng kênh (trái 0,6 / phải 0,2), phổ vẫn theo trộn mono; tệp mono thì L = R', async () => {
+  const f = computeSpectrumSync(stereo(0.5)), k = Math.floor(f.scopeL!.length / 2);
+  assert.ok(f.scopeL!.some((v) => Math.abs(v) > 60) && f.scopeR!.every((v) => Math.abs(v) < 40), 'trái lớn, phải nhỏ');
+  assert.equal(f.scopeL!.length, f.scope!.length); assert.ok(Math.abs(f.scopeL![k] + f.scopeR![k] - 2 * f.scope![k]) <= 2, 'mid ≈ (L + R) / 2');
+  const mono: PcmBuffer = { duration: 0.2, sampleRate: SR, numberOfChannels: 1, length: SR / 5, getChannelData: () => Float32Array.from({ length: SR / 5 }, (_, i) => 0.5 * Math.sin(i / 20)) };
+  const g = computeSpectrumSync(mono); assert.deepEqual(g.scopeL, g.scopeR); assert.deepEqual(g.scopeL, g.scope);
 });
 test('lỗi Worker → từ chối, không treo', async () => {
   const w = fakeWorker(true); await assert.rejects(computeSpectrumViaWorker(stereo(0.1), () => w)); assert.ok(w.terminated);

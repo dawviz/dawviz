@@ -437,6 +437,7 @@ dawviz/
 │  │  │  ├─ thumbnail.ts
 │  │  │  ├─ types.ts
 │  │  │  ├─ typography.ts
+│  │  │  ├─ vectorscope.ts
 │  │  │  ├─ visibility.ts
 │  │  │  └─ widgetMotion.ts
 │  │  ├─ test/
@@ -484,6 +485,7 @@ dawviz/
 │  │  │  ├─ spectrum.test.ts
 │  │  │  ├─ textAnimator.test.ts
 │  │  │  ├─ typography.test.ts
+│  │  │  ├─ vectorscope.test.ts
 │  │  │  ├─ visibility.test.ts
 │  │  │  └─ widgetmotion.test.ts
 │  │  ├─ package.json
@@ -987,6 +989,7 @@ function fft(re: Float64Array, im: Float64Array): void   // FFT cơ số 2 tại
 interface SpectralAccumulator
 function createSpectralAccumulator(sampleRate: number, opt: AnalysisOptions = {}): SpectralAccumulator   // Bộ cộng dồn theo khối: kết quả KHÔNG phụ thuộc cách chia khối (khung `i` luôn dùng mẫu [i·hop − N/2, i·hop + …
 const analyzeMono = (mono: Float32Array, sampleRate: number, opt?: AnalysisOptions) =>   // Chạy một lần trên cả bài (test, so sánh bit).
+const analyzeStereo = (left: Float32Array, right: Float32Array, sampleRate: number, opt?: AnalysisOptions) =>   // Như `analyzeMono` nhưng cho PCM stereo (trái/phải riêng): cùng bảng phổ như trộn mono rồi phân tích, thêm `sc…
 const frameAt = (f: AudioFeatures, sec: number) =>   // Chỉ số khung ứng với thời điểm `sec` của TỆP ÂM THANH (kẹp trong bảng); −1 khi `sec` < 0 hoặc bảng rỗng.
 ```
 
@@ -1326,6 +1329,7 @@ re-export * from './placeholders.ts'
 re-export * from './visibility.ts'
 re-export * from './audioFeatures.ts'
 re-export * from './spectrum.ts'
+re-export * from './vectorscope.ts'
 re-export * from './musicAnalysis.ts'
 re-export * from './background.ts'
 re-export * from './particles.ts'
@@ -2073,6 +2077,21 @@ function fitLine(sp: Resolved, base: TextStyle, maxWidth: number, measure: Measu
 function textPrims(content: string | readonly TextSpan[], style: TextStyle, x: number, y: number, align: Align, maxWidth: number, measure: Measure, alpha = 1, set: TextStyleSet = DEFAULT_TEXT_STYLES, fonts?: ReadonlySet<string>):    // Chữ → primitive. `spans` là các đoạn (một chuỗi = một đoạn), `ref` là kiểu của cả chữ, `fallbackId` kiểu mặc …
 function textWidth(content: string | readonly TextSpan[], style: TextStyle, measure: Measure, set: TextStyleSet = DEFAULT_TEXT_STYLES, fonts?: ReadonlySet<string>): number   // Bề rộng chữ khi dàn trên một dòng không cắt (để đặt các phần cạnh nhau).
 function templateSpans(template: string, values: Readonly<Record<string, PV>>, valueStyle?: TextRef): TextSpan[]   // Mẫu chữ → các đoạn: chữ cố định theo kiểu dòng, giá trị của chỗ giữ theo `valueStyle` (vắng/rỗng = cùng kiểu)…
+```
+
+#### `packages/render-core/src/vectorscope.ts`
+
+Widget Vectorscope / goniometer (T-105, 0.15.0): mỗi mẫu (L, R) của bảng `scopeL`/`scopeR` (audioFeatures.ts) thành một điểm
+
+```text
+type VectorscopeStyle
+const VECTORSCOPE_STYLES
+interface VectorscopeProps
+const DEFAULT_VECTORSCOPE
+function vectorscopePoints(p: Pick<VectorscopeProps, 'trailMs' | 'gain'>, audio: Derived['audio'], t: number, side: number): Float64Array   // Các điểm (x, y) theo pt trong khung vuông cạnh `side`, tâm (0, 0), từ CŨ tới MỚI. Rỗng khi chưa có âm thanh ở…
+function stereoAt(audio: Derived['audio'], t: number, sec = 0.4):    // Số đo stereo trong cửa sổ `sec` (mặc định 400 ms) kết thúc tại t: tương quan L/R (−1…1; 1 = mono, −1 = ngược …
+function vectorscopePrims(p: VectorscopeProps, W: number, H: number, audio: Derived['audio'], t: number): Primitive[]
+const vectorscopeRenderer
 ```
 
 #### `packages/render-core/src/visibility.ts`
@@ -4091,7 +4110,7 @@ function filterByQuery<T>(items: readonly T[], label: (x: T) => string, q: strin
 
 #### `apps/web/src/lib/spectrumClient.ts`
 
-Client phân tích phổ (T-53): gửi PCM mono sang Worker từng khối (chờ ack, bộ nhớ tạm ~4 MB), có bộ đệm theo định danh tệp (SHA-256).
+Client phân tích phổ (T-53): gửi PCM sang Worker từng khối (mono: một mảng; stereo: trái + phải, T-105; chờ ack, bộ nhớ tạm ~8 MB), có bộ đệm theo định danh tệp (SHA-256).
 
 ```text
 interface SpectrumWorkerLike
@@ -4567,7 +4586,7 @@ type PsdOut
 
 #### `apps/web/src/workers/spectrum.worker.ts`
 
-Worker phân tích phổ (T-53): nhận PCM mono theo khối, cộng dồn bảng đặc trưng (FFT 2048, dải log) rồi trả về một lần. Không giữ PCM.
+Worker phân tích phổ (T-53): nhận PCM theo khối (mono, hoặc trái + phải khi tệp stereo — T-105), cộng dồn bảng đặc trưng (FFT 2048, dải log) rồi trả về một lần. Không giữ PCM.
 
 ```text
 type SpectrumIn
@@ -4735,6 +4754,7 @@ type SpectrumOut
 - `packages/render-core/test/spectrum.test.ts`
 - `packages/render-core/test/textAnimator.test.ts`
 - `packages/render-core/test/typography.test.ts`
+- `packages/render-core/test/vectorscope.test.ts`
 - `packages/render-core/test/visibility.test.ts`
 - `packages/render-core/test/widgetmotion.test.ts`
 - `test/als.test.js`
@@ -4751,4 +4771,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2166 ký hiệu công khai -->
+<!-- 11 thư mục src, 2176 ký hiệu công khai -->

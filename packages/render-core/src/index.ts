@@ -23,6 +23,7 @@ export * from './placeholders.ts';
 export * from './visibility.ts';
 export * from './audioFeatures.ts';
 export * from './spectrum.ts';
+export * from './vectorscope.ts';
 export * from './musicAnalysis.ts';
 export * from './background.ts';
 export * from './particles.ts';

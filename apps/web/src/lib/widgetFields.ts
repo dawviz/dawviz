@@ -2,7 +2,7 @@
 // `WidgetSettings` vẽ điều khiển, nút ↺ và dấu "đã chỉnh nâng cao" từ chính bảng này, nên thêm một thiết lập mới là tự có ↺
 // (test `widgetFields.test.ts` bắt thiết lập có trong mặc định mà thiếu trong bảng). Hàm thuần, không DOM.
 import { NOTE_TRANSITION_NAMES, type WidgetSpec, type WidgetType } from '@dawviz/render-core';
-import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, EASING_NAMES, PEAK_STYLES, SPECTRUM_STYLES } from '@dawviz/render-core';
+import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, EASING_NAMES, PEAK_STYLES, SPECTRUM_STYLES, VECTORSCOPE_STYLES } from '@dawviz/render-core';
 import { DEFAULT_KEYBOARD_STYLE, DEFAULT_ROLL_GRID, KEYBOARD_SCALES, KEYBOARD_SHAPES, KEY_LABEL_MODES, PLAYHEAD_HITS, PLAYHEAD_STYLES, widgetDefaults } from '@dawviz/render-core';
 
 type Obj = Record<string, unknown>;
@@ -170,6 +170,18 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
     L(['ceilDb'], 'num', 'spCeilDb', { adv: true, when: spLevels, num: { min: -60, max: 0, step: 1 } }),
     L(['minHz'], 'num', 'spMinHz', { adv: true, when: spectral, num: { min: 20, max: 20000, step: 10, range: [20, 2000] } }),
     L(['maxHz'], 'num', 'spMaxHz', { adv: true, when: spectral, num: { min: 20, max: 20000, step: 100, range: [1000, 20000] } }),
+  ],
+  // Vectorscope (T-105): kiểu, độ dài vệt, độ khuếch đại, màu; khung và trục ở Nâng cao. Mọi ô đều có tác dụng với cả hai kiểu (trừ độ dày: chấm = đường kính).
+  VECTORSCOPE: [
+    L(['style'], 'choice', 'vsStyle', { options: VECTORSCOPE_STYLES, prefix: 'web.ws.vsStyle.', testId: 'ws-vs-style' }),
+    L(['trailMs'], 'num', 'vsTrailMs', { num: { min: 10, max: 500, step: 5, range: [10, 200] } }),
+    L(['gain'], 'num', 'vsGain', { num: { min: 0.5, max: 8, step: 0.1 } }),
+    L(['color'], 'color', 'vsColor'),
+    L(['lineWidth'], 'num', 'vsLineWidth', { adv: true, num: { min: 0.5, max: 12, step: 0.5, range: [0.5, 6] } }),
+    L(['opacity'], 'num', 'vsOpacity', { adv: true, num: { min: 0, max: 1, step: 0.05 } }),
+    L(['glow'], 'num', 'vsGlow', { adv: true, num: { min: 0, max: 1, step: 0.05 } }),
+    L(['frame'], 'check', 'vsFrame', { adv: true }),
+    L(['crosshair'], 'check', 'vsCrosshair', { adv: true }),
   ],
   PARTICLES: [
     L(['perNote'], 'num', 'ptPerNote', { num: { min: 1, max: 24, step: 1 } }),
@@ -566,6 +578,11 @@ export const WIDGET_SECTIONS: Readonly<Partial<Record<WidgetType, readonly Secti
   TEMPO_INFO: [
     SEC('curve', ['showCurve', 'curveHeight', 'curveColor'], { head: 'showCurve' }),
     SEC('flash', ['flash', 'flashColor', 'flashMs'], { head: 'flash' }),
+  ],
+  VECTORSCOPE: [
+    SEC('style', ['style', 'trailMs', 'gain']),
+    SEC('colour', ['color', 'lineWidth', 'opacity', 'glow']),
+    SEC('frame', ['frame', 'crosshair']),
   ],
   AUDIO_SPECTRUM: [
     SEC('style', ['style', 'bars', 'scale', 'scopeMs']),

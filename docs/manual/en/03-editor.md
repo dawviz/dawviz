@@ -158,6 +158,18 @@ For both: **Bars** (8 to 256) and **Colour**. In Advanced there is also:
 
 To get a shape at some other angle you can also drag the rotate handle of the whole widget; **Angle** here turns the line without turning the frame.
 
+## Vectorscope (0.15.0)
+
+The **Vectorscope** widget draws the **left/right stereo picture** of the sound: each sample is one point, so mono music shows as an upright line, sound only in the left ear leans to the left, only in the right ear leans to the right, and the wider the sound the more the picture spreads sideways. You need to load stereo audio in the Preview tab (a mono file gives the upright line). With no audio the widget draws nothing except the **Square frame** and **Crosshair** if you turn them on. The picture follows the project's **Audio offset** and always sits in a square in the middle of the widget.
+
+Its settings are split into the groups **Style**, **Colour** and **Frame**:
+
+- **Style:** **Line** joins the samples with a solid stroke, **Dots** only dots each sample. **Trail length (ms)** (10 to 500, default 60) is how much of the sound just played is drawn; the older part fades. **Gain** (0.5 to 8, default 2) enlarges the picture; at 1 a full-scale mono sound reaches the edge of the frame.
+- **Colour** (more in Advanced): **Colour**, **Line width** (for Dots, the dot size), **Opacity**, **Glow**.
+- **Frame** (Advanced): **Square frame** draws a thin border, **Crosshair** draws two faint axes.
+
+Two new placeholders work in any text: `{correlation}` (the left/right correlation over the last 400 ms, from −1 to 1: 1 is mono, 0 is two unrelated channels or silence, −1 is out of phase) and `{width}` (the stereo width from 0 to 1: 0 is mono, 0.5 is one channel only, 1 is out of phase), both with two decimals; see [Placeholders](08-placeholders.md).
+
 ## Key
 
 When no widget is selected, the **Key** section lets you pick the song's key note (C to B). With a key set, `{bass}` shows the **scale degree** of the bass note (1, ♭2, 2, … 7); without one it shows note names.

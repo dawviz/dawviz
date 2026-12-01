@@ -49,6 +49,8 @@ Chữ của widget có sẵn vẫn như cũ. Ở chế độ **Nâng cao**, ô c
 | `{lows}`, `{mids}`, `{highs}` | phần trăm năng lượng âm thanh ở dải trầm (dưới 250 Hz), giữa và cao (trên 4 kHz) |
 | `{level}` | mức âm hiện tại tính bằng dB, trong khoảng 400 ms gần nhất |
 | `{level_avg}`, `{peak_db}` | mức âm trung bình và mức đỉnh, tính bằng dB |
+| `{correlation}` | tương quan trái/phải trong 400 ms gần nhất, từ −1 tới 1, hai chữ số thập phân (1 = mono, 0 = hai kênh độc lập hoặc im lặng, −1 = ngược pha) (0.15.0) |
+| `{width}` | độ rộng stereo từ 0 tới 1, hai chữ số thập phân (0 = mono, 0,5 = chỉ một kênh, 1 = ngược pha) (0.15.0) |
 
 `{tempo}` là tên cũ của `{bpm}`: vẫn dùng được và cho đúng cùng kết quả, nhưng ứng dụng không gợi ý nữa.
 
@@ -60,7 +62,7 @@ Một số widget có thêm tên riêng và chúng được ưu tiên hơn tên 
 
 Giọng của `{key}`, `{degree}`, `{next_degree}`: lấy nốt chủ đã đặt ở Editor; chưa đặt thì tự nhận trong 16 giây gần nhất.
 
-Các số `{lows}`, `{mids}`, `{highs}`, `{level}`, `{level_avg}`, `{peak_db}` cần tệp âm thanh; không có âm thanh thì hiện "—". Mức âm là dBFS tính từ độ to trung bình (RMS), **không phải LUFS** (chưa lọc theo tai người).
+Các số `{lows}`, `{mids}`, `{highs}`, `{level}`, `{level_avg}`, `{peak_db}`, `{correlation}`, `{width}` cần tệp âm thanh; không có âm thanh thì hiện "—". Mức âm là dBFS tính từ độ to trung bình (RMS), **không phải LUFS** (chưa lọc theo tai người).
 
 ## Chọn cách hiện số
 
