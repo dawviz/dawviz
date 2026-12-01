@@ -40,7 +40,7 @@ import { DEFAULT_FLASH, EFFECT_LIMITS, EFFECT_NUMBER_KEYS, NEUTRAL_EFFECTS, isNe
 import { CAMERA_LIMITS, DEFAULT_CAMERA, DEFAULT_CAMERA_DRIFT, DEFAULT_CAMERA_SHAKE, isNeutralCamera, type CameraPose, type CameraSpec } from './camera.ts';
 import { COMP_SEP, MAX_COMPS, MAX_COMP_DEPTH, MAX_COMP_ID, MAX_COMP_NAME, MAX_FLAT_WIDGETS, canPlaceComp, compOf, flatCount, type CompProps, type CompSpec } from './comp.ts';
 
-export const SCENE_SCHEMA_VERSION = '0.13.0';
+export const SCENE_SCHEMA_VERSION = '0.14.0';
 
 export const WIDGET_TYPES = ['TRACK_INFO', 'PIANO_ROLL', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'TIME_BAR', 'CHORD_DETECTION', 'AUDIO_SPECTRUM', 'PROGRESS_BAR', 'TEXT', 'PARTICLES', 'NOTATION', ...INSIGHT_TYPES, ...DASHBOARD_TYPES, 'IMAGE', 'SHAPE', 'COMP'] as const;
 export type WidgetType = typeof WIDGET_TYPES[number];
@@ -343,7 +343,8 @@ const parseVersion = (v: unknown): [number, number, number] | null => {
  *  0.9.x → 0.10.0: không đổi cấu trúc; thêm loại lớp `SHAPE` (D-74, T-134) và trường `blend` của lớp. Preset cũ vẽ như cũ.
  *  0.10.x → 0.11.0: không đổi cấu trúc; thêm trường `matte` của lớp (mặt nạ lớp, D-75, T-136). Preset cũ vẽ như cũ.
  *  0.11.x → 0.12.0: không đổi cấu trúc; thêm `canvas.camera` (camera 2D, T-34c). Preset cũ vẽ như cũ.
- *  0.12.x → 0.13.0: không đổi cấu trúc; thêm trường `effects` của lớp (hiệu ứng lớp, T-34a). Preset cũ vẽ như cũ. */
+ *  0.12.x → 0.13.0: không đổi cấu trúc; thêm trường `effects` của lớp (hiệu ứng lớp, T-34a). Preset cũ vẽ như cũ.
+ *  0.13.x → 0.14.0: không đổi cấu trúc; thêm thuộc tính `scrollSpeed` của Bản nhạc (cuộn đều). Preset cũ vẽ như cũ. */
 export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   if (!isObj(raw)) throw new SceneError('preset không phải đối tượng JSON', '$');
   if (typeof raw.schemaVersion !== 'string') throw new SceneError('thiếu schemaVersion', '$.schemaVersion');
@@ -352,7 +353,7 @@ export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   const cur = parseVersion(SCENE_SCHEMA_VERSION)!;
   if (v[0] > cur[0] || (v[0] === cur[0] && v[1] > cur[1]))
     throw new SceneError(`preset phiên bản ${raw.schemaVersion} mới hơn ứng dụng (đọc được tới ${cur[0]}.${cur[1]}.x)`, '$.schemaVersion', 'ERR_SCHEMA_NEWER', { found: raw.schemaVersion, supported: SCENE_SCHEMA_VERSION });
-  if (v[0] !== 0 || v[1] < 3) throw new SceneError(`schemaVersion ${raw.schemaVersion} không đọc được (cần 0.3.x đến 0.13.x)`, '$.schemaVersion');
+  if (v[0] !== 0 || v[1] < 3) throw new SceneError(`schemaVersion ${raw.schemaVersion} không đọc được (cần 0.3.x đến 0.14.x)`, '$.schemaVersion');
   let out: Obj = structuredClone(raw);
   if (v[1] === 3) {
     if (Array.isArray(out.widgets)) for (const w of out.widgets) if (isObj(w) && isObj(w.layout) && w.layout.anchor === undefined) w.layout.anchor = { x: DEFAULT_ANCHOR.x, y: DEFAULT_ANCHOR.y };
@@ -366,6 +367,7 @@ export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   if (v[1] <= 10) out = { ...out, schemaVersion: '0.11.0' };
   if (v[1] <= 11) out = { ...out, schemaVersion: '0.12.0' };
   if (v[1] <= 12) out = { ...out, schemaVersion: '0.13.0' };
+  if (v[1] <= 13) out = { ...out, schemaVersion: '0.14.0' };
   return { raw: out, from: raw.schemaVersion };
 }
 
@@ -981,7 +983,7 @@ const HUD_SANITIZERS = {
       division: pick(P.division, [8, 16, 32] as const, d.division, `${p}.division`), triplets: S.bool(P.triplets, d.triplets, `${p}.triplets`), simplify: S.num(P.simplify, d.simplify, 0.5, 4, `${p}.simplify`),
       splitPitch: int(P.splitPitch, d.splitPitch, 21, 108, `${p}.splitPitch`), voices: pick(P.voices, [1, 2] as const, d.voices, `${p}.voices`),
       keyMode: S.oneOf(P.keyMode, ['AUTO', 'MANUAL'] as const, d.keyMode, `${p}.keyMode`), keyFifths: int(P.keyFifths, d.keyFifths, -7, 7, `${p}.keyFifths`), keyMinor: S.bool(P.keyMinor, d.keyMinor, `${p}.keyMinor`),
-      layoutMode: S.oneOf(P.layoutMode, ['PAGES', 'SCROLL'] as const, d.layoutMode, `${p}.layoutMode`), scrollAnchor: S.num(P.scrollAnchor, d.scrollAnchor, 0.05, 0.95, `${p}.scrollAnchor`),
+      layoutMode: S.oneOf(P.layoutMode, ['PAGES', 'SCROLL'] as const, d.layoutMode, `${p}.layoutMode`), scrollSpeed: S.oneOf(P.scrollSpeed, ['FOLLOW', 'STEADY'] as const, d.scrollSpeed, `${p}.scrollSpeed`), scrollAnchor: S.num(P.scrollAnchor, d.scrollAnchor, 0.05, 0.95, `${p}.scrollAnchor`),
       barsPerSystem: int(P.barsPerSystem, d.barsPerSystem, 0, 8, `${p}.barsPerSystem`), systemsPerPage: int(P.systemsPerPage, d.systemsPerPage, 1, 4, `${p}.systemsPerPage`),
       musicFont: S.oneOf(P.musicFont, ['BRAVURA', 'PETALUMA', 'GONVILLE'] as const, d.musicFont, `${p}.musicFont`), measureNumbers: S.bool(P.measureNumbers, d.measureNumbers, `${p}.measureNumbers`), tempoMark: S.bool(P.tempoMark, d.tempoMark, `${p}.tempoMark`),
       measureNumberSize: S.num(P.measureNumberSize, d.measureNumberSize, 0.5, 4, `${p}.measureNumberSize`),

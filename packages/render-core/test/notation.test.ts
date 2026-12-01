@@ -332,6 +332,24 @@ test('sanitizeScene NOTATION: giá trị sai về mặc định kèm cảnh báo
   assert.equal(notationInkFor('#ffffff').auraColor, DEFAULT_NOTATION.activeColor); assert.equal(notationInkFor('#0c0e16').auraColor, '');
 });
 
+test('Cuộn đều: systemXSteady là đường thẳng theo thời gian, giữ nguyên ngoài mốc đầu/cuối; STEADY đổi vị trí bản nhạc, FOLLOW giữ như cũ', async () => {
+  const { systemXSteady, systemXSmooth, notationPrims, DEFAULT_NOTATION } = await import('../src/index.ts');
+  const sys = { y0: 0, y1: 100, start: 0, end: 4, at: [0, 1, 1.05, 2, 4], ax: [0, 100, 300, 400, 600] };
+  const v = (systemXSteady(sys, 3) - systemXSteady(sys, 1)) / 2;
+  for (const t of [0.2, 0.9, 1.6, 2.5, 3.7]) assert.ok(Math.abs((systemXSteady(sys, t + 0.1) - systemXSteady(sys, t)) / 0.1 - v) < 1e-9, 'tốc độ không đổi');
+  assert.ok(v > 0);
+  assert.equal(systemXSteady(sys, -5), systemXSteady(sys, 0)); assert.equal(systemXSteady(sys, 99), systemXSteady(sys, 4));
+  assert.equal(systemXSteady({ ...sys, at: [], ax: [] }, 1), 0);
+  assert.equal(systemXSteady({ ...sys, at: [2], ax: [50] }, 7), 50);
+  const item = { o: -1, k: 1 as const, d: [0, 100, 0, 1, 300, 0], lw: 1 };
+  const lay = { version: 1, width: 1000, maxHeight: 100, pages: [{ start: 0, end: 4, height: 100, firstBar: 0, lastBar: 0, items: [item], systems: [sys] }], owners: [], glyphs: [] } as unknown as NotationLayout;
+  const tx = (mode: 'FOLLOW' | 'STEADY', t: number) => (notationPrims(lay, { ...DEFAULT_NOTATION, layoutMode: 'SCROLL', scrollSpeed: mode, staticOpacity: 1 } as never, 400, 100, t, () => undefined)[0] as { tx: number }).tx;
+  const k = 100 / 101.5; // tỉ lệ theo chiều cao (khoảng dọc 101,5 gồm đệm nét)
+  assert.ok(Math.abs(tx('STEADY', 1.0) - (120 - systemXSteady(sys, 1) * k)) < 1e-6);
+  assert.ok(Math.abs(tx('FOLLOW', 1.0) - (120 - systemXSmooth(sys, 1, 0.35) * k)) < 1e-6);
+  assert.ok(Math.abs(tx('STEADY', 1.0) - tx('FOLLOW', 1.0)) > 1, 'hai chế độ cho hai vị trí khác nhau');
+});
+
 test('Cuộn: systemXSmooth liên tục, khớp systemX trên đoạn đều; fit theo khoảng dọc thật (nốt có dòng kẻ phụ không bị cắt)', async () => {
   const { systemXSmooth, layoutExtentY, notationFit } = await import('../src/index.ts');
   const sys = { y0: 0, y1: 100, start: 0, end: 4, at: [0, 1, 1.05, 2, 4], ax: [0, 100, 300, 400, 600] }; // nhảy vọt 200 đơn vị trong 0,05 s
