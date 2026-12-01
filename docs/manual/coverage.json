@@ -141,9 +141,9 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "4c18f4ea7a75",
-      "viHash": "e655dbed1b4f",
-      "enHash": "fd361c3d37e1",
+      "uiHash": "3dc32b21a290",
+      "viHash": "2be068c06ac7",
+      "enHash": "29fc486ac18a",
       "coverHashes": {
         "apps/web/src/components/Editor.tsx": "8124a366be85",
         "apps/web/src/components/EditorOverlay.tsx": "6637611f3304",
@@ -156,7 +156,7 @@
         "apps/web/src/components/TextPanel.tsx": "b34cb7993b1e",
         "locales/en.json#web.text.": "078c1ecc2e8e",
         "apps/web/src/components/WidgetSettings.tsx": "e78887263918",
-        "locales/en.json#web.ws.": "26f48af0fb62",
+        "locales/en.json#web.ws.": "875ce46538d2",
         "apps/web/src/components/TimeSections.tsx": "aa30f2bb1dd2",
         "apps/web/src/components/TimeField.tsx": "4627c46c0bf7",
         "locales/en.json#web.vis.": "97d170e1550e",
@@ -296,12 +296,12 @@
         "locales/en.json#web.widget.",
         "locales/en.json#web.tonic."
       ],
-      "uiHash": "180da399b28a",
+      "uiHash": "8c0fb6577e44",
       "viHash": "520e25c819a5",
       "enHash": "9056fbae1c66",
       "coverHashes": {
         "apps/web/src/components/WidgetSettings.tsx": "e78887263918",
-        "locales/en.json#web.ws.": "26f48af0fb62",
+        "locales/en.json#web.ws.": "875ce46538d2",
         "locales/en.json#web.widget.": "c06d3900f54f",
         "locales/en.json#web.tonic.": "2b1a6b41c82b"
       }
