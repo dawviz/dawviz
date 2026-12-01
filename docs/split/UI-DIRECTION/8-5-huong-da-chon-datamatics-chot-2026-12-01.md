@@ -5,7 +5,7 @@ section: "8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01)"
 path: "8. Thiết kế lại cho 1.1 (D-82) > 8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01)"
 chunk: 8-5-huong-da-chon-datamatics-chot-2026-12-01.md
 source_lines: 479-511
-source_sha1: 9e8e8cf680
+source_sha1: a99c0534f9
 ids: [D-51, D-52]
 ---
 ### 8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01)
@@ -22,13 +22,13 @@ Nguồn: thế giới `ikeda-datamatics` của thư viện impeccable (nghệ th
 | Chữ phụ | `#9A9A9A` | `#5E5E5E` |
 | Kẻ phân vùng | mực, độ đục 30 % | mực, độ đục 25 % |
 | Khay sân khấu | nền | `#E4E4E1`, khung video viền mực 1 px |
-| Màu nhấn (một duy nhất) | `#FF3B30` | `#D92B21` |
+| Màu nhấn (một duy nhất, Đỏ tín hiệu) | `#FF3B30` | `#CE261C` (đã chỉnh từ `#D92B21` để đạt AA, mục 8.7) |
 | Nguy hiểm (kèm biểu tượng) | `#FF8A80` | `#951A12` |
 | Đường gióng trên khung video | `#008C9E` (giữ nguyên) | `#008C9E` |
 
 Quy tắc: một phông mono tự host (JetBrains Mono, OFL; phông khác phải đo được với chuỗi tiếng Việt dài), 12 px, tiêu đề mục in hoa đậm giãn 0.08em, số đều căn phải; không hộp, không bóng, không gradient, bo 0–2 px; chọn bằng đảo nền (nền mực, chữ màu nền); nút "Xuất video" nền mực đặc; màu nhấn chỉ cho thẻ đang mở, vạch chọn 4 px, keyframe đang chọn, vạch phát và phần đã phát; đổi trạng thái tức thì hoặc 2 khung ≤ 90 ms. Khung video vẫn theo preset (D-51), là vùng sáng nhất màn hình. Bộ màu nhấn D-52 giữ cơ chế: Đỏ tín hiệu (mặc định), Cam studio, Đồng, Hồng riso.
 
-**Ảnh phác thảo** (ảnh HTML dựng nhanh để chọn hướng, không phải giao diện đã dựng; thanh phát của bản nền trắng chưa hoàn thiện):
+**Ảnh phác thảo** (ảnh HTML dựng nhanh để chọn hướng, không phải giao diện đã dựng; thanh phát đã hoàn thiện cho cả hai nền, mục 8.7; ảnh nền trắng còn dùng đỏ cũ `#D92B21`):
 
 | Màn | Tối | Sáng |
 | :--- | :--- | :--- |
@@ -39,4 +39,4 @@ Quy tắc: một phông mono tự host (JetBrains Mono, OFL; phông khác phải
 
 **Chỗ đặt Thư viện:** thẻ thứ tư "Thư viện" cạnh Xem trước, Chỉnh sửa, Cài đặt; xem trước chạy trên dự án đang mở; cột Phong cách video ở Xem trước có lối "Xem thêm trong Thư viện →".
 
-**Rủi ro và việc còn mở:** chữ mono làm chuỗi tiếng Việt dài xuống dòng (thấy trên phác thảo), cần đo trước khi chốt phông và cỡ; vẽ mã vạch hiệu quả cho 15+ track và dự án nhiều nốt; kiểm AA lại cho bốn bảng màu nhấn ở cả hai nền; thanh phát bản nền trắng.
+**Bốn việc còn mở khi chốt hướng** đã được đo và quyết định ở mục 8.7.

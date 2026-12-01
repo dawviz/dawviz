@@ -5,7 +5,7 @@ section: "Quy ước nhãn trong tài liệu"
 path: "DỰ ÁN: TRÌNH TRỰC QUAN HÓA DỮ LIỆU DỰ ÁN ÂM NHẠC & XUẤT VIDEO TRÊN TRÌNH DUYỆT (BROWSER-BASED DAW VISUALIZER STUDIO) > Quy ước nhãn trong tài liệu"
 chunk: quy-uoc-nhan-trong-tai-lieu.md
 source_lines: 29-37
-source_sha1: cda2e0c500
+source_sha1: f3867433cb
 ids: []
 ---
 ### Quy ước nhãn trong tài liệu

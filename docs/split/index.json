@@ -4,7 +4,7 @@
  "docs": {
   "BRD.md": {
    "title": "TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)",
-   "sha1": "cda2e0c500",
+   "sha1": "f3867433cb",
    "chunks": [
     {
      "n": 0,
@@ -337,10 +337,10 @@
      "path": [
       "7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)"
      ],
-     "chars": 51178,
+     "chars": 52016,
      "lines": [
       208,
-      300
+      301
      ],
      "ids": [
       "AD-07",
@@ -434,6 +434,7 @@
       "D-81",
       "D-82",
       "D-83",
+      "D-84",
       "KPI-04",
       "NFR-ACC-02",
       "NFR-SEC-01",
@@ -442,6 +443,7 @@
       "OI-08",
       "OI-11",
       "OI-12",
+      "OI-13",
       "OI-14",
       "OI-18",
       "OI-19",
@@ -482,8 +484,8 @@
      ],
      "chars": 8146,
      "lines": [
-      301,
-      325
+      302,
+      326
      ],
      "ids": [
       "D-01",
@@ -4952,7 +4954,7 @@
   },
   "UI-DIRECTION.md": {
    "title": "Định hướng hình ảnh: khung preview và giao diện web",
-   "sha1": "9e8e8cf680",
+   "sha1": "a99c0534f9",
    "chunks": [
     {
      "n": 0,
@@ -5363,7 +5365,7 @@
       "8. Thiết kế lại cho 1.1 (D-82)",
       "8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01)"
      ],
-     "chars": 3106,
+     "chars": 3019,
      "lines": [
       479,
       511
@@ -5384,11 +5386,28 @@
      "chars": 469,
      "lines": [
       512,
-      513
+      514
      ],
      "ids": [
       "D-52",
       "D-83"
+     ]
+    },
+    {
+     "n": 24,
+     "file": "UI-DIRECTION/8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md",
+     "title": "8.7 Bốn việc còn mở: kết quả đo và quyết định (2026-12-01)",
+     "path": [
+      "8. Thiết kế lại cho 1.1 (D-82)",
+      "8.7 Bốn việc còn mở: kết quả đo và quyết định (2026-12-01)"
+     ],
+     "chars": 4219,
+     "lines": [
+      515,
+      550
+     ],
+     "ids": [
+      "D-84"
      ]
     }
    ]
@@ -8547,6 +8566,7 @@
   ],
   "OI-13": [
    "BRD/lich-su-phien-ban.md",
+   "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
    "BRD/8-cac-van-de-con-mo-open-issues.md",
    "SRS/3-7-da-ngon-ngu-va-cong-dong-dich-br-09-d-30-kpi.md",
    "SRS/8-cac-van-de-con-mo-cua-srs.md"
@@ -9338,6 +9358,10 @@
   "D-81": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
    "ANIMATION-CATALOG/0-cach-doc-bang.md"
+  ],
+  "D-84": [
+   "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
+   "UI-DIRECTION/8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md"
   ],
   "NFR-ACC-02": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",

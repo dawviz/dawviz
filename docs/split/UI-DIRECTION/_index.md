@@ -1,6 +1,6 @@
 # Chỉ mục UI-DIRECTION.md — Định hướng hình ảnh: khung preview và giao diện web
 
-nguồn: `UI-DIRECTION.md` (sha1 9e8e8cf680)
+nguồn: `UI-DIRECTION.md` (sha1 a99c0534f9)
 
 | # | Mục | File | Ký tự | ID |
 |---|---|---|---|---|
@@ -26,5 +26,6 @@ nguồn: `UI-DIRECTION.md` (sha1 9e8e8cf680)
 | 19 | 8. Thiết kế lại cho 1.1 (D-82) > 8.2 Ứng viên cho vòng chọn hướng | [8-2-ung-vien-cho-vong-chon-huong.md](8-2-ung-vien-cho-vong-chon-huong.md) | 1859 |  |
 | 20 | 8. Thiết kế lại cho 1.1 (D-82) > 8.3 Các bước (T-160) | [8-3-cac-buoc-t-160.md](8-3-cac-buoc-t-160.md) | 938 | D-59, D-82 |
 | 21 | 8. Thiết kế lại cho 1.1 (D-82) > 8.4 Prompt sinh ảnh thử | [8-4-prompt-sinh-anh-thu.md](8-4-prompt-sinh-anh-thu.md) | 605 |  |
-| 22 | 8. Thiết kế lại cho 1.1 (D-82) > 8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01) | [8-5-huong-da-chon-datamatics-chot-2026-12-01.md](8-5-huong-da-chon-datamatics-chot-2026-12-01.md) | 3106 | D-51, D-52 |
+| 22 | 8. Thiết kế lại cho 1.1 (D-82) > 8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01) | [8-5-huong-da-chon-datamatics-chot-2026-12-01.md](8-5-huong-da-chon-datamatics-chot-2026-12-01.md) | 3019 | D-51, D-52 |
 | 23 | 8. Thiết kế lại cho 1.1 (D-82) > 8.6 Giao diện 1.0 (D-83) | [8-6-giao-dien-1-0-d-83.md](8-6-giao-dien-1-0-d-83.md) | 469 | D-52, D-83 |
+| 24 | 8. Thiết kế lại cho 1.1 (D-82) > 8.7 Bốn việc còn mở: kết quả đo và quyết định (2026-12-01) | [8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md](8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md) | 4219 | D-84 |

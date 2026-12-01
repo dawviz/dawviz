@@ -85,7 +85,7 @@ node plugins/dawviz/skills/dawviz/scripts/dawviz.mjs --help   # điều khiển 
 <!-- sync:begin docs-index -->
 <!-- Khối này do scripts/sync-docs.mjs sinh ra; đừng sửa tay. -->
 
-Có 28 tài liệu, 399 mảnh. Mỗi mục là **một tệp nhỏ**; chỉ mở mảnh cần dùng. Mọi heading (kể cả cấp thấp) và neo `#…`: [docs/split/HEADINGS.md](docs/split/HEADINGS.md). Tìm nhanh: `node scripts/sync-docs.mjs --find "từ khóa"`.
+Có 28 tài liệu, 400 mảnh. Mỗi mục là **một tệp nhỏ**; chỉ mở mảnh cần dùng. Mọi heading (kể cả cấp thấp) và neo `#…`: [docs/split/HEADINGS.md](docs/split/HEADINGS.md). Tìm nhanh: `node scripts/sync-docs.mjs --find "từ khóa"`.
 
 ### BRD.md — TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)
 
@@ -103,7 +103,7 @@ Nguồn: `docs/product/BRD.md` · [thứ tự đọc](docs/split/BRD/_index.md)
 - [4. PHẠM VI DỰ ÁN (PROJECT SCOPE) › 4.2. Ngoài phạm vi phiên bản 1.0 (Out-of-Scope)](docs/split/BRD/4-2-ngoai-pham-vi-phien-ban-1-0-out-of-scope.md) · 1.2k
 - [5. PHÂN TÍCH RỦI RO & PHƯƠNG ÁN GIẢM THIỂU (RISK MANAGEMENT)](docs/split/BRD/5-phan-tich-rui-ro-phuong-an-giam-thieu-risk-man.md) · 4.3k
 - [6. GIẢ ĐỊNH (ASSUMPTIONS)](docs/split/BRD/6-gia-dinh-assumptions.md) · 0.6k
-- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](docs/split/BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 51.2k
+- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](docs/split/BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 52.0k
 - [8. CÁC VẤN ĐỀ CÒN MỞ (OPEN ISSUES)](docs/split/BRD/8-cac-van-de-con-mo-open-issues.md) · 8.1k
 
 ### SRS.md — ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)
@@ -380,8 +380,9 @@ Nguồn: `docs/design/UI-DIRECTION.md` · [thứ tự đọc](docs/split/UI-DIRE
 - [8. Thiết kế lại cho 1.1 (D-82) › 8.2 Ứng viên cho vòng chọn hướng](docs/split/UI-DIRECTION/8-2-ung-vien-cho-vong-chon-huong.md) · 1.9k
 - [8. Thiết kế lại cho 1.1 (D-82) › 8.3 Các bước (T-160)](docs/split/UI-DIRECTION/8-3-cac-buoc-t-160.md) · 0.9k
 - [8. Thiết kế lại cho 1.1 (D-82) › 8.4 Prompt sinh ảnh thử](docs/split/UI-DIRECTION/8-4-prompt-sinh-anh-thu.md) · 0.6k
-- [8. Thiết kế lại cho 1.1 (D-82) › 8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01)](docs/split/UI-DIRECTION/8-5-huong-da-chon-datamatics-chot-2026-12-01.md) · 3.1k
+- [8. Thiết kế lại cho 1.1 (D-82) › 8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01)](docs/split/UI-DIRECTION/8-5-huong-da-chon-datamatics-chot-2026-12-01.md) · 3.0k
 - [8. Thiết kế lại cho 1.1 (D-82) › 8.6 Giao diện 1.0 (D-83)](docs/split/UI-DIRECTION/8-6-giao-dien-1-0-d-83.md) · 0.5k
+- [8. Thiết kế lại cho 1.1 (D-82) › 8.7 Bốn việc còn mở: kết quả đo và quyết định (2026-12-01)](docs/split/UI-DIRECTION/8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md) · 4.2k
 
 ### FIREFOX-FONT-SLOWDOWN.md — Firefox xuất chậm dần: điều tra và cách giảm nhẹ
 
