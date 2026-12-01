@@ -21,3 +21,11 @@ test('previewFrame: thuần, lặp theo chu kỳ, trung tính ở cuối pha ch�
   const mid = previewFrame(c, start + 0.3); assert.equal(mid.rotation, 0); assert.ok(Math.abs(mid.h - 0.24) < 1e-9);
   assert.ok(previewFrame(c, 0).opacity < 0.01, 'đầu chu kỳ: nốt còn ẩn (pha enter opacity 0)');
 });
+test('previewFrame: có quầng sáng và vòng gợn khi pha hit đặt glow/ripple; easing đường cong riêng không làm hỏng', () => {
+  let c = setPhaseNumber(setPhaseNumber(setPhaseNumber(base, 'hit', 'glow', 1), 'hit', 'ripple', 1), 'hit', 'ms', 300);
+  c = setPhaseEase(c, 'hit', { cubicBezier: [0.2, 0.8, 0.4, 1] });
+  const start = 0.15 + c.enter.ms / 1000, f = previewFrame(c, start + 0.05);
+  assert.ok(previewFrame(c, start + 0.001).glow > 0.9); assert.equal(f.rings.length, 1); assert.ok(f.rings[0].r > 0.12);
+  assert.equal(previewFrame(c, start + 0.31).rings.length, 0);
+  assert.equal(previewFrame(base, start + 0.05).glow, 0);
+});

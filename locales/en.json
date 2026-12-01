@@ -1836,6 +1836,8 @@
   "web.nt.dx": "Shift across",
   "web.nt.dy": "Shift up/down",
   "web.nt.opacity": "Opacity",
+  "web.nt.ripple": "Ripple (0–1)",
+  "web.nt.glow": "Glow (0–1)",
   "web.nt.rotate": "Rotate (deg)",
   "web.nt.reset": "Reset",
   "web.ws.prFlowAngle": "Note flow angle (°)",

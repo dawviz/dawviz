@@ -545,6 +545,7 @@ dawviz/
 │  │  ├─ dark-score-16x9.json
 │  │  ├─ glow-score-scroll-16x9.json
 │  │  ├─ mirror-panels-16x9.json
+│  │  ├─ note-motion-starter-16x9.json
 │  │  ├─ paper-16x9.json
 │  │  ├─ paper-1x1.json
 │  │  └─ paper-light-1x1.json
@@ -1704,6 +1705,7 @@ Chuyển cảnh nốt bốn pha (T-18, CUSTOMIZATION §3.2) và morph cùng họ
 interface NoteFx   // Trạng thái biến đổi của một nốt. Trung tính: dời 0, tỉ lệ 1, độ đục ×1, phát sáng +0.
 const NEUTRAL_FX
 interface NoteTransitionSpec
+interface PhaseRipple   // Một vòng gợn gắn với một pha: toả từ đầu (`from` = start) hoặc cuối (`end`) nốt, bắt đầu `offset` giây sau mố…
 const NOTE_TRANSITIONS   // Template dựng sẵn. `none` = Piano Roll thường (nốt trôi ngang, không biến đổi).
 const NOTE_TRANSITION_NAMES
 function noteFxAt(spec: NoteTransitionSpec, start: number, end: number, t: number, beatPhase = 0):    // Biến đổi của một nốt tại `t` và mức morph (0 = viên tròn, 1 = thanh đầy đủ). `beatPhase`: 0..1 trong nhịp, ch…
@@ -1714,6 +1716,7 @@ type Pt
 function resamplePolygon(poly: readonly Pt[], n: number): Pt[]   // Lấy mẫu lại một đa giác kín về đúng `n` đỉnh, cách đều theo chu vi, bắt đầu từ đỉnh đầu: điều kiện để morph đ…
 function morphPolygon(a: readonly Pt[], b: readonly Pt[], k: number): Pt[]   // Morph hai đa giác bất kỳ: cùng lấy mẫu về cùng số đỉnh (lớn hơn trong hai, tối thiểu 3) rồi nội suy từng đỉnh.
 function rippleAt(spec: NoteTransitionSpec, start: number, t: number, h: number):    // Vòng gợn tại t (thuần): bán kính (theo chiều cao nốt `h`) và độ đục; ngoài khoảng gợn → null.
+function phaseRipplesAt(spec: NoteTransitionSpec, start: number, end: number, t: number, h: number):    // Các vòng gợn theo pha tại t (thuần): bán kính (theo chiều cao nốt `h`, lớn tới 1 + 3·amount), độ đục và mốc t…
 const MAX_SHATTER_PIECES   // Số mảnh tối đa mỗi nốt và tổng mỗi khung hình (ngân sách: giữ chi phí vẽ có chặn dù bản nhạc dày).
 const MAX_SHATTER_SHARDS_PER_FRAME
 interface Shard   // Một mảnh vỡ: hộp chưa xoay (x, y, w, h), góc xoay (độ, quanh tâm hộp) và độ đục 0..1.
@@ -4961,4 +4964,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2263 ký hiệu công khai -->
+<!-- 11 thư mục src, 2265 ký hiệu công khai -->

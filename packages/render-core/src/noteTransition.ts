@@ -25,7 +25,11 @@ export interface NoteTransitionSpec {
   ripple?: { sec: number; size: number };
   /** Mảnh vỡ (T-18, template shatter): khi nốt tắt, thân nốt tan đi và vỡ thành `pieces` mảnh (1–16) bay ra trong `sec` giây, tới `spread` × chiều cao nốt, xoay và mờ dần. `seed` trộn với id nốt. Vắng = không. */
   shatter?: { pieces: number; sec: number; spread: number; seed: number };
+  /** Vòng gợn theo pha của template tự dựng (0.15.0); xem phaseRipplesAt. Vắng = không. */
+  ripples?: readonly PhaseRipple[];
 }
+/** Một vòng gợn gắn với một pha: toả từ đầu (`from` = start) hoặc cuối (`end`) nốt, bắt đầu `offset` giây sau mốc đó, kéo dài `sec` giây; `amount` 0–1 là cường độ. */
+export interface PhaseRipple { from: 'start' | 'end'; offset: number; sec: number; amount: number }
 const T = (o: Partial<NoteTransitionSpec>): NoteTransitionSpec => ({
   lead: 0, enter: {}, enterEase: 'easeOutCubic', hitSec: 0, hit: {}, hitEase: 'easeOutCubic', breathe: 0, exitSec: 0, exit: {}, exitEase: 'easeOutCubic', morphEnter: false, morphExit: false, ...o,
 });
@@ -127,6 +131,18 @@ export function rippleAt(spec: NoteTransitionSpec, start: number, t: number, h: 
   if (k < 0 || k >= 1) return null;
   const e = 1 - (1 - k) ** 3; // easeOutCubic
   return { r: h * (0.5 + (rp.size - 0.5) * e), alpha: (1 - k) * 0.9 };
+}
+
+/** Các vòng gợn theo pha tại t (thuần): bán kính (theo chiều cao nốt `h`, lớn tới 1 + 3·amount), độ đục và mốc toả (`from`). Ngoài khoảng gợn thì không có. */
+export function phaseRipplesAt(spec: NoteTransitionSpec, start: number, end: number, t: number, h: number): { r: number; alpha: number; from: 'start' | 'end' }[] {
+  const out: { r: number; alpha: number; from: 'start' | 'end' }[] = [];
+  for (const rp of spec.ripples ?? []) {
+    const k = (t - ((rp.from === 'start' ? start : end) + rp.offset)) / rp.sec;
+    if (!(rp.sec > 0) || k < 0 || k >= 1) continue;
+    const e = 1 - (1 - k) ** 3, size = 1 + 3 * rp.amount;
+    out.push({ r: h * (0.5 + (size - 0.5) * e), alpha: (1 - k) * 0.9 * (0.4 + 0.6 * rp.amount), from: rp.from });
+  }
+  return out;
 }
 
 // ───────────── mảnh vỡ (T-18, template shatter) ─────────────

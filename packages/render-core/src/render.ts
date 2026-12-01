@@ -7,7 +7,7 @@ import { layoutPianoRoll, layoutKeyboard, flowFrame, flowChord, flowInside, flow
 import { notesInRange } from './notes.ts';
 import { keyAt } from './insight.ts';
 import { DEFAULT_NAMING, noteNameFor, pitchClassNameFor, type NoteNaming } from './naming.ts';
-import { rippleAt, shatterShards, MAX_SHATTER_SHARDS_PER_FRAME } from './noteTransition.ts';
+import { rippleAt, phaseRipplesAt, shatterShards, MAX_SHATTER_SHARDS_PER_FRAME } from './noteTransition.ts';
 import { resolveNoteTransition } from './noteTransitionCustom.ts';
 import { barPosAt, gridLinesIn } from './hud.ts';
 import { DEFAULT_KEYBOARD_STYLE, DEFAULT_ROLL_GRID, mixHex, noteColor, resolveNoteStyle, scalePitchClasses, type KeyboardStyle } from './style.ts';
@@ -260,11 +260,15 @@ export const pianoRollRenderer: WidgetRenderer<PianoRollProps> = {
     }
     // Vòng gợn (template ripple, T-18): viền tròn toả từ đầu nốt, không tô; vẽ trên nốt, dưới vạch phát.
     const tr = resolveNoteTransition(p.transition, p.transitionCustom);
-    if (tr?.ripple) for (const r of rects) {
+    if (tr?.ripple || tr?.ripples) for (const r of rects) {
       if (r.start === undefined) continue;
-      const g = rippleAt(tr, r.start, t, r.h); if (!g) continue;
-      const alpha = a01(r.brightness * g.alpha); if (alpha <= 0.004) continue;
-      out.push({ kind: 'rect', x: r.x - g.r, y: r.y + r.h / 2 - g.r, w: 2 * g.r, h: 2 * g.r, fill: '#00000000', alpha, radius: g.r, glowColor: '', glowBlur: 0, stroke: r.color, strokeWidth: Math.max(1, r.h * 0.12) });
+      const rings: { r: number; alpha: number; cx: number }[] = [];
+      const g = tr.ripple ? rippleAt(tr, r.start, t, r.h) : null; if (g) rings.push({ ...g, cx: r.x });
+      if (tr.ripples && r.end !== undefined) for (const q of phaseRipplesAt(tr, r.start, r.end, t, r.h)) rings.push({ ...q, cx: q.from === 'end' ? r.x + r.w : r.x });
+      for (const q of rings) {
+        const alpha = a01(r.brightness * q.alpha); if (alpha <= 0.004) continue;
+        out.push({ kind: 'rect', x: q.cx - q.r, y: r.y + r.h / 2 - q.r, w: 2 * q.r, h: 2 * q.r, fill: '#00000000', alpha, radius: q.r, glowColor: '', glowBlur: 0, stroke: r.color, strokeWidth: Math.max(1, r.h * 0.12) });
+      }
     }
     // Mảnh vỡ (template shatter, T-18): sau khi nốt tắt, thân nốt tan và các mảnh bay ra; tổng số mảnh mỗi khung bị chặn.
     if (tr?.shatter) {
