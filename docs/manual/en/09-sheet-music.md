@@ -26,6 +26,7 @@ Under **Tracks**, keep **All showing** or press **Choose** and keep only the mel
 - **Playhead**: **None** (only the notes light up) or a moving **Line**.
 - **Whole-score opacity**: fades everything (notes, staff, glow, playhead); 1 is fully opaque. Use it to make the score a background for other widgets.
 - **Hand-drawn wobble**: makes the staff lines and symbols wave slightly as if drawn by hand; 0 turns it off. Goes well with the **Handwritten** font.
+- **Ring around the playing note** (0.15.0): when a note reaches the playhead, a thin circle expands around it and fades, like reference video 5; no need to draw a shape and keyframe it for every note. **Ring size** is the final radius as a multiple of the note head (default 2.4); in Advanced mode there are also **Ring time (ms)**, **Ring thickness**, **Ring strength** and **Ring colour** (untick it to use the playing-note colour). The ring does not follow the note's zoom.
 - **Whole-score glow**: adds a glow around every stroke on the page, not only the playing notes.
   - **Always on**: glows for the whole song.
   - **Pulse on the beat**, **Pulse on the bar**, **Pulse by seconds**: lights up, then goes dark, and repeats with the song's beat or by seconds.

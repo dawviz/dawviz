@@ -1618,6 +1618,8 @@ const DEFAULT_NOTATION
 function notationInkFor(background: string): Pick<NotationProps, 'inkColor' | 'playedColor' | 'auraColor'>   // Màu mực hợp với nền khung: nền sáng (độ sáng tương đối > 0,5) dùng mực tối, nền tối dùng mực sáng. Dùng khi t…
 const NOTATION_ENGRAVE_KEYS   // Thuộc tính ảnh hưởng bản dựng: đổi một trong số này thì phải engrave lại (khoá đệm).
 function zoomAt(p: Pick<NotationProps, 'zoom' | 'zoomMode' | 'zoomMs'>, head: boolean, on: number, off: number, t: number): number   // Hệ số phóng to của một chủ tại t (1 = bình thường).
+const RING_HEAD_RADIUS   // Bán kính đầu nốt (đơn vị trang của engraver: khoảng cách hai dòng kẻ = 10, đầu nốt rộng ~12): gốc để nhân với…
+function ringAt(p: Pick<NotationProps, 'ring' | 'ringSize' | 'ringMs' | 'ringAlpha'>, age: number):    // Vòng nốt tại tuổi `age` (giây kể từ lúc nốt vào): bán kính theo bội số đầu nốt (1 → ringSize, ease-out bậc ba…
 interface MusicPos   // Vị trí nhạc liên tục tại t: số phách và số ô nhịp đã qua kể từ đầu bài (có phần lẻ).
 function auraAt(p: Pick<NotationProps, 'aura' | 'auraShape' | 'auraEvery' | 'auraGlow' | 'auraMin'>, t: number, pos?: MusicPos): number   // Độ sáng cả bản nhạc tại t (0 … auraGlow). Thuần theo (props, t, vị trí nhạc); thiếu vị trí nhạc thì BEAT/BAR …
 const WRITE_LEAD   // Phần sớm của writeMs: nốt bắt đầu được viết trước lúc vang nửa writeMs, nên lúc vang đã viết được một nửa.
@@ -4830,4 +4832,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2204 ký hiệu công khai -->
+<!-- 11 thư mục src, 2206 ký hiệu công khai -->
