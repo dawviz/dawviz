@@ -29,6 +29,20 @@ describe('CompactGroup', () => {
   });
 });
 
+describe('CompactGroup: chuột đang rê', () => {
+  it('rê chuột bung bảng rồi bấm nút tóm tắt thì bảng giữ nguyên (không đóng ngay); rời chuột thì đóng', async () => {
+    group(true);
+    const t = screen.getByTestId('g-trigger');
+    fireEvent.mouseEnter(screen.getByTestId('g'));
+    expect(screen.getByTestId('opt')).toBeTruthy();
+    fireEvent.click(t);
+    expect(screen.getByTestId('opt')).toBeTruthy();
+    fireEvent.mouseLeave(screen.getByTestId('g'));
+    await new Promise((r) => setTimeout(r, 260));
+    expect(screen.queryByTestId('opt')).toBeNull();
+  });
+});
+
 describe('DeviceNotice', () => {
   beforeEach(() => sessionStorage.clear());
   it('show=true: hiện thẻ cảnh báo có nút đóng; đóng rồi không hiện lại trong phiên', () => {
