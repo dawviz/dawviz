@@ -38,7 +38,15 @@ Cả ba việc đều hoàn tác được bằng Ctrl+Z.
 
 Bộ chọn **9:16 · 1:1 · 16:9** nằm phía trên khung, cùng bộ chọn với thẻ Xem trước. Đổi tỉ lệ thì mọi khối co giãn theo; sau đó chỉnh lại vị trí ở đây. Là một bước Hoàn tác. Khi dòng phía trên khung hẹp, bộ chọn chỉ còn một nút ghi tỉ lệ đang dùng (ví dụ **16:9 ▾**): rê chuột hoặc bấm vào nút để mở bảng chọn, bấm lại khi bảng đang mở thì bảng vẫn giữ, chọn một mục hoặc nhấn Esc thì đóng.
 
-Ở Nâng cao, khi không chọn widget nào, mục **Cỡ khung** cho nhập **Rộng** và **Cao** tuỳ ý (256–4096 điểm). Dùng cho các cỡ khác như 4:5 hay 21:9; lúc đó không ô nào trong bộ chọn được đánh dấu.
+Ở Nâng cao, khi không chọn widget nào, mục **Cỡ khung** làm giống hộp Cài đặt composition của After Effects:
+
+- **Cỡ:** danh sách cỡ có sẵn (1920×1080, 1280×720, 3840×2160, 1080×1920, 1080×1080, 1080×1350, 1080×1440, 2560×1080). Khi cỡ hiện tại không khớp cái nào, ô hiện **Tuỳ chỉnh**.
+- **Rộng** và **Cao:** gõ tuỳ ý (256–4096 điểm).
+- **Khoá tỉ lệ** (bật sẵn): đổi Rộng thì Cao đổi theo đúng tỉ lệ hiện tại và ngược lại, làm tròn; chạm giới hạn 256–4096 thì giá trị vừa gõ được kẹp lại để tỉ lệ không lệch. Tắt khoá để đổi từng cạnh riêng. Ô này chỉ là trạng thái của giao diện, không lưu vào preset.
+- **⇄ (Đổi ngang/dọc):** hoán Rộng và Cao.
+- Bên cạnh hiện tỉ lệ rút gọn, ví dụ 16:9.
+
+Mỗi thao tác là một bước Hoàn tác, và mọi khối co giãn theo như khi đổi tỉ lệ ở bộ chọn.
 
 Nếu một biểu thức hoạt hình bị lỗi, dải "Đã tắt … biểu thức bị lỗi" hiện ở mép trên khung và khung dùng giá trị đang đặt, giống thẻ Xem trước và video xuất; bấm **Bật lại** để thử lại (xem trang Widget phân tích, mục Biểu thức).
 

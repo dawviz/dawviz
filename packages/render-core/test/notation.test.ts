@@ -350,6 +350,18 @@ test('Cuộn đều: systemXSteady là đường thẳng theo thời gian, giữ
   assert.ok(Math.abs(tx('STEADY', 1.0) - tx('FOLLOW', 1.0)) > 1, 'hai chế độ cho hai vị trí khác nhau');
 });
 
+test('staffView: TREBLE/BASS dùng cửa sổ dọc cố định, độc lập với tầm nốt; BOTH như cũ', async () => {
+  const { notationPrims, DEFAULT_NOTATION } = await import('../src/index.ts');
+  const sys = { y0: 0, y1: 100, start: 0, end: 4, at: [0, 4], ax: [0, 400] };
+  const mk = (top: number) => ({ version: 1, width: 1000, maxHeight: 300, pages: [{ start: 0, end: 4, height: 300, firstBar: 0, lastBar: 0, items: [{ o: -1, k: 1 as const, d: [0, 0, top, 1, 600, top], lw: 1 }, { o: -1, k: 1 as const, d: [0, 0, 100, 1, 600, 100], lw: 1 }], systems: [sys] }], owners: [], glyphs: [] }) as unknown as NotationLayout;
+  const ty = (view: 'BOTH' | 'TREBLE' | 'BASS', top: number) => (notationPrims(mk(top), { ...DEFAULT_NOTATION, layoutMode: 'SCROLL', staffView: view, staticOpacity: 1 } as never, 400, 180, 1, () => undefined)[0] as { s: number; ty: number }) ;
+  const a = ty('TREBLE', 0), b = ty('TREBLE', -500);
+  assert.equal(a.s, b.s); assert.equal(a.ty, b.ty); // một nốt rất cao ở nơi khác không làm đổi tỉ lệ khuông
+  assert.ok(Math.abs(a.s - 1) < 1e-9, 'cửa sổ 180 đơn vị vào khung cao 180');
+  assert.notEqual(ty('BOTH', 0).s, ty('BOTH', -500).s); // BOTH vẫn khớp theo khoảng dọc thật
+  assert.ok(Math.abs(ty('BASS', 0).ty - (-130 * 180 / 160)) < 1e-9); // cửa sổ khuông dưới cao 160
+});
+
 test('Cuộn: systemXSmooth liên tục, khớp systemX trên đoạn đều; fit theo khoảng dọc thật (nốt có dòng kẻ phụ không bị cắt)', async () => {
   const { systemXSmooth, layoutExtentY, notationFit } = await import('../src/index.ts');
   const sys = { y0: 0, y1: 100, start: 0, end: 4, at: [0, 1, 1.05, 2, 4], ax: [0, 100, 300, 400, 600] }; // nhảy vọt 200 đơn vị trong 0,05 s

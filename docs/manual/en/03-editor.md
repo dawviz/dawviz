@@ -38,7 +38,15 @@ All three can be undone with Ctrl+Z.
 
 The **9:16 · 1:1 · 16:9** switch sits above the frame, the same one as in the Preview tab. Changing the ratio scales every block; then fine-tune their positions here. It is a single Undo step. When the row above the frame is narrow, the switch shrinks to one button showing the current ratio (for example **16:9 ▾**): hover or click it to open the list; clicking again while it is open keeps it open, and picking an item or pressing Esc closes it.
 
-In Advanced, with nothing selected, the **Frame size** part lets you type any **Width** and **Height** (256–4096 points) for other shapes such as 4:5 or 21:9; none of the switch buttons is marked then.
+In Advanced, with nothing selected, the **Frame size** part works like the Composition Settings box of After Effects:
+
+- **Size:** a list of ready-made sizes (1920×1080, 1280×720, 3840×2160, 1080×1920, 1080×1080, 1080×1350, 1080×1440, 2560×1080). When the current size matches none of them, the box shows **Custom**.
+- **Width** and **Height:** type any value (256–4096 points).
+- **Lock ratio** (on by default): changing Width changes Height to keep the current ratio, and the other way round, rounded; at the 256–4096 limit the typed value is clamped so the ratio stays right. Turn the lock off to change each side on its own. This box is only a state of the screen and is not saved in presets.
+- **⇄ (Swap landscape / portrait):** swaps Width and Height.
+- The reduced ratio, for example 16:9, is shown beside them.
+
+Each action is one Undo step, and every block scales along, as when you change the ratio with the switch.
 
 If an animation expression fails, a "Faulty expressions turned off…" strip appears along the top of the frame and the frame uses the set value, the same as the Preview tab and the exported video; press **Turn back on** to try again (see the Analysis widgets page, Expressions).
 

@@ -5,7 +5,7 @@ section: "Task đề xuất (đã vào `PROGRESS`)"
 path: "Task đề xuất (đã vào `PROGRESS`)"
 chunk: task-de-xuat-da-vao-progress.md
 source_lines: 107-118
-source_sha1: 1be7262f1b
+source_sha1: 1475f2b796
 ids: []
 ---
 ## Task đề xuất (đã vào `PROGRESS`)

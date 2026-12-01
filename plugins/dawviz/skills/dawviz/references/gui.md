@@ -27,6 +27,7 @@ The right-hand panel of Preview and Editor starts with **Find a setting… / Tì
 ## Editor tab
 
 - Frame in the middle (drag widgets; arrows nudge), **Widget properties / Thuộc tính widget** on the right (`editor-props`), **Timeline & keyframes / Timeline và keyframe** under the frame (`timeline-panel`, breadcrumb `timeline-crumbs`).
+- Frame size (Advanced, nothing selected; like After Effects Composition Settings): **Size / Cỡ** preset list `frame-preset` (shows `custom` when no preset matches), `frame-width`, `frame-height`, **Lock ratio / Khoá tỉ lệ** `frame-lock` (UI-only, default on), **Swap landscape / portrait** `frame-swap`, reduced ratio text `frame-ratio`. Each action is one Undo step.
 - Timeline level 1 (`layer-timeline`): layer column (`layers`, one `li[data-layer=<id>]` per layer) and bars (`[data-clip-of=<id>]`).
   - **Add / Thêm** (`layers-add`) adds a widget; menu items are `add-<TYPE>` (for example `add-NOTATION`, `add-NOTE_GRID`). Text widgets go through the first item **Text… / Chữ…** (`add-text`): a dialog (`text-dialog`) of templates, one click adds (`text-tpl-<id>`, ids `blank`, `titleArtist`, `noteCount`, `CHORD_DETECTION`, `LYRICS`…). Scissors (`layers-split`, Ctrl+K) splits the selected layers at the playhead. Two frames (`layers-precompose`, Ctrl+G) groups them into a precomp.
   - Drag a bar to move it, its edges to trim, the small squares at its top corners (`fade-in-<id>`, `fade-out-<id>`) to fade.

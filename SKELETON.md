@@ -65,6 +65,7 @@ dawviz/
 │     │  │  ├─ EffectsSection.tsx
 │     │  │  ├─ ExportDialog.tsx
 │     │  │  ├─ FileDrop.tsx
+│     │  │  ├─ FrameSizeFields.tsx
 │     │  │  ├─ GraphEditor.tsx
 │     │  │  ├─ HistoryMenu.tsx
 │     │  │  ├─ Icons.tsx
@@ -182,6 +183,7 @@ dawviz/
 │     │  │  ├─ flip.test.ts
 │     │  │  ├─ flip.ts
 │     │  │  ├─ fonts.ts
+│     │  │  ├─ frameSize.ts
 │     │  │  ├─ frameWatchdog.test.ts
 │     │  │  ├─ frameWatchdog.ts
 │     │  │  ├─ graphEditor.test.ts
@@ -1625,6 +1627,7 @@ function barsAfter(g: BarGrid, t: number, n: number): number   // Giây sau `n` 
 function eraseAt(p: Pick<NotationProps, 'eraseAfterBars' | 'eraseMs'>, off: number, t: number, after?: (t: number, bars: number) => number): number   // Mức đã xoá của một chủ kết thúc lúc `off` (0 = còn nguyên, 1 = đã xoá hết). `after` đổi (giây, số ô) → giây; …
 function itemSpanX(it: NotationItem, glyphs: readonly PathData[]): readonly [number, number]   // Hộp bao theo chiều ngang của một phần tử (đơn vị trang), có lề nhỏ cho bề dày nét. Đệm theo phần tử.
 function notationFit(lay: NotationLayout, W: number, H: number, pageH: number, align: NotationProps['align'])   // Phép đặt trang vào khung widget: tỉ lệ theo bề rộng và chiều cao thật của bản dựng (kể cả nốt có dòng kẻ phụ …
+const STAFF_WINDOW   // Cửa sổ dọc (đơn vị trang của engraver: khuông trên có dòng kẻ ở y 70–110, khuông dưới ở 170–210) cho `staffVi…
 const SCROLL_SMOOTH_SEC   // Cửa sổ làm trơn tốc độ cuộn (giây, nửa bề rộng).
 function notationPrims(lay: NotationLayout, p: NotationProps, W: number, H: number, t: number, trackColor: (track: number) => string | undefined, pos?: MusicPos, after?: (t: number, bars: number) => number): Primitive[]   // Primitive của một khung: mỗi phần tử của trang hiện tại thành một PathPrim (màu theo trạng thái nốt), nốt đan…
 const notationRenderer
@@ -2366,6 +2369,14 @@ Khung thả/chọn tệp dự án (kèm .mid ngoài); hiệu ứng Framer Motion
 ```text
 interface Picked
 function FileDrop({ onPick, busy, compact = false, slim = false, onSample, proof = true }: { onPick(p: Picked): void; busy: boolean; compact?: boolean; slim?: boolean; onSample?(): void; proof?: boolean })   // `compact`: nút nhỏ ở thanh trên. `slim`: ô thả thu gọn một dòng, dùng khi bảng thiếu .mid đang hiện (hành độn…
+```
+
+#### `apps/web/src/components/FrameSizeFields.tsx`
+
+Cỡ khung kiểu After Effects (Composition Settings): Cỡ dựng sẵn, Rộng/Cao, Khoá tỉ lệ, Đổi ngang/dọc, tỉ lệ rút gọn.
+
+```text
+function FrameSizeFields({ width, height, onSize }: { width: number; height: number; onSize(w: number, h: number): void })
 ```
 
 #### `apps/web/src/components/GraphEditor.tsx`
@@ -3472,6 +3483,20 @@ Nạp phông cho khung video ở Preview (TECHNICAL-DESIGN 5.7): FontFace + docu
 const loadBundledFont = (spec: FontFaceSpec) =>   // Nạp một mặt phông (một lần cho mỗi tệp, kể cả khi gọi lại). Lỗi được quên để lần sau thử lại.
 type FontsStatus
 function useFontsStatus(scene: SceneDocument, loader: FontLoader = loadBundledFont): FontsStatus   // Trạng thái phông của scene: scene không có chữ thì luôn sẵn sàng.
+```
+
+#### `apps/web/src/lib/frameSize.ts`
+
+Cỡ khung kiểu After Effects (Composition Settings): danh sách cỡ dựng sẵn, khoá tỉ lệ, đổi ngang/dọc, tỉ lệ rút gọn.
+
+```text
+const FRAME_MIN
+const FRAME_MAX
+const FRAME_PRESETS   // Cỡ dựng sẵn của hộp chọn "Cỡ". `label` là khoá i18n phần mô tả (đi sau "rộng × cao").
+const matchFramePreset = (w: number, h: number) =>   // Mã Preset khớp đúng cỡ; không khớp cái nào thì 'custom'.
+function frameRatioLabel(w: number, h: number): string   // Tỉ lệ rút gọn, vd. 1920×1080 → "16:9". Tỉ lệ lẻ (số hạng > 32, vd. 1366×768) thì ghi dạng thập phân "1.78:1".
+function lockedFrameSize(w: number, h: number, edge: 'w' | 'h', value: number): [number, number]   // Đổi một cạnh (`edge`) sang `value` và giữ tỉ lệ hiện tại (w/h). Cạnh còn lại làm tròn; nếu vượt 256–4096 thì …
+const swapFrameSize = (w: number, h: number) =>   // Đổi ngang/dọc: hoán rộng và cao (kẹp 256–4096 cho chắc).
 ```
 
 #### `apps/web/src/lib/frameWatchdog.ts`
@@ -4805,4 +4830,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2195 ký hiệu công khai -->
+<!-- 11 thư mục src, 2204 ký hiệu công khai -->
