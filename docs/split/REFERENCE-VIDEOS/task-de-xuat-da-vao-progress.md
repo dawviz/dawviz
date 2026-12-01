@@ -4,8 +4,8 @@ doc_title: "Video tham chiếu: ý tưởng, mức tái hiện và lộ trình"
 section: "Task đề xuất (đã vào `PROGRESS`)"
 path: "Task đề xuất (đã vào `PROGRESS`)"
 chunk: task-de-xuat-da-vao-progress.md
-source_lines: 82-93
-source_sha1: 796d7dc0be
+source_lines: 105-116
+source_sha1: d375d3b5b7
 ids: []
 ---
 ## Task đề xuất (đã vào `PROGRESS`)

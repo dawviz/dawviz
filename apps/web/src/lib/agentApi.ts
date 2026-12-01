@@ -93,7 +93,7 @@ export function createAgentApi(host: () => AgentHost) {
     /** Nạp tệp dự án DAW (.als .alp .rpp .flp .logicx .dawproject .mid); tệp phụ (MIDI ngoài, schema) đi kèm sau. Chờ phân tích xong. */
     loadProject: async (main: FileLike, ...extras: FileLike[]) => { await host().loadProject([toFile(main), ...extras.map(toFile)]); await waitIdle(); return host().status(); },
     /** Nạp tệp âm thanh trộn sẵn (WAV, MP3, FLAC, OGG, M4A). */
-    loadAudio: async (f: FileLike) => { await host().loadAudio(toFile(f)); return host().status(); },
+    loadAudio: async (f: FileLike) => { await host().loadAudio(toFile(f)); await new Promise((r) => setTimeout(r, 60)); await waitIdle(180000); return host().status(); },
     /** Scene đang dùng (JSON preset 0.14.0: lớp, precomp, keyframe, phase). */
     getScene: async () => JSON.parse(JSON.stringify(host().scene())) as SceneDocument,
     /** Kiểm một preset mà không áp. */
@@ -109,7 +109,7 @@ export function createAgentApi(host: () => AgentHost) {
     setTab: async (tab: AgentStatus['tab']) => { host().setTab(tab); },
     undo: async () => { host().undo(); return host().status().history; }, redo: async () => { host().redo(); return host().status().history; },
     /** Ảnh PNG của khung tại `t` (giây), data URL; để agent tự nhìn kết quả. */
-    frame: async (t?: number, width = 960) => host().frame(t ?? host().status().t, Math.max(64, Math.min(3840, Math.round(width)))),
+    frame: async (t?: number, width = 960) => { await new Promise((r) => setTimeout(r, 60)); await waitIdle(); return host().frame(t ?? host().status().t, Math.max(64, Math.min(3840, Math.round(width)))); },
     /**
      * Xuất video (hoặc chuỗi PNG) với cấu hình cho trước; không hỏi nơi lưu. `download` (mặc định true) tải tệp về như nút Tải về. Kết quả giữ lại để
      * lấy bằng `lastExport()`.

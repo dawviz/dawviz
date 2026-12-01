@@ -499,6 +499,8 @@
   - [Video 3 (Emocute): lộ trình](REFERENCE-VIDEOS/video-3-emocute-lo-trinh.md#video-3-emocute-lộ-trình)
 - [Video 4 (Silentroom, từ 1:01 đến hết): lộ trình](REFERENCE-VIDEOS/video-4-silentroom-tu-1-01-den-het-lo-trinh.md)
   - [Video 4 (Silentroom, từ 1:01 đến hết): lộ trình](REFERENCE-VIDEOS/video-4-silentroom-tu-1-01-den-het-lo-trinh.md#video-4-silentroom-từ-101-đến-hết-lộ-trình)
+- [Video 5 (PYKAMIA, piano): đã làm phần lớn](REFERENCE-VIDEOS/video-5-pykamia-piano-da-lam-phan-lon.md)
+  - [Video 5 (PYKAMIA, piano): đã làm phần lớn](REFERENCE-VIDEOS/video-5-pykamia-piano-da-lam-phan-lon.md#video-5-pykamia-piano-đã-làm-phần-lớn)
 - [Quyết định: chuỗi cảnh và chia sẻ preset (D-66)](REFERENCE-VIDEOS/quyet-dinh-chuoi-canh-va-chia-se-preset-d-66.md)
   - [Quyết định: chuỗi cảnh và chia sẻ preset (D-66)](REFERENCE-VIDEOS/quyet-dinh-chuoi-canh-va-chia-se-preset-d-66.md#quyết-định-chuỗi-cảnh-và-chia-sẻ-preset-d-66)
 - [Task đề xuất (đã vào `PROGRESS`)](REFERENCE-VIDEOS/task-de-xuat-da-vao-progress.md)

@@ -522,6 +522,7 @@ dawviz/
 │  ├─ scene/
 │  │  ├─ analysis-dashboard-16x9.json
 │  │  ├─ dark-score-16x9.json
+│  │  ├─ glow-score-scroll-16x9.json
 │  │  ├─ paper-16x9.json
 │  │  ├─ paper-1x1.json
 │  │  └─ paper-light-1x1.json

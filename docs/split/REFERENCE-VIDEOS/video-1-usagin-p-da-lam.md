@@ -4,8 +4,8 @@ doc_title: "Video tham chiếu: ý tưởng, mức tái hiện và lộ trình"
 section: "Video 1 (Usagin_P): đã làm"
 path: "Video 1 (Usagin_P): đã làm"
 chunk: video-1-usagin-p-da-lam.md
-source_lines: 21-28
-source_sha1: 796d7dc0be
+source_lines: 24-31
+source_sha1: d375d3b5b7
 ids: [D-51]
 ---
 ## Video 1 (Usagin_P): đã làm
