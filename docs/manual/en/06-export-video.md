@@ -47,7 +47,7 @@ To lay DAW Visualizer's graphics over another video (After Effects, Premiere, Da
 - **Include the audio as a .wav file:** writes the audio of exactly the exported range as a `.wav` next to the images, so it lines up when you put it back together.
 - In Chrome and Edge, press **Start export** and pick a folder: the images are written straight into it without using memory. Other browsers get one `.zip` file, which is kept in memory until it is ready, so the dialog warns when the estimate goes over 1 GB.
 - The estimate line shows the number of images and the size (a generous estimate; usually smaller, since transparent areas compress very well).
-- The dialog also tells you whether the browser can encode transparent WebM video (VP9 with alpha). This version always exports a PNG sequence.
+- The dialog also tells you whether the browser can encode transparent WebM video (VP9 with alpha); the app encodes one small test frame instead of trusting the browser's claim. Chrome, Edge and Firefox can't do it yet, so this version always exports a PNG sequence.
 
 In After Effects: **File › Import**, pick the first image, tick **PNG Sequence**, then set the frame rate to the one you exported at.
 

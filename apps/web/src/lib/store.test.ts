@@ -384,3 +384,37 @@ test('parenting: chặn vòng lặp và cha không tồn tại; bỏ cha; xoá c
   run(s, (d) => C.setWidgetParent(d, c, null));
   assert.equal(s.get().scene.widgets.find((w) => w.id === c)!.parent, undefined);
 });
+
+test('resetWidgetProps (1.0): mọi thuộc tính về mặc định của loại, giữ id/tên/bố cục/khoảng hiển thị/cha, một bước hoàn tác', () => {
+  const s = createStore<C.Doc>({ ...initial(), propsRef: {} }, { now: () => 0 });
+  const id = 'track-info';
+  const w0 = s.get().scene.widgets.find((w) => w.id === id)!;
+  assert.ok(w0, 'paper có track-info');
+  run(s, (d) => C.renameWidget(d, id, 'Thanh của tôi'));
+  run(s, (d) => C.patchWidgetProps(d, id, { zzTest: 77, showTrackName: false }));
+  run(s, (d) => C.patchWidgetProps(d, id, { zzTest: 78 }));
+  const edited = s.get();
+  const w1 = edited.scene.widgets.find((w) => w.id === id)!;
+  assert.equal(C.widgetAtDefaults(edited.scene, w1), false);
+  run(s, (d) => C.resetWidgetProps(d, id));
+  const after = s.get(), w2 = after.scene.widgets.find((w) => w.id === id)!;
+  assert.deepEqual(w2.properties, C.widgetResetProps(after.scene, w2));
+  assert.equal(w2.name, 'Thanh của tôi'); assert.deepEqual(w2.layout, w1.layout); assert.equal(w2.id, id);
+  assert.deepEqual(w2.visibility, w1.visibility); assert.equal(w2.parent, w1.parent);
+  assert.equal(C.widgetAtDefaults(after.scene, w2), true);
+  assert.equal(C.resetWidgetProps(after, id), null, 'đã mặc định: không tạo mục lịch sử rỗng');
+  assert.equal(snapshot(after.propsRef[id]), snapshot(C.widgetResetProps(after.scene, w2)));
+  s.undo(); // MỘT bước hoàn tác trả lại đúng bản trước khi đặt lại
+  assert.equal(snapshot(s.get()), snapshot(edited));
+});
+test('resetWidgetProps: bỏ hoạt hình của thuộc tính riêng, giữ hoạt hình bố cục/độ đục; hoàn tác trả lại', () => {
+  const base0 = { ...initial(), propsRef: {} } as C.Doc;
+  const id = 'track-info';
+  const k = { keys: [{ at: { sec: 0 }, value: 1 }] };
+  const d0: C.Doc = { ...base0, scene: { ...base0.scene, widgets: base0.scene.widgets.map((w) => (w.id === id ? { ...w, animate: { 'layout.x': k, opacity: k, barHeight: k } as never } : w)) } };
+  const s = createStore<C.Doc>(d0, { now: () => 0 });
+  run(s, (d) => C.resetWidgetProps(d, id));
+  const w = s.get().scene.widgets.find((x) => x.id === id)!;
+  assert.deepEqual(Object.keys(w.animate ?? {}).sort(), ['layout.x', 'opacity']);
+  s.undo(); assert.equal(snapshot(s.get()), snapshot(d0));
+});

@@ -205,7 +205,7 @@ Bề rộng panel (mặc định, giới hạn kéo): Thiết lập 336 px (272�
 ### Named Rules
 **The Stage-First Rule.** Khung preview là vùng lớn nhất và nổi nhất màn hình ở thẻ Preview; không vùng giao diện nào tranh chỗ với nó.
 
-**The Stage-Keeps-Its-Floor Rule.** Ở Editor, panel nhường chỗ trước sân khấu: khi cửa sổ hẹp hoặc thấp, cột lớn hơn co trước (không dưới giới hạn của nó) và Timeline thấp bớt, để sân khấu luôn còn tối thiểu 360 × 180 px (Timeline kéo cao được tới đó, D-69). Cỡ người dùng đã lưu không bị ghi đè.
+**The Stage-Keeps-Its-Floor Rule.** Ở Editor, panel nhường chỗ trước sân khấu: khi cửa sổ hẹp hoặc thấp, cột lớn hơn co trước (không dưới giới hạn của nó) và Timeline thấp bớt, để sân khấu luôn còn tối thiểu 360 × 180 px (Timeline kéo cao được tới đó, D-69). Riêng bề rộng của chính khung xem trước (`STAGE_MIN_WIDTH` ở `lib/useStageWidth.ts`) có sàn 200 px (1.0, trước là 280) để khung dọc 9:16 thu nhỏ được. Cỡ người dùng đã lưu không bị ghi đè.
 
 ## Elevation & Depth
 
@@ -262,6 +262,10 @@ Dải ngang ở mép trên khung video (bên trong khung `figure`, ngoài video 
 
 ### Mục inspector (`InspectorSection`)
 Tiêu đề là một nút gấp/mở: mũi tên 12 px `text-faint` (xoay 90° khi mở) · số mục `01` 12 px `text-muted` · tên 15 px đậm 600, xuống dòng được. Gấp thì thân mục không vẽ; trạng thái nhớ theo id (`lib/sectionState.ts`), dùng chung Xem trước và Editor. Ngăn bằng kẻ `line` 1 px dưới mỗi mục.
+
+### Gập chi tiết mục Bài và nút Đặt lại cả widget (1.0)
+
+Nâng cao: mục **Bài** gập phần thân thành một `details` + `.disclosure` (`SongFold.tsx`), dòng tóm tắt `text-xs` cắt bằng `truncate` (tên tệp âm thanh, độ lệch khi khác 0); đang tìm thiết lập thì tự mở. Cơ bản không gập. **Đặt lại cả widget** là `btn-ghost` có `RotateReset` ở cuối mục Thiết lập (không hộp thoại xác nhận vì hoàn tác được: Ctrl+Z một bước); tắt khi widget đã ở mặc định hoặc lớp khoá, ẩn khi đang tìm thiết lập.
 
 ### Nhóm thiết lập (`FieldSection` trong `WidgetSettings.tsx`, D-71)
 

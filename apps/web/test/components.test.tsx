@@ -133,6 +133,17 @@ describe('StylePanel: cách nốt chạy Cuộn/Trang', () => {
     typeIn(document.getElementById('st-visible') as HTMLInputElement, '2.5'); expect(secs).toBe(2.5);
     expect(screen.getByTestId('field-st-visible').textContent).toMatch(/Page length|Độ dài trang/);
   });
+  it('chế độ Cuộn có widthPt: hiện "Tốc độ ≈ N px/giây" và ô Tốc độ đổi visibleSeconds (width / tốc độ, kẹp 0,5–60); chế độ Trang thì ẩn', () => {
+    let secs = 0;
+    const base = { ratio: 0.3, visible: true, onScrollMode: () => {}, visibleSeconds: 4, widthPt: 1000, onVisibleSeconds: (n: number) => (secs = n), onChange: () => {}, onVisible: () => {} };
+    const props = { style: defaultStyleConfig(), onStyle: () => {}, onKeyboard: () => {}, keyboard: { ...DEFAULT_KEYBOARD_STYLE, enabled: true } };
+    const v = wrap(<StylePanel {...props} playhead={{ ...base, scrollMode: 'SCROLL' }} />);
+    expect(screen.getByTestId('st-speed-readout').textContent).toMatch(/250/);
+    typeIn(document.getElementById('st-speed') as HTMLInputElement, '500'); expect(secs).toBe(2);
+    typeIn(document.getElementById('st-speed') as HTMLInputElement, '10'); expect(secs).toBeLessThanOrEqual(60); expect(secs).toBeGreaterThan(55); // ô bị kẹp ở tốc độ nhỏ nhất (≈ width / 60), visibleSeconds không vượt 60
+    v.rerender(<I18nProvider><StylePanel {...props} playhead={{ ...base, scrollMode: 'PAGE' }} /></I18nProvider>);
+    expect(screen.queryByTestId('st-speed-readout')).toBeNull();
+  });
   it('ô "Đậm dần khi tới gần" chỉ hiện ở chế độ Trang khi Hiện nốt trước > 0 và gửi giá trị tick', () => {
     let fade: boolean | undefined;
     const page = (reveal: number, f = false) => ({ unit: 'SECONDS' as const, bars: 4, reveal, fade: f, onUnit: () => {}, onBars: () => {}, onReveal: () => {}, onFade: (v: boolean) => (fade = v) });

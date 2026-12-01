@@ -29,6 +29,8 @@ export interface NotationProps {
   layoutMode: 'PAGES' | 'SCROLL';
   /** Chỉ SCROLL: FOLLOW (mặc định) = bản nhạc trượt theo từng nốt (làm trơn); STEADY = cuộn đều: engraver dàn bề rộng ô tỉ lệ thời lượng và bản nhạc chạy một tốc độ không đổi suốt bài. */
   scrollSpeed: 'FOLLOW' | 'STEADY';
+  /** Chỉ SCROLL + STEADY (0.15.0): hệ số nhân tốc độ px/giây chung của engraver, 1–6 (1 = vừa đủ ô dày nhất). Lớn hơn → bản nhạc cuộn chậm hơn, nốt thưa hơn; đổi thì phải dựng lại. */
+  scrollStretch: number;
   /** Chỉ SCROLL (0.15.0): BOTH (mặc định) = cả hai khuông, khớp theo khoảng dọc thật của bản dựng; TREBLE / BASS = chỉ cửa sổ dọc cố định quanh khuông trên / khuông dưới (độc lập với tầm nốt của dự án), phần ngoài cửa sổ bị cắt bởi khung widget; dùng hai widget chồng nhau để tách hai khuông. */
   staffView: 'BOTH' | 'TREBLE' | 'BASS';
   /** Chỉ SCROLL: vị trí vạch phát trên bề rộng widget (0,05–0,95). */
@@ -83,7 +85,7 @@ export interface NotationProps {
 
 export const DEFAULT_NOTATION: Readonly<NotationProps> = Object.freeze({
   division: 16, triplets: true, simplify: 1, splitPitch: 60, voices: 2, keyMode: 'AUTO', keyFifths: 0, keyMinor: false,
-  layoutMode: 'PAGES', scrollSpeed: 'FOLLOW', staffView: 'BOTH', scrollAnchor: 0.3, barsPerSystem: 2, systemsPerPage: 1, musicFont: 'BRAVURA', measureNumbers: true, tempoMark: true, measureNumberSize: 1,
+  layoutMode: 'PAGES', scrollSpeed: 'FOLLOW', scrollStretch: 1, staffView: 'BOTH', scrollAnchor: 0.3, barsPerSystem: 2, systemsPerPage: 1, musicFont: 'BRAVURA', measureNumbers: true, tempoMark: true, measureNumberSize: 1,
   inkColor: '#e8ecf4', playedColor: '#8a93a8', activeColor: '#ffb347', colorMode: 'SOLID', upcomingOpacity: 1, playedOpacity: 0.7, staticOpacity: 1, opacity: 1,
   zoom: 1.35, zoomMode: 'PULSE', zoomMs: 350, glow: 0.6, glowSize: 2.5, glowMode: 'HALO',
   ring: false, ringColor: '', ringSize: 2.4, ringMs: 600, ringWidth: 1.2, ringAlpha: 0.8,
@@ -105,7 +107,7 @@ export function notationInkFor(background: string): Pick<NotationProps, 'inkColo
 }
 
 /** Thuộc tính ảnh hưởng bản dựng: đổi một trong số này thì phải engrave lại (khoá đệm). */
-export const NOTATION_ENGRAVE_KEYS = ['division', 'triplets', 'simplify', 'splitPitch', 'voices', 'keyMode', 'keyFifths', 'keyMinor', 'layoutMode', 'scrollSpeed', 'barsPerSystem', 'systemsPerPage', 'musicFont', 'measureNumbers', 'measureNumberSize', 'tempoMark'] as const;
+export const NOTATION_ENGRAVE_KEYS = ['division', 'triplets', 'simplify', 'splitPitch', 'voices', 'keyMode', 'keyFifths', 'keyMinor', 'layoutMode', 'scrollSpeed', 'scrollStretch', 'barsPerSystem', 'systemsPerPage', 'musicFont', 'measureNumbers', 'measureNumberSize', 'tempoMark'] as const;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (x: number) => { const k = clamp01(x); return k * k * (3 - 2 * k); };

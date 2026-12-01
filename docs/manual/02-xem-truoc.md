@@ -42,7 +42,7 @@ Mục **Bài** ở cột phải cho biết tên tệp, định dạng, độ dà
 
 ### Tempo
 
-Ở Nâng cao, bảng tempo nằm trong mục gập **Chỉnh tempo** của mục **Bài**: bấm vào để mở. Mục này tự mở khi tệp thiếu tempo hoặc bạn đã đặt tempo riêng.
+Ở Nâng cao, mục **Bài** gập chi tiết lại: chỉ còn một dòng tóm tắt (tên tệp âm thanh, kèm độ lệch khi khác 0; chưa nạp âm thanh thì ghi "Chưa có âm thanh"). Bấm dòng đó để mở số liệu của bài, **Nạp âm thanh** và **Offset**; tìm thiết lập cũng tự mở nó. Bảng tempo nằm trong mục gập **Chỉnh tempo** bên trong; mục này tự mở khi tệp thiếu tempo hoặc bạn đã đặt tempo riêng. Ở Cơ bản, mục **Bài** vẫn hiện đủ như trước.
 
 Nếu tệp không có tempo (một số tệp MIDI) thì ứng dụng tạm dùng 120 BPM và nói rõ ở mục **Bài**; gõ tempo thật vào ô **BPM** rồi bấm **Áp dụng tempo**. Bài được đọc lại với tempo mới, các thiết lập khác của bạn giữ nguyên. **Dùng tempo của tệp** bỏ tempo bạn đặt.
 

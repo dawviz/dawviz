@@ -47,7 +47,7 @@ Muốn ghép phần hình của DAW Visualizer lên video khác (After Effects, 
 - **Kèm âm thanh thành tệp .wav:** ghi âm thanh của đúng đoạn xuất thành một tệp `.wav` cùng chỗ, để ghép lại khớp hình.
 - Trên Chrome và Edge, bấm **Bắt đầu xuất** rồi chọn một thư mục: ảnh được ghi thẳng vào đó, không chiếm bộ nhớ. Trình duyệt khác nhận một tệp `.zip`; tệp này được giữ trong bộ nhớ tới khi xong, nên hộp thoại cảnh báo khi ước tính vượt 1 GB.
 - Dòng ước tính cho biết số ảnh và dung lượng (ước tính dư; thực tế thường nhỏ hơn vì phần trong suốt nén rất tốt).
-- Hộp thoại cũng cho biết trình duyệt có mã hoá được video WebM trong suốt (VP9 có alpha) hay không. Bản này luôn xuất chuỗi PNG.
+- Hộp thoại cũng cho biết trình duyệt có mã hoá được video WebM trong suốt (VP9 có alpha) hay không; ứng dụng thử mã hoá thật một khung nhỏ chứ không tin lời báo của trình duyệt. Hiện Chrome, Edge và Firefox đều chưa làm được, nên bản này luôn xuất chuỗi PNG.
 
 Nhập vào After Effects: **File › Import**, chọn ảnh đầu tiên, đánh dấu **PNG Sequence**, rồi đặt tốc độ khung bằng đúng số khung hình/giây đã xuất.
 

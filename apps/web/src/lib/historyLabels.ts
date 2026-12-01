@@ -136,6 +136,7 @@ export function describeCommand(cmd: Cmd, c: LabelCtx): string {
       return i18n.t(rotated ? 'web.hist.rotateMany' : 'web.hist.moveMany', { n: ids.length });
     }
     case 'patchWidgetProps': return changeLabel(c, i18n.t('web.hist.what.widgetProps'), {}, cmd, widget);
+    case 'resetWidgetProps': return i18n.t('web.hist.widgetReset', { widget });
     case 'setWidgetVisible': return i18n.t(cmd.after ? 'web.hist.widgetShow' : 'web.hist.widgetHide', { widget });
     case 'reorderZ': return i18n.t('web.hist.reorderZ', { widget });
     case 'moveLayer': return i18n.t('web.hist.moveLayer', { widget, from: String(p.from), to: String(p.to) });
