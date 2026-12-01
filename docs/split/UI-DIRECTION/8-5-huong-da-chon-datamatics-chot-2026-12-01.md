@@ -4,8 +4,8 @@ doc_title: "Định hướng hình ảnh: khung preview và giao diện web"
 section: "8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01)"
 path: "8. Thiết kế lại cho 1.1 (D-82) > 8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01)"
 chunk: 8-5-huong-da-chon-datamatics-chot-2026-12-01.md
-source_lines: 479-511
-source_sha1: a99c0534f9
+source_lines: 479-512
+source_sha1: 71d5debd55
 ids: [D-51, D-52]
 ---
 ### 8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01)
@@ -36,6 +36,7 @@ Quy tắc: một phông mono tự host (JetBrains Mono, OFL; phông khác phải
 | Chỉnh sửa, Timeline và keyframe | `docs/design/images/datamatics/editor-dark.webp` | `docs/design/images/datamatics/editor-light.webp` |
 | Thư viện | `docs/design/images/datamatics/library-dark.webp` | `docs/design/images/datamatics/library-light.webp` |
 | Cài đặt | `docs/design/images/datamatics/settings-dark.webp` | `docs/design/images/datamatics/settings-light.webp` |
+| Khởi đầu (chưa có dự án + hộp "Bạn muốn bắt đầu thế nào?") | `docs/design/images/datamatics/start-dark.webp` | `docs/design/images/datamatics/start-light.webp` |
 
 **Chỗ đặt Thư viện:** thẻ thứ tư "Thư viện" cạnh Xem trước, Chỉnh sửa, Cài đặt; xem trước chạy trên dự án đang mở; cột Phong cách video ở Xem trước có lối "Xem thêm trong Thư viện →".
 

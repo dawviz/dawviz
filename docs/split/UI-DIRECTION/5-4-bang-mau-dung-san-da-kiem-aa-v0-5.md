@@ -5,7 +5,7 @@ section: "5.4 Bảng màu dựng sẵn (đã kiểm AA, v0.5)"
 path: "5. Theme giao diện chỉ đổi màu (D-52) > 5.4 Bảng màu dựng sẵn (đã kiểm AA, v0.5)"
 chunk: 5-4-bang-mau-dung-san-da-kiem-aa-v0-5.md
 source_lines: 358-420
-source_sha1: a99c0534f9
+source_sha1: 71d5debd55
 ids: [REQ-GRAPHICS-02]
 ---
 ### 5.4 Bảng màu dựng sẵn (đã kiểm AA, v0.5)

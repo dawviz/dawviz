@@ -85,7 +85,7 @@ node plugins/dawviz/skills/dawviz/scripts/dawviz.mjs --help   # điều khiển 
 <!-- sync:begin docs-index -->
 <!-- Khối này do scripts/sync-docs.mjs sinh ra; đừng sửa tay. -->
 
-Có 28 tài liệu, 400 mảnh. Mỗi mục là **một tệp nhỏ**; chỉ mở mảnh cần dùng. Mọi heading (kể cả cấp thấp) và neo `#…`: [docs/split/HEADINGS.md](docs/split/HEADINGS.md). Tìm nhanh: `node scripts/sync-docs.mjs --find "từ khóa"`.
+Có 28 tài liệu, 401 mảnh. Mỗi mục là **một tệp nhỏ**; chỉ mở mảnh cần dùng. Mọi heading (kể cả cấp thấp) và neo `#…`: [docs/split/HEADINGS.md](docs/split/HEADINGS.md). Tìm nhanh: `node scripts/sync-docs.mjs --find "từ khóa"`.
 
 ### BRD.md — TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)
 
@@ -380,9 +380,10 @@ Nguồn: `docs/design/UI-DIRECTION.md` · [thứ tự đọc](docs/split/UI-DIRE
 - [8. Thiết kế lại cho 1.1 (D-82) › 8.2 Ứng viên cho vòng chọn hướng](docs/split/UI-DIRECTION/8-2-ung-vien-cho-vong-chon-huong.md) · 1.9k
 - [8. Thiết kế lại cho 1.1 (D-82) › 8.3 Các bước (T-160)](docs/split/UI-DIRECTION/8-3-cac-buoc-t-160.md) · 0.9k
 - [8. Thiết kế lại cho 1.1 (D-82) › 8.4 Prompt sinh ảnh thử](docs/split/UI-DIRECTION/8-4-prompt-sinh-anh-thu.md) · 0.6k
-- [8. Thiết kế lại cho 1.1 (D-82) › 8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01)](docs/split/UI-DIRECTION/8-5-huong-da-chon-datamatics-chot-2026-12-01.md) · 3.0k
+- [8. Thiết kế lại cho 1.1 (D-82) › 8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01)](docs/split/UI-DIRECTION/8-5-huong-da-chon-datamatics-chot-2026-12-01.md) · 3.2k
 - [8. Thiết kế lại cho 1.1 (D-82) › 8.6 Giao diện 1.0 (D-83)](docs/split/UI-DIRECTION/8-6-giao-dien-1-0-d-83.md) · 0.5k
 - [8. Thiết kế lại cho 1.1 (D-82) › 8.7 Bốn việc còn mở: kết quả đo và quyết định (2026-12-01)](docs/split/UI-DIRECTION/8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md) · 4.2k
+- [8. Thiết kế lại cho 1.1 (D-82) › 8.8 Màn khởi đầu (chưa có dự án)](docs/split/UI-DIRECTION/8-8-man-khoi-dau-chua-co-du-an.md) · 0.6k
 
 ### FIREFOX-FONT-SLOWDOWN.md — Firefox xuất chậm dần: điều tra và cách giảm nhẹ
 
