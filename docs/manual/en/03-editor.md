@@ -40,6 +40,8 @@ The **9:16 · 1:1 · 16:9** switch sits above the frame, the same one as in the 
 
 In Advanced, with nothing selected, the **Frame size** part lets you type any **Width** and **Height** (256–4096 points) for other shapes such as 4:5 or 21:9; none of the switch buttons is marked then.
 
+If an animation expression fails, a "Faulty expressions turned off…" strip appears along the top of the frame and the frame uses the set value, the same as the Preview tab and the exported video; press **Turn back on** to try again (see the Analysis widgets page, Expressions).
+
 ## Move, resize, rotate
 
 - **Move:** drag the widget. Or use the arrow keys for 1 point, Shift + arrow for 10 points.

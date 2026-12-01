@@ -284,6 +284,8 @@
   "web.stage.style": "Phong cách: {name}",
   "web.stage.fontsLoading": "Đang nạp phông chữ của video…",
   "web.stage.fontsError": "Không nạp được phông chữ của video nên chưa vẽ khung. Hãy tải lại trang để thử lại.",
+  "web.exprOff.message": "Đã tắt {count} biểu thức bị lỗi trong phiên này; khung dùng giá trị tĩnh của chúng.",
+  "web.exprOff.enable": "Bật lại",
   "web.stage.noTempo": "Không có tempo",
   "web.back": "Lùi 5 giây",
   "web.forward": "Tới 5 giây",

@@ -10,6 +10,10 @@ import { SceneCanvas } from './SceneCanvas.tsx';
 import { isFrameOverdue } from '../lib/frameWatchdog.ts';
 import { AspectSwitch, frameInfo } from './AspectSwitch.tsx';
 import type { FontsStatus } from '../lib/fonts.ts';
+import { StatusIcon } from './StatusIcon.tsx';
+
+/** Biểu thức lỗi đã tắt trong phiên (T-30, lib/exprGuard.ts): số lượng + nút bật lại. */
+export interface ExprOff { count: number; onEnable(): void }
 
 interface Props {
   scene: SceneDocument; derived: Derived; ast: UnifiedProjectAST; playback: Playback; styleName: string; proof: boolean;
@@ -17,6 +21,8 @@ interface Props {
   fonts?: FontsStatus;
   /** Chiều rộng của khung (px), từ useStageWidth. */
   width: number;
+  /** Có biểu thức lỗi đã bị tắt trong phiên thì hiện thẻ báo ngắn ở mép trên khung (ngoài video xuất). */
+  exprOff?: ExprOff;
   /** Đổi tỉ lệ khung (bộ chọn 9:16 / 1:1 / 16:9 ở đầu sân khấu); thiếu thì không hiện bộ chọn. */
   onAspect?(aspect: string): void;
   /** Thanh phát, đặt ngay dưới khung. */
@@ -24,7 +30,7 @@ interface Props {
 }
 
 /** Canvas tự theo dõi `t`: chỉ phần này vẽ lại mỗi khung hình. */
-export function LiveCanvas({ scene, derived, ast, playback, fonts = 'ready' }: Pick<Props, 'scene' | 'derived' | 'ast' | 'playback' | 'fonts'>) {
+export function LiveCanvas({ scene, derived, ast, playback, fonts = 'ready', exprOff }: Pick<Props, 'scene' | 'derived' | 'ast' | 'playback' | 'fonts' | 'exprOff'>) {
   const { i18n } = useI18n();
   const t = usePlayback(playback, (s) => s.t);
   // Watchdog Xem trước (T-30): một lần vẽ quá hạn thì dừng phát và báo mã lỗi; khung nhanh trở lại thì tắt báo.
@@ -36,6 +42,13 @@ export function LiveCanvas({ scene, derived, ast, playback, fonts = 'ready' }: P
   return (
     <div className="relative">
       <SceneCanvas scene={scene} derived={derived} ast={ast} t={t} blocked={fonts !== 'ready'} onFrameTime={onFrameTime} />
+      {exprOff && exprOff.count > 0 && (
+        <div role="status" data-testid="expr-off" className="absolute inset-x-0 top-0 flex items-center gap-2 border-b border-warning/60 bg-surface px-3 py-1.5 text-[13px] text-fg">
+          <StatusIcon kind="warning" className="h-4 w-4 shrink-0 text-warning" />
+          <p className="min-w-0 flex-1">{i18n.t('web.exprOff.message', { count: exprOff.count })}</p>
+          <button type="button" className="btn-ghost h-6 shrink-0 px-2" onClick={exprOff.onEnable} data-testid="expr-off-enable">{i18n.t('web.exprOff.enable')}</button>
+        </div>
+      )}
       {overdue && <p role="alert" data-testid="frame-timeout" className="absolute inset-x-0 bottom-0 border-t border-line bg-surface px-3 py-2 text-[13px] text-danger">{i18n.t('errors.ERR_FRAME_TIMEOUT')}</p>}
       {fonts !== 'ready' && (
         <p role="status" data-testid="fonts-status" className="absolute inset-0 grid place-items-center bg-white px-6 text-center text-[13px] text-neutral-600">
@@ -50,10 +63,10 @@ export const Crop = ({ className }: { className: string }) => (
   <svg viewBox="0 0 16 16" className={`absolute h-4 w-4 text-faint ${className}`} aria-hidden fill="none" stroke="currentColor" strokeWidth="1"><path d="M0 8h7M8 0v7" /></svg>
 );
 
-export function Stage({ scene, derived, ast, playback, styleName, proof, width, fonts, onAspect, children }: Props) {
+export function Stage({ scene, derived, ast, playback, styleName, proof, width, fonts, exprOff, onAspect, children }: Props) {
   const { i18n } = useI18n();
   const { designWidth: w, designHeight: h, aspectRatio } = scene.canvas;
-  const canvas = <LiveCanvas scene={scene} derived={derived} ast={ast} playback={playback} fonts={fonts} />;
+  const canvas = <LiveCanvas scene={scene} derived={derived} ast={ast} playback={playback} fonts={fonts} exprOff={exprOff} />;
   const bar = children && <div className="border border-line bg-surface" style={{ gridColumn: 1 }}>{children}</div>;
   if (!proof) {
     return (

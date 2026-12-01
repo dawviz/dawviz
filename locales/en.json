@@ -284,6 +284,8 @@
   "web.stage.style": "Style: {name}",
   "web.stage.fontsLoading": "Loading video fonts…",
   "web.stage.fontsError": "The video fonts could not be loaded, so the frame isn't drawn. Reload the page to try again.",
+  "web.exprOff.message": "Faulty expressions turned off: {count}. The frame uses their fixed values for this session.",
+  "web.exprOff.enable": "Turn back on",
   "web.stage.noTempo": "No tempo",
   "web.back": "Back 5 seconds",
   "web.forward": "Forward 5 seconds",

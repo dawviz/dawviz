@@ -46,6 +46,7 @@ DAW Visualizer: trình duyệt đọc tệp dự án DAW (Ableton `.als/.alp`, R
 | Dựng/sửa giao diện web (panel, component, màu, khoảng cách) | `apps/web/DESIGN.md` (đọc trước) · [UI-DIRECTION §5.3–5.4, §7](docs/design/UI-DIRECTION.md) · `PRODUCT.md` | `apps/web/src/index.css` (token), `apps/web/src/components/` |
 | Giao diện, phát lại, chế độ chỉnh sửa | [Technical Design §6](docs/split/TECHNICAL-DESIGN/6-1-trang-thai.md#61-trạng-thái) · [SDD §4](docs/split/SDD/4-ung-dung-web-apps-web-d-34.md#4-ứng-dụng-web-appsweb-d-34) · [SRS §5.1](docs/split/SRS/5-1-bo-cuc-khong-gian-lam-viec.md#51-bố-cục-không-gian-làm-việc) | `apps/web/src/` |
 | Tùy biến: storyboard, chuyển cảnh nốt, easing, hạt, tài nguyên phiên, preset cộng đồng | [CUSTOMIZATION](docs/design/CUSTOMIZATION.md) (đề xuất, AD-08…AD-12) · [ANIMATION](docs/design/ANIMATION.md) · [COMMUNITY-CONTENT](docs/COMMUNITY-CONTENT.md) | `packages/render-core/src/style.ts`, `presets/` (motion/particles: chưa có — T-17…T-20) |
+| Repo cộng đồng `dawviz/dawviz-community` (preset, tài nguyên, `index.json`; T-16) | [COMMUNITY-CONTENT](docs/COMMUNITY-CONTENT.md) · [COMMUNITY-MODERATION](docs/COMMUNITY-MODERATION.md). Repo riêng: <https://github.com/dawviz/dawviz-community> (lúc ghi: còn trống; nguồn hiện ở `presets/` và `assets/` của repo này). Đường dẫn bản clone trên máy là việc của từng người, không ghi ở đây | `scripts/community/build-index.mjs`, `.github/workflows/community.yml`, `presets/` |
 | Biểu thức người dùng, bảo mật, kiểm duyệt preset cộng đồng | [EXPRESSIONS](docs/design/EXPRESSIONS.md) (đề xuất, AD-13…AD-15) · [ANIMATION-CATALOG](docs/design/ANIMATION-CATALOG.md) · SRS NFR-SEC | `packages/expr/src/` (T-29), `packages/render-core/src/animation.ts` (`{expr}`, `EXPR_VARS`, ngân sách khung T-30), `scripts/preset-check/` (T-31) |
 | Bản nhạc (notation), lượng tử hoá, nét tay (D-63) | [Technical Design §5.11](docs/design/TECHNICAL-DESIGN.md) · SRS REQ-WIDGET-09 / REQ-NOTATION-01 / REQ-GRAPHICS-20 · [SPIKE-4](docs/spikes/SPIKE-4-NOTATION.md) (số đo, giới hạn) | `packages/render-core/src/notation/`, `apps/web/src/lib/notation/`, `apps/web/src/workers/notation.worker.ts`, `scripts/gen-notation-fonts.mjs` (sinh bảng glyph), `scripts/notation/` (công cụ đo, e2e xuất video) |
 | Widget phân tích P-02…P-13, cách ghi tên nốt (P-12), marker/lời/automation | [SRS 3.4b](docs/split/SRS/3-4-dac-ta-8-widget-hud-br-02-br-03-br-04.md) · [hướng dẫn](docs/manual/10-phan-tich.md) · PROGRESS T-37/38/41/42/97 | `packages/render-core/src/insight.ts`, `naming.ts`; parser: `meta.markers/lyrics` ở `packages/core/src/ast.js`, `rpp.js`, `als.js`, `dawproject.js`, `midi.js`; `test/cues-automation.test.js`, `packages/render-core/test/insight.test.ts` |
@@ -328,12 +329,12 @@ Nguồn: `docs/design/ANIMATION-CATALOG.md` · [thứ tự đọc](docs/split/AN
 Nguồn: `docs/design/EXPRESSIONS.md` · [thứ tự đọc](docs/split/EXPRESSIONS/_index.md)
 
 - [Biểu thức người dùng, mô hình bảo mật và kiểm duyệt cộng đồng (mở đầu)](docs/split/EXPRESSIONS/bieu-thuc-nguoi-dung-mo-hinh-bao-mat-va-kiem-duy.md) · 0.8k
-- [0. Trạng thái cài đặt (2026-11-22)](docs/split/EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md) · 1.6k
+- [0. Trạng thái cài đặt (2026-11-22)](docs/split/EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md) · 1.9k
 - [1. Nguyên tắc nền](docs/split/EXPRESSIONS/1-nguyen-tac-nen.md) · 0.7k
 - [2. "Mã độc" ở đây là gì](docs/split/EXPRESSIONS/2-ma-doc-o-day-la-gi.md) · 3.0k
 - [3. Ngôn ngữ biểu thức (AD-13)](docs/split/EXPRESSIONS/3-ngon-ngu-bieu-thuc-ad-13.md) · 3.6k
 - [4. Trình thông dịch an toàn](docs/split/EXPRESSIONS/4-trinh-thong-dich-an-toan.md) · 2.0k
-- [5. Phòng thủ nhiều lớp cho ứng dụng (AD-14)](docs/split/EXPRESSIONS/5-phong-thu-nhieu-lop-cho-ung-dung-ad-14.md) · 1.6k
+- [5. Phòng thủ nhiều lớp cho ứng dụng (AD-14)](docs/split/EXPRESSIONS/5-phong-thu-nhieu-lop-cho-ung-dung-ad-14.md) · 1.7k
 - [6. Kiểm duyệt template và preset qua cộng đồng (AD-15)](docs/split/EXPRESSIONS/6-kiem-duyet-template-va-preset-qua-cong-dong-ad.md) · 3.5k
 - [7. Yêu cầu tương ứng (đã đưa vào SRS v1.1)](docs/split/EXPRESSIONS/7-yeu-cau-tuong-ung-da-dua-vao-srs-v1-1.md) · 0.5k
 - [8. Ước lượng](docs/split/EXPRESSIONS/8-uoc-luong.md) · 0.5k
