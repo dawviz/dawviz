@@ -239,12 +239,13 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 
 ## REFERENCE-VIDEOS.md — Video tham chiếu: ý tưởng, mức tái hiện và lộ trình
 
-- [Video tham chiếu: ý tưởng, mức tái hiện và lộ trình (mở đầu)](REFERENCE-VIDEOS/video-tham-chieu-y-tuong-muc-tai-hien-va-lo-trin.md) · 1361 ký tự
-- [Cách đối chiếu bằng trình duyệt](REFERENCE-VIDEOS/cach-doi-chieu-bang-trinh-duyet.md) · 566 ký tự
+- [Video tham chiếu: ý tưởng, mức tái hiện và lộ trình (mở đầu)](REFERENCE-VIDEOS/video-tham-chieu-y-tuong-muc-tai-hien-va-lo-trin.md) · 1590 ký tự
+- [Cách đối chiếu bằng trình duyệt](REFERENCE-VIDEOS/cach-doi-chieu-bang-trinh-duyet.md) · 933 ký tự
 - [Video 1 (Usagin_P): đã làm](REFERENCE-VIDEOS/video-1-usagin-p-da-lam.md) · 800 ký tự
 - [Video 2 (tn-shi): đã làm phần lớn](REFERENCE-VIDEOS/video-2-tn-shi-da-lam-phan-lon.md) · 972 ký tự
 - [Video 3 (Emocute): lộ trình](REFERENCE-VIDEOS/video-3-emocute-lo-trinh.md) · 2177 ký tự
 - [Video 4 (Silentroom, từ 1:01 đến hết): lộ trình](REFERENCE-VIDEOS/video-4-silentroom-tu-1-01-den-het-lo-trinh.md) · 1091 ký tự
+- [Video 5 (PYKAMIA, piano): đã làm phần lớn](REFERENCE-VIDEOS/video-5-pykamia-piano-da-lam-phan-lon.md) · 2286 ký tự
 - [Quyết định: chuỗi cảnh và chia sẻ preset (D-66)](REFERENCE-VIDEOS/quyet-dinh-chuoi-canh-va-chia-se-preset-d-66.md) · 1549 ký tự
 - [Task đề xuất (đã vào `PROGRESS`)](REFERENCE-VIDEOS/task-de-xuat-da-vao-progress.md) · 968 ký tự
 

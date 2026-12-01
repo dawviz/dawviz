@@ -4809,17 +4809,17 @@
   },
   "REFERENCE-VIDEOS.md": {
    "title": "Video tham chiếu: ý tưởng, mức tái hiện và lộ trình",
-   "sha1": "796d7dc0be",
+   "sha1": "d375d3b5b7",
    "chunks": [
     {
      "n": 0,
      "file": "REFERENCE-VIDEOS/video-tham-chieu-y-tuong-muc-tai-hien-va-lo-trin.md",
      "title": "Video tham chiếu: ý tưởng, mức tái hiện và lộ trình (mở đầu)",
      "path": [],
-     "chars": 1361,
+     "chars": 1590,
      "lines": [
       1,
-      11
+      12
      ],
      "ids": []
     },
@@ -4830,10 +4830,10 @@
      "path": [
       "Cách đối chiếu bằng trình duyệt"
      ],
-     "chars": 566,
+     "chars": 933,
      "lines": [
-      12,
-      20
+      13,
+      23
      ],
      "ids": []
     },
@@ -4846,8 +4846,8 @@
      ],
      "chars": 800,
      "lines": [
-      21,
-      28
+      24,
+      31
      ],
      "ids": [
       "D-51"
@@ -4862,8 +4862,8 @@
      ],
      "chars": 972,
      "lines": [
-      29,
-      40
+      32,
+      43
      ],
      "ids": []
     },
@@ -4876,8 +4876,8 @@
      ],
      "chars": 2177,
      "lines": [
-      41,
-      56
+      44,
+      59
      ],
      "ids": []
     },
@@ -4890,13 +4890,27 @@
      ],
      "chars": 1091,
      "lines": [
-      57,
-      68
+      60,
+      71
      ],
      "ids": []
     },
     {
      "n": 6,
+     "file": "REFERENCE-VIDEOS/video-5-pykamia-piano-da-lam-phan-lon.md",
+     "title": "Video 5 (PYKAMIA, piano): đã làm phần lớn",
+     "path": [
+      "Video 5 (PYKAMIA, piano): đã làm phần lớn"
+     ],
+     "chars": 2286,
+     "lines": [
+      72,
+      91
+     ],
+     "ids": []
+    },
+    {
+     "n": 7,
      "file": "REFERENCE-VIDEOS/quyet-dinh-chuoi-canh-va-chia-se-preset-d-66.md",
      "title": "Quyết định: chuỗi cảnh và chia sẻ preset (D-66)",
      "path": [
@@ -4904,8 +4918,8 @@
      ],
      "chars": 1549,
      "lines": [
-      69,
-      81
+      92,
+      104
      ],
      "ids": [
       "D-66",
@@ -4913,7 +4927,7 @@
      ]
     },
     {
-     "n": 7,
+     "n": 8,
      "file": "REFERENCE-VIDEOS/task-de-xuat-da-vao-progress.md",
      "title": "Task đề xuất (đã vào `PROGRESS`)",
      "path": [
@@ -4921,8 +4935,8 @@
      ],
      "chars": 968,
      "lines": [
-      82,
-      93
+      105,
+      116
      ],
      "ids": []
     }

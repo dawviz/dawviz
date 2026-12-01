@@ -9,6 +9,7 @@ declare -A SRC=(
   [02-tn-shi-synthesis]="https://www.youtube.com/watch?v=dOP7G5J755s"
   [03-emocute-kawaii-bass]="https://www.youtube.com/watch?v=KFA9YZselQ4"
   [04-silentroom-limen]="https://www.youtube.com/watch?v=0RkSETqXYZA"
+  [05-pykamia-was]="https://www.youtube.com/watch?v=5Bp6hQ_Kh1U"
 )
 mkdir -p references/video references/frames
 for name in "${!SRC[@]}"; do

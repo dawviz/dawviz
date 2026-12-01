@@ -66,6 +66,15 @@
       "sha256": "1f0e6b4d585e1eea96635e7ba7d9c0b62334dc47c3b8cc92b000d2ed492a011f"
     },
     {
+      "path": "presets/scene/glow-score-scroll-16x9.json",
+      "kind": "scene",
+      "name": "Glow Score Scroll",
+      "author": "DAW Visualizer",
+      "license": "Apache-2.0",
+      "bytes": 9008,
+      "sha256": "ad08d7c200adf8899e6de0aef1a5115415bb07f633706bef572675c97272026a"
+    },
+    {
       "path": "presets/scene/paper-16x9.json",
       "kind": "scene",
       "name": "Paper",
