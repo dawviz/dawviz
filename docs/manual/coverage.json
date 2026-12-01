@@ -296,12 +296,12 @@
         "locales/en.json#web.widget.",
         "locales/en.json#web.tonic."
       ],
-      "uiHash": "03b8172bb9b0",
+      "uiHash": "813047cf369b",
       "viHash": "216c8437a483",
       "enHash": "5724e204947a",
       "coverHashes": {
-        "apps/web/src/components/WidgetSettings.tsx": "e78887263918",
-        "locales/en.json#web.ws.": "ad4ca8a079fc",
+        "apps/web/src/components/WidgetSettings.tsx": "5cc71cf042c0",
+        "locales/en.json#web.ws.": "7751094fe6d3",
         "locales/en.json#web.widget.": "331b9b16accd",
         "locales/en.json#web.tonic.": "2b1a6b41c82b"
       }
