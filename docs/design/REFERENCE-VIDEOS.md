@@ -5,9 +5,9 @@
 | # | Video | Kênh (ghi công) | Tệp tham chiếu | Preset | Mức tái hiện |
 |---|---|---|---|---|---|
 | 1 | Bản nhạc nền trắng, thanh nốt ngang | Usagin_P | `references/frames/01-usagin-last-dice/` | ``paper-light-1x1.json`` (và `paper-*` có sẵn) | Gần khớp |
-| 2 | Khuông nhạc phát sáng trên nền ảnh tối, hạt, visualizer dọc | tn-shi | `references/frames/02-tn-shi-synthesis/` | ``dark-score-16x9.json`` | Khá khớp (thiếu ảnh nền và dữ liệu phase của người dùng) |
-| 3 | Bảng điều khiển phân tích nhạc nền hồng nhạt | Emocute | `references/frames/03-emocute-kawaii-bass/` | `analysis-dashboard-16x9.json` | Khá khớp (còn thiếu stems và vectorscope; loudness một phần) |
-| 4 | Khung dọc có parallax, nghiêng, đường vector | Silentroom | `references/frames/04-silentroom-limen/` (đoạn từ 1:01: `late/`) | chưa có | Thấp: cần camera/độ sâu |
+| 2 | Khuông nhạc phát sáng trên nền ảnh tối, hạt, visualizer dọc | tn-shi | `references/frames/02-tn-shi-synthesis/` | ``dark-score-16x9.json`` | Khá khớp (thiếu ảnh nền và dữ liệu phase của người dùng; có thêm confetti nền, đồng hồ, bản nhạc nghiêng) |
+| 3 | Bảng điều khiển phân tích nhạc nền hồng nhạt | Emocute | `references/frames/03-emocute-kawaii-bass/` | `analysis-dashboard-16x9.json` | Khá khớp (có STEMS theo track, VECTORSCOPE; loudness là dBFS, LUFS thật chờ T-108) |
+| 4 | Khung dọc có parallax, nghiêng, đường vector | Silentroom | `references/frames/04-silentroom-limen/` (đoạn từ 1:01: `late/`) | `mirror-panels-16x9.json` | Trung bình (hai tấm tối có phản chiếu, vectorscope, bokeh nền; thiếu nghiêng phối cảnh và độ sâu theo lớp) |
 | 5 | Hai khuông nhạc phát sáng cuộn đều trên nền ảnh tối, tuyết, thẻ tên bài | PYKAMIA | `references/frames/05-pykamia-was/` | `glow-score-scroll-16x9.json` | Khá khớp (thiếu ảnh nền, phông có chân, tuyết nền độc lập với nốt) |
 
 ## Cách đối chiếu bằng trình duyệt
@@ -38,7 +38,7 @@ Bố cục `paper-*` đã dựa trên kênh này (D-51, [UI-DIRECTION](UI-DIRECT
 | Nền ảnh nhân vật | Có cơ chế (`Derived.background`), nhưng ảnh là tài nguyên phiên của người dùng, không nằm trong preset |
 | Phase `Synthesis.xxx()` | Cần người dùng đặt phase ở dự án; preset mặc định dùng tên bài |
 | Dải phím `[ C C# E G# A# ]` giữ nguyên vị trí từng nốt | Chủ dự án quyết định **bỏ** (PITCH_STRIP không làm): dải `[ {pitch_classes} ]` dùng Ô chữ như cũ |
-| Phiến màu bay lớn, mờ (bokeh) | Particles chỉ có tròn/vuông, không mờ theo độ sâu (xem T-106) |
+| Phiến màu bay lớn, mờ (bokeh) | **Đã làm (0.15.0):** `PARTICLES` có `originX: AMBIENT` (hạt nền liên tục), `sizeSpread`, hình `BOKEH`/`RING`; vẫn chưa mờ theo độ sâu |
 | Ký hiệu nhịp `4/4`, `3/4` ở góc | Có `BAR_BEAT`/`TEMPO_INFO`, chưa đặt vào preset |
 
 ## Video 3 (Emocute): lộ trình
@@ -57,17 +57,17 @@ Bảng gồm sáu ô đánh số (FIFTHS, STEMS, METER, NOTES, DEGREE, DOTS) tr�
 
 Thứ tự đề xuất: widget Khung ô → Degree → Dots → vòng quãng năm nâng cấp (**đã làm**, T-107) → (cần dữ liệu mới) loudness (một phần), stems, vectorscope (chưa).
 
-## Video 4 (Silentroom, từ 1:01 đến hết): lộ trình
+## Video 4 (Silentroom, từ 1:01 đến hết): đã làm phần lớn
 
 Nền đen; các khung dọc (đường vector uốn cong, piano roll mảnh) **lệch parallax** khi camera trôi, hơi **nghiêng phối cảnh**, kèm **phản chiếu** mờ phía dưới và hạt bokeh mờ nhiều lớp.
 
 | Hiệu ứng | Đã có | Còn thiếu |
 |---|---|---|
-| Parallax theo lớp | xoay 2D (`layout.rotation`, `anchor`), `scale`, keyframe mọi thuộc tính số | **camera ảo + độ sâu mỗi widget** (`depth`); vị trí lệch theo góc nhìn |
+| Parallax theo lớp | xoay 2D (`layout.rotation`, `anchor`), `scale`, keyframe mọi thuộc tính số, **camera 2D** (`canvas.camera`, T-34c: phóng, dời, trôi, rung) | độ sâu mỗi widget (`depth`) để lệch theo góc nhìn: chưa có; có thể giả bằng keyframe `layout.x` khác nhau theo từng lớp |
 | Nghiêng phối cảnh | — | biến đổi phối cảnh cho cả khung widget (Canvas 2D chỉ có affine: cần chia lưới tam giác hoặc vẽ widget ra bề mặt phụ rồi chiếu) |
-| Đường vector (Lissajous/vectorscope) | `path` primitive, Oscilloscope | **stereo L/R** (bộ phân tích hiện chỉ mono) và widget Vectorscope với độ dài vệt mờ dần |
-| Piano roll dạng đường mảnh, phản chiếu | `PIANO_ROLL` (độ dày, `heightScale`) | thuộc tính **phản chiếu** (lật dọc, mờ dần) cho widget |
-| Bokeh, mờ theo độ sâu, bloom | `shadowBlur` làm glow, Particles | mờ theo độ sâu (`ctx.filter` không đồng đều giữa trình duyệt; cần thử ở Export Worker), bloom toàn khung |
+| Đường vector (Lissajous/vectorscope) | **Đã làm (0.15.0, T-105):** bộ phân tích stereo (`scopeL`/`scopeR`) và widget `VECTORSCOPE` (vệt mờ dần, khung, trục) | không |
+| Piano roll dạng đường mảnh, phản chiếu | `PIANO_ROLL` (độ dày, `heightScale`), **phản chiếu** `effects.reflect` (0.15.0, T-106: lật dọc, mờ dần) | không |
+| Bokeh, mờ theo độ sâu, bloom | `shadowBlur` làm glow, Particles `AMBIENT` + `BOKEH` (0.15.0) | mờ theo độ sâu (`ctx.filter` không đồng đều giữa trình duyệt; cần thử ở Export Worker), bloom toàn khung |
 
 ## Video 5 (PYKAMIA, piano): đã làm phần lớn
 
