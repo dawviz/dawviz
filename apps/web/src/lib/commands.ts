@@ -1,7 +1,7 @@
 // Tài liệu có hoàn tác và các lệnh (T-07, Technical Design §6.4). Hàm dựng lệnh nhận `doc` hiện tại để lấy giá trị "trước";
 // trả null khi không có gì đổi (không ghi mục lịch sử rỗng). `redo`/`undo` là hàm thuần trên Doc bất biến.
 import type { Animation, TrackRange, BrightnessConfig, CompSpec, NoteNaming, WidgetMotion, NoteStyle, KeyboardStyle, PianoRollProps, Phase, SceneDocument, TextRef, TextStyleSet, WidgetLayout, WidgetSpec, WidgetVisibility } from '@dawviz/render-core';
-import { ASPECTS, BLEND_MODES, DEFAULT_BACKGROUND, MATTE_MODES, hasMotion, matteCandidates, widgetDefaults, type BackgroundImageSpec, type BlendMode, type WidgetMatte } from '@dawviz/render-core';
+import { ASPECTS, BLEND_MODES, type CameraSpec, DEFAULT_BACKGROUND, MATTE_MODES, hasMotion, matteCandidates, widgetDefaults, type BackgroundImageSpec, type BlendMode, type WidgetMatte } from '@dawviz/render-core';
 import type { Command } from './store.ts';
 import { clampOffsetMs } from './audioMap.ts';
 import { sceneForStyle, videoStyleBase, videoStyleKeyboard, withTrackOverrides } from './videoScenes.ts';
@@ -456,6 +456,9 @@ export const setWidgetMotion = (d: Doc, widgetId: string, next: WidgetMotion | n
 /** Đặt danh sách phase của bài (đã sắp theo `start`, tên không rỗng). Rỗng = bỏ hết. */
 export const setPhases = (d: Doc, phases: Phase[], key?: string): Cmd | null =>
   slice(d, 'setPhases', 'web.cmd.phases', (x) => x.scene.phases ?? [], (x, v) => { const { phases: _p, ...rest } = x.scene; return { ...x, scene: v.length ? { ...rest, phases: v } : rest }; }, phases, key ? `phases:${key}` : undefined, { n: phases.length });
+/** Camera 2D của cả cảnh (T-34c); `null` = bỏ camera. `key` gộp các lần chỉnh liên tiếp cùng một ô thành một bước hoàn tác. */
+export const setCamera = (d: Doc, cam: CameraSpec | null, key?: string): Cmd | null =>
+  slice(d, 'setCamera', 'web.cmd.camera', (x) => x.scene.canvas.camera ?? null, (x, v) => { const { camera: _c, ...rest } = x.scene.canvas; return { ...x, scene: { ...x.scene, canvas: v === null ? rest : { ...rest, camera: v } } }; }, cam, key ? `camera:${key}` : undefined, {});
 /** Đặt nốt chủ của bài (0 = C … 11 = B); `null` = bỏ (chỗ giữ `{bass}` hiện tên nốt thay vì bậc). */
 export const setTonic = (d: Doc, tonic: number | null): Cmd | null =>
   slice(d, 'setTonic', 'web.cmd.tonic', (x) => x.scene.tonic ?? null, (x, v) => { const { tonic: _t, ...rest } = x.scene; return { ...x, scene: v === null ? rest : { ...rest, tonic: v } }; }, tonic, undefined, {});

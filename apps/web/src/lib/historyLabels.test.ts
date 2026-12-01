@@ -209,3 +209,16 @@ test('nhãn lịch sử của keyframe nói rõ việc đã làm (thêm/dời/gi
   assert.match(en[4], /Position|Stop animating/i);
   for (const t of [...en, ...vi]) assert.ok(t && !/undefined|\{|\}|\bweb\.|NaN/.test(t), t);
 });
+
+test('setCamera: nhãn bật/tắt camera, gộp các lần chỉnh cùng ô thành một bước, hoàn tác về đúng như cũ', () => {
+  const s = createStore<C.Doc>(doc()), before = JSON.stringify(s.get());
+  s.dispatch(C.setCamera(s.get(), { zoom: 1.2, x: 0, y: 0, rotation: 0, drift: null, shake: null }, 'zoom'));
+  s.dispatch(C.setCamera(s.get(), { zoom: 1.3, x: 0, y: 0, rotation: 0, drift: null, shake: null }, 'zoom'));
+  assert.equal(s.state().history.timeline.length, 1, 'cùng ô: một bước');
+  assert.equal(s.get().scene.canvas.camera?.zoom, 1.3);
+  i18n.setLocale('en'); assert.equal(describeCommand(s.state().history.timeline[0], ctx), 'Changed the camera');
+  s.dispatch(C.setCamera(s.get(), null)); assert.equal(s.get().scene.canvas.camera, undefined);
+  assert.equal(describeCommand(s.state().history.timeline.at(-1)!, ctx), 'Turned the camera off');
+  assert.equal(C.setCamera(s.get(), null), null); // đã không có camera
+  s.undo(); s.undo(); assert.equal(JSON.stringify(s.get()), before);
+});

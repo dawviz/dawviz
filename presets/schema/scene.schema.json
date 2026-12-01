@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "DAW Visualizer scene preset (schemaVersion 0.11.x)",
+  "title": "DAW Visualizer scene preset (schemaVersion 0.12.x)",
   "description": "Mô tả lược đồ cho tài liệu và test. Việc kiểm lúc chạy là sanitizeScene (packages/render-core/src/scene.ts): trường lạ bị bỏ, giá trị sai về mặc định kèm WARN_PRESET_*.",
   "type": "object",
   "required": ["schemaVersion", "canvas", "widgets"],
   "additionalProperties": true,
   "properties": {
-    "schemaVersion": { "type": "string", "pattern": "^0\\.([3-9]|1[01])\\.\\d+$" },
+    "schemaVersion": { "type": "string", "pattern": "^0\\.([3-9]|1[0-2])\\.\\d+$" },
     "presetName": { "type": "string", "maxLength": 200 },
     "author": { "type": "string", "maxLength": 200 },
     "canvas": {
@@ -17,6 +17,11 @@
         "designHeight": { "type": "integer", "minimum": 256, "maximum": 4096 },
         "backgroundColor": { "type": "string", "pattern": "^#[0-9a-fA-F]{6}$" },
         "backgroundImageData": { "type": "null" },
+        "camera": { "type": "object", "description": "Camera 2D của cả cảnh (0.12.0, T-34c): phóng, dời, xoay, trôi (Ken Burns) và rung theo nhịp. Vắng = không camera.", "additionalProperties": false,
+          "properties": {
+            "zoom": { "type": "number", "minimum": 1, "maximum": 4 }, "x": { "type": "number", "minimum": -1, "maximum": 1 }, "y": { "type": "number", "minimum": -1, "maximum": 1 }, "rotation": { "type": "number", "minimum": -45, "maximum": 45 },
+            "drift": { "oneOf": [{ "type": "null" }, { "type": "object", "additionalProperties": false, "properties": { "to": { "type": "object", "additionalProperties": false, "properties": { "zoom": { "type": "number", "minimum": 1, "maximum": 4 }, "x": { "type": "number", "minimum": -1, "maximum": 1 }, "y": { "type": "number", "minimum": -1, "maximum": 1 }, "rotation": { "type": "number", "minimum": -45, "maximum": 45 } } }, "sec": { "type": "number", "minimum": 0, "maximum": 3600 }, "ease": {} } }] },
+            "shake": { "oneOf": [{ "type": "null" }, { "type": "object", "additionalProperties": false, "properties": { "amount": { "type": "number", "minimum": 0, "maximum": 1 }, "every": { "type": "number", "minimum": 0.05, "maximum": 64 }, "unit": { "enum": ["BEATS", "SECONDS"] } } }] } } },
         "snapping": {
           "type": "object",
           "properties": {

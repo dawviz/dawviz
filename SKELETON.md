@@ -51,6 +51,7 @@ dawviz/
 │     │  │  ├─ AspectSwitch.tsx
 │     │  │  ├─ AudioPanel.tsx
 │     │  │  ├─ BackgroundSection.tsx
+│     │  │  ├─ CameraSection.tsx
 │     │  │  ├─ ColorField.tsx
 │     │  │  ├─ CompactGroup.tsx
 │     │  │  ├─ ConfirmDialog.tsx
@@ -392,6 +393,7 @@ dawviz/
 │  │  │  ├─ background.ts
 │  │  │  ├─ blend.ts
 │  │  │  ├─ brightness.ts
+│  │  │  ├─ camera.ts
 │  │  │  ├─ color.ts
 │  │  │  ├─ comp.ts
 │  │  │  ├─ dashboard.ts
@@ -445,6 +447,7 @@ dawviz/
 │  │  │  ├─ background.test.ts
 │  │  │  ├─ barpages.test.ts
 │  │  │  ├─ blend.test.ts
+│  │  │  ├─ camera.test.ts
 │  │  │  ├─ color.test.ts
 │  │  │  ├─ comp.test.ts
 │  │  │  ├─ dashboard.test.ts
@@ -1019,6 +1022,25 @@ function sourceUnit(track: ProjectTrack, tempoMap: TempoPoint[], t: number, cfg:
 function trackBrightness(track: ProjectTrack, tempoMap: TempoPoint[], t: number, cfg: BrightnessConfig = DEFAULT_BRIGHTNESS): number   // Độ sáng B(t) trong [minBrightness, maxBrightness]; track không có dữ liệu nguồn → 1 (hình ảnh không đổi).
 ```
 
+#### `packages/render-core/src/camera.ts`
+
+Camera 2D của cả cảnh (T-34c, ANIMATION-CATALOG §15): một phép biến đổi quanh tâm khung áp lên nền và mọi widget:
+
+```text
+interface CameraPose   // Tư thế camera. `x`, `y`: phần của bề rộng/chiều cao khung mà tầm nhìn dời đi (dương = nhìn sang phải/xuống, n…
+interface CameraDrift   // Trôi (Ken Burns): camera đi từ tư thế đầu sang `to` trong `sec` giây kể từ đầu bài (0 = hết cả bài), theo `ea…
+interface CameraShake   // Rung: biên độ `amount` 0..1, một cú giật tắt dần mỗi `every` phách/giây.
+interface CameraSpec
+const CAMERA_LIMITS
+const NEUTRAL_CAMERA_POSE
+const DEFAULT_CAMERA
+const DEFAULT_CAMERA_DRIFT
+const DEFAULT_CAMERA_SHAKE
+const isNeutralCamera = (c: CameraSpec | undefined) =>
+function cameraAt(cam: CameraSpec | undefined, t: number, duration: number, tempoMap: readonly TempoPoint[]): CameraPose | null   // Tư thế thật của camera tại t (đã cộng trôi và rung). `null` khi trung tính (không cần đổi gì khi vẽ).
+function cameraMatrix(p: CameraPose, W: number, H: number, scale: number): [number, number, number, number, number, number]   // Ma trận 2D [a, b, c, d, e, f] từ toạ độ thiết kế (pt) sang điểm ảnh đích: `scale · T(tâm) · R · S(zoom) · T(−…
+```
+
 #### `packages/render-core/src/color.ts`
 
 Mã màu HEX dùng chung của Render Core (T-49, REQ-UI-11). Màu lưu `#rrggbb` hoặc `#rrggbbaa` (alpha); canvas nhận thẳng cả hai dạng,
@@ -1287,6 +1309,7 @@ re-export * from './motion.ts'
 re-export * from './keyframes.ts'
 re-export * from './noteTransition.ts'
 re-export * from './widgetMotion.ts'
+re-export * from './camera.ts'
 re-export * from './animation.ts'
 re-export * from './parenting.ts'
 re-export * from './textAnimator.ts'
@@ -2140,6 +2163,14 @@ Mục "Ảnh nền" của bảng Thuộc tính khi không chọn widget (T-21): 
 ```text
 interface BackgroundState
 function BackgroundSection({ n, state, spec, onPick, onRemove, onSpec }: { n: number; state: BackgroundState; spec: BackgroundImageSpec | undefined; onPick(f: File): void; onRemove(): void; onSpec(p: Partial<BackgroundImageSpec>): void })
+```
+
+#### `apps/web/src/components/CameraSection.tsx`
+
+Mục "Camera" của bảng Thuộc tính khi không chọn widget (T-34c): phóng, dời, xoay cả khung; trôi từ đầu đến cuối (Ken Burns); rung theo nhịp.
+
+```text
+function CameraSection({ n, cam, onChange }: { n: number; cam: CameraSpec | undefined; onChange(c: CameraSpec | null, key?: string): void })
 ```
 
 #### `apps/web/src/components/ColorField.tsx`
@@ -3015,6 +3046,7 @@ interface AnimEdit   // Một lần sửa gồm bố cục tĩnh và/hoặc nhi�
 const editWidgetAnimation = (d: Doc, edits: Record<string, AnimEdit>, key?: string) =>   // Sửa bố cục và nhiều hoạt hình của một hay nhiều widget trong MỘT lệnh (D-64): kéo hình thoi Vị trí (x + y), k…
 const setWidgetMotion = (d: Doc, widgetId: string, next: WidgetMotion | null, key?: string) =>   // Đặt chuyển động của widget (vào, ra, lặp theo nhịp; mọi loại widget); `null` = bỏ. `key` gộp các lần chỉnh li…
 const setPhases = (d: Doc, phases: Phase[], key?: string) =>   // Đặt danh sách phase của bài (đã sắp theo `start`, tên không rỗng). Rỗng = bỏ hết.
+const setCamera = (d: Doc, cam: CameraSpec | null, key?: string) =>   // Camera 2D của cả cảnh (T-34c); `null` = bỏ camera. `key` gộp các lần chỉnh liên tiếp cùng một ô thành một bướ…
 const setTonic = (d: Doc, tonic: number | null) =>   // Đặt nốt chủ của bài (0 = C … 11 = B); `null` = bỏ (chỗ giữ `{bass}` hiện tên nốt thay vì bậc).
 const setNoteNaming = (d: Doc, naming: NoteNaming | null) =>   // Cách ghi tên nốt/hợp âm của cả scene (P-12); `null` = cách ghi cũ (C♯, C4 = 60).
 const setBackgroundSpec = (d: Doc, patch: Partial<BackgroundImageSpec>) =>   // Cách đặt ảnh nền (vừa khung, độ đục, làm tối). Ảnh là tài nguyên của phiên, không nằm trong scene. Kéo liên t…
@@ -4627,6 +4659,7 @@ type SpectrumOut
 - `packages/render-core/test/background.test.ts`
 - `packages/render-core/test/barpages.test.ts`
 - `packages/render-core/test/blend.test.ts`
+- `packages/render-core/test/camera.test.ts`
 - `packages/render-core/test/color.test.ts`
 - `packages/render-core/test/comp.test.ts`
 - `packages/render-core/test/dashboard.test.ts`
@@ -4674,4 +4707,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2134 ký hiệu công khai -->
+<!-- 11 thư mục src, 2149 ký hiệu công khai -->

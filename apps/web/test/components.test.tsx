@@ -17,6 +17,7 @@ import { TextPanel } from '../src/components/TextPanel.tsx';
 import { ExportDialog } from '../src/components/ExportDialog.tsx';
 import { DeviceLatency } from '../src/components/DeviceLatency.tsx';
 import { BackgroundSection } from '../src/components/BackgroundSection.tsx';
+import { CameraSection } from '../src/components/CameraSection.tsx';
 import { DrawToolbar, DEFAULT_DRAW_OPTS, type DrawTool } from '../src/components/DrawLayer.tsx';
 import { summarize, addProfile, DEFAULT_DEVICE_PREFS, serializeProfile, type DevicePrefs } from '../src/lib/latencyCalibration.ts';
 import type { Calibration, CalStatus } from '../src/lib/calibrationRunner.ts';
@@ -1186,5 +1187,29 @@ describe('Thanh công cụ vẽ (T-135)', () => {
     expect(screen.getByTestId('draw-width')).toBeTruthy(); expect(screen.getByTestId('draw-new-layer')).toBeTruthy();
     r.rerender(ui('rect', true));
     expect(screen.queryByTestId('draw-new-layer')).toBeNull();
+  });
+});
+
+describe('Camera 2D (T-34c)', () => {
+  const mount = (cam?: object) => { const calls: [unknown, string | undefined][] = []; wrap(<CameraSection n={5} cam={cam as never} onChange={(c, k) => calls.push([c, k])} />); return calls; };
+  it('chưa có camera: chỉ các ô phóng/dời/xoay; bật Trôi và Rung mới hiện thêm ô', () => {
+    const c = mount();
+    expect(screen.getByTestId('camera-note').textContent).toMatch(/(without the camera|không có camera)/);
+    expect(screen.queryByTestId('camera-to-zoom')).toBeNull(); expect(screen.queryByTestId('camera-shake-amount')).toBeNull();
+    typeIn(screen.getByRole('spinbutton', { name: /^(Zoom|Phóng to)$/ }), '150');
+    expect(c[0][0]).toMatchObject({ zoom: 1.5, x: 0, y: 0, rotation: 0, drift: null, shake: null }); expect(c[0][1]).toBe('zoom');
+    fireEvent.click(screen.getByTestId('camera-drift')); expect(c.at(-1)![0]).toMatchObject({ drift: { sec: 0, to: { zoom: 1.2 } } });
+    fireEvent.click(screen.getByTestId('camera-shake')); expect(c.at(-1)![0]).toMatchObject({ shake: { amount: 0.3, every: 1, unit: 'BEATS' } });
+  });
+  it('có camera: sửa đích trôi và rung gửi bản đầy đủ; về trung tính thì gửi null', () => {
+    const cam = { zoom: 1.3, x: 0, y: 0, rotation: 0, drift: { to: { zoom: 1.6, x: 0.1, y: 0, rotation: 0 }, sec: 0, ease: 'linear' }, shake: { amount: 0.5, every: 2, unit: 'SECONDS' } };
+    const c = mount(cam);
+    typeIn(screen.getByTestId('camera-to-zoom'), '200'); expect(c.at(-1)![0]).toMatchObject({ drift: { to: { zoom: 2, x: 0.1 } }, zoom: 1.3 });
+    fireEvent.click(screen.getByTestId('camera-shake-unit-BEATS')); expect(c.at(-1)![0]).toMatchObject({ shake: { unit: 'BEATS', every: 2 } });
+    fireEvent.click(screen.getByTestId('camera-drift')); expect(c.at(-1)![0]).toMatchObject({ drift: null });
+  });
+  it('tắt hết mọi thứ về trung tính thì gửi null (bỏ camera)', () => {
+    const c = mount({ zoom: 1.2, x: 0, y: 0, rotation: 0, drift: null, shake: null });
+    typeIn(screen.getByRole('spinbutton', { name: /^(Zoom|Phóng to)$/ }), '100'); expect(c.at(-1)![0]).toBeNull();
   });
 });

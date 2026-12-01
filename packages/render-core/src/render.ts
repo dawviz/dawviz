@@ -26,6 +26,7 @@ import { flattenScene, rootIdOf } from './comp.ts';
 import { resolveAnimated } from './animation.ts';
 import { FRAME_BUDGET } from '@dawviz/expr';
 import { deltaMatrix, mul, resolveParents, widgetMatrix, type Mat } from './parenting.ts';
+import { cameraAt, cameraMatrix } from './camera.ts';
 import { activeRange, hasMotion, NEUTRAL_WFX, widgetFxAt, type WidgetFx, type WidgetReveal } from './widgetMotion.ts';
 import { spectrumRenderer } from './spectrum.ts';
 import { particleRenderer, particlesInCanvasSpace } from './particles.ts';
@@ -505,6 +506,8 @@ export interface FrameOptions {
   alpha?: number;
   /** Chuỗi cảnh: không xoá canvas trước khi vẽ (vẽ chồng lên cảnh trước). */
   noClear?: boolean;
+  /** Tắt camera 2D của cảnh (`scene.canvas.camera`, T-34c); vắng = áp camera. Chỉ để tham chiếu bố cục, Preview và Export luôn áp. */
+  noCamera?: boolean;
 }
 export function renderFrame(scene0: SceneDocument, derived: Derived, ast: UnifiedProjectAST, t: number, target: RenderTarget, scale: number, renderers = WIDGET_RENDERERS, opts: FrameOptions = {}): void {
   const scene = flattenScene(scene0);
@@ -514,11 +517,15 @@ export function renderFrame(scene0: SceneDocument, derived: Derived, ast: Unifie
   const K = opts.alpha === undefined ? 1 : Math.min(1, Math.max(0, opts.alpha));
   if (!opts.noClear) g.clearRect(0, 0, target.width, target.height);
   g.setTransform(scale, 0, 0, scale, 0, 0);
+  // Camera 2D (T-34c): màu nền phủ kín khung (không theo camera, để xoay/dời không lộ mép trong); ảnh nền và mọi widget theo camera. Không camera: chuỗi lệnh như cũ.
+  const pose = opts.noCamera ? null : cameraAt(scene.canvas.camera, t, derived.index.duration, ast.tempoMap), cm = pose ? cameraMatrix(pose, W, H, scale) : null;
   if (!opts.transparent && K > 0) {
     g.fillStyle = scene.canvas.backgroundColor; if (K < 1) g.globalAlpha = K; // K = 1: giữ nguyên chuỗi lệnh vẽ như trước chuỗi cảnh
     g.fillRect(0, 0, W, H); if (K < 1) g.globalAlpha = 1;
+    if (cm) g.setTransform(cm[0], cm[1], cm[2], cm[3], cm[4], cm[5]);
     if (derived.background) drawBackground(g, scene, derived.background, W, H, K);
   }
+  if (cm) g.setTransform(cm[0], cm[1], cm[2], cm[3], cm[4], cm[5]);
   // `layers` chứa id lớp cấp gốc; con của một lớp precomp thuộc lớp đó (id có tiền tố).
   const only0 = opts.layers, only = only0 && { has: (id: string) => only0.has(id) || only0.has(rootIdOf(id)) };
   const keep = only && ((w: WidgetSpec) => only.has(w.id) || scene.widgets.some((c) => (c.parent === w.id || c.matte?.layer === w.id) && only.has(c.id))); // cha dẫn con, lớp mặt nạ của lớp được giữ
@@ -534,7 +541,7 @@ export function renderFrame(scene0: SceneDocument, derived: Derived, ast: Unifie
       const c = s.ctx;
       c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.shadowBlur = 0; c.globalCompositeOperation = 'source-over';
       c.clearRect(0, 0, target.width, target.height);
-      c.setTransform(scale, 0, 0, scale, 0, 0);
+      if (cm) c.setTransform(cm[0], cm[1], cm[2], cm[3], cm[4], cm[5]); else c.setTransform(scale, 0, 0, scale, 0, 0);
       drawEntry(c, en, false);
     }
     const b = B.ctx, a = A.ctx;
