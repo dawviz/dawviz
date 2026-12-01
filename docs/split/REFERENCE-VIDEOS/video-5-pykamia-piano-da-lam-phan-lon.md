@@ -4,8 +4,8 @@ doc_title: "Video tham chiếu: ý tưởng, mức tái hiện và lộ trình"
 section: "Video 5 (PYKAMIA, piano): đã làm phần lớn"
 path: "Video 5 (PYKAMIA, piano): đã làm phần lớn"
 chunk: video-5-pykamia-piano-da-lam-phan-lon.md
-source_lines: 72-91
-source_sha1: c9b51e9769
+source_lines: 74-93
+source_sha1: 1475f2b796
 ids: []
 ---
 ## Video 5 (PYKAMIA, piano): đã làm phần lớn

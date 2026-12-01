@@ -172,6 +172,8 @@
   "web.style.opacity": "Độ đục",
   "web.style.inactiveOpacity": "Độ đục khi chờ",
   "web.style.heightScale": "Độ dày nốt",
+  "web.style.bounceAmount": "Nảy nốt (pt)",
+  "web.style.bounceMs": "Thời gian nảy (ms)",
   "web.style.cornerRadius": "Bo góc",
   "web.style.glow": "Phát sáng",
   "web.style.glowRadius": "Cỡ quầng sáng",

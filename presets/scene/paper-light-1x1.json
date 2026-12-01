@@ -24,7 +24,7 @@
       "layout": {
         "x": 80,
         "y": 150,
-        "width": 690,
+        "width": 916,
         "height": 770,
         "rotation": 0,
         "anchor": {
@@ -55,7 +55,9 @@
             "borderWidth": 0,
             "playedColor": "#383838",
             "activeColor": "#383838",
-            "upcomingColor": "#C4C4C4"
+            "upcomingColor": "#E6E6E6",
+            "bounceAmount": 6,
+            "bounceMs": 450
           },
           "tracks": {}
         },
@@ -67,7 +69,12 @@
           "useTrackColor": true
         },
         "playheadColor": "#E8A0B8",
-        "playheadWidth": 1
+        "playheadWidth": 1,
+        "scrollMode": "PAGE",
+        "pageUnit": "BARS",
+        "pageBars": 1,
+        "revealAhead": 0.25,
+        "revealFade": true
       }
     },
     {

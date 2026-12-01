@@ -12,7 +12,7 @@ export interface LabelCtx { i18n: Pick<I18n, 't' | 'has' | 'number'>; trackName(
 
 /** Tên trường → khoá hiển thị. Trường không có trong bảng hiện đúng tên mã. */
 const NOTE_FIELD: Record<string, string> = {
-  opacity: 'web.style.opacity', inactiveOpacity: 'web.style.inactiveOpacity', heightScale: 'web.style.heightScale', cornerRadius: 'web.style.cornerRadius',
+  opacity: 'web.style.opacity', inactiveOpacity: 'web.style.inactiveOpacity', heightScale: 'web.style.heightScale', bounceAmount: 'web.style.bounceAmount', bounceMs: 'web.style.bounceMs', cornerRadius: 'web.style.cornerRadius',
   glow: 'web.style.glow', glowRadius: 'web.style.glowRadius', borderWidth: 'web.style.borderWidth', glowActiveOnly: 'web.style.glowActiveOnly',
   colorMode: 'web.style.colorMode', customColor: 'web.style.customColor', glowMode: 'web.glow.mode', glowSource: 'web.glow.source',
   glowPanMode: 'web.glow.panMode', glowLane: 'web.glow.lane', glowMin: 'web.glow.min', glowMax: 'web.glow.max', glowInvert: 'web.glow.invert', glowRelease: 'web.glow.release',

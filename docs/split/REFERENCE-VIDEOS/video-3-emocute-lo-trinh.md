@@ -4,8 +4,8 @@ doc_title: "Video tham chiếu: ý tưởng, mức tái hiện và lộ trình"
 section: "Video 3 (Emocute): lộ trình"
 path: "Video 3 (Emocute): lộ trình"
 chunk: video-3-emocute-lo-trinh.md
-source_lines: 44-59
-source_sha1: c9b51e9769
+source_lines: 46-61
+source_sha1: 1475f2b796
 ids: []
 ---
 ## Video 3 (Emocute): lộ trình
