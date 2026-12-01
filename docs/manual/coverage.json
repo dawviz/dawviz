@@ -205,13 +205,13 @@
         "apps/web/src/lib/presetPack.ts",
         "locales/en.json#web.share."
       ],
-      "uiHash": "3c746e613e3a",
-      "viHash": "5b059d9fff80",
-      "enHash": "10ed05ac071a",
+      "uiHash": "940b13fa6721",
+      "viHash": "00308ba4f217",
+      "enHash": "552a31316469",
       "coverHashes": {
         "apps/web/src/components/ThemeSelect.tsx": "59f8201a72ab",
         "apps/web/src/components/VideoStyles.tsx": "1827d4bbb847",
-        "locales/en.json#web.settings.": "eff2b48730c6",
+        "locales/en.json#web.settings.": "324cc95c9e1f",
         "locales/en.json#web.theme.": "05a823a18b7d",
         "locales/en.json#web.preset.": "e1d1d39254ad",
         "apps/web/src/components/SessionSettings.tsx": "c219b962dda8",
@@ -316,13 +316,13 @@
         "locales/en.json#warn.WARN_NOTATION",
         "locales/en.json#web.export.notationPending"
       ],
-      "uiHash": "d942b1f18d43",
-      "viHash": "691b68f6147a",
-      "enHash": "ab93d9971c8c",
+      "uiHash": "2beb4b6432de",
+      "viHash": "2d95833e126f",
+      "enHash": "b6abb9667f02",
       "coverHashes": {
         "apps/web/src/lib/notation/useNotation.ts": "075b60f5a5f9",
-        "packages/render-core/src/notation/widget.ts": "255e2a2f29c8",
-        "locales/en.json#web.ws.nt": "cbbf62b32472",
+        "packages/render-core/src/notation/widget.ts": "915d91c5dda7",
+        "locales/en.json#web.ws.nt": "132da127b73f",
         "locales/en.json#warn.WARN_NOTATION": "a54d2c6c5a70",
         "locales/en.json#web.export.notationPending": "8d3b9fd42ea6"
       }

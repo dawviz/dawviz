@@ -23,6 +23,7 @@ Màu mực được chọn theo nền khung: nền sáng thì mực tối, nền
 - **Cỡ nốt đang phát**: 1 là không phóng to; 1,35 là to hơn một phần ba.
 - **Keyframe cho màu và quầng sáng**: ở mục Hoạt hình của widget, chọn một thuộc tính hình vẽ của bản nhạc để đặt keyframe: các màu (mực, đã qua, đang phát, vạch phát, sáng cả bản nhạc), **Phát sáng**, độ rộng quầng, các độ đục, mức phóng to, kiểu sáng, thời gian viết và các số của nhóm Xoá nốt. Màu đang phát đổi theo keyframe thì quầng sáng của nốt đổi theo, nên quầng có thể nhiều màu theo thời gian. Thuộc tính dựng bản nhạc (phông, số ô mỗi hàng, lượng tử hoá…) không keyframe được vì đổi là phải dựng lại.
 - **Phát sáng**: độ sáng của quầng quanh nốt đang phát; 0 là tắt.
+- **Vòng quanh nốt đang phát** (0.15.0): khi nốt tới vạch phát, một vòng tròn mảnh nở ra quanh nốt rồi mờ dần, giống video tham chiếu 5; không cần vẽ hình rồi đặt keyframe cho từng nốt. **Cỡ vòng** là bán kính cuối tính theo đầu nốt (mặc định 2,4); ở Nâng cao có **Thời gian vòng**, **Độ dày vòng**, **Độ đậm vòng** và **Màu vòng** (bỏ chọn thì theo màu nốt đang phát). Vòng không đổi theo mức phóng to của nốt.
 - **Vạch phát**: **Không** (chỉ nốt sáng) hoặc **Vạch** chạy theo nhạc.
 - **Độ đục cả bản nhạc**: làm mờ toàn bộ (nốt, khuông, quầng sáng, vạch phát); 1 là đục hoàn toàn. Dùng khi muốn bản nhạc làm nền cho widget khác.
 - **Nét run tay**: làm dòng kẻ và ký hiệu lượn nhẹ như vẽ tay; 0 là tắt. Hợp với kiểu chữ **Viết tay**.

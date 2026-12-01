@@ -1618,6 +1618,8 @@ const DEFAULT_NOTATION
 function notationInkFor(background: string): Pick<NotationProps, 'inkColor' | 'playedColor' | 'auraColor'>   // Màu mực hợp với nền khung: nền sáng (độ sáng tương đối > 0,5) dùng mực tối, nền tối dùng mực sáng. Dùng khi t…
 const NOTATION_ENGRAVE_KEYS   // Thuộc tính ảnh hưởng bản dựng: đổi một trong số này thì phải engrave lại (khoá đệm).
 function zoomAt(p: Pick<NotationProps, 'zoom' | 'zoomMode' | 'zoomMs'>, head: boolean, on: number, off: number, t: number): number   // Hệ số phóng to của một chủ tại t (1 = bình thường).
+const RING_HEAD_RADIUS   // Bán kính đầu nốt (đơn vị trang của engraver: khoảng cách hai dòng kẻ = 10, đầu nốt rộng ~12): gốc để nhân với…
+function ringAt(p: Pick<NotationProps, 'ring' | 'ringSize' | 'ringMs' | 'ringAlpha'>, age: number):    // Vòng nốt tại tuổi `age` (giây kể từ lúc nốt vào): bán kính theo bội số đầu nốt (1 → ringSize, ease-out bậc ba…
 interface MusicPos   // Vị trí nhạc liên tục tại t: số phách và số ô nhịp đã qua kể từ đầu bài (có phần lẻ).
 function auraAt(p: Pick<NotationProps, 'aura' | 'auraShape' | 'auraEvery' | 'auraGlow' | 'auraMin'>, t: number, pos?: MusicPos): number   // Độ sáng cả bản nhạc tại t (0 … auraGlow). Thuần theo (props, t, vị trí nhạc); thiếu vị trí nhạc thì BEAT/BAR …
 const WRITE_LEAD   // Phần sớm của writeMs: nốt bắt đầu được viết trước lúc vang nửa writeMs, nên lúc vang đã viết được một nửa.
@@ -2334,7 +2336,7 @@ Thẻ Editor (T-68, UI-DIRECTION 5.3 mục 3, SRS 5.3 Edit Mode): bố cục wid
 ```text
 interface EditorActions
 function useWidgetNames(widgets: readonly WidgetSpec[]): (id: string) => string   // Tên hiển thị của widget: tên loại theo ngôn ngữ, đánh số khi có nhiều widget cùng loại.
-function Editor({ proof = true, holdStage = true, styleName, scene, root, compPath, onCompPath, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props)
+function Editor({ proof = true, holdStage = true, holdStageTimeline = false, styleName, scene, root, compPath, onCompPath, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props)
 ```
 
 #### `apps/web/src/components/EditorOverlay.tsx`
@@ -3853,6 +3855,7 @@ function parseLayout(raw: unknown, pf: Profile = PROFILES.editor): PanelLayout  
 const setSize = (l: PanelLayout, id: PanelId, v: number, pf: Profile = PROFILES.editor) =>   // Đặt cỡ một panel (kẹp trong giới hạn của nó).
 const toggle = (l: PanelLayout, id: CollapsibleId, open: boolean) =>
 const resetSize = (l: PanelLayout, id: PanelId, pf: Profile = PROFILES.editor) =>
+function stageReserve(r: Pick<Resolved, 'props' | 'timeline'>, hold: { props: boolean; timeline: boolean }, base: PanelLayout['size'] = DEFAULT_LAYOUT.size):    // Phần chiều rộng/cao (px) cộng thêm cho phép tính cỡ khung để khung giữ nguyên khi kéo bảng to hơn mặc định (v…
 interface Resolved
 function resolveLayout(l: PanelLayout, view: { width: number; height: number }, _advanced: boolean, pf: Profile = PROFILES.editor): Resolved   // Cỡ thật để vẽ trong khung `view` (px): panel thu gọn còn dải RAIL/TIMELINE_BAR; nếu cửa sổ hẹp tới mức sân kh…
 ```
@@ -4511,7 +4514,7 @@ const STAGE_CHROME   // `proof`: Xem trước có khung bản in thử; `plain`:
 const TRANSPORT_WRAP   // Thanh phát xuống hai hàng khi khung hẹp hơn `below` px (container query 34 rem trong index.css); hàng thêm ca…
 const TRANSPORT_WRAP_DURATION   // Hẹp hơn nữa (container query 22,5 rem): độ dài bài xuống thêm một dòng dưới thanh tua (T-128), cao thêm `extr…
 function fitStageWidth(o: { availW: number; availH: number; aspect: number; chrome: number; extra: number }): number   // Hàm thuần: rộng nhất sao cho khối sân khấu vừa cả chiều ngang lẫn chiều dọc.
-function useStageWidth(scroller: RefObject<HTMLElement>, stage: RefObject<HTMLElement>, o: { aspect: number; chrome: number; extra: number; active: boolean; fallback?: number; /** px cộng thêm vào bề rộng còn lại: giữ cỡ khung khi vùng giữa bị bảng bên cạnh lấn (khung cuộn ngang thay vì thu nhỏ). */ reserve?: number }): number   // `stage` là phần tử bọc khối sân khấu; chỗ còn lại theo chiều dọc = phần vùng cuộn dưới mép trên của nó (tự tí…
+function useStageWidth(scroller: RefObject<HTMLElement>, stage: RefObject<HTMLElement>, o: { aspect: number; chrome: number; extra: number; active: boolean; fallback?: number; /** px cộng thêm vào bề rộng còn lại: giữ cỡ khung khi vùng giữa bị bảng bên cạnh lấn (khung cuộn ngang thay vì thu nhỏ). */ reserve?: number; /** px cộng thêm vào chiều cao còn lại: giữ cỡ khung khi Timeline/Keyframe kéo cao lấn vùng giữa (vùng cuộn dọc thay vì thu nhỏ khung). */ reserveH?: number }): number   // `stage` là phần tử bọc khối sân khấu; chỗ còn lại theo chiều dọc = phần vùng cuộn dưới mép trên của nó (tự tí…
 ```
 
 #### `apps/web/src/lib/videoScenes.ts`
@@ -4831,4 +4834,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2205 ký hiệu công khai -->
+<!-- 11 thư mục src, 2208 ký hiệu công khai -->

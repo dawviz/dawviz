@@ -202,7 +202,12 @@ export function engrave(model: ScoreModel, o: EngraveOptions): NotationLayout {
           const own = oi !== undefined ? owners[oi] : undefined;
           // Cuộn đều: lặng cả ô được VexFlow đặt giữa ô, không phải mốc thời gian: bỏ khỏi mốc để đường tuyến tính không bị kéo.
           if (!(steady && e.rest && e.pos === 0 && e.dur === m.endTick - m.startTick)) anchors.push({ sec: own && own.head ? own.on : o.tickToSec(m.startTick + e.pos), x: sn.getAbsoluteX() });
-          if (own) { const bb = sn.getBoundingBox(); own.cx = bb ? bb.getX() + bb.getW() / 2 : sn.getAbsoluteX(); own.cy = bb ? bb.getY() + bb.getH() / 2 : y; }
+          if (own) { const bb = sn.getBoundingBox(); own.cx = bb ? bb.getX() + bb.getW() / 2 : sn.getAbsoluteX(); own.cy = bb ? bb.getY() + bb.getH() / 2 : y;
+            if (!e.rest) { // tâm đầu nốt (không tính thân, cờ, dấu hoá) cho vòng nốt
+              const ys = sn.getYs(), sx = sn as unknown as { getNoteHeadBeginX(): number; getNoteHeadEndX(): number };
+              if (ys.length) { own.hx = (sx.getNoteHeadBeginX() + sx.getNoteHeadEndX()) / 2; own.hy = (Math.min(...ys) + Math.max(...ys)) / 2; }
+            }
+          }
         })));
       });
       drawTies(ctx, rc, bars);

@@ -58,7 +58,7 @@ import { TimelinePanel, type TimelineView } from './TimelinePanel.tsx';
 import { KeyframeTimeline, NO_SEL, type KeySel } from './KeyframeTimeline.tsx';
 import { usePanelLayout, usePanelShortcuts } from '../lib/usePanelLayout.ts';
 import { PanelCollapse, Rail } from './PanelChrome.tsx';
-import { DEFAULT_LAYOUT, PANEL_LIMITS } from '../lib/panelLayout.ts';
+import { PANEL_LIMITS, stageReserve } from '../lib/panelLayout.ts';
 import { useElementWidth } from '../lib/useElementWidth.ts';
 import { KeySection, MotionSection, NamingSection } from './TimeSections.tsx';
 // Graph Editor (T-33): chỉ nạp khi người dùng chuyển Timeline sang chế độ Đồ thị.
@@ -134,6 +134,8 @@ interface Props {
   proof?: boolean;
   /** Giữ cỡ khung khi kéo rộng bảng thuộc tính (Cài đặt: `ui.holdStage`); tắt thì khung thu nhỏ theo chỗ còn lại. */
   holdStage?: boolean;
+  /** Giữ cỡ khung khi kéo cao Timeline và bảng keyframe (Cài đặt: `ui.holdStageTimeline`); tắt thì khung co lại, bật thì vùng giữa cuộn dọc. */
+  holdStageTimeline?: boolean;
   /** Tên phong cách video đang dùng (dòng thông số trên khung, như thẻ Xem trước). */
   styleName?: string;
   /** Khung nhìn đang mở: scene gốc, hoặc nội dung của precomp ở cuối `compPath` (mốc thời gian theo toàn bài). */
@@ -182,7 +184,7 @@ export function useWidgetNames(widgets: readonly WidgetSpec[]): (id: string) => 
   }, [widgets, i18n]);
 }
 
-export function Editor({ proof = true, holdStage = true, styleName, scene, root, compPath, onCompPath, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props) {
+export function Editor({ proof = true, holdStage = true, holdStageTimeline = false, styleName, scene, root, compPath, onCompPath, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props) {
   const { i18n } = useI18n();
   const [selected, setSelected] = useState<string[]>([]);
   const [locked, setLocked] = useState<ReadonlySet<string>>(new Set());
@@ -246,8 +248,9 @@ export function Editor({ proof = true, holdStage = true, styleName, scene, root,
   // Thanh công cụ ở đầu sân khấu thu gọn khi hẹp hơn mức này (px): chỉ hiện công cụ và tỉ lệ đang chọn, rê chuột/focus/bấm thì bung.
   const barCompact = useElementWidth(barRef, !!(derived && ast)) < BAR_COMPACT_BELOW;
   // Giữ cỡ khung khi kéo rộng bảng thuộc tính: tính như thể bảng còn ở bề rộng mặc định; phần dư cuộn ngang trong vùng giữa (tuỳ chọn ở Cài đặt).
-  const reserve = holdStage ? Math.max(0, r.props - DEFAULT_LAYOUT.size.props) : 0;
-  const width = useStageWidth(scrollerRef, stageRef, { aspect: scene.canvas.designWidth / scene.canvas.designHeight, chrome: STAGE_CHROME.editor + 48 + 2 * PASTEBOARD, extra: 2 * PASTEBOARD, active: active && !!derived, reserve });
+  // Tương tự cho Timeline/keyframe kéo cao: coi như còn ở chiều cao mặc định; phần dư cuộn dọc trong vùng giữa. Hai tuỳ chọn độc lập.
+  const { w: reserve, h: reserveH } = stageReserve(r, { props: holdStage, timeline: holdStageTimeline });
+  const width = useStageWidth(scrollerRef, stageRef, { aspect: scene.canvas.designWidth / scene.canvas.designHeight, chrome: STAGE_CHROME.editor + 48 + 2 * PASTEBOARD, extra: 2 * PASTEBOARD, active: active && !!derived, reserve, reserveH });
 
   // Danh sách lớp: trên cùng trước (zIndex giảm dần; cùng zIndex thì đứng sau trong tài liệu được vẽ sau, nên đứng trước ở đây).
   const order = useMemo(() => layerOrder(scene), [scene]);

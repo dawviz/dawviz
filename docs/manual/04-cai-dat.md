@@ -16,6 +16,8 @@ Hai mục này chỉ đổi giao diện của ứng dụng. Màu trong video do 
 
 **Chỉnh sửa: giữ cỡ khung khi kéo rộng bảng thuộc tính:** bật (mặc định) thì kéo rộng bảng Thuộc tính ở thẻ Chỉnh sửa không làm khung nhỏ lại; phần vượt ra ngoài thì cuộn ngang ở vùng giữa. Tắt thì khung thu nhỏ theo chỗ còn lại.
 
+**Chỉnh sửa: giữ cỡ khung khi kéo cao timeline và keyframe:** bật thì kéo cao Timeline hoặc bảng keyframe ở thẻ Chỉnh sửa không làm khung nhỏ lại; phần vượt ra ngoài thì cuộn dọc ở vùng sân khấu. Tắt (mặc định) thì khung thu nhỏ theo chỗ còn lại. Hai ô giữ cỡ khung bật tắt độc lập. (0.15.0)
+
 ## Độ trễ thiết bị
 
 Tiếng đi qua loa hoặc tai nghe luôn chậm hơn một chút, và trình duyệt chỉ đoán được độ chậm đó. Nếu hình trong Xem trước lệch tiếng (hay gặp với tai nghe không dây), hãy đo độ lệch của thiết bị bạn đang dùng.

@@ -2,9 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  DEFAULT_NOTATION, auraAt, barsAfter, barsOf, buildBarGrid, eraseAt, erasePicked, itemSpanX, writeAt, drawPrimitives, estimateKey, keyName, layoutFrame, notationInkFor, notationPrims, pageIndexAt, quantize, renderFrame, roughPathData,
+  DEFAULT_NOTATION, auraAt, ringAt, barsAfter, barsOf, buildBarGrid, eraseAt, erasePicked, itemSpanX, writeAt, drawPrimitives, estimateKey, keyName, layoutFrame, notationInkFor, notationPrims, pageIndexAt, quantize, renderFrame, roughPathData,
   sanitizeScene, SCENE_SCHEMA_VERSION, spellingTable, systemX, validateScore, vexKey, zoomAt,
-  type ASTNote, type NotationLayout, type NotationProps, type PathPrim, type TempoPoint,
+  type ASTNote, type NotationLayout, type NotationProps, type PathPrim, type RectPrim, type TempoPoint,
 } from '../src/index.ts';
 import { derivedOf, recCtx, synthAst } from './helpers.ts';
 
@@ -375,4 +375,27 @@ test('Cuộn: systemXSmooth liên tục, khớp systemX trên đoạn đều; fi
   assert.ok(y0 <= -50 && y1 >= 260);
   const f = notationFit(lay, 1000, 155, 200, 'CENTER');
   assert.ok(f.ty + y0 * f.s >= -0.01 && f.ty + y1 * f.s <= 155.01, 'mọi nét nằm trong chiều cao widget');
+});
+
+test('vòng nốt: ring=false giữ nguyên chuỗi primitive; bật thì tối đa một vòng mỗi chủ, nở ease-out và tắt trong ringMs, tất định', () => {
+  const L = fakeLayout(), off = P({ pageFadeMs: 0 }), on = P({ pageFadeMs: 0, ring: true, ringSize: 3, ringMs: 500, ringAlpha: 0.8, ringWidth: 2, ringColor: '' });
+  const rects = (a: ReturnType<typeof notationPrims>) => a.filter((x) => x.kind === 'rect');
+  for (const t of [0, 0.05, 0.3, 0.9, 1.5, 2.4]) {
+    const base = notationPrims(L, off, 1000, 200, t, () => undefined), withRing = notationPrims(L, on, 1000, 200, t, () => undefined);
+    assert.deepEqual(withRing.filter((x) => x.kind !== 'rect'), base.filter((x) => x.kind !== 'rect'), 'vòng chỉ thêm primitive, không đổi phần còn lại');
+    assert.ok(rects(withRing).length <= 1, 'tối đa một vòng mỗi nốt đang vang');
+    assert.deepEqual(withRing, notationPrims(L, on, 1000, 200, t, () => undefined), 'tất định');
+  }
+  assert.equal(rects(notationPrims(L, off, 1000, 200, 0.05, () => undefined)).length, 0);
+  const at = (t: number) => rects(notationPrims(L, on, 1000, 200, t, () => undefined))[0] as RectPrim | undefined;
+  const a = at(0.05)!, b = at(0.25)!;
+  assert.ok(a && b && b.w > a.w && b.alpha < a.alpha, 'nở ra và mờ dần');
+  assert.equal(a.fill, '#00000000'); assert.equal(a.stroke, DEFAULT_NOTATION.activeColor); assert.equal(a.strokeWidth, 2);
+  assert.equal(a.radius, a.w / 2);
+  assert.ok(Math.abs(a.x + a.w / 2 - (b.x + b.w / 2)) < 1e-9 && Math.abs(a.y + a.h / 2 - (b.y + b.h / 2)) < 1e-9, 'tâm cố định tại nốt, chỉ bán kính đổi');
+  assert.equal(at(0.6), undefined, 'hết ringMs thì không còn vòng');
+  assert.equal(ringAt(on, -0.1), null); assert.equal(ringAt(P({ ring: false }), 0.1), null);
+  assert.ok(Math.abs(ringAt(on, 0)!.mult - 1) < 1e-9 && ringAt(on, 0.499)!.mult > 2.99);
+  const colored = rects(notationPrims(L, P({ pageFadeMs: 0, ring: true, ringColor: '#123456' }), 1000, 200, 0.05, () => undefined))[0] as RectPrim;
+  assert.equal(colored.stroke, '#123456');
 });

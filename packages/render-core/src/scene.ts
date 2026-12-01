@@ -1007,6 +1007,8 @@ const HUD_SANITIZERS = {
       staticOpacity: S.num(P.staticOpacity, d.staticOpacity, 0, 1, `${p}.staticOpacity`), opacity: S.num(P.opacity, d.opacity, 0, 1, `${p}.opacity`),
       zoom: S.num(P.zoom, d.zoom, 1, 3, `${p}.zoom`), zoomMode: S.oneOf(P.zoomMode, ['PULSE', 'HOLD'] as const, d.zoomMode, `${p}.zoomMode`), zoomMs: S.num(P.zoomMs, d.zoomMs, 20, 3000, `${p}.zoomMs`),
       glow: S.num(P.glow, d.glow, 0, 1, `${p}.glow`), glowSize: S.num(P.glowSize, d.glowSize, 0, 20, `${p}.glowSize`), glowMode: S.oneOf(P.glowMode, ['HALO', 'SOFT'] as const, d.glowMode, `${p}.glowMode`),
+      ring: S.bool(P.ring, d.ring, `${p}.ring`), ringColor: S.str(P.ringColor, d.ringColor, `${p}.ringColor`, (s) => s === '' || HEX.test(s)), ringSize: S.num(P.ringSize, d.ringSize, 1, 6, `${p}.ringSize`),
+      ringMs: S.num(P.ringMs, d.ringMs, 50, 3000, `${p}.ringMs`), ringWidth: S.num(P.ringWidth, d.ringWidth, 0.5, 6, `${p}.ringWidth`), ringAlpha: S.num(P.ringAlpha, d.ringAlpha, 0, 1, `${p}.ringAlpha`),
       playhead: S.oneOf(P.playhead, ['NONE', 'LINE'] as const, d.playhead, `${p}.playhead`), playheadColor: col(P.playheadColor, d.playheadColor, `${p}.playheadColor`), playheadWidth: S.num(P.playheadWidth, d.playheadWidth, 0, 40, `${p}.playheadWidth`),
       rough: S.num(P.rough, d.rough, 0, 6, `${p}.rough`), boilFps: S.num(P.boilFps, d.boilFps, 0, 24, `${p}.boilFps`), seed: int(P.seed, d.seed, 0, 999999, `${p}.seed`),
       align: S.oneOf(P.align, ['TOP', 'CENTER'] as const, d.align, `${p}.align`), pageFadeMs: S.num(P.pageFadeMs, d.pageFadeMs, 0, 2000, `${p}.pageFadeMs`),

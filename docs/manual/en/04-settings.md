@@ -16,6 +16,8 @@ These change the app only. The colours in the video come from the video style.
 
 **Editor: keep the frame size when the properties panel is widened:** on (default), widening the Properties panel in the Editor tab does not shrink the frame; what no longer fits scrolls sideways in the middle area. Off makes the frame shrink to the space left.
 
+**Editor: keep the frame size when the timeline and keyframe panel are made taller:** on, making the Timeline or the keyframe panel in the Editor tab taller does not shrink the frame; what no longer fits scrolls vertically in the stage area. Off (default) makes the frame shrink to the space left. The two keep-frame-size boxes are independent. (0.15.0)
+
 ## Device latency
 
 Sound always reaches you a little late through speakers or headphones, and the browser can only guess how late. If the picture in Preview doesn't line up with the sound (common with wireless headphones), measure the offset of the device you are using.

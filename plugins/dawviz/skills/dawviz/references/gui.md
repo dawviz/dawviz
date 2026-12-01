@@ -27,6 +27,7 @@ The right-hand panel of Preview and Editor starts with **Find a setting… / Tì
 ## Editor tab
 
 - Frame in the middle (drag widgets; arrows nudge), **Widget properties / Thuộc tính widget** on the right (`editor-props`), **Timeline & keyframes / Timeline và keyframe** under the frame (`timeline-panel`, breadcrumb `timeline-crumbs`).
+- Settings > Stage: checkboxes `proof-toggle`, `hold-stage-toggle` (keep frame size when the properties panel is widened, default on), `hold-stage-timeline-toggle` (keep frame size when the timeline / keyframe panel is made taller; stage area scrolls vertically, default off). UI-only prefs, not in presets.
 - Frame size (Advanced, nothing selected; like After Effects Composition Settings): **Size / Cỡ** preset list `frame-preset` (shows `custom` when no preset matches), `frame-width`, `frame-height`, **Lock ratio / Khoá tỉ lệ** `frame-lock` (UI-only, default on), **Swap landscape / portrait** `frame-swap`, reduced ratio text `frame-ratio`. Each action is one Undo step.
 - Piano Roll Page mode (Style panel, `PIANO_ROLL` selected, **Scroll mode / Cách nốt chạy** = Page): **Show notes ahead / Hiện nốt trước** slider `st-reveal`; tick box **Fade in as it nears / Đậm dần khi tới gần** `st-reveal-fade` (only visible when Show notes ahead > 0; one Undo step; property `revealFade`).
 - Timeline level 1 (`layer-timeline`): layer column (`layers`, one `li[data-layer=<id>]` per layer) and bars (`[data-clip-of=<id>]`).

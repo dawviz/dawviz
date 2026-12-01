@@ -20,6 +20,8 @@ export interface NotationOwner {
   rest?: boolean;
   /** Tâm phóng to (đơn vị trang). */
   cx: number; cy: number;
+  /** Tâm đầu nốt (đơn vị trang; hợp âm = giữa các đầu) cho vòng nốt; vắng thì dùng (cx, cy). */
+  hx?: number; hy?: number;
   /** Chỉ số track (ProjectTrack.index) của nốt đầu tiên: cho màu theo track. */
   track: number;
 }
