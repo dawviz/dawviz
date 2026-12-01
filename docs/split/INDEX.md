@@ -89,7 +89,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [REQ-GRAPHICS-11: Hạt không trạng thái](SRS/req-graphics-11-hat-khong-trang-thai.md) · 1821 ký tự
 - [REQ-GRAPHICS-12: Storyboard, hiệu ứng và chữ động](SRS/req-graphics-12-storyboard-hieu-ung-va-chu-dong.md) · 529 ký tự
 - [REQ-GRAPHICS-13: Biểu thức thuộc tính](SRS/req-graphics-13-bieu-thuc-thuoc-tinh.md) · 339 ký tự
-- [REQ-GRAPHICS-14: Khoảng hiển thị theo thời gian và theo track](SRS/req-graphics-14-khoang-hien-thi-theo-thoi-gian-v.md) · 1626 ký tự
+- [REQ-GRAPHICS-14: Khoảng hiển thị theo thời gian và theo track](SRS/req-graphics-14-khoang-hien-thi-theo-thoi-gian-v.md) · 1953 ký tự
 - [REQ-GRAPHICS-15: Không gian 2.5D: xoay X/Y/Z và camera phối cảnh (D-47), bản 1.1](SRS/req-graphics-15-khong-gian-2-5d-xoay-x-y-z-va-ca.md) · 1874 ký tự
 - [REQ-STORAGE-05: Tài nguyên của phiên](SRS/req-storage-05-tai-nguyen-cua-phien.md) · 1476 ký tự
 - [REQ-STORAGE-06: Preset mới và chia sẻ](SRS/req-storage-06-preset-moi-va-chia-se.md) · 1045 ký tự

@@ -681,6 +681,7 @@ export function App() {
     motion: (id, v, key) => erun((d) => Cmds.setWidgetMotion(d, id, v, key)),
     visibility: (id, v, key) => erun((d) => Cmds.setWidgetVisibility(d, id, v, key)),
     phases: (list, key) => run((d) => Cmds.setPhases(d, list, key)),
+    trackRanges: (id, ranges) => erun((d) => Cmds.setWidgetTrackRanges(d, id, ranges)),
     tonic: (t) => run((d) => Cmds.setTonic(d, t)),
     noteNaming: (n) => run((d) => Cmds.setNoteNaming(d, n)),
     background: { pick: (f) => void onBackground(f), remove: dropBackground, spec: (p) => run((d) => Cmds.setBackgroundSpec(d, p)) },

@@ -4227,6 +4227,7 @@ const removeTrackRange = (ranges: readonly TrackRange[], i: number) =>
 function setTrackRangeTime(ranges: readonly TrackRange[], i: number, edge: 'from' | 'to', v: number | null): TrackRange[] | null   // Đổi một mốc của đoạn `i`. `to` = null: tới hết bài. Mốc không hợp lệ (âm, hoặc to ≤ from) trả null (giữ nguyê…
 function toggleTrackRangeTrack(ranges: readonly TrackRange[], i: number, trackIndex: number): TrackRange[] | null   // Bật/tắt một track trong đoạn `i`.
 function trackRangesOverlap(ranges: readonly TrackRange[]): boolean   // Có hai đoạn chồng nhau không (đoạn bắt đầu trước thắng, đoạn sau bị che một phần) — dùng để báo cho người dùn…
+function dragTrackRangeEdge(ranges: readonly TrackRange[], i: number, edge: 'from' | 'to', t: number): TrackRange[] | null   // Kéo một mốc của đoạn `i` trên timeline (T-52): đổi `from` hoặc `to` thành `t` mà KHÔNG sắp lại (chỉ số đoạn g…
 ```
 
 #### `apps/web/src/lib/transportKeys.ts`
@@ -4648,4 +4649,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2120 ký hiệu công khai -->
+<!-- 11 thư mục src, 2121 ký hiệu công khai -->

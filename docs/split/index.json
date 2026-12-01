@@ -525,7 +525,7 @@
   },
   "SRS.md": {
    "title": "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)",
-   "sha1": "fa9497d960",
+   "sha1": "592ad6bde7",
    "chunks": [
     {
      "n": 0,
@@ -2195,7 +2195,7 @@
       "3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40)",
       "REQ-GRAPHICS-14: Khoảng hiển thị theo thời gian và theo track"
      ],
-     "chars": 1626,
+     "chars": 1953,
      "lines": [
       939,
       945

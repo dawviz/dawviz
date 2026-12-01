@@ -6,7 +6,7 @@
 // Khoá là trạng thái của phiên chỉnh sửa (không vào preset video, không vào lịch sử); ẩn/hiện, vị trí, cỡ, góc, neo, thứ tự lớp
 // và bắt dính đều là lệnh hoàn tác được (lib/commands.ts).
 import { Suspense, lazy, useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { ADDABLE_WIDGETS, BLEND_MODES, MATTE_MODES, matteCandidates, type BlendMode, type MatteMode, type WidgetMatte, COMP_SEP, IDENTITY_TIME, buildHud, chordTimeline, MAX_COMP_DEPTH, MAX_COMPS, MAX_FLAT_WIDGETS, canPlaceComp, compOf, newCompId, resolveCompPath, isKeyAnim, defaultScene, normalizeAngle, rotateGroup, type Animation, type Derived, type NoteNaming, type WidgetMotion, type Phase, type SceneDocument, type UnifiedProjectAST, type WidgetLayout, type WidgetSpec, type WidgetType, type WidgetVisibility, type BackgroundImageSpec } from '@dawviz/render-core';
+import { ADDABLE_WIDGETS, BLEND_MODES, MATTE_MODES, matteCandidates, type BlendMode, type MatteMode, type WidgetMatte, COMP_SEP, IDENTITY_TIME, buildHud, chordTimeline, MAX_COMP_DEPTH, MAX_COMPS, MAX_FLAT_WIDGETS, canPlaceComp, compOf, newCompId, resolveCompPath, isKeyAnim, defaultScene, normalizeAngle, rotateGroup, type Animation, type Derived, type NoteNaming, type WidgetMotion, type Phase, type TrackRange, type SceneDocument, type UnifiedProjectAST, type WidgetLayout, type WidgetSpec, type WidgetType, type WidgetVisibility, type BackgroundImageSpec } from '@dawviz/render-core';
 import { startPaintDrag } from '../lib/paintDrag.ts';
 import { GestureContext } from '../lib/storeReact.ts';
 import { useI18n } from '../i18n/I18nProvider.tsx';
@@ -102,6 +102,8 @@ export interface EditorActions {
   animEdit(edits: Record<string, AnimEdit>, key?: string): void;
   /** Phase của bài (đã sắp theo thời điểm bắt đầu). */
   phases(list: Phase[], key?: string): void;
+  /** Đoạn đổi tập track của widget (T-52), kéo mép đoạn trên timeline. */
+  trackRanges(id: string, ranges: TrackRange[]): void;
   /** Nốt chủ của bài (0 = C … 11 = B); null = chưa đặt. */
   tonic(t: number | null): void;
   noteNaming(n: NoteNaming | null): void;
@@ -549,7 +551,7 @@ export function Editor({ proof = true, holdStage = true, styleName, scene, root,
         <TimelinePanel open={r.open.timeline} onOpen={(o) => panels.setOpen('timeline', o)} toggleHint={(open) => keyHint(i18n.t(open ? 'web.panel.collapse' : 'web.panel.open', { name: i18n.t('web.timeline.title') }), 'Ctrl+J')}
           crumbs={crumbs} keys={keysOpen} hasProject={!!ast} selectedCount={live.length} hasWidget={!!single} view={tlView} onView={setTlView} note={tlNote} onNote={() => setTlNote('')}>
           {!keysOpen && ast && (
-            <LayerTimeline scene={scene} order={order} duration={duration} tempoMap={ast.tempoMap} playback={playback} phases={root.phases ?? []} onPhases={actions.phases}
+            <LayerTimeline scene={scene} order={order} duration={duration} tempoMap={ast.tempoMap} playback={playback} phases={root.phases ?? []} onPhases={actions.phases} onTrackRanges={actions.trackRanges}
               selected={live} onSelect={setSelected} locked={locked} onLock={toggleLock} onLockAll={lockAll} name={name} onVisible={actions.visible} onAllVisible={actions.allVisible} onPaint={paintLayers}
               onMoveLayer={move} onLayers={(kind, next, key) => actions.layers(kind, next, key)} onOpenKeys={openKeys} onOpenComp={openComp} onSplit={splitSel} onPrecompose={precomposeSel}
               bounds={bounds} music={music} markers={ast.meta.markers} trackLocks={trackLocks} onLockTrack={onLockTrack} trackEdit={trackEdit} tree={r.tree} onTree={(v) => panels.resize('tree', v)} onTreeReset={() => panels.reset('tree')} gesture={gestureCtx} addMenu={<AddMenu onAdd={addWidget} onText={() => setTextDlg(true)} onPsd={setPsdFile} />}

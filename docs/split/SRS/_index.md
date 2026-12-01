@@ -1,6 +1,6 @@
 # Chỉ mục SRS.md — ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)
 
-nguồn: `SRS.md` (sha1 fa9497d960)
+nguồn: `SRS.md` (sha1 592ad6bde7)
 
 | # | Mục | File | Ký tự | ID |
 |---|---|---|---|---|
@@ -72,7 +72,7 @@ nguồn: `SRS.md` (sha1 fa9497d960)
 | 65 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40) > REQ-GRAPHICS-11: Hạt không trạng thái | [req-graphics-11-hat-khong-trang-thai.md](req-graphics-11-hat-khong-trang-thai.md) | 1821 | REQ-GRAPHICS-11 |
 | 66 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40) > REQ-GRAPHICS-12: Storyboard, hiệu ứng và chữ động | [req-graphics-12-storyboard-hieu-ung-va-chu-dong.md](req-graphics-12-storyboard-hieu-ung-va-chu-dong.md) | 529 | REQ-GRAPHICS-12 |
 | 67 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40) > REQ-GRAPHICS-13: Biểu thức thuộc tính | [req-graphics-13-bieu-thuc-thuoc-tinh.md](req-graphics-13-bieu-thuc-thuoc-tinh.md) | 339 | REQ-GRAPHICS-13 |
-| 68 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40) > REQ-GRAPHICS-14: Khoảng hiển thị theo thời gian và theo track | [req-graphics-14-khoang-hien-thi-theo-thoi-gian-v.md](req-graphics-14-khoang-hien-thi-theo-thoi-gian-v.md) | 1626 | P-04, P-09, P-10, REQ-GRAPHICS-09, REQ-GRAPHICS-14, REQ-UI-03… |
+| 68 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40) > REQ-GRAPHICS-14: Khoảng hiển thị theo thời gian và theo track | [req-graphics-14-khoang-hien-thi-theo-thoi-gian-v.md](req-graphics-14-khoang-hien-thi-theo-thoi-gian-v.md) | 1953 | P-04, P-09, P-10, REQ-GRAPHICS-09, REQ-GRAPHICS-14, REQ-UI-03… |
 | 69 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40) > REQ-GRAPHICS-15: Không gian 2.5D: xoay X/Y/Z và camera phối cảnh (D-47), bản 1.1 | [req-graphics-15-khong-gian-2-5d-xoay-x-y-z-va-ca.md](req-graphics-15-khong-gian-2-5d-xoay-x-y-z-va-ca.md) | 1874 | D-47, REQ-GRAPHICS-05, REQ-GRAPHICS-09, REQ-GRAPHICS-15 |
 | 70 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40) > REQ-STORAGE-05: Tài nguyên của phiên | [req-storage-05-tai-nguyen-cua-phien.md](req-storage-05-tai-nguyen-cua-phien.md) | 1476 | ERR_ASSET_DECODE, ERR_ASSET_SESSION_FULL, ERR_ASSET_TOO_LARGE, ERR_ASSET_UNSAFE, ERR_ASSET_UNSUPPORTED, REQ-STORAGE-05… |
 | 71 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40) > REQ-STORAGE-06: Preset mới và chia sẻ | [req-storage-06-preset-moi-va-chia-se.md](req-storage-06-preset-moi-va-chia-se.md) | 1045 | D-14, D-43, REQ-STORAGE-04, REQ-STORAGE-06 |
