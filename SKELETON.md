@@ -452,6 +452,7 @@ dawviz/
 │  │  │  ├─ background.test.ts
 │  │  │  ├─ barpages.test.ts
 │  │  │  ├─ blend.test.ts
+│  │  │  ├─ bounce.test.ts
 │  │  │  ├─ camera.test.ts
 │  │  │  ├─ color.test.ts
 │  │  │  ├─ comp.test.ts
@@ -4751,6 +4752,7 @@ type SpectrumOut
 - `packages/render-core/test/background.test.ts`
 - `packages/render-core/test/barpages.test.ts`
 - `packages/render-core/test/blend.test.ts`
+- `packages/render-core/test/bounce.test.ts`
 - `packages/render-core/test/camera.test.ts`
 - `packages/render-core/test/color.test.ts`
 - `packages/render-core/test/comp.test.ts`

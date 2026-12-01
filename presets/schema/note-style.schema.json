@@ -93,6 +93,18 @@
         "borderColor": {
           "type": "string",
           "pattern": "^(#[0-9a-fA-F]{6})?$"
+        },
+        "bounceAmount": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 40,
+          "description": "(0.15.0) Nảy nhẹ khi nốt bắt đầu: nốt tụt xuống ngần này pt (khung thiết kế) rồi hồi về. 0 = tắt (mặc định)."
+        },
+        "bounceMs": {
+          "type": "number",
+          "minimum": 50,
+          "maximum": 2000,
+          "description": "(0.15.0) Thời gian nảy, mili giây (mặc định 450): tụt nhanh ở ~25% đầu rồi chậm về chỗ cũ."
         }
       }
     }

@@ -27,6 +27,9 @@ export interface NoteStyle {
   glowInvert: boolean;      // đảo chiều nguồn
   glowRelease: number;      // giây, phát sáng tắt dần sau khi nốt kết thúc (0 = tắt ngay)
   borderWidth: number;      // px; 0 = không viền
+  /** (0.15.0) Nảy nhẹ khi nốt bắt đầu: thanh nốt tụt xuống `bounceAmount` (pt khung thiết kế, 0 = tắt) rồi hồi về chỗ cũ trong `bounceMs`. Chỉ đổi y (khung ngang), thuần theo t − start. */
+  bounceAmount: number;     // 0..40
+  bounceMs: number;         // 50..2000
   borderColor: string;      // '' = tự lấy màu nốt sáng hơn
   // Màu theo trạng thái nốt (REQ-GRAPHICS-07, T-69). null = giữ hành vi cũ (màu theo colorMode, trạng thái chỉ đổi độ đục).
   playedColor: string | null;   // nốt đã phát: end ≤ t
@@ -84,7 +87,7 @@ export const DEFAULT_ROLL_GRID: Readonly<RollGrid> = Object.freeze({ bars: false
 
 export const DEFAULT_NOTE_STYLE: Readonly<NoteStyle> = Object.freeze({
   colorMode: 'track', customColor: '#7cc4ff', opacity: 1, inactiveOpacity: 0.85, cornerRadius: 3, heightScale: 0.8,
-  glow: 0.5, glowRadius: 12, glowActiveOnly: true, borderWidth: 0, borderColor: '',
+  glow: 0.5, glowRadius: 12, glowActiveOnly: true, borderWidth: 0, borderColor: '', bounceAmount: 0, bounceMs: 450,
   glowMode: 'uniform', glowSource: 'velocity', glowPanMode: 'lr', glowLane: 'volume', glowMin: 0.15, glowMax: 1, glowInvert: false, glowRelease: 0,
   playedColor: null, activeColor: null, upcomingColor: null, gradientFrom: '', gradientTo: '',
 });
@@ -115,6 +118,7 @@ export function sanitizeStyle(s: NoteStyle): NoteStyle {
     cornerRadius: clamp(s.cornerRadius, 0, 999), heightScale: clamp(s.heightScale, 0.1, 1.5),
     glow: clamp(s.glow, 0, 1), glowRadius: clamp(s.glowRadius, 0, 64), glowActiveOnly: !!s.glowActiveOnly,
     borderWidth: clamp(s.borderWidth, 0, 8), borderColor: isHexColor(s.borderColor) ? s.borderColor : '',
+    bounceAmount: clamp(num(s.bounceAmount, 0), 0, 40), bounceMs: clamp(num(s.bounceMs, 450), 50, 2000),
     glowMode: s.glowMode === 'dynamic' ? 'dynamic' : 'uniform',
     glowSource: GLOW_SOURCES.includes(s.glowSource) ? s.glowSource : DEFAULT_NOTE_STYLE.glowSource,
     glowPanMode: s.glowPanMode === 'spread' ? 'spread' : 'lr',

@@ -108,6 +108,8 @@ export interface PianoRollProps {
   pageBars: number;
   /** Chế độ trang: chỉ hiện nốt sắp tới trong ngần này giây tính từ vạch phát (nốt đã phát vẫn ở lại tới hết trang). 0 = hiện cả trang. */
   revealAhead: number;
+  /** (0.15.0) Chế độ trang với `revealAhead` > 0: nốt sắp tới đậm dần (từ màu "sắp tới" sang màu "đang phát") khi vạch phát tới gần. Mặc định tắt. */
+  revealFade: boolean;
   /** Chuyển cảnh nốt (T-18): tên template trong NOTE_TRANSITIONS; `none` = Piano Roll thường. */
   transition: string;
   noteStyle: StyleConfig;
@@ -179,7 +181,7 @@ export const flowAngleOf = (deg: number): number => { if (!Number.isFinite(deg))
 
 export const DEFAULT_PIANO_ROLL: Readonly<PianoRollProps> = Object.freeze({
   orientation: 'HORIZONTAL', pitchRangeMode: 'CUSTOM', pitchMin: 21, pitchMax: 108, // mặc định hiện đủ 88 phím (A0–C8); FIT_CONTENT là lựa chọn
-  lookaheadSeconds: 3, playheadPositionRatio: 0.3, visibleSeconds: 3 / 0.7, scrollMode: 'SCROLL', pageUnit: 'SECONDS', pageBars: 4, revealAhead: 0, transition: 'none',
+  lookaheadSeconds: 3, playheadPositionRatio: 0.3, visibleSeconds: 3 / 0.7, scrollMode: 'SCROLL', pageUnit: 'SECONDS', pageBars: 4, revealAhead: 0, revealFade: false, transition: 'none',
   noteStyle: { base: { ...DEFAULT_NOTE_STYLE }, tracks: {} }, keyboard: { ...DEFAULT_KEYBOARD_STYLE, width: 96 }, // 96 pt ≈ 5% bề rộng 1920
   playheadColor: '#ffffff', playheadWidth: 2, playheadVisible: true,
   flowAngle: 0, flowMirror: false, labelsUpright: true,
@@ -512,6 +514,7 @@ export function sanitizeScene(input: unknown, opts: { fonts?: readonly string[] 
         pageUnit: oneOf(P.pageUnit, ['SECONDS', 'BARS'] as const, d.pageUnit, `${p}.properties.pageUnit`),
         pageBars: Math.round(num(P.pageBars, d.pageBars, 1, 32, `${p}.properties.pageBars`)),
         revealAhead: num(P.revealAhead, d.revealAhead, 0, 30, `${p}.properties.revealAhead`),
+        revealFade: bool(P.revealFade, d.revealFade, `${p}.properties.revealFade`),
         transition: oneOf(P.transition, NOTE_TRANSITION_NAMES as readonly string[], d.transition, `${p}.properties.transition`),
         noteStyle: { base: sanitizeStyle(nsBase), tracks },
         keyboard: {

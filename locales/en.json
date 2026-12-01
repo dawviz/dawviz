@@ -172,6 +172,8 @@
   "web.style.opacity": "Opacity",
   "web.style.inactiveOpacity": "Idle opacity",
   "web.style.heightScale": "Note thickness",
+  "web.style.bounceAmount": "Note bounce (pt)",
+  "web.style.bounceMs": "Bounce time (ms)",
   "web.style.cornerRadius": "Corner radius",
   "web.style.glow": "Glow",
   "web.style.glowRadius": "Glow size",

@@ -14,7 +14,7 @@ import type { PitchRange } from '../lib/commands.ts';
 
 const MODES: ColorMode[] = ['track', 'custom', 'pitch', 'velocity'];
 /** Trường chỉ có ở Nâng cao (REQ-UI-13). Dùng để biết phần nâng cao đang khác mặc định hay không. */
-export const ADVANCED_STYLE_KEYS: readonly (keyof NoteStyle)[] = ['inactiveOpacity', 'glowRadius', 'borderWidth', 'glowActiveOnly', 'glowMin', 'glowMax', 'glowInvert', 'glowRelease', 'glowLane', 'glowPanMode'];
+export const ADVANCED_STYLE_KEYS: readonly (keyof NoteStyle)[] = ['inactiveOpacity', 'glowRadius', 'borderWidth', 'bounceAmount', 'bounceMs', 'glowActiveOnly', 'glowMin', 'glowMax', 'glowInvert', 'glowRelease', 'glowLane', 'glowPanMode'];
 // Cùng lưới với dòng số (SliderField): nhãn | điều khiển | ô ↺, để cột ↺ thẳng hàng ở mọi dòng.
 const row = 'grid grid-cols-[minmax(0,1fr)_minmax(0,9.5rem)_1.5rem] items-center gap-2 text-xs text-muted';
 
@@ -57,6 +57,8 @@ export function StylePanel({ style, keyboard, onStyle, onKeyboard, lanes = [], l
       <Slider id="st-height" label={i18n.t('web.style.heightScale')} value={b.heightScale} min={0.1} max={1.5} step={0.05} reset={ref('heightScale')} onChange={(v) => set({ heightScale: v })} />
       <Slider id="st-radius" label={i18n.t('web.style.cornerRadius')} value={b.cornerRadius} min={0} max={20} hardMax={999} step={1} reset={ref('cornerRadius')} onChange={(v) => set({ cornerRadius: v })} />
       {advanced && <Slider id="st-border" label={i18n.t('web.style.borderWidth')} value={b.borderWidth} min={0} max={6} hardMax={8} step={0.5} reset={ref('borderWidth')} onChange={(v) => set({ borderWidth: v })} />}
+      {advanced && <Slider id="st-bounce" label={i18n.t('web.style.bounceAmount')} value={b.bounceAmount} min={0} max={40} step={1} reset={ref('bounceAmount')} onChange={(v) => set({ bounceAmount: v })} />}
+      {advanced && b.bounceAmount > 0 && <Slider id="st-bounce-ms" label={i18n.t('web.style.bounceMs')} value={b.bounceMs} min={50} max={2000} step={10} reset={ref('bounceMs')} onChange={(v) => set({ bounceMs: v })} />}
       {pitchRange && <PitchRangeRows {...pitchRange} />}
       <div className="border-t border-line" />
       <h3 className="pt-1 text-xs font-medium text-fg">{i18n.t('web.look.glow')}</h3>

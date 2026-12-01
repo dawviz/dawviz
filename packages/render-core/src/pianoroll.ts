@@ -5,7 +5,7 @@ import type { TempoPoint } from './types.ts';
 import { glowAmount } from './glow.ts';
 import { noteFxAt, applyNoteFx, type NoteTransitionSpec } from './noteTransition.ts';
 import type { RectPrim, TextPrim } from './prims.ts';
-import { resolveNoteStyle, noteColor, noteState, stateColor, shade, DEFAULT_KEYBOARD_STYLE, type StyleConfig, type KeyboardStyle } from './style.ts';
+import { resolveNoteStyle, mixHex, noteColor, noteState, stateColor, shade, DEFAULT_KEYBOARD_STYLE, type StyleConfig, type KeyboardStyle } from './style.ts';
 
 export interface PianoRollOptions {
   width: number; height: number;
@@ -19,6 +19,8 @@ export interface PianoRollOptions {
   pageStart?: number;
   /** Chế độ trang: chỉ hiện nốt đã phát hoặc sẽ bắt đầu trong `revealAhead` giây tới (nốt xa hơn chưa hiện). Vắng/0 = hiện cả trang. */
   revealAhead?: number;
+  /** Chế độ trang với `revealAhead`: nốt sắp tới trộn dần từ màu "sắp tới" sang màu "đang phát" khi vạch phát tới gần (xa nhất = màu sắp tới, tới nơi = màu đang phát). */
+  revealFade?: boolean;
   /** Chuyển cảnh nốt bốn pha (T-18). `beatPhase`: 0..1 trong nhịp tại t, cho pha kêu. Vắng = không biến đổi. */
   transition?: { spec: NoteTransitionSpec; beatPhase: number };
 }
@@ -45,8 +47,19 @@ export function layoutPianoRoll(index: TimelineIndex, tempoMap: TempoPoint[], t:
       const x = left + (s0 - t0) * pxPerSec, h = Math.max(1, rowH * st.heightScale);
       const active = n.startTimeSeconds <= t && t < n.endTimeSeconds;
       const color = stateColor(st, noteState(n.startTimeSeconds, n.endTimeSeconds, t), noteColor(st, ti.track.color, n.pitch, n.velocity, [o.pitchMin, o.pitchMax])), w = Math.max(1, (e0 - s0) * pxPerSec);
+      let color2 = color;
+      if (o.revealFade && paged && o.revealAhead && n.startTimeSeconds > t) { // nốt sắp tới đậm dần theo khoảng cách tới vạch phát
+        const k = Math.min(1, Math.max(0, 1 - (n.startTimeSeconds - t) / o.revealAhead));
+        color2 = mixHex(color, stateColor(st, 'active', noteColor(st, ti.track.color, n.pitch, n.velocity, [o.pitchMin, o.pitchMax])), k);
+      }
+      // Nảy nhẹ (0.15.0): ngay khi nốt bắt đầu tụt xuống bounceAmount (≈25% đầu của bounceMs, easeOut) rồi hồi về 0 (easeOut); amount = 0 không đổi gì.
+      let dy = 0;
+      if (st.bounceAmount > 0) {
+        const e = (t - n.startTimeSeconds) * 1000;
+        if (e >= 0 && e < st.bounceMs) { const u = e / st.bounceMs, d = 0.25; dy = st.bounceAmount * (u < d ? 1 - (1 - u / d) ** 2 : (1 - (u - d) / (1 - d)) ** 2); }
+      }
       const rect: NoteRect = {
-        id: n.id, trackId: ti.track.id, x, w, y: (o.pitchMax - n.pitch) * rowH + (rowH - h) / 2, h, color,
+        id: n.id, trackId: ti.track.id, x, w, y: (o.pitchMax - n.pitch) * rowH + (rowH - h) / 2 + dy, h, color: color2,
         brightness: trackBrightness(ti.track, tempoMap, Math.max(0, n.startTimeSeconds), cfg),
         active, velocity: n.velocity, pitch: n.pitch, start: n.startTimeSeconds, end: n.endTimeSeconds,
         opacity: st.opacity * (active ? 1 : st.inactiveOpacity), radius: Math.min(st.cornerRadius, h / 2, w / 2),
