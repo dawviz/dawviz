@@ -15,6 +15,7 @@ describe('LiveCanvas: watchdog Xem trước (T-30)', () => {
     now = 0; spent.ms = 0;
     vi.spyOn(performance, 'now').mockImplementation(() => now);
     HTMLCanvasElement.prototype.getContext = (() => ({})) as unknown as HTMLCanvasElement['getContext'];
+    Object.defineProperty(HTMLCanvasElement.prototype, 'clientWidth', { configurable: true, get: () => 320 }); // jsdom không bố cục: coi như đang hiện (canvas ẩn thì SceneCanvas không vẽ)
   });
   const mk = () => {
     let t = 0; const subs = new Set<() => void>(); const toggle = vi.fn();
@@ -40,5 +41,13 @@ describe('LiveCanvas: watchdog Xem trước (T-30)', () => {
     const { pb, tick, toggle } = mk();
     render(ui(pb)); spent.ms = 45; tick();
     expect(screen.queryByTestId('frame-timeout')).toBeNull(); expect(toggle).not.toHaveBeenCalled();
+  });
+  it('canvas đang ẩn (clientWidth 0, thẻ hidden): không vẽ khung nào', async () => {
+    Object.defineProperty(HTMLCanvasElement.prototype, 'clientWidth', { configurable: true, get: () => 0 });
+    const { renderFrame } = await import('@dawviz/render-core');
+    vi.mocked(renderFrame).mockClear();
+    const { pb, tick } = mk();
+    render(ui(pb)); tick(); tick();
+    expect(renderFrame).not.toHaveBeenCalled();
   });
 });
