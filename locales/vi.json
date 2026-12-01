@@ -1831,6 +1831,8 @@
   "web.nt.dx": "Dời ngang",
   "web.nt.dy": "Dời dọc",
   "web.nt.opacity": "Độ đục",
+  "web.nt.ripple": "Vòng gợn (0–1)",
+  "web.nt.glow": "Phát sáng (0–1)",
   "web.nt.rotate": "Xoay (độ)",
   "web.nt.reset": "Đặt lại",
   "web.ws.prFlowAngle": "Góc chảy nốt (°)",

@@ -1,0 +1,283 @@
+{
+  "schemaVersion": "0.15.0",
+  "presetName": "Note Motion Starter",
+  "author": "DAW Visualizer",
+  "license": "CC0-1.0",
+  "canvas": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080,
+    "backgroundColor": "#030504",
+    "backgroundImageData": null,
+    "snapping": {
+      "gridEnabled": true,
+      "gridSize": 8,
+      "smartGuidesEnabled": true
+    }
+  },
+  "widgets": [
+    {
+      "id": "bokeh",
+      "type": "PARTICLES",
+      "zIndex": 1,
+      "visible": true,
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 430,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "originX": "AMBIENT",
+        "rate": 40,
+        "life": 10,
+        "speed": 6,
+        "speedSpread": 1,
+        "angle": 0,
+        "spread": 360,
+        "gravity": 0,
+        "sizeStart": 16,
+        "sizeEnd": 16,
+        "sizeSpread": 0.9,
+        "shape": "BOKEH",
+        "colorMode": "SOLID",
+        "color": "#cfe6d8",
+        "opacity": 0.5,
+        "fade": true,
+        "glow": 0.8,
+        "seed": 4,
+        "maxParticles": 600
+      }
+    },
+    {
+      "id": "panel-l",
+      "type": "SHAPE",
+      "zIndex": 2,
+      "visible": true,
+      "layout": {
+        "x": 275,
+        "y": 395,
+        "width": 600,
+        "height": 330,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "kind": "RECT",
+        "fill": {
+          "color": "#0a1410",
+          "gradient": null
+        },
+        "stroke": {
+          "width": 0,
+          "color": "#000000"
+        }
+      },
+      "effects": {
+        "reflect": {
+          "opacity": 0.45,
+          "length": 0.8,
+          "gap": 0
+        }
+      }
+    },
+    {
+      "id": "panel-r",
+      "type": "SHAPE",
+      "zIndex": 2,
+      "visible": true,
+      "layout": {
+        "x": 1040,
+        "y": 395,
+        "width": 610,
+        "height": 330,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "kind": "RECT",
+        "fill": {
+          "color": "#0a1410",
+          "gradient": null
+        },
+        "stroke": {
+          "width": 0,
+          "color": "#000000"
+        }
+      },
+      "effects": {
+        "reflect": {
+          "opacity": 0.45,
+          "length": 0.8,
+          "gap": 0
+        }
+      }
+    },
+    {
+      "id": "scope",
+      "type": "VECTORSCOPE",
+      "zIndex": 3,
+      "visible": true,
+      "layout": {
+        "x": 275,
+        "y": 395,
+        "width": 600,
+        "height": 330,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "style": "LINE",
+        "trailMs": 140,
+        "gain": 5,
+        "color": "#b8f0ff",
+        "opacity": 1,
+        "lineWidth": 1.6,
+        "glow": 0.9,
+        "frame": false,
+        "crosshair": true
+      },
+      "effects": {
+        "reflect": {
+          "opacity": 0.5,
+          "length": 0.8,
+          "gap": 0
+        }
+      }
+    },
+    {
+      "id": "roll",
+      "type": "PIANO_ROLL",
+      "zIndex": 3,
+      "visible": true,
+      "layout": {
+        "x": 1040,
+        "y": 395,
+        "width": 610,
+        "height": 330,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "pitchRangeMode": "FIT_CONTENT",
+        "visibleSeconds": 10,
+        "playheadVisible": false,
+        "keyboard": {
+          "enabled": false
+        },
+        "noteStyle": {
+          "base": {
+            "colorMode": "custom",
+            "customColor": "#eef3ee",
+            "heightScale": 0.1,
+            "glow": 0.5,
+            "cornerRadius": 0,
+            "inactiveOpacity": 0.9,
+            "glowRadius": 14
+          }
+        },
+        "transition": "custom",
+        "transitionCustom": {
+          "name": "Note Motion Starter",
+          "license": "CC0-1.0",
+          "enter": {
+            "ms": 320,
+            "ease": {
+              "cubicBezier": [
+                0.2,
+                0.9,
+                0.3,
+                1.2
+              ]
+            },
+            "scaleX": 0.5,
+            "scaleY": 0.5,
+            "dx": 0,
+            "dy": 0,
+            "opacity": 0,
+            "rotate": 0,
+            "ripple": 0.4,
+            "glow": 0
+          },
+          "hit": {
+            "ms": 380,
+            "ease": {
+              "cubicBezier": [
+                0.1,
+                0.8,
+                0.2,
+                1
+              ]
+            },
+            "scaleX": 1,
+            "scaleY": 1.35,
+            "dx": 0,
+            "dy": 0,
+            "opacity": 1,
+            "rotate": 0,
+            "ripple": 0.8,
+            "glow": 0.7
+          },
+          "sustain": {
+            "ms": 0,
+            "ease": "linear",
+            "scaleX": 1,
+            "scaleY": 1.06,
+            "dx": 0,
+            "dy": 0,
+            "opacity": 1,
+            "rotate": 0,
+            "ripple": 0,
+            "glow": 0.2
+          },
+          "exit": {
+            "ms": 450,
+            "ease": "easeOutQuad",
+            "scaleX": 1,
+            "scaleY": 1,
+            "dx": 0,
+            "dy": 0,
+            "opacity": 0.1,
+            "rotate": 0,
+            "ripple": 0.3,
+            "glow": 0.3
+          }
+        }
+      },
+      "effects": {
+        "reflect": {
+          "opacity": 0.45,
+          "length": 0.8,
+          "gap": 0
+        }
+      }
+    }
+  ]
+}

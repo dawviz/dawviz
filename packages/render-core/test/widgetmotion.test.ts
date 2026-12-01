@@ -239,3 +239,30 @@ test('T-18 chuyển động nốt tự dựng: bộ đọc kẹp giá trị kèm
   assert.ok(rs.some((x) => (x.rotation ?? 0) > 40));
   function customToSpecOf(o: { hit: { ms: number; rotate: number } }) { return NOTE_TRANSITIONS.none && { ...NOTE_TRANSITIONS.none, hitSec: o.hit.ms / 1000, hit: { rot: o.hit.rotate }, hitEase: 'linear' as const }; }
 });
+
+test('T-18 chuyển động nốt tự dựng: kênh glow và ripple theo pha, easing đường cong riêng, tương thích bản cũ', async () => {
+  const { customToSpec, sanitizeCustomTransition, silentSanitizer, phaseRipplesAt, CUSTOM_NEUTRAL, DEFAULT_CUSTOM_TRANSITION } = await import('../src/index.ts');
+  const ph = (o: object) => ({ ms: 0, ease: 'linear', ...CUSTOM_NEUTRAL, ...o });
+  const c = { name: '', license: '', enter: ph({ ms: 400, ripple: 0.5 }), hit: ph({ ms: 200, glow: 0.8, ripple: 1, ease: { cubicBezier: [0, 0, 1, 1] } }), sustain: ph({ glow: 0.4, ripple: 1 }), exit: ph({ ms: 500, glow: 1, ripple: 0.2 }) };
+  const sp = customToSpec(c), at = (t: number, bp = 0) => noteFxAt(sp, 1, 2, t, bp).fx;
+  near(at(1).glow, 0.8); near(at(1.1).glow, 0.4); near(at(1.2).glow, 0); near(at(1.5, 0.25).glow, 0.4, 1e-9); near(at(2.25).glow, 0.5); near(at(3).glow, 1);
+  near(at(1.1).alpha, 1); // easing { cubicBezier: [0,0,1,1] } ≈ tuyến tính
+  // vòng gợn: enter trước nốt (từ đầu), hit từ đầu nốt, exit từ cuối nốt; sustain không có; ngoài khoảng thì không
+  assert.equal(phaseRipplesAt(sp, 1, 2, 0.5, 1).length, 0); assert.equal(phaseRipplesAt(sp, 1, 2, 0.8, 1).length, 1);
+  assert.equal(phaseRipplesAt(sp, 1, 2, 1.1, 1).length, 1); assert.equal(phaseRipplesAt(sp, 1, 2, 1.5, 1).length, 0);
+  const ex = phaseRipplesAt(sp, 1, 2, 2.25, 1); assert.equal(ex.length, 1); assert.equal(ex[0].from, 'end'); assert.ok(ex[0].r > 0.5 && ex[0].alpha > 0);
+  assert.deepEqual(phaseRipplesAt(sp, 1, 2, 1.1, 2), phaseRipplesAt(sp, 1, 2, 1.1, 2).map((x) => ({ ...x })));
+  assert.ok(phaseRipplesAt(sp, 1, 2, 1.1, 2)[0].r > phaseRipplesAt(sp, 1, 2, 1.1, 1)[0].r, 'bán kính theo chiều cao nốt');
+  assert.ok(!('ripples' in customToSpec({ ...c, enter: ph({ ms: 100 }), hit: ph({ ms: 0, ripple: 1 }), exit: ph({}) })), 'ms = 0 thì không có vòng gợn');
+  // bộ đọc: kẹp, bản cũ không có hai khoá thì là 0; cubicBezier giữ nguyên
+  const S = silentSanitizer();
+  const r = sanitizeCustomTransition(S, { hit: { ripple: 9, glow: -1, ease: { cubicBezier: [0.1, -0.5, 0.9, 1.5] } }, exit: { scaleX: 2 } }, 'p');
+  assert.equal(r.hit.ripple, 1); assert.equal(r.hit.glow, 0); assert.deepEqual(r.hit.ease, { cubicBezier: [0.1, -0.5, 0.9, 1.5] });
+  assert.equal(r.exit.ripple, 0); assert.equal(r.exit.glow, 0); assert.equal(DEFAULT_CUSTOM_TRANSITION.hit.glow, 0);
+  // Piano Roll: vòng gợn của pha hit xuất hiện trong khung vẽ khi nốt vừa chạm
+  const ast = synthAst({ duration: 20 }), n = ast.tracks[0].notes[0].startTimeSeconds;
+  const scene = (tc: object) => sanitizeScene({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [{ id: 'p', type: 'PIANO_ROLL', layout: { x: 0, y: 0, width: 600, height: 200 }, properties: { transition: 'custom', transitionCustom: tc, playheadPositionRatio: 0.5, keyboard: { enabled: false } } }] }).scene;
+  const rings = (tc: object, t: number) => layoutFrame(scene(tc), derivedOf(ast), ast, t)[0].prims.filter((p) => p.kind === 'rect' && p.fill === '#00000000') as RectPrim[];
+  assert.ok(rings({ ...c, hit: ph({ ms: 400, ripple: 1 }) }, n + 0.1).length > 0); assert.deepEqual(rings({ ...c, hit: ph({ ms: 400, ripple: 1 }) }, n + 0.1), rings({ ...c, hit: ph({ ms: 400, ripple: 1 }) }, n + 0.1));
+  assert.equal(rings({ ...c, enter: ph({}), hit: ph({ ms: 400 }), exit: ph({}) }, n + 0.1).length, 0, 'ripple = 0 thì không có vòng');
+});
