@@ -60,7 +60,7 @@
       }
     },
     {
-      "id": "snow",
+      "id": "stars",
       "type": "PARTICLES",
       "zIndex": 2,
       "visible": true,
@@ -78,26 +78,10 @@
       "trackMappingMode": "ALL",
       "assignedTrackIndices": [],
       "properties": {
-        "perNote": 5,
-        "velocityScale": false,
-        "life": 10,
-        "speed": 30,
-        "speedSpread": 1,
-        "angle": 90,
-        "spread": 360,
-        "gravity": 10,
-        "sizeStart": 5,
-        "sizeEnd": 4,
-        "shape": "CIRCLE",
-        "colorMode": "SOLID",
-        "color": "#ffffff",
-        "opacity": 0.8,
-        "fade": true,
-        "glow": 0,
-        "originX": "SPREAD",
-        "originY": 0,
-        "seed": 3,
-        "maxParticles": 600
+        "perNote": 5, "velocityScale": false, "life": 7.5, "speed": 0, "speedSpread": 0, "angle": 0, "spread": 0, "gravity": 0,
+        "sizeStart": 3.5, "sizeEnd": 3.5, "sizeSpread": 0.8, "twinkle": 0.6, "twinkleHz": 1.5, "fadeIn": 0.3,
+        "shape": "CIRCLE", "colorMode": "SOLID", "color": "#dbe8ff", "opacity": 1, "fade": true, "glow": 0.5,
+        "rate": 20, "originX": "AMBIENT", "originY": 0, "seed": 3, "maxParticles": 600
       }
     },
     {

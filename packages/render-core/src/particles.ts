@@ -18,10 +18,14 @@ export interface ParticleProps {
   /** Gia tốc dọc (pt/giây², dương = rơi xuống). */
   gravity: number;
   sizeStart: number; sizeEnd: number;
-  /** Hình hạt: đĩa đặc, vuông đặc, `RING` = vòng rỗng (nét ~12% cỡ), `BOKEH` = đĩa trong mờ đục ~35% kèm viền sáng (đèn nền mờ). */
-  shape: 'CIRCLE' | 'SQUARE' | 'RING' | 'BOKEH';
+  /** Hình hạt: đĩa đặc, vuông đặc, `RING` = vòng rỗng (nét ~12% cỡ), `BOKEH` = đĩa trong mờ đục ~35% kèm viền sáng (đèn nền mờ), `STAR` (0.15.0) = lấp lánh 4 cánh: hai nét mảnh vuông góc dài ~2,2× cỡ và một chấm giữa. */
+  shape: 'CIRCLE' | 'SQUARE' | 'RING' | 'BOKEH' | 'STAR';
   /** Cỡ ngẫu nhiên mỗi hạt: nhân thêm hệ số tất định trong [1 − sizeSpread, 1 + sizeSpread] (0–1; 0 = mọi hạt cùng cỡ). */
   sizeSpread: number;
+  /** Nhấp nháy (0.15.0; 0–1, 0 = tắt): độ đục nhân thêm 1 − twinkle·(0,5 − 0,5·sin(2π·(tuổi·tần số + pha))); tần số quanh `twinkleHz` (±30% tất định theo hạt), pha ngẫu nhiên tất định theo hạt. */
+  twinkle: number; twinkleHz: number;
+  /** Hạt nền: phần đầu đời lúc độ đục tăng sáng (0,05–0,9; mặc định 0,15 như trước đây). Chỉ dùng khi `fade` và `originX = AMBIENT`. */
+  fadeIn: number;
   /** Số hạt mỗi giây khi `originX = 'AMBIENT'` (0,5–200). */
   rate: number;
   colorMode: 'TRACK' | 'SOLID'; color: string;
@@ -35,7 +39,7 @@ export interface ParticleProps {
 }
 export const DEFAULT_PARTICLES: Readonly<ParticleProps> = Object.freeze({
   perNote: 6, velocityScale: true, life: 1.6, speed: 220, speedSpread: 0.5, angle: 0, spread: 60, gravity: 160, sizeStart: 8, sizeEnd: 2,
-  shape: 'CIRCLE', sizeSpread: 0, rate: 20, colorMode: 'TRACK', color: '#ffffff', opacity: 0.9, fade: true, glow: 0.3,
+  shape: 'CIRCLE', sizeSpread: 0, twinkle: 0, twinkleHz: 1.5, fadeIn: 0.15, rate: 20, colorMode: 'TRACK', color: '#ffffff', opacity: 0.9, fade: true, glow: 0.3,
   originX: 'PITCH', originY: 1, pitchMin: 21, pitchMax: 108, seed: 1, maxParticles: 1500,
 });
 
@@ -70,12 +74,24 @@ function pushParticle(out: RectPrim[], p: ParticleProps, px: number, py: number,
     const sw = Math.max(0.5, size * 0.06), d = size - sw;
     out.push({ kind: 'rect', x, y, w: size, h: size, fill, alpha: alpha * 0.35, radius: size / 2, glowColor: fill, glowBlur, stroke: '', strokeWidth: 0 });
     out.push({ kind: 'rect', x: x + sw / 2, y: y + sw / 2, w: d, h: d, fill: 'transparent', alpha, radius: d / 2, glowColor: fill, glowBlur: 0, stroke: fill, strokeWidth: sw });
+  } else if (p.shape === 'STAR') { // lấp lánh 4 cánh: nét ngang + nét dọc dài ~2,2× cỡ, mảnh, thêm chấm giữa
+    const len = size * 2.2, th = Math.max(0.5, size * 0.2), dot = size * 0.6;
+    out.push({ kind: 'rect', x: px - len / 2, y: py - th / 2, w: len, h: th, fill, alpha, radius: th / 2, glowColor: fill, glowBlur, stroke: '', strokeWidth: 0 });
+    out.push({ kind: 'rect', x: px - th / 2, y: py - len / 2, w: th, h: len, fill, alpha, radius: th / 2, glowColor: fill, glowBlur: 0, stroke: '', strokeWidth: 0 });
+    out.push({ kind: 'rect', x: px - dot / 2, y: py - dot / 2, w: dot, h: dot, fill, alpha, radius: dot / 2, glowColor: fill, glowBlur: 0, stroke: '', strokeWidth: 0 });
   } else {
     out.push({ kind: 'rect', x, y, w: size, h: size, fill, alpha, radius: p.shape === 'CIRCLE' ? size / 2 : 0, glowColor: fill, glowBlur, stroke: '', strokeWidth: 0 });
   }
 }
 /** Hệ số cỡ riêng của hạt (tất định); `sizeSpread = 0` thì luôn 1 và không đụng tới băm. */
 const sizeFactor = (p: ParticleProps, nid: number, k: number): number => (p.sizeSpread > 0 ? Math.max(0, 1 + (unit(p.seed, nid, k * 4 + 3) - 0.5) * 2 * p.sizeSpread) : 1);
+
+/** Hệ số nhấp nháy ∈ [1 − twinkle, 1] (tất định theo (seed, id, k, tuổi)); `twinkle = 0` thì luôn 1 và không đụng tới băm. Băm dùng khoá seed riêng nên không đổi các số ngẫu nhiên cũ. */
+const twinkleFactor = (p: ParticleProps, nid: number, k: number, age: number): number => {
+  if (!(p.twinkle > 0)) return 1;
+  const hz = Math.max(0.05, p.twinkleHz) * (0.7 + 0.6 * unit(p.seed + 7919, nid, k * 2)), ph = unit(p.seed + 7919, nid, k * 2 + 1);
+  return 1 - p.twinkle * (0.5 - 0.5 * Math.sin(2 * Math.PI * (age * hz + ph)));
+};
 
 /** Hạt nền: hạt thứ i (nguyên) sinh ở i / rate, sống khi tuổi ∈ [0, life); vị trí đầu băm từ (seed, i); độ đục dạng chuông theo tuổi khi `fade`. */
 function ambientPrims(p: ParticleProps, W: number, H: number, t: number, out: RectPrim[]): void {
@@ -87,7 +103,7 @@ function ambientPrims(p: ParticleProps, W: number, H: number, t: number, out: Re
     const age = t - i / rate, u = age / p.life;
     if (age < 0 || u >= 1) continue;
     const size = lerp(p.sizeStart, p.sizeEnd, u) * sizeFactor(p, i, 0);
-    const alpha = p.opacity * (p.fade ? Math.min(1, u / 0.15) * (1 - u) : 1);
+    const alpha = p.opacity * (p.fade ? Math.min(1, u / Math.max(0.05, Math.min(0.9, p.fadeIn))) * (1 - u) : 1) * twinkleFactor(p, i, 0, age);
     if (size < 0.3 || alpha < 0.004) continue;
     budget--;
     const th = (p.angle + (unit(p.seed, i, 4) - 0.5) * p.spread) * rad, sp = p.speed * (1 + (unit(p.seed, i, 5) - 0.5) * 2 * p.speedSpread);
@@ -124,7 +140,7 @@ export function particlePrims(p: ParticleProps, W: number, H: number, t: number,
       const ox = x0 < 0 ? unit(p.seed, nid, k * 4 + 2) * W : x0;
       const px = ox + Math.sin(th) * sp * age, py = y0 - Math.cos(th) * sp * age + 0.5 * p.gravity * age * age;
       const sz = size * sizeFactor(p, nid, k);
-      if (sz >= 0.3) pushParticle(out, p, px, py, sz, alpha, fill);
+      if (sz >= 0.3) pushParticle(out, p, px, py, sz, alpha * twinkleFactor(p, nid, k, age), fill);
     }
   }
   return out;
