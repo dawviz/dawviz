@@ -2,7 +2,7 @@
 // bản dựng nằm trong Derived.notation (engraver chạy ngoài Render Core). Thiếu bản dựng (đang dựng) thì widget không vẽ gì.
 import type { LayoutCtx, PathPrim, Primitive, RectPrim, WidgetRenderer } from '../prims.ts';
 import type { WidgetSpec } from '../scene.ts';
-import { PATH_ARGS, layoutExtentY, pageIndexAt, systemX, systemXSmooth, systemXSteady, type NotationItem, type NotationLayout, type NotationOwner, type PathData } from './types.ts';
+import { PATH_ARGS, itemSpanY, layoutExtentY, pageIndexAt, systemX, systemXSmooth, systemXSteady, type NotationItem, type NotationLayout, type NotationOwner, type PathData } from './types.ts';
 import { barPosAt, barStartSec, buildBarGrid, type BarGrid } from '../hud.ts';
 import { hashSigned } from './draw.ts';
 import type { UnifiedProjectAST } from '../types.ts';
@@ -32,7 +32,7 @@ export interface NotationProps {
   /** Chỉ SCROLL + STEADY (0.15.0): hệ số nhân tốc độ px/giây chung của engraver, 1–6 (1 = vừa đủ ô dày nhất). Lớn hơn → bản nhạc cuộn chậm hơn, nốt thưa hơn; đổi thì phải dựng lại. */
   scrollStretch: number;
   /** Chỉ SCROLL (0.15.0): BOTH (mặc định) = cả hai khuông, khớp theo khoảng dọc thật của bản dựng; TREBLE / BASS = chỉ cửa sổ dọc cố định quanh khuông trên / khuông dưới (độc lập với tầm nốt của dự án), phần ngoài cửa sổ bị cắt bởi khung widget; dùng hai widget chồng nhau để tách hai khuông. */
-  staffView: 'BOTH' | 'TREBLE' | 'BASS';
+  staffView: 'BOTH' | 'GRAND' | 'TREBLE' | 'BASS';
   /** Chỉ SCROLL: vị trí vạch phát trên bề rộng widget (0,05–0,95). */
   scrollAnchor: number;
   /** Số ô mỗi hàng (0 = tự dàn theo bề rộng) và số hàng mỗi trang (chỉ PAGES). */
@@ -44,7 +44,9 @@ export interface NotationProps {
   measureNumberSize: number;
   // ── chỉ ảnh hưởng hình vẽ ──
   /** Màu mực (nốt sắp tới và phần tĩnh), nốt đã qua, nốt đang ngân. TRACK = nốt đang ngân theo màu track. */
-  inkColor: string; playedColor: string; activeColor: string; colorMode: 'SOLID' | 'TRACK';
+  inkColor: string; playedColor: string; activeColor: string;
+  /** (0.15.0) Màu mực / đã chơi riêng cho khuông dưới trong cùng một widget (rỗng = như khuông trên); phần tử có tâm dọc ở nửa dưới (từ ranh giới STAFF_SPLIT_Y) dùng màu này. */
+  inkColorLower: string; playedColorLower: string; colorMode: 'SOLID' | 'TRACK';
   upcomingOpacity: number; playedOpacity: number;
   /** Độ đục khuông, khoá, số ô, dấu nối và các nét tĩnh khác; độ đục chung nhân cho cả bản nhạc (nốt, quầng sáng, vạch phát). */
   staticOpacity: number; opacity: number;
@@ -86,7 +88,7 @@ export interface NotationProps {
 export const DEFAULT_NOTATION: Readonly<NotationProps> = Object.freeze({
   division: 16, triplets: true, simplify: 1, splitPitch: 60, voices: 2, keyMode: 'AUTO', keyFifths: 0, keyMinor: false,
   layoutMode: 'PAGES', scrollSpeed: 'FOLLOW', scrollStretch: 1, staffView: 'BOTH', scrollAnchor: 0.3, barsPerSystem: 2, systemsPerPage: 1, musicFont: 'BRAVURA', measureNumbers: true, tempoMark: true, measureNumberSize: 1,
-  inkColor: '#e8ecf4', playedColor: '#8a93a8', activeColor: '#ffb347', colorMode: 'SOLID', upcomingOpacity: 1, playedOpacity: 0.7, staticOpacity: 1, opacity: 1,
+  inkColor: '#e8ecf4', playedColor: '#8a93a8', inkColorLower: '', playedColorLower: '', activeColor: '#ffb347', colorMode: 'SOLID', upcomingOpacity: 1, playedOpacity: 0.7, staticOpacity: 1, opacity: 1,
   zoom: 1.35, zoomMode: 'PULSE', zoomMs: 350, glow: 0.6, glowSize: 2.5, glowMode: 'HALO',
   ring: false, ringColor: '', ringSize: 2.4, ringMs: 600, ringWidth: 1.2, ringAlpha: 0.8,
   playhead: 'NONE', playheadColor: '#ffb347', playheadWidth: 2, rough: 0, boilFps: 0, seed: 1, align: 'CENTER', pageFadeMs: 250,
@@ -247,7 +249,9 @@ export function notationFit(lay: NotationLayout, W: number, H: number, pageH: nu
   return { s, tx, ty };
 }
 /** Cửa sổ dọc (đơn vị trang của engraver: khuông trên có dòng kẻ ở y 70–110, khuông dưới ở 170–210) cho `staffView`; chừa chỗ cho dòng kẻ phụ. */
-export const STAFF_WINDOW: Partial<Record<NotationProps['staffView'], readonly [number, number]>> = { TREBLE: [-40, 140], BASS: [130, 290] };
+export const STAFF_WINDOW: Partial<Record<NotationProps['staffView'], readonly [number, number]>> = { TREBLE: [-40, 140], BASS: [130, 290], GRAND: [-40, 290] };
+/** Ranh giới dọc giữa khuông trên và khuông dưới (đơn vị trang của engraver). */
+export const STAFF_SPLIT_Y = 140;
 /** Cửa sổ làm trơn tốc độ cuộn (giây, nửa bề rộng). */
 export const SCROLL_SMOOTH_SEC = 0.35;
 
@@ -302,10 +306,11 @@ export function notationPrims(lay: NotationLayout, p: NotationProps, W: number, 
     if (!inView(it)) return;
     const ws = timed ? stateOf(it) : FULL;
     if (!ws) return;
-    let color = p.inkColor, alpha = p.upcomingOpacity;
+    let color = p.inkColor, alpha = p.upcomingOpacity, playedC = p.playedColor;
+    if (p.inkColorLower || p.playedColorLower) { const [a, b] = itemSpanY(it, lay.glyphs); if ((a + b) / 2 >= STAFF_SPLIT_Y) { color = p.inkColorLower || color; playedC = p.playedColorLower || playedC; } }
     const o = it.o >= 0 ? lay.owners[it.o] : undefined;
     if (o && !o.rest) {
-      if (t >= o.off) { color = p.playedColor; alpha = p.playedOpacity; }
+      if (t >= o.off) { color = playedC; alpha = p.playedOpacity; }
       else if (t >= o.on) { active.push([i, ws]); return; }
     } else alpha = p.staticOpacity;
     if (o && p.ring && o.head && !o.rest) ringed.add(it.o);

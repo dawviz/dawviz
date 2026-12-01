@@ -98,7 +98,7 @@ export function systemXSteady(s: NotationSystem, t: number): number {
 
 const extents = new WeakMap<object, readonly [number, number]>();
 /** Khoảng dọc thật của phần tử trong trang (đơn vị trang): nốt có dòng kẻ phụ, móc, số ô nhịp… có thể vượt ra ngoài [0, page.height]. */
-function itemSpanY(it: NotationItem, glyphs: readonly PathData[]): readonly [number, number] {
+export function itemSpanY(it: NotationItem, glyphs: readonly PathData[]): readonly [number, number] {
   let s = extents.get(it);
   if (s) return s;
   let y0 = Infinity, y1 = -Infinity;
