@@ -77,7 +77,7 @@ window.__ready = true;`;
 export async function openRenderer() {
   const { build } = await import('vite');
   const { chromium } = await import('playwright-core');
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'dawviz-preview-'));
+  const dir = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), 'dawviz-preview-'))); // Windows: tmpdir có thể ở dạng tên ngắn (RUNNER~1), Vite cần đường dẫn thật để tính tên tệp phát ra
   fs.writeFileSync(path.join(dir, 'entry.ts'), ENTRY(path.join(ROOT, 'packages/render-core/src/index.ts')));
   fs.writeFileSync(path.join(dir, 'index.html'), '<!doctype html><meta charset="utf-8"><body><script type="module" src="./entry.ts"></script>');
   await build({ configFile: false, root: dir, logLevel: 'error', build: { outDir: path.join(dir, 'dist'), emptyOutDir: true, minify: false, rollupOptions: { input: path.join(dir, 'index.html') } } });
