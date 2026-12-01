@@ -245,7 +245,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [Video 2 (tn-shi): đã làm phần lớn](REFERENCE-VIDEOS/video-2-tn-shi-da-lam-phan-lon.md) · 1044 ký tự
 - [Video 3 (Emocute): lộ trình](REFERENCE-VIDEOS/video-3-emocute-lo-trinh.md) · 2579 ký tự
 - [Video 4 (Silentroom, từ 1:01 đến hết): đã làm phần lớn](REFERENCE-VIDEOS/video-4-silentroom-tu-1-01-den-het-da-lam-phan-l.md) · 1263 ký tự
-- [Video 5 (PYKAMIA, piano): đã làm phần lớn](REFERENCE-VIDEOS/video-5-pykamia-piano-da-lam-phan-lon.md) · 2478 ký tự
+- [Video 5 (PYKAMIA, piano): đã làm phần lớn](REFERENCE-VIDEOS/video-5-pykamia-piano-da-lam-phan-lon.md) · 2631 ký tự
 - [Quyết định: chuỗi cảnh và chia sẻ preset (D-66)](REFERENCE-VIDEOS/quyet-dinh-chuoi-canh-va-chia-se-preset-d-66.md) · 1549 ký tự
 - [Task đề xuất (đã vào `PROGRESS`)](REFERENCE-VIDEOS/task-de-xuat-da-vao-progress.md) · 995 ký tự
 

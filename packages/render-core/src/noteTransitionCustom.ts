@@ -1,5 +1,6 @@
 // Chuyển động nốt do người dùng tự dựng (T-18, T-24 `note-transition`; 0.15.0): một tham số hoá JSON nhỏ gọn, KHÔNG có biểu thức tự do.
-// Bốn pha như template dựng sẵn (noteTransition.ts), mỗi pha có độ dài (ms), easing và sáu kênh số. Giá trị của kênh là trạng thái ở ĐIỂM CỰC của pha,
+// Bốn pha như template dựng sẵn (noteTransition.ts), mỗi pha có độ dài (ms), easing (tên hoặc { cubicBezier: [x1, y1, x2, y2] }) và tám kênh số (sáu kênh biến đổi, `ripple`, `glow`).
+// `glow` (0–1) cộng thêm quầng sáng ở điểm cực của pha rồi về 0 như các kênh khác; `ripple` (0–1) toả một vòng gợn từ đầu nốt trong `ms` của pha enter/hit, từ lúc nốt tắt trong exit (sustain không dùng). Giá trị của kênh là trạng thái ở ĐIỂM CỰC của pha,
 // nội suy về/từ trạng thái trung tính (scaleX/scaleY 1, dx/dy 0, opacity 1, rotate 0):
 //   enter   — bắt đầu `ms` trước khi nốt bắt đầu ở giá trị đã cho, về trung tính đúng lúc nốt bắt đầu;
 //   hit     — ở giá trị đã cho ngay khi nốt bắt đầu, về trung tính sau `ms`;
@@ -8,10 +9,10 @@
 // dx, dy tính theo bội số chiều cao nốt (không phụ thuộc độ phóng); rotate là độ quanh tâm nốt; opacity nhân vào độ đục của nốt.
 // Thuần và tất định: chỉ phụ thuộc dữ liệu và t (qua noteFxAt). Đọc từ dữ liệu ngoài luôn qua sanitizeCustomTransition (kẹp giá trị, cảnh báo, bỏ khoá lạ).
 import { parseEase, type EaseSpec } from './motion.ts';
-import { NOTE_TRANSITION_NAMES, NOTE_TRANSITIONS, type NoteFx, type NoteTransitionSpec } from './noteTransition.ts';
+import { NOTE_TRANSITION_NAMES, NOTE_TRANSITIONS, type NoteFx, type NoteTransitionSpec, type PhaseRipple } from './noteTransition.ts';
 import type { Sanitizer } from './scene.ts';
 
-export interface CustomPhase { ms: number; ease: EaseSpec; scaleX: number; scaleY: number; dx: number; dy: number; opacity: number; rotate: number }
+export interface CustomPhase { ms: number; ease: EaseSpec; scaleX: number; scaleY: number; dx: number; dy: number; opacity: number; rotate: number; /** 0–1: vòng gợn toả ra trong pha (0.15.0). */ ripple: number; /** 0–1: tăng quầng sáng của nốt ở điểm cực của pha (0.15.0). */ glow: number }
 export interface CustomNoteTransition {
   /** Ghi chú tên và giấy phép (SPDX) của người dựng; chỉ để ghi nguồn, không ảnh hưởng hình. */
   name: string; license: string;
@@ -23,12 +24,12 @@ export const CUSTOM_TRANSITION = 'custom';
 export const NOTE_TRANSITION_CHOICES: readonly string[] = Object.freeze([...NOTE_TRANSITION_NAMES, CUSTOM_TRANSITION]);
 export const CUSTOM_PHASES = ['enter', 'hit', 'sustain', 'exit'] as const;
 export type CustomPhaseName = (typeof CUSTOM_PHASES)[number];
-export const CUSTOM_CHANNELS = ['scaleX', 'scaleY', 'dx', 'dy', 'opacity', 'rotate'] as const;
+export const CUSTOM_CHANNELS = ['scaleX', 'scaleY', 'dx', 'dy', 'opacity', 'rotate', 'ripple', 'glow'] as const;
 export type CustomChannel = (typeof CUSTOM_CHANNELS)[number];
 /** Miền hợp lệ [nhỏ, lớn] của từng kênh và độ dài pha (ms); ngoài miền thì kẹp kèm cảnh báo. */
-export const CUSTOM_LIMITS: Readonly<Record<CustomChannel | 'ms', readonly [number, number]>> = Object.freeze({ ms: [0, 3000], scaleX: [0, 4], scaleY: [0, 4], dx: [-16, 16], dy: [-16, 16], opacity: [0, 1], rotate: [-720, 720] });
+export const CUSTOM_LIMITS: Readonly<Record<CustomChannel | 'ms', readonly [number, number]>> = Object.freeze({ ms: [0, 3000], scaleX: [0, 4], scaleY: [0, 4], dx: [-16, 16], dy: [-16, 16], opacity: [0, 1], rotate: [-720, 720], ripple: [0, 1], glow: [0, 1] });
 /** Giá trị trung tính của từng kênh. */
-export const CUSTOM_NEUTRAL: Readonly<Record<CustomChannel, number>> = Object.freeze({ scaleX: 1, scaleY: 1, dx: 0, dy: 0, opacity: 1, rotate: 0 });
+export const CUSTOM_NEUTRAL: Readonly<Record<CustomChannel, number>> = Object.freeze({ scaleX: 1, scaleY: 1, dx: 0, dy: 0, opacity: 1, rotate: 0, ripple: 0, glow: 0 });
 
 const phase = (o: Partial<CustomPhase> = {}): CustomPhase => ({ ms: 0, ease: 'easeOutCubic', ...CUSTOM_NEUTRAL, ...o });
 /** Khởi điểm khi chọn "Tuỳ chỉnh": nốt bật to dần, nảy cao lúc chạm, mờ nhẹ khi tắt. */
@@ -74,12 +75,20 @@ export function sanitizeCustomTransition(S: Sanitizer, v: unknown, path: string)
   };
 }
 
-const fx = (p: CustomPhase): Partial<NoteFx> => ({ sx: p.scaleX, sy: p.scaleY, dx: p.dx, dy: p.dy, alpha: p.opacity, rot: p.rotate });
+const fx = (p: CustomPhase): Partial<NoteFx> => ({ sx: p.scaleX, sy: p.scaleY, dx: p.dx, dy: p.dy, alpha: p.opacity, rot: p.rotate, glow: p.glow });
+/** Vòng gợn của các pha enter (trước khi nốt bắt đầu), hit (từ lúc nốt bắt đầu) và exit (từ lúc nốt tắt); cần `ms` > 0. Pha sustain không có vòng gợn. */
+function ripplesOf(c: CustomNoteTransition): PhaseRipple[] {
+  const out: PhaseRipple[] = [];
+  if (c.enter.ripple > 0 && c.enter.ms > 0) out.push({ from: 'start', offset: -c.enter.ms / 1000, sec: c.enter.ms / 1000, amount: c.enter.ripple });
+  if (c.hit.ripple > 0 && c.hit.ms > 0) out.push({ from: 'start', offset: 0, sec: c.hit.ms / 1000, amount: c.hit.ripple });
+  if (c.exit.ripple > 0 && c.exit.ms > 0) out.push({ from: 'end', offset: 0, sec: c.exit.ms / 1000, amount: c.exit.ripple });
+  return out;
+}
 const memo = new WeakMap<object, NoteTransitionSpec>();
 /** Đổi dữ liệu tự dựng (đã qua sanitizeCustomTransition) thành NoteTransitionSpec để noteFxAt dùng. Nhớ theo đối tượng nên easing chỉ dựng một lần. */
 export function customToSpec(c: CustomNoteTransition): NoteTransitionSpec {
   let s = memo.get(c); if (s) return s;
-  s = { ...NOTE_TRANSITIONS.none, lead: c.enter.ms / 1000, enter: fx(c.enter), enterEase: c.enter.ease, hitSec: c.hit.ms / 1000, hit: fx(c.hit), hitEase: c.hit.ease, sustain: fx(c.sustain), exitSec: c.exit.ms / 1000, exit: fx(c.exit), exitEase: c.exit.ease };
+  s = { ...NOTE_TRANSITIONS.none, lead: c.enter.ms / 1000, enter: fx(c.enter), enterEase: c.enter.ease, hitSec: c.hit.ms / 1000, hit: fx(c.hit), hitEase: c.hit.ease, sustain: fx(c.sustain), exitSec: c.exit.ms / 1000, exit: fx(c.exit), exitEase: c.exit.ease, ...(ripplesOf(c).length ? { ripples: ripplesOf(c) } : {}) };
   memo.set(c, s); return s;
 }
 /** Template hiệu lực của một Piano Roll: tên dựng sẵn, hoặc `custom` kèm dữ liệu (thiếu dữ liệu → mặc định). `none`/lạ → undefined. */

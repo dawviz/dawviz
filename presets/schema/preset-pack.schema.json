@@ -22,7 +22,7 @@
       "properties": { "file": { "const": "preview.png" }, "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }, "size": { "type": "integer", "minimum": 1, "maximum": 262144 } }
     },
     "payload": {
-      "description": "scene: { scene } theo scene.schema.json; note-style: { style } theo note-style.schema.json (một phần NoteStyle); easing: { bezier: [x1, y1, x2, y2] }, x trong 0..1, y trong -1..2; particle: { properties } của widget Hạt; note-transition (0.15.0): { transition } = { name, license, enter, hit, sustain, exit } như `transitionCustom` của Piano Roll trong scene.schema.json (mỗi pha: ms 0–3000, ease, scaleX, scaleY, dx, dy, opacity, rotate; ngoài miền thì kẹp kèm cảnh báo).",
+      "description": "scene: { scene } theo scene.schema.json; note-style: { style } theo note-style.schema.json (một phần NoteStyle); easing: { bezier: [x1, y1, x2, y2] }, x trong 0..1, y trong -1..2; particle: { properties } của widget Hạt; note-transition (0.15.0): { transition } = { name, license, enter, hit, sustain, exit } như `transitionCustom` của Piano Roll trong scene.schema.json (mỗi pha: ms 0–3000, ease, scaleX, scaleY, dx, dy, opacity, rotate, ripple, glow; ease có thể là { cubicBezier }; ngoài miền thì kẹp kèm cảnh báo).",
       "type": "object",
       "properties": {
         "scene": { "$ref": "scene.schema.json" },

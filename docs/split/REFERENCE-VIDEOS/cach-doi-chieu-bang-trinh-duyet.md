@@ -5,7 +5,7 @@ section: "Cách đối chiếu bằng trình duyệt"
 path: "Cách đối chiếu bằng trình duyệt"
 chunk: cach-doi-chieu-bang-trinh-duyet.md
 source_lines: 13-23
-source_sha1: 1475f2b796
+source_sha1: c70df036af
 ids: []
 ---
 ## Cách đối chiếu bằng trình duyệt

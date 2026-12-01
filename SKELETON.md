@@ -550,6 +550,7 @@ dawviz/
 │  │  ├─ dark-score-16x9.json
 │  │  ├─ glow-score-scroll-16x9.json
 │  │  ├─ mirror-panels-16x9.json
+│  │  ├─ note-motion-starter-16x9.json
 │  │  ├─ paper-16x9.json
 │  │  ├─ paper-1x1.json
 │  │  └─ paper-light-1x1.json
@@ -1630,6 +1631,7 @@ interface NotationLayout
 function pageIndexAt(layout: NotationLayout, t: number): number   // Trang chứa thời điểm t (tìm nhị phân theo `start`).
 function systemXSmooth(s: NotationSystem, t: number, h: number): number   // x trung bình của vạch phát trong cửa sổ [t − h, t + h] (tính đúng bằng tích phân, không lấy mẫu). Dùng cho ch…
 function systemXSteady(s: NotationSystem, t: number): number   // Cuộn đều: x của vạch phát đi theo MỘT đường thẳng theo thời gian (tốc độ không đổi suốt bài), không theo từng…
+function itemSpanY(it: NotationItem, glyphs: readonly PathData[]): readonly [number, number]   // Khoảng dọc thật của phần tử trong trang (đơn vị trang): nốt có dòng kẻ phụ, móc, số ô nhịp… có thể vượt ra ng…
 function layoutExtentY(lay: NotationLayout): readonly [number, number]   // Khoảng dọc của cả bản dựng (mọi trang), không hẹp hơn [0, maxHeight]. Đệm theo layout.
 function systemX(s: NotationSystem, t: number): number   // x của vạch phát trong một hàng tại t (nội suy tuyến tính giữa các mốc).
 ```
@@ -1656,6 +1658,7 @@ function eraseAt(p: Pick<NotationProps, 'eraseAfterBars' | 'eraseMs'>, off: numb
 function itemSpanX(it: NotationItem, glyphs: readonly PathData[]): readonly [number, number]   // Hộp bao theo chiều ngang của một phần tử (đơn vị trang), có lề nhỏ cho bề dày nét. Đệm theo phần tử.
 function notationFit(lay: NotationLayout, W: number, H: number, pageH: number, align: NotationProps['align'])   // Phép đặt trang vào khung widget: tỉ lệ theo bề rộng và chiều cao thật của bản dựng (kể cả nốt có dòng kẻ phụ …
 const STAFF_WINDOW   // Cửa sổ dọc (đơn vị trang của engraver: khuông trên có dòng kẻ ở y 70–110, khuông dưới ở 170–210) cho `staffVi…
+const STAFF_SPLIT_Y   // Ranh giới dọc giữa khuông trên và khuông dưới (đơn vị trang của engraver).
 const SCROLL_SMOOTH_SEC   // Cửa sổ làm trơn tốc độ cuộn (giây, nửa bề rộng).
 function notationPrims(lay: NotationLayout, p: NotationProps, W: number, H: number, t: number, trackColor: (track: number) => string | undefined, pos?: MusicPos, after?: (t: number, bars: number) => number): Primitive[]   // Primitive của một khung: mỗi phần tử của trang hiện tại thành một PathPrim (màu theo trạng thái nốt), nốt đan…
 const notationRenderer
@@ -1708,6 +1711,7 @@ Chuyển cảnh nốt bốn pha (T-18, CUSTOMIZATION §3.2) và morph cùng họ
 interface NoteFx   // Trạng thái biến đổi của một nốt. Trung tính: dời 0, tỉ lệ 1, độ đục ×1, phát sáng +0.
 const NEUTRAL_FX
 interface NoteTransitionSpec
+interface PhaseRipple   // Một vòng gợn gắn với một pha: toả từ đầu (`from` = start) hoặc cuối (`end`) nốt, bắt đầu `offset` giây sau mố…
 const NOTE_TRANSITIONS   // Template dựng sẵn. `none` = Piano Roll thường (nốt trôi ngang, không biến đổi).
 const NOTE_TRANSITION_NAMES
 function noteFxAt(spec: NoteTransitionSpec, start: number, end: number, t: number, beatPhase = 0):    // Biến đổi của một nốt tại `t` và mức morph (0 = viên tròn, 1 = thanh đầy đủ). `beatPhase`: 0..1 trong nhịp, ch…
@@ -1718,6 +1722,7 @@ type Pt
 function resamplePolygon(poly: readonly Pt[], n: number): Pt[]   // Lấy mẫu lại một đa giác kín về đúng `n` đỉnh, cách đều theo chu vi, bắt đầu từ đỉnh đầu: điều kiện để morph đ…
 function morphPolygon(a: readonly Pt[], b: readonly Pt[], k: number): Pt[]   // Morph hai đa giác bất kỳ: cùng lấy mẫu về cùng số đỉnh (lớn hơn trong hai, tối thiểu 3) rồi nội suy từng đỉnh.
 function rippleAt(spec: NoteTransitionSpec, start: number, t: number, h: number):    // Vòng gợn tại t (thuần): bán kính (theo chiều cao nốt `h`) và độ đục; ngoài khoảng gợn → null.
+function phaseRipplesAt(spec: NoteTransitionSpec, start: number, end: number, t: number, h: number):    // Các vòng gợn theo pha tại t (thuần): bán kính (theo chiều cao nốt `h`, lớn tới 1 + 3·amount), độ đục và mốc t…
 const MAX_SHATTER_PIECES   // Số mảnh tối đa mỗi nốt và tổng mỗi khung hình (ngân sách: giữ chi phí vẽ có chặn dù bản nhạc dày).
 const MAX_SHATTER_SHARDS_PER_FRAME
 interface Shard   // Một mảnh vỡ: hộp chưa xoay (x, y, w, h), góc xoay (độ, quanh tâm hộp) và độ đục 0..1.
@@ -5009,4 +5014,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2283 ký hiệu công khai -->
+<!-- 11 thư mục src, 2287 ký hiệu công khai -->

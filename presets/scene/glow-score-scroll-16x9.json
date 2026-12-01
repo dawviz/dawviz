@@ -78,10 +78,31 @@
       "trackMappingMode": "ALL",
       "assignedTrackIndices": [],
       "properties": {
-        "perNote": 5, "velocityScale": false, "life": 7.5, "speed": 0, "speedSpread": 0, "angle": 0, "spread": 0, "gravity": 0,
-        "sizeStart": 3.5, "sizeEnd": 3.5, "sizeSpread": 0.8, "twinkle": 0.6, "twinkleHz": 1.5, "fadeIn": 0.3,
-        "shape": "CIRCLE", "colorMode": "SOLID", "color": "#dbe8ff", "opacity": 1, "fade": true, "glow": 0.5,
-        "rate": 20, "originX": "AMBIENT", "originY": 0, "seed": 3, "maxParticles": 600
+        "perNote": 5,
+        "velocityScale": false,
+        "life": 7.5,
+        "speed": 0,
+        "speedSpread": 0,
+        "angle": 0,
+        "spread": 0,
+        "gravity": 0,
+        "sizeStart": 3.5,
+        "sizeEnd": 3.5,
+        "sizeSpread": 0.8,
+        "twinkle": 0.6,
+        "twinkleHz": 1.5,
+        "fadeIn": 0.3,
+        "shape": "CIRCLE",
+        "colorMode": "SOLID",
+        "color": "#dbe8ff",
+        "opacity": 1,
+        "fade": true,
+        "glow": 0.5,
+        "rate": 20,
+        "originX": "AMBIENT",
+        "originY": 0,
+        "seed": 3,
+        "maxParticles": 600
       }
     },
     {
@@ -91,9 +112,9 @@
       "visible": true,
       "layout": {
         "x": 0,
-        "y": 30,
+        "y": 90,
         "width": 1920,
-        "height": 450,
+        "height": 760,
         "rotation": 0,
         "anchor": {
           "x": 0.5,
@@ -136,66 +157,15 @@
       }
     },
     {
-      "id": "mask-bottom",
-      "type": "SHAPE",
-      "zIndex": 1,
-      "visible": true,
-      "layout": {
-        "x": 0,
-        "y": 424,
-        "width": 1920,
-        "height": 400,
-        "rotation": 0,
-        "anchor": {
-          "x": 0.5,
-          "y": 0.5
-        }
-      },
-      "trackMappingMode": "ALL",
-      "assignedTrackIndices": [],
-      "properties": {
-        "kind": "RECT",
-        "fill": {
-          "color": "",
-          "gradient": {
-            "kind": "linear",
-            "angle": 0,
-            "stops": [
-              {
-                "at": 0,
-                "color": "#ffffff"
-              },
-              {
-                "at": 0.375,
-                "color": "#ffffff"
-              },
-              {
-                "at": 0.42,
-                "color": "#555555"
-              },
-              {
-                "at": 1,
-                "color": "#555555"
-              }
-            ]
-          }
-        },
-        "stroke": {
-          "width": 0,
-          "color": "#000000"
-        }
-      }
-    },
-    {
-      "id": "treble",
+      "id": "score",
       "type": "NOTATION",
       "zIndex": 5,
       "visible": true,
       "layout": {
         "x": 0,
-        "y": 30,
+        "y": 90,
         "width": 1920,
-        "height": 450,
+        "height": 760,
         "rotation": 0,
         "anchor": {
           "x": 0.5,
@@ -245,76 +215,13 @@
         "auraColor": "#f6d98c",
         "reveal": "WRITE",
         "writeMs": 20,
-        "staffView": "TREBLE"
+        "staffView": "GRAND",
+        "inkColorLower": "#b9a4ff",
+        "playedColorLower": "#b9a4ff"
       },
+      "name": "Score",
       "matte": {
         "layer": "mask-top",
-        "mode": "LUMA"
-      }
-    },
-    {
-      "id": "bass",
-      "type": "NOTATION",
-      "zIndex": 5,
-      "visible": true,
-      "layout": {
-        "x": 0,
-        "y": 424,
-        "width": 1920,
-        "height": 400,
-        "rotation": 0,
-        "anchor": {
-          "x": 0.5,
-          "y": 0.5
-        }
-      },
-      "trackMappingMode": "ALL",
-      "assignedTrackIndices": [],
-      "properties": {
-        "division": 16,
-        "triplets": true,
-        "simplify": 1,
-        "splitPitch": 60,
-        "voices": 1,
-        "keyMode": "AUTO",
-        "barsPerSystem": 2,
-        "systemsPerPage": 1,
-        "musicFont": "BRAVURA",
-        "layoutMode": "SCROLL",
-        "scrollSpeed": "STEADY",
-        "scrollAnchor": 0.375,
-        "measureNumbers": false,
-        "tempoMark": false,
-        "inkColor": "#b9a4ff",
-        "playedColor": "#b9a4ff",
-        "activeColor": "#ffffff",
-        "colorMode": "SOLID",
-        "upcomingOpacity": 0,
-        "playedOpacity": 0.85,
-        "staticOpacity": 0.9,
-        "zoom": 1.25,
-        "zoomMode": "PULSE",
-        "zoomMs": 350,
-        "glow": 1,
-        "glowSize": 3,
-        "glowMode": "HALO",
-        "ring": true,
-        "ringSize": 2.4,
-        "ringMs": 700,
-        "ringWidth": 2,
-        "ringAlpha": 0.9,
-        "ringColor": "#fff1d6",
-        "playhead": "NONE",
-        "align": "CENTER",
-        "aura": "STEADY",
-        "auraGlow": 0.4,
-        "auraColor": "#b9a4ff",
-        "reveal": "WRITE",
-        "writeMs": 20,
-        "staffView": "BASS"
-      },
-      "matte": {
-        "layer": "mask-bottom",
         "mode": "LUMA"
       }
     },

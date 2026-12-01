@@ -320,13 +320,13 @@
         "locales/en.json#warn.WARN_NOTATION",
         "locales/en.json#web.export.notationPending"
       ],
-      "uiHash": "480d7903b406",
-      "viHash": "e074ad77607b",
-      "enHash": "74b1968e5e92",
+      "uiHash": "b572022e2a91",
+      "viHash": "964b0d178ccb",
+      "enHash": "f8ef0be8a0f5",
       "coverHashes": {
         "apps/web/src/lib/notation/useNotation.ts": "290dfa874581",
-        "packages/render-core/src/notation/widget.ts": "55455bcdb6ba",
-        "locales/en.json#web.ws.nt": "675ea9ac4253",
+        "packages/render-core/src/notation/widget.ts": "27a13fea6bba",
+        "locales/en.json#web.ws.nt": "cc022ce052d0",
         "locales/en.json#warn.WARN_NOTATION": "a54d2c6c5a70",
         "locales/en.json#web.export.notationPending": "8d3b9fd42ea6"
       }
@@ -361,9 +361,9 @@
         "apps/web/src/lib/animateFields.ts",
         "packages/render-core/src/parenting.ts"
       ],
-      "uiHash": "211d30c53da7",
-      "viHash": "565cb03f7958",
-      "enHash": "c4e2096e3ac3",
+      "uiHash": "27342ff3d902",
+      "viHash": "70492790ccb9",
+      "enHash": "a666a424589f",
       "coverHashes": {
         "packages/render-core/src/insight.ts": "9e3bb7981cb1",
         "packages/render-core/src/naming.ts": "9a90045d7e7c",
@@ -371,7 +371,7 @@
         "locales/en.json#web.naming.": "2386cbe2d200",
         "locales/en.json#web.ws.in": "2f3c720cd774",
         "packages/render-core/src/widgetMotion.ts": "af5c6fb0654c",
-        "packages/render-core/src/noteTransition.ts": "304d1b38f7d1",
+        "packages/render-core/src/noteTransition.ts": "5861171c0629",
         "locales/en.json#web.motion.": "94c102d691fc",
         "locales/en.json#web.ws.pianoTransition": "8aba5dc1455b",
         "packages/render-core/src/animation.ts": "ab9a91bbb698",
