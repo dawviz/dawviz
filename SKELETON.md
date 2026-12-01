@@ -431,6 +431,7 @@ dawviz/
 │  │  │  ├─ shape.ts
 │  │  │  ├─ snap.ts
 │  │  │  ├─ spectrum.ts
+│  │  │  ├─ stems.ts
 │  │  │  ├─ style.ts
 │  │  │  ├─ text.ts
 │  │  │  ├─ textAnimator.ts
@@ -483,6 +484,7 @@ dawviz/
 │  │  │  ├─ shape.test.ts
 │  │  │  ├─ snap.test.ts
 │  │  │  ├─ spectrum.test.ts
+│  │  │  ├─ stems.test.ts
 │  │  │  ├─ textAnimator.test.ts
 │  │  │  ├─ typography.test.ts
 │  │  │  ├─ vectorscope.test.ts
@@ -1351,6 +1353,7 @@ re-export * from './insight.ts'
 re-export * from './degree.ts'
 re-export * from './dashboard.ts'
 re-export * from './noteGrid.ts'
+re-export * from './stems.ts'
 re-export * from './keyDetect.ts'
 re-export * from './loudness.ts'
 re-export * from './notation/types.ts'
@@ -1927,6 +1930,23 @@ function waveformColumns(ft: AudioFeatures, n: number): Float64Array   // Bao s�
 function meterLevels(p: SpectrumProps, audio: Derived['audio'], t: number):    // Đồng hồ: đỉnh, RMS (0..1 theo sàn/trần dB) tại t và đỉnh giữ trong ~1,5 s.
 function styledPrims(p: SpectrumProps, W: number, H: number, audio: Derived['audio'], t: number): Primitive[]
 const spectrumRenderer
+```
+
+#### `packages/render-core/src/stems.ts`
+
+Các hàng sóng (STEMS, T-108, nửa "nhiều nguồn"): mỗi track là một hàng, đường sóng dựng từ NỐT của track (không cần âm thanh).
+
+```text
+const STEM_LABELS
+const STEM_COLOR_MODES
+type StemLabels
+interface StemsProps
+const DEFAULT_STEMS
+const STEM_IDLE_ALPHA   // Độ đục của hàng im khi tô theo màu track.
+function stemAmplitudes(ti: TrackIndex, t0: number, dt: number, cols: number): Float64Array   // Biên độ thô của một track theo `cols` cột bắt đầu từ `t0`, mỗi cột `dt` giây: tổng (cường độ/127) × tỉ lệ nốt…
+function stemNoise(row: number, tau: number): number   // Nhiễu thấp tần theo thời gian tuyệt đối `tau` (đơn vị bước nhiễu): nội suy mượt giữa hai giá trị băm, [0, 1).
+function stemLabel(name: string, index: number, mode: StemLabels): string   // Nhãn của hàng: 3 chữ cái đầu in hoa (bỏ ký tự không phải chữ/số ở đầu), hoặc cả tên.
+const stemsRenderer
 ```
 
 #### `packages/render-core/src/style.ts`
@@ -4754,6 +4774,7 @@ type SpectrumOut
 - `packages/render-core/test/shape.test.ts`
 - `packages/render-core/test/snap.test.ts`
 - `packages/render-core/test/spectrum.test.ts`
+- `packages/render-core/test/stems.test.ts`
 - `packages/render-core/test/textAnimator.test.ts`
 - `packages/render-core/test/typography.test.ts`
 - `packages/render-core/test/vectorscope.test.ts`
@@ -4773,4 +4794,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2178 ký hiệu công khai -->
+<!-- 11 thư mục src, 2189 ký hiệu công khai -->

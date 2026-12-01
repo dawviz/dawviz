@@ -210,6 +210,11 @@ test('T-125 (D-72): ô không có tác dụng với kiểu đang chọn thì ẩ
     ['NOTE_GRID', 'minAlpha', [{ light: 'NOTES' }], [{ light: 'DENSITY' }, { light: 'VELOCITY' }]],
     ['NOTE_GRID', 'emptyColorB', [{ emptyColor: '' }], [{ emptyColor: '#123456' }]],
     ...(['playheadMark', 'playheadWidth'] as const).map((p): [keyof typeof WIDGET_FIELDS, string, Obj[], Obj[]] => ['NOTE_GRID', p, [{ playheadColor: '' }], [{ playheadColor: '#ffffff' }]]),
+    // Sóng từng track (T-108)
+    ...(['activeColor', 'playedColor'] as const).map((p): [keyof typeof WIDGET_FIELDS, string, Obj[], Obj[]] => ['STEMS', p, [{ colorMode: 'TRACK' }], [{ colorMode: 'ACCENT' }]]),
+    ...(['labelWidth', 'labelSize'] as const).map((p): [keyof typeof WIDGET_FIELDS, string, Obj[], Obj[]] => ['STEMS', p, [{ labels: 'NONE' }], [{ labels: 'SHORT' }, { labels: 'FULL' }]]),
+    ['STEMS', 'playheadColor', [{ playhead: false }], [{ playhead: true }]],
+    ['STEMS', 'playheadWidth', [{ playhead: false }, { playhead: true, playheadColor: '' }], [{ playhead: true, playheadColor: '#ff3d8b' }]],
     ['NOTE_GRID', 'polyTemplate', [{ showPolyphony: false }], [{ showPolyphony: true }]],
   ];
   for (const [type, path, hidden, shown] of cases) {
