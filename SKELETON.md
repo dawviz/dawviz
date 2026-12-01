@@ -336,7 +336,6 @@ dawviz/
 ├─ bin/
 │  └─ dawparse.mjs
 ├─ docs/   # tài liệu; xem AI_CONTEXT.md
-├─ impeccable-design/
 ├─ locales/   # danh mục ngôn ngữ
 │  ├─ en.json
 │  ├─ index.json
