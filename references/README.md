@@ -1,6 +1,6 @@
 # Tham chiếu hình ảnh (không commit nội dung)
 
-Thư mục này chứa video và khung hình của bốn video YouTube dùng làm **ý tưởng** cho các preset và widget. Ta không có bản quyền các video đó, vì vậy
+Thư mục này chứa video và khung hình của năm video YouTube dùng làm **ý tưởng** cho các preset và widget. Ta không có bản quyền các video đó, vì vậy
 `.gitignore` bỏ qua mọi thứ trong `references/` trừ tệp này. Mỗi người tự tạo lại trên máy mình:
 
 ```bash

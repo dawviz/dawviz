@@ -4,8 +4,8 @@ doc_title: "Video tham chiếu: ý tưởng, mức tái hiện và lộ trình"
 section: "Video 2 (tn-shi): đã làm phần lớn"
 path: "Video 2 (tn-shi): đã làm phần lớn"
 chunk: video-2-tn-shi-da-lam-phan-lon.md
-source_lines: 29-40
-source_sha1: 796d7dc0be
+source_lines: 32-43
+source_sha1: d375d3b5b7
 ids: []
 ---
 ## Video 2 (tn-shi): đã làm phần lớn

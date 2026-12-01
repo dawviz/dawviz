@@ -4,8 +4,8 @@ doc_title: "Video tham chiếu: ý tưởng, mức tái hiện và lộ trình"
 section: "Video 4 (Silentroom, từ 1:01 đến hết): lộ trình"
 path: "Video 4 (Silentroom, từ 1:01 đến hết): lộ trình"
 chunk: video-4-silentroom-tu-1-01-den-het-lo-trinh.md
-source_lines: 57-68
-source_sha1: 796d7dc0be
+source_lines: 60-71
+source_sha1: d375d3b5b7
 ids: []
 ---
 ## Video 4 (Silentroom, từ 1:01 đến hết): lộ trình

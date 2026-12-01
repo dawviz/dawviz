@@ -1,0 +1,418 @@
+{
+  "schemaVersion": "0.14.0",
+  "presetName": "Glow Score Scroll",
+  "author": "DAW Visualizer",
+  "license": "Apache-2.0",
+  "canvas": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080,
+    "backgroundColor": "#0b0b11",
+    "backgroundImageData": null,
+    "snapping": {
+      "gridEnabled": true,
+      "gridSize": 8,
+      "smartGuidesEnabled": true
+    }
+  },
+  "widgets": [
+    {
+      "id": "backdrop",
+      "type": "SHAPE",
+      "zIndex": 0,
+      "visible": true,
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "kind": "RECT",
+        "fill": {
+          "color": "",
+          "gradient": {
+            "kind": "radial",
+            "angle": 0,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#2a2a36"
+              },
+              {
+                "at": 1,
+                "color": "#0b0b11"
+              }
+            ]
+          }
+        },
+        "stroke": {
+          "width": 0,
+          "color": "#000000"
+        }
+      }
+    },
+    {
+      "id": "snow",
+      "type": "PARTICLES",
+      "zIndex": 2,
+      "visible": true,
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "perNote": 5,
+        "velocityScale": false,
+        "life": 10,
+        "speed": 30,
+        "speedSpread": 1,
+        "angle": 90,
+        "spread": 360,
+        "gravity": 10,
+        "sizeStart": 5,
+        "sizeEnd": 4,
+        "shape": "CIRCLE",
+        "colorMode": "SOLID",
+        "color": "#ffffff",
+        "opacity": 0.8,
+        "fade": true,
+        "glow": 0,
+        "originX": "SPREAD",
+        "originY": 0,
+        "seed": 3,
+        "maxParticles": 600
+      }
+    },
+    {
+      "id": "mask-top",
+      "type": "SHAPE",
+      "zIndex": 1,
+      "visible": true,
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 380,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "kind": "RECT",
+        "fill": {
+          "color": "",
+          "gradient": {
+            "kind": "linear",
+            "angle": 0,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#ffffff"
+              },
+              {
+                "at": 0.375,
+                "color": "#ffffff"
+              },
+              {
+                "at": 0.42,
+                "color": "#555555"
+              },
+              {
+                "at": 1,
+                "color": "#555555"
+              }
+            ]
+          }
+        },
+        "stroke": {
+          "width": 0,
+          "color": "#000000"
+        }
+      }
+    },
+    {
+      "id": "mask-bottom",
+      "type": "SHAPE",
+      "zIndex": 1,
+      "visible": true,
+      "layout": {
+        "x": 0,
+        "y": 380,
+        "width": 1920,
+        "height": 700,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "kind": "RECT",
+        "fill": {
+          "color": "",
+          "gradient": {
+            "kind": "linear",
+            "angle": 0,
+            "stops": [
+              {
+                "at": 0,
+                "color": "#ffffff"
+              },
+              {
+                "at": 0.375,
+                "color": "#ffffff"
+              },
+              {
+                "at": 0.42,
+                "color": "#555555"
+              },
+              {
+                "at": 1,
+                "color": "#555555"
+              }
+            ]
+          }
+        },
+        "stroke": {
+          "width": 0,
+          "color": "#000000"
+        }
+      }
+    },
+    {
+      "id": "treble",
+      "type": "NOTATION",
+      "zIndex": 5,
+      "visible": true,
+      "layout": {
+        "x": 0,
+        "y": 150,
+        "width": 1920,
+        "height": 520,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "MANUAL",
+      "assignedTrackIndices": [
+        0
+      ],
+      "properties": {
+        "division": 16,
+        "triplets": true,
+        "simplify": 1,
+        "splitPitch": 21,
+        "voices": 1,
+        "keyMode": "AUTO",
+        "barsPerSystem": 2,
+        "systemsPerPage": 1,
+        "musicFont": "BRAVURA",
+        "layoutMode": "SCROLL",
+        "scrollSpeed": "STEADY",
+        "scrollAnchor": 0.375,
+        "measureNumbers": false,
+        "tempoMark": true,
+        "inkColor": "#f6d98c",
+        "playedColor": "#f6d98c",
+        "activeColor": "#ffffff",
+        "colorMode": "SOLID",
+        "upcomingOpacity": 0,
+        "playedOpacity": 0.85,
+        "staticOpacity": 0.9,
+        "zoom": 1.25,
+        "zoomMode": "PULSE",
+        "zoomMs": 350,
+        "glow": 1,
+        "glowSize": 3,
+        "glowMode": "HALO",
+        "playhead": "NONE",
+        "align": "CENTER",
+        "aura": "STEADY",
+        "auraGlow": 0.4,
+        "auraColor": "#f6d98c",
+        "reveal": "WRITE",
+        "writeMs": 120
+      },
+      "matte": {
+        "layer": "mask-top",
+        "mode": "LUMA"
+      }
+    },
+    {
+      "id": "bass",
+      "type": "NOTATION",
+      "zIndex": 5,
+      "visible": true,
+      "layout": {
+        "x": 0,
+        "y": 150,
+        "width": 1920,
+        "height": 520,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "MANUAL",
+      "assignedTrackIndices": [
+        1
+      ],
+      "properties": {
+        "division": 16,
+        "triplets": true,
+        "simplify": 1,
+        "splitPitch": 108,
+        "voices": 1,
+        "keyMode": "AUTO",
+        "barsPerSystem": 2,
+        "systemsPerPage": 1,
+        "musicFont": "BRAVURA",
+        "layoutMode": "SCROLL",
+        "scrollSpeed": "STEADY",
+        "scrollAnchor": 0.375,
+        "measureNumbers": false,
+        "tempoMark": false,
+        "inkColor": "#b9a4ff",
+        "playedColor": "#b9a4ff",
+        "activeColor": "#ffffff",
+        "colorMode": "SOLID",
+        "upcomingOpacity": 0,
+        "playedOpacity": 0.85,
+        "staticOpacity": 0.9,
+        "zoom": 1.25,
+        "zoomMode": "PULSE",
+        "zoomMs": 350,
+        "glow": 1,
+        "glowSize": 3,
+        "glowMode": "HALO",
+        "playhead": "NONE",
+        "align": "CENTER",
+        "aura": "STEADY",
+        "auraGlow": 0.4,
+        "auraColor": "#b9a4ff",
+        "reveal": "WRITE",
+        "writeMs": 120
+      },
+      "matte": {
+        "layer": "mask-bottom",
+        "mode": "LUMA"
+      }
+    },
+    {
+      "id": "artist",
+      "type": "TEXT",
+      "zIndex": 20,
+      "visible": true,
+      "layout": {
+        "x": 560,
+        "y": 924,
+        "width": 800,
+        "height": 44,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "align": "center",
+        "text": "{artist}",
+        "style": {
+          "styleId": "caption",
+          "size": 26,
+          "color": "#f1e4c4",
+          "weight": 400,
+          "italic": false
+        }
+      }
+    },
+    {
+      "id": "title",
+      "type": "TEXT",
+      "zIndex": 20,
+      "visible": true,
+      "layout": {
+        "x": 560,
+        "y": 966,
+        "width": 800,
+        "height": 50,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "align": "center",
+        "text": "{title}",
+        "style": {
+          "styleId": "caption",
+          "size": 34,
+          "color": "#f1e4c4",
+          "weight": 400,
+          "italic": true
+        }
+      }
+    },
+    {
+      "id": "sub",
+      "type": "TEXT",
+      "zIndex": 20,
+      "visible": true,
+      "layout": {
+        "x": 560,
+        "y": 1012,
+        "width": 800,
+        "height": 34,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "align": "center",
+        "text": "{bpm:0} BPM",
+        "style": {
+          "styleId": "caption",
+          "size": 18,
+          "color": "#e8dcc0",
+          "weight": 300,
+          "italic": false
+        }
+      }
+    }
+  ]
+}

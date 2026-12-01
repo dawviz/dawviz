@@ -85,7 +85,7 @@ node plugins/dawviz/skills/dawviz/scripts/dawviz.mjs --help   # điều khiển 
 <!-- sync:begin docs-index -->
 <!-- Khối này do scripts/sync-docs.mjs sinh ra; đừng sửa tay. -->
 
-Có 28 tài liệu, 392 mảnh. Mỗi mục là **một tệp nhỏ**; chỉ mở mảnh cần dùng. Mọi heading (kể cả cấp thấp) và neo `#…`: [docs/split/HEADINGS.md](docs/split/HEADINGS.md). Tìm nhanh: `node scripts/sync-docs.mjs --find "từ khóa"`.
+Có 28 tài liệu, 393 mảnh. Mỗi mục là **một tệp nhỏ**; chỉ mở mảnh cần dùng. Mọi heading (kể cả cấp thấp) và neo `#…`: [docs/split/HEADINGS.md](docs/split/HEADINGS.md). Tìm nhanh: `node scripts/sync-docs.mjs --find "từ khóa"`.
 
 ### BRD.md — TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)
 
@@ -344,12 +344,13 @@ Nguồn: `docs/design/EXPRESSIONS.md` · [thứ tự đọc](docs/split/EXPRESSI
 
 Nguồn: `docs/design/REFERENCE-VIDEOS.md` · [thứ tự đọc](docs/split/REFERENCE-VIDEOS/_index.md)
 
-- [Video tham chiếu: ý tưởng, mức tái hiện và lộ trình (mở đầu)](docs/split/REFERENCE-VIDEOS/video-tham-chieu-y-tuong-muc-tai-hien-va-lo-trin.md) · 1.4k
-- [Cách đối chiếu bằng trình duyệt](docs/split/REFERENCE-VIDEOS/cach-doi-chieu-bang-trinh-duyet.md) · 0.6k
+- [Video tham chiếu: ý tưởng, mức tái hiện và lộ trình (mở đầu)](docs/split/REFERENCE-VIDEOS/video-tham-chieu-y-tuong-muc-tai-hien-va-lo-trin.md) · 1.6k
+- [Cách đối chiếu bằng trình duyệt](docs/split/REFERENCE-VIDEOS/cach-doi-chieu-bang-trinh-duyet.md) · 0.9k
 - [Video 1 (Usagin_P): đã làm](docs/split/REFERENCE-VIDEOS/video-1-usagin-p-da-lam.md) · 0.8k
 - [Video 2 (tn-shi): đã làm phần lớn](docs/split/REFERENCE-VIDEOS/video-2-tn-shi-da-lam-phan-lon.md) · 1.0k
 - [Video 3 (Emocute): lộ trình](docs/split/REFERENCE-VIDEOS/video-3-emocute-lo-trinh.md) · 2.2k
 - [Video 4 (Silentroom, từ 1:01 đến hết): lộ trình](docs/split/REFERENCE-VIDEOS/video-4-silentroom-tu-1-01-den-het-lo-trinh.md) · 1.1k
+- [Video 5 (PYKAMIA, piano): đã làm phần lớn](docs/split/REFERENCE-VIDEOS/video-5-pykamia-piano-da-lam-phan-lon.md) · 2.3k
 - [Quyết định: chuỗi cảnh và chia sẻ preset (D-66)](docs/split/REFERENCE-VIDEOS/quyet-dinh-chuoi-canh-va-chia-se-preset-d-66.md) · 1.5k
 - [Task đề xuất (đã vào `PROGRESS`)](docs/split/REFERENCE-VIDEOS/task-de-xuat-da-vao-progress.md) · 1.0k
 
