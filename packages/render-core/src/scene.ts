@@ -37,7 +37,7 @@ import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, type Text
 import { EASING_NAMES } from './motion.ts';
 import { ASSET_REF, DEFAULT_IMAGE, IMAGE_FITS, type ImageProps } from './image.ts';
 import { DEFAULT_SHAPE, SHAPE_KINDS, SHAPE_REPEATS, STROKE_CAPS, STROKE_JOINS, type ShapePath, type ShapeProps } from './shape.ts';
-import { DEFAULT_FLASH, EFFECT_LIMITS, EFFECT_NUMBER_KEYS, NEUTRAL_EFFECTS, isNeutralEffects, type WidgetEffects } from './effects.ts';
+import { DEFAULT_FLASH, DEFAULT_REFLECT, EFFECT_LIMITS, EFFECT_NUMBER_KEYS, NEUTRAL_EFFECTS, isNeutralEffects, type WidgetEffects } from './effects.ts';
 import { CAMERA_LIMITS, DEFAULT_CAMERA, DEFAULT_CAMERA_DRIFT, DEFAULT_CAMERA_SHAKE, isNeutralCamera, type CameraPose, type CameraSpec } from './camera.ts';
 import { COMP_SEP, MAX_COMPS, MAX_COMP_DEPTH, MAX_COMP_ID, MAX_COMP_NAME, MAX_FLAT_WIDGETS, canPlaceComp, compOf, flatCount, type CompProps, type CompSpec } from './comp.ts';
 
@@ -78,7 +78,7 @@ export interface WidgetSpec<P = unknown> {
   trackRanges?: TrackRange[];
   /** Chế độ hoà trộn với những gì vẽ bên dưới (VISUAL-LAYERS §1.3). Vắng = `normal`. Lớp precomp truyền cho lớp con chưa đặt chế độ riêng. */
   blend?: BlendMode;
-  /** Hiệu ứng lớp (0.13.0, T-34a): bộ lọc màu/mờ, Vignette, Flash theo nhịp. Vắng = không hiệu ứng. Trường số animate được qua `animate['effects.<tên>']`. */
+  /** Hiệu ứng lớp (0.13.0, T-34a): bộ lọc màu/mờ, Vignette, Flash theo nhịp, phản chiếu (0.15.0, T-106). Vắng = không hiệu ứng. Trường số animate được qua `animate['effects.<tên>']`. */
   effects?: WidgetEffects;
   /** Mặt nạ lớp (0.11.0, D-75): lớp cùng cấp làm mặt nạ và cách dùng. Vắng = không có mặt nạ. Lớp được chọn làm mặt nạ không tự vẽ. */
   matte?: WidgetMatte;
@@ -827,6 +827,8 @@ function sanitizeEffects(S: Sanitizer, v: unknown, path: string): WidgetEffects 
   for (const k of EFFECT_NUMBER_KEYS) out[k] = S.num(v[k], NEUTRAL_EFFECTS[k], L[k][0], L[k][1], `${path}.${k}`);
   if (isObj(v.flash)) { const f = v.flash; out.flash = { amount: S.num(f.amount, DEFAULT_FLASH.amount, L.amount[0], L.amount[1], `${path}.flash.amount`), every: S.num(f.every, DEFAULT_FLASH.every, L.every[0], L.every[1], `${path}.flash.every`), unit: S.oneOf(f.unit, ['BEATS', 'SECONDS'] as const, DEFAULT_FLASH.unit, `${path}.flash.unit`) }; }
   else if (v.flash !== undefined && v.flash !== null) S.warn(`${path}.flash`, v.flash, 'không phải đối tượng; bỏ');
+  if (isObj(v.reflect)) { const r = v.reflect; out.reflect = { opacity: S.num(r.opacity, DEFAULT_REFLECT.opacity, L.reflectOpacity[0], L.reflectOpacity[1], `${path}.reflect.opacity`), length: S.num(r.length, DEFAULT_REFLECT.length, L.reflectLength[0], L.reflectLength[1], `${path}.reflect.length`), gap: S.num(r.gap, DEFAULT_REFLECT.gap, L.reflectGap[0], L.reflectGap[1], `${path}.reflect.gap`) }; } // 0.15.0, T-106
+  else if (v.reflect !== undefined && v.reflect !== null) S.warn(`${path}.reflect`, v.reflect, 'không phải đối tượng; bỏ');
   return isNeutralEffects(out) ? undefined : out;
 }
 

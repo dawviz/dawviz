@@ -1,7 +1,7 @@
 // T-34a: hiệu ứng lớp — giá trị theo thời gian, chuỗi bộ lọc, đọc preset, animate qua binding, và đường vẽ trong renderFrame.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { effectsAt, cssFilter, hasFilter, isNeutralEffects, NEUTRAL_EFFECTS, defaultScene, createWidget, layoutFrame, renderFrame, sanitizeScene, animatablePaths, SCENE_SCHEMA_VERSION, type SceneDocument, type WidgetEffects } from '../src/index.ts';
+import { effectsAt, cssFilter, hasFilter, isNeutralEffects, NEUTRAL_EFFECTS, defaultScene, createWidget, layoutFrame, renderFrame, sanitizeScene, animatablePaths, SCENE_SCHEMA_VERSION, type SceneDocument, type WidgetEffects, DEFAULT_REFLECT } from '../src/index.ts';
 import { synthAst, derivedOf, recCtx } from './helpers.ts';
 
 const ast = synthAst({ duration: 20 }), tempo = ast.tempoMap;
@@ -58,4 +58,38 @@ test('effects trong renderFrame: không hiệu ứng thì chuỗi lệnh y như 
   const vig = run(withFx(fx({ vignette: 0.6 })), 1);
   assert.ok(vig.some((l) => l.startsWith('createRadialGradient(')) && vig.some((l) => l.includes('addColorStop(1,rgba(0,0,0,0.6))')), 'tối góc: ' + vig.filter((l) => l.includes('grad')).join(' | '));
   assert.deepEqual(run({ ...base, widgets: [{ ...w, effects: undefined }] }, 1), plain);
+});
+
+test('phản chiếu (T-106): trung tính khi null, đọc preset kẹp giới hạn, animate effects.reflect.opacity', () => {
+  assert.ok(isNeutralEffects(fx({ reflect: null }))); assert.ok(!isNeutralEffects(fx({ reflect: { ...DEFAULT_REFLECT } })));
+  assert.equal(effectsAt(fx({ reflect: null }), 0, tempo), null); assert.deepEqual(effectsAt(fx({ reflect: { opacity: 0.5, length: 1, gap: 4 } }), 0, tempo)!.reflect, { opacity: 0.5, length: 1, gap: 4 });
+  const sc = (effects: unknown) => ({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [{ id: 'w', type: 'TEXT', layout: { x: 0, y: 0, width: 100, height: 50 }, properties: {}, effects }] });
+  assert.deepEqual(sanitizeScene(sc({ reflect: {} })).scene.widgets[0].effects?.reflect, DEFAULT_REFLECT);
+  const bad = sanitizeScene(sc({ reflect: { opacity: 5, length: 0, gap: -999 } })); assert.deepEqual(bad.scene.widgets[0].effects?.reflect, { opacity: 1, length: 0.05, gap: -50 }); assert.ok(bad.warnings.length >= 3);
+  assert.equal(sanitizeScene(sc({ reflect: null })).scene.widgets[0].effects, undefined, 'null = trung tính: bỏ'); assert.ok(sanitizeScene(sc({ reflect: 3 })).warnings.length >= 1);
+  const rt = sanitizeScene(sc({ reflect: { opacity: 0.2, length: 0.3, gap: 7 } })).scene; assert.deepEqual(sanitizeScene(JSON.parse(JSON.stringify(rt))).scene.widgets[0].effects, rt.widgets[0].effects);
+  assert.equal(animatablePaths('TEXT').get('effects.reflect.opacity'), 'number');
+  const w = { id: 'w', type: 'TEXT', layout: { x: 0, y: 0, width: 400, height: 100 }, properties: {}, animate: { 'effects.reflect.opacity': { bind: 'progress', from: [0, 1], to: [0, 0.8] } } };
+  const r = sanitizeScene({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [w] }); assert.deepEqual(r.warnings, []);
+  const e = layoutFrame(r.scene, derivedOf(ast), ast, 10)[0].efx!; near(e.reflect!.opacity, 0.4); assert.equal(e.reflect!.length, DEFAULT_REFLECT.length);
+});
+
+test('phản chiếu trong renderFrame: lật dọc quanh mép dưới, mờ dần bằng gradient; thiếu canvas phụ thì vẽ như cũ; tất định', () => {
+  const base = defaultScene('1:1'), w = { ...createWidget(base, 'TIME_BAR'), layout: { x: 100, y: 100, width: 400, height: 200, rotation: 0, anchor: { x: 0, y: 0 } } as never };
+  const run = (scene: SceneDocument, scratch?: unknown) => { const { ctx, log } = recCtx(); renderFrame(scene, derivedOf(ast), ast, 1, { ctx, width: 1000, height: 1000, ...(scratch ? { scratch } : {}) } as never, 1); return log; };
+  const plain = run({ ...base, widgets: [w] });
+  const withR = (reflect: unknown) => ({ ...base, widgets: [{ ...w, effects: { ...NEUTRAL_EFFECTS, reflect } as never }] });
+  const mk = () => { const made: Record<number, ReturnType<typeof recCtx> & { canvas: unknown }> = {}; return { made, scratch: (slot: 0 | 1) => (made[slot] ??= Object.assign(recCtx(), { canvas: { toString: () => 'scratch' + slot } })) }; };
+  assert.deepEqual(run({ ...base, widgets: [{ ...w, effects: { ...NEUTRAL_EFFECTS, reflect: null } as never }] }, mk().scratch), run({ ...base, widgets: [w] }, mk().scratch), 'reflect null: chuỗi lệnh như không có hiệu ứng');
+  assert.deepEqual(run(withR({ opacity: 0.5, length: 0.5, gap: 0 })), plain, 'không có canvas phụ: bỏ qua êm');
+  const a = mk(), main = run(withR({ opacity: 0.5, length: 0.5, gap: 10 }), a.scratch);
+  // mép dưới widget ở y = 300 (khung 1000 pt → 1000 px); gap 10 → trục lật y' = 2·300 + 10 − y
+  assert.ok(a.made[1].log.includes('setTransform(1,0,0,-1,0,610)'), 'lật dọc: ' + a.made[1].log.join(' | '));
+  assert.ok(a.made[1].log.some((l) => l === 'createLinearGradient(0,310,0,410)'), 'gradient từ gap tới length·cao: ' + a.made[1].log.join(' | '));
+  assert.ok(a.made[1].log.some((l) => l.endsWith('addColorStop(0,rgba(0,0,0,0.5))')) && a.made[1].log.some((l) => l.endsWith('addColorStop(1,rgba(0,0,0,0))')));
+  assert.ok(a.made[1].log.includes('globalCompositeOperation=destination-in'));
+  const iR = main.findIndex((l) => l.startsWith('drawImage(scratch1,')), iL = main.findIndex((l) => l.startsWith('drawImage(scratch0,')); assert.ok(iR >= 0 && iL > iR, 'bản phản chiếu ghép trước lớp');
+  const b = mk(); assert.deepEqual(run(withR({ opacity: 0.5, length: 0.5, gap: 10 }), b.scratch), main); assert.deepEqual(b.made[1].log, a.made[1].log);
+  const withFilter = mk(); run({ ...base, widgets: [{ ...w, effects: { ...NEUTRAL_EFFECTS, blur: 3, reflect: { ...DEFAULT_REFLECT } } as never }] }, withFilter.scratch);
+  assert.ok(withFilter.made[1].log.includes('filter=blur(3px)'), 'bản phản chiếu mang cả bộ lọc của lớp');
 });

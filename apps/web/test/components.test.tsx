@@ -1230,5 +1230,14 @@ describe('Hiệu ứng lớp (T-34a)', () => {
     fireEvent.click(screen.getByTestId('effects-flash')); expect(c.at(-1)![0]).toMatchObject({ flash: null, brightness: 1.2 });
     typeIn(screen.getByRole('spinbutton', { name: /^(Brightness|Độ sáng)$/ }), '100'); expect(c.at(-1)![0]).toMatchObject({ brightness: 1 });
   });
+  it('Phản chiếu: bật gửi mặc định, ba ô hiện thêm; sửa độ đục giữ độ dài; tắt (còn lại trung tính) gửi null', () => {
+    const c = mount();
+    expect(screen.queryByTestId('effects-reflect-opacity')).toBeNull();
+    fireEvent.click(screen.getByTestId('effects-reflect')); expect(c.at(-1)![0]).toMatchObject({ reflect: { opacity: 0.35, length: 0.5, gap: 0 } }); expect(c.at(-1)![1]).toBe('reflect');
+    const c2 = mount({ blur: 0, brightness: 1, contrast: 1, saturate: 1, hue: 0, vignette: 0, flash: null, reflect: { opacity: 0.35, length: 0.5, gap: 0 } });
+    typeIn(screen.getByTestId('effects-reflect-opacity') as HTMLElement, '60'); expect(c2.at(-1)![0]).toMatchObject({ reflect: { opacity: 0.6, length: 0.5, gap: 0 } }); expect(c2.at(-1)![1]).toBe('reflect.opacity');
+    typeIn(screen.getByTestId('effects-reflect-gap') as HTMLElement, '20'); expect(c2.at(-1)![0]).toMatchObject({ reflect: { gap: 20 } });
+    fireEvent.click(screen.getAllByTestId('effects-reflect').at(-1)!); expect(c2.at(-1)![0]).toBeNull();
+  });
   it('trình duyệt không vẽ được bộ lọc: hiện lời báo', () => { mount(undefined, false); expect(screen.getByTestId('effects-unsupported').textContent).toMatch(/(cannot draw blur|không vẽ được làm mờ)/); });
 });

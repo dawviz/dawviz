@@ -230,6 +230,9 @@ test('setWidgetEffects: nhãn bật/tắt, gộp cùng ô, giá trị trung tín
   assert.equal(s.state().history.timeline.length, 1, 'cùng ô: một bước'); assert.equal(s.get().scene.widgets[0].effects?.blur, 5);
   i18n.setLocale('en'); assert.match(describeCommand(s.state().history.timeline[0], ctx), /^Set effects of /);
   s.dispatch(C.setWidgetEffects(s.get(), id, E({}))); assert.equal(s.get().scene.widgets[0].effects, undefined); assert.match(describeCommand(s.state().history.timeline.at(-1)!, ctx), /^Remove effects of /);
+  s.dispatch(C.setWidgetEffects(s.get(), id, E({ reflect: { opacity: 0.2, length: 0.5, gap: 0 } }), 'reflect.opacity')); s.dispatch(C.setWidgetEffects(s.get(), id, E({ reflect: { opacity: 0.4, length: 0.5, gap: 0 } }), 'reflect.opacity'));
+  assert.equal(s.get().scene.widgets[0].effects?.reflect?.opacity, 0.4); assert.equal(s.state().history.timeline.length, 3, 'phản chiếu cùng ô: gộp một bước');
+  s.undo(); assert.equal(s.get().scene.widgets[0].effects, undefined);
   assert.equal(C.setWidgetEffects(s.get(), 'khong-co', E({ blur: 1 })), null); assert.equal(C.setWidgetEffects(s.get(), id, null), null);
   s.undo(); s.undo(); assert.equal(JSON.stringify(s.get()), before);
 });

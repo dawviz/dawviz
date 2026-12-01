@@ -182,9 +182,9 @@ Select a widget and open **Motion** to give it an entrance, an exit and a repeat
 
 ## Effects
 
-Select a widget and open **Effects** to adjust the whole layer at once: **Blur**, **Brightness**, **Contrast**, **Saturation**, **Hue shift**, **Dark corners** (a black shade from the edges inward, inside the widget's frame) and **Flash on the beat** (brightness jumps at the start of each beat and fades; set **Flash strength** and **Flash every**). With every box at its default the widget has no effect. It works for every kind of widget; each change to a box is one **Undo** step.
+Select a widget and open **Effects** to adjust the whole layer at once: **Blur**, **Brightness**, **Contrast**, **Saturation**, **Hue shift**, **Dark corners** (a black shade from the edges inward, inside the widget's frame) **Flash on the beat** (brightness jumps at the start of each beat and fades; set **Flash strength** and **Flash every**) and **Reflection** (0.15.0: a vertically flipped copy of the whole layer under the widget's bottom edge, fading out; set **Opacity**, **Length** as a share of the widget's height and **Gap** below the edge, negative to overlap the widget). For a rotated layer the reflection still flips along the screen's vertical, about the bottom of the layer's bounding box. With every box at its default the widget has no effect. It works for every kind of widget; each change to a box is one **Undo** step.
 
-A browser that cannot draw blur and colour filters (Safari) skips them and the section says so; dark corners and flash still work. To change brightness or blur over time or with the music, ask an AI agent or edit the preset to animate `effects.brightness`, `effects.blur`… (see [AI agent](11-ai-agent.md)).
+A browser that cannot draw blur and colour filters (Safari) skips them and the section says so; dark corners, flash and reflection still work. To change brightness or blur over time or with the music, ask an AI agent or edit the preset to animate `effects.brightness`, `effects.blur`… (see [AI agent](11-ai-agent.md)).
 
 ## Timeline & keyframes
 

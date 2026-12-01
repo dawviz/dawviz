@@ -1165,9 +1165,11 @@ Hiệu ứng lớp (T-34a, ANIMATION-CATALOG §11 và §12): bộ lọc màu/là
 
 ```text
 interface EffectFlash   // Loé sáng đều theo nhịp: độ sáng tăng `amount` (0..1 → tới ×3) ở đầu mỗi vòng rồi tắt dần.
+interface EffectReflect   // Phản chiếu (0.15.0, T-106): bản lật dọc của cả lớp dưới mép dưới widget, độ đục giảm tuyến tính từ `opacity` …
 interface WidgetEffects
 const EFFECT_LIMITS
 const NEUTRAL_EFFECTS
+const DEFAULT_REFLECT
 const DEFAULT_FLASH
 const EFFECT_NUMBER_KEYS   // Các trường số animate được (đường dẫn `effects.<tên>`).
 type EffectNumberKey
@@ -2312,7 +2314,7 @@ function EditorOverlay({ scene, cssWidth, selected, locked, onSelect, onLayouts,
 
 #### `apps/web/src/components/EffectsSection.tsx`
 
-Mục "Hiệu ứng" của một widget (T-34a): bộ lọc màu và làm mờ cả lớp, tối góc, loé sáng theo nhịp. Giá trị tĩnh; muốn đổi theo thời gian hoặc theo nhạc
+Mục "Hiệu ứng" của một widget (T-34a): bộ lọc màu và làm mờ cả lớp, tối góc, loé sáng theo nhịp, phản chiếu (0.15.0). Giá trị tĩnh; muốn đổi theo thời gian hoặc theo nhạc
 
 ```text
 function EffectsSection({ n, value, disabled, supported = canvasFilterSupported(), onChange }: { n: number; value: WidgetEffects | undefined; disabled?: boolean; supported?: boolean; onChange(v: WidgetEffects | null, key?: string): void })
@@ -4771,4 +4773,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2176 ký hiệu công khai -->
+<!-- 11 thư mục src, 2178 ký hiệu công khai -->
