@@ -253,6 +253,7 @@ Dải ngang ở mép trên khung video (bên trong khung `figure`, ngoài video 
 - **Ô cao độ** (`PitchField`, T-129): chính là `NumberField` với `format`/`parse` riêng: lưu số MIDI 0–127 nhưng hiện và nhận tên nốt (`C#3`), kéo theo nửa cung; dùng mẫu này cho mọi ô số cần hiện giá trị bằng chữ.
 - **Ô thời gian** (`TimeField`): cùng dáng, `m:ss.mmm`, có trạng thái tắt.
 - **Ô chọn** (`Select`): lớp `.field`, mũi tên vẽ bằng SVG.
+- **Cỡ khung** (`FrameSizeFields`, mục Cỡ khung ở Nâng cao): dòng `Select` Cỡ (mục "Tuỳ chỉnh" tự hiện khi không khớp preset), hai `NumberField` Rộng/Cao cùng lưới 4,5rem, dòng cuối là ô tick Khoá tỉ lệ · tỉ lệ rút gọn · nút `.tog` ⇄. Khoá tỉ lệ chỉ ở giao diện.
 - **Ô màu** (`ColorField`, T-49): thay mọi `<input type="color">`. Ô vuông 24 px viền `line-control`, màu phủ trên nền ô cờ để thấy alpha; mở bảng nổi (portal, `surface-raised`, viền `line-strong`) gồm vùng độ bão hoà/độ sáng, thanh sắc màu, thanh alpha (chỉ khi ô nhận alpha), ô nhập mã (HEX 3/4/6/8, rgb, hsl, hsv, oklch, tên CSS), công tắc HEX/RGB/HSL/HSV (`.seg`), sao chép, hút màu (chỉ khi trình duyệt có EyeDropper) và 12 màu gần đây. Màu ra luôn `#rrggbb` hoặc `#rrggbbaa`; một lần kéo là một bước hoàn tác. Bàn phím: ←/→/↑/↓ trên vùng màu và thanh (Shift ×10), Esc đóng và trả tiêu điểm. Mã sai: chữ lỗi + biểu tượng, viền `danger`.
 - **Bảng màu** (`PalettePanel`, đầu mục Track): dán danh sách, mở tệp `.gpl`/JSON/biến CSS, hoặc lấy màu track hiện tại; sửa từng ô bằng `ColorField`, lưu theo tên (localStorage), "Áp lần lượt cho track" là một bước hoàn tác.
 
