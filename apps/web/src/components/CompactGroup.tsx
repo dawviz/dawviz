@@ -4,7 +4,7 @@ import { useRef, useState, type ReactNode } from 'react';
 
 const CLOSE_DELAY_MS = 180;
 
-export function CompactGroup({ compact, label, summary, children, testId }: { compact: boolean; label: string; summary: ReactNode; children: ReactNode; testId?: string }) {
+export function CompactGroup({ compact, label, summary, summaryText, children, testId }: { compact: boolean; label: string; summary: ReactNode; /** Chữ của `summary` khi có (để tên truy cập chứa chữ đang hiện, WCAG 2.5.3). */ summaryText?: string; children: ReactNode; testId?: string }) {
   const [open, setOpen] = useState(false);
   const skipFocus = useRef(false); // Esc trả focus về nút: lần focus đó không được mở lại bảng
   const root = useRef<HTMLDivElement>(null), trigger = useRef<HTMLButtonElement>(null), timer = useRef<number | undefined>(undefined);
@@ -16,7 +16,7 @@ export function CompactGroup({ compact, label, summary, children, testId }: { co
       onBlur={(e) => { if (!root.current?.contains(e.relatedTarget as Node | null)) hide(); }}
       onKeyDown={(e) => { if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false); skipFocus.current = true; trigger.current?.focus(); window.setTimeout(() => { skipFocus.current = false; }, 0); } }}
       onClick={(e) => { if ((e.target as HTMLElement).closest('[role="radio"]')) setOpen(false); }}>
-      <button ref={trigger} type="button" className="seg-btn flex h-7 items-center gap-1 rounded border border-control bg-page px-2 tabular-nums" aria-haspopup="true" aria-expanded={open} aria-label={label} title={label}
+      <button ref={trigger} type="button" className="seg-btn flex h-7 items-center gap-1 rounded border border-control bg-page px-2 tabular-nums" aria-haspopup="true" aria-expanded={open} aria-label={summaryText ? `${summaryText}, ${label}` : label} title={label}
         onClick={() => setOpen((v) => !v)} data-testid={testId ? `${testId}-trigger` : undefined}>
         {summary}<span aria-hidden className="text-faint">▾</span>
       </button>

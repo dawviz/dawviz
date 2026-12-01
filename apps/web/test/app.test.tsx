@@ -974,13 +974,14 @@ describe('thẻ Editor (T-68)', () => {
     const row = screen.getByTestId('text-align').parentElement!.parentElement!;
     fireEvent.click(within(row).getByTestId('reset'));
     expect(checkedOf()).toBe(orig);
-    // Bàn phím: đảo → ↺ hiện trong bảng hình thức → bấm trả về
+    // Bàn phím: công tắc ở tiêu đề nhóm Bàn phím (T-125); đảo → ↺ cạnh công tắc → bấm trả về. Hình thức không còn ô tick trùng.
     toLook();
-    const kb = () => within(screen.getByTestId('style-panel')).getByRole('checkbox', { name: /^(Show piano keyboard|Hiện bàn phím piano)$/ }) as HTMLInputElement;
+    expect(within(screen.getByTestId('style-panel')).queryByRole('checkbox', { name: /^(Show piano keyboard|Hiện bàn phím piano)$/ })).toBeNull();
+    const kb = () => screen.getByTestId('ws-sec-toggle-keyboard.enabled') as HTMLInputElement;
     const k0 = kb().checked;
     fireEvent.click(kb());
     expect(kb().checked).toBe(!k0);
-    fireEvent.click(within(screen.getByTestId('style-panel')).getAllByTestId('reset').find((x) => /keyboard|bàn phím/i.test(x.getAttribute('aria-label') ?? ''))!);
+    fireEvent.click(within(kb().parentElement!).getByTestId('reset'));
     expect(kb().checked).toBe(k0);
   });
   it('mốc ↺ của widget mới là mặc định của loại; Ô chữ: Chọn track có ↺ về "Mọi track đang hiện"', async () => {

@@ -11,7 +11,7 @@ export function AspectSwitch({ value, onChange, disabled, compact = false }: { v
   const { i18n } = useI18n();
   const any = ORDER.some((a) => a === value && ASPECTS[a]);
   return (
-    <CompactGroup compact={compact} label={i18n.t('web.aspect.title')} summary={any ? value : '…'} testId="aspect-compact">
+    <CompactGroup compact={compact} label={i18n.t('web.aspect.title')} summary={any ? value : '…'} summaryText={any ? value : undefined} testId="aspect-compact">
     <div className="seg shrink-0" role="radiogroup" aria-label={i18n.t('web.aspect.title')} onKeyDown={radioKeys} data-testid="aspect-switch">
       {ORDER.map((a, i) => (
         <button key={a} type="button" role="radio" aria-checked={value === a} tabIndex={radioTab(value === a, i === 0, any)} disabled={disabled}
