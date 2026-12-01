@@ -4,8 +4,8 @@ doc_title: "TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT
 section: "Quy ước nhãn trong tài liệu"
 path: "DỰ ÁN: TRÌNH TRỰC QUAN HÓA DỮ LIỆU DỰ ÁN ÂM NHẠC & XUẤT VIDEO TRÊN TRÌNH DUYỆT (BROWSER-BASED DAW VISUALIZER STUDIO) > Quy ước nhãn trong tài liệu"
 chunk: quy-uoc-nhan-trong-tai-lieu.md
-source_lines: 28-36
-source_sha1: fe31e39fa7
+source_lines: 29-37
+source_sha1: cda2e0c500
 ids: []
 ---
 ### Quy ước nhãn trong tài liệu

@@ -89,7 +89,7 @@ components:
 
 Nguồn quyết định: `docs/design/UI-DIRECTION.md` (mục 5.3 cấu trúc D + A + E, mục 5.4 token màu, mục 7 nguyên tắc) và BRD D-51…D-54. Tệp này là bản rút gọn cho người và agent dựng giao diện; khi hai nơi lệch nhau, UI-DIRECTION và BRD thắng, và tệp này phải sửa theo.
 
-**Bản 1.1 (D-82):** giao diện web và màn hình Thư viện sẽ được thiết kế lại trong một thế giới thị giác mới (T-160, [UI-DIRECTION §8](../../docs/design/UI-DIRECTION.md)). Đến khi hướng mới được chốt và tệp này được viết lại, hệ dưới đây vẫn là chuẩn cho mọi sửa đổi.
+**Bản 1.1 (D-82):** giao diện web và màn hình Thư viện sẽ được thiết kế lại theo thế giới **Datamatics** (đã chốt 2026-12-01; T-160, [UI-DIRECTION §8.5](../../docs/design/UI-DIRECTION.md), hợp đồng hướng đi ở `.impeccable/surfaces/src-app-tsx.md`). Đến khi dựng xong và tệp này được viết lại từ bản đã dựng, hệ dưới đây vẫn là chuẩn cho mọi sửa đổi.
 
 Mã trong `apps/web` đã dựng theo hệ này (T-48 trở đi): token ở `src/index.css`, lớp dùng chung (`.tog`, `.seg`, `.btn-ghost`, `.field`, `.hit`) ở cùng tệp, component ở `src/components/`. Giao diện khung cũ (nền xanh đen, nhấn xanh dương, thẻ bóng đổ, nút viên thuốc, ánh sáng nền) là phản mẫu (UI-DIRECTION mục 2). Tệp này ghi lại hệ đã dựng; khi thêm component hay mẫu bố cục mới thì cập nhật mục Components/Layout trong cùng lần sửa (AI_CONTEXT quy tắc 3b).
 

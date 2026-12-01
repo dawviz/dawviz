@@ -4,8 +4,8 @@ doc_title: "Định hướng hình ảnh: khung preview và giao diện web"
 section: "5.2 Bộ token (đề xuất, chốt khi làm)"
 path: "5. Theme giao diện chỉ đổi màu (D-52) > 5.2 Bộ token (đề xuất, chốt khi làm)"
 chunk: 5-2-bo-token-de-xuat-chot-khi-lam.md
-source_lines: 318-330
-source_sha1: c0a06c5317
+source_lines: 322-334
+source_sha1: 9e8e8cf680
 ids: [REQ-GRAPHICS-02]
 ---
 ### 5.2 Bộ token (đề xuất, chốt khi làm)

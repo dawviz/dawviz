@@ -4,9 +4,9 @@ doc_title: "Định hướng hình ảnh: khung preview và giao diện web"
 section: "Định hướng hình ảnh: khung preview và giao diện web (mở đầu)"
 path: "Định hướng hình ảnh: khung preview và giao diện web (mở đầu)"
 chunk: dinh-huong-hinh-anh-khung-preview-va-giao-dien-w.md
-source_lines: 1-21
-source_sha1: c0a06c5317
-ids: [D-51, D-52, D-53, D-54, D-55, D-82, REQ-GRAPHICS-02, REQ-UI-10, REQ-UI-13]
+source_lines: 1-22
+source_sha1: 9e8e8cf680
+ids: [D-51, D-52, D-53, D-54, D-55, D-82, D-83, REQ-GRAPHICS-02, REQ-UI-10, REQ-UI-13]
 ---
 # Định hướng hình ảnh: khung preview và giao diện web
 
@@ -19,6 +19,7 @@ ids: [D-51, D-52, D-53, D-54, D-55, D-82, REQ-GRAPHICS-02, REQ-UI-10, REQ-UI-13]
 | v0.5 | 2026-11-13 | Kiểm tương phản AA bảng 5.4 và chỉnh chỗ trượt: `text-faint` đạt 4,5:1, thêm token `line-control` (viền điều khiển, 3:1), làm đậm `accent` sáng của Studio cam, Đồng, Riso hồng để đặt được trên `bg`. Ba quy tắc AA (mục 5.4). `guide` đổi sang xanh mòng két `#008C9E`, khác tông mọi màu nhấn (sửa SRS REQ-GRAPHICS-02). Quyết định: BRD D-55. |
 | v0.4 | 2026-11-13 | **Chốt cấu trúc giao diện web D + A + E** (D-53, mục 5.3) và bảng màu dựng sẵn (mục 5.4). Ghi nguyên tắc sản phẩm "sức mạnh của trình dựng thật, mặc định đơn giản" (D-54, mục 7): xoay tự do mọi widget từ 1.0, spectrum đổi hướng cột. |
 | v0.7 | 2026-12-01 | **Thiết kế lại cho 1.1 (D-82):** giao diện web và màn hình Thư viện sẽ dùng chung một thế giới thị giác mới; D-53 (mục 5.3) chỉ còn áp dụng cho 1.0. Ứng viên, ràng buộc giữ nguyên và các bước ở mục 8. |
+| v0.8 | 2026-12-01 | **Chốt hướng 1.1: Datamatics** (D-82), có nền tối và nền trắng; giữ giao diện 1.0 ở `/app/1.0/` (D-83). Ghi kết quả hai vòng chọn hướng (mục 4), bảng token nháp và ảnh phác thảo (mục 8.5), giao diện cũ (mục 8.6). |
 
 Tài liệu này có hai phần tách bạch:
 

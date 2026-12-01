@@ -4,8 +4,8 @@ doc_title: "Định hướng hình ảnh: khung preview và giao diện web"
 section: "3.7 Khung bố cục chung (từ vòng 1, dùng cho vòng 2)"
 path: "3. Bộ prompt sinh ảnh giao diện web > 3.7 Khung bố cục chung (từ vòng 1, dùng cho vòng 2)"
 chunk: 3-7-khung-bo-cuc-chung-tu-vong-1-dung-cho-vong-2.md
-source_lines: 161-178
-source_sha1: c0a06c5317
+source_lines: 162-179
+source_sha1: 9e8e8cf680
 ids: [D-69, REQ-UI-13]
 ---
 ### 3.7 Khung bố cục chung (từ vòng 1, dùng cho vòng 2)

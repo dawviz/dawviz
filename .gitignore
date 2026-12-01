@@ -27,6 +27,7 @@ test/fixtures/third-party/
 .claude/agents/impeccable-*.md
 .github/hooks/impeccable.json
 **/.impeccable/critique/
+**/.impeccable/reference/
 
 # tệp mẫu sinh bằng test/fixtures/generate-synthetic.mjs
 test/fixtures/generated/

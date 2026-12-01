@@ -4,8 +4,8 @@ doc_title: "Định hướng hình ảnh: khung preview và giao diện web"
 section: "3.6 Tiêu chí chọn"
 path: "3. Bộ prompt sinh ảnh giao diện web > 3.6 Tiêu chí chọn"
 chunk: 3-6-tieu-chi-chon.md
-source_lines: 151-160
-source_sha1: c0a06c5317
+source_lines: 152-161
+source_sha1: 9e8e8cf680
 ids: [REQ-UI-10, REQ-UI-13, REQ-UI-14]
 ---
 ### 3.6 Tiêu chí chọn
