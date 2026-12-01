@@ -33,7 +33,7 @@ export interface UserPresets {
   /** Dấu cộng: nạp một tệp .json thành preset mới (và áp luôn). */
   onAddFile(file: File): void;
   /** "Chia sẻ thành preset" (T-24): đóng gói khung hiện tại thành `.dawviz-preset.zip`. Vắng = ẩn nút. */
-  onShare?(info: { name: string; author: string; license: string; description: string }): Promise<void>;
+  onShare?(info: { name: string; author: string; license: string; description: string }, opts: { preview: boolean }): Promise<void>;
   /** Tên gợi ý cho gói (tên preset đang chọn). */
   shareName?: string;
   /** Tải xuống tệp .json của ô, đúng như đang thấy (kể cả phần đã chỉnh). */

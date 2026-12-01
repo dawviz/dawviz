@@ -10,7 +10,8 @@ vi.mock('../src/lib/fonts.ts', () => ({ useFontsStatus: () => 'ready', loadBundl
 
 import { I18nProvider } from '../src/i18n/I18nProvider.tsx';
 import { App } from '../src/App.tsx';
-import { PRESET_LIMITS, SCENE_SCHEMA_VERSION } from '@dawviz/render-core';
+import { PRESET_LIMITS, SCENE_SCHEMA_VERSION, defaultScene } from '@dawviz/render-core';
+import { buildPresetPack } from '../src/lib/presetPack.ts';
 
 const ctrlZ = (el: Element | Window = document.body, extra: object = {}) => fireEvent.keyDown(el, { key: 'z', ctrlKey: true, ...extra });
 const radios = () => [...screen.getByTestId('video-styles').querySelectorAll<HTMLElement>('[role="radio"]')];
@@ -1272,5 +1273,41 @@ describe('Hộp chọn chế độ lần đầu (T-60, REQ-UI-13)', () => {
     expect(screen.getByTestId('section-tracks')).toBeVisible();
     fireEvent.keyDown(within(insp).getByTestId('settings-search'), { key: 'Escape' });
     expect((within(insp).getByTestId('settings-search') as HTMLInputElement).value).toBe('');
+  });
+});
+
+describe('gói .dawviz-preset.zip: xem trước trước khi áp (T-31)', () => {
+  const feedZip = async (bytes: Uint8Array) => {
+    const f = new File([bytes.slice().buffer as ArrayBuffer], 'p.dawviz-preset.zip', { type: 'application/zip' });
+    await act(async () => { fireEvent.change(screen.getByTestId('preset-input'), { target: { files: [f] } }); });
+  };
+  const png = (() => { const b = new Uint8Array(33); b.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]); new DataView(b.buffer).setUint32(16, 320); new DataView(b.buffer).setUint32(20, 180); return b; })();
+  const pack = (preview?: Uint8Array) => buildPresetPack({ name: 'Gói thử', author: 'Tester', license: 'CC0-1.0', description: '' }, { kind: 'scene', scene: { ...defaultScene('16:9'), presetName: 'Gói thử' } }, [], new Date('2026-12-01T00:00:00Z'), preview);
+  beforeEach(() => { try { localStorage.removeItem('dawviz.prefs.v1.userPresets'); } catch { /* bỏ qua */ } });
+
+  it('mở gói hiện hộp tóm tắt kèm ảnh trong gói; chưa đổi gì; Huỷ không thêm ô, không thêm bước hoàn tác', async () => {
+    await openProject();
+    const before = (undoBtn() as HTMLButtonElement).disabled;
+    await feedZip(await pack(png));
+    expect(await screen.findByTestId('pack-preview')).toBeInTheDocument();
+    expect(screen.getByTestId('pack-preview-name').textContent).toBe('Gói thử');
+    expect(screen.getByTestId('pack-preview-license').textContent).toBe('CC0-1.0');
+    expect(screen.getByTestId('pack-preview-image').getAttribute('src')).toMatch(/^data:image\/png;base64,/);
+    expect(screen.queryByRole('radio', { name: /Gói thử/ })).toBeNull(); // chưa áp
+    fireEvent.click(screen.getByTestId('pack-preview-cancel'));
+    expect(screen.queryByTestId('pack-preview')).toBeNull();
+    expect(screen.queryByRole('radio', { name: /Gói thử/ })).toBeNull();
+    expect((undoBtn() as HTMLButtonElement).disabled).toBe(before);
+    expect(JSON.parse(localStorage.getItem('dawviz.prefs.v1.userPresets') ?? '{"items":[]}').items).toHaveLength(0);
+  });
+
+  it('Áp dụng thì mới thêm ô preset và đóng hộp; gói thiếu ảnh vẫn hiện hộp (ảnh dựng tại chỗ nếu canvas có)', async () => {
+    await openProject();
+    await feedZip(await pack());
+    expect(await screen.findByTestId('pack-preview')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('pack-preview-apply'));
+    await waitFor(() => expect(screen.getByRole('radio', { name: /Gói thử/ })).toBeChecked());
+    expect(screen.queryByTestId('pack-preview')).toBeNull();
+    expect(undoBtn()).toBeEnabled();
   });
 });

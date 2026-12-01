@@ -9,6 +9,7 @@ import { isBinding, isKeyAnim, type Animation, type EaseSpec, type KeyAnimation,
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { SharePreset } from './SharePreset.tsx';
 import { buildPresetPack, presetFileName, type PresetInfo } from '../lib/presetPack.ts';
+import { packPreviewPng } from '../lib/packPreview.ts';
 import { downloadBytes } from '../lib/session.ts';
 import { usePlayback, type Playback } from '../lib/playback.ts';
 import type { Gesture } from '../lib/storeReact.ts';
@@ -302,7 +303,7 @@ export function GraphEditor({ widget, tempoMap, duration, playback, locked, sel,
         <button type="button" className="btn-ghost" disabled={locked || clip === null || !pasteTargets.length} onClick={() => clip !== null && applyToSel(clip ?? undefined)} data-testid="graph-paste-ease">{i18n.t('web.graph.pasteEase')}</button>
         <div className="relative">
           <button ref={libBtn} type="button" className="btn-ghost" aria-expanded={libOpen} aria-haspopup="dialog" onClick={() => setLibOpen((o) => !o)} data-testid="graph-library">{i18n.t('web.graph.library')}</button>
-          {libOpen && <EaseLibrary lib={lib} current={currentBez} onShare={currentBez ? async (info) => { downloadBytes(await buildPresetPack(info, { kind: 'easing', bezier: currentBez }), presetFileName(info.name)); } : undefined} canApply={!locked && pasteTargets.length > 0}
+          {libOpen && <EaseLibrary lib={lib} current={currentBez} onShare={currentBez ? async (info, opts) => { const payload = { kind: 'easing', bezier: currentBez } as const; downloadBytes(await buildPresetPack(info, payload, [], new Date(), opts.preview ? await packPreviewPng(payload) : undefined), presetFileName(info.name)); } : undefined} canApply={!locked && pasteTargets.length > 0}
             onApply={(e) => { applyToSel(e); }} onSave={() => currentBez && saveLib(addSavedEase(lib, nextEaseName(lib, i18n.t('web.graph.curveName')), currentBez))}
             onRemove={(name) => saveLib(lib.filter((x) => x.name !== name))} onClose={closeLib} />}
         </div>
@@ -392,7 +393,7 @@ function Playhead({ playback, t0, t1, xOf, y0, y1 }: { playback: Playback; t0: n
 
 /** Thư viện easing: đường cong dựng sẵn (bezier tương đương) và đường cong đã lưu, mỗi mục có hình thu nhỏ đúng hàm Render Core. */
 function EaseLibrary({ lib, current, canApply, onApply, onSave, onRemove, onClose, onShare }: {
-  lib: readonly SavedEase[]; current: Bezier | null; canApply: boolean; onShare?(info: PresetInfo): Promise<void>;
+  lib: readonly SavedEase[]; current: Bezier | null; canApply: boolean; onShare?(info: PresetInfo, opts: { preview: boolean }): Promise<void>;
   onApply(e: EaseSpec | undefined): void; onSave(): void; onRemove(name: string): void; onClose(refocus: boolean): void;
 }) {
   const { i18n } = useI18n();

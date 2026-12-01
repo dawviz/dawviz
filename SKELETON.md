@@ -78,6 +78,7 @@ dawviz/
 │     │  │  ├─ NoteTransitionEditor.tsx
 │     │  │  ├─ Notices.tsx
 │     │  │  ├─ NumberField.tsx
+│     │  │  ├─ PackPreviewDialog.tsx
 │     │  │  ├─ PalettePanel.tsx
 │     │  │  ├─ PanelChrome.tsx
 │     │  │  ├─ PitchField.tsx
@@ -206,6 +207,7 @@ dawviz/
 │     │  │  ├─ noteTransitionEdit.ts
 │     │  │  ├─ numberInput.test.ts
 │     │  │  ├─ numberInput.ts
+│     │  │  ├─ packPreview.ts
 │     │  │  ├─ paintDrag.ts
 │     │  │  ├─ palette.test.ts
 │     │  │  ├─ palette.ts
@@ -317,6 +319,7 @@ dawviz/
 │     │  ├─ exprOff.test.tsx
 │     │  ├─ frameTimeout.test.tsx
 │     │  ├─ noteTransitionEditor.test.tsx
+│     │  ├─ packPreviewDialog.test.tsx
 │     │  ├─ pianoRollLook.test.tsx
 │     │  ├─ setup.ts
 │     │  ├─ sharePreset.test.tsx
@@ -433,6 +436,7 @@ dawviz/
 │  │  │  ├─ notes.ts
 │  │  │  ├─ noteTransition.ts
 │  │  │  ├─ noteTransitionCustom.ts
+│  │  │  ├─ packPreview.ts
 │  │  │  ├─ parenting.ts
 │  │  │  ├─ parser-core.d.ts
 │  │  │  ├─ particles.ts
@@ -487,6 +491,7 @@ dawviz/
 │  │  │  ├─ notation.test.ts
 │  │  │  ├─ note-gradient.test.ts
 │  │  │  ├─ noteGrid.test.ts
+│  │  │  ├─ packPreview.test.ts
 │  │  │  ├─ paper.test.ts
 │  │  │  ├─ parenting.test.ts
 │  │  │  ├─ particles.test.ts
@@ -1357,6 +1362,7 @@ re-export * from './fonts.ts'
 re-export * from './hud.ts'
 re-export * from './thumbnail.ts'
 re-export * from './widgetPreview.ts'
+re-export * from './packPreview.ts'
 re-export * from './typography.ts'
 re-export * from './placeholders.ts'
 re-export * from './visibility.ts'
@@ -1743,6 +1749,19 @@ const DEFAULT_CUSTOM_TRANSITION   // Khởi điểm khi chọn "Tuỳ chỉnh": 
 function sanitizeCustomTransition(S: Sanitizer, v: unknown, path: string): CustomNoteTransition   // Đọc dữ liệu tự dựng từ nguồn ngoài (scene, gói preset): thiếu → mặc định, ngoài miền → kẹp kèm cảnh báo, khoá…
 function customToSpec(c: CustomNoteTransition): NoteTransitionSpec   // Đổi dữ liệu tự dựng (đã qua sanitizeCustomTransition) thành NoteTransitionSpec để noteFxAt dùng. Nhớ theo đối…
 function resolveNoteTransition(name: string | undefined, custom?: CustomNoteTransition): NoteTransitionSpec | undefined   // Template hiệu lực của một Piano Roll: tên dựng sẵn, hoặc `custom` kèm dữ liệu (thiếu dữ liệu → mặc định). `no…
+```
+
+#### `packages/render-core/src/packPreview.ts`
+
+Ảnh xem trước của gói preset (T-31): dựng bằng ĐÚNG Render Core nên ảnh nhúng trong gói, ảnh hộp "xem trước khi áp" và ảnh preset:check giống nhau.
+
+```text
+const PACK_PREVIEW_BOX   // Khung chứa ảnh xem trước nhúng trong gói (điểm ảnh). Scene không phải 16:9 thì vừa khít trong khung này.
+type PackPreviewKind
+function packPreviewScene(kind: PackPreviewKind, data: unknown): SceneDocument | null   // Scene để vẽ ảnh xem trước của nội dung một gói: scene → chính nó; kiểu nốt → khung mặc định với kiểu đó; hạt …
+function packPreviewSize(scene: Pick<SceneDocument, 'canvas'> | null, box = PACK_PREVIEW_BOX):    // Cỡ ảnh (điểm ảnh) của một scene: vừa khít trong `box`, giữ tỉ lệ khung.
+function drawEasePreview(ctx: RenderCtx, bezier: readonly number[], width: number, height: number): void   // Đồ thị đường cong easing cubic-bezier (x1, y1, x2, y2): lưới, đường chéo mờ, hai tay cầm, đường cong.
+function renderPackPreview(kind: PackPreviewKind, data: unknown, target: Omit<RenderTarget, 'width' | 'height'>, opts: { box?: { width: number; height: number }; ast?: UnifiedProjectAST; derived?: Derived } = {}):    // Vẽ ảnh xem trước của một gói vào `target.ctx`. `opts.ast`/`opts.derived`: dữ liệu dự án đang mở (chỉ có nghĩa…
 ```
 
 #### `packages/render-core/src/parenting.ts`
@@ -2238,7 +2257,8 @@ function previewSampleAudio(): DerivedAudio   // Bảng đặc trưng âm thanh 
 function widgetPreviewScene(type: WidgetType, tone: PreviewTone = previewTone(type)): SceneDocument   // Scene chỉ có một widget `type` (thuộc tính mặc định), đặt giữa khung 16:9 vừa đủ chứa nó kèm lề; cỡ thiết kế …
 const widgetPreviewSize = (widthPx: number) =>   // Cỡ điểm ảnh của ảnh xem trước bề rộng `widthPx` (tỉ lệ 16:9).
 function previewDerived(scene: SceneDocument, ast: UnifiedProjectAST): Derived   // Derived cho một scene và AST mẫu (độ sáng mặc định, phông coi như đã nạp: nơi gọi tự bảo đảm).
-function renderWidgetPreview(type: WidgetType, target: Omit<RenderTarget, 'width' | 'height'>, widthPx: number, ast: UnifiedProjectAST = previewSampleAst()):    // Vẽ ảnh xem trước của loại widget `type` vào `target.ctx` (cỡ `widthPx` × 16:9). Không bộ đệm: nơi gọi giữ the…
+function drawImageIconPreview(ctx: RenderCtx, width: number, height: number): void   // Biểu tượng khung ảnh mẫu (widget Ảnh chưa có ảnh nào để vẽ): khung bo, mặt trời và hai ngọn núi. Thuần, theo …
+function renderWidgetPreview(type: WidgetType, target: Omit<RenderTarget, 'width' | 'height'>, widthPx: number, ast: UnifiedProjectAST = previewSampleAst(), extra: Partial<Derived> = {}):    // Vẽ ảnh xem trước của loại widget `type` vào `target.ctx` (cỡ `widthPx` × 16:9). Không bộ đệm: nơi gọi giữ the…
 const widgetPreviewKey = (type: WidgetType, widthPx: number) =>   // Khoá bộ đệm theo loại và bề rộng.
 function averageHash(rgba: ArrayLike<number>, width: number, height: number): string   // Băm trung bình 64 bit của ảnh RGBA: thu về lưới 8×8 (trung bình độ sáng mỗi ô), mỗi ô ≥ trung bình toàn ảnh l…
 function hashDistance(a: string, b: string): number   // Khoảng cách Hamming giữa hai băm 16 hex (0 = giống hệt, 64 = đối nhau). Băm sai dạng → 64.
@@ -2629,6 +2649,15 @@ function Notices({ problems, basic = false }: { problems: Problem[]; basic?: boo
 function NumberField({ id, label, value, onChange, spec, className = '', disabled, describedBy, range, scrub = true, format, parse, syntaxErrorKey, testId }: { id?: string; label: string; value: number; onChange(v: number): void; spec: NumberSpec; className?: string; disabled?: boolean; describedBy?: string; range?: [number, number]; scrub?: boolean; format?(v: number): string; parse?(text: string): number | null; /** Khoá i18n thay câu lỗi cú pháp mặc định (câu mặc định nói về số và phép tính). */ syntaxErrorKey?: string; testId?: string })   // `disabled`: ô bị khoá (vd. vạch phát khi bật bàn phím, T-71); `describedBy`: id đoạn chú thích giải thích lý …
 ```
 
+#### `apps/web/src/components/PackPreviewDialog.tsx`
+
+Hộp "xem trước khi áp" gói preset (T-31): mở gói bằng ô dấu cộng thì chưa đổi gì trong dự án; hộp tóm tắt gói (tên, tác giả, giấy phép, loại,
+
+```text
+interface PackPreviewData
+function PackPreviewDialog({ data, onApply, onCancel }: { data: PackPreviewData; onApply(): void; onCancel(): void })
+```
+
 #### `apps/web/src/components/PalettePanel.tsx`
 
 Bảng màu cho track (T-49, REQ-UI-11), ở mục Track của thẻ Xem trước (cả Cơ bản lẫn Nâng cao). Tạo bảng màu (thêm/sửa từng ô bằng
@@ -2724,7 +2753,7 @@ function SearchEmpty()   // Dòng "Không có thiết lập nào khớp" cuối 
 "Chia sẻ thành preset…" (T-24): biểu mẫu dùng chung cho cột Phong cách video (cả khung), mục Hình thức (kiểu nốt), thư viện easing (đường cong) và Thiết lập hạt.
 
 ```text
-function SharePreset({ onShare, defaultName, kind }: { onShare(info: PresetInfo): Promise<void>; defaultName: string; /** Loại preset (kiểu nốt, đường cong, hạt): thêm hậu tố vào data-testid để nhiều nút cùng hiện không trùng. */ kind?: string })   // "Chia sẻ thành preset" (T-24, CUSTOMIZATION §6.2): biểu mẫu tại chỗ (tên, tác giả, giấy phép SPDX bắt buộc, m…
+function SharePreset({ onShare, defaultName, kind }: { onShare(info: PresetInfo, opts: { preview: boolean }): Promise<void>; defaultName: string; /** Loại preset (kiểu nốt, đường cong, hạt): thêm hậu tố vào data-testid để nhiều nút cùng hiện không trùng. */ kind?: string })   // "Chia sẻ thành preset" (T-24, CUSTOMIZATION §6.2): biểu mẫu tại chỗ (tên, tác giả, giấy phép SPDX bắt buộc, m…
 const AUTHOR_KEY
 ```
 
@@ -3910,6 +3939,19 @@ function scrubValue(start: number, px: number, spec: NumberSpec = {}, range?: [n
 function formatNumber(value: number, step = 1): string   // Hiển thị giá trị trong ô: số chữ số thập phân theo bước.
 ```
 
+#### `apps/web/src/lib/packPreview.ts`
+
+Ảnh xem trước của gói preset (T-31) ở phía ứng dụng web: Render Core vẽ (renderPackPreview) lên canvas rồi mã hoá PNG.
+
+```text
+interface PackPreviewSource   // Dữ liệu dự án đang mở để vẽ ảnh của loại scene (khung thật của bài). Thiếu thì dùng bài mẫu của Render Core.
+function previewInput(p: PresetPayload):    // Loại + dữ liệu đưa vào Render Core cho một nội dung gói.
+function packPreviewDataUrl(payload: PresetPayload, src: PackPreviewSource = {}): string | undefined   // Data URL PNG của ảnh xem trước (320×180 hoặc vừa khít khung đó), hoặc undefined khi không vẽ được. Chờ phông …
+function bytesOfDataUrl(url: string | undefined): Uint8Array | undefined   // Giải data URL PNG thành byte (undefined nếu không phải data URL base64).
+function dataUrlOfBytes(b: Uint8Array): string   // Byte PNG → data URL để hiện trong <img>.
+async function packPreviewPng(payload: PresetPayload, src: PackPreviewSource = {}): Promise<Uint8Array | undefined>   // Ảnh PNG để nhúng vào gói (chờ phông xong rồi mới vẽ). undefined = không dựng được: gói đóng không kèm ảnh.
+```
+
 #### `apps/web/src/lib/paintDrag.ts`
 
 Kéo để bật/tắt nhanh (như cột mắt/khoá của After Effects), dùng chung cho danh sách Track và danh sách Lớp của Editor.
@@ -4090,6 +4132,8 @@ type PresetKind
 const PRESET_LICENSES   // Giấy phép SPDX được nhận (cùng danh sách với scripts/preset-check, COMMUNITY-CONTENT §3–4).
 const PRESET_PACK_LIMITS
 const PRESET_EXT
+const PRESET_PREVIEW_FILE   // Ảnh xem trước nhúng trong gói (T-31): tệp `preview.png` ở gốc gói, ghi trong preset.json (`preview: { file, s…
+const PRESET_PREVIEW_LIMITS
 type PresetPayload
 interface PresetInfo
 interface PresetAsset
@@ -4097,10 +4141,12 @@ type PresetPackErrorCode   // Mã của tài nguyên (ERR_ASSET_*, cùng chuỗi
 class PresetPackError extends Error
   constructor(code: PresetPackErrorCode, message: string, details?: Record<string, unknown>)
 function presetFileName(name: string): string   // Tên tệp gói: slug chữ thường a-z0-9- (bỏ dấu), thêm đuôi `.dawviz-preset.zip`.
-async function buildPresetPack(info: PresetInfo, payload: PresetPayload, assets: readonly PresetAsset[] = [], now = new Date()): Promise<Uint8Array>   // Đóng gói. Ném PresetPackError khi thiếu tên/tác giả hoặc giấy phép không nằm trong danh sách.
+async function buildPresetPack(info: PresetInfo, payload: PresetPayload, assets: readonly PresetAsset[] = [], now = new Date(), preview?: Uint8Array): Promise<Uint8Array>   // `preview`: ảnh PNG xem trước (tuỳ chọn, xem PRESET_PREVIEW_LIMITS); ảnh sai định dạng hoặc quá cỡ → PresetPac…
+function checkPreviewImage(data: Uint8Array, limits = PRESET_PREVIEW_LIMITS):    // Kiểm ảnh xem trước: PNG thật (magic bytes + IHDR), cỡ tệp và cạnh trong giới hạn. Ném PresetPackError.
 async function planPackAssets(have: readonly { id: string; name: string }[], assets: readonly PresetAsset[]): Promise<   // Kiểm trùng băm tài nguyên của gói với tài nguyên có sẵn trong phiên (T-31): cùng băm → dùng lại bản có sẵn (k…
 interface ReadPreset
 async function readPresetPack(bytes: Uint8Array, limits = PRESET_PACK_LIMITS): Promise<ReadPreset>   // Đọc gói một preset: nội dung qua đúng bộ kiểm của loại. Lỗi → PresetPackError có mã. Gói `collection` bị từ c…
+async function embedPreview(bytes: Uint8Array, preview: Uint8Array, limits = PRESET_PACK_LIMITS): Promise<Uint8Array>   // Ghi (hoặc thay) ảnh xem trước vào một gói đã có mà không đổi nội dung khác (preset:check --embed-preview). Ki…
 const COLLECTION_MAX_PRESETS   // Số scene tối đa trong một bộ (cùng trần số tệp của gói: tài nguyên dùng chung nên số scene có thể nhiều hơn s…
 interface CollectionItem
 interface ReadCollection
@@ -4674,9 +4720,11 @@ const TRACK_WIDGETS   // Widget đọc số liệu từ các track nên có mụ
 
 ```text
 const WIDGET_PREVIEW_WIDTH   // Bề rộng ảnh (điểm ảnh): gấp đôi ô hiển thị (80 px) cho màn hình mật độ cao.
+function notationPreviewRequest():    // Yêu cầu dựng bản nhạc GIẢ cho ảnh xem trước widget Bản nhạc: vài ô nhịp 4/4 (giai điệu tay phải + bè trầm tay…
+function ensureNotationPreview(): Promise<void>   // Dựng bản nhạc giả MỘT lần, tải lười: VexFlow chỉ được nạp khi menu Thêm mở lần đầu (không vào gói chính). Khô…
 const cachedWidgetPreview = (type: WidgetType, width = WIDGET_PREVIEW_WIDTH) =>   // Ảnh đã có trong bộ đệm (data URL), hoặc undefined.
 function widgetPreview(type: WidgetType, width = WIDGET_PREVIEW_WIDTH): string | undefined   // Dựng (nếu chưa có) và trả ảnh data URL của loại `type`; undefined khi không dựng được. Đồng bộ, vài mili giây…
-function queueWidgetPreviews(types: readonly WidgetType[], onEach: (type: WidgetType, url: string) => void, opts: { width?: number; schedule?: (fn: () => void) => unknown; build?: typeof widgetPreview } = {}): () => void   // Dựng lần lượt ảnh của `types` (bỏ qua loại đã có), mỗi lượt một loại rồi `schedule` lượt kế (mặc định setTime…
+function queueWidgetPreviews(types: readonly WidgetType[], onEach: (type: WidgetType, url: string) => void, opts: { width?: number; schedule?: (fn: () => void) => unknown; build?: (type: WidgetType, width: number) => string | undefined | Promise<string | undefined> } = {}): () => void   // Dựng lần lượt ảnh của `types` (bỏ qua loại đã có), mỗi lượt một loại rồi `schedule` lượt kế (mặc định setTime…
 ```
 
 #### `apps/web/src/lib/workspaceStore.ts`
@@ -4802,7 +4850,7 @@ type SpectrumOut
 - `scripts/perf/run.mjs` — Đo thời gian khung hình trong trình duyệt thật (T-27, SPIKE-5). Không phải mã ứng dụng, không vào bản build.
 - `scripts/preset-check/check.mjs` — Kiểm preset cộng đồng (T-31, EXPRESSIONS §6.2, COMMUNITY-CONTENT §3): hàm thuần `checkPreset` + CLI. Không cần mạng, không có secret: chạy được trong CI
 - `scripts/preset-check/check.test.mjs` — Test của checkPreset (T-31): preset dựng sẵn và preset cộng đồng hợp lệ đạt; giấy phép, URL ngoài, biểu thức lỗi, khoá nguy hiểm, tên tệp bị chặn.
-- `scripts/preset-check/cli.mjs` — npm run preset:check -- [--community] [--preview <ra.png|ra.gif|thư mục>] [--preview-format png|gif] [--preview-width N] [--known <thư mục>] [--json <tệp>] <tệp.json | tệp.dawviz-…
+- `scripts/preset-check/cli.mjs` — npm run preset:check -- [--community] [--preview <ra.png|ra.gif|thư mục>] [--embed-preview] [--preview-format png|gif] [--preview-width N] [--known <thư mục>] [--json <tệp>] <tệp.…
 - `scripts/preset-check/encoders.test.mjs` — Test bộ mã hoá PNG/GIF của preset:check --preview (T-31): đọc lại bằng bộ giải độc lập.
 - `scripts/preset-check/gif.mjs` — Mã hoá GIF động (Node, không phụ thuộc): lượng tử hoá cắt trung vị (median cut) một bảng màu chung ≤ 256 màu cho cả đoạn, LZW chuẩn GIF89a, lặp vô hạn.
 - `scripts/preset-check/png.mjs` — Mã hoá PNG RGBA 8 bit từ điểm ảnh (Node, không phụ thuộc): cùng điểm ảnh → cùng byte, nên băm SHA-256 của PNG ổn định giữa các lần chạy. Dùng cho preset:check --preview.
@@ -4898,6 +4946,7 @@ type SpectrumOut
 - `apps/web/test/exprOff.test.tsx`
 - `apps/web/test/frameTimeout.test.tsx`
 - `apps/web/test/noteTransitionEditor.test.tsx`
+- `apps/web/test/packPreviewDialog.test.tsx`
 - `apps/web/test/pianoRollLook.test.tsx`
 - `apps/web/test/sharePreset.test.tsx`
 - `apps/web/test/textStyles.test.tsx`
@@ -4930,6 +4979,7 @@ type SpectrumOut
 - `packages/render-core/test/notation.test.ts`
 - `packages/render-core/test/note-gradient.test.ts`
 - `packages/render-core/test/noteGrid.test.ts`
+- `packages/render-core/test/packPreview.test.ts`
 - `packages/render-core/test/paper.test.ts`
 - `packages/render-core/test/parenting.test.ts`
 - `packages/render-core/test/particles.test.ts`
@@ -4964,4 +5014,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2265 ký hiệu công khai -->
+<!-- 11 thư mục src, 2287 ký hiệu công khai -->

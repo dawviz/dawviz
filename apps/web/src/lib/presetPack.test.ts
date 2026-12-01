@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { defaultScene, createWidget } from '@dawviz/render-core';
-import { PRESET_PACK_LIMITS, PRESET_LICENSES, PresetPackError, buildCollectionPack, buildPresetPack, presetFileName, readCollectionPack, readPresetPack, COLLECTION_MAX_PRESETS } from './presetPack.ts';
+import { PRESET_PACK_LIMITS, PRESET_LICENSES, PresetPackError, buildCollectionPack, buildPresetPack, embedPreview, checkPreviewImage, PRESET_PREVIEW_LIMITS, presetFileName, readCollectionPack, readPresetPack, COLLECTION_MAX_PRESETS } from './presetPack.ts';
 import { sha256Id } from './sessionAssets.ts';
 import { ALLOWED_LICENSES } from '../../../../scripts/preset-check/check.mjs';
 
@@ -142,4 +142,39 @@ test('note-transition: đóng gói và đọc lại đúng, tên/giấy phép l�
   assert.equal(t2.enter.ms, 3000); assert.equal(t2.exit.ease, DEFAULT_CUSTOM_TRANSITION.exit.ease); assert.ok(!('zzz' in t2));
   assert.ok(bad.warnings.length >= 2 && bad.warnings.every((w) => w.code === 'WARN_PRESET_VALUE'));
   assert.equal(await code(buildPresetPack({ ...info, license: 'GPL' }, { kind: 'note-transition', transition: tr })), 'ERR_PRESET_LICENSE');
+});
+
+// ───── Ảnh xem trước nhúng trong gói (T-31) ─────
+test('ảnh xem trước: ghi preview.png + băm vào preset.json, đọc lại đúng từng byte, mọi loại', async () => {
+  const pv = pngOf(320, 180), now = new Date('2026-12-01T00:00:00Z');
+  const zip = await buildPresetPack(info, { kind: 'easing', bezier: [0.2, 0, 0.2, 1] }, [], now, pv);
+  const files = unzipSync(zip), doc = JSON.parse(strFromU8(files['preset.json']));
+  assert.deepEqual(Object.keys(files).sort(), ['preset.json', 'preview.png']);
+  assert.deepEqual(doc.preview, { file: 'preview.png', sha256: (await sha256Id(pv)).slice(7), size: pv.length });
+  const schema = JSON.parse(fs.readFileSync(new URL('../../../../presets/schema/preset-pack.schema.json', import.meta.url), 'utf8'));
+  assert.ok(schema.properties.preview, 'lược đồ có mục preview');
+  assert.deepEqual([...(await readPresetPack(zip)).preview!], [...pv]);
+  assert.equal((await readPresetPack(await buildPresetPack(info, { kind: 'easing', bezier: [0.2, 0, 0.2, 1] }))).preview, undefined, 'không có ảnh thì không có trường');
+});
+
+test('ảnh xem trước: sai băm, thiếu tệp, không phải PNG, quá cỡ → lỗi có mã', async () => {
+  const pv = pngOf(320, 180), zip = await buildPresetPack(info, { kind: 'easing', bezier: [0.2, 0, 0.2, 1] }, [], new Date('2026-12-01T00:00:00Z'), pv);
+  const tamper = (fn: (f: Record<string, Uint8Array>, d: any) => void) => { const f = unzipSync(zip), d = JSON.parse(strFromU8(f['preset.json'])); fn(f, d); f['preset.json'] = strToU8(JSON.stringify(d)); return zipSync(f); };
+  assert.equal(await code(readPresetPack(tamper((f) => { f['preview.png'] = pngOf(320, 181); }))), 'ERR_PRESET_HASH');
+  assert.equal(await code(readPresetPack(tamper((f) => { delete f['preview.png']; }))), 'ERR_PRESET_INVALID');
+  assert.equal(await code(buildPresetPack(info, { kind: 'easing', bezier: [0, 0, 1, 1] }, [], new Date('2026-12-01T00:00:00Z'), strToU8('not a png'))), 'ERR_PRESET_INVALID');
+  assert.equal(await code(buildPresetPack(info, { kind: 'easing', bezier: [0, 0, 1, 1] }, [], new Date('2026-12-01T00:00:00Z'), pngOf(2000, 1000))), 'ERR_PRESET_TOO_LARGE');
+  const big = new Uint8Array(PRESET_PREVIEW_LIMITS.maxBytes + 1); big.set(pngOf(10, 10));
+  assert.throws(() => checkPreviewImage(big), (e: PresetPackError) => e.code === 'ERR_PRESET_TOO_LARGE');
+  // preview.png không khai trong preset.json: bỏ như tệp thừa
+  assert.equal((await readPresetPack(tamper((_f, d) => { delete d.preview; }))).preview, undefined);
+});
+
+test('embedPreview: thêm ảnh vào gói có sẵn mà không đổi nội dung khác; thay được ảnh cũ', async () => {
+  const base = await buildPresetPack(info, { kind: 'note-style', style: { glow: 0.3 } }, [], new Date('2026-12-01T00:00:00Z'));
+  const a = await embedPreview(base, pngOf(320, 180)), r = await readPresetPack(a), b = await readPresetPack(await embedPreview(a, pngOf(300, 170)));
+  assert.deepEqual(r.payload, (await readPresetPack(base)).payload); assert.equal(r.info.name, info.name);
+  assert.equal(r.preview!.length, 33); assert.deepEqual([...b.preview!.slice(16, 24)], [0, 0, 1, 44, 0, 0, 0, 170]);
+  assert.equal(JSON.parse(strFromU8(unzipSync(a)['preset.json'])).createdAt, '2026-12-01T00:00:00.000Z');
+  assert.equal(await code(embedPreview(base, strToU8('x'))), 'ERR_PRESET_INVALID');
 });
