@@ -50,6 +50,11 @@ export interface NotationProps {
   zoom: number; zoomMode: 'PULSE' | 'HOLD'; zoomMs: number;
   /** Quầng sáng quanh nốt đang ngân (0–1) và độ rộng (đơn vị dòng kẻ/10). SOFT = mờ mềm (chậm hơn trên Firefox). */
   glow: number; glowSize: number; glowMode: 'HALO' | 'SOFT';
+  /**
+   * Vòng nốt (0.15.0): khi nốt tới vạch phát, một vòng tròn mảnh nở từ ~1× tới ringSize× (bội số bán kính đầu nốt) quanh nốt rồi mờ dần,
+   * thuần theo (t − lúc nốt vào); chỉ chủ có `head`. ringColor '' = màu nốt đang vang; ringMs = thời gian nở và tắt; ringWidth = độ dày nét (pt); ringAlpha = độ đục lúc đầu.
+   */
+  ring: boolean; ringColor: string; ringSize: number; ringMs: number; ringWidth: number; ringAlpha: number;
   playhead: 'NONE' | 'LINE'; playheadColor: string; playheadWidth: number;
   /** Nét tay: độ rung (0 = tắt), số lần đổi nét mỗi giây (0 = rung cố định), hạt giống. */
   rough: number; boilFps: number; seed: number;
@@ -81,6 +86,7 @@ export const DEFAULT_NOTATION: Readonly<NotationProps> = Object.freeze({
   layoutMode: 'PAGES', scrollSpeed: 'FOLLOW', staffView: 'BOTH', scrollAnchor: 0.3, barsPerSystem: 2, systemsPerPage: 1, musicFont: 'BRAVURA', measureNumbers: true, tempoMark: true, measureNumberSize: 1,
   inkColor: '#e8ecf4', playedColor: '#8a93a8', activeColor: '#ffb347', colorMode: 'SOLID', upcomingOpacity: 1, playedOpacity: 0.7, staticOpacity: 1, opacity: 1,
   zoom: 1.35, zoomMode: 'PULSE', zoomMs: 350, glow: 0.6, glowSize: 2.5, glowMode: 'HALO',
+  ring: false, ringColor: '', ringSize: 2.4, ringMs: 600, ringWidth: 1.2, ringAlpha: 0.8,
   playhead: 'NONE', playheadColor: '#ffb347', playheadWidth: 2, rough: 0, boilFps: 0, seed: 1, align: 'CENTER', pageFadeMs: 250,
   aura: 'OFF', auraShape: 'SMOOTH', auraEvery: 1, auraGlow: 0.5, auraMin: 0, auraColor: '',
   reveal: 'NONE', writeMs: 250, erase: 'NONE', eraseAfterBars: 1, eraseAmount: 0.5, eraseMs: 400, eraseStyle: 'FADE', eraseSeed: 1,
@@ -113,6 +119,20 @@ export function zoomAt(p: Pick<NotationProps, 'zoom' | 'zoomMode' | 'zoomMs'>, h
     return 1 + extra * smooth(age / attack) * (1 - smooth((t - (off - rel)) / Math.max(1e-3, rel)));
   }
   return 1 + extra * (1 - smooth(age / dur)) * smooth(age / 0.03);
+}
+
+/** Bán kính đầu nốt (đơn vị trang của engraver: khoảng cách hai dòng kẻ = 10, đầu nốt rộng ~12): gốc để nhân với ringSize. */
+export const RING_HEAD_RADIUS = 6;
+
+/**
+ * Vòng nốt tại tuổi `age` (giây kể từ lúc nốt vào): bán kính theo bội số đầu nốt (1 → ringSize, ease-out bậc ba) và độ đục (ringAlpha → 0, tuyến tính).
+ * null = chưa vào, đã tắt hoặc tắt vòng. Thuần theo (props, age).
+ */
+export function ringAt(p: Pick<NotationProps, 'ring' | 'ringSize' | 'ringMs' | 'ringAlpha'>, age: number): { mult: number; alpha: number } | null {
+  if (!p.ring || !(p.ringAlpha > 0) || age < 0) return null;
+  const x = age / Math.max(0.001, p.ringMs / 1000);
+  if (x >= 1) return null;
+  return { mult: 1 + (Math.max(1, p.ringSize) - 1) * (1 - (1 - x) ** 3), alpha: p.ringAlpha * (1 - x) };
 }
 
 /** Vị trí nhạc liên tục tại t: số phách và số ô nhịp đã qua kể từ đầu bài (có phần lẻ). */
@@ -275,6 +295,7 @@ export function notationPrims(lay: NotationLayout, p: NotationProps, W: number, 
     return cut === Infinity ? (k === 1 ? FULL : { k }) : { cut, k };
   };
   const active: [number, WriteState][] = [];
+  const ringed = new Set<number>(); // chủ đã có vòng (mỗi chủ một vòng dù có nhiều phần tử)
   page.items.forEach((it, i) => {
     if (!inView(it)) return;
     const ws = timed ? stateOf(it) : FULL;
@@ -285,15 +306,25 @@ export function notationPrims(lay: NotationLayout, p: NotationProps, W: number, 
       if (t >= o.off) { color = p.playedColor; alpha = p.playedOpacity; }
       else if (t >= o.on) { active.push([i, ws]); return; }
     } else alpha = p.staticOpacity;
+    if (o && p.ring && o.head && !o.rest) ringed.add(it.o);
     if (alpha * fade * ws.k <= 0.004) return;
     out.push(pathPrim(lay, it, i, pi, color, alpha * fade * ws.k, tx, ty, s, undefined, rough, auraOf(color), ws.cut));
   });
   for (const [i, ws] of active) {
     const it = page.items[i], o = lay.owners[it.o];
     const color = p.colorMode === 'TRACK' ? trackColor(o.track) ?? p.activeColor : p.activeColor;
+    if (p.ring && o.head) ringed.add(it.o);
     const k = zoomAt(p, o.head, o.on, o.off, t);
     const glow = p.glow > 0 && p.glowSize > 0 ? { mode: p.glowMode, color, width: p.glowSize, alpha: p.glow } : auraOf(color);
     out.push(pathPrim(lay, it, i, pi, color, fade * ws.k, tx, ty, s, k !== 1 ? { k, cx: o.cx, cy: o.cy } : undefined, rough, glow, ws.cut));
+  }
+  if (p.ring) {
+    for (const oi of ringed) {
+      const o = lay.owners[oi], rg = ringAt(p, t - o.on);
+      if (!rg || rg.alpha * fade <= 0.004) continue;
+      const color = p.ringColor || (p.colorMode === 'TRACK' ? trackColor(o.track) ?? p.activeColor : p.activeColor), r = RING_HEAD_RADIUS * rg.mult * s;
+      out.push({ kind: 'rect', x: tx + (o.hx ?? o.cx) * s - r, y: ty + (o.hy ?? o.cy) * s - r, w: 2 * r, h: 2 * r, fill: '#00000000', alpha: rg.alpha * fade, radius: r, glowColor: '', glowBlur: 0, stroke: color, strokeWidth: p.ringWidth } satisfies RectPrim);
+    }
   }
   if (p.playhead === 'LINE' && p.playheadWidth > 0) {
     const sys = scroll ? page.systems[0] : page.systems.find((y) => t >= y.start && t < y.end);
