@@ -43,6 +43,21 @@ test('revealAhead: chỉ hiện nốt đã phát hoặc sắp phát trong N giâ
   assert.deepEqual(ids(0.5, 1), [60, 62]); assert.deepEqual(ids(1.5, 1), [60, 62, 64]); assert.deepEqual(ids(1.5, 0.4), [60, 62]);
 });
 
+test('chế độ trang: mảnh nốt bị cắt ở biên trang hẹp hơn 3 px không vẽ (vạch đen lạc ở mép trái), nốt ngắn thật vẫn giữ', () => {
+  // 120 BPM: 1 beat = 0,5 s. Trang 2–4 s rộng 800 px → 400 px/s.
+  const notes: number[][] = [[60, 3, 1.01, 90], [62, 3, 1.04, 90], [64, 4.5, 0.02, 90], [65, 7.99, 1, 90], [67, 7.5, 3, 90]];
+  const index = buildIndex(synthAst({ tracks: [{ name: 'a', color: '#f00', notes }], duration: 12 }).tracks, 12);
+  const o = { width: 800, height: 100, windowSeconds: 2, playheadRatio: 0, pitchMin: 60, pitchMax: 67, pageStart: 2 };
+  const rs = layoutPianoRoll(index, [{ tick: 0, bpm: 120 } as never], 2.5, o);
+  const byPitch = (p: number) => rs.find((r) => r.pitch === p);
+  assert.equal(byPitch(60), undefined, 'đuôi 2 px của nốt trang trước bị bỏ');
+  assert.ok(byPitch(62) && byPixel(byPitch(62)!.w, 8), 'đuôi 8 px vẫn vẽ');
+  assert.ok(byPitch(64) && byPitch(64)!.w >= 1, 'nốt ngắn thật (không bị cắt) giữ nguyên, rộng tối thiểu 1 px');
+  assert.equal(byPitch(65), undefined, 'nốt bắt đầu sát cuối trang chỉ còn 2 px ở trang này: bỏ');
+  assert.ok(byPitch(67) && byPitch(67)!.w >= 100, 'nốt dài cắt ở cuối trang vẫn vẽ');
+});
+const byPixel = (w: number, px: number) => Math.abs(w - px) < 0.5;
+
 const widgetFor = (props: object) => {
   const sc = defaultScene(); sc.widgets = [pianoRollWidget({ x: 0, y: 0, width: 1000, height: 200, rotation: 0 }, props as never)];
   return sanitizeScene({ ...sc, schemaVersion: SCENE_SCHEMA_VERSION }).scene;

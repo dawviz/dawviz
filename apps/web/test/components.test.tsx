@@ -133,6 +133,18 @@ describe('StylePanel: cách nốt chạy Cuộn/Trang', () => {
     typeIn(document.getElementById('st-visible') as HTMLInputElement, '2.5'); expect(secs).toBe(2.5);
     expect(screen.getByTestId('field-st-visible').textContent).toMatch(/Page length|Độ dài trang/);
   });
+  it('ô "Đậm dần khi tới gần" chỉ hiện ở chế độ Trang khi Hiện nốt trước > 0 và gửi giá trị tick', () => {
+    let fade: boolean | undefined;
+    const page = (reveal: number, f = false) => ({ unit: 'SECONDS' as const, bars: 4, reveal, fade: f, onUnit: () => {}, onBars: () => {}, onReveal: () => {}, onFade: (v: boolean) => (fade = v) });
+    const base = { ratio: 0.3, visible: true, onScrollMode: () => {}, visibleSeconds: 4, onVisibleSeconds: () => {}, onChange: () => {}, onVisible: () => {} };
+    const props = { style: defaultStyleConfig(), onStyle: () => {}, onKeyboard: () => {}, keyboard: { ...DEFAULT_KEYBOARD_STYLE, enabled: true } };
+    const v = wrap(<StylePanel {...props} playhead={{ ...base, scrollMode: 'PAGE', page: page(0) }} />);
+    expect(screen.queryByTestId('st-reveal-fade')).toBeNull();
+    v.rerender(<I18nProvider><StylePanel {...props} playhead={{ ...base, scrollMode: 'SCROLL', page: page(2) }} /></I18nProvider>);
+    expect(screen.queryByTestId('st-reveal-fade')).toBeNull();
+    v.rerender(<I18nProvider><StylePanel {...props} playhead={{ ...base, scrollMode: 'PAGE', page: page(2) }} /></I18nProvider>);
+    fireEvent.click(screen.getByTestId('st-reveal-fade')); expect(fade).toBe(true);
+  });
 });
 
 describe('VideoStyles', () => {

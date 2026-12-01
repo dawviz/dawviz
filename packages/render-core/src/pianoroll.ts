@@ -27,6 +27,9 @@ export interface PianoRollOptions {
 export interface NoteRect { id: string; trackId: string; x: number; y: number; w: number; h: number; color: string; brightness: number; active: boolean; velocity: number; /** giây bắt đầu của nốt */ start?: number; /** giây kết thúc của nốt (T-18 shatter) */ end?: number;
   pitch: number; opacity: number; radius: number; glow: number; glowRadius: number; borderWidth: number; borderColor: string }
 
+/** Bề ngang tối thiểu (px) của mảnh nốt bị cắt ở biên trang (chế độ trang); hẹp hơn thì không vẽ. */
+export const MIN_CLIP_PX = 3;
+
 export function layoutPianoRoll(index: TimelineIndex, tempoMap: TempoPoint[], t: number, o: PianoRollOptions): NoteRect[] {
   const paged = o.pageStart !== undefined;
   const t0 = paged ? o.pageStart! : t - o.windowSeconds * o.playheadRatio, t1 = t0 + o.windowSeconds;
@@ -44,6 +47,8 @@ export function layoutPianoRoll(index: TimelineIndex, tempoMap: TempoPoint[], t:
       if (paged && o.revealAhead !== undefined && n.startTimeSeconds > t + o.revealAhead) continue; // chưa tới lúc hiện
       const st = resolveNoteStyle(o.style, ti.track.id);
       const s0 = paged ? Math.max(n.startTimeSeconds, t0) : n.startTimeSeconds, e0 = paged ? Math.min(n.endTimeSeconds, t1) : n.endTimeSeconds; // chế độ trang: cắt theo biên trang
+      // Mảnh nốt bị cắt ở biên trang mà chỉ còn hẹp hơn MIN_CLIP_PX (đuôi nốt legato tràn qua ô nhịp, hoặc nốt bắt đầu sát cuối trang) sẽ thành vạch đứng 1–2 px lạc lõng; bỏ (nốt ngắn thật không bị cắt thì giữ nguyên).
+      if (paged && (e0 - s0) * pxPerSec < MIN_CLIP_PX && (n.startTimeSeconds < t0 || n.endTimeSeconds > t1)) continue;
       const x = left + (s0 - t0) * pxPerSec, h = Math.max(1, rowH * st.heightScale);
       const active = n.startTimeSeconds <= t && t < n.endTimeSeconds;
       const color = stateColor(st, noteState(n.startTimeSeconds, n.endTimeSeconds, t), noteColor(st, ti.track.color, n.pitch, n.velocity, [o.pitchMin, o.pitchMax])), w = Math.max(1, (e0 - s0) * pxPerSec);

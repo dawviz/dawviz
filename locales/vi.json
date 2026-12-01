@@ -1212,6 +1212,7 @@
   "web.page.unit.BARS": "Ô nhịp",
   "web.page.pageBars": "Số ô nhịp mỗi trang",
   "web.page.revealAhead": "Hiện nốt trước (giây, 0 = cả trang)",
+  "web.page.revealFade": "Đậm dần khi tới gần",
   "web.cmd.background": "đổi ảnh nền",
   "web.hist.what.background": "Ảnh nền",
   "web.bg.title": "Ảnh nền",
