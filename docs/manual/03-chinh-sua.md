@@ -168,9 +168,9 @@ Chọn widget rồi mở mục **Chuyển động** để cho nó hiệu ứng v
 
 ## Hiệu ứng
 
-Chọn widget rồi mở mục **Hiệu ứng** để chỉnh cả lớp một lần: **Làm mờ**, **Độ sáng**, **Tương phản**, **Bão hoà màu**, **Xoay màu**, **Tối góc** (phủ đen từ rìa vào tâm trong khung của widget) và **Loé sáng theo nhịp** (độ sáng bật lên ở đầu mỗi phách rồi tắt dần; chỉnh **Độ loé** và **Loé mỗi**). Mọi ô ở giá trị gốc thì widget không có hiệu ứng. Dùng được cho mọi loại widget; mỗi lần chỉnh một ô là một bước **Hoàn tác**.
+Chọn widget rồi mở mục **Hiệu ứng** để chỉnh cả lớp một lần: **Làm mờ**, **Độ sáng**, **Tương phản**, **Bão hoà màu**, **Xoay màu**, **Tối góc** (phủ đen từ rìa vào tâm trong khung của widget) **Loé sáng theo nhịp** (độ sáng bật lên ở đầu mỗi phách rồi tắt dần; chỉnh **Độ loé** và **Loé mỗi**) và **Phản chiếu** (0.15.0: bản lật dọc của cả lớp hiện ngay dưới mép dưới widget, mờ dần; chỉnh **Độ đục**, **Độ dài** theo phần chiều cao widget và **Khoảng cách** tới mép dưới, số âm thì chồng lên widget). Với lớp đang xoay, bản phản chiếu vẫn lật theo chiều dọc màn hình, quanh mép dưới của hộp bao lớp. Mọi ô ở giá trị gốc thì widget không có hiệu ứng. Dùng được cho mọi loại widget; mỗi lần chỉnh một ô là một bước **Hoàn tác**.
 
-Trình duyệt không vẽ được làm mờ và bộ lọc màu (Safari) sẽ bỏ qua chúng và mục này có lời báo; tối góc và loé sáng vẫn chạy. Muốn độ sáng hay độ mờ đổi theo thời gian hoặc theo nhạc, nhờ AI agent hoặc sửa preset để animate `effects.brightness`, `effects.blur`… (xem [AI agent](11-ai-agent.md)).
+Trình duyệt không vẽ được làm mờ và bộ lọc màu (Safari) sẽ bỏ qua chúng và mục này có lời báo; tối góc, loé sáng và phản chiếu vẫn chạy. Muốn độ sáng hay độ mờ đổi theo thời gian hoặc theo nhạc, nhờ AI agent hoặc sửa preset để animate `effects.brightness`, `effects.blur`… (xem [AI agent](11-ai-agent.md)).
 
 ## Timeline và keyframe
 
