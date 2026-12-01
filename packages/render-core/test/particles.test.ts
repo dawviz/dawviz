@@ -93,3 +93,37 @@ test('originX NOTE: hạt xuất phát đúng chỗ nốt chạm vạch phát c�
   const noRoll = { ...scene, widgets: scene.widgets.filter((w) => w.type !== 'PIANO_ROLL') };
   assert.equal((layoutFrame(noRoll, derivedOf(a), a, 1)[0].prims as RectPrim[]).length, 0); // không có Piano Roll: không có hạt
 });
+
+test('hạt nền AMBIENT: hạt i sinh ở i/rate, tuổi trong [0, life); khung giống nhau bất kể thứ tự vẽ; không phụ thuộc nốt', () => {
+  const a = ast([]);
+  const A: Partial<ParticleProps> = { originX: 'AMBIENT', rate: 10, life: 2, fade: false, opacity: 1, speed: 0, gravity: 0, glow: 0, sizeStart: 6, sizeEnd: 6 };
+  assert.equal(prims(a, A, 0).length, 1);                  // i = 0 sinh ở 0 s
+  assert.equal(prims(a, A, 5).length, 20);                 // life × rate hạt đang sống
+  const first = prims(a, A, 7.3); prims(a, A, 1); const again = prims(a, A, 7.3);
+  assert.deepEqual(first, again);
+  for (const r of first) { assert.ok(r.x + 3 >= 0 && r.x + 3 <= 1000 && r.y + 3 >= 0 && r.y + 3 <= 500); assert.equal(r.fill, '#ffffff'); }
+  assert.notDeepEqual(prims(a, A, 7.3), prims(a, { ...A, seed: 2 }, 7.3));
+  assert.equal(prims(a, { ...A, maxParticles: 50 }, 30).length, 20);
+  assert.equal(prims(a, A, -1).length, 0);
+});
+
+test('hạt nền: độ đục dạng chuông khi fade; trôi theo gravity', () => {
+  const a = ast([]);
+  const A: Partial<ParticleProps> = { originX: 'AMBIENT', rate: 1, life: 4, fade: true, opacity: 1, speed: 0, gravity: 8, glow: 0 };
+  const at = (t: number) => prims(a, A, t).find((r) => r.alpha > 0);
+  const mid = prims(a, A, 8 + 1.0).filter((r) => r.alpha > 0).map((r) => r.alpha).sort((x, y) => y - x)[0]; // hạt tuổi 1 s: u = 0,25
+  near(mid, Math.min(1, 0.25 / 0.15) * 0.75);
+  assert.ok(at(9));
+});
+
+test('hình RING và BOKEH; sizeSpread tất định; CIRCLE/SQUARE giữ nguyên khi không dùng thuộc tính mới', () => {
+  const a = ast([[60, 0, 1, 100]]);
+  const ring = prims(a, { ...FLAT, shape: 'RING' }, 0.5); assert.equal(ring.length, 1); assert.equal(ring[0].fill, 'transparent'); near(ring[0].strokeWidth, 1.2); near(ring[0].w + ring[0].strokeWidth, 10);
+  const bk = prims(a, { ...FLAT, shape: 'BOKEH' }, 0.5); assert.equal(bk.length, 2); near(bk[0].alpha, 0.35); assert.equal(bk[0].strokeWidth, 0); assert.ok(bk[1].strokeWidth > 0);
+  const many = { ...FLAT, perNote: 12, spread: 360, sizeSpread: 0.5 };
+  const sizes = prims(a, many, 0.5).map((r) => r.w); assert.deepEqual(sizes, prims(a, many, 0.5).map((r) => r.w));
+  assert.ok(sizes.every((s) => s >= 5 && s <= 15) && new Set(sizes).size > 1);
+  assert.equal(prims(a, FLAT, 0.5)[0].w, 10);
+  const q = sanitizeScene({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [{ id: 'p', type: 'PARTICLES', layout: { x: 0, y: 0, width: 100, height: 100 }, properties: { originX: 'AMBIENT', rate: 999, sizeSpread: 2, shape: 'BOKEH' } }] } as never).scene.widgets[0].properties as ParticleProps;
+  assert.equal(q.originX, 'AMBIENT'); assert.equal(q.rate, 200); assert.equal(q.sizeSpread, 1); assert.equal(q.shape, 'BOKEH');
+});

@@ -141,9 +141,9 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "d17a060f9988",
-      "viHash": "fde54cb218a4",
-      "enHash": "f0c1db8f0c96",
+      "uiHash": "e24fa36e92bc",
+      "viHash": "47d31727fd59",
+      "enHash": "0c86368dfb44",
       "coverHashes": {
         "apps/web/src/components/Editor.tsx": "8124a366be85",
         "apps/web/src/components/EditorOverlay.tsx": "6637611f3304",
@@ -156,7 +156,7 @@
         "apps/web/src/components/TextPanel.tsx": "b34cb7993b1e",
         "locales/en.json#web.text.": "078c1ecc2e8e",
         "apps/web/src/components/WidgetSettings.tsx": "e78887263918",
-        "locales/en.json#web.ws.": "36d044548c60",
+        "locales/en.json#web.ws.": "b86a38ee31f1",
         "apps/web/src/components/TimeSections.tsx": "aa30f2bb1dd2",
         "apps/web/src/components/TimeField.tsx": "4627c46c0bf7",
         "locales/en.json#web.vis.": "97d170e1550e",
