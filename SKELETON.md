@@ -3949,7 +3949,9 @@ interface SequenceSink   // Đích ghi chuỗi tệp. `finish` trả Blob zip (�
 function zipSink(): SequenceSink   // Gói zip phát luồng (fflate Zip + ZipPassThrough): PNG đã nén nên lưu nguyên, không tốn CPU nén lại. Các mảnh …
 interface DirTarget   // Thư mục do người dùng chọn (showDirectoryPicker): tay cầm clone được sang Worker. Ghi từng tệp ngay, không gi…
 function dirSink(dir: DirTarget): SequenceSink
-async function vp9AlphaSupported(width: number, height: number, encoder?: { isConfigSupported(c: object): Promise<{ supported?: boolean }> }): Promise<boolean>   // Pre-flight của VP9 có alpha (chỉ phát hiện). `encoder` tiêm vào để test; vắng VideoEncoder → false.
+interface AlphaProbeDeps   // Phần phụ thuộc trình duyệt của phép dò alpha thật; tiêm vào để test.
+async function vp9AlphaUsable(width: number, height: number, deps: AlphaProbeDeps = {}, timeoutMs = 3000): Promise<boolean>   // Dò VP9 có alpha bằng một lần mã hoá thật (T-09). `isConfigSupported` một mình KHÔNG đủ: đo 2026-12-01, Firefo…
+async function vp9AlphaSupported(width: number, height: number, encoder?: { isConfigSupported(c: object): Promise<{ supported?: boolean }> }): Promise<boolean>   // Pre-flight của VP9 có alpha (chỉ phát hiện, theo `isConfigSupported`; dùng `vp9AlphaUsable` khi cần chắc). `e…
 ```
 
 #### `apps/web/src/lib/prefs.ts`
@@ -4834,4 +4836,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2208 ký hiệu công khai -->
+<!-- 11 thư mục src, 2210 ký hiệu công khai -->
