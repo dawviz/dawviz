@@ -529,6 +529,7 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
     L(['musicFont'], 'select', 'ntFont', { options: ['BRAVURA', 'PETALUMA', 'GONVILLE'], prefix: 'web.ws.ntFont.' }),
     L(['layoutMode'], 'choice', 'ntMode', { options: ['PAGES', 'SCROLL'], prefix: 'web.ws.ntMode.', testId: 'ws-nt-mode' }),
     L(['scrollSpeed'], 'choice', 'ntSpeed', { options: ['FOLLOW', 'STEADY'], prefix: 'web.ws.ntSpeed.', when: (P) => P.layoutMode === 'SCROLL', testId: 'ws-nt-speed' }),
+    L(['scrollStretch'], 'num', 'ntStretch', { when: (P) => P.layoutMode === 'SCROLL' && P.scrollSpeed === 'STEADY', num: { min: 1, max: 6, step: 0.1 } }),
     L(['staffView'], 'choice', 'ntStaffView', { options: ['BOTH', 'TREBLE', 'BASS'], prefix: 'web.ws.ntStaffView.', when: (P) => P.layoutMode === 'SCROLL', testId: 'ws-nt-staffview' }),
     L(['scrollAnchor'], 'num', 'ntAnchor', { when: (P) => P.layoutMode === 'SCROLL', num: { min: 0.05, max: 0.95, step: 0.05 } }),
     L(['barsPerSystem'], 'num', 'ntBars', { when: (P) => P.layoutMode !== 'SCROLL', num: { min: 0, max: 8, step: 1 } }),
@@ -706,7 +707,7 @@ export const WIDGET_SECTIONS: Readonly<Partial<Record<WidgetType, readonly Secti
       'animator.fromOpacity', 'animator.fromX', 'animator.fromY', 'animator.fromScale', 'animator.fromRotate', 'animator.fromColor', 'animator.countUp', 'animator.seed'], { head: 'animator.enabled' }),
   ],
   NOTATION: [
-    SEC('score', ['musicFont', 'layoutMode', 'scrollSpeed', 'staffView', 'scrollAnchor', 'barsPerSystem', 'systemsPerPage', 'division', 'triplets', 'simplify', 'voices', 'splitPitch', 'keyMode', 'keyFifths', 'keyMinor',
+    SEC('score', ['musicFont', 'layoutMode', 'scrollSpeed', 'scrollStretch', 'staffView', 'scrollAnchor', 'barsPerSystem', 'systemsPerPage', 'division', 'triplets', 'simplify', 'voices', 'splitPitch', 'keyMode', 'keyFifths', 'keyMinor',
       'measureNumbers', 'measureNumberSize', 'tempoMark', 'align', 'pageFadeMs']),
     SEC('colour', ['colorMode', 'inkColor', 'activeColor', 'playedColor', 'opacity', 'playedOpacity', 'staticOpacity', 'upcomingOpacity']),
     SEC('zoom', ['zoom', 'zoomMode', 'zoomMs']),
