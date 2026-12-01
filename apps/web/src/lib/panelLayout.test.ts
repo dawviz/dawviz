@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { DEFAULT_LAYOUT, PANEL_LIMITS, PROFILES, RAIL, STAGE_MIN, TIMELINE_BAR, parseLayout, resetSize, resolveLayout, setSize, toggle } from './panelLayout.ts';
+import { DEFAULT_LAYOUT, PANEL_LIMITS, PROFILES, RAIL, STAGE_MIN, TIMELINE_BAR, parseLayout, resetSize, resolveLayout, setSize, stageReserve, toggle } from './panelLayout.ts';
 
 test('parseLayout: dữ liệu hỏng hoặc thiếu → mặc định; số ngoài giới hạn bị kẹp', () => {
   assert.deepEqual(parseLayout(null), DEFAULT_LAYOUT);
@@ -50,4 +50,13 @@ test('profile preview: cột Phong cách video mặc định 168 px, giới hạ
   assert.equal(setSize(l, 'layers', 1000, pf).size.layers, pf.limits.layers[1]);
   assert.equal(resetSize(setSize(l, 'layers', 300, pf), 'layers', pf).size.layers, 168);
   assert.equal(parseLayout({ size: { layers: 50 } }, pf).size.layers, pf.limits.layers[0]);
+});
+
+test('stageReserve: mỗi bảng độc lập; chỉ cộng phần vượt cỡ mặc định, không âm', () => {
+  const tall = resolveLayout(setSize(setSize(DEFAULT_LAYOUT, 'timeline', 500), 'props', 400), { width: 1600, height: 1000 }, true);
+  assert.deepEqual(stageReserve(tall, { props: true, timeline: true }), { w: 400 - DEFAULT_LAYOUT.size.props, h: 500 - DEFAULT_LAYOUT.size.timeline });
+  assert.deepEqual(stageReserve(tall, { props: false, timeline: true }), { w: 0, h: 500 - DEFAULT_LAYOUT.size.timeline });
+  assert.deepEqual(stageReserve(tall, { props: true, timeline: false }), { w: 400 - DEFAULT_LAYOUT.size.props, h: 0 });
+  const small = resolveLayout(toggle(DEFAULT_LAYOUT, 'timeline', false), { width: 1600, height: 1000 }, true);
+  assert.equal(stageReserve(small, { props: true, timeline: true }).h, 0);
 });

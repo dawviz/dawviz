@@ -320,6 +320,7 @@
   "web.notices.summary": "{n, plural, other {# cảnh báo}}",
   "web.settings.appearance": "Giao diện ứng dụng",
   "web.settings.stage": "Sân khấu",
+  "web.settings.holdStageTimeline": "Chỉnh sửa: giữ cỡ khung khi kéo cao timeline và keyframe (vùng sân khấu cuộn dọc)",
   "web.settings.holdStage": "Chỉnh sửa: giữ cỡ khung khi kéo rộng bảng thuộc tính (vùng giữa cuộn ngang)",
   "web.device.title": "Thiết bị này chưa được hỗ trợ",
   "web.device.body": "DAW Visualizer được làm cho máy tính (Chrome, Edge hoặc Firefox bản máy tính). Trên điện thoại hoặc máy tính bảng, giao diện có thể khó dùng, xuất video có thể lỗi hoặc lệch tiếng-hình.",
