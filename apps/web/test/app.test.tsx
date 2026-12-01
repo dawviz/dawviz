@@ -426,7 +426,7 @@ describe('preset .json trong cột Video styles (T-07)', () => {
     for (const [text, size, re] of [
       ['{ không phải json', undefined, /(damaged|hỏng)/i],
       [valid(), PRESET_LIMITS.maxBytes + 1, /(larger|lớn hơn)/i],
-      [valid({ schemaVersion: '0.14.0' }), undefined, /(newer|mới hơn)/i],
+      [valid({ schemaVersion: '0.15.0' }), undefined, /(newer|mới hơn)/i],
     ] as [string, number | undefined, RegExp][]) {
       await feed(text, size);
       await waitFor(() => expect(page()).toMatch(re));
