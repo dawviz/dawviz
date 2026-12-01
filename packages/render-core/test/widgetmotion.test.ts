@@ -23,7 +23,7 @@ test('chuyển động widget: hiệu ứng vào chạy từ đầu khoảng hi�
   near(widgetFxAt(L('breathe'), null, 0.125, tempo).sx, 1.5); near(widgetFxAt(L('sway'), null, 0.125, tempo).rot, 30); near(widgetFxAt(L('float'), null, 0.125, tempo).dy, 0.25);
   assert.ok(widgetFxAt(L('blink'), null, 0.4, tempo).alpha < 1 && widgetFxAt(L('blink'), null, 0.1, tempo).alpha === 1);
   const slowTempo = [{ ...tempo[0], bpm: 60 }]; near(loopPhase(L('pulse').loop!, 0.25, slowTempo), 0.25); // đổi tempo thì vẫn theo nhịp
-  for (const e of WIDGET_EFFECT_NAMES) for (const t of [0, 0.3, 1]) { const f = widgetFxAt(mo({ enter: { effect: e, sec: 1, ease: 'easeOutBack' } }, ), { from: 0, to: 9 }, t, tempo); for (const v of Object.values(f)) assert.ok(Number.isFinite(v), e); }
+  for (const e of WIDGET_EFFECT_NAMES) for (const t of [0, 0.3, 1]) { const f = widgetFxAt(mo({ enter: { effect: e, sec: 1, ease: 'easeOutBack' } }, ), { from: 0, to: 9 }, t, tempo); for (const v of Object.values(f)) assert.ok(typeof v === 'object' || Number.isFinite(v), e); }
 });
 
 test('chuyển động widget: áp được cho MỌI loại widget qua layoutFrame; không có motion thì không thêm gì', () => {
@@ -169,4 +169,31 @@ test('T-34b: chuyển động thủ tục và vật lý — hữu hạn, liền 
   assert.ok(Math.max(...[0.5, 0.6, 0.7, 0.8].map(ov)) > 1, 'overshoot vọt quá 1 rồi về'); // vọt quá
   const bi = (t: number) => widgetFxAt(mk({ enter: { effect: 'bounce-in', sec: 1, ease: 'linear' } }), { from: 0, to: 10 }, t, tempo).dy;
   for (let t = 0; t <= 1; t += 0.05) assert.ok(bi(t) <= 1e-9, 'bounce-in không vượt qua vị trí đích'); // chỉ nảy từ trên xuống
+});
+
+test('T-34d: lộ bằng mặt nạ — p theo easing, bỏ trường khi lộ hết, ra chạy ngược, không đổi dời/co giãn/độ đục; renderFrame cắt thêm đúng hình', () => {
+  const rg = { from: 0, to: 10 }, mk = (o: object) => ({ enter: null, exit: null, loop: null, ...o }) as never;
+  const KIND: Record<string, string> = { 'wipe-right': 'wipe-right', 'wipe-left': 'wipe-left', 'wipe-down': 'wipe-down', 'wipe-up': 'wipe-up', 'clock-wipe': 'clock', iris: 'iris' };
+  for (const [e, kind] of Object.entries(KIND)) {
+    const m = mk({ enter: { effect: e, sec: 2, ease: 'linear' }, exit: { effect: e, sec: 2, ease: 'linear' } });
+    const a = widgetFxAt(m, rg, 0, tempo), b = widgetFxAt(m, rg, 1, tempo), c = widgetFxAt(m, rg, 2, tempo), d = widgetFxAt(m, rg, 9, tempo);
+    assert.deepEqual(a.reveal, { kind, p: 0 }, e); near(b.reveal!.p, 0.5); assert.equal(c.reveal, undefined); assert.deepEqual(widgetFxAt(m, rg, 5, tempo), NEUTRAL_WFX); near(d.reveal!.p, 0.5);
+    for (const f of [a, b, d]) { assert.equal(f.alpha, 1); assert.equal(f.sx, 1); assert.equal(f.dx, 0); } // chỉ mặt nạ, không đổi gì khác
+    near(widgetFxAt(m, rg, 9.5, tempo).reveal!.p, 0.25);
+  }
+  const both = widgetFxAt(mk({ enter: { effect: 'iris', sec: 1, ease: 'linear' }, loop: { effect: 'sway', amount: 1, every: 1, unit: 'BEATS' } }), rg, 0.3, tempo);
+  assert.ok(both.reveal && both.rot !== 0, 'giữ phần lộ khi có thêm chuyển động lặp');
+  const ast = synthAst({ duration: 20 }), base = defaultScene('1:1'), w = createWidget(base, 'TIME_BAR');
+  const run = (scene: SceneDocument, t: number) => { const { ctx, log } = recCtx(); renderFrame(scene, derivedOf(ast), ast, t, { ctx, width: 1000, height: 1000 } as never, 1); return log; };
+  const lay = w.layout, wipe = { ...w, motion: mk({ enter: { effect: 'wipe-right', sec: 2, ease: 'linear' } }) };
+  const half = run({ ...base, widgets: [wipe] }, 1), clips = half.filter((l) => l.startsWith('rect(') );
+  assert.ok(clips.includes(`rect(0,0,${Number((lay.width * 0.5).toFixed(4))},${Number(lay.height.toFixed(4))})`), 'rect cắt theo nửa bề rộng: ' + clips.join(' | '));
+  assert.equal(half.filter((l) => l === 'clip()').length, 2, 'cắt khung widget rồi cắt thêm theo mặt nạ');
+  assert.ok(!run({ ...base, widgets: [wipe] }, 0).some((l) => l.startsWith('fillText') || l.startsWith('clip')), 'p = 0: chưa lộ gì thì không vẽ');
+  assert.deepEqual(run({ ...base, widgets: [wipe] }, 5), run({ ...base, widgets: [w] }, 5), 'hết pha vào: chuỗi lệnh y như không có motion');
+  const iris = run({ ...base, widgets: [{ ...w, motion: mk({ enter: { effect: 'iris', sec: 2, ease: 'linear' } }) }] }, 1), clock = run({ ...base, widgets: [{ ...w, motion: mk({ enter: { effect: 'clock-wipe', sec: 2, ease: 'linear' } }) }] }, 1);
+  assert.ok(iris.filter((l) => l.startsWith('lineTo(')).length >= 90 && clock.filter((l) => l.startsWith('lineTo(')).length >= 40); // đa giác cố định số đỉnh
+  assert.deepEqual(run({ ...base, widgets: [wipe] }, 1), half); // tất định
+  const ok = sanitizeScene({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [{ id: 'w', type: 'TEXT', layout: { x: 0, y: 0, width: 100, height: 50 }, properties: {}, motion: { enter: { effect: 'clock-wipe', sec: 1, ease: 'linear' }, exit: { effect: 'iris', sec: 1, ease: 'linear' }, loop: null } }] });
+  assert.deepEqual(ok.warnings, []); assert.equal(ok.scene.widgets[0].motion?.enter?.effect, 'clock-wipe');
 });

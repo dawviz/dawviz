@@ -1775,6 +1775,7 @@ function layoutFrame(scene0: SceneDocument, derived0: Derived, ast: UnifiedProje
 interface FrameEntry   // Một lớp đã dựng của khung: primitive (toạ độ trong widget), chuyển động cấp widget, phần thay đổi của chuỗi c…
 interface FrameOptions   // Tuỳ chọn khung (T-55): `transparent` = không tô màu nền và không vẽ ảnh nền (xuất PNG có kênh trong suốt); `l…
 function renderFrame(scene0: SceneDocument, derived: Derived, ast: UnifiedProjectAST, t: number, target: RenderTarget, scale: number, renderers = WIDGET_RENDERERS, opts: FrameOptions = {}): void
+function clipReveal(c: RenderCtx, r: WidgetReveal, W: number, H: number): void   // Cắt vùng vẽ theo phần đang lộ của widget (toạ độ cục bộ, gốc ở góc trên trái widget). Vòng cung vẽ bằng đa gi…
 function drawPrimitives(g: RenderCtx, prims: Primitive[], env0: DrawEnv = { scale: 1, rotation: 0 }): void   // Chỉ vẽ, không tính nghiệp vụ. Mọi trạng thái ctx bị đổi (alpha, shadow) được trả về mặc định sau mỗi hình.
 ```
 
@@ -2071,9 +2072,12 @@ function phaseInfoAt(phases: readonly Phase[] | undefined, t: number, duration: 
 Chuyển động cấp widget (T-34 phần v1.0, CUSTOMIZATION §3): MỌI loại widget có thể có hiệu ứng vào, hiệu ứng ra và một chuyển động lặp theo nhịp.
 
 ```text
+type RevealKind   // Kiểu lộ bằng mặt nạ (T-34d, §7): wipe theo hướng, kim đồng hồ, mở từ tâm.
+interface WidgetReveal   // Phần đang lộ của widget: `p` 0 (chưa thấy) … 1 (thấy hết). Chỉ có mặt khi `p < 1`.
 interface WidgetFx
 const NEUTRAL_WFX
 const WIDGET_EFFECTS   // Hiệu ứng vào/ra: giá trị ở ĐIỂM ẨN (đầu hiệu ứng vào, cuối hiệu ứng ra), nội suy về trung tính.
+const WIDGET_REVEALS   // Hiệu ứng vào/ra là kiểu lộ bằng mặt nạ; vào: `p = easing(x)`, ra: `p = 1 − easing(x)`.
 const WIDGET_SHAPES   // Đường đi riêng của một số hiệu ứng vào/ra: thay easing của người dùng (nảy, vọt quá rồi về, lò xo, lấy đà). V…
 const WIDGET_EFFECT_NAMES
 const LOOP_EFFECT_NAMES   // Chuyển động lặp. `amount` 0..1 là biên độ (nhân với cỡ riêng của từng hiệu ứng).
@@ -4703,4 +4707,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2145 ký hiệu công khai -->
+<!-- 11 thư mục src, 2149 ký hiệu công khai -->

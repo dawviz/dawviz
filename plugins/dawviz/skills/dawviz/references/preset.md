@@ -103,7 +103,7 @@ A colour is `#rrggbb`, or `#rrggbbaa` when it should be translucent (`aa` is the
             "loop": { "effect": "breathe", "amount": 0.1, "every": 1, "unit": "BEATS" } }
 ```
 
-Enter/exit effects: `fade`, `slide-from-left`, `slide-from-right`, `slide-from-top`, `slide-from-bottom`, `pop`, `zoom`, `drop`, `spin`, `bounce-in`, `overshoot`, `spring`, `anticipate` (these four have their own curve and ignore `ease`; the exit plays it in reverse); they play at the start/end of each visibility range. Loops: `breathe`, `float`, `sway`, `pulse`, `blink`, `wobble`, `wiggle`, `oscillate`, `shake`, `squash`, `bounce`. Use `null` for a part you do not want.
+Enter/exit effects: `fade`, `slide-from-left`, `slide-from-right`, `slide-from-top`, `slide-from-bottom`, `pop`, `zoom`, `drop`, `spin`, `bounce-in`, `overshoot`, `spring`, `anticipate` (these four have their own curve and ignore `ease`; the exit plays it in reverse), `wipe-right`, `wipe-left`, `wipe-down`, `wipe-up`, `clock-wipe`, `iris` (reveal through a mask that follows `ease`; the exit plays it in reverse, so a widget that wipes in left to right wipes out right to left); they play at the start/end of each visibility range. Loops: `breathe`, `float`, `sway`, `pulse`, `blink`, `wobble`, `wiggle`, `oscillate`, `shake`, `squash`, `bounce`. Use `null` for a part you do not want.
 
 ## Precomps (groups with their own timeline)
 
