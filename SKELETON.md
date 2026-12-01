@@ -4360,7 +4360,7 @@ function useStageWidth(scroller: RefObject<HTMLElement>, stage: RefObject<HTMLEl
 
 #### `apps/web/src/lib/videoScenes.ts`
 
-Phong cách video = một scene hoàn chỉnh (D-51): "Paper" là preset đọc từ presets/scene/paper-1x1.json (phong cách mặc định khi mở tệp);
+Phong cách video = một scene hoàn chỉnh (D-51): "Paper" là preset đọc từ presets/scene/paper-16x9.json (phong cách mặc định khi mở tệp, khung 16:9 theo quyết định 2026-12-01);
 
 ```text
 const PAPER_SCENE

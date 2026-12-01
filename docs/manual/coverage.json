@@ -74,8 +74,8 @@
         "locales/en.json#web.preset.paste"
       ],
       "uiHash": "addbf41b1328",
-      "viHash": "0f301ba6b8a6",
-      "enHash": "0cd5b8443735",
+      "viHash": "afd8ab6ad757",
+      "enHash": "df427e98616c",
       "coverHashes": {
         "apps/web/src/components/Transport.tsx": "be55054850a6",
         "apps/web/src/components/VideoStyles.tsx": "c1141cb0c032",

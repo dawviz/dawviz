@@ -30,7 +30,7 @@ Once you change something, the style name shows "edited". Each style keeps its o
 
 **When the video has precomps** (made in the Editor tab, see [Precomps](03-editor.md#precomps)): if the playhead is inside a precomp, clicking a style or preset tile applies it to that precomp only (the top one if several overlap). The rest of the video stays as it is, so each part of the song can have its own style. With the playhead outside every precomp, a tile applies to the whole video as usual. Both can be undone.
 
-Above the frame you can see its size and shape (for example `1,080 × 1,080 · 1:1`) and the name of the style in use.
+Above the frame you can see its size and shape (for example `1,920 × 1,080 · 16:9`) and the name of the style in use.
 
 ## Frame ratio
 

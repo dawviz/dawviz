@@ -612,10 +612,10 @@ describe('ExportDialog (T-09)', () => {
   it('hiện kích thước thực, số khung và dung lượng; đổi cỡ/FPS cập nhật ngay', async () => {
     await open();
     const sum = () => screen.getByTestId('export-summary').textContent ?? '';
-    expect(sum()).toMatch(/1080.1080.*30 fps.*0:32.*960/); // (30 + 2) s × 30 fps
+    expect(sum()).toMatch(/1920.1080.*30 fps.*0:32.*960/); // (30 + 2) s × 30 fps
     fireEvent.change(screen.getByLabelText(/Size|Kích thước/), { target: { value: '720' } });
     fireEvent.change(screen.getByLabelText(/Frame rate|Số khung/), { target: { value: '60' } });
-    expect(sum()).toMatch(/720.720.*60 fps.*1[.,]920/);
+    expect(sum()).toMatch(/1280.720.*60 fps.*1[.,]920/);
   });
 
   it('T-55: chuỗi PNG trong suốt — ẩn chất lượng/codec, hiện số ảnh và dung lượng ước tính; không cần bộ mã hoá video', async () => {
@@ -663,13 +663,13 @@ describe('ExportDialog (T-09)', () => {
     fireEvent.change(screen.getByLabelText(/^(Size|Kích thước)$/), { target: { value: 'custom' } });
     const W = () => screen.getByRole('spinbutton', { name: /^(Width|Rộng)$/ }), H = () => screen.getByRole('spinbutton', { name: /^(Height|Cao)$/ });
     typeIn(W(), '1280');
-    expect(H()).toHaveAttribute('aria-valuenow', '1280'); // khung vuông (PAPER_SCENE 1:1)
+    expect(H()).toHaveAttribute('aria-valuenow', '720'); // khung 16:9 (PAPER_SCENE)
     expect(screen.getByTestId('export-png-summary').textContent).toMatch(/960/);
     expect(screen.queryByTestId('export-notes')).toBeNull();
     fireEvent.click(screen.getByTestId('export-keep-ratio'));
-    typeIn(H(), '721'); // số lẻ làm chẵn xuống
+    typeIn(H(), '801'); // số lẻ làm chẵn xuống; 1280×800 khác tỉ lệ khung 16:9
     expect(W()).toHaveAttribute('aria-valuenow', '1280');
-    expect(screen.getByTestId('export-filename').textContent).toMatch(/Song_1280x720_30fps_000001\.png|Song_1280x720_30fps\.zip/);
+    expect(screen.getByTestId('export-filename').textContent).toMatch(/Song_1280x800_30fps_000001\.png|Song_1280x800_30fps\.zip/);
     expect(screen.getByTestId('export-notes').textContent).toMatch(/background colour|màu nền/);
     expect(screen.getByTestId('export-notes').textContent).toMatch(/even|chẵn/);
     typeIn(H(), '100');
@@ -687,7 +687,7 @@ describe('ExportDialog (T-09)', () => {
     fireEvent.change(start, { target: { value: '10' } }); fireEvent.blur(start);
     fireEvent.change(end, { target: { value: '0:20' } }); fireEvent.blur(end);
     expect(screen.getByTestId('export-png-summary').textContent).toMatch(/^300\b/); // 10 s × 30 fps
-    expect(screen.getByTestId('export-filename').textContent).toMatch(/Song_1080x1080_30fps_0m10s-0m20s/);
+    expect(screen.getByTestId('export-filename').textContent).toMatch(/Song_1920x1080_30fps_0m10s-0m20s/);
     fireEvent.change(end, { target: { value: '5' } }); fireEvent.blur(end);
     expect(screen.getByTestId('export-blockers').textContent).toMatch(/after the start|sau điểm bắt đầu/);
     expect(screen.getByTestId('export-start')).toBeDisabled();
