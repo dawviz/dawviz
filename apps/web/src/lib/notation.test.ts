@@ -38,6 +38,23 @@ test('buildNotation: cỡ số ô nhịp đổi cỡ glyph chữ số, khoá đ�
   assert.notEqual(notationKey('p', [0], { ...DEFAULT_NOTATION, measureNumberSize: 1 }), notationKey('p', [0], { ...DEFAULT_NOTATION, measureNumberSize: 2 }));
 });
 
+test('buildNotation cuộn đều: vị trí trên hàng tuyến tính theo thời gian (lệch nhỏ hơn nhiều so với Theo nốt); đổi scrollSpeed thì khoá đệm đổi', () => {
+  // ô 1 dày (16 nốt), ô 2 thưa (một nốt tròn), ô 3 trung bình: Theo nốt cho ô dày rộng không tương ứng thời lượng
+  const notes = [...Array.from({ length: 16 }, (_, i) => N(60 + (i % 5), i / 4, 0.25)), N(64, 4, 4), ...Array.from({ length: 8 }, (_, i) => N(67, 8 + i / 2, 0.5))];
+  const fit = (mode: 'FOLLOW' | 'STEADY') => {
+    const l = buildNotation({ notes, tempoMap: T, props: { ...props({ layoutMode: 'SCROLL' }), layoutMode: 'SCROLL', scrollSpeed: mode } as never });
+    const s = l.pages[0].systems[0], n = s.at.length;
+    const mt = s.at.reduce((a, b) => a + b, 0) / n, mx = s.ax.reduce((a, b) => a + b, 0) / n;
+    let num = 0, den = 0; for (let i = 0; i < n; i++) { num += (s.at[i] - mt) * (s.ax[i] - mx); den += (s.at[i] - mt) ** 2; }
+    const k = num / den; // px mỗi giây
+    return Math.max(...s.at.map((t, i) => Math.abs(s.ax[i] - (mx + k * (t - mt)))) ) / k; // lệch lớn nhất, đổi ra giây
+  };
+  const follow = fit('FOLLOW'), steady = fit('STEADY');
+  assert.ok(steady < 0.5, 'lệch tối đa dưới nửa giây: ' + steady);
+  assert.ok(steady < follow / 2, `cuộn đều lệch ít hơn hẳn: ${steady} so với ${follow}`);
+  assert.notEqual(notationKey('p', [0], { ...DEFAULT_NOTATION, scrollSpeed: 'FOLLOW' }), notationKey('p', [0], { ...DEFAULT_NOTATION, scrollSpeed: 'STEADY' }));
+});
+
 test('buildNotation: chủ nốt truy về nốt AST, giây thật, glyph hợp lệ, tất định', () => {
   const notes = [N(72, 0, 0.5), N(74, 0.5, 0.5), N(76, 1, 1), N(77, 2, 1 / 3), N(79, 2 + 1 / 3, 1 / 3), N(77, 2 + 2 / 3, 1 / 3), N(76, 3, 2), N(48, 0, 4, 1), N(55, 4, 4, 1)];
   const req = { notes, tempoMap: T, props: props({ barsPerSystem: 2 }) };

@@ -19,6 +19,8 @@ export interface EngraveOptions {
   barsPerSystem?: number; systemsPerPage?: number;
   /** Chế độ cuộn: cả bài là MỘT hàng dài không co giãn (bề rộng layout = bề rộng thật của hàng); bỏ qua barsPerSystem/systemsPerPage. */
   scroll?: boolean;
+  /** Chỉ khi scroll: cuộn đều: bề rộng ô tỉ lệ với thời lượng thật (giây) của ô, nên vị trí trên hàng tuyến tính theo thời gian; nốt trong ô dàn gần tỉ lệ thời gian. */
+  steady?: boolean;
   musicFont?: MusicFont;
   measureNumbers?: boolean;
   /** Cỡ số ô nhịp so với mặc định của VexFlow (1 = mặc định). */
@@ -31,6 +33,8 @@ export interface EngraveOptions {
 }
 
 const DUR: Record<number, string> = { 1: 'w', 2: 'h', 4: 'q', 8: '8', 16: '16', 32: '32' };
+/** Hệ số softmax của Formatter khi cuộn đều: càng lớn, khoảng cách giữa các nốt càng tỉ lệ thuận với thời lượng. */
+const STEADY_SOFTMAX = 40;
 const STAFF_GAP = 100, SYSTEM_GAP = 70, TOP = 30, STAVE_PAD = 40; // Stave(y) vẽ dòng kẻ đầu ở y + 40
 type VNote = StaveNote;
 
@@ -118,11 +122,17 @@ export function engrave(model: ScoreModel, o: EngraveOptions): NotationLayout {
   }
 
   // 2) Bề rộng tối thiểu từng ô (hai khuông chung một Formatter)
+  const steady = !!(o.scroll && o.steady);
+  const mkFormatter = () => (steady ? new Formatter({ softmaxFactor: STEADY_SOFTMAX }) : new Formatter());
   const minW = built.map((b) => {
-    const f = new Formatter();
+    const f = mkFormatter();
     for (const vs of b.voices) f.joinVoices(vs);
     return f.preCalculateMinTotalWidth(b.voices.flat()) + 24;
   });
+  // Cuộn đều: một tốc độ px/giây chung, đủ rộng cho ô dày nhất; ô thưa được kéo rộng ra tương ứng.
+  const barSec = model.measures.map((m) => Math.max(1e-3, o.tickToSec(m.endTick) - o.tickToSec(m.startTick)));
+  const pps = steady ? Math.max(...minW.map((w, i) => w / barSec[i])) : 0;
+  const barW = (mi: number) => (steady ? Math.max(minW[mi], pps * barSec[mi]) : minW[mi]);
   const sigChanged = (mi: number) => mi > 0 && (model.measures[mi - 1].num !== model.measures[mi].num || model.measures[mi - 1].den !== model.measures[mi].den);
   const headerW = (withTime: boolean) => { const s = new Stave(0, 0, 500).addClef('treble').addKeySignature(keySpec); if (withTime) s.addTimeSignature('4/4'); return s.getNoteStartX() + 10; };
   const HEAD = headerW(false), HEAD_TIME = headerW(true);
@@ -131,7 +141,7 @@ export function engrave(model: ScoreModel, o: EngraveOptions): NotationLayout {
   const systems: number[][] = [];
   let cur: number[] = [], used = 0;
   for (let i = 0; i < model.measures.length; i++) {
-    const need = minW[i] + (cur.length ? (sigChanged(i) ? 30 : 0) : i === 0 || sigChanged(i) ? HEAD_TIME : HEAD);
+    const need = barW(i) + (cur.length ? (sigChanged(i) ? 30 : 0) : i === 0 || sigChanged(i) ? HEAD_TIME : HEAD);
     const full = o.barsPerSystem ? cur.length >= o.barsPerSystem : cur.length > 0 && used + need > width - 20;
     if (full) { systems.push(cur); cur = []; used = 0; i--; continue; }
     cur.push(i); used += need;
@@ -153,7 +163,7 @@ export function engrave(model: ScoreModel, o: EngraveOptions): NotationLayout {
     let y = TOP;
     for (const bars of systems.slice(p, p + perPage)) {
       const heads = bars.map((mi, k) => (k === 0 ? (mi === 0 || sigChanged(mi) ? HEAD_TIME : HEAD) : sigChanged(mi) ? 30 : 0));
-      const total = bars.reduce((a, mi, k) => a + minW[mi] + heads[k], 0);
+      const total = bars.reduce((a, mi, k) => a + barW(mi) + heads[k], 0);
       if (o.scroll) layoutWidth = total + 20;
       const stretch = o.scroll ? 1 : (width - 20) / total;
       let x = 10;
@@ -161,7 +171,7 @@ export function engrave(model: ScoreModel, o: EngraveOptions): NotationLayout {
       const staves: [Stave, Stave][] = [];
       bars.forEach((mi, k) => {
         const m = model.measures[mi];
-        const w = (minW[mi] + heads[k]) * stretch;
+        const w = (barW(mi) + heads[k]) * stretch;
         const top = new Stave(x, y, w), bot = new Stave(x, y + STAFF_GAP, w);
         if (k === 0) { top.addClef('treble').addKeySignature(keySpec); bot.addClef('bass').addKeySignature(keySpec); }
         if (mi === 0 || sigChanged(mi)) { top.addTimeSignature(`${m.num}/${m.den}`); bot.addTimeSignature(`${m.num}/${m.den}`); }
@@ -171,7 +181,7 @@ export function engrave(model: ScoreModel, o: EngraveOptions): NotationLayout {
         const start = Math.max(top.getNoteStartX(), bot.getNoteStartX());
         top.setNoteStartX(start); bot.setNoteStartX(start);
         staves.push([top, bot]);
-        const b = built[mi], f = new Formatter();
+        const b = built[mi], f = mkFormatter();
         for (const vs of b.voices) f.joinVoices(vs);
         f.format(b.voices.flat(), Math.max(10, top.getNoteEndX() - start - 12));
         anchors.push({ sec: o.tickToSec(m.startTick), x: start - 4 });
@@ -190,7 +200,8 @@ export function engrave(model: ScoreModel, o: EngraveOptions): NotationLayout {
           if (e.hidden) return;
           const sn = b.byEvent.get(e)!, oi = ownerIdx.get(sn.getAttribute('id'));
           const own = oi !== undefined ? owners[oi] : undefined;
-          anchors.push({ sec: own && own.head ? own.on : o.tickToSec(m.startTick + e.pos), x: sn.getAbsoluteX() });
+          // Cuộn đều: lặng cả ô được VexFlow đặt giữa ô, không phải mốc thời gian: bỏ khỏi mốc để đường tuyến tính không bị kéo.
+          if (!(steady && e.rest && e.pos === 0 && e.dur === m.endTick - m.startTick)) anchors.push({ sec: own && own.head ? own.on : o.tickToSec(m.startTick + e.pos), x: sn.getAbsoluteX() });
           if (own) { const bb = sn.getBoundingBox(); own.cx = bb ? bb.getX() + bb.getW() / 2 : sn.getAbsoluteX(); own.cy = bb ? bb.getY() + bb.getH() / 2 : y; }
         })));
       });

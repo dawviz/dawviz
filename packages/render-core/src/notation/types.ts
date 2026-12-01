@@ -74,7 +74,7 @@ export function systemXSmooth(s: NotationSystem, t: number, h: number): number {
 const steadyFit = new WeakMap<NotationSystem, readonly [number, number, number]>();
 /**
  * Cuộn đều: x của vạch phát đi theo MỘT đường thẳng theo thời gian (tốc độ không đổi suốt bài), không theo từng nốt. Đường thẳng là
- * bình phương tối thiểu của các mốc (giây, x) nên lệch giữa nốt và vạch phát nhỏ nhất; ngoài [mốc đầu, mốc cuối] thì giữ nguyên ở hai đầu.
+ * bình phương tối thiểu của các mốc (giây, x); engraver đã dàn bề rộng ô tỉ lệ thời lượng (EngraveOptions.steady) nên lệch giữa nốt và vạch phát dưới 0,1 giây; ngoài [mốc đầu, mốc cuối] thì giữ nguyên ở hai đầu.
  */
 export function systemXSteady(s: NotationSystem, t: number): number {
   const at = s.at, ax = s.ax, n = at.length;

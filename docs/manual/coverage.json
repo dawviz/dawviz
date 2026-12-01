@@ -316,12 +316,12 @@
         "locales/en.json#warn.WARN_NOTATION",
         "locales/en.json#web.export.notationPending"
       ],
-      "uiHash": "37b1c4f959c2",
-      "viHash": "3f5b10980117",
-      "enHash": "55d451d5015c",
+      "uiHash": "76f1e5145567",
+      "viHash": "1b3e886fa1e1",
+      "enHash": "8180075e9321",
       "coverHashes": {
-        "apps/web/src/lib/notation/useNotation.ts": "d7521e3769df",
-        "packages/render-core/src/notation/widget.ts": "4366d539e08f",
+        "apps/web/src/lib/notation/useNotation.ts": "075b60f5a5f9",
+        "packages/render-core/src/notation/widget.ts": "67d3f8edf359",
         "locales/en.json#web.ws.nt": "bdcac265335a",
         "locales/en.json#warn.WARN_NOTATION": "a54d2c6c5a70",
         "locales/en.json#web.export.notationPending": "8d3b9fd42ea6"

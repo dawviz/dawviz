@@ -27,7 +27,7 @@ export interface NotationProps {
   keyMode: 'AUTO' | 'MANUAL'; keyFifths: number; keyMinor: boolean;
   /** Cách bày: PAGES = lật từng trang (mặc định); SCROLL = cả bài là một hàng dài cuộn ngang qua vạch phát cố định. */
   layoutMode: 'PAGES' | 'SCROLL';
-  /** Chỉ SCROLL: FOLLOW (mặc định) = bản nhạc trượt theo từng nốt (làm trơn); STEADY = cuộn đều, tốc độ không đổi suốt bài (nốt có thể tới vạch phát sớm/muộn một chút). */
+  /** Chỉ SCROLL: FOLLOW (mặc định) = bản nhạc trượt theo từng nốt (làm trơn); STEADY = cuộn đều: engraver dàn bề rộng ô tỉ lệ thời lượng và bản nhạc chạy một tốc độ không đổi suốt bài. */
   scrollSpeed: 'FOLLOW' | 'STEADY';
   /** Chỉ SCROLL: vị trí vạch phát trên bề rộng widget (0,05–0,95). */
   scrollAnchor: number;
@@ -97,7 +97,7 @@ export function notationInkFor(background: string): Pick<NotationProps, 'inkColo
 }
 
 /** Thuộc tính ảnh hưởng bản dựng: đổi một trong số này thì phải engrave lại (khoá đệm). */
-export const NOTATION_ENGRAVE_KEYS = ['division', 'triplets', 'simplify', 'splitPitch', 'voices', 'keyMode', 'keyFifths', 'keyMinor', 'layoutMode', 'barsPerSystem', 'systemsPerPage', 'musicFont', 'measureNumbers', 'measureNumberSize', 'tempoMark'] as const;
+export const NOTATION_ENGRAVE_KEYS = ['division', 'triplets', 'simplify', 'splitPitch', 'voices', 'keyMode', 'keyFifths', 'keyMinor', 'layoutMode', 'scrollSpeed', 'barsPerSystem', 'systemsPerPage', 'musicFont', 'measureNumbers', 'measureNumberSize', 'tempoMark'] as const;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (x: number) => { const k = clamp01(x); return k * k * (3 - 2 * k); };
