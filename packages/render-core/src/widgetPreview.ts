@@ -4,7 +4,7 @@
 import { buildIndex } from './notes.ts';
 import { DEFAULT_BRIGHTNESS } from './brightness.ts';
 import { createWidget, defaultScene, type SceneDocument, type WidgetType } from './scene.ts';
-import { buildSceneHud, renderFrame, type RenderTarget } from './render.ts';
+import { buildSceneHud, renderFrame, type RenderCtx, type RenderTarget } from './render.ts';
 import type { Derived } from './prims.ts';
 import type { DerivedAudio } from './spectrum.ts';
 import type { UnifiedProjectAST } from './types.ts';
@@ -86,10 +86,33 @@ export function previewDerived(scene: SceneDocument, ast: UnifiedProjectAST): De
   return { index, brightness: Object.fromEntries(ast.tracks.map((t) => [t.id, { ...DEFAULT_BRIGHTNESS }])), hud: buildSceneHud(scene, ast, index), fontsReady: true, audio: previewSampleAudio() };
 }
 
-/** Vẽ ảnh xem trước của loại widget `type` vào `target.ctx` (cỡ `widthPx` × 16:9). Không bộ đệm: nơi gọi giữ theo loại. */
-export function renderWidgetPreview(type: WidgetType, target: Omit<RenderTarget, 'width' | 'height'>, widthPx: number, ast: UnifiedProjectAST = previewSampleAst()): { width: number; height: number } {
-  const scene = widgetPreviewScene(type), size = widgetPreviewSize(widthPx);
-  renderFrame(scene, previewDerived(scene, ast), ast, WIDGET_PREVIEW_TIME, { ...target, ...size }, size.width / scene.canvas.designWidth);
+/**
+ * Biểu tượng khung ảnh mẫu (widget Ảnh chưa có ảnh nào để vẽ): khung bo, mặt trời và hai ngọn núi. Thuần, theo (rộng, cao); không dùng ảnh của ai.
+ * Màu lấy từ nền tối của ảnh xem trước.
+ */
+export function drawImageIconPreview(ctx: RenderCtx, width: number, height: number): void {
+  const u = Math.min(width, height / PREVIEW_ASPECT) / 160, fw = width * 0.56, fh = fw * 0.72, x = (width - fw) / 2, y = (height - fh) / 2;
+  ctx.fillStyle = PREVIEW_BACKGROUND.dark; ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = '#1b2033'; ctx.fillRect(x, y, fw, fh);
+  ctx.lineWidth = Math.max(1, 2 * u); ctx.strokeStyle = '#8b93b0';
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + fw, y); ctx.lineTo(x + fw, y + fh); ctx.lineTo(x, y + fh); ctx.closePath(); ctx.stroke();
+  const poly = (pts: number[][], fill: string) => { ctx.fillStyle = fill; ctx.beginPath(); ctx.moveTo(x + pts[0][0] * fw, y + pts[0][1] * fh); for (const p of pts.slice(1)) ctx.lineTo(x + p[0] * fw, y + p[1] * fh); ctx.closePath(); ctx.fill(); };
+  const sun: number[][] = [];
+  for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; sun.push([0.27 + Math.cos(a) * 0.09 * 0.72, 0.28 + Math.sin(a) * 0.09]); }
+  poly(sun, '#e8c468');
+  poly([[0, 1], [0.34, 0.5], [0.58, 0.82], [0.66, 0.7], [1, 1]], '#5b7bb8');
+  poly([[0.3, 1], [0.64, 0.62], [1, 1]], '#7da0d6');
+}
+
+/**
+ * Vẽ ảnh xem trước của loại widget `type` vào `target.ctx` (cỡ `widthPx` × 16:9). Không bộ đệm: nơi gọi giữ theo loại.
+ * `extra`: phần Derived bổ sung do nơi gọi dựng (ví dụ `notation` cho widget Bản nhạc, vốn dựng ngoài Render Core). Widget Ảnh vẽ biểu tượng khung ảnh mẫu.
+ */
+export function renderWidgetPreview(type: WidgetType, target: Omit<RenderTarget, 'width' | 'height'>, widthPx: number, ast: UnifiedProjectAST = previewSampleAst(), extra: Partial<Derived> = {}): { width: number; height: number } {
+  const size = widgetPreviewSize(widthPx);
+  if (type === 'IMAGE') { drawImageIconPreview(target.ctx, size.width, size.height); return size; }
+  const scene = widgetPreviewScene(type);
+  renderFrame(scene, { ...previewDerived(scene, ast), ...extra }, ast, WIDGET_PREVIEW_TIME, { ...target, ...size }, size.width / scene.canvas.designWidth);
   return size;
 }
 

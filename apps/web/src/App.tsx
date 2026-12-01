@@ -88,7 +88,9 @@ import { BUNDLED_FONTS, DEFAULT_CUSTOM_TRANSITION, type CustomNoteTransition, ty
 import { NO_DISABLED, exprKey, liveDisabled, recordExprIssues, withoutDisabledExprs, type DisabledExprs } from './lib/exprGuard.ts';
 import { SharePreset } from './components/SharePreset.tsx';
 import { NoteTransitionEditor } from './components/NoteTransitionEditor.tsx';
-import { planPackAssets, buildCollectionPack, buildPresetPack, presetFileName as packFileName, readCollectionPack, readPresetPack, PresetPackError, type PresetPayload } from './lib/presetPack.ts';
+import { planPackAssets, buildCollectionPack, buildPresetPack, presetFileName as packFileName, readCollectionPack, readPresetPack, PresetPackError, type PresetPayload, type ReadPreset } from './lib/presetPack.ts';
+import { dataUrlOfBytes, packPreviewDataUrl, packPreviewPng } from './lib/packPreview.ts';
+import { PackPreviewDialog, type PackPreviewData } from './components/PackPreviewDialog.tsx';
 import { EASE_LIBRARY_KEY, addSavedEase, parseEaseLibrary } from './lib/graphEditor.ts';
 import { referencedAssets } from './lib/sessionAssets.ts';
 import { createScratch } from './lib/scratchCanvas.ts';
@@ -566,9 +568,9 @@ export function App() {
   const pickNotePreset = (id: string) => run((d) => Cmds.applyNotePreset(d, noteStylePreset(id), id));
 
   // Preset .json: mở = một bước hoàn tác; cảnh báo WARN_PRESET_* và lỗi hiện cho người dùng (REQ-STORAGE-02).
-  const onOpenPreset = useCallback(async (file: File) => {
+  const onOpenPreset = useCallback(async (file: File, ask = true) => {
     try {
-      if (/\.zip$/i.test(file.name)) { await openPresetPack(file); return; }
+      if (/\.zip$/i.test(file.name)) { await openPresetPack(file, ask); return; }
       const r = await readPresetFile(file);
       stashCurrent();
       const added = addUserPreset(userPresets, r.scene.presetName || r.fileName.replace(/\.json$/i, ''), r.scene);
@@ -602,11 +604,30 @@ export function App() {
     if (plan.conflicts.length) { setPendingCollection({ plan, warn, name: r.info.name }); return; }
     finishCollection(plan, {}, r.info.name);
   };
-  const openPresetPack = async (file: File) => {
+  // Gói một preset (T-31): đọc xong thì HỎI trước (hộp xem trước: tóm tắt + ảnh + Áp dụng/Huỷ), chưa đổi gì trong dự án và chưa thêm tài nguyên nào.
+  // `ask = false` (API agent) áp thẳng như trước. Huỷ không đổi scene, không thêm bước hoàn tác.
+  const [pendingPack, setPendingPack] = useState<PackPreviewData | null>(null);
+  const pendingRead = useRef<ReadPreset | null>(null);
+  const openPresetPack = async (file: File, ask = true) => {
     const bytes = await bytesOf(file);
-    let r: Awaited<ReturnType<typeof readPresetPack>>;
+    let r: ReadPreset;
     try { r = await readPresetPack(bytes); }
     catch (e) { if (e instanceof PresetPackError && e.details?.kind === 'collection') { await openCollection(bytes); return; } throw e; }
+    if (!ask) { await applyPresetPack(r); return; }
+    const plan = await planPackAssets(assetsRef.current.map((x) => x.meta), r.assets);
+    // Ảnh kèm trong gói; thiếu thì dựng tại chỗ bằng Render Core trên bài mẫu (gói có thể là của người lạ: không đưa dự án của mình vào ảnh).
+    await (typeof document !== 'undefined' ? document.fonts?.ready : undefined)?.catch(() => {});
+    const embedded = !!r.preview, previewUrl = r.preview ? dataUrlOfBytes(r.preview) : packPreviewDataUrl(r.payload);
+    pendingRead.current = r;
+    setPendingPack({ info: r.info, kind: r.payload.kind, assetCount: r.assets.length, reused: plan.reused.length, sameName: plan.sameName.length, missing: r.missingAssets.length, previewUrl, embedded });
+  };
+  const confirmPack = () => { const r = pendingRead.current; pendingRead.current = null; setPendingPack(null); if (r) void applyPresetPack(r).catch(reportPackError); };
+  const cancelPack = () => { const r = pendingRead.current; pendingRead.current = null; setPendingPack(null); if (r) setPresetStatus(i18n.t('web.pack.cancelled', { name: r.info.name })); };
+  const reportPackError = (e: unknown) => {
+    const f = e as { code?: string; message?: string; details?: Record<string, unknown> };
+    setPresetProblems([describeProblem(i18n, 'error', f.code?.startsWith('ERR_') ? f.code : 'ERR_PRESET_INVALID', f.message, f.details)]); setPresetOpened(null);
+  };
+  const applyPresetPack = async (r: ReadPreset) => {
     const plan = await planPackAssets(assetsRef.current.map((x) => x.meta), r.assets);
     for (const a of plan.fresh) await addAsset(new File([a.bytes.slice().buffer as ArrayBuffer], a.name)).catch(() => { /* tài nguyên hỏng: pre-flight báo thiếu */ });
     const warn = r.warnings.map((w) => describeProblem(i18n, 'warning', w.code, w.message, w.details as Record<string, unknown>));
@@ -635,14 +656,19 @@ export function App() {
     }
   };
   // "Chia sẻ thành preset" (T-24): khung hiện tại + ảnh widget Ảnh dùng + phông người dùng mà chữ dùng.
-  const onSharePreset = async (info: { name: string; author: string; license: string; description: string }) => {
+  const onSharePreset = async (info: { name: string; author: string; license: string; description: string }, opts: { preview: boolean } = { preview: false }) => {
     const sc = store.get().scene, json = JSON.stringify(sc), used = new Set(referencedAssets(sc));
     const files = assetsRef.current.filter((a) => used.has(a.meta.id) || (a.meta.family && json.includes(JSON.stringify(a.meta.family))));
-    const bytes = await buildPresetPack(info, { kind: 'scene', scene: { ...sc, presetName: info.name.trim().slice(0, 60) } }, await Promise.all(files.map(async (a) => ({ name: a.meta.name, bytes: await bytesOf(a.file) }))));
+    const payload: PresetPayload = { kind: 'scene', scene: { ...sc, presetName: info.name.trim().slice(0, 60) } };
+    // Ảnh xem trước (T-31): khung hiện tại của dự án đang mở, vẽ bằng Render Core; không dựng được thì gói không kèm ảnh.
+    const preview = opts.preview ? await packPreviewPng(payload, { ast: renderAst, derived }) : undefined;
+    const bytes = await buildPresetPack(info, payload, await Promise.all(files.map(async (a) => ({ name: a.meta.name, bytes: await bytesOf(a.file) }))), new Date(), preview);
     downloadBytes(bytes, packFileName(info.name));
   };
   // Chia sẻ một kiểu nốt / hạt thành gói .dawviz-preset.zip (T-24): không kèm tài nguyên (kiểu nốt và hạt không dùng ảnh/phông của phiên).
-  const shareKind = (payload: PresetPayload) => async (info: { name: string; author: string; license: string; description: string }) => { downloadBytes(await buildPresetPack(info, payload), packFileName(info.name)); };
+  const shareKind = (payload: PresetPayload) => async (info: { name: string; author: string; license: string; description: string }, opts: { preview: boolean } = { preview: false }) => {
+    downloadBytes(await buildPresetPack(info, payload, [], new Date(), opts.preview ? await packPreviewPng(payload) : undefined), packFileName(info.name));
+  };
   const [presetStatus, setPresetStatus] = useState<string | null>(null);
   const onPickUserPreset = (id: string) => {
     const pr = userPresets.find((x) => x.id === id); if (!pr) return;
@@ -981,7 +1007,7 @@ export function App() {
     loadAudio: (f) => onLoadAudio(f),
     scene: () => store.get().scene,
     openScene: (sc) => { setActiveUser(null); run((d) => Cmds.loadPreset(d, sc)); },
-    addPreset: (f) => onOpenPreset(f),
+    addPreset: (f) => onOpenPreset(f, false), // agent: áp thẳng, không có người để bấm Áp dụng
     pickStyle: (id) => pickVideoStyle(id),
     pickPreset: (id) => onPickUserPreset(id),
     seek: (t) => playback.seek(t), play: () => { if (!playback.get().playing) playback.toggle(); }, pause: () => { if (playback.get().playing) playback.toggle(); },
@@ -1055,6 +1081,7 @@ export function App() {
     </div>
     {exporting && derived && renderAst && <Suspense fallback={null}><ExportDialog scene={drawScene} ast={renderAst} derived={derived} audio={audio} offsetMs={offsetMs} projectSec={duration} fileName={loaded?.name ?? 'dawviz'} advanced={advanced} layerName={widgetName} styleId={doc.videoStyle} styleName={VIDEO_STYLES.includes(doc.videoStyle) ? i18n.t(`web.style.video.${doc.videoStyle}`) : undefined} onClose={() => setExporting(false)} /></Suspense>}
     {agentExport && derived && renderAst && <Suspense fallback={null}><ExportDialog scene={drawScene} ast={renderAst} derived={derived} audio={audio} offsetMs={offsetMs} projectSec={duration} fileName={loaded?.name ?? 'dawviz'} advanced={advanced} layerName={widgetName} styleId={doc.videoStyle} styleName={VIDEO_STYLES.includes(doc.videoStyle) ? i18n.t(`web.style.video.${doc.videoStyle}`) : undefined} onClose={() => agentExport.onFinish({ error: 'closed' })} auto={agentExport} /></Suspense>}
+    {pendingPack && <PackPreviewDialog data={pendingPack} onApply={confirmPack} onCancel={cancelPack} />}
     {/* REQ-UI-13: lần đầu mở app thì hỏi Cơ bản hay Nâng cao (nhớ theo trình duyệt, không hỏi lại). Esc = Cơ bản. Không hỏi khi agent điều khiển (?agent=1). */}
     {!agent && !ui.modeChosen && <ConfirmDialog testId="mode-choice" title={i18n.t('web.modeChoice.title')} message={i18n.t('web.modeChoice.message')}
       cancelLabel={i18n.t('web.modeChoice.basic')} confirmLabel={i18n.t('web.modeChoice.advanced')}

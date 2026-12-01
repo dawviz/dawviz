@@ -101,8 +101,12 @@ export async function checkPresetPack(name, bytes, opts = {}) {
   const raw = p.kind === 'scene' ? { ...p.scene, license: r.info.license }
     : p.kind === 'note-style' ? { kind: 'note-style', license: r.info.license, style: p.style }
     : null;
-  if (!raw) return { ok: true, kind: p.kind, errors: [], warnings: [], stats: { assets: r.assets.length } };
+  // Ảnh xem trước nhúng (T-31): bộ đọc của ứng dụng đã kiểm băm, định dạng PNG, cỡ tệp và cạnh (lỗi ném ở trên). Gói cộng đồng nên có ảnh: thiếu là cảnh báo cho người duyệt.
+  const pv = r.preview ? { bytes: r.preview.length, sha256: crypto.createHash('sha256').update(r.preview).digest('hex') } : undefined;
+  const noPv = opts.community && !pv ? ['gói không kèm ảnh xem trước (preview.png); dựng bằng --preview … --embed-preview'] : [];
+  if (!raw) return { ok: true, kind: p.kind, errors: [], warnings: noPv, stats: { assets: r.assets.length, ...(pv ? { preview: pv } : {}) } };
   const res = checkPreset(base, new TextEncoder().encode(JSON.stringify(raw)), opts);
+  res.warnings.push(...noPv);
   // Tài nguyên (T-31): bộ đọc của ứng dụng đã kiểm magic bytes, cỡ, SVG và cạnh ảnh (lỗi ném ở trên). Ở đây thêm: gói cộng đồng phải TỰ ĐỦ (ảnh scene dùng
   // mà gói không mang theo là lỗi chặn; ở chế độ thường chỉ cảnh báo), và tài nguyên thừa không ai dùng là cảnh báo cho người duyệt.
   const missing = r.missingAssets ?? [];
@@ -117,7 +121,7 @@ export async function checkPresetPack(name, bytes, opts = {}) {
     if (known) res.warnings.push(`tài nguyên "${h.name}" trùng băm với tài nguyên có sẵn: ${known} (sha256:${h.sha256.slice(0, 12)}…); nên dùng lại bản có sẵn`);
   }
   res.ok = res.errors.length === 0;
-  return { ...res, stats: { ...res.stats, assets: r.assets.length, assetHashes: hashes.map((h) => h.sha256) } };
+  return { ...res, stats: { ...res.stats, assets: r.assets.length, assetHashes: hashes.map((h) => h.sha256), ...(pv ? { preview: pv } : {}) } };
 }
 
 /**

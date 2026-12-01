@@ -1,5 +1,5 @@
 // Gói preset để chia sẻ (T-24, REQ-STORAGE-06, CUSTOMIZATION §6.2–6.3): `.dawviz-preset.zip` gồm `preset.json` (vỏ chung + nội dung theo loại)
-// và tài nguyên `assets/…` (ảnh, SVG, phông) kèm SHA-256. Giấy phép SPDX bắt buộc, trong danh sách cho phép. Đọc lại: kiểm cỡ/số tệp/tỉ lệ nén,
+// và tài nguyên `assets/…` (ảnh, SVG, phông) kèm SHA-256, tuỳ chọn thêm `preview.png` (ảnh xem trước 320×180 dựng bằng Render Core, T-31; cũng có SHA-256 trong preset.json). Giấy phép SPDX bắt buộc, trong danh sách cho phép. Đọc lại: kiểm cỡ/số tệp/tỉ lệ nén,
 // băm từng tài nguyên, đọc nội dung qua đúng bộ kiểm của loại (trường lạ bỏ, giá trị ngoài miền kẹp). Lược đồ: presets/schema/preset-pack.schema.json.
 // Không DOM; test ở presetPack.test.ts. Preset mở từ gói luôn mang nhãn "chưa kiểm duyệt" (thư viện cộng đồng có kiểm duyệt là 1.1).
 import { unzipSync, zipSync, strFromU8, strToU8 } from 'fflate';
@@ -12,8 +12,11 @@ export const PRESET_KINDS = ['scene', 'note-style', 'easing', 'particle', 'note-
 export type PresetKind = (typeof PRESET_KINDS)[number];
 /** Giấy phép SPDX được nhận (cùng danh sách với scripts/preset-check, COMMUNITY-CONTENT §3–4). */
 export const PRESET_LICENSES = Object.freeze(['CC0-1.0', 'CC-BY-4.0', 'CC-BY-SA-4.0', 'MIT', 'Apache-2.0', 'OFL-1.1', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC']);
-export const PRESET_PACK_LIMITS = Object.freeze({ maxBytes: 60 * 1024 * 1024, maxUnzipped: 120 * 1024 * 1024, maxEntries: 64, maxJson: 2 * 1024 * 1024, maxRatio: 60 });
+export const PRESET_PACK_LIMITS = Object.freeze({ maxBytes: 60 * 1024 * 1024, maxUnzipped: 120 * 1024 * 1024, maxEntries: 65, maxJson: 2 * 1024 * 1024, maxRatio: 60 });
 export const PRESET_EXT = '.dawviz-preset.zip';
+/** Ảnh xem trước nhúng trong gói (T-31): tệp `preview.png` ở gốc gói, ghi trong preset.json (`preview: { file, sha256, size }`). Chỉ PNG, cỡ và cạnh bị chặn. */
+export const PRESET_PREVIEW_FILE = 'preview.png';
+export const PRESET_PREVIEW_LIMITS = Object.freeze({ maxBytes: 256 * 1024, maxEdge: 640 });
 
 export type PresetPayload =
   | { kind: 'scene'; scene: SceneDocument }
@@ -39,12 +42,21 @@ export function presetFileName(name: string): string {
 }
 
 /** Đóng gói. Ném PresetPackError khi thiếu tên/tác giả hoặc giấy phép không nằm trong danh sách. */
-export async function buildPresetPack(info: PresetInfo, payload: PresetPayload, assets: readonly PresetAsset[] = [], now = new Date()): Promise<Uint8Array> {
+/** `preview`: ảnh PNG xem trước (tuỳ chọn, xem PRESET_PREVIEW_LIMITS); ảnh sai định dạng hoặc quá cỡ → PresetPackError (không ghi gói thiếu ảnh thầm lặng). */
+export async function buildPresetPack(info: PresetInfo, payload: PresetPayload, assets: readonly PresetAsset[] = [], now = new Date(), preview?: Uint8Array): Promise<Uint8Array> {
   const { kind, ...body } = payload;
   if (payload.kind === 'note-transition') (body as { transition: CustomNoteTransition }).transition = { ...payload.transition, name: clean(info.name, 60), license: info.license };
-  return packDoc(info, kind, body, assets, now);
+  return packDoc(info, kind, body, assets, now, preview);
 }
-async function packDoc(info: PresetInfo, kind: string, body: object, assets: readonly PresetAsset[], now: Date): Promise<Uint8Array> {
+/** Kiểm ảnh xem trước: PNG thật (magic bytes + IHDR), cỡ tệp và cạnh trong giới hạn. Ném PresetPackError. */
+export function checkPreviewImage(data: Uint8Array, limits = PRESET_PREVIEW_LIMITS): { width: number; height: number } {
+  if (data.length > limits.maxBytes) throw new PresetPackError('ERR_PRESET_TOO_LARGE', 'preview too large', { file: PRESET_PREVIEW_FILE, size: data.length, max: limits.maxBytes });
+  const dim = sniff(data)?.ext === 'png' ? imageDimensions(data) : null;
+  if (!dim) throw new PresetPackError('ERR_PRESET_INVALID', 'preview must be a PNG image', { file: PRESET_PREVIEW_FILE });
+  if (Math.max(dim.width, dim.height) > limits.maxEdge) throw new PresetPackError('ERR_PRESET_TOO_LARGE', 'preview image too large', { file: PRESET_PREVIEW_FILE, width: dim.width, height: dim.height, max: limits.maxEdge });
+  return dim;
+}
+async function packDoc(info: PresetInfo, kind: string, body: object, assets: readonly PresetAsset[], now: Date, preview?: Uint8Array): Promise<Uint8Array> {
   const name = clean(info.name, 60), author = clean(info.author, 60), description = clean(info.description, 500);
   if (!name || !author) throw new PresetPackError('ERR_PRESET_INVALID', 'name and author are required');
   if (!PRESET_LICENSES.includes(info.license)) throw new PresetPackError('ERR_PRESET_LICENSE', 'license not allowed', { license: info.license });
@@ -56,7 +68,9 @@ async function packDoc(info: PresetInfo, kind: string, body: object, assets: rea
     seen.add(id);
     files[file] = a.bytes; list.push({ file, sha256: id.slice(7), size: a.bytes.length });
   }
-  const doc = { format: PRESET_FORMAT, formatVersion: PRESET_FORMAT_VERSION, kind, name, author, license: info.license, ...(description ? { description } : {}), createdAt: now.toISOString(), payload: body, assets: list };
+  let previewRef: { file: string; sha256: string; size: number } | undefined;
+  if (preview) { checkPreviewImage(preview); files[PRESET_PREVIEW_FILE] = preview; previewRef = { file: PRESET_PREVIEW_FILE, sha256: (await sha256Id(preview)).slice(7), size: preview.length }; }
+  const doc = { format: PRESET_FORMAT, formatVersion: PRESET_FORMAT_VERSION, kind, name, author, license: info.license, ...(description ? { description } : {}), createdAt: now.toISOString(), ...(previewRef ? { preview: previewRef } : {}), payload: body, assets: list };
   files['preset.json'] = strToU8(JSON.stringify(doc, null, 2));
   return zipSync(files, { level: 6, mtime: now });
 }
@@ -89,9 +103,9 @@ function collectingSanitizer(out: SceneWarning[]): Sanitizer {
   };
 }
 
-export interface ReadPreset { info: PresetInfo; payload: PresetPayload; assets: PresetAsset[]; warnings: SceneWarning[]; /** Ảnh mà scene dùng nhưng gói không mang theo (id `sha256:…`): preset chỉ đủ hình khi người dùng có sẵn ảnh đó. */ missingAssets: string[] }
+export interface ReadPreset { info: PresetInfo; payload: PresetPayload; assets: PresetAsset[]; /** Ảnh PNG xem trước nhúng trong gói (đã kiểm băm, cỡ, định dạng), hoặc undefined khi gói không có. */ preview?: Uint8Array; warnings: SceneWarning[]; /** Ảnh mà scene dùng nhưng gói không mang theo (id `sha256:…`): preset chỉ đủ hình khi người dùng có sẵn ảnh đó. */ missingAssets: string[] }
 /** Mở gói và kiểm phần chung: cỡ, số tệp, tỉ lệ nén, đường dẫn, băm tài nguyên, giấy phép. `kinds` = các loại được nhận; loại khác → ERR_PRESET_INVALID. */
-async function openPack(bytes: Uint8Array, limits: typeof PRESET_PACK_LIMITS, kinds: readonly string[]): Promise<{ kind: string; info: PresetInfo; assets: PresetAsset[]; ids: Set<string>; body: Record<string, unknown> }> {
+async function openPack(bytes: Uint8Array, limits: typeof PRESET_PACK_LIMITS, kinds: readonly string[]): Promise<{ kind: string; info: PresetInfo; assets: PresetAsset[]; preview?: Uint8Array; ids: Set<string>; body: Record<string, unknown> }> {
   if (bytes.length > limits.maxBytes) throw new PresetPackError('ERR_PRESET_TOO_LARGE', 'pack too large', { size: bytes.length });
   if (!(bytes[0] === 0x50 && bytes[1] === 0x4b)) throw new PresetPackError('ERR_PRESET_INVALID', 'not a zip file');
   let count = 0, total = 0, files: Record<string, Uint8Array>;
@@ -100,7 +114,7 @@ async function openPack(bytes: Uint8Array, limits: typeof PRESET_PACK_LIMITS, ki
       count++; total += f.originalSize;
       if (count > limits.maxEntries || total > limits.maxUnzipped || (f.size > 0 && f.originalSize / f.size > limits.maxRatio)) throw new PresetPackError('ERR_PRESET_TOO_LARGE', 'pack expands too much', { entries: count, bytes: total });
       if (f.name.includes('..') || f.name.startsWith('/') || f.name.includes('\\')) throw new PresetPackError('ERR_PRESET_INVALID', 'bad path', { path: f.name });
-      return f.name === 'preset.json' || f.name.startsWith('assets/');
+      return f.name === 'preset.json' || f.name === PRESET_PREVIEW_FILE || f.name.startsWith('assets/');
     } });
   } catch (e) { if (e instanceof PresetPackError) throw e; throw new PresetPackError('ERR_PRESET_INVALID', 'cannot unzip', { reason: String(e) }); }
   const pj = files['preset.json'];
@@ -137,13 +151,22 @@ async function openPack(bytes: Uint8Array, limits: typeof PRESET_PACK_LIMITS, ki
     ids.add(`sha256:${f.sha256}`);
     assets.push({ name: file.replace(/^assets\/asset-[0-9a-f]{16}-/, ''), bytes: data });
   }
+  // Ảnh xem trước (tuỳ chọn): có ghi trong preset.json thì tệp phải có, đúng băm, là PNG trong giới hạn. Tệp preview.png không được ghi thì bỏ như tệp thừa.
+  let preview: Uint8Array | undefined;
+  const pv = doc.preview as { file?: unknown; sha256?: unknown } | undefined;
+  if (pv && typeof pv === 'object') {
+    const data = pv.file === PRESET_PREVIEW_FILE ? files[PRESET_PREVIEW_FILE] : undefined;
+    if (!data) throw new PresetPackError('ERR_PRESET_INVALID', 'listed preview missing', { file: pv.file });
+    if ((await sha256Id(data)).slice(7) !== pv.sha256) throw new PresetPackError('ERR_PRESET_HASH', 'preview hash mismatch', { file: PRESET_PREVIEW_FILE });
+    checkPreviewImage(data); preview = data;
+  }
   const body = (doc.payload && typeof doc.payload === 'object' ? doc.payload : {}) as Record<string, unknown>;
-  return { kind, info, assets, ids, body };
+  return { kind, info, assets, preview, ids, body };
 }
 
 /** Đọc gói một preset: nội dung qua đúng bộ kiểm của loại. Lỗi → PresetPackError có mã. Gói `collection` bị từ chối ở đây (dùng readCollectionPack). */
 export async function readPresetPack(bytes: Uint8Array, limits = PRESET_PACK_LIMITS): Promise<ReadPreset> {
-  const { kind: k, info, assets, ids, body } = await openPack(bytes, limits, PRESET_KINDS);
+  const { kind: k, info, assets, preview, ids, body } = await openPack(bytes, limits, PRESET_KINDS);
   const kind = k as PresetKind;
   let payload: PresetPayload, warnings: SceneWarning[] = [], missing: string[] = [];
   if (kind === 'scene') { const r = sanitizeScene(body.scene); payload = { kind, scene: r.scene }; warnings = r.warnings; missing = missingAssets(r.scene, ids); }
@@ -158,7 +181,21 @@ export async function readPresetPack(bytes: Uint8Array, limits = PRESET_PACK_LIM
     const t = sanitizeCustomTransition(collectingSanitizer(warnings), body.transition, 'transition');
     payload = { kind, transition: { ...t, name: info.name, license: info.license } };
   } else payload = { kind, properties: sanitizeWidgetProps('PARTICLES', body.properties, silentSanitizer()) ?? {} };
-  return { info, payload, assets, warnings, missingAssets: missing };
+  return { info, payload, assets, ...(preview ? { preview } : {}), warnings, missingAssets: missing };
+}
+
+/**
+ * Ghi (hoặc thay) ảnh xem trước vào một gói đã có mà không đổi nội dung khác (preset:check --embed-preview). Kiểm ảnh như lúc đóng gói;
+ * gói phải đọc được (qua readPresetPack hoặc bộ đọc bộ preset). Giữ nguyên createdAt và mọi tệp; ghi lại preset.json với mục `preview` mới.
+ */
+export async function embedPreview(bytes: Uint8Array, preview: Uint8Array, limits = PRESET_PACK_LIMITS): Promise<Uint8Array> {
+  checkPreviewImage(preview);
+  await openPack(bytes, limits, [...PRESET_KINDS, 'collection']); // kiểm gói hợp lệ trước khi sửa
+  const files = unzipSync(bytes), doc = JSON.parse(strFromU8(files['preset.json']));
+  doc.preview = { file: PRESET_PREVIEW_FILE, sha256: (await sha256Id(preview)).slice(7), size: preview.length };
+  files['preset.json'] = strToU8(JSON.stringify(doc, null, 2)); files[PRESET_PREVIEW_FILE] = new Uint8Array(preview);
+  const t = new Date(typeof doc.createdAt === 'string' && !Number.isNaN(Date.parse(doc.createdAt)) ? doc.createdAt : '2026-01-01T00:00:00Z');
+  return zipSync(files, { level: 6, mtime: t });
 }
 
 

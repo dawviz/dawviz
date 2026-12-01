@@ -1,13 +1,41 @@
 // Ảnh xem trước cho TỪNG loại widget trong menu "Thêm" (T-31): Render Core vẽ widget với dữ liệu mẫu (renderWidgetPreview), bộ đệm theo loại.
 // Tải lười: menu mở ngay với tên; ảnh dựng lần lượt sau đó, mỗi lượt một ảnh rồi nhường luồng chính (không làm chậm mở menu). Không vẽ được (không có canvas) thì không có ảnh.
-import { createThumbnailCache, renderWidgetPreview, widgetPreviewKey, type RenderCtx, type WidgetType } from '@dawviz/render-core';
+import { NOTATION_ENGRAVE_KEYS, createThumbnailCache, renderWidgetPreview, widgetPreviewKey, widgetPreviewScene, type NotationLayout, type NotationProps, type RenderCtx, type TempoPoint, type WidgetType } from '@dawviz/render-core';
 import { createScratch } from './scratchCanvas.ts';
+import type { NotationNote, NotationRequest } from './notation/key.ts';
 
 /** Bề rộng ảnh (điểm ảnh): gấp đôi ô hiển thị (80 px) cho màn hình mật độ cao. */
 export const WIDGET_PREVIEW_WIDTH = 160;
 const cache = createThumbnailCache<string>(64);
 /** Đã thử mà không dựng được (không canvas…): không thử lại mỗi lần mở menu. */
 const failed = new Set<string>();
+
+/**
+ * Yêu cầu dựng bản nhạc GIẢ cho ảnh xem trước widget Bản nhạc: vài ô nhịp 4/4 (giai điệu tay phải + bè trầm tay trái), 120 BPM; thuộc tính mặc định của widget.
+ * Thuần và tất định. Không phải nhạc của ai.
+ */
+export function notationPreviewRequest(): { widgetId: string; req: NotationRequest } {
+  const w = widgetPreviewScene('NOTATION').widgets[0], p = w.properties as unknown as NotationProps, Q = 960, sec = (beat: number) => beat * 0.5;
+  const tempoMap: TempoPoint[] = [{ tick: 0, timeSeconds: 0, bpm: 120, timeSigNumerator: 4, timeSigDenominator: 4 }];
+  const mk = (i: number, [pitch, beat, len]: number[], track: number): NotationNote =>
+    ({ id: `np${i}`, pitch, startTick: Math.round(beat * Q), endTick: Math.round((beat + len) * Q), startTimeSeconds: sec(beat), endTimeSeconds: sec(beat + len), velocity: 90, track });
+  const melody = [[72, 0, 1], [74, 1, 1], [76, 2, 1], [77, 3, 1], [79, 4, 2], [76, 6, 2], [77, 8, 1], [76, 9, 1], [74, 10, 1], [72, 11, 1], [74, 12, 2], [67, 14, 2]];
+  const bass = [[48, 0, 4], [45, 4, 4], [53, 8, 4], [43, 12, 4]];
+  const props = Object.fromEntries(NOTATION_ENGRAVE_KEYS.map((k) => [k, p[k]])) as unknown as NotationRequest['props'];
+  return { widgetId: w.id, req: { notes: [...melody.map((n, i) => mk(i, n, 0)), ...bass.map((n, i) => mk(100 + i, n, 1))], tempoMap, props, width: Math.round(w.layout.width) } };
+}
+
+/** Bản nhạc giả đã dựng (undefined khi chưa dựng xong hoặc dựng lỗi). */
+let notationPreview: { widgetId: string; layout: NotationLayout } | undefined, notationJob: Promise<void> | undefined;
+/** Dựng bản nhạc giả MỘT lần, tải lười: VexFlow chỉ được nạp khi menu Thêm mở lần đầu (không vào gói chính). Không bao giờ ném lỗi. */
+export function ensureNotationPreview(): Promise<void> {
+  return (notationJob ??= (async () => {
+    try {
+      const { buildNotation } = await import('./notation/buildNotation.ts'), { widgetId, req } = notationPreviewRequest();
+      notationPreview = { widgetId, layout: buildNotation(req) };
+    } catch { /* không dựng được: ô Bản nhạc để trống như trước */ }
+  })());
+}
 
 /** Ảnh đã có trong bộ đệm (data URL), hoặc undefined. */
 export const cachedWidgetPreview = (type: WidgetType, width = WIDGET_PREVIEW_WIDTH): string | undefined => cache.get(widgetPreviewKey(type, width));
@@ -23,7 +51,9 @@ export function widgetPreview(type: WidgetType, width = WIDGET_PREVIEW_WIDTH): s
     const c = document.createElement('canvas'), ctx = c.getContext('2d');
     if (!ctx) { failed.add(key); return undefined; }
     c.width = width; c.height = Math.round(width * 9 / 16);
-    renderWidgetPreview(type, { ctx: ctx as unknown as RenderCtx, scratch: createScratch() }, width);
+    // Bản nhạc dựng ngoài Render Core: chưa có bản dựng giả thì chưa vẽ (lượt sau, sau ensureNotationPreview).
+    if (type === 'NOTATION' && !notationPreview) return undefined;
+    renderWidgetPreview(type, { ctx: ctx as unknown as RenderCtx, scratch: createScratch() }, width, undefined, type === 'NOTATION' && notationPreview ? { notation: new Map([[notationPreview.widgetId, notationPreview.layout]]) } : {});
     const url = c.toDataURL('image/png');
     cache.set(key, url);
     return url;
@@ -34,14 +64,17 @@ export function widgetPreview(type: WidgetType, width = WIDGET_PREVIEW_WIDTH): s
  * Dựng lần lượt ảnh của `types` (bỏ qua loại đã có), mỗi lượt một loại rồi `schedule` lượt kế (mặc định setTimeout 0) để giao diện không bị chặn.
  * `onEach(type, url)` gọi sau mỗi ảnh. Trả hàm huỷ (menu đóng giữa chừng thì dừng, ảnh đã dựng vẫn nằm trong bộ đệm).
  */
-export function queueWidgetPreviews(types: readonly WidgetType[], onEach: (type: WidgetType, url: string) => void, opts: { width?: number; schedule?: (fn: () => void) => unknown; build?: typeof widgetPreview } = {}): () => void {
-  const schedule = opts.schedule ?? ((fn) => setTimeout(fn, 0)), build = opts.build ?? widgetPreview, width = opts.width ?? WIDGET_PREVIEW_WIDTH;
+export function queueWidgetPreviews(types: readonly WidgetType[], onEach: (type: WidgetType, url: string) => void, opts: { width?: number; schedule?: (fn: () => void) => unknown; build?: (type: WidgetType, width: number) => string | undefined | Promise<string | undefined> } = {}): () => void {
+  const schedule = opts.schedule ?? ((fn) => setTimeout(fn, 0)), width = opts.width ?? WIDGET_PREVIEW_WIDTH;
+  // Mặc định: Bản nhạc chờ bản dựng giả (bất đồng bộ, nạp VexFlow lười) rồi mới vẽ; các loại khác vẽ ngay.
+  const build = opts.build ?? ((t: WidgetType, w: number) => (t === 'NOTATION' && !notationPreview ? ensureNotationPreview().then(() => widgetPreview(t, w)) : widgetPreview(t, w)));
   const todo = types.filter((t) => !cache.get(widgetPreviewKey(t, width)));
   let i = 0, stopped = false;
   const step = () => {
     if (stopped || i >= todo.length) return;
     const t = todo[i++], url = build(t, width);
-    if (url) onEach(t, url);
+    if (url && typeof url !== 'string') { void url.then((u) => { if (u && !stopped) onEach(t, u); }).catch(() => {}).finally(() => schedule(step)); return; }
+    if (url) onEach(t, url as string);
     schedule(step);
   };
   schedule(step);

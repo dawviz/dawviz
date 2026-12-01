@@ -7,10 +7,11 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { zipSync, strToU8 } from 'fflate';
 import { sanitizeScene, widgetPreviewScene } from '../../packages/render-core/src/index.ts';
-import { buildPresetPack } from '../../apps/web/src/lib/presetPack.ts';
+import { buildPresetPack, readPresetPack } from '../../apps/web/src/lib/presetPack.ts';
+import { execFileSync } from 'node:child_process';
 import { checkPresetPack, knownAssetHashes } from './check.mjs';
 import { encodePng } from './png.mjs';
-import { previewSceneOf, previewSourceOf, findDuplicatePreviews, openRenderer, makePreview } from './preview.mjs';
+import { previewSceneOf, previewSourceOf, findDuplicatePreviews, openRenderer, makePreview, makeEasingPreview } from './preview.mjs';
 
 const paper = JSON.parse(fs.readFileSync(new URL('../../presets/scene/paper-16x9.json', import.meta.url), 'utf8'));
 const png = new Uint8Array(encodePng(new Uint8Array(4 * 4 * 4).fill(200), 4, 4)); // Uint8Array thật: Buffer.slice() dùng chung vùng nhớ nên sha256Id của ứng dụng sẽ băm sai
@@ -24,6 +25,7 @@ test('previewSceneOf: scene, kiểu nốt, hạt có scene; easing không có', 
   const pa = previewSceneOf('particle', { count: 7 }, sanitizeScene);
   assert.equal(pa.widgets[0].type, 'PARTICLES');
   assert.equal(previewSceneOf('easing', {}, sanitizeScene), null);
+  assert.equal(previewSceneOf('note-transition', {}, sanitizeScene).widgets[0].properties.transition, 'custom');
   assert.equal(JSON.stringify(previewSceneOf('particle', {}, sanitizeScene)).includes('preview-PARTICLES'), true);
 });
 
@@ -88,5 +90,39 @@ test('makePreview: PNG đúng cỡ và tất định theo điểm ảnh; GIF 24 
   assert.equal(w.out.length, 2); assert.equal(w.out[0].rgba.length, 160 * 90 * 4);
   assert.ok(w.out[0].rgba.some((v, i) => i % 4 === 0 && v !== w.out[0].rgba[0]), 'ảnh không phẳng');
   assert.ok(widgetPreviewScene('PIANO_ROLL'));
+});
+
+// ───── Ảnh xem trước nhúng trong gói (T-31): đọc cùng định dạng với ứng dụng ─────
+test('gói có preview.png: preset:check đọc được, ghi vào kết quả; gói cộng đồng thiếu ảnh bị cảnh báo', async () => {
+  const pv = new Uint8Array(encodePng(new Uint8Array(320 * 180 * 4).fill(90), 320, 180));
+  const withPv = await buildPresetPack(info, { kind: 'easing', bezier: [0.2, 0, 0.2, 1] }, [], new Date('2026-12-01T00:00:00Z'), pv);
+  const without = await buildPresetPack(info, { kind: 'easing', bezier: [0.2, 0, 0.2, 1] }, [], new Date('2026-12-01T00:00:00Z'));
+  const a = await checkPresetPack('e.dawviz-preset.zip', withPv, { community: true }), b = await checkPresetPack('e.dawviz-preset.zip', without, { community: true });
+  assert.ok(a.ok && b.ok);
+  assert.equal(a.stats.preview.sha256, sha(pv)); assert.deepEqual(a.warnings, []);
+  assert.equal(b.stats.preview, undefined); assert.ok(b.warnings.some((w) => w.includes('preview.png')));
+  assert.equal((await previewSourceOf('e.dawviz-preset.zip', withPv)).kind, 'easing');
+  assert.equal((await previewSourceOf('t.dawviz-preset.zip', await buildPresetPack(info, { kind: 'note-transition', transition: { name: 'x', license: 'CC0-1.0' } }))).kind, 'note-transition');
+  // gói sai băm ảnh bị từ chối ngay ở bộ đọc
+  const bad = zipSync({ ...(await import('fflate')).unzipSync(withPv), 'preview.png': new Uint8Array(encodePng(new Uint8Array(16 * 16 * 4).fill(1), 16, 16)) });
+  assert.equal((await checkPresetPack('e.dawviz-preset.zip', bad, {})).ok, false);
+});
+
+test('CLI --embed-preview: dựng ảnh bằng Render Core rồi ghi vào gói tại chỗ; ứng dụng đọc lại được; gói đọc sai cờ thì báo', { skip: skip || false }, async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'embed-'));
+  try {
+    const f = path.join(dir, 'ease.dawviz-preset.zip'), out = path.join(dir, 'out');
+    fs.writeFileSync(f, await buildPresetPack(info, { kind: 'easing', bezier: [0.3, -0.4, 0.7, 1.4] }, [], new Date('2026-12-01T00:00:00Z')));
+    execFileSync(process.execPath, ['scripts/preset-check/cli.mjs', '--preview', out, '--embed-preview', f], { cwd: new URL('../..', import.meta.url), stdio: 'pipe' });
+    const r = await readPresetPack(new Uint8Array(fs.readFileSync(f)));
+    assert.equal(r.payload.kind, 'easing'); assert.deepEqual(r.preview, new Uint8Array(fs.readFileSync(path.join(out, 'ease.png'))));
+    assert.equal(Buffer.from(r.preview.subarray(1, 4)).toString(), 'PNG');
+    assert.throws(() => execFileSync(process.execPath, ['scripts/preset-check/cli.mjs', '--embed-preview', f], { cwd: new URL('../..', import.meta.url), stdio: 'pipe' }), /./);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('makeEasingPreview: PNG 320×180 tất định, hai đường cong khác nhau cho băm khác', { skip }, async () => {
+  const a = await makeEasingPreview(renderer, [0.3, 0, 0.2, 1]), b = await makeEasingPreview(renderer, [0.3, 0, 0.2, 1]), c = await makeEasingPreview(renderer, [0.8, -0.5, 0.1, 1.5]);
+  assert.deepEqual([a.width, a.height], [320, 180]); assert.equal(a.sha256, b.sha256); assert.notEqual(a.sha256, c.sha256);
 });
 test.after(async () => { await renderer?.close(); });

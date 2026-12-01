@@ -10,21 +10,16 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { encodePng } from './png.mjs';
 import { encodeGif } from './gif.mjs';
-import { defaultScene, sanitizeStyle, DEFAULT_NOTE_STYLE, widgetPreviewScene, averageHash, hashDistance, PREVIEW_NEAR_DUPLICATE, WIDGET_PREVIEW_TIME } from '../../packages/render-core/src/index.ts';
+import { packPreviewScene, averageHash, hashDistance, PREVIEW_NEAR_DUPLICATE, WIDGET_PREVIEW_TIME } from '../../packages/render-core/src/index.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const PREVIEW_DEFAULTS = Object.freeze({ width: 320, gifSeconds: 2.4, gifFps: 10 });
 
-/** Scene dùng để vẽ ảnh xem trước của một preset đã đọc: scene → chính nó; kiểu nốt → khung mặc định với kiểu đó; hạt → widget Hạt mẫu; loại khác (easing…) → null. */
+/** Scene dùng để vẽ ảnh xem trước của một preset đã đọc: scene → chính nó; kiểu nốt → khung mặc định với kiểu đó; hạt → widget Hạt mẫu; chuyển động nốt → Piano Roll dùng chuyển động đó
+ *  (cùng hàm packPreviewScene của Render Core với ảnh nhúng trong gói của ứng dụng); easing → null (vẽ đồ thị: makeEasingPreview). */
 export function previewSceneOf(kind, data, sanitizeScene) {
   if (kind === 'scene') return sanitizeScene(data).scene;
-  if (kind === 'note-style') {
-    const sc = defaultScene('16:9'), style = sanitizeStyle({ ...DEFAULT_NOTE_STYLE, ...(data ?? {}) });
-    const w = sc.widgets[0]; w.properties = { ...w.properties, noteStyle: { ...w.properties.noteStyle, base: style } };
-    return sc;
-  }
-  if (kind === 'particle') { const sc = widgetPreviewScene('PARTICLES'); sc.widgets[0].properties = { ...sc.widgets[0].properties, ...(data ?? {}) }; return sc; }
-  return null;
+  return packPreviewScene(kind, data ?? {});
 }
 
 /** Nguồn vẽ xem trước của một tệp preset (.json hoặc .dawviz-preset.zip): { kind, data } để đưa vào previewSceneOf, hoặc null khi loại này không có ảnh (easing, JSON hỏng). */
@@ -33,7 +28,8 @@ export async function previewSourceOf(file, bytes) {
     const { readPresetPack } = await import('../../apps/web/src/lib/presetPack.ts');
     try {
       const p = (await readPresetPack(new Uint8Array(bytes))).payload;
-      return p.kind === 'scene' ? { kind: 'scene', data: p.scene } : p.kind === 'note-style' ? { kind: 'note-style', data: p.style } : p.kind === 'particle' ? { kind: 'particle', data: p.properties } : null;
+      return p.kind === 'scene' ? { kind: 'scene', data: p.scene } : p.kind === 'note-style' ? { kind: 'note-style', data: p.style } : p.kind === 'particle' ? { kind: 'particle', data: p.properties }
+        : p.kind === 'note-transition' ? { kind: 'note-transition', data: p.transition } : p.kind === 'easing' ? { kind: 'easing', data: p.bezier } : null;
     } catch { return null; }
   }
   try {
@@ -43,7 +39,7 @@ export async function previewSourceOf(file, bytes) {
   } catch { return null; }
 }
 
-const ENTRY = (core) => `import { renderFrame, previewDerived, previewSampleAst, widgetPreviewScene, widgetPreviewSize, renderWidgetPreview, sanitizeScene } from ${JSON.stringify(core)};
+const ENTRY = (core) => `import { renderFrame, drawEasePreview, previewDerived, previewSampleAst, widgetPreviewScene, widgetPreviewSize, renderWidgetPreview, sanitizeScene } from ${JSON.stringify(core)};
 const slots = [];
 const scratch = (slot, w, h) => {
   let s = slots[slot];
@@ -60,6 +56,11 @@ window.__pv = {
     const ctx = c.getContext('2d', { willReadFrequently: true }), frames = [], ms = [];
     for (const t of times) { const a = performance.now(); renderFrame(scene, d, ast, t, { ctx, width: w, height: h, scratch }, w / W); ms.push(performance.now() - a); frames.push(b64(new Uint8Array(ctx.getImageData(0, 0, w, h).data.buffer))); }
     return { width: w, height: h, frames, ms };
+  },
+  easing(bezier, width) {
+    const size = widgetPreviewSize(width), c = document.createElement('canvas'); c.width = size.width; c.height = size.height;
+    const ctx = c.getContext('2d', { willReadFrequently: true }); drawEasePreview(ctx, bezier, size.width, size.height);
+    return { width: size.width, height: size.height, frame: b64(new Uint8Array(ctx.getImageData(0, 0, size.width, size.height).data.buffer)) };
   },
   widgets(types, width, reps) {
     const size = widgetPreviewSize(width), ast = previewSampleAst(), out = [];
@@ -98,6 +99,8 @@ export async function openRenderer() {
   return {
     /** @returns {Promise<{width:number,height:number,frames:Uint8Array[],ms:number[]}>} khung RGBA tại các mốc `times` (giây). */
     async scene(raw, width, times) { const r = await page.evaluate(([a, b, c]) => window.__pv.scene(a, b, c), [raw, width, times]); return { ...r, frames: r.frames.map(unb64) }; },
+    /** Đồ thị đường cong easing (drawEasePreview của Render Core): khung RGBA cỡ 16:9 theo `width`. */
+    async easing(bezier, width) { const r = await page.evaluate(([a, b]) => window.__pv.easing(a, b), [bezier, width]); return { width: r.width, height: r.height, rgba: unb64(r.frame) }; },
     /** Ảnh xem trước từng loại widget + thời gian dựng (ms) mỗi lần trong `reps` lần (lần đầu là "lạnh"). */
     async widgets(typeList, width, reps = 5) { const r = await page.evaluate(([a, b, c]) => window.__pv.widgets(a, b, c), [typeList, width, reps]); return { width: r.width, height: r.height, out: r.out.map((o) => ({ type: o.type, ms: o.ms, rgba: unb64(o.frame) })) }; },
     async close() { await browser.close(); server.close(); fs.rmSync(dir, { recursive: true, force: true }); },
@@ -117,6 +120,12 @@ export async function makePreview(renderer, raw, { format = 'png', width = PREVI
   const mid = r.frames[Math.floor(r.frames.length / 2)];
   const bytes = format === 'gif' ? encodeGif(r.frames, r.width, r.height, Math.round(100 / PREVIEW_DEFAULTS.gifFps)) : encodePng(mid, r.width, r.height);
   return { format, bytes, width: r.width, height: r.height, frames: r.frames.length, sha256: sha256(bytes), ahash: averageHash(mid, r.width, r.height), renderMs: Math.round(r.ms.reduce((a, b) => a + b, 0) * 10) / 10 };
+}
+
+/** Ảnh xem trước PNG của đường cong easing (cùng dạng kết quả với makePreview, một khung). */
+export async function makeEasingPreview(renderer, bezier, { width = PREVIEW_DEFAULTS.width } = {}) {
+  const r = await renderer.easing(bezier, width), bytes = encodePng(r.rgba, r.width, r.height);
+  return { format: 'png', bytes, width: r.width, height: r.height, frames: 1, sha256: sha256(bytes), ahash: averageHash(r.rgba, r.width, r.height), renderMs: 0 };
 }
 
 /**

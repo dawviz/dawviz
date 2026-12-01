@@ -23,6 +23,9 @@ describe('AddMenu: ảnh xem trước', () => {
     expect(screen.queryByTestId('add-preview-PIANO_ROLL')).toBeNull(); // chưa tới lượt dựng: menu không bị chặn
     await waitFor(() => expect(screen.getByTestId('add-preview-PIANO_ROLL').getAttribute('src')).toContain('PIANO_ROLL'));
     await waitFor(() => expect(screen.getByTestId('add-preview-SHAPE')).toBeTruthy());
+    // Bản nhạc và Ảnh trước kia để trống: nay có ô ảnh như mọi loại khác (T-31).
+    await waitFor(() => expect(screen.getByTestId('add-preview-NOTATION')).toBeTruthy());
+    await waitFor(() => expect(screen.getByTestId('add-preview-IMAGE')).toBeTruthy());
     const n = built.length;
     expect(new Set(built).size).toBe(n);
     fireEvent.click(screen.getByTestId('add-PIANO_ROLL'));

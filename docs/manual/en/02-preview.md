@@ -24,7 +24,7 @@ The current time is on the left of the seek bar, the song length on the right. C
 
 ## Video styles
 
-The left column lists the video styles. Each thumbnail is drawn from your own song (all thumbnails share the same wide frame, whether the style is vertical, square or wide). Click one to switch. A style sets the background colour, the note look, the text and where each block sits on the frame.
+The left column lists the video styles. Each thumbnail is drawn from your own song (all thumbnails share the same wide frame, whether the style is vertical, square or wide). Click one to switch. A style sets the background colour, the note look, the text and where each block sits on the frame. The plus tile at the end of the column opens a preset `.json` file or a `.dawviz-preset.zip` pack; a single-preset pack shows the **Open preset pack** box (summary and preview picture) so you can press **Apply** or **Cancel** before anything changes. Details on the [Settings](04-settings.md) page.
 
 Once you change something, the style name shows "edited". Each style keeps its own work in progress: switch to another style and back and your changes are still there. To return a style to its original, hover its tile and press **×**; Ctrl+Z still undoes it. Work in progress on every tile is remembered in this browser (it survives a reload). The duplicate button on a tile makes a new preset from what you see. The plus tile below the list adds a preset from a `.json` file (see [Settings](04-settings.md)). **Paste preset** opens a box where you paste a preset's JSON text directly (for example one an AI chatbot wrote for you, see [Using an AI agent](11-ai-agent.md)), then press **Add preset**; warnings and errors show as when opening a file.
 

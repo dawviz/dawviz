@@ -24,7 +24,7 @@ Bên trái thanh tua là vị trí hiện tại, bên phải là độ dài bài
 
 ## Phong cách video
 
-Cột bên trái liệt kê các phong cách video có sẵn, mỗi phong cách có ảnh nhỏ vẽ từ chính bài của bạn (mọi ảnh nhỏ cùng khung ngang, dù phong cách là dọc, vuông hay ngang). Bấm để đổi. Phong cách quyết định màu nền, kiểu nốt, chữ và vị trí các khối trên khung.
+Cột bên trái liệt kê các phong cách video có sẵn, mỗi phong cách có ảnh nhỏ vẽ từ chính bài của bạn (mọi ảnh nhỏ cùng khung ngang, dù phong cách là dọc, vuông hay ngang). Bấm để đổi. Phong cách quyết định màu nền, kiểu nốt, chữ và vị trí các khối trên khung. Ô dấu cộng ở cuối cột mở tệp preset `.json` hoặc gói `.dawviz-preset.zip`; gói một preset hiện hộp **Mở gói preset** (tóm tắt và ảnh xem trước) để bạn bấm **Áp dụng** hoặc **Huỷ** trước khi có gì thay đổi. Chi tiết ở [Cài đặt](04-cai-dat.md).
 
 Khi bạn đã chỉnh gì đó, tên phong cách có thêm chữ "đã chỉnh". Mỗi phong cách giữ bản chỉnh dở của riêng nó: đổi sang phong cách khác rồi quay lại vẫn còn nguyên. Muốn về bản gốc thì rê chuột vào ô và bấm **×**; vẫn hoàn tác được bằng Ctrl+Z. Bản chỉnh dở của mọi ô được nhớ theo trình duyệt (tải lại trang vẫn còn). Nút nhân bản trên ô tạo preset mới từ bản đang thấy. Dấu cộng dưới danh sách thêm preset từ tệp `.json` (xem [Cài đặt](04-cai-dat.md)). **Dán preset** mở một ô để dán thẳng nội dung JSON của preset (ví dụ chatbot AI viết cho bạn, xem [Dùng với AI agent](11-ai-agent.md)), rồi bấm **Thêm preset**; cảnh báo và lỗi hiện như khi mở tệp.
 
