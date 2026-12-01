@@ -1,6 +1,6 @@
 // Xuất nền trong suốt (T-55, REQ-EXPORT-08): chuỗi PNG (kèm `.wav` nếu muốn) ghi vào thư mục (File System Access) hoặc gói `.zip`.
 // Phần thuần: tên tệp, ước tính dung lượng cho pre-flight, mã hoá WAV 16 bit, đích ghi (zip passthrough — PNG đã nén, không nén lại — hoặc thư mục).
-// Khả năng VP9 có kênh alpha chỉ được PHÁT HIỆN để báo (Chrome hiện không hỗ trợ, Firefox có); bản này xuất chuỗi PNG. Không DOM; test ở pngSequence.test.ts.
+// Khả năng VP9 có kênh alpha chỉ được PHÁT HIỆN để báo (đo 2026-12-01: Chrome 157/159 không; Firefox 159 báo có nhưng không phát alpha: chỉ `vp9AlphaUsable`, dò bằng mã hoá thật, là đáng tin); bản này xuất chuỗi PNG. Không DOM; test ở pngSequence.test.ts.
 import { Zip, ZipPassThrough } from 'fflate';
 
 /** Byte mỗi điểm ảnh ước tính của PNG khung HUD trong suốt (phần lớn trống nên nén tốt). Chỉ để pre-flight; số thật in sau khi xuất. */
@@ -68,7 +68,50 @@ export function dirSink(dir: DirTarget): SequenceSink {
   };
 }
 
-/** Pre-flight của VP9 có alpha (chỉ phát hiện). `encoder` tiêm vào để test; vắng VideoEncoder → false. */
+/** Phần phụ thuộc trình duyệt của phép dò alpha thật; tiêm vào để test. */
+export interface AlphaProbeDeps {
+  /** `VideoEncoder` (hoặc bản giả): cần `isConfigSupported` và dựng được bộ mã hoá. */
+  Encoder?: {
+    isConfigSupported(c: object): Promise<{ supported?: boolean }>;
+    new (init: { output(chunk: unknown, meta?: { alphaSideData?: { byteLength: number } }): void; error(e: Error): void }): {
+      configure(c: object): void; encode(frame: unknown, o?: { keyFrame?: boolean }): void; flush(): Promise<void>; close(): void;
+    };
+  };
+  /** Một khung có điểm ảnh trong suốt một phần (đóng được bằng `close`). */
+  makeFrame?(width: number, height: number): { close(): void };
+}
+
+/**
+ * Dò VP9 có alpha bằng một lần mã hoá thật (T-09). `isConfigSupported` một mình KHÔNG đủ: đo 2026-12-01, Firefox 159 trả `supported: true`
+ * cho cả `avc1` + `alpha: 'keep'` nhưng bộ mã hoá không phát `alphaSideData`; Chrome 157/159 báo `false` (và `configure` ném
+ * "Alpha encoding is not currently supported."). Chỉ coi là dùng được khi gói đầu ra thật sự mang `alphaSideData` có byte.
+ * Mọi lỗi/quá hạn → false (không bao giờ ném).
+ */
+export async function vp9AlphaUsable(width: number, height: number, deps: AlphaProbeDeps = {}, timeoutMs = 3000): Promise<boolean> {
+  const g = globalThis as { VideoEncoder?: AlphaProbeDeps['Encoder']; OffscreenCanvas?: new (w: number, h: number) => { getContext(t: '2d'): { fillStyle: string; fillRect(...a: number[]): void } | null }; VideoFrame?: new (src: unknown, init: { timestamp: number }) => { close(): void } };
+  const Encoder = deps.Encoder ?? g.VideoEncoder;
+  if (!Encoder) return false;
+  const w = Math.max(16, Math.min(width, 64)), h = Math.max(16, Math.min(height, 64));
+  const cfg = { codec: 'vp09.00.10.08', width: w, height: h, bitrate: 500_000, framerate: 30, alpha: 'keep' };
+  let frame: { close(): void } | undefined, enc: InstanceType<NonNullable<AlphaProbeDeps['Encoder']>> | undefined, timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    if (!(await Encoder.isConfigSupported(cfg)).supported) return false;
+    let alphaBytes = 0;
+    enc = new Encoder({ output: (_c, m) => { alphaBytes += m?.alphaSideData?.byteLength ?? 0; }, error: () => {} });
+    enc.configure(cfg);
+    frame = deps.makeFrame ? deps.makeFrame(w, h) : (() => {
+      const c = new g.OffscreenCanvas!(w, h), x = c.getContext('2d')!;
+      x.fillStyle = 'rgba(255,0,0,0.5)'; x.fillRect(0, 0, w / 2, h);
+      return new g.VideoFrame!(c, { timestamp: 0 });
+    })();
+    enc.encode(frame, { keyFrame: true });
+    await Promise.race([enc.flush(), new Promise<void>((_, rej) => { timer = setTimeout(() => rej(new Error('timeout')), timeoutMs); })]);
+    return alphaBytes > 0;
+  } catch { return false; }
+  finally { if (timer) clearTimeout(timer); try { frame?.close(); } catch { /* đã đóng */ } try { enc?.close(); } catch { /* đã đóng */ } }
+}
+
+/** Pre-flight của VP9 có alpha (chỉ phát hiện, theo `isConfigSupported`; dùng `vp9AlphaUsable` khi cần chắc). `encoder` tiêm vào để test; vắng VideoEncoder → false. */
 export async function vp9AlphaSupported(width: number, height: number, encoder?: { isConfigSupported(c: object): Promise<{ supported?: boolean }> }): Promise<boolean> {
   const E = encoder ?? (globalThis as { VideoEncoder?: { isConfigSupported(c: object): Promise<{ supported?: boolean }> } }).VideoEncoder;
   if (!E) return false;

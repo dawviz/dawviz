@@ -68,7 +68,7 @@ test('màu: theo track hoặc một màu; vị trí ngang theo cao độ; rải 
 test('sanitizeScene + layoutFrame: mặc định, kẹp số, pitchMin ≥ pitchMax về mặc định; widget vẽ qua layoutFrame', () => {
   const mk = (properties: object) => sanitizeScene({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [{ id: 'p', type: 'PARTICLES', layout: { x: 0, y: 0, width: 600, height: 300 }, properties }] });
   const ok = mk({}); assert.deepEqual(ok.warnings, []); assert.deepEqual(ok.scene.widgets[0].properties, DEFAULT_PARTICLES);
-  const bad = mk({ perNote: 999, life: 0, pitchMin: 90, pitchMax: 20, shape: 'STAR', color: 'red' }); const q = bad.scene.widgets[0].properties as ParticleProps;
+  const bad = mk({ perNote: 999, life: 0, pitchMin: 90, pitchMax: 20, shape: 'HEART', color: 'red' }); const q = bad.scene.widgets[0].properties as ParticleProps;
   assert.equal(q.perNote, 24); assert.equal(q.life, 0.2); assert.equal(q.pitchMin, DEFAULT_PARTICLES.pitchMin); assert.equal(q.shape, 'CIRCLE'); assert.ok(bad.warnings.length >= 4);
   const a = ast([[60, 0, 1, 100]]), fr = layoutFrame(ok.scene, derivedOf(a), a, 0.5)[0];
   assert.ok(fr.prims.length >= 1 && fr.prims.every((r) => r.kind === 'rect'));
@@ -114,6 +114,26 @@ test('hạt nền: độ đục dạng chuông khi fade; trôi theo gravity', ()
   const mid = prims(a, A, 8 + 1.0).filter((r) => r.alpha > 0).map((r) => r.alpha).sort((x, y) => y - x)[0]; // hạt tuổi 1 s: u = 0,25
   near(mid, Math.min(1, 0.25 / 0.15) * 0.75);
   assert.ok(at(9));
+});
+
+test('sao: twinkle tất định, nằm trong [1 − twinkle, 1]; fadeIn; hình STAR; sanitize', () => {
+  const a = ast([]);
+  const S: Partial<ParticleProps> = { originX: 'AMBIENT', rate: 10, life: 8, speed: 0, gravity: 0, opacity: 1, fade: false, glow: 0, sizeStart: 3, sizeEnd: 3, twinkle: 0.6, twinkleHz: 2 };
+  const al = (t: number) => prims(a, S, t).map((r) => r.alpha);
+  assert.deepEqual(al(30.3), al(30.3));
+  const seen = new Set<number>(); for (let t = 30; t < 32; t += 0.05) for (const x of al(t)) { assert.ok(x >= 0.4 - 1e-9 && x <= 1 + 1e-9, String(x)); seen.add(Math.round(x * 100)); }
+  assert.ok(seen.size > 10);                                          // thật sự nhấp nháy
+  assert.ok(prims(a, { ...S, twinkle: 0 }, 30.3).every((r) => r.alpha === 1)); // twinkle 0: không đổi hành vi
+  assert.deepEqual(prims(a, { ...S, twinkle: 0 }, 5).map((r) => [r.x, r.y]), prims(a, { ...S, twinkle: 0.9 }, 5).map((r) => [r.x, r.y])); // vị trí không đổi
+  const F: Partial<ParticleProps> = { originX: 'AMBIENT', rate: 1, life: 4, fade: true, opacity: 1, speed: 0, gravity: 0, glow: 0 };
+  const all = (o: Partial<ParticleProps>) => prims(a, { ...F, ...o }, 9).map((r) => r.alpha).filter((x) => x > 0).sort((x, y) => y - x); // tuổi 1, 2, 3 s: u = 0,25 / 0,5 / 0,75
+  const d0 = all({}), d5 = all({ fadeIn: 0.5 });
+  [0.75, 0.5, 0.25].forEach((v, n) => near(d0[n], v)); [0.5, 0.375, 0.25].forEach((v, n) => near(d5[n], v));
+  const star = prims(ast([[60, 0, 1, 100]]), { ...FLAT, shape: 'STAR' }, 0.5);
+  assert.equal(star.length, 3); near(star[0].w, 22); assert.ok(star[0].h < 3); near(star[1].h, 22); near(star[0].x + star[0].w / 2, star[2].x + star[2].w / 2);
+  const q = sanitizeScene({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [{ id: 'p', type: 'PARTICLES', layout: { x: 0, y: 0, width: 100, height: 100 }, properties: { shape: 'STAR', twinkle: 3, twinkleHz: 99, fadeIn: 0 } }] } as never).scene.widgets[0].properties as ParticleProps;
+  assert.equal(q.shape, 'STAR'); assert.equal(q.twinkle, 1); assert.equal(q.twinkleHz, 8); assert.equal(q.fadeIn, 0.05);
+  assert.equal(DEFAULT_PARTICLES.twinkle, 0); assert.equal(DEFAULT_PARTICLES.fadeIn, 0.15);
 });
 
 test('hình RING và BOKEH; sizeSpread tất định; CIRCLE/SQUARE giữ nguyên khi không dùng thuộc tính mới', () => {

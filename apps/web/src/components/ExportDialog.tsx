@@ -5,7 +5,7 @@ import { flattenScene, type Derived, type SceneDocument, type UnifiedProjectAST 
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { AudioAsset } from '../lib/audioAsset.ts';
 import { ExportError, startExport, type ExportHandle } from '../lib/exportClient.ts';
-import { ZIP_WARN_BYTES, estimatePngBytes, safeBase, vp9AlphaSupported, type DirTarget } from '../lib/pngSequence.ts';
+import { ZIP_WARN_BYTES, estimatePngBytes, safeBase, vp9AlphaUsable, type DirTarget } from '../lib/pngSequence.ts';
 import { radioKeys } from '../lib/a11y.ts';
 import { useAssets, type ExportAssets } from '../lib/assetsRuntime.ts';
 import { missingAssets, missingFonts } from '../lib/sessionAssets.ts';
@@ -130,7 +130,7 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
   const pngBytes = useMemo(() => estimatePngBytes({ width: size.width, height: size.height, frames: pre.frames, ...(audio && wav ? { wavSeconds: range.duration, sampleRate: audio.buffer.sampleRate, channels: audio.buffer.numberOfChannels } : {}) }), [size, pre.frames, audio, wav, range]);
   const probeDelay = useRef(0); // lần dò đầu chạy ngay; các lần sau (đổi cỡ, fps…) chờ 200 ms
   // Kéo/gõ cỡ xuất sinh nhiều giá trị liên tiếp: chờ 200 ms rồi mới dò bộ mã hoá, và giữ kết quả cũ trong lúc dò (không nháy về 'đang kiểm' làm các ô định dạng giật).
-  useEffect(() => { let live = true; const id = setTimeout(() => void vp9AlphaSupported(size.width, size.height).then((v) => live && setVp9Alpha(v)), probeDelay.current); return () => { live = false; clearTimeout(id); }; }, [size]);
+  useEffect(() => { let live = true; const id = setTimeout(() => void vp9AlphaUsable(size.width, size.height).then((v) => live && setVp9Alpha(v)), probeDelay.current); return () => { live = false; clearTimeout(id); }; }, [size]);
   useEffect(() => {
     let live = true;
     const id = setTimeout(() => {

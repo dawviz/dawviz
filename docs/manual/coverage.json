@@ -141,13 +141,13 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "ffea90f710d5",
-      "viHash": "d2c9877e69ff",
-      "enHash": "f08e4a4b5044",
+      "uiHash": "c7d37650580e",
+      "viHash": "a5854a2b4b61",
+      "enHash": "3eda39b7ea0a",
       "coverHashes": {
         "apps/web/src/components/Editor.tsx": "4324f2f7ea9e",
         "apps/web/src/components/EditorOverlay.tsx": "6637611f3304",
-        "apps/web/src/components/StylePanel.tsx": "2cda7f20ee5a",
+        "apps/web/src/components/StylePanel.tsx": "55d0edc82a8d",
         "locales/en.json#web.editor.": "be9a5adb13f9",
         "locales/en.json#web.style.": "2157a180c776",
         "locales/en.json#web.glow.": "a02382b4889a",
@@ -156,7 +156,7 @@
         "apps/web/src/components/TextPanel.tsx": "b34cb7993b1e",
         "locales/en.json#web.text.": "078c1ecc2e8e",
         "apps/web/src/components/WidgetSettings.tsx": "5cc71cf042c0",
-        "locales/en.json#web.ws.": "d217f5bddc89",
+        "locales/en.json#web.ws.": "15b2dd7c9d00",
         "apps/web/src/components/TimeSections.tsx": "aa30f2bb1dd2",
         "apps/web/src/components/TimeField.tsx": "4627c46c0bf7",
         "locales/en.json#web.vis.": "97d170e1550e",
@@ -261,13 +261,13 @@
         "locales/en.json#web.export",
         "apps/web/src/lib/pngSequence.ts"
       ],
-      "uiHash": "1f4d60842555",
-      "viHash": "91cc59634b4f",
-      "enHash": "5c0cc4f6bd54",
+      "uiHash": "b829e330359b",
+      "viHash": "9e20a160df7e",
+      "enHash": "950cfe059bfa",
       "coverHashes": {
-        "apps/web/src/components/ExportDialog.tsx": "e110a0ceb914",
+        "apps/web/src/components/ExportDialog.tsx": "2fafb60a7d03",
         "locales/en.json#web.export": "f9c2e010fe45",
-        "apps/web/src/lib/pngSequence.ts": "2f21f016ccdb"
+        "apps/web/src/lib/pngSequence.ts": "70c8f9553082"
       }
     },
     "07-thu-nghiem": {
@@ -316,13 +316,13 @@
         "locales/en.json#warn.WARN_NOTATION",
         "locales/en.json#web.export.notationPending"
       ],
-      "uiHash": "2beb4b6432de",
-      "viHash": "2d95833e126f",
-      "enHash": "b6abb9667f02",
+      "uiHash": "480d7903b406",
+      "viHash": "e074ad77607b",
+      "enHash": "74b1968e5e92",
       "coverHashes": {
-        "apps/web/src/lib/notation/useNotation.ts": "075b60f5a5f9",
-        "packages/render-core/src/notation/widget.ts": "915d91c5dda7",
-        "locales/en.json#web.ws.nt": "132da127b73f",
+        "apps/web/src/lib/notation/useNotation.ts": "290dfa874581",
+        "packages/render-core/src/notation/widget.ts": "55455bcdb6ba",
+        "locales/en.json#web.ws.nt": "675ea9ac4253",
         "locales/en.json#warn.WARN_NOTATION": "a54d2c6c5a70",
         "locales/en.json#web.export.notationPending": "8d3b9fd42ea6"
       }

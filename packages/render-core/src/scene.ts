@@ -349,7 +349,7 @@ const parseVersion = (v: unknown): [number, number, number] | null => {
  *  0.11.x → 0.12.0: không đổi cấu trúc; thêm `canvas.camera` (camera 2D, T-34c). Preset cũ vẽ như cũ.
  *  0.12.x → 0.13.0: không đổi cấu trúc; thêm trường `effects` của lớp (hiệu ứng lớp, T-34a). Preset cũ vẽ như cũ.
  *  0.13.x → 0.14.0: không đổi cấu trúc; thêm thuộc tính `scrollSpeed` của Bản nhạc (cuộn đều). Preset cũ vẽ như cũ.
- *  0.14.x → 0.15.0: không đổi cấu trúc; thêm loại lớp `VECTORSCOPE` và `STEMS`, `effects.reflect`, hạt `AMBIENT`/`RING`/`BOKEH` (T-34/T-105/T-106/T-108). Preset cũ vẽ như cũ. */
+ *  0.14.x → 0.15.0: không đổi cấu trúc; thêm loại lớp `VECTORSCOPE` và `STEMS`, `effects.reflect`, hạt `AMBIENT`/`RING`/`BOKEH`/`STAR`, `twinkle`/`twinkleHz`/`fadeIn` (T-34/T-105/T-106/T-108). Preset cũ vẽ như cũ. */
 export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   if (!isObj(raw)) throw new SceneError('preset không phải đối tượng JSON', '$');
   if (typeof raw.schemaVersion !== 'string') throw new SceneError('thiếu schemaVersion', '$.schemaVersion');
@@ -982,7 +982,8 @@ const HUD_SANITIZERS = {
     return { perNote: Math.round(S.num(P.perNote, d.perNote, 1, 24, `${p}.perNote`)), velocityScale: S.bool(P.velocityScale, d.velocityScale, `${p}.velocityScale`), life: S.num(P.life, d.life, 0.2, 10, `${p}.life`),
       speed: S.num(P.speed, d.speed, 0, 3000, `${p}.speed`), speedSpread: S.num(P.speedSpread, d.speedSpread, 0, 1, `${p}.speedSpread`), angle: S.num(P.angle, d.angle, -360, 360, `${p}.angle`), spread: S.num(P.spread, d.spread, 0, 360, `${p}.spread`),
       gravity: S.num(P.gravity, d.gravity, -3000, 3000, `${p}.gravity`), sizeStart: S.num(P.sizeStart, d.sizeStart, 0, 200, `${p}.sizeStart`), sizeEnd: S.num(P.sizeEnd, d.sizeEnd, 0, 200, `${p}.sizeEnd`),
-      shape: S.oneOf(P.shape, ['CIRCLE', 'SQUARE', 'RING', 'BOKEH'] as const, d.shape, `${p}.shape`), sizeSpread: S.num(P.sizeSpread, d.sizeSpread, 0, 1, `${p}.sizeSpread`), rate: S.num(P.rate, d.rate, 0.5, 200, `${p}.rate`), colorMode: S.oneOf(P.colorMode, ['TRACK', 'SOLID'] as const, d.colorMode, `${p}.colorMode`), color: S.str(P.color, d.color, `${p}.color`, (s) => HEX.test(s)),
+      shape: S.oneOf(P.shape, ['CIRCLE', 'SQUARE', 'RING', 'BOKEH', 'STAR'] as const, d.shape, `${p}.shape`), sizeSpread: S.num(P.sizeSpread, d.sizeSpread, 0, 1, `${p}.sizeSpread`),
+      twinkle: S.num(P.twinkle, d.twinkle, 0, 1, `${p}.twinkle`), twinkleHz: S.num(P.twinkleHz, d.twinkleHz, 0.2, 8, `${p}.twinkleHz`), fadeIn: S.num(P.fadeIn, d.fadeIn, 0.05, 0.9, `${p}.fadeIn`), rate: S.num(P.rate, d.rate, 0.5, 200, `${p}.rate`), colorMode: S.oneOf(P.colorMode, ['TRACK', 'SOLID'] as const, d.colorMode, `${p}.colorMode`), color: S.str(P.color, d.color, `${p}.color`, (s) => HEX.test(s)),
       opacity: S.num(P.opacity, d.opacity, 0, 1, `${p}.opacity`), fade: S.bool(P.fade, d.fade, `${p}.fade`), glow: S.num(P.glow, d.glow, 0, 1, `${p}.glow`),
       originX: S.oneOf(P.originX, ['PITCH', 'CENTER', 'SPREAD', 'NOTE', 'AMBIENT'] as const, d.originX, `${p}.originX`), originY: S.num(P.originY, d.originY, 0, 1, `${p}.originY`), pitchMin: lo, pitchMax: hi,
       seed: Math.round(S.num(P.seed, d.seed, 0, 999999, `${p}.seed`)), maxParticles: Math.round(S.num(P.maxParticles, d.maxParticles, 50, 4000, `${p}.maxParticles`)) };
@@ -998,7 +999,7 @@ const HUD_SANITIZERS = {
       division: pick(P.division, [8, 16, 32] as const, d.division, `${p}.division`), triplets: S.bool(P.triplets, d.triplets, `${p}.triplets`), simplify: S.num(P.simplify, d.simplify, 0.5, 4, `${p}.simplify`),
       splitPitch: int(P.splitPitch, d.splitPitch, 21, 108, `${p}.splitPitch`), voices: pick(P.voices, [1, 2] as const, d.voices, `${p}.voices`),
       keyMode: S.oneOf(P.keyMode, ['AUTO', 'MANUAL'] as const, d.keyMode, `${p}.keyMode`), keyFifths: int(P.keyFifths, d.keyFifths, -7, 7, `${p}.keyFifths`), keyMinor: S.bool(P.keyMinor, d.keyMinor, `${p}.keyMinor`),
-      layoutMode: S.oneOf(P.layoutMode, ['PAGES', 'SCROLL'] as const, d.layoutMode, `${p}.layoutMode`), staffView: S.oneOf(P.staffView, ['BOTH', 'TREBLE', 'BASS'] as const, d.staffView, `${p}.staffView`), scrollSpeed: S.oneOf(P.scrollSpeed, ['FOLLOW', 'STEADY'] as const, d.scrollSpeed, `${p}.scrollSpeed`), scrollAnchor: S.num(P.scrollAnchor, d.scrollAnchor, 0.05, 0.95, `${p}.scrollAnchor`),
+      layoutMode: S.oneOf(P.layoutMode, ['PAGES', 'SCROLL'] as const, d.layoutMode, `${p}.layoutMode`), staffView: S.oneOf(P.staffView, ['BOTH', 'TREBLE', 'BASS'] as const, d.staffView, `${p}.staffView`), scrollSpeed: S.oneOf(P.scrollSpeed, ['FOLLOW', 'STEADY'] as const, d.scrollSpeed, `${p}.scrollSpeed`), scrollStretch: S.num(P.scrollStretch, d.scrollStretch, 1, 6, `${p}.scrollStretch`), scrollAnchor: S.num(P.scrollAnchor, d.scrollAnchor, 0.05, 0.95, `${p}.scrollAnchor`),
       barsPerSystem: int(P.barsPerSystem, d.barsPerSystem, 0, 8, `${p}.barsPerSystem`), systemsPerPage: int(P.systemsPerPage, d.systemsPerPage, 1, 4, `${p}.systemsPerPage`),
       musicFont: S.oneOf(P.musicFont, ['BRAVURA', 'PETALUMA', 'GONVILLE'] as const, d.musicFont, `${p}.musicFont`), measureNumbers: S.bool(P.measureNumbers, d.measureNumbers, `${p}.measureNumbers`), tempoMark: S.bool(P.tempoMark, d.tempoMark, `${p}.tempoMark`),
       measureNumberSize: S.num(P.measureNumberSize, d.measureNumberSize, 0.5, 4, `${p}.measureNumberSize`),
