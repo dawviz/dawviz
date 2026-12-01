@@ -127,7 +127,7 @@
         "properties": { "type": "object" }
       }
     },
-    "motionPhase": { "type": "object", "additionalProperties": false, "properties": { "effect": { "enum": ["fade", "slide-from-left", "slide-from-right", "slide-from-top", "slide-from-bottom", "pop", "zoom", "drop", "spin", "bounce-in", "overshoot", "spring", "anticipate"] }, "sec": { "type": "number", "minimum": 0, "maximum": 30 }, "ease": {} } },
+    "motionPhase": { "type": "object", "additionalProperties": false, "properties": { "effect": { "enum": ["fade", "slide-from-left", "slide-from-right", "slide-from-top", "slide-from-bottom", "pop", "zoom", "drop", "spin", "bounce-in", "overshoot", "spring", "anticipate", "wipe-right", "wipe-left", "wipe-down", "wipe-up", "clock-wipe", "iris"] }, "sec": { "type": "number", "minimum": 0, "maximum": 30 }, "ease": {} } },
     "textStyle": {
       "type": "object",
       "description": "Thuộc tính chữ (REQ-GRAPHICS-18, T-72). Trong textStyles: kiểu đầy đủ (trường vắng lấy từ kiểu dựng sẵn cùng id hoặc kiểu gốc). Trong widget: ghi đè, chỉ trường có mặt thay kiểu.",

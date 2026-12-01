@@ -102,8 +102,8 @@ Leave it on "Default" to keep the names as before.
 
 Not only the analysis widgets: **every widget** (Piano roll, text, spectrum, particles, sheet music…) has a **Motion** section when you select it in the Editor.
 
-- **Entrance** runs at the start of each of the widget's display ranges (the widget's bars on the Timeline, see [Display range](03-editor.md#display-range)); a widget with no range runs it at the start of the song. Pick a style (fade, slide from the left/right/top/bottom, pop, zoom, drop, spin) and a length in seconds.
-- **Exit** runs just before the end of the display range, with the same styles.
+- **Entrance** runs at the start of each of the widget's display ranges (the widget's bars on the Timeline, see [Display range](03-editor.md#display-range)); a widget with no range runs it at the start of the song. Pick a style (fade, slide from the left/right/top/bottom, pop, zoom, drop, spin, bounce in, overshoot and settle, spring, wind up then slide in, or a mask reveal: wipe left to right, right to left, top to bottom, bottom to top, clock wipe, iris) and a length in seconds.
+- **Exit** runs just before the end of the display range, with the same styles. Bounce, overshoot, spring and the mask reveals play in reverse on exit (a wipe from left to right closes from right to left); bounce, overshoot, spring and wind up have their own curve, so they ignore the easing field.
 - **Repeating**: breathe, float, sway, pulse on the beat, blink, wobble, wiggle, side to side, shake (fades out), squash and stretch, bouncing ball. Adjust **Strength** and **Repeat every** (in beats or seconds). Counted in beats, it stays on the beat when the tempo changes.
 
 You can combine them: for example the entrance "Slide from the left" with the repeating "Pulse on the beat" on the same widget. Scaling and rotation happen around the widget's **anchor point**. Preview and the exported video are identical.

@@ -26,7 +26,7 @@ import { flattenScene, rootIdOf } from './comp.ts';
 import { resolveAnimated } from './animation.ts';
 import { FRAME_BUDGET } from '@dawviz/expr';
 import { deltaMatrix, mul, resolveParents, widgetMatrix, type Mat } from './parenting.ts';
-import { activeRange, hasMotion, NEUTRAL_WFX, widgetFxAt, type WidgetFx } from './widgetMotion.ts';
+import { activeRange, hasMotion, NEUTRAL_WFX, widgetFxAt, type WidgetFx, type WidgetReveal } from './widgetMotion.ts';
 import { spectrumRenderer } from './spectrum.ts';
 import { particleRenderer, particlesInCanvasSpace } from './particles.ts';
 import { DEFAULT_BACKGROUND, placeImage, type BackgroundImage } from './background.ts';
@@ -433,7 +433,7 @@ export function layoutFrame(scene0: SceneDocument, derived0: Derived, ast: Unifi
     if (w.animate) { const r = resolveAnimated(w, { ast, derived, tracks: tracksFor(w, derived.index, t), t, budget, onExprIssue: derived.onExprIssue }, scene.canvas); we = r.widget; opacity = r.opacity; sc = r.scale; } // hoạt hình thuộc tính (T-22)
     let fx = hasMotion(w.motion) ? widgetFxAt(w.motion, activeRange(w.visibility, t, dur), t, ast.tempoMap) : undefined;
     if (sc !== 1) fx = { ...(fx ?? NEUTRAL_WFX), sx: (fx?.sx ?? 1) * sc, sy: (fx?.sy ?? 1) * sc };
-    if (fx && fx.dx === 0 && fx.dy === 0 && fx.sx === 1 && fx.sy === 1 && fx.rot === 0 && fx.alpha === 1) fx = undefined; // trung tính: chuỗi lệnh vẽ giữ như không có motion
+    if (fx && fx.dx === 0 && fx.dy === 0 && fx.sx === 1 && fx.sy === 1 && fx.rot === 0 && fx.alpha === 1 && !fx.reveal) fx = undefined; // trung tính: chuỗi lệnh vẽ giữ như không có motion
     o = { we, opacity, sc, fx };
     owns.set(w.id, o); return o;
   };
@@ -462,7 +462,7 @@ export function layoutFrame(scene0: SceneDocument, derived0: Derived, ast: Unifi
     if (k <= 0 || own.sc <= 0) continue;
     const prims = renderers[w.type]!.layout({ ast, derived, tracks: wTracks, measure, textStyles, fonts: derived.fonts, emitter }, we, t);
     const ka = fx ? k * fx.alpha : k;
-    if (fx && ka <= 0) continue; // vào/ra: đang ẩn hẳn
+    if (fx && (ka <= 0 || (fx.reveal && fx.reveal.p <= 0))) continue; // vào/ra: đang ẩn hẳn
     out.push({ widget: we, prims: ka >= 1 ? prims : prims.map((p) => fadePrim(p, ka)), ...(fx ? { fx } : {}), ...(par && !isIdentity(par.m) ? { pm: par.m } : {}) });
   }
   if (!M.layers.size) return out;
@@ -570,9 +570,33 @@ export function renderFrame(scene0: SceneDocument, derived: Derived, ast: Unifie
       c.translate(L.x + ax, L.y + ay); c.rotate(rot * Math.PI / 180); c.translate(-ax, -ay);
     }
     c.beginPath(); c.rect(0, 0, L.width, L.height); c.clip();
+    if (fx?.reveal) clipReveal(c, fx.reveal, L.width, L.height); // lộ bằng mặt nạ (T-34d): cắt thêm theo hình đang lộ
     drawPrimitives(c, derived.fontsReady === false ? prims.filter((p) => p.kind !== 'text') : prims, { scale, rotation: rot, images: derived.images }); // phông chưa nạp: không vẽ chữ (TECHNICAL-DESIGN 5.7)
     c.restore();
   }
+}
+
+/** Cắt vùng vẽ theo phần đang lộ của widget (toạ độ cục bộ, gốc ở góc trên trái widget). Vòng cung vẽ bằng đa giác cố định số đỉnh nên tất định. */
+export function clipReveal(c: RenderCtx, r: WidgetReveal, W: number, H: number): void {
+  const p = Math.min(1, Math.max(0, r.p)), cx = W / 2, cy = H / 2, R = Math.hypot(W, H) / 2 + 1;
+  c.beginPath();
+  switch (r.kind) {
+    case 'wipe-right': c.rect(0, 0, W * p, H); break;
+    case 'wipe-left': c.rect(W * (1 - p), 0, W * p, H); break;
+    case 'wipe-down': c.rect(0, 0, W, H * p); break;
+    case 'wipe-up': c.rect(0, H * (1 - p), W, H * p); break;
+    case 'clock': { // quét theo chiều kim đồng hồ từ 12 giờ
+      const n = Math.max(2, Math.ceil(96 * p)); c.moveTo(cx, cy);
+      for (let i = 0; i <= n; i++) { const a = -Math.PI / 2 + 2 * Math.PI * p * (i / n); c.lineTo(cx + R * Math.cos(a), cy + R * Math.sin(a)); }
+      c.closePath(); break;
+    }
+    case 'iris': { // mở từ tâm ra: hình tròn lớn dần phủ tới góc xa nhất
+      const n = 96, rr = R * p; c.moveTo(cx + rr, cy);
+      for (let i = 1; i < n; i++) { const a = 2 * Math.PI * (i / n); c.lineTo(cx + rr * Math.cos(a), cy + rr * Math.sin(a)); }
+      c.closePath(); break;
+    }
+  }
+  c.clip();
 }
 
 /** Ảnh nền rồi lớp làm tối, trước mọi widget. */

@@ -102,8 +102,8 @@ Khi không chọn widget nào, mục **Cách ghi tên nốt** đổi tên nốt 
 
 Không riêng widget phân tích: **mọi widget** (Piano Roll, chữ, phổ, hạt, bản nhạc…) có mục **Chuyển động** khi bạn chọn nó ở Editor.
 
-- **Hiệu ứng vào**: chạy ở đầu mỗi khoảng hiển thị của widget (là các thanh của widget trên Timeline, xem [Khoảng hiển thị](03-chinh-sua.md#khoảng-hiển-thị)); widget không giới hạn khoảng thì chạy ở đầu bài. Chọn một kiểu (mờ dần, trượt từ trái/phải/trên/dưới, bật to dần, phóng từ lớn, rơi xuống, xoay vào) và độ dài tính bằng giây.
-- **Hiệu ứng ra**: chạy ngay trước cuối khoảng hiển thị, cùng các kiểu như trên.
+- **Hiệu ứng vào**: chạy ở đầu mỗi khoảng hiển thị của widget (là các thanh của widget trên Timeline, xem [Khoảng hiển thị](03-chinh-sua.md#khoảng-hiển-thị)); widget không giới hạn khoảng thì chạy ở đầu bài. Chọn một kiểu (mờ dần, trượt từ trái/phải/trên/dưới, bật to dần, phóng từ lớn, rơi xuống, xoay vào, nảy vào, vọt quá rồi về, lò xo, lấy đà rồi trượt vào, hoặc lộ dần bằng mặt nạ: từ trái sang phải, phải sang trái, trên xuống, dưới lên, quét như kim đồng hồ, mở từ tâm) và độ dài tính bằng giây.
+- **Hiệu ứng ra**: chạy ngay trước cuối khoảng hiển thị, cùng các kiểu như trên. Kiểu nảy, vọt, lò xo và lộ bằng mặt nạ chạy ngược lại khi ra (lộ từ trái sang phải thì khi ra khép lại từ phải sang trái); kiểu nảy, vọt, lò xo và lấy đà có đường đi riêng nên bỏ qua đường cong của ô easing.
 - **Lặp theo nhịp**: thở, bồng bềnh, đung đưa, nảy theo nhịp, nhấp nháy, lắc, rung ngẫu nhiên, qua lại hai bên, giật rung (tắt dần), bẹp và giãn, nảy như quả bóng. Chỉnh **Mạnh nhẹ** và **Lặp mỗi** (tính bằng phách hoặc giây). Tính bằng phách thì đổi tempo vẫn khớp nhịp.
 
 Các chuyển động có thể dùng chung: ví dụ hiệu ứng vào "Trượt từ trái" và lặp "Nảy theo nhịp" cho cùng một widget. Chuyển động xoay và co giãn quanh **điểm neo** của widget. Preview và video xuất ra giống hệt nhau.

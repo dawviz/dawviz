@@ -7,7 +7,11 @@ import { EASINGS, parseEase, spring, type EaseFn, type EaseSpec } from './motion
 import type { TempoPoint } from './types.ts';
 import type { WidgetVisibility } from './visibility.ts';
 
-export interface WidgetFx { dx: number; dy: number; sx: number; sy: number; rot: number; alpha: number }
+/** Kiểu lộ bằng mặt nạ (T-34d, §7): wipe theo hướng, kim đồng hồ, mở từ tâm. */
+export type RevealKind = 'wipe-right' | 'wipe-left' | 'wipe-down' | 'wipe-up' | 'clock' | 'iris';
+/** Phần đang lộ của widget: `p` 0 (chưa thấy) … 1 (thấy hết). Chỉ có mặt khi `p < 1`. */
+export interface WidgetReveal { kind: RevealKind; p: number }
+export interface WidgetFx { dx: number; dy: number; sx: number; sy: number; rot: number; alpha: number; reveal?: WidgetReveal }
 export const NEUTRAL_WFX: Readonly<WidgetFx> = Object.freeze({ dx: 0, dy: 0, sx: 1, sy: 1, rot: 0, alpha: 1 });
 
 /** Hiệu ứng vào/ra: giá trị ở ĐIỂM ẨN (đầu hiệu ứng vào, cuối hiệu ứng ra), nội suy về trung tính. */
@@ -17,7 +21,11 @@ export const WIDGET_EFFECTS: Readonly<Record<string, Partial<WidgetFx>>> = Objec
   pop: { sx: 0, sy: 0 }, zoom: { sx: 1.6, sy: 1.6, alpha: 0 }, drop: { dy: -1, alpha: 0 }, spin: { rot: -180, sx: 0.3, sy: 0.3, alpha: 0 },
   // Chuyển động "có vật lý" (T-34b, ANIMATION-CATALOG §9): điểm ẩn như trên, đường đi riêng ở WIDGET_SHAPES.
   'bounce-in': { dy: -1, alpha: 0 }, overshoot: { sx: 0, sy: 0 }, spring: { sx: 0.3, sy: 0.3, alpha: 0 }, anticipate: { dx: -0.6, alpha: 0 },
+  // Lộ bằng mặt nạ (T-34d): không đổi dời/co giãn/độ đục; phần lộ ở WIDGET_REVEALS.
+  'wipe-right': {}, 'wipe-left': {}, 'wipe-down': {}, 'wipe-up': {}, 'clock-wipe': {}, iris: {},
 });
+/** Hiệu ứng vào/ra là kiểu lộ bằng mặt nạ; vào: `p = easing(x)`, ra: `p = 1 − easing(x)`. */
+export const WIDGET_REVEALS: Readonly<Record<string, RevealKind>> = Object.freeze({ 'wipe-right': 'wipe-right', 'wipe-left': 'wipe-left', 'wipe-down': 'wipe-down', 'wipe-up': 'wipe-up', 'clock-wipe': 'clock', iris: 'iris' });
 /** Đường đi riêng của một số hiệu ứng vào/ra: thay easing của người dùng (nảy, vọt quá rồi về, lò xo, lấy đà). Vào: `k = hình(x)`; ra: chạy ngược của đường vào. */
 export const WIDGET_SHAPES: Readonly<Record<string, EaseFn>> = Object.freeze({
   'bounce-in': EASINGS.easeOutBounce, overshoot: EASINGS.easeOutBack, spring: spring({ stiffness: 180, damping: 12 }), anticipate: EASINGS.easeInOutBack,
@@ -37,7 +45,8 @@ export const hasMotion = (m: WidgetMotion | undefined): m is WidgetMotion => !!m
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 const full = (p: Partial<WidgetFx>): WidgetFx => ({ ...NEUTRAL_WFX, ...p });
 const mix = (a: WidgetFx, b: WidgetFx, k: number): WidgetFx => ({ dx: a.dx + (b.dx - a.dx) * k, dy: a.dy + (b.dy - a.dy) * k, sx: a.sx + (b.sx - a.sx) * k, sy: a.sy + (b.sy - a.sy) * k, rot: a.rot + (b.rot - a.rot) * k, alpha: a.alpha + (b.alpha - a.alpha) * k });
-const comb = (a: WidgetFx, b: WidgetFx): WidgetFx => ({ dx: a.dx + b.dx, dy: a.dy + b.dy, sx: a.sx * b.sx, sy: a.sy * b.sy, rot: a.rot + b.rot, alpha: a.alpha * b.alpha });
+const comb = (a: WidgetFx, b: WidgetFx): WidgetFx => ({ dx: a.dx + b.dx, dy: a.dy + b.dy, sx: a.sx * b.sx, sy: a.sy * b.sy, rot: a.rot + b.rot, alpha: a.alpha * b.alpha, ...(a.reveal ? { reveal: a.reveal } : {}) }); // giữ phần lộ của a (b chỉ là biến đổi)
+const withReveal = (fx: WidgetFx, kind: RevealKind, p: number): WidgetFx => (p >= 1 || (fx.reveal && fx.reveal.p <= p) ? fx : { ...fx, reveal: { kind, p: Math.max(0, p) } });
 
 /** Khoảng đang hiển thị chứa t: [bắt đầu, kết thúc). Không có `visibility` thì cả bài. Ngoài mọi khoảng → null. */
 export function activeRange(v: WidgetVisibility | undefined, t: number, duration: number): { from: number; to: number } | null {
@@ -78,11 +87,13 @@ const loopFx = (l: MotionLoop, phi: number): WidgetFx => {
 export function widgetFxAt(m: WidgetMotion, range: { from: number; to: number } | null, t: number, tempoMap: readonly TempoPoint[]): WidgetFx {
   let fx: WidgetFx = { ...NEUTRAL_WFX };
   if (range && m.enter && m.enter.sec > 0 && t < range.from + m.enter.sec) {
-    const hid = full(WIDGET_EFFECTS[m.enter.effect] ?? {}); fx = comb(fx, mix(hid, NEUTRAL_WFX, shapeOf(m.enter.effect, m.enter.ease)(clamp01((t - range.from) / m.enter.sec))));
+    const hid = full(WIDGET_EFFECTS[m.enter.effect] ?? {}), k = shapeOf(m.enter.effect, m.enter.ease)(clamp01((t - range.from) / m.enter.sec)), rv = WIDGET_REVEALS[m.enter.effect];
+    fx = comb(fx, mix(hid, NEUTRAL_WFX, k)); if (rv) fx = withReveal(fx, rv, k);
   }
   if (range && m.exit && m.exit.sec > 0 && t > range.to - m.exit.sec) {
     const hid = full(WIDGET_EFFECTS[m.exit.effect] ?? {}), x = clamp01((t - (range.to - m.exit.sec)) / m.exit.sec), sh = WIDGET_SHAPES[m.exit.effect];
-    fx = comb(fx, mix(NEUTRAL_WFX, hid, sh ? 1 - sh(1 - x) : easeOf(m.exit.ease)(x))); // ra theo hình = chạy ngược đường vào
+    const k = sh ? 1 - sh(1 - x) : easeOf(m.exit.ease)(x), rv = WIDGET_REVEALS[m.exit.effect];
+    fx = comb(fx, mix(NEUTRAL_WFX, hid, k)); if (rv) fx = withReveal(fx, rv, 1 - k); // ra theo hình = chạy ngược đường vào
   }
   if (m.loop) fx = comb(fx, loopFx(m.loop, loopPhase(m.loop, t, tempoMap)));
   return { ...fx, sx: Math.max(0, fx.sx), sy: Math.max(0, fx.sy), alpha: clamp01(fx.alpha) }; // vọt quá (overshoot) không lật hình
