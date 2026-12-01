@@ -55,6 +55,23 @@ test('buildNotation cuộn đều: vị trí trên hàng tuyến tính theo th�
   assert.notEqual(notationKey('p', [0], { ...DEFAULT_NOTATION, scrollSpeed: 'FOLLOW' }), notationKey('p', [0], { ...DEFAULT_NOTATION, scrollSpeed: 'STEADY' }));
 });
 
+test('buildNotation cuộn đều + scrollStretch: bề rộng tỉ lệ hệ số, đồng bộ nốt-vạch phát vẫn dưới 0,1 s; FOLLOW bỏ qua hệ số; khoá đệm đổi theo hệ số', () => {
+  const notes = [...Array.from({ length: 16 }, (_, i) => N(60 + (i % 5), i / 4, 0.25)), N(64, 4, 4), ...Array.from({ length: 8 }, (_, i) => N(67, 8 + i / 2, 0.5))];
+  const build = (mode: 'FOLLOW' | 'STEADY', stretch: number) => buildNotation({ notes, tempoMap: T, props: { ...props({ layoutMode: 'SCROLL' }), layoutMode: 'SCROLL', scrollSpeed: mode, scrollStretch: stretch } as never });
+  const span = (l: ReturnType<typeof build>) => { const s = l.pages[0].systems[0]; return s.ax[s.ax.length - 1] - s.ax[0]; };
+  const sync = (l: ReturnType<typeof build>) => { // lệch lớn nhất giữa vị trí nốt và đường thẳng x(t), đổi ra giây
+    const s = l.pages[0].systems[0], n = s.at.length, mt = s.at.reduce((a, b) => a + b, 0) / n, mx = s.ax.reduce((a, b) => a + b, 0) / n;
+    let num = 0, den = 0; for (let i = 0; i < n; i++) { num += (s.at[i] - mt) * (s.ax[i] - mx); den += (s.at[i] - mt) ** 2; }
+    const k = num / den; return Math.max(...s.at.map((t, i) => Math.abs(s.ax[i] - (mx + k * (t - mt))))) / k;
+  };
+  const a = build('STEADY', 1), b = build('STEADY', 2), c = build('STEADY', 4);
+  assert.ok(Math.abs(span(b) / span(a) - 2) < 0.15, 'bề rộng ×2: ' + span(b) / span(a));
+  assert.ok(Math.abs(span(c) / span(a) - 4) < 0.3, 'bề rộng ×4: ' + span(c) / span(a));
+  for (const l of [a, b, c]) assert.ok(sync(l) < 0.1, 'nốt-vạch phát lệch dưới 0,1 s: ' + sync(l));
+  assert.ok(Math.abs(span(build('FOLLOW', 4)) / span(build('FOLLOW', 1)) - 1) < 1e-9, 'Theo nốt không đổi theo hệ số');
+  assert.notEqual(notationKey('p', [0], { ...DEFAULT_NOTATION, scrollStretch: 1 }), notationKey('p', [0], { ...DEFAULT_NOTATION, scrollStretch: 2 }));
+});
+
 test('buildNotation: chủ nốt truy về nốt AST, giây thật, glyph hợp lệ, tất định', () => {
   const notes = [N(72, 0, 0.5), N(74, 0.5, 0.5), N(76, 1, 1), N(77, 2, 1 / 3), N(79, 2 + 1 / 3, 1 / 3), N(77, 2 + 2 / 3, 1 / 3), N(76, 3, 2), N(48, 0, 4, 1), N(55, 4, 4, 1)];
   const req = { notes, tempoMap: T, props: props({ barsPerSystem: 2 }) };

@@ -319,6 +319,9 @@ test('sanitizeScene NOTATION: giá trị sai về mặc định kèm cảnh báo
   const p = r.scene.widgets[0].properties as NotationProps;
   assert.equal(p.division, 16); assert.equal(p.voices, 2); assert.equal(p.zoom, 3); assert.equal(p.musicFont, 'BRAVURA'); assert.equal(p.inkColor, DEFAULT_NOTATION.inkColor); assert.equal(p.barsPerSystem, 3);
   assert.ok(r.warnings.length >= 4);
+  assert.equal(p.scrollStretch, 1, 'mặc định 1');
+  const sv = (v: unknown) => (sanitizeScene({ ...r.scene, widgets: [{ ...r.scene.widgets[0], properties: { scrollStretch: v } }] }).scene.widgets[0].properties as NotationProps).scrollStretch;
+  assert.equal(sv(3), 3); assert.equal(sv(99), 6); assert.equal(sv(0), 1); assert.equal(sv('x'), 1);
   const a = sanitizeScene({ schemaVersion: SCENE_SCHEMA_VERSION, presetName: 'x', author: '', canvas: { aspectRatio: '16:9', designWidth: 1920, designHeight: 1080, backgroundColor: '#000000', backgroundImageData: null, snapping: { gridEnabled: false, gridSize: 8, smartGuidesEnabled: false } },
     widgets: [{ id: 'nt', type: 'NOTATION', zIndex: 1, visible: true, layout: { x: 0, y: 0, width: 100, height: 100, rotation: 0 }, trackMappingMode: 'ALL', assignedTrackIndices: [], properties: { aura: 'X', auraShape: 'FLASH', auraEvery: 0, auraColor: 'blue' } }] }).scene.widgets[0].properties as NotationProps;
   assert.equal(a.aura, 'OFF'); assert.equal(a.auraShape, 'FLASH'); assert.equal(a.auraEvery, 0.25); assert.equal(a.auraColor, '');

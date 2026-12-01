@@ -132,6 +132,10 @@ test('quy tắc 2 (D-71): ô phụ của phát sáng/phóng to Bản nhạc ẩn
   assert.equal(at('glowSize').when!({ ...P, glow: 0.5 }), true);
   assert.equal(at('zoomMode').when!({ ...P, zoom: 1 }), false);
   assert.equal(at('zoomMode').when!({ ...P, zoom: 1.4 }), true);
+  // scrollStretch (0.15.0): chỉ khi Cuộn + Đều
+  assert.equal(at('scrollStretch').when!({ ...P, layoutMode: 'PAGES', scrollSpeed: 'STEADY' }), false);
+  assert.equal(at('scrollStretch').when!({ ...P, layoutMode: 'SCROLL', scrollSpeed: 'FOLLOW' }), false);
+  assert.equal(at('scrollStretch').when!({ ...P, layoutMode: 'SCROLL', scrollSpeed: 'STEADY' }), true);
   // T-132: ô phụ viết tay/xoá theo lựa chọn ở tiêu đề nhóm; tỉ lệ và seed chỉ cho Ngẫu nhiên
   assert.equal(at('writeMs').when!({ ...P, reveal: 'NONE' }), false); assert.equal(at('writeMs').when!({ ...P, reveal: 'WRITE' }), true);
   assert.equal(at('eraseAfterBars').when!({ ...P, erase: 'NONE' }), false); assert.equal(at('eraseAfterBars').when!({ ...P, erase: 'AFTER' }), true);
