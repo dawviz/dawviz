@@ -673,6 +673,9 @@ const rgba = (hex: string, a: number) => rgbaOf(hex, a); // alpha của mã (#rr
 function drawRichText(g: RenderCtx, p: TextPrim, r: RichText, env: DrawEnv): void {
   const alpha = p.alpha * r.opacity;
   if (!(alpha > 0.004)) return;
+  // T-35: `rotation` của chữ rich quay cả dòng (nền, bóng, chữ) quanh (r.left, p.y); không xoay thì không save/restore, đường vẽ cũ giữ nguyên.
+  const spin = p.rotation ? p.rotation * Math.PI / 180 : 0;
+  if (spin) { g.save(); g.translate(r.left, p.y); g.rotate(spin); g.translate(-r.left, -p.y); }
   const top = p.y - r.ascent, h = r.ascent + r.descent;
   g.shadowBlur = 0;
   const bg = r.background;
@@ -685,14 +688,16 @@ function drawRichText(g: RenderCtx, p: TextPrim, r: RichText, env: DrawEnv): voi
   const sh = r.shadow;
   if (sh.enabled && sh.opacity > 0) {
     const rot = env.rotation * Math.PI / 180, a = sh.angle * Math.PI / 180;
-    const lx = Math.cos(a) * sh.distance - FAR, ly = Math.sin(a) * sh.distance; // dời bản sao về vị trí bóng, quy ra điểm ảnh thiết bị
+    const lx = Math.cos(a) * sh.distance, ly = Math.sin(a) * sh.distance; // dời bản sao về vị trí bóng, quy ra điểm ảnh thiết bị
+    const tot = rot + spin; // bản sao nằm xa FAR theo trục x của hệ đã xoay (widget + ký tự); phần FAR phải bù theo cả hai góc, hướng bóng chỉ theo góc widget
     g.globalAlpha = alpha; g.shadowColor = rgba(sh.color, sh.opacity); g.shadowBlur = sh.blur * env.scale;
-    g.shadowOffsetX = env.scale * (lx * Math.cos(rot) - ly * Math.sin(rot)); g.shadowOffsetY = env.scale * (lx * Math.sin(rot) + ly * Math.cos(rot));
+    g.shadowOffsetX = env.scale * (lx * Math.cos(rot) - ly * Math.sin(rot) - FAR * Math.cos(tot)); g.shadowOffsetY = env.scale * (lx * Math.sin(rot) + ly * Math.cos(rot) - FAR * Math.sin(tot));
     for (const run of r.runs) paintRun(g, p, r, run, FAR, true, env);
     g.shadowBlur = 0; g.shadowOffsetX = 0; g.shadowOffsetY = 0; g.shadowColor = 'rgba(0,0,0,0)';
   }
   g.globalAlpha = alpha;
   for (const run of r.runs) paintRun(g, p, r, run, 0, false, env);
+  if (spin) g.restore();
 }
 /** Gradient trên hộp cả dòng, đổi sang toạ độ riêng của run (đã dời tới baseline và co theo tỉ lệ ngang/dọc). */
 function runGradient(g: RenderCtx, r: RichText, baseY: number, grad: TextGradient, x0: number, y0: number, sx: number, sy: number) {

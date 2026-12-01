@@ -8,6 +8,7 @@ import {
   textPrims, textWidth, templateSpans, chordSpans, clusters, measureText, sanitizeScene, layoutFrame, renderFrame, drawPrimitives, fontFamiliesOf, defaultScene,
   type TextStyle, type TextPrim, type SceneDocument,
 } from '../src/index.ts';
+import { transformText } from '../src/textAnimator.ts';
 import { synthAst, derivedOf, recCtx } from './helpers.ts';
 
 const st = (o: Partial<TextStyle> = {}): TextStyle => applyOverride({ ...BASE_TEXT_STYLE, size: 20 }, o as never);
@@ -248,4 +249,40 @@ test('phông không có sẵn: cảnh báo một lần mỗi họ khi mở prese
   assert.ok(prims.length === 2 && prims.every((p) => p.font === TEXT_DEFAULT_FONT));
   const withInter = layoutFrame(r.scene, derivedOf(ast, { fonts: new Set(['Space Grotesk', 'Inter']) }), ast, 0)[0].prims as TextPrim[];
   assert.deepEqual(withInter.map((p) => p.font), ['Inter', 'Inter']); // phông người dùng nạp (sau này): vẽ đúng phông đó
+});
+
+// ── T-35: xoay chữ rich (TextPrim.rotation áp cho rich) ──
+test('T-35: chữ rich có rotation quay cả dòng quanh (rich.left, y); không xoay thì lệnh vẽ y như cũ (không save/restore thêm)', () => {
+  const p = one('Hi', { underline: true })[0];
+  const flat = drawOne(p), spun = drawOne({ ...p, rotation: 30 });
+  assert.equal(flat.some((l) => l.startsWith('rotate(')), false);
+  assert.equal(flat.filter((l) => l === 'save()').length, flat.filter((l) => l === 'restore()').length);
+  const a = (30 * Math.PI) / 180;
+  assert.deepEqual(spun.slice(0, 3), [`save()`, `translate(${p.rich!.left},${p.y})`, `rotate(${Number(a.toFixed(4))})`]);
+  assert.equal(spun[3], `translate(${-p.rich!.left},${-p.y})`);
+  assert.ok(spun.lastIndexOf('restore()') > spun.map((l) => l.startsWith('fillText')).lastIndexOf(true), 'restore sau nét vẽ cuối');
+  assert.deepEqual(drawOne({ ...p, rotation: 30 }), spun, 'tất định');
+});
+
+test('T-35: bóng của chữ rich đã xoay vẫn bù đúng phần dời FAR theo góc ký tự (hướng bóng chỉ theo góc widget)', () => {
+  const sh = { enabled: true, color: '#000000', opacity: 0.5, distance: 10, angle: 0, blur: 4 };
+  const p = one('Hi', { shadow: sh })[0];
+  const off = (log: string[], k: 'X' | 'Y') => Number(log.filter((l) => l.startsWith(`shadowOffset${k}=`)).at(0)!.split('=')[1]);
+  const FAR = 1e5, a = (40 * Math.PI) / 180, log = drawOne({ ...p, rotation: 40 });
+  assert.ok(Math.abs(off(log, 'X') - (10 - FAR * Math.cos(a))) < 1e-3 && Math.abs(off(log, 'Y') - -FAR * Math.sin(a)) < 1e-3);
+  const none = drawOne(p); assert.ok(Math.abs(off(none, 'X') - (10 - FAR)) < 1e-3 && Math.abs(off(none, 'Y')) < 1e-3);
+});
+
+test('T-35: transformText xoay chữ rich quanh tâm phần tử: dời đầu dòng theo phép quay, đặt rotation; không xoay thì y như cũ', () => {
+  const mk = () => one('Hi', { underline: true }, Infinity, 'left');
+  const base = mk(); const p0 = base[0];
+  transformText(base, p0.rich!.left, p0.y, 0, 0, 1, 1, '', 0, 0);
+  assert.equal(base[0].rotation, undefined); assert.equal(base[0].rich!.left, p0.rich!.left);
+  const rot = mk();
+  const cx = p0.rich!.left + 50, cy = p0.y - 10;
+  transformText(rot, cx, cy, 0, 0, 1, 1, '', 0, 90);
+  const q = rot[0], ox = p0.rich!.left - cx, oy = p0.y - cy;
+  assert.equal(q.rotation, 90);
+  assert.ok(Math.abs(q.rich!.left - (cx - oy)) < 1e-9 && Math.abs(q.y - (cy + ox)) < 1e-9);
+  const again = mk(); transformText(again, cx, cy, 0, 0, 1, 1, '', 0, 90); assert.deepEqual(again, rot);
 });
