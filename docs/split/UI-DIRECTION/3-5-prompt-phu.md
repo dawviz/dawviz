@@ -4,8 +4,8 @@ doc_title: "Định hướng hình ảnh: khung preview và giao diện web"
 section: "3.5 Prompt phụ"
 path: "3. Bộ prompt sinh ảnh giao diện web > 3.5 Prompt phụ"
 chunk: 3-5-prompt-phu.md
-source_lines: 138-149
-source_sha1: a14f74399e
+source_lines: 139-150
+source_sha1: c0a06c5317
 ids: [REQ-UI-10]
 ---
 ### 3.5 Prompt phụ

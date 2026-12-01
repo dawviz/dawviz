@@ -4,9 +4,9 @@ doc_title: "Định hướng hình ảnh: khung preview và giao diện web"
 section: "Định hướng hình ảnh: khung preview và giao diện web (mở đầu)"
 path: "Định hướng hình ảnh: khung preview và giao diện web (mở đầu)"
 chunk: dinh-huong-hinh-anh-khung-preview-va-giao-dien-w.md
-source_lines: 1-20
-source_sha1: a14f74399e
-ids: [D-51, D-52, D-53, D-54, D-55, REQ-GRAPHICS-02, REQ-UI-10, REQ-UI-13]
+source_lines: 1-21
+source_sha1: c0a06c5317
+ids: [D-51, D-52, D-53, D-54, D-55, D-82, REQ-GRAPHICS-02, REQ-UI-10, REQ-UI-13]
 ---
 # Định hướng hình ảnh: khung preview và giao diện web
 
@@ -18,6 +18,7 @@ ids: [D-51, D-52, D-53, D-54, D-55, REQ-GRAPHICS-02, REQ-UI-10, REQ-UI-13]
 | v0.6 | 2026-11-13 | Chốt giá trị nhóm trạng thái khi làm T-48 (`danger`, `warning`, `success`, `selection`) và các token dẫn xuất (`focus`, `scrub-played`, `scrub-rest`, `waveform`), mục 5.4. Giá trị nằm trong `apps/web/src/index.css`; test đọc tệp đó và kiểm AA cho 4 bảng màu × sáng/tối. |
 | v0.5 | 2026-11-13 | Kiểm tương phản AA bảng 5.4 và chỉnh chỗ trượt: `text-faint` đạt 4,5:1, thêm token `line-control` (viền điều khiển, 3:1), làm đậm `accent` sáng của Studio cam, Đồng, Riso hồng để đặt được trên `bg`. Ba quy tắc AA (mục 5.4). `guide` đổi sang xanh mòng két `#008C9E`, khác tông mọi màu nhấn (sửa SRS REQ-GRAPHICS-02). Quyết định: BRD D-55. |
 | v0.4 | 2026-11-13 | **Chốt cấu trúc giao diện web D + A + E** (D-53, mục 5.3) và bảng màu dựng sẵn (mục 5.4). Ghi nguyên tắc sản phẩm "sức mạnh của trình dựng thật, mặc định đơn giản" (D-54, mục 7): xoay tự do mọi widget từ 1.0, spectrum đổi hướng cột. |
+| v0.7 | 2026-12-01 | **Thiết kế lại cho 1.1 (D-82):** giao diện web và màn hình Thư viện sẽ dùng chung một thế giới thị giác mới; D-53 (mục 5.3) chỉ còn áp dụng cho 1.0. Ứng viên, ràng buộc giữ nguyên và các bước ở mục 8. |
 
 Tài liệu này có hai phần tách bạch:
 

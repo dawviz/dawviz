@@ -4,9 +4,9 @@ doc_title: "TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT
 section: "Lịch sử phiên bản"
 path: "DỰ ÁN: TRÌNH TRỰC QUAN HÓA DỮ LIỆU DỰ ÁN ÂM NHẠC & XUẤT VIDEO TRÊN TRÌNH DUYỆT (BROWSER-BASED DAW VISUALIZER STUDIO) > Lịch sử phiên bản"
 chunk: lich-su-phien-ban.md
-source_lines: 6-26
-source_sha1: 6da2bce063
-ids: [BR-09, D-01, D-15, D-19, D-20, D-22, D-23, D-24, D-25, D-26, D-27, D-28, D-29, D-30, D-31, D-32, D-33, D-34, D-36, D-38, D-39, D-40, D-45, D-51, D-52, D-53, D-54, D-55, D-57, D-58, D-59, D-60, D-61, D-62, D-63, D-79, D-80, OI-09, OI-10, OI-11, OI-13, OI-14, OI-15, OI-16, OI-17, OI-18, OI-20, OI-21, P-01, P-13, REQ-GRAPHICS-02, REQ-GRAPHICS-18]
+source_lines: 6-27
+source_sha1: fe31e39fa7
+ids: [BR-09, D-01, D-15, D-19, D-20, D-22, D-23, D-24, D-25, D-26, D-27, D-28, D-29, D-30, D-31, D-32, D-33, D-34, D-36, D-38, D-39, D-40, D-45, D-51, D-52, D-53, D-54, D-55, D-57, D-58, D-59, D-60, D-61, D-62, D-63, D-79, D-80, D-82, OI-09, OI-10, OI-11, OI-13, OI-14, OI-15, OI-16, OI-17, OI-18, OI-20, OI-21, P-01, P-13, REQ-GRAPHICS-02, REQ-GRAPHICS-18]
 ---
 ### Lịch sử phiên bản
 
@@ -17,6 +17,7 @@ ids: [BR-09, D-01, D-15, D-19, D-20, D-22, D-23, D-24, D-25, D-26, D-27, D-28, D
 | v1.0 | **Chốt đường cơ sở:** Spike 1 (đường ống xuất) và Spike 2 (thư viện parser, 66 test) đủ bằng chứng nên nâng lên 1.0. "1.0" nghĩa là yêu cầu được đóng băng để xây dựng, các mục còn **[VERIFY]** không bị giấu mà chuyển thành Open Issues có chủ (OI-10 đến OI-14) và được xử lý theo lộ trình. Thêm D-33 (độ sáng theo automation), D-34 đến D-36 (ngăn xếp giao diện, monorepo, TypeScript cho mã mới), mục 4.3 lộ trình M1 đến M5. |
 | v0.3 | **Bổ sung sau cùng:** đa ngôn ngữ ngay từ đầu (tiếng Anh và tiếng Việt, cộng đồng đóng góp bản dịch; BR-09, D-30); ghi đè tempo có thêm **dấu nhịp** (4/4, 3/4, 12/8...) và nhập mốc theo kiểu đồng hồ DAW (D-31); đề xuất widget và dữ liệu hiển thị bổ sung (D-32, OI-11); trạng thái Spike 1 và Spike 2: hoàn thành. **Theo Spike 1:** Silent AAC chuyển sang mặc định TẮT (video-only khi không có audio, D-01 sửa); cho nhập tuỳ ý rộng × cao và tỉ lệ khung (D-26); tên file chốt trước khi render; ghi nhận lệch A/V trên di động (R-11). **Theo Spike 2:** tách parser thành thư viện độc lập (D-23); không còn fallback 120 BPM ngầm, người dùng ghi đè tempo theo mốc (D-24, D-29); thêm widget Progress Bar (D-27, nay 8 widget). **Theo thư viện parser:** thêm `.alp` thật (gói `pl-a`, chọn `.als` trong gói, D-25); `.als` nhận cả XML thuần và Gzip; parser nhị phân theo JSON schema (D-28); `.flp` và `.bwproject` ghi là *chưa hỗ trợ* (không phải "không hỗ trợ"); chốt D-20 đến D-22; cập nhật KPI/rủi ro/Open Issues bằng số đo thật. |
 | v1.9 | **2026-11-20/21, widget Bản nhạc (notation):** hiện bản nhạc khuông đôi dựng bằng VexFlow; nốt đang phát sáng và phóng to; nét tay tuỳ biến; lượng tử hoá chỉ để vẽ (D-63, OI-20). Spike 4 chạy 2026-11-21 và đạt nên triển khai ngay (T-90…T-95). Báo cáo: `docs/spikes/SPIKE-4-NOTATION.md`. |
+| v1.13 | **2026-12-01, thiết kế lại giao diện web cho 1.1:** thiết kế lại toàn bộ giao diện web và làm màn hình Thư viện trong cùng một thế giới thị giác mới (D-82, T-160); D-53 chỉ còn áp dụng cho 1.0. Chi tiết: `docs/design/UI-DIRECTION.md` mục 8. |
 | v1.12 | **2026-11-29:** hỗ trợ Logic Pro, Pro Tools, Cubase bằng schema (D-80, OI-21), tài liệu [CLOSED-DAW-FORMATS](../../parser/CLOSED-DAW-FORMATS.md). |
 | v1.11 | **2026-11-29:** thêm ag-psd để nạp PSD (D-79); các mẫu lấy ý từ vizz.fm (2D và 3D) có đặc tả và mã task T-141…T-148 ở [VIZ-REFERENCE §7](../../design/VIZ-REFERENCE.md). |
 | v1.10 | **2026-11-21, OI-20 (a) chốt:** chủ dự án quyết không cần hỏi thêm Steinberg về bảng glyph của widget Bản nhạc (SIL OFL 1.1 cho phép chuyển glyph thành đường vẽ và nhúng vào phần mềm; Reserved Font Name chỉ cấm đặt tên bản dẫn xuất trùng tên gốc). Bản build phát hành kèm văn bản OFL, dòng bản quyền Steinberg và tệp giấy phép bên thứ ba. Mã và kết quả spike được giữ trong repo (`spikes/`), dữ liệu MAESTRO thì không. |

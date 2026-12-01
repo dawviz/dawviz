@@ -4,8 +4,8 @@ doc_title: "Định hướng hình ảnh: khung preview và giao diện web"
 section: "3.3 Các hướng (chọn một, dán sau khối chung)"
 path: "3. Bộ prompt sinh ảnh giao diện web > 3.3 Các hướng (chọn một, dán sau khối chung)"
 chunk: 3-3-cac-huong-chon-mot-dan-sau-khoi-chung.md
-source_lines: 101-132
-source_sha1: a14f74399e
+source_lines: 102-133
+source_sha1: c0a06c5317
 ids: []
 ---
 ### 3.3 Các hướng (chọn một, dán sau khối chung)
