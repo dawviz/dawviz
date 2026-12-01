@@ -142,8 +142,8 @@
         "locales/en.json#web.psd."
       ],
       "uiHash": "4c18f4ea7a75",
-      "viHash": "e655dbed1b4f",
-      "enHash": "fd361c3d37e1",
+      "viHash": "703016d7df37",
+      "enHash": "910f031ecb1e",
       "coverHashes": {
         "apps/web/src/components/Editor.tsx": "8124a366be85",
         "apps/web/src/components/EditorOverlay.tsx": "6637611f3304",
@@ -357,7 +357,7 @@
         "apps/web/src/lib/animateFields.ts",
         "packages/render-core/src/parenting.ts"
       ],
-      "uiHash": "bd37470ee03d",
+      "uiHash": "3b573deebc42",
       "viHash": "e3f2cb01ca2c",
       "enHash": "721a162df5c4",
       "coverHashes": {
@@ -370,7 +370,7 @@
         "packages/render-core/src/noteTransition.ts": "1d3201dee71a",
         "locales/en.json#web.motion.": "94c102d691fc",
         "locales/en.json#web.ws.pianoTransition": "6854e00bf28f",
-        "packages/render-core/src/animation.ts": "1fe7e0df84af",
+        "packages/render-core/src/animation.ts": "0bcc938e9a86",
         "locales/en.json#web.anim.": "77fabb513347",
         "apps/web/src/components/KeyframeTimeline.tsx": "82277bf7d57f",
         "apps/web/src/components/AnimationInspector.tsx": "2994e9d6fe01",

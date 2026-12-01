@@ -27,7 +27,7 @@ import { resolveAnimated } from './animation.ts';
 import { FRAME_BUDGET } from '@dawviz/expr';
 import { deltaMatrix, mul, resolveParents, widgetMatrix, type Mat } from './parenting.ts';
 import { cameraAt, cameraMatrix } from './camera.ts';
-import { cssFilter, effectsAt, hasFilter, type EffectValues } from './effects.ts';
+import { cssFilter, effectsAt, hasFilter, type EffectReflect, type EffectValues } from './effects.ts';
 import { activeRange, hasMotion, NEUTRAL_WFX, widgetFxAt, type WidgetFx, type WidgetReveal } from './widgetMotion.ts';
 import { spectrumRenderer } from './spectrum.ts';
 import { particleRenderer, particlesInCanvasSpace } from './particles.ts';
@@ -542,17 +542,19 @@ export function renderFrame(scene0: SceneDocument, derived: Derived, ast: Unifie
     const A = fe.matte && target.scratch?.(0, target.width, target.height), B = A && target.scratch?.(1, target.width, target.height);
     // Hiệu ứng lớp (T-34a): bộ lọc áp cho CẢ lớp một lần khi ghép từ canvas phụ (không áp từng nét). Không có canvas phụ: bộ lọc bỏ qua, lớp vẽ thường.
     const flt = fe.efx && hasFilter(fe.efx) ? cssFilter(fe.efx, scale * (pose ? pose.zoom : 1)) : '';
+    const rf = fe.efx?.reflect && !particlesInCanvasSpace(fe.widget) ? fe.efx.reflect : null;
     if (!fe.matte || !A || !B) {
-      const F = flt && !fe.matte ? target.scratch?.(0, target.width, target.height) : null;
+      const F = (flt || rf) && !fe.matte ? target.scratch?.(0, target.width, target.height) : null;
       if (!F) { drawEntry(g, fe, true); continue; } // không bộ lọc hoặc không có canvas phụ: vẽ như cũ
       const c = F.ctx;
       c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.shadowBlur = 0; c.globalCompositeOperation = 'source-over'; c.filter = 'none';
       c.clearRect(0, 0, target.width, target.height);
       if (cm) c.setTransform(cm[0], cm[1], cm[2], cm[3], cm[4], cm[5]); else c.setTransform(scale, 0, 0, scale, 0, 0);
       drawEntry(c, fe, false);
+      if (rf) drawReflection(F, fe, rf, flt);
       g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
       if (fe.widget.blend && fe.widget.blend !== 'normal') g.globalCompositeOperation = compositeOf(fe.widget.blend);
-      g.filter = flt;
+      g.filter = flt || 'none';
       g.drawImage(F.canvas, 0, 0, target.width, target.height, 0, 0, target.width, target.height);
       g.restore();
       continue;
@@ -576,10 +578,44 @@ export function renderFrame(scene0: SceneDocument, derived: Derived, ast: Unifie
     a.globalCompositeOperation = isInverted(mode) ? 'destination-out' : 'destination-in';
     a.drawImage(B.canvas, 0, 0, target.width, target.height, 0, 0, target.width, target.height);
     a.globalCompositeOperation = 'source-over';
+    if (rf) drawReflection(A, fe, rf, flt);
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
     if (fe.widget.blend && fe.widget.blend !== 'normal') g.globalCompositeOperation = compositeOf(fe.widget.blend);
     if (flt) g.filter = flt;
     g.drawImage(A.canvas, 0, 0, target.width, target.height, 0, 0, target.width, target.height);
+    g.restore();
+  }
+
+  /**
+   * Phản chiếu (0.15.0, T-106): ảnh của cả lớp trong `src` (đã cắt theo khung widget) lật dọc quanh mép dưới của hộp bao widget (sau xoay/cha/camera, tính theo toạ độ điểm ảnh),
+   * mờ dần tuyến tính từ `opacity` về 0 trên `length` × chiều cao widget, rồi ghép lên khung ở canvas phụ 1. Giới hạn: với lớp xoay, mép là mép dưới của hộp bao nên bản lật vẫn
+   * theo trục dọc màn hình (không xoay theo lớp). Không có canvas phụ 1 thì bỏ qua.
+   */
+  function drawReflection(src: ScratchCanvas, { widget, fx, pm }: FrameEntry, r: EffectReflect, flt: string): void {
+    const R = target.scratch?.(1, target.width, target.height); if (!R) return;
+    const L = widget.layout, k = scale * (pose ? pose.zoom : 1);
+    const rot = normalizeAngle(L.rotation) + (fx ? fx.rot : 0), ax = L.anchor.x * L.width, ay = L.anchor.y * L.height;
+    let m: Mat = cm ?? [scale, 0, 0, scale, 0, 0];
+    if (pm) m = mul(m, pm);
+    m = mul(m, fx ? [1, 0, 0, 1, L.x + ax + fx.dx * L.width, L.y + ay + fx.dy * L.height] : [1, 0, 0, 1, L.x + ax, L.y + ay]);
+    const rr = rot * Math.PI / 180; if (rr !== 0) m = mul(m, [Math.cos(rr), Math.sin(rr), -Math.sin(rr), Math.cos(rr), 0, 0]);
+    if (fx) m = mul(m, [fx.sx, 0, 0, fx.sy, 0, 0]);
+    m = mul(m, [1, 0, 0, 1, -ax, -ay]);
+    let yb = -Infinity; for (const [x, y] of [[0, L.height], [L.width, L.height], [0, 0], [L.width, 0]]) yb = Math.max(yb, m[1] * x + m[3] * y + m[5]);
+    if (!Number.isFinite(yb)) return;
+    const y0 = yb + r.gap * k, len = Math.max(1, r.length * L.height * k), c = R.ctx;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.shadowBlur = 0; c.globalCompositeOperation = 'source-over'; c.filter = 'none';
+    c.clearRect(0, 0, target.width, target.height);
+    c.setTransform(1, 0, 0, -1, 0, yb + y0); // y' = yb + y0 − y: điểm cách mép d (phía trên) hiện ở cách mép d + gap (phía dưới)
+    if (flt) c.filter = flt;
+    c.drawImage(src.canvas, 0, 0, target.width, target.height, 0, 0, target.width, target.height);
+    c.filter = 'none'; c.setTransform(1, 0, 0, 1, 0, 0);
+    const gr = c.createLinearGradient(0, y0, 0, y0 + len);
+    gr.addColorStop(0, `rgba(0,0,0,${r.opacity})`); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    c.globalCompositeOperation = 'destination-in'; c.fillStyle = gr; c.fillRect(0, 0, target.width, target.height); c.globalCompositeOperation = 'source-over';
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
+    if (widget.blend && widget.blend !== 'normal') g.globalCompositeOperation = compositeOf(widget.blend);
+    g.drawImage(R.canvas, 0, 0, target.width, target.height, 0, 0, target.width, target.height);
     g.restore();
   }
 
