@@ -141,11 +141,11 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "32523b1debb2",
+      "uiHash": "aa113128f46b",
       "viHash": "3be228c70326",
       "enHash": "2f18fcf365a1",
       "coverHashes": {
-        "apps/web/src/components/Editor.tsx": "f1075ee30858",
+        "apps/web/src/components/Editor.tsx": "4324f2f7ea9e",
         "apps/web/src/components/EditorOverlay.tsx": "6637611f3304",
         "apps/web/src/components/StylePanel.tsx": "2cda7f20ee5a",
         "locales/en.json#web.editor.": "be9a5adb13f9",
@@ -156,7 +156,7 @@
         "apps/web/src/components/TextPanel.tsx": "b34cb7993b1e",
         "locales/en.json#web.text.": "078c1ecc2e8e",
         "apps/web/src/components/WidgetSettings.tsx": "e78887263918",
-        "locales/en.json#web.ws.": "3eb641fcf599",
+        "locales/en.json#web.ws.": "ad4ca8a079fc",
         "apps/web/src/components/TimeSections.tsx": "aa30f2bb1dd2",
         "apps/web/src/components/TimeField.tsx": "4627c46c0bf7",
         "locales/en.json#web.vis.": "97d170e1550e",
@@ -167,7 +167,7 @@
         "locales/en.json#web.page.": "f8c609802e31",
         "apps/web/src/components/Splitter.tsx": "7ae82f8548cb",
         "apps/web/src/components/TimelinePanel.tsx": "04d0f077d57e",
-        "apps/web/src/lib/panelLayout.ts": "70f17adc8664",
+        "apps/web/src/lib/panelLayout.ts": "c03aa538ef07",
         "locales/en.json#web.panel.": "b0c8bed5d17f",
         "locales/en.json#web.section.": "8001c069c069",
         "apps/web/src/components/PanelChrome.tsx": "c223c6acc992",
@@ -238,7 +238,7 @@
         "apps/web/src/components/LayerTimeline.tsx",
         "apps/web/src/components/DrawLayer.tsx"
       ],
-      "uiHash": "486eb856103c",
+      "uiHash": "5abd080d4b66",
       "viHash": "6a77e5d9e89c",
       "enHash": "3c76fe09c67d",
       "coverHashes": {
@@ -246,7 +246,7 @@
         "apps/web/src/lib/undoKeys.ts": "07c2c99f5cf4",
         "apps/web/src/components/EditorOverlay.tsx": "6637611f3304",
         "apps/web/src/lib/numberInput.ts": "8e27c53523c3",
-        "apps/web/src/components/Editor.tsx": "f1075ee30858",
+        "apps/web/src/components/Editor.tsx": "4324f2f7ea9e",
         "apps/web/src/components/KeyframeTimeline.tsx": "82277bf7d57f",
         "apps/web/src/components/Splitter.tsx": "7ae82f8548cb",
         "apps/web/src/components/LayerTimeline.tsx": "b32a4c580ad5",
@@ -296,12 +296,12 @@
         "locales/en.json#web.widget.",
         "locales/en.json#web.tonic."
       ],
-      "uiHash": "d8234c89ade2",
+      "uiHash": "03b8172bb9b0",
       "viHash": "216c8437a483",
       "enHash": "5724e204947a",
       "coverHashes": {
         "apps/web/src/components/WidgetSettings.tsx": "e78887263918",
-        "locales/en.json#web.ws.": "3eb641fcf599",
+        "locales/en.json#web.ws.": "ad4ca8a079fc",
         "locales/en.json#web.widget.": "331b9b16accd",
         "locales/en.json#web.tonic.": "2b1a6b41c82b"
       }
@@ -357,7 +357,7 @@
         "apps/web/src/lib/animateFields.ts",
         "packages/render-core/src/parenting.ts"
       ],
-      "uiHash": "4ca819e01e0c",
+      "uiHash": "4f23c057e480",
       "viHash": "ca5fa9ea2d94",
       "enHash": "8ef7ff6ce243",
       "coverHashes": {
@@ -370,7 +370,7 @@
         "packages/render-core/src/noteTransition.ts": "1d3201dee71a",
         "locales/en.json#web.motion.": "94c102d691fc",
         "locales/en.json#web.ws.pianoTransition": "6854e00bf28f",
-        "packages/render-core/src/animation.ts": "0bcc938e9a86",
+        "packages/render-core/src/animation.ts": "ab9a91bbb698",
         "locales/en.json#web.anim.": "77fabb513347",
         "apps/web/src/components/KeyframeTimeline.tsx": "82277bf7d57f",
         "apps/web/src/components/AnimationInspector.tsx": "2994e9d6fe01",
@@ -384,7 +384,7 @@
         "apps/web/src/components/TimelinePanel.tsx": "04d0f077d57e",
         "locales/en.json#web.graph.": "d68685280d49",
         "apps/web/src/components/DiscreteValue.tsx": "df1fbdcba939",
-        "apps/web/src/lib/animateFields.ts": "e95733d10af6",
+        "apps/web/src/lib/animateFields.ts": "7f6390ffb921",
         "packages/render-core/src/parenting.ts": "bb2d8ca6371a"
       }
     },
