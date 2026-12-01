@@ -11,6 +11,8 @@ import { VideoStyles } from '../src/components/VideoStyles.tsx';
 import { NOTE_PRESETS, PAPER_SCENE } from '../src/lib/videoScenes.ts';
 import { createPlayback } from '../src/lib/playback.ts';
 import { useFlip } from '../src/lib/useFlip.ts';
+import { FrameSizeFields } from '../src/components/FrameSizeFields.tsx';
+import { lockedFrameSize, frameRatioLabel, matchFramePreset, swapFrameSize } from '../src/lib/frameSize.ts';
 import { NumberField } from '../src/components/NumberField.tsx';
 import { StylePanel } from '../src/components/StylePanel.tsx';
 import { TextPanel } from '../src/components/TextPanel.tsx';
@@ -1240,4 +1242,35 @@ describe('Hiệu ứng lớp (T-34a)', () => {
     fireEvent.click(screen.getAllByTestId('effects-reflect').at(-1)!); expect(c2.at(-1)![0]).toBeNull();
   });
   it('trình duyệt không vẽ được bộ lọc: hiện lời báo', () => { mount(undefined, false); expect(screen.getByTestId('effects-unsupported').textContent).toMatch(/(cannot draw blur|không vẽ được làm mờ)/); });
+});
+
+describe('Cỡ khung kiểu After Effects', () => {
+  const mount = (w: number, h: number) => { const calls: [number, number][] = []; wrap(<FrameSizeFields width={w} height={h} onSize={(a, b) => calls.push([a, b])} />); return calls; };
+  it('hàm thuần: tỉ lệ rút gọn, khớp preset, khoá tỉ lệ có làm tròn và kẹp, đổi ngang/dọc', () => {
+    expect(frameRatioLabel(1920, 1080)).toBe('16:9'); expect(frameRatioLabel(1080, 1920)).toBe('9:16'); expect(frameRatioLabel(1366, 768)).toBe('1.78:1');
+    expect(matchFramePreset(1080, 1350)).toBe('portrait45'); expect(matchFramePreset(1000, 1000)).toBe('custom');
+    expect(lockedFrameSize(1920, 1080, 'w', 1280)).toEqual([1280, 720]);
+    expect(lockedFrameSize(1920, 1080, 'h', 541)).toEqual([962, 541]);
+    expect(lockedFrameSize(1920, 1080, 'w', 9000)).toEqual([4096, 2304]);
+    expect(lockedFrameSize(1920, 1080, 'w', 10)).toEqual([456, 257]);
+    expect(swapFrameSize(1920, 1080)).toEqual([1080, 1920]);
+  });
+  it('Preset chọn cỡ có sẵn; cỡ lạ thì hiện Tuỳ chỉnh và tỉ lệ rút gọn', () => {
+    const c = mount(1000, 1000);
+    expect((screen.getByTestId('frame-preset') as HTMLSelectElement).value).toBe('custom');
+    expect(screen.getByTestId('frame-ratio').textContent).toBe('1:1');
+    fireEvent.change(screen.getByTestId('frame-preset'), { target: { value: 'vertical' } });
+    expect(c).toEqual([[1080, 1920]]);
+  });
+  it('Khoá tỉ lệ (mặc định bật): đổi rộng thì cao theo; tắt khoá thì chỉ đổi cạnh đã gõ; mỗi thao tác gọi onSize một lần với cả hai cạnh', () => {
+    const c = mount(1920, 1080);
+    expect((screen.getByTestId('frame-lock') as HTMLInputElement).checked).toBe(true);
+    typeIn(screen.getByTestId('frame-width'), '1280'); expect(new Set(c.map(String))).toEqual(new Set(['1280,720']));
+    fireEvent.click(screen.getByTestId('frame-lock'));
+    typeIn(screen.getByTestId('frame-height'), '1000'); expect(c.at(-1)).toEqual([1920, 1000]);
+  });
+  it('Đổi ngang/dọc hoán rộng và cao trong một lần', () => {
+    const c = mount(1920, 1080);
+    fireEvent.click(screen.getByTestId('frame-swap')); expect(c).toEqual([[1080, 1920]]);
+  });
 });

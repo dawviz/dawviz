@@ -35,6 +35,7 @@ import { createPortal } from 'react-dom';
 import { ConfirmDialog } from './ConfirmDialog.tsx';
 import { useMenuPlacement } from '../lib/useMenuPlacement.ts';
 import { Select } from './Select.tsx';
+import { FrameSizeFields } from './FrameSizeFields.tsx';
 import { checkLayerName } from '../lib/layerName.ts';
 import { MAX_WIDGET_NAME, createWidget, flatCount } from '@dawviz/render-core';
 import { StatusIcon } from './StatusIcon.tsx';
@@ -721,10 +722,8 @@ function Properties({ background, scene, selected, locked, name, advanced, actio
           <p className="min-w-0 text-xs leading-snug text-muted">{ws.map((w) => name(w.id)).join(', ')}</p>
           <button type="button" className="btn-ghost shrink-0 border border-control" onClick={onDeselect} title={i18n.t('web.editor.deselectHint')} data-testid="deselect">{i18n.t('web.editor.deselect')}</button>
         </div>
-        <NumRow label={i18n.t('web.editor.rotateBy')}>
-          <NumberField label={i18n.t('web.editor.rotateBy')} value={0} spec={{ min: -360, max: 360, step: 1 }} disabled={lockedAll}
-            onChange={(d) => { const free = ws.filter((x) => !locked.has(x.id)), out = rotateGroup(free.map((w) => w.layout), d); actions.layouts(Object.fromEntries(free.map((w, i) => [w.id, round(out[i])]))); }} />
-        </NumRow>
+        <RotateBy key={ws.map((w) => w.id).join('|')} label={i18n.t('web.editor.rotateBy')} disabled={lockedAll}
+          onDelta={(d) => { const free = ws.filter((x) => !locked.has(x.id)), out = rotateGroup(free.map((w) => w.layout), d); actions.layouts(Object.fromEntries(free.map((w, i) => [w.id, round(out[i])]))); }} />
         <div className="flex flex-wrap gap-1.5">
           <button type="button" className={btn} onClick={onPrecompose} disabled={lockedAll} title={`${i18n.t('web.layers.precompose')} (Ctrl+G)`} data-testid="props-precompose"><Precomp className="h-3.5 w-3.5" />{i18n.t('web.comp.precomposeBtn')}</button>
           <button type="button" className={btn} onClick={onDuplicate} disabled={lockedAll} title={`${i18n.t('web.editor.duplicate')} (Ctrl+D)`} data-testid="duplicate"><Duplicate className="h-3.5 w-3.5" />{i18n.t('web.editor.duplicate')}</button>
@@ -904,19 +903,24 @@ function Properties({ background, scene, selected, locked, name, advanced, actio
 }
 
 /** Dòng số cùng lưới với SliderField (nhãn | ô 4,5rem | ↺ 1,5rem): các ô của Xoay, Neo và Hình thức thẳng một cột. */
-/** Cỡ khung tuỳ ý (Nâng cao): 9:16 / 1:1 / 16:9 đã có bộ chọn ở đầu khung; mục này cho mọi cỡ khác (4:5, 21:9, 1280×720…). */
+/** Cỡ khung kiểu After Effects (Nâng cao): Cỡ dựng sẵn, Rộng/Cao, Khoá tỉ lệ, Đổi ngang/dọc; bộ chọn 9:16 / 1:1 / 16:9 ở đầu khung vẫn còn. */
 function FrameSection({ n, width, height, onSize }: { n: number; width: number; height: number; onSize(w: number, h: number): void }) {
   const { i18n } = useI18n();
-  const spec = { min: 256, max: 4096, step: 1 };
   return (
     <InspectorSection n={n} id="frame" title={i18n.t('web.editor.frame')}>
-      <NumRow label={i18n.t('web.editor.frameW')}>
-        <NumberField label={i18n.t('web.editor.frameW')} value={width} spec={spec} onChange={(v) => onSize(v, height)} />
-      </NumRow>
-      <NumRow label={i18n.t('web.editor.frameH')}>
-        <NumberField label={i18n.t('web.editor.frameH')} value={height} spec={spec} onChange={(v) => onSize(width, v)} />
-      </NumRow>
+      <FrameSizeFields width={width} height={height} onSize={onSize} />
     </InspectorSection>
+  );
+}
+
+/** Xoay cả nhóm đang chọn: ô hiện tổng góc đã xoay kể từ lúc chọn (không về 0 sau mỗi lần kéo); mỗi thay đổi áp phần chênh lên nhóm. Chọn nhóm khác thì đặt lại về 0. */
+function RotateBy({ label, disabled, onDelta }: { label: string; disabled?: boolean; onDelta(d: number): void }) {
+  const [angle, setAngle] = useState(0);
+  return (
+    <NumRow label={label}>
+      <NumberField label={label} value={angle} spec={{ min: -360, max: 360, step: 1 }} disabled={disabled}
+        onChange={(v) => { const d = v - angle; if (d !== 0) { setAngle(v); onDelta(d); } }} />
+    </NumRow>
   );
 }
 
