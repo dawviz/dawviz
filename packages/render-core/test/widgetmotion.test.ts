@@ -141,3 +141,32 @@ test('shatter (T-18) trong Piano Roll: sau khi nốt tắt có rect xoay (mảnh
   const s = rot('shatter', hit!); assert.deepEqual(s, rot('shatter', hit!)); assert.equal(rot('none', hit!).length, 0);
   assert.ok(s.length <= MAX_SHATTER_SHARDS_PER_FRAME);
 });
+
+test('T-34b: chuyển động thủ tục và vật lý — hữu hạn, liền mạch ở chỗ lặp, tất định, giữ diện tích, vào/ra về trung tính', () => {
+  const mk = (m: object) => ({ enter: null, exit: null, loop: null, ...m }) as never;
+  const loop = (effect: string, a = 1) => mk({ loop: { effect, amount: a, every: 1, unit: 'BEATS' } });
+  for (const e of ['wiggle', 'oscillate', 'shake', 'squash', 'bounce']) {
+    for (const t of [0, 0.1, 0.25, 0.4999]) for (const v of Object.values(widgetFxAt(loop(e), null, t, tempo))) assert.ok(Number.isFinite(v), e);
+    if (e !== 'shake') { // shake là cú giật mỗi vòng nên được phép nhảy ở đầu vòng
+      const a = widgetFxAt(loop(e), null, 0.0001, tempo), b = widgetFxAt(loop(e), null, 0.4999, tempo); // đầu và cuối một vòng gần nhau (liền mạch)
+      for (const k of ['dx', 'dy', 'rot', 'sx', 'sy'] as const) assert.ok(Math.abs(a[k] - b[k]) < 0.05, e + k);
+    }
+    assert.deepEqual(widgetFxAt(loop(e), null, 0.3, tempo), widgetFxAt(loop(e), null, 0.3, tempo)); // tất định
+    assert.deepEqual(widgetFxAt(loop(e, 0), null, 0.3, tempo), { dx: 0, dy: 0, sx: 1, sy: 1, rot: 0, alpha: 1 }, e + ' amount 0 = không đổi');
+  }
+  for (const t of [0.05, 0.13, 0.31, 0.44]) { const f = widgetFxAt(loop('squash'), null, t, tempo); near(f.sx * f.sy, 1); }
+  assert.ok(widgetFxAt(loop('bounce'), null, 0.25, tempo).dy < -0.3 && widgetFxAt(loop('bounce'), null, 0.0001, tempo).dy > -0.01); // lên cao ở giữa, chạm đất ở đầu vòng
+  for (const e of ['bounce-in', 'overshoot', 'spring', 'anticipate']) {
+    const m = mk({ enter: { effect: e, sec: 1, ease: 'linear' }, exit: { effect: e, sec: 1, ease: 'linear' } });
+    const rg = { from: 0, to: 10 };
+    for (const t of [0, 0.2, 0.5, 0.8, 1, 5, 9, 9.3, 9.7, 10]) for (const v of Object.values(widgetFxAt(m, rg, t, tempo))) assert.ok(Number.isFinite(v), e);
+    for (const t of [0, 0.2, 0.5, 0.8, 1, 9, 9.5, 10]) { const f = widgetFxAt(m, rg, t, tempo); assert.ok(f.sx >= 0 && f.sy >= 0 && f.alpha >= 0 && f.alpha <= 1, e); }
+    assert.deepEqual(widgetFxAt(m, rg, 1, tempo), NEUTRAL_WFX); assert.deepEqual(widgetFxAt(m, rg, 5, tempo), NEUTRAL_WFX);
+    const e0 = widgetFxAt(m, rg, 0, tempo), x0 = widgetFxAt(m, rg, 9.9999, tempo); // đầu vào ở điểm ẩn; cuối ra cũng ở điểm ẩn
+    assert.ok(e0.alpha < 1 || e0.sx < 1 || e0.dx !== 0 || e0.dy !== 0, e + ' điểm ẩn'); assert.ok(x0.alpha < 1 || x0.sx < 1 || x0.dx !== 0 || x0.dy !== 0, e + ' điểm ẩn khi ra');
+  }
+  const ov = (t: number) => widgetFxAt(mk({ enter: { effect: 'overshoot', sec: 1, ease: 'linear' } }), { from: 0, to: 10 }, t, tempo).sx;
+  assert.ok(Math.max(...[0.5, 0.6, 0.7, 0.8].map(ov)) > 1, 'overshoot vọt quá 1 rồi về'); // vọt quá
+  const bi = (t: number) => widgetFxAt(mk({ enter: { effect: 'bounce-in', sec: 1, ease: 'linear' } }), { from: 0, to: 10 }, t, tempo).dy;
+  for (let t = 0; t <= 1; t += 0.05) assert.ok(bi(t) <= 1e-9, 'bounce-in không vượt qua vị trí đích'); // chỉ nảy từ trên xuống
+});

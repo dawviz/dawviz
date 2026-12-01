@@ -2051,6 +2051,7 @@ Chuyển động cấp widget (T-34 phần v1.0, CUSTOMIZATION §3): MỌI loạ
 interface WidgetFx
 const NEUTRAL_WFX
 const WIDGET_EFFECTS   // Hiệu ứng vào/ra: giá trị ở ĐIỂM ẨN (đầu hiệu ứng vào, cuối hiệu ứng ra), nội suy về trung tính.
+const WIDGET_SHAPES   // Đường đi riêng của một số hiệu ứng vào/ra: thay easing của người dùng (nảy, vọt quá rồi về, lò xo, lấy đà). V…
 const WIDGET_EFFECT_NAMES
 const LOOP_EFFECT_NAMES   // Chuyển động lặp. `amount` 0..1 là biên độ (nhân với cỡ riêng của từng hiệu ứng).
 type LoopEffect
@@ -4669,4 +4670,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2129 ký hiệu công khai -->
+<!-- 11 thư mục src, 2130 ký hiệu công khai -->

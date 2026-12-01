@@ -3,7 +3,7 @@
 // Thuần và tất định: biến đổi là hàm của (motion, khoảng hiển thị, t, tempo). Không có `motion` thì chuỗi lệnh vẽ giữ NGUYÊN như trước.
 // Dời tính theo phần của rộng/cao widget; tỉ lệ và xoay quanh điểm neo của widget (REQ-GRAPHICS-03).
 import { secToTick } from '@dawviz/parser-core';
-import { parseEase, type EaseFn, type EaseSpec } from './motion.ts';
+import { EASINGS, parseEase, spring, type EaseFn, type EaseSpec } from './motion.ts';
 import type { TempoPoint } from './types.ts';
 import type { WidgetVisibility } from './visibility.ts';
 
@@ -15,10 +15,16 @@ export const WIDGET_EFFECTS: Readonly<Record<string, Partial<WidgetFx>>> = Objec
   fade: { alpha: 0 },
   'slide-from-left': { dx: -0.6, alpha: 0 }, 'slide-from-right': { dx: 0.6, alpha: 0 }, 'slide-from-top': { dy: -0.6, alpha: 0 }, 'slide-from-bottom': { dy: 0.6, alpha: 0 },
   pop: { sx: 0, sy: 0 }, zoom: { sx: 1.6, sy: 1.6, alpha: 0 }, drop: { dy: -1, alpha: 0 }, spin: { rot: -180, sx: 0.3, sy: 0.3, alpha: 0 },
+  // Chuyển động "có vật lý" (T-34b, ANIMATION-CATALOG §9): điểm ẩn như trên, đường đi riêng ở WIDGET_SHAPES.
+  'bounce-in': { dy: -1, alpha: 0 }, overshoot: { sx: 0, sy: 0 }, spring: { sx: 0.3, sy: 0.3, alpha: 0 }, anticipate: { dx: -0.6, alpha: 0 },
+});
+/** Đường đi riêng của một số hiệu ứng vào/ra: thay easing của người dùng (nảy, vọt quá rồi về, lò xo, lấy đà). Vào: `k = hình(x)`; ra: chạy ngược của đường vào. */
+export const WIDGET_SHAPES: Readonly<Record<string, EaseFn>> = Object.freeze({
+  'bounce-in': EASINGS.easeOutBounce, overshoot: EASINGS.easeOutBack, spring: spring({ stiffness: 180, damping: 12 }), anticipate: EASINGS.easeInOutBack,
 });
 export const WIDGET_EFFECT_NAMES: readonly string[] = Object.freeze(Object.keys(WIDGET_EFFECTS));
 /** Chuyển động lặp. `amount` 0..1 là biên độ (nhân với cỡ riêng của từng hiệu ứng). */
-export const LOOP_EFFECT_NAMES = ['breathe', 'float', 'sway', 'pulse', 'blink', 'wobble'] as const;
+export const LOOP_EFFECT_NAMES = ['breathe', 'float', 'sway', 'pulse', 'blink', 'wobble', 'wiggle', 'oscillate', 'shake', 'squash', 'bounce'] as const;
 export type LoopEffect = typeof LOOP_EFFECT_NAMES[number];
 
 export interface MotionPhase { effect: string; sec: number; ease: EaseSpec }
@@ -47,6 +53,9 @@ export function loopPhase(l: MotionLoop, t: number, tempoMap: readonly TempoPoin
   const every = Math.max(0.05, l.every), x = l.unit === 'BEATS' ? secToTick(tempoMap as never, Math.max(0, t)) / 960 / every : Math.max(0, t) / every;
   return x - Math.floor(x);
 }
+/** Nhiễu tất định chu kỳ 1 (hai sin với 3 và 5 chu kỳ, lệch pha theo `seed`), trong [-1, 1]. */
+const noise = (phi: number, seed: number): number => 0.6 * Math.sin(2 * Math.PI * 3 * phi + 1.3 + seed * 2.1) + 0.4 * Math.sin(2 * Math.PI * 5 * phi + 4.1 + seed * 3.7);
+const shapeOf = (effect: string, ease: EaseSpec): EaseFn => WIDGET_SHAPES[effect] ?? easeOf(ease);
 const loopFx = (l: MotionLoop, phi: number): WidgetFx => {
   const a = Math.max(0, Math.min(1, l.amount)), s = Math.sin(2 * Math.PI * phi);
   switch (l.effect) {
@@ -56,6 +65,12 @@ const loopFx = (l: MotionLoop, phi: number): WidgetFx => {
     case 'pulse': { const d = (1 - phi) ** 3; return full({ sx: 1 + a * d, sy: 1 + a * d }); }
     case 'blink': return full({ alpha: phi < 0.5 ? 1 : 1 - Math.min(0.95, a * 3) });
     case 'wobble': return full({ rot: a * 20 * Math.sin(4 * Math.PI * phi), sx: 1 + a * 0.2 * Math.abs(s), sy: 1 - a * 0.2 * Math.abs(s) });
+    // T-34b (§10). Mọi hàm là tổng sin có số chu kỳ nguyên trong một vòng nên liền mạch ở chỗ lặp và tất định (không ngẫu nhiên thật).
+    case 'wiggle': return full({ dx: a * 0.06 * noise(phi, 0), dy: a * 0.06 * noise(phi, 1), rot: a * 8 * noise(phi, 2) });
+    case 'oscillate': return full({ dx: a * 0.15 * s });
+    case 'shake': { const d = (1 - phi) ** 2; return full({ dx: a * 0.07 * d * Math.sin(2 * Math.PI * 8 * phi), dy: a * 0.07 * d * Math.sin(2 * Math.PI * 11 * phi + 1), rot: a * 6 * d * Math.sin(2 * Math.PI * 9 * phi + 2) }); }
+    case 'squash': { const q = a * 0.4 * s; return full({ sx: 1 + q, sy: 1 / (1 + q) }); } // giữ diện tích: sx·sy = 1
+    case 'bounce': { const h = Math.abs(Math.sin(Math.PI * phi)), g = (1 - h) ** 8; return full({ dy: -a * 0.4 * h, sx: 1 + a * 0.25 * g, sy: 1 - a * 0.25 * g }); } // nảy như bóng, bẹp khi chạm
   }
 };
 
@@ -63,11 +78,12 @@ const loopFx = (l: MotionLoop, phi: number): WidgetFx => {
 export function widgetFxAt(m: WidgetMotion, range: { from: number; to: number } | null, t: number, tempoMap: readonly TempoPoint[]): WidgetFx {
   let fx: WidgetFx = { ...NEUTRAL_WFX };
   if (range && m.enter && m.enter.sec > 0 && t < range.from + m.enter.sec) {
-    const hid = full(WIDGET_EFFECTS[m.enter.effect] ?? {}); fx = comb(fx, mix(hid, NEUTRAL_WFX, easeOf(m.enter.ease)(clamp01((t - range.from) / m.enter.sec))));
+    const hid = full(WIDGET_EFFECTS[m.enter.effect] ?? {}); fx = comb(fx, mix(hid, NEUTRAL_WFX, shapeOf(m.enter.effect, m.enter.ease)(clamp01((t - range.from) / m.enter.sec))));
   }
   if (range && m.exit && m.exit.sec > 0 && t > range.to - m.exit.sec) {
-    const hid = full(WIDGET_EFFECTS[m.exit.effect] ?? {}); fx = comb(fx, mix(NEUTRAL_WFX, hid, easeOf(m.exit.ease)(clamp01((t - (range.to - m.exit.sec)) / m.exit.sec))));
+    const hid = full(WIDGET_EFFECTS[m.exit.effect] ?? {}), x = clamp01((t - (range.to - m.exit.sec)) / m.exit.sec), sh = WIDGET_SHAPES[m.exit.effect];
+    fx = comb(fx, mix(NEUTRAL_WFX, hid, sh ? 1 - sh(1 - x) : easeOf(m.exit.ease)(x))); // ra theo hình = chạy ngược đường vào
   }
   if (m.loop) fx = comb(fx, loopFx(m.loop, loopPhase(m.loop, t, tempoMap)));
-  return { ...fx, alpha: clamp01(fx.alpha) };
+  return { ...fx, sx: Math.max(0, fx.sx), sy: Math.max(0, fx.sy), alpha: clamp01(fx.alpha) }; // vọt quá (overshoot) không lật hình
 }
