@@ -967,7 +967,7 @@ function AnchorPicker({ value, disabled, onChange }: { value: { x: number; y: nu
           <button key={i} type="button" role="radio" aria-checked={on} disabled={disabled} tabIndex={on || (cur < 0 && i === 4) ? 0 : -1}
             aria-label={i18n.t(`web.editor.anchorPt.${i}`)} title={i18n.t(`web.editor.anchorPt.${i}`)} onClick={() => onChange(p)} onKeyDown={(e) => key(e, i)}
             className="grid h-6 place-items-center bg-raised transition hover:bg-selection disabled:cursor-not-allowed">
-            <span aria-hidden className={`block rounded-full ${on ? 'h-2 w-2 bg-fg' : 'h-1 w-1 bg-faint'}`} />
+            <span aria-hidden className={`block ${on ? 'h-2 w-2 bg-fg' : 'h-1 w-1 bg-faint'}`} />
           </button>
         );
       })}
