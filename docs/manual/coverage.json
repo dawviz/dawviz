@@ -12,8 +12,8 @@
         "locales/en.json#web.number."
       ],
       "uiHash": "035faf462cf7",
-      "viHash": "755319f77b3d",
-      "enHash": "26766af27aec",
+      "viHash": "cf03a0621adc",
+      "enHash": "e93e88df8365",
       "coverHashes": {
         "apps/web/src/lib/numberInput.ts": "8e27c53523c3",
         "apps/web/src/components/NumberField.tsx": "9f47a24167db",
@@ -400,13 +400,28 @@
         "locales/en.json#web.agent.",
         "plugins/dawviz/skills/dawviz/SKILL.md"
       ],
-      "uiHash": "f8356a288bc1",
+      "uiHash": "cde86086f8d1",
       "viHash": "8afe552ca871",
       "enHash": "d723d6d5c097",
       "coverHashes": {
-        "apps/web/src/lib/agentApi.ts": "7cbf2e90cd92",
+        "apps/web/src/lib/agentApi.ts": "f43c4eea1a1a",
         "locales/en.json#web.agent.": "f45a58e74448",
         "plugins/dawviz/skills/dawviz/SKILL.md": "c3985a77c39a"
+      }
+    },
+    "12-thu-vien": {
+      "vi": "docs/manual/12-thu-vien.md",
+      "en": "docs/manual/en/12-library.md",
+      "covers": [
+        "apps/web/src/components/LibraryPanel.tsx",
+        "locales/en.json#web.library."
+      ],
+      "uiHash": "a011527e373b",
+      "viHash": "688411737e7d",
+      "enHash": "08746e180794",
+      "coverHashes": {
+        "apps/web/src/components/LibraryPanel.tsx": "625836a28058",
+        "locales/en.json#web.library.": "0f765257282e"
       }
     }
   }

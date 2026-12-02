@@ -13,7 +13,7 @@ Available only when the app address has `?agent=1` (a banner says so). Every met
 | `addPreset(json, name?)` | add it to the **Video styles** column (like the + button) and apply it | `status()` |
 | `pickStyle(id)` / `pickPreset(id)` | click a built-in style (`status().styles`) / a saved preset (`status().userPresets`) | `status()` |
 | `seek(t)`, `play()`, `pause()` | playhead (seconds) | |
-| `setTab('preview' \| 'editor' \| 'settings')` | switch tab | |
+| `setTab('preview' \| 'editor' \| 'library' \| 'settings')` | switch tab | |
 | `undo()`, `redo()` | history | `{ canUndo, canRedo, undoLabel }` |
 | `frame(t?, width = 960)` | render the frame at `t` (default: playhead); first waits until sheet music is engraved and the audio spectrum/waveform are analysed, so the picture is never an empty score or flat meters | PNG data URL, so you can look at the result |
 | `exportVideo({ resolution: 720\|1080\|2160, fps: 24\|30\|60, quality: 'low'\|'medium'\|'high', kind: 'video'\|'png', width?, height?, range?: { start, end }, layers?: string[], download = true })` | export without any save dialog; `download` saves it like the **Save file** button. `width` + `height` (both) replace `resolution`: rounded down to even, short side ≥ 128, long side ≤ 4096; a shape different from the frame is centred with background-colour bars. `range` exports only that section (project seconds). `layers` lists root layer ids to include (`getScene().widgets[].id`; a precomp includes its children); default all | `{ name, bytes, ms, mime }`; `name` is `project_WxH_FPSfps[_0m45s-1m45s].ext` |

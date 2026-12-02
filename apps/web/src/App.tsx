@@ -62,6 +62,7 @@ import { projectKey, styleThumbnail } from './lib/thumbnails.ts';
 import { NotationStatusContext, useNotation } from './lib/notation/useNotation.ts';
 import { Facts, InspectorSection } from './components/Inspector.tsx';
 import { PanelLeft, PanelRight } from './components/Icons.tsx';
+import { LibraryPanel } from './components/LibraryPanel.tsx';
 import { PanelCollapse, Rail } from './components/PanelChrome.tsx';
 import { Splitter } from './components/Splitter.tsx';
 import { usePanelLayout, usePanelShortcuts } from './lib/usePanelLayout.ts';
@@ -84,7 +85,7 @@ import { createLatestGate, ParseFailure } from './lib/parserClient.ts';
 import { parseInWorker } from './lib/parseInWorker.ts';
 import { AssetsContext, decodeImage, loadFontBytes, type SessionAsset } from './lib/assetsRuntime.ts';
 import { acceptAsset, type AssetMeta } from './lib/sessionAssets.ts';
-import { BUNDLED_FONTS, DEFAULT_CUSTOM_TRANSITION, type CustomNoteTransition, type ExprIssue } from '@dawviz/render-core';
+import { BUNDLED_FONTS, DEFAULT_CUSTOM_TRANSITION, DEFAULT_NOTE_STYLE, type CustomNoteTransition, type ExprIssue } from '@dawviz/render-core';
 import { NO_DISABLED, exprKey, liveDisabled, recordExprIssues, withoutDisabledExprs, type DisabledExprs } from './lib/exprGuard.ts';
 import { SharePreset } from './components/SharePreset.tsx';
 import { NoteTransitionEditor } from './components/NoteTransitionEditor.tsx';
@@ -96,8 +97,8 @@ import { referencedAssets } from './lib/sessionAssets.ts';
 import { createScratch } from './lib/scratchCanvas.ts';
 
 interface Loaded { name: string; ast: UnifiedProjectAST; warnings: ParseWarning[]; format: string; ms: number }
-type Tab = 'preview' | 'editor' | 'settings';
-const TABS: readonly Tab[] = ['preview', 'editor', 'settings'];
+type Tab = 'preview' | 'editor' | 'library' | 'settings';
+const TABS: readonly Tab[] = ['preview', 'editor', 'library', 'settings'];
 
 /** Bố cục danh sách track mặc định (đích của ↺ ở thanh bố cục). */
 const TRACK_LAYOUT_DEFAULT: TrackLayout = { ...DEFAULT_TRACK_LAYOUT, mode: 'list' };
@@ -1047,6 +1048,11 @@ export function App() {
             layoutRef={edoc.layoutRef} trackLocks={trackLocks} onLockTrack={onLockTrack} trackEdit={trackEdit}
             widgetSections={(w, n, lk) => (w.type === 'PIANO_ROLL' ? [w.id === epiano?.id ? lookSection(n) : null, settingsSection(w, n + (w.id === epiano?.id ? 1 : 0), lk)] : hasWidgetSettings(w.type) ? [settingsSection(w, n, lk), textSection(w, n + 1, lk)] : [textSection(w, n, lk)])}
             transport={loaded ? <Transport playback={playback} duration={playDuration} offsetMs={offsetMs} ast={renderAst} wave={audio && peaks ? { peaks, durationSec: audio.durationSec } : null} /> : undefined} />
+        </div>
+        <div role="tabpanel" id="panel-library" aria-labelledby="tab-library" hidden={tab !== 'library'} className="h-full">
+          <LibraryPanel active={tab === 'library'} ast={loaded?.ast} pkey={pkey} userPresets={userPresets} onUserPresets={setUserPresets}
+            onApply={(id) => { onPickUserPreset(id); setTab('preview'); }}
+            onApplyNoteStyle={(st) => { run((d) => Cmds.patchNoteStyle(d, { ...DEFAULT_NOTE_STYLE, ...st })); setTab('preview'); }} />
         </div>
         <div role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" hidden={tab !== 'settings'} className="h-full overflow-y-auto bg-page">
           <div className="relative mx-auto max-w-3xl border-x border-line bg-surface lg:my-8 lg:border-y" data-testid="settings-sheet">

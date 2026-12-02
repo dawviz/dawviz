@@ -14,7 +14,7 @@ export interface AgentStatus {
   busy: boolean;
   project: { name: string; duration: number; tracks: { id: string; name: string; notes: number }[] } | null;
   audio: { name: string; duration: number } | null;
-  tab: 'preview' | 'editor' | 'settings';
+  tab: 'preview' | 'editor' | 'library' | 'settings';
   t: number; playing: boolean;
   videoStyle: string;
   styles: string[];
