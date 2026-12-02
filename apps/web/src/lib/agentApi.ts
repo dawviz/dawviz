@@ -45,7 +45,8 @@ export interface AgentHost {
   pickPreset(id: string): void;
   seek(t: number): void; play(): void; pause(): void;
   setTab(tab: AgentStatus['tab']): void;
-  undo(): void; redo(): void;
+  /** Hoàn tác/làm lại một bước; trả lịch sử *sau* thao tác (đọc từ store, không từ lần render cũ). */
+  undo(): AgentStatus['history']; redo(): AgentStatus['history'];
   /** Ảnh PNG (data URL) của khung tại `t`, bề rộng `width` px. */
   frame(t: number, width: number): Promise<string>;
   exportVideo(o: ExportOptions): Promise<{ blob: Blob | null; name: string; bytes: number; ms: number }>;
@@ -107,7 +108,7 @@ export function createAgentApi(host: () => AgentHost) {
     seek: async (t: number) => { host().seek(t); return host().status().t; },
     play: async () => { host().play(); }, pause: async () => { host().pause(); },
     setTab: async (tab: AgentStatus['tab']) => { host().setTab(tab); },
-    undo: async () => { host().undo(); return host().status().history; }, redo: async () => { host().redo(); return host().status().history; },
+    undo: async () => host().undo(), redo: async () => host().redo(),
     /** Ảnh PNG của khung tại `t` (giây), data URL; để agent tự nhìn kết quả. */
     frame: async (t?: number, width = 960) => { await new Promise((r) => setTimeout(r, 60)); await waitIdle(); return host().frame(t ?? host().status().t, Math.max(64, Math.min(3840, Math.round(width)))); },
     /**

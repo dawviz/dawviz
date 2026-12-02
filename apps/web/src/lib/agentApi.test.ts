@@ -48,3 +48,16 @@ test('createAgentApi: setScene chỉ áp khi hợp lệ; loadProject chờ phân
   assert.deepEqual(r, { name: 'v.mp4', bytes: 3, ms: 1, mime: 'video/mp4' });
   assert.equal(Buffer.from((await api.lastExport())!.base64, 'base64').toString(), 'abc');
 });
+
+test('createAgentApi: undo/redo trả lịch sử của host sau thao tác (không đọc lại status cũ)', async () => {
+  let pos = 1;
+  const hist = () => ({ canUndo: pos > 0, canRedo: pos < 1, ...(pos > 0 ? { undoLabel: 'x' } : {}) });
+  const host = {
+    status: () => ({ history: { canUndo: true, canRedo: false, undoLabel: 'x' } }) as never, // bản "render cũ": không bao giờ đổi
+    undo: () => { pos = 0; return hist(); },
+    redo: () => { pos = 1; return hist(); },
+  } as unknown as AgentHost;
+  const api = createAgentApi(() => host);
+  assert.deepEqual(await api.undo(), { canUndo: false, canRedo: true });
+  assert.deepEqual(await api.redo(), { canUndo: true, canRedo: false, undoLabel: 'x' });
+});

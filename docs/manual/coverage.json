@@ -400,11 +400,11 @@
         "locales/en.json#web.agent.",
         "plugins/dawviz/skills/dawviz/SKILL.md"
       ],
-      "uiHash": "cde86086f8d1",
+      "uiHash": "8286959048cf",
       "viHash": "8afe552ca871",
       "enHash": "d723d6d5c097",
       "coverHashes": {
-        "apps/web/src/lib/agentApi.ts": "f43c4eea1a1a",
+        "apps/web/src/lib/agentApi.ts": "03c96b8cec5a",
         "locales/en.json#web.agent.": "f45a58e74448",
         "plugins/dawviz/skills/dawviz/SKILL.md": "c3985a77c39a"
       }
