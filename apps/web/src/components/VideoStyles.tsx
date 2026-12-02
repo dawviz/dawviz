@@ -66,7 +66,7 @@ export function VideoStyles({ value, edited, onPick, thumb, presets, headerActio
     return (
       <li key={id} role="none" className="group relative" data-testid={removable ? `user-preset-${id}` : undefined}>
         <button type="button" role="radio" aria-checked={on} tabIndex={radioTab(on, id === first, selected !== undefined)} onClick={pick}
-          className={`relative flex w-full flex-col gap-1.5 py-2 pl-4 pr-3 text-left text-[13px] transition ${on ? 'bg-raised font-medium text-fg' : 'text-muted hover:bg-raised hover:text-fg'}`}>
+          className={`relative flex w-full flex-col gap-1.5 py-2 pl-4 pr-3 text-left text-sm transition ${on ? 'bg-raised font-medium text-fg' : 'text-muted hover:bg-raised hover:text-fg'}`}>
           {on && <span aria-hidden className="absolute inset-y-0 left-0 w-0.5 bg-accent" />}
           {src && <img src={src} alt="" aria-hidden width={thumbW} data-testid={`style-thumb-${id}`} className="block aspect-video w-full border border-line object-cover" />}
           <span className="flex w-full items-baseline justify-between gap-2">

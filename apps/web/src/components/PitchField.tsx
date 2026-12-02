@@ -12,7 +12,7 @@ export function PitchField({ id, label, value, onChange }: { id: string; label: 
     <label className="flex min-w-0 flex-col gap-1">
       <span>{label}</span>
       <NumberField id={id} testId={id} label={label} value={value} spec={SPEC} range={RANGE} format={pitchName} parse={parsePitch} syntaxErrorKey="web.pitch.error"
-        className="text-[13px]" onChange={(v) => { const p = Math.max(0, Math.min(127, Math.round(v))); if (p !== value) onChange(p); }} />
+        className="text-sm" onChange={(v) => { const p = Math.max(0, Math.min(127, Math.round(v))); if (p !== value) onChange(p); }} />
     </label>
   );
 }

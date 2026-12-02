@@ -185,7 +185,7 @@ function TrackHeader({ tr, i, p, expanded, onExpand, focusRef }: { tr: ProjectTr
   const shown = isShown(tr.id, view), hidden = view.hidden.has(tr.id), solo = view.solo.has(tr.id), lk = !!p.locked?.has(tr.id);
   const lockTip = lk ? ` — ${i18n.t('web.track.lockedHint')}` : '';
   const c = p.config[tr.id] ?? DEFAULT_BRIGHTNESS;
-  const nameCls = `min-w-0 flex-1 truncate text-left text-[13px] ${shown ? 'text-fg' : 'text-muted line-through decoration-line-strong/40'}`;
+  const nameCls = `min-w-0 flex-1 truncate text-left text-sm ${shown ? 'text-fg' : 'text-muted line-through decoration-line-strong/40'}`;
   const onKey = (e: KeyboardEvent<HTMLElement>) => {
     if (onExpand && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onExpand(); } else arrowNav(e, focusRef.current);
   };

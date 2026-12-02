@@ -21,7 +21,7 @@ export function DeviceNotice({ show }: { show?: boolean }) {
           <StatusIcon kind="warning" className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
           <div className="min-w-0 flex-1 space-y-1">
             <p className="font-semibold">{i18n.t('web.device.title')}</p>
-            <p className="text-[13px] leading-snug text-muted">{i18n.t('web.device.body')}</p>
+            <p className="text-sm leading-snug text-muted">{i18n.t('web.device.body')}</p>
           </div>
           <button type="button" className="btn-ghost h-6 w-6 shrink-0 justify-center px-0" aria-label={i18n.t('web.device.dismiss')} title={i18n.t('web.device.dismiss')} onClick={close} data-testid="device-notice-close">
             <Close className="h-3.5 w-3.5" />

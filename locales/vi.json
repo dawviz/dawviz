@@ -291,6 +291,8 @@
   "web.exprOff.message": "Đã tắt {count} biểu thức bị lỗi trong phiên này; khung dùng giá trị tĩnh của chúng.",
   "web.exprOff.enable": "Bật lại",
   "web.stage.noTempo": "Không có tempo",
+  "web.backBar": "Lùi một ô nhịp",
+  "web.forwardBar": "Tới một ô nhịp",
   "web.back": "Lùi 5 giây",
   "web.forward": "Tới 5 giây",
   "web.inspector": "Bảng chỉnh",

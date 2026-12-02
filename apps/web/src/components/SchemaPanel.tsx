@@ -31,9 +31,9 @@ export function SchemaPanel({ schemas, busy, onAdd, onRemove }: { schemas: { nam
   return (
     <section className="space-y-2 rounded border border-warning/60 bg-warning/10 px-4 py-3 text-sm text-fg" role="region" aria-label={i18n.t('web.schema.title')} data-testid="schema-panel">
       <h2 className="text-[15px] font-semibold">{i18n.t('web.schema.title')}</h2>
-      <p className="text-[13px] text-muted">{i18n.t('web.schema.need')}</p>
+      <p className="text-sm text-muted">{i18n.t('web.schema.need')}</p>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className="field px-3 py-1.5 text-[13px] font-semibold" disabled={busy} onClick={() => ref.current?.click()} data-testid="schema-load">{i18n.t('web.schema.load')}</button>
+        <button type="button" className="field px-3 py-1.5 text-sm font-semibold" disabled={busy} onClick={() => ref.current?.click()} data-testid="schema-load">{i18n.t('web.schema.load')}</button>
         <input ref={ref} type="file" accept=".json,application/json" hidden onChange={(e) => void pick(e.target.files?.[0])} data-testid="schema-input" />
       </div>
       {schemas.length > 0 && <ul className="space-y-1 text-xs">{schemas.map((s, i) => (

@@ -530,7 +530,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
             <p id="editor-keys" className="sr-only">{i18n.t(advanced ? 'web.editor.keysAdv' : 'web.editor.keys')}</p>
           </div>
         ) : (
-          <p className="flex h-full min-h-32 items-center justify-center px-4 text-center text-[13px] text-muted" data-testid="editor-empty">{i18n.t('web.editor.empty')}</p>
+          <p className="flex h-full min-h-32 items-center justify-center px-4 text-center text-sm text-muted" data-testid="editor-empty">{i18n.t('web.editor.empty')}</p>
         )}
       </div>
 
@@ -600,7 +600,7 @@ function LayerNameInput({ initial, label, onCommit, onCancel }: { initial: strin
   const done = useRef(false);
   const finish = (ok: boolean) => { if (done.current) return; done.current = true; if (ok) onCommit(v); else onCancel(); };
   return (
-    <input autoFocus aria-label={label} value={v} maxLength={MAX_WIDGET_NAME * 2} data-testid="layer-name-input" className="min-w-0 flex-1 border border-control bg-raised px-1.5 py-1 text-[13px] text-fg"
+    <input autoFocus aria-label={label} value={v} maxLength={MAX_WIDGET_NAME * 2} data-testid="layer-name-input" className="min-w-0 flex-1 border border-control bg-raised px-1.5 py-1 text-sm text-fg"
       onFocus={(e) => e.currentTarget.select()} onChange={(e) => setV(e.target.value)} onBlur={() => finish(true)}
       onKeyDown={(e) => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); finish(true); } else if (e.key === 'Escape') { e.preventDefault(); finish(false); } }} />
   );
@@ -689,7 +689,7 @@ function Properties({ background, scene, selected, locked, name, advanced, actio
     <InspectorSection n={n} id="snapping" title={i18n.t('web.editor.snapping')}>
       <TickField strong label={i18n.t('web.editor.guides')} checked={scene.canvas.snapping.smartGuidesEnabled} onChange={(v) => actions.snapping({ smartGuidesEnabled: v })} reference={SNAP_DEFAULT.smartGuidesEnabled} disabled={lockedAll} />
       <TickField strong label={i18n.t('web.editor.grid')} checked={scene.canvas.snapping.gridEnabled} onChange={(v) => actions.snapping({ gridEnabled: v })} reference={SNAP_DEFAULT.gridEnabled} disabled={lockedAll} />
-      <div className="flex items-center justify-between gap-2 text-[13px] text-fg">
+      <div className="flex items-center justify-between gap-2 text-sm text-fg">
         <span>{i18n.t('web.editor.gridSize')}</span>
         <span className="flex items-center gap-2">
           <div className="seg" role="radiogroup" aria-label={i18n.t('web.editor.gridSize')}>

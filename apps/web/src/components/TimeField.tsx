@@ -22,6 +22,6 @@ export function TimeField({ id, label, value, onChange, emptyText, min = 0, max 
     <input id={id} type="text" inputMode="decimal" autoComplete="off" spellCheck={false} aria-label={label} value={text} placeholder={emptyText} aria-invalid={bad || undefined} data-testid={id} disabled={disabled}
       onChange={(e) => { setText(e.target.value); setBad(false); }} onBlur={commit}
       onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } else if (e.key === 'Escape') { setText(shown); setBad(false); } }}
-      className={`w-full min-w-0 rounded border border-control bg-raised px-2 py-1 text-right text-[13px] tabular-nums text-fg disabled:cursor-not-allowed disabled:opacity-60 ${className}`} />
+      className={`w-full min-w-0 rounded border border-control bg-raised px-2 py-1 text-right text-sm tabular-nums text-fg disabled:cursor-not-allowed disabled:opacity-60 ${className}`} />
   );
 }

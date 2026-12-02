@@ -15,12 +15,14 @@ Thanh phát nằm dưới khung xem trước.
 | Nút | Việc |
 |---|---|
 | ⏮ | Về đầu bài (phím Home) |
-| « / » | Lùi hoặc tới 5 giây |
+| « / » | Lùi hoặc tới một ô nhịp (dự án không có ô nhịp thì 5 giây) |
 | ▶ | Phát hoặc tạm dừng (phím Space) |
+| ⟳ | Bật hoặc tắt phát lặp; khi bật, nút đổi màu ngược và có chấm nhỏ ở góc |
 | Thanh tua | Kéo hoặc bấm để nhảy tới chỗ khác |
-| ⟳ | Bật hoặc tắt phát lặp |
 
-Bên trái thanh tua là vị trí hiện tại, bên phải là độ dài bài. Nhấp vào vị trí hiện tại để gõ một thời điểm (`1:30`, `90.5`, `1:02:03`, hay `+=10` để tới 10 giây sau vị trí hiện tại) rồi nhấn Enter: vạch phát nhảy tới đó (cả ở thẻ Chỉnh sửa và Timeline). Esc để thôi; gõ sai hoặc quá độ dài bài thì ô viền đỏ và vạch phát đứng yên. Khi khung hẹp (ví dụ khung dọc 9:16) thanh phát chia hai hàng: hàng trên là các nút và nút lặp, hàng dưới là vị trí hiện tại, thanh tua và độ dài bài. Khung còn hẹp hơn nữa thì độ dài bài xuống thêm một dòng, nằm dưới thanh tua ở bên phải.
+Cạnh các nút là vị trí nhạc (ô nhịp, phách, phần tư phách, ví dụ `036.2.1`), rồi vị trí hiện tại và độ dài bài. Nhấp vào vị trí hiện tại để gõ một thời điểm (`1:30`, `90.5`, `1:02:03`, hay `+=10` để tới 10 giây sau vị trí hiện tại) rồi nhấn Enter: vạch phát nhảy tới đó (cả ở thẻ Chỉnh sửa và Timeline). Esc để thôi; gõ sai hoặc quá độ dài bài thì ô viền đỏ và vạch phát đứng yên.
+
+Thanh tua vẽ nốt của cả bài thành các vạch mảnh: chỗ vạch dày là chỗ nhiều nốt. Phần đã phát đổi sang màu nhấn. Nếu dự án có marker (đoạn bài), tên đoạn hiện dưới thanh tua. Khi khung hẹp (ví dụ khung dọc 9:16), vị trí hiện tại và độ dài bài xuống hàng dưới các nút.
 
 ## Phong cách video
 

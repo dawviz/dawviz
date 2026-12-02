@@ -45,7 +45,7 @@ export function FileDrop({ onPick, busy, compact = false, slim = false, onSample
   if (compact) {
     return (
       <div {...handlers} title={i18n.t('web.drop.title')}
-        className={`flex cursor-pointer items-center gap-2 rounded border px-3 py-1.5 text-[13px] transition ${over ? 'border-accent bg-accent/15 text-fg' : 'border-control bg-raised text-fg hover:border-line-strong'}`}>
+        className={`btn cursor-pointer ${over ? 'border-accent bg-accent/15' : ''}`}>
         <UploadIcon className={`h-4 w-4 ${busy ? 'motion-safe:animate-pulse text-accent' : 'text-muted'}`} />
         <span className="whitespace-nowrap">{busy ? i18n.t('web.drop.busy') : i18n.t('web.open')}</span>
         {fileInput}
@@ -56,7 +56,7 @@ export function FileDrop({ onPick, busy, compact = false, slim = false, onSample
   if (slim) {
     return (
       <div {...handlers} data-testid="file-drop"
-        className={`flex cursor-pointer items-center justify-center gap-2 border border-dashed px-4 py-3 text-[13px] transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus ${over ? 'border-accent bg-accent/10 text-fg' : 'border-control bg-surface text-muted hover:border-line-strong hover:text-fg'}`}>
+        className={`flex cursor-pointer items-center justify-center gap-2 border border-dashed px-4 py-3 text-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus ${over ? 'border-accent bg-accent/10 text-fg' : 'border-control bg-surface text-muted hover:border-line-strong hover:text-fg'}`}>
         <UploadIcon className={`h-4 w-4 ${busy ? 'motion-safe:animate-pulse' : ''}`} />
         <span>{busy ? i18n.t('web.drop.busy') : i18n.t('web.drop.again')}</span>
         {fileInput}
@@ -89,7 +89,7 @@ export function FileDrop({ onPick, busy, compact = false, slim = false, onSample
         <p className="pt-3 text-center text-sm text-muted">
           {i18n.t('web.sample.or')}{' '}
           <button type="button" disabled={busy} onClick={onSample} data-testid="sample-open"
-            className="rounded border border-accent px-3 py-1 text-[13px] font-medium text-accent disabled:cursor-not-allowed disabled:opacity-60">{i18n.t('web.sample.open')}</button>
+            className="rounded border border-accent px-3 py-1 text-sm font-medium text-accent disabled:cursor-not-allowed disabled:opacity-60">{i18n.t('web.sample.open')}</button>
         </p>
       )}
     </div>

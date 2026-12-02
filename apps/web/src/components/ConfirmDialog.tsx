@@ -20,13 +20,13 @@ export function ConfirmDialog({ title, message, confirmLabel, cancelLabel, onCon
     if (e.shiftKey && at === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && at === last) { e.preventDefault(); first.focus(); }
   };
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" data-testid={testId} onKeyDown={keys}>
-      <div ref={box} role="alertdialog" aria-modal="true" aria-labelledby={`${testId}-title`} aria-describedby={`${testId}-msg`} className="w-full max-w-sm space-y-3 rounded border border-line bg-surface p-5 text-fg">
-        <h2 id={`${testId}-title`} className="text-[16px] font-semibold">{title}</h2>
-        <p id={`${testId}-msg`} className="text-[13px] leading-snug text-muted">{message}</p>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-page/60 p-4" data-testid={testId} onKeyDown={keys}>
+      <div ref={box} role="alertdialog" aria-modal="true" aria-labelledby={`${testId}-title`} aria-describedby={`${testId}-msg`} className="w-full max-w-sm space-y-3 border border-line-strong bg-page p-5 text-fg">
+        <h2 id={`${testId}-title`} className="text-[13px] font-bold">{title}</h2>
+        <p id={`${testId}-msg`} className="text-sm leading-snug text-muted">{message}</p>
         <div className="flex justify-end gap-2 pt-1">
-          <button ref={cancel} type="button" className="flex min-h-[var(--hit)] items-center rounded border border-control bg-raised px-3 text-xs font-medium text-fg transition hover:border-line-strong" onClick={onCancel} data-testid={`${testId}-cancel`}>{cancelLabel}</button>
-          <button type="button" className="flex min-h-[var(--hit)] items-center rounded border border-accent bg-accent px-3 text-xs font-semibold text-on-accent transition hover:ring-2 hover:ring-line-strong" onClick={onConfirm} data-testid={`${testId}-ok`}>{confirmLabel}</button>
+          <button ref={cancel} type="button" className="btn" onClick={onCancel} data-testid={`${testId}-cancel`}>{cancelLabel}</button>
+          <button type="button" className="btn btn-primary" onClick={onConfirm} data-testid={`${testId}-ok`}>{confirmLabel}</button>
         </div>
       </div>
     </div>
