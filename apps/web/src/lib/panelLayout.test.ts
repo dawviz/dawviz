@@ -44,11 +44,11 @@ test('resolveLayout: cửa sổ hẹp thu cột lớn hơn trước, sân khấu
   assert.equal(resolveLayout(l, { width: 1600, height: 900 }, true).props, 500, 'cửa sổ đủ rộng: giữ cỡ đã lưu');
 });
 
-test('profile preview: cột Phong cách video mặc định 168 px, giới hạn riêng; inspector 320 px', () => {
+test('profile preview: cột Phong cách video mặc định 240 px (Datamatics), giới hạn riêng; inspector 320 px', () => {
   const pf = PROFILES.preview, l = parseLayout(null, pf);
-  assert.equal(l.size.layers, 168); assert.equal(l.size.props, 320);
+  assert.equal(l.size.layers, 240); assert.equal(l.size.props, 320);
   assert.equal(setSize(l, 'layers', 1000, pf).size.layers, pf.limits.layers[1]);
-  assert.equal(resetSize(setSize(l, 'layers', 300, pf), 'layers', pf).size.layers, 168);
+  assert.equal(resetSize(setSize(l, 'layers', 300, pf), 'layers', pf).size.layers, 240);
   assert.equal(parseLayout({ size: { layers: 50 } }, pf).size.layers, pf.limits.layers[0]);
 });
 

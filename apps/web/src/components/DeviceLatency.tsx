@@ -10,7 +10,7 @@ import { ResetButton } from './Inspector.tsx';
 import { Select } from './Select.tsx';
 import { StatusIcon } from './StatusIcon.tsx';
 
-const btn = 'btn-ghost border border-control';
+const btn = 'btn';
 const browserDeps = {
   createContext: () => { try { return new AudioContext({ sampleRate: 48_000, latencyHint: 'interactive' }) as never; } catch { return new AudioContext() as never; } },
   now: () => performance.now(),
@@ -112,7 +112,7 @@ export function DeviceLatency({ prefs, onChange, makeCalibration = () => createC
         <button type="button" className={btn} onClick={start} disabled={running} data-testid="latency-start">{i18n.t('web.latency.measure')}</button>
         {active && <button type="button" className={btn} onClick={download} disabled={running} data-testid="device-download">{i18n.t('web.latency.export')}</button>}
         <button type="button" className={btn} onClick={() => file.current?.click()} disabled={running} data-testid="device-import">{i18n.t('web.latency.import')}</button>
-        {active && <button type="button" className="btn-ghost" onClick={() => onChange(removeProfile(prefs, active.id))} disabled={running} data-testid="device-delete">{i18n.t('web.latency.delete')}</button>}
+        {active && <button type="button" className="btn" onClick={() => onChange(removeProfile(prefs, active.id))} disabled={running} data-testid="device-delete">{i18n.t('web.latency.delete')}</button>}
         <input ref={file} type="file" accept=".json,application/json" hidden data-testid="device-file" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void onImport(f); }} />
       </div>
 

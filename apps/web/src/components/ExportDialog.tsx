@@ -291,7 +291,7 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
             <div className="seg w-full" role="radiogroup" aria-label={i18n.t('web.export.kind')} onKeyDown={radioKeys} data-testid="export-kind">
               {(['video', 'png'] as const).map((k) => <button key={k} type="button" role="radio" aria-checked={kind === k} tabIndex={kind === k ? 0 : -1} className="seg-btn flex-1" onClick={() => setKind(k)} data-testid={`export-kind-${k}`}>{i18n.t(`web.export.kind.${k}`)}</button>)}
             </div>
-            <div className="grid grid-cols-[7rem_1fr] items-center gap-2 text-sm">
+            <div className="grid grid-cols-[9rem_1fr] items-center gap-2 text-sm">
               <label htmlFor="exp-size" className="text-muted">{i18n.t('web.export.size')}</label>
               <Select id="exp-size" value={cls} onChange={(e) => { const v = e.target.value; if (v === 'custom') { setCustom({ w: size.width, h: size.height }); setCls('custom'); } else setCls(Number(v) as ResolutionClass); }}>
                 {CLASSES.map((c) => <option key={c} value={c}>{CLASS_LABEL[c]}</option>)}
@@ -374,7 +374,7 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
               </details>
             )}
             {kind === 'video' && advanced && support !== 'checking' && effSel && (
-              <div className="grid grid-cols-[7rem_1fr] items-center gap-2 text-sm" data-testid="export-format-pickers">
+              <div className="grid grid-cols-[9rem_1fr] items-center gap-2 text-sm" data-testid="export-format-pickers">
                 <label htmlFor="exp-container" className="text-muted">{i18n.t('web.export.container')}</label>
                 <Select id="exp-container" value={effSel.container} onChange={(e) => setSel({ ...effSel, container: e.target.value as ContainerId })}>
                   {usableContainers(support).map((c) => <option key={c} value={c}>{CONTAINER_LABEL[c]}</option>)}

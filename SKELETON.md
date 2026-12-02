@@ -2944,7 +2944,7 @@ Cột "Video styles" / "Phong cách video" (UI-DIRECTION 5.3): chọn phong các
 re-export { VIDEO_STYLES, videoStyleBase }
 function isEdited(id: string, base: NoteStyle): boolean   // Kiểu nốt hiện tại còn đúng như phong cách đã chọn không (để hiện "đã chỉnh").
 interface UserPresets   // Cột phong cách + preset của người dùng. Mỗi ô (dựng sẵn hay của người dùng) giữ bản chỉnh dở của riêng nó khi…
-function VideoStyles({ value, edited, onPick, thumb, presets, headerAction }: { value: string; edited: boolean; onPick(id: string): void; thumb?(id: string): string | undefined; presets?: UserPresets; /** Nút ở cuối hàng tiêu đề (vd. thu gọn cột). */ headerAction?: ReactNode })   // `edited`: ô đang chọn đã được chỉnh so với bản gốc.
+function VideoStyles({ value, edited, onPick, thumb, presets, headerAction, onOpenLibrary }: { value: string; edited: boolean; onPick(id: string): void; thumb?(id: string): string | undefined; presets?: UserPresets; /** Nút ở cuối hàng tiêu đề (vd. thu gọn cột). */ headerAction?: ReactNode; /** Lối "Xem thêm trong Thư viện →" (UI-DIRECTION 8.5). */ onOpenLibrary?(): void })   // `edited`: ô đang chọn đã được chỉnh so với bản gốc.
 ```
 
 #### `apps/web/src/components/WidgetSettings.tsx`

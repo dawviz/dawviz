@@ -934,7 +934,7 @@ export function App() {
             <Rail side="left" label={i18n.t('web.styles.title')} title={pvHint(i18n.t('web.styles.title'), false, 'Ctrl+B')} onOpen={() => pv.setOpen('layers', true)} testId="rail-styles" />
           ) : <>
             <aside id="preview-styles" className="relative h-full min-h-0 overflow-y-auto border-b border-line bg-surface max-lg:max-h-60 lg:border-b-0 lg:border-r">
-              <VideoStyles value={doc.videoStyle} edited={tileEdited} onPick={pickVideoStyle} thumb={(id) => thumbs[id]}
+              <VideoStyles value={doc.videoStyle} edited={tileEdited} onPick={pickVideoStyle} thumb={(id) => thumbs[id]} onOpenLibrary={() => setTab('library')}
                 headerAction={<PanelCollapse label={pvHint(i18n.t('web.styles.title'), true, 'Ctrl+B')} icon={<PanelLeft className="h-3.5 w-3.5" />} onClick={() => pv.setOpen('layers', false)} testId="collapse-styles" />}
                 presets={{ items: userPresets.map(({ id, name }) => ({ id, name })), active: userActiveId, dirty: Object.keys(working).filter((k) => k !== tileId), onPick: onPickUserPreset, onAddFile: (f) => void onOpenPreset(f),
                   onDownload: onDownloadTile, onDuplicate, onRevert, onDelete: onDeleteUserPreset, problems: [], status: presetOpened ? i18n.t('web.preset.opened', { name: presetOpened }) : presetStatus ?? undefined,
@@ -1055,7 +1055,7 @@ export function App() {
             onApplyNoteStyle={(st) => { run((d) => Cmds.patchNoteStyle(d, { ...DEFAULT_NOTE_STYLE, ...st })); setTab('preview'); }} />
         </div>
         <div role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" hidden={tab !== 'settings'} className="h-full overflow-y-auto bg-page">
-          <div className="relative mx-auto max-w-3xl border-x border-line bg-surface lg:my-8 lg:border-y" data-testid="settings-sheet">
+          <div className="relative mx-auto max-w-3xl lg:my-8" data-testid="settings-sheet">
             {/* Cùng ngôn ngữ "bản in thử" với khung video: dấu cắt ở bốn góc tờ cài đặt, ngoài nội dung. */}
             {ui.proofFrame && <span aria-hidden className="max-lg:hidden"><Crop className="-left-5 -top-5" /><Crop className="-right-5 -top-5 -scale-x-100" /><Crop className="-bottom-5 -left-5 -scale-y-100" /><Crop className="-bottom-5 -right-5 -scale-100" /></span>}
             <InspectorSection n={1} id="appearance" title={i18n.t('web.settings.appearance')}>

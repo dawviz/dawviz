@@ -16,7 +16,7 @@ export function SharePreset({ onShare, defaultName, kind }: { onShare(info: Pres
   const [name, setName] = useState(defaultName), [author, setAuthor] = useState(() => { try { return localStorage.getItem(AUTHOR_KEY) ?? ''; } catch { return ''; } });
   const [license, setLicense] = useState('CC-BY-4.0'), [description, setDescription] = useState(''), [preview, setPreview] = useState(true);
   const field = 'field w-full text-xs';
-  if (!open) return <button type="button" className="btn w-full justify-center" onClick={() => { setName(defaultName); setErr(null); setOpen(true); }} data-testid={tid('preset-share')}>{i18n.t('web.share.open')}</button>;
+  if (!open) return <button type="button" className="btn btn-block" onClick={() => { setName(defaultName); setErr(null); setOpen(true); }} data-testid={tid('preset-share')}>{i18n.t('web.share.open')}</button>;
   const submit = async () => {
     if (!name.trim() || !author.trim()) { setErr('missing'); return; }
     setBusy(true); setErr(null);

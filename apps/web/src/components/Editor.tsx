@@ -731,7 +731,7 @@ function Properties({ background, scene, selected, locked, name, advanced, actio
       <InspectorSection n={1} id="selection" title={i18n.t('web.editor.selectedMany', { n: ws.length })}>
         <div className="flex items-start justify-between gap-2">
           <p className="min-w-0 text-xs leading-snug text-muted">{ws.map((w) => name(w.id)).join(', ')}</p>
-          <button type="button" className="btn-ghost shrink-0 border border-control" onClick={onDeselect} title={i18n.t('web.editor.deselectHint')} data-testid="deselect">{i18n.t('web.editor.deselect')}</button>
+          <button type="button" className="btn shrink-0" onClick={onDeselect} title={i18n.t('web.editor.deselectHint')} data-testid="deselect">{i18n.t('web.editor.deselect')}</button>
         </div>
         <RotateBy key={ws.map((w) => w.id).join('|')} label={i18n.t('web.editor.rotateBy')} disabled={lockedAll}
           onDelta={(d) => { const free = ws.filter((x) => !locked.has(x.id)), out = rotateGroup(free.map((w) => w.layout), d); actions.layouts(Object.fromEntries(free.map((w, i) => [w.id, round(out[i])]))); }} />
@@ -771,10 +771,9 @@ function Properties({ background, scene, selected, locked, name, advanced, actio
       {/* Tên widget đang chọn đứng riêng ở đầu bảng; mục 01 là "Vị trí và kích thước" như các mục khác. */}
       <header className="flex items-start justify-between gap-2 border-b border-line px-4 py-3" data-testid="editor-selected">
         <div className="min-w-0">
-          <p className="text-xs text-muted">{i18n.t('web.editor.selectedLabel')}</p>
-          <h2 className="truncate text-[17px] font-semibold text-fg" title={name(w.id)}>{name(w.id)}</h2>
+          <h2 className="truncate text-[15px] font-bold text-fg" title={name(w.id)}><span className="sr-only">{i18n.t('web.editor.selectedLabel')}: </span>{name(w.id)}</h2>
         </div>
-        <button type="button" className="btn-ghost shrink-0 border border-control" onClick={onDeselect} title={i18n.t('web.editor.deselectHint')} data-testid="deselect">{i18n.t('web.editor.deselect')}</button>
+        <button type="button" className="btn shrink-0" onClick={onDeselect} title={i18n.t('web.editor.deselectHint')} data-testid="deselect">{i18n.t('web.editor.deselect')}</button>
       </header>
       {!hasCanvasFrame(w) && <p className="border-b border-line px-4 py-2 text-xs leading-snug text-muted" data-testid="frame-hidden-note">{i18n.t('web.editor.frameHidden')}</p>}
       {/* Lối vào tầng 2 (keyframe) hoặc vào precomp, cùng việc với nhấp đúp thanh trên timeline. */}

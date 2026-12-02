@@ -84,7 +84,7 @@ export function Stage({ scene, derived, ast, playback, styleName, proof, width, 
         <span className="min-w-0 truncate" title={`${frameInfo(i18n, w, h, aspectRatio)} · ${i18n.t('web.stage.style', { name: styleName })}`}>{frameInfo(i18n, w, h, aspectRatio)}<span aria-hidden> · </span>{styleName}</span>
         {onAspect && <AspectSwitch value={aspectRatio} onChange={onAspect} />}
       </div>
-      <figure aria-label={i18n.t('web.stage')} className="relative outline outline-1 outline-line" style={{ gridColumn: 1, gridRow: 2 }}>
+      <figure aria-label={i18n.t('web.stage')} className="relative outline outline-1 outline-line-strong" style={{ gridColumn: 1, gridRow: 2 }}>
         {/* Dấu cắt nằm ngoài mép khung, cách 4 px, như trên tờ in thử. */}
         <Crop className="-left-5 -top-5" /><Crop className="-right-5 -top-5 -scale-x-100" />
         <Crop className="-bottom-5 -left-5 -scale-y-100" /><Crop className="-bottom-5 -right-5 -scale-100" />

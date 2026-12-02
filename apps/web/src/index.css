@@ -90,10 +90,11 @@
   * { scrollbar-color: rgb(var(--line-control)) transparent; }
 
   /* Điều khiển gốc của trình duyệt vẽ lại theo token (ô đánh dấu, ô chọn, thanh trượt). */
-  input[type='checkbox'], input[type='radio'] { accent-color: rgb(var(--accent)); }
+  /* Ô đánh dấu tô mực, không màu nhấn (Datamatics: màu nhấn chỉ cho thẻ đang mở, vạch chọn, keyframe chọn, vạch phát, phần đã phát). */
+  input[type='checkbox'], input[type='radio'] { accent-color: rgb(var(--text)); }
 
   /* Mũi tên ô chọn vẽ ở .select-wrap (components/Select.tsx) bằng mask + currentColor để theo theme. */
-  select { appearance: none; padding-right: 1.5rem !important; cursor: pointer; }
+  select { appearance: none; padding-right: 1.5rem !important; padding-left: 0.5rem; min-height: 1.75rem; cursor: pointer; }
   select:hover { border-color: rgb(var(--line-strong)); }
 
   /* Thanh trượt kiểu fader phẳng: phần đã chọn = scrub-played, phần còn lại = scrub-rest. Màu nhấn để dành cho trạng thái bật. */
@@ -145,6 +146,8 @@
   .seg-btn[aria-checked='true']:hover { @apply bg-fg font-bold text-page; }
   /* Nút thường (viền mực 60 %) và nút chính nền mực đặc (Xuất video, D-82). Hover: viền mực đậm; không làm nhạt. */
   .btn { @apply inline-flex h-7 items-center gap-1.5 whitespace-nowrap border border-control px-2.5 text-xs text-fg transition-none hover:border-line-strong disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-control; }
+  /* Nút cả bề rộng trong cột hẹp (cột Phong cách video): được xuống dòng thay vì tràn (chuỗi tiếng Việt dài). */
+  .btn-block { @apply h-auto min-h-7 w-full justify-center whitespace-normal py-1 text-center; }
   .btn-primary { @apply border-fg bg-fg font-bold text-page hover:ring-1 hover:ring-line-strong hover:ring-offset-2 hover:ring-offset-page disabled:border-control disabled:bg-transparent disabled:font-normal disabled:text-fg disabled:hover:ring-0; }
   .tog[aria-pressed='true']:hover { @apply bg-selection font-semibold text-fg ring-1 ring-line-strong; }
   /* Nút bật/tắt dạng biểu tượng: bật = biểu tượng màu nhấn + nền selection + chấm nhỏ dưới biểu tượng (không chỉ dựa vào màu). */

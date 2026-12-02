@@ -10,7 +10,7 @@ import { useI18n } from '../i18n/I18nProvider.tsx';
 import { radioKeys, radioTab } from '../lib/a11y.ts';
 import { VIDEO_STYLES, videoStyleBase } from '../lib/videoScenes.ts';
 import { Notices } from './Notices.tsx';
-import { Close, Download, Duplicate, Trash } from './Icons.tsx';
+import { Close, Download, Duplicate, Plus, Trash } from './Icons.tsx';
 import type { Problem } from '../lib/problems.ts';
 
 export { VIDEO_STYLES, videoStyleBase };
@@ -55,7 +55,7 @@ export interface UserPresets {
 }
 const act = 'flex h-6 w-6 items-center justify-center border border-control bg-page text-fg hover:border-line-strong';
 /** `edited`: ô đang chọn đã được chỉnh so với bản gốc. */
-export function VideoStyles({ value, edited, onPick, thumb, presets, headerAction }: { value: string; edited: boolean; onPick(id: string): void; thumb?(id: string): string | undefined; presets?: UserPresets; /** Nút ở cuối hàng tiêu đề (vd. thu gọn cột). */ headerAction?: ReactNode }) {
+export function VideoStyles({ value, edited, onPick, thumb, presets, headerAction, onOpenLibrary }: { value: string; edited: boolean; onPick(id: string): void; thumb?(id: string): string | undefined; presets?: UserPresets; /** Nút ở cuối hàng tiêu đề (vd. thu gọn cột). */ headerAction?: ReactNode; /** Lối "Xem thêm trong Thư viện →" (UI-DIRECTION 8.5). */ onOpenLibrary?(): void }) {
   const { i18n } = useI18n();
   const input = useRef<HTMLInputElement>(null);
   const users = presets?.items ?? [];
@@ -96,11 +96,16 @@ export function VideoStyles({ value, edited, onPick, thumb, presets, headerActio
         {VIDEO_STYLES.map((id) => tile(id, i18n.t(`web.style.video.${id}`), () => onPick(id), id === selected, id === selected ? edited : dirty.has(id), false))}
         {users.map((u) => tile(u.id, u.name, () => presets!.onPick(u.id), u.id === selected, u.id === selected ? edited : dirty.has(u.id), true))}
       </ul>
+      {onOpenLibrary && (
+        <div className="mx-4 my-3 border-t border-line pt-3">
+          <button type="button" onClick={onOpenLibrary} className="text-left text-sm text-fg underline underline-offset-2 hover:decoration-2" data-testid="open-library">{i18n.t('web.styles.moreInLibrary')}</button>
+        </div>
+      )}
       {presets && (
         <div className="space-y-2 px-4 pt-2">
           <button type="button" onClick={() => input.current?.click()} data-testid="preset-add" aria-label={i18n.t('web.preset.add')} title={i18n.t('web.preset.add')}
-            className="flex aspect-video w-full flex-col items-center justify-center gap-1 rounded border border-dashed border-line-strong px-2 text-center text-muted transition hover:border-accent hover:text-fg">
-            <span aria-hidden className="text-2xl leading-none">+</span>
+            className="flex aspect-video w-full flex-col items-center justify-center gap-1 rounded border border-dashed border-line-strong px-2 text-center text-muted transition hover:border-line-strong hover:text-fg">
+            <Plus className="h-5 w-5" />
             <span className="text-xs leading-tight">{i18n.t('web.preset.add')}</span>
           </button>
           <PastePreset onAdd={presets.onAddFile} />
@@ -129,7 +134,7 @@ function ExportCollection({ items, onExport }: { items: { id: string; name: stri
   const [name, setName] = useState(''), [author, setAuthor] = useState(() => { try { return localStorage.getItem(AUTHOR_KEY) ?? ''; } catch { return ''; } });
   const [license, setLicense] = useState('CC-BY-4.0'), [description, setDescription] = useState('');
   const field = 'field w-full text-xs';
-  if (!open) return <button type="button" className="btn-ghost w-full border border-control" onClick={() => { setPicked(new Set(items.map((x) => x.id))); setErr(null); setOpen(true); }} data-testid="collection-open">{i18n.t('web.collection.open')}</button>;
+  if (!open) return <button type="button" className="btn btn-block" onClick={() => { setPicked(new Set(items.map((x) => x.id))); setErr(null); setOpen(true); }} data-testid="collection-open">{i18n.t('web.collection.open')}</button>;
   const ids = items.filter((x) => picked.has(x.id)).map((x) => x.id);
   const submit = async () => {
     if (!ids.length) { setErr('none'); return; }
@@ -162,8 +167,8 @@ function ExportCollection({ items, onExport }: { items: { id: string; name: stri
       <label className="block space-y-0.5 text-xs text-muted">{i18n.t('web.share.description')}<textarea className={field} rows={2} maxLength={500} value={description} onChange={(e) => setDescription(e.target.value)} data-testid="collection-description" /></label>
       {err && <p role="alert" className="text-xs text-danger" data-testid="collection-error">{err === 'missing' ? i18n.t('web.share.missing') : err === 'none' ? i18n.t('web.collection.none') : i18n.t(`errors.${err}`)}</p>}
       <div className="flex flex-wrap gap-2">
-        <button type="submit" className="btn-ghost flex-1 border border-control" disabled={busy || items.length === 0} title=".dawviz-preset.zip" data-testid="collection-download">{i18n.t('web.collection.download')}</button>
-        <button type="button" className="btn-ghost" onClick={() => setOpen(false)}>{i18n.t('web.collection.cancel')}</button>
+        <button type="submit" className="btn btn-primary flex-1 justify-center" disabled={busy || items.length === 0} title=".dawviz-preset.zip" data-testid="collection-download">{i18n.t('web.collection.download')}</button>
+        <button type="button" className="btn" onClick={() => setOpen(false)}>{i18n.t('web.collection.cancel')}</button>
       </div>
     </form>
   );
@@ -202,7 +207,7 @@ function CollectionConflicts({ conflicts, onResolve, onCancel }: { conflicts: st
 function PastePreset({ onAdd }: { onAdd(f: File): void }) {
   const { i18n } = useI18n();
   const [open, setOpen] = useState(false), [text, setText] = useState('');
-  if (!open) return <button type="button" className="btn-ghost w-full border border-control" onClick={() => setOpen(true)} data-testid="preset-paste-open">{i18n.t('web.preset.paste')}</button>;
+  if (!open) return <button type="button" className="btn btn-block" onClick={() => setOpen(true)} data-testid="preset-paste-open">{i18n.t('web.preset.paste')}</button>;
   const submit = () => {
     const t = text.trim(); if (!t) return;
     onAdd(new File([t], 'pasted-preset.json', { type: 'application/json' }));
@@ -215,8 +220,8 @@ function PastePreset({ onAdd }: { onAdd(f: File): void }) {
         className="field w-full resize-y font-mono text-[11px]" placeholder='{ "schemaVersion": "0.15.0", … }' data-testid="preset-paste-text"
         onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); setOpen(false); } else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); submit(); } }} />
       <div className="flex gap-1.5">
-        <button type="button" className="btn-ghost flex-1 border border-control" disabled={!text.trim()} onClick={submit} data-testid="preset-paste-add">{i18n.t('web.preset.pasteAdd')}</button>
-        <button type="button" className="btn-ghost border border-control" onClick={() => { setText(''); setOpen(false); }}>{i18n.t('web.preset.pasteCancel')}</button>
+        <button type="button" className="btn btn-primary flex-1 justify-center" disabled={!text.trim()} onClick={submit} data-testid="preset-paste-add">{i18n.t('web.preset.pasteAdd')}</button>
+        <button type="button" className="btn" onClick={() => { setText(''); setOpen(false); }}>{i18n.t('web.preset.pasteCancel')}</button>
       </div>
     </div>
   );
