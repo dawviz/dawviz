@@ -127,6 +127,8 @@ dawviz/
 │     │  │  ├─ animateFields.ts
 │     │  │  ├─ animDiff.test.ts
 │     │  │  ├─ animDiff.ts
+│     │  │  ├─ ase.test.ts
+│     │  │  ├─ ase.ts
 │     │  │  ├─ assetsRuntime.ts
 │     │  │  ├─ audioAsset.test.ts
 │     │  │  ├─ audioAsset.ts
@@ -3003,6 +3005,17 @@ type AnimChange
 function diffAnimate(before: Record<string, Animation> | undefined, after: Record<string, Animation> | undefined): AnimChange[]   // Mọi thay đổi giữa hai bảng `animate` (đường dẫn → hoạt hình), theo thứ tự đường dẫn.
 ```
 
+#### `apps/web/src/lib/ase.ts`
+
+Bộ đọc Adobe Swatch Exchange (.ase) cho bảng màu track (T-49, REQ-UI-11). Hàm thuần nhận Uint8Array, không gọi mạng.
+
+```text
+class AseError extends Error
+function cmykToRgb(c: number, m: number, y: number, k: number): [number, number, number]   // CMYK → RGB bằng công thức đơn giản r = (1-c)(1-k): chỉ là XẤP XỈ, không dùng hồ sơ màu ICC nên màu in thật sẽ…
+function labToRgb(L: number, a: number, b: number): [number, number, number]   // CIE LAB (D50, L 0–100) → XYZ D50 → sRGB (ma trận sRGB đã thích nghi D50, Lindbloom), cắt về gam sRGB.
+function parseAse(bytes: Uint8Array): PaletteParse   // Đọc tệp .ase. Ném AseError nếu không phải ASE (thiếu chữ ký "ASEF" hoặc bản khác 1.0); mục hỏng chỉ tăng skip…
+```
+
 #### `apps/web/src/lib/assetsRuntime.ts`
 
 Phần chạy trong trình duyệt của tài nguyên phiên (T-21): giải mã ảnh (SVG qua <img>, không chèn vào DOM nên không chạy script), nạp phông
@@ -3971,7 +3984,7 @@ interface Palette
 type PaletteFormat
 interface PaletteParse
 const MAX_PALETTE_COLORS
-function parsePalette(text: string): PaletteParse   // Đọc bảng màu từ chữ: tự nhận .gpl, JSON (mảng mã hoặc {name, colors}), biến CSS (--x: #…;) hay danh sách mã (…
+function parsePalette(text: string): PaletteParse   // Đọc bảng màu từ chữ: tự nhận Coolors, .gpl, JSON (mảng mã hoặc {name, colors}), biến CSS (--x: #…;) hay danh …
 function assignPalette(trackIds: readonly string[], colors: readonly string[]): Record<string, string>   // Gán lần lượt: track thứ i nhận màu thứ i; ít màu hơn track thì quay vòng lại từ đầu. Không có màu → {}.
 function pushRecent(list: readonly string[], color: string, max = RECENT_MAX): string[]   // Đưa màu vừa dùng lên đầu danh sách gần đây (bỏ trùng, tối đa `max`). Mã sai thì giữ nguyên danh sách.
 function sanitizePalettes(raw: unknown): Palette[]   // Bảng màu đã lưu đọc từ localStorage: bỏ mục hỏng, tên rỗng, bảng không màu; tên trùng giữ bản đầu.
@@ -4867,6 +4880,7 @@ type SpectrumOut
 - `apps/web/src/lib/agentApi.test.ts`
 - `apps/web/src/lib/animDiff.test.ts`
 - `apps/web/src/lib/animateFields.test.ts`
+- `apps/web/src/lib/ase.test.ts`
 - `apps/web/src/lib/audioAsset.test.ts`
 - `apps/web/src/lib/audioEngine.test.ts`
 - `apps/web/src/lib/audioLength.test.ts`
@@ -5014,4 +5028,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2287 ký hiệu công khai -->
+<!-- 11 thư mục src, 2291 ký hiệu công khai -->

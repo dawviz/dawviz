@@ -142,8 +142,8 @@
         "locales/en.json#web.psd."
       ],
       "uiHash": "9cec7a251ec5",
-      "viHash": "0924ec5ab4cd",
-      "enHash": "14a8cfca7f29",
+      "viHash": "09adcb0ca153",
+      "enHash": "9cc48514875f",
       "coverHashes": {
         "apps/web/src/components/Editor.tsx": "48b8febb20c7",
         "apps/web/src/components/EditorOverlay.tsx": "6637611f3304",
