@@ -842,6 +842,7 @@
   - [5. Cách đóng góp](COMMUNITY-CONTENT/5-cach-dong-gop.md#5-cách-đóng-góp)
 - [6. Kế hoạch tách repo (T-16)](COMMUNITY-CONTENT/6-ke-hoach-tach-repo-t-16.md)
   - [6. Kế hoạch tách repo (T-16)](COMMUNITY-CONTENT/6-ke-hoach-tach-repo-t-16.md#6-kế-hoạch-tách-repo-t-16)
+    - [Tầng dữ liệu của Thư viện (T-25, xong 2026-12-02; giao diện chờ T-160 (e))](COMMUNITY-CONTENT/6-ke-hoach-tach-repo-t-16.md#tầng-dữ-liệu-của-thư-viện-t-25-xong-2026-12-02-giao-diện-chờ-t-160-e)
 
 ## COMMUNITY-MODERATION.md
 

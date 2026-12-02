@@ -4,9 +4,9 @@ doc_title: "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICA
 section: "Phụ lục A: Mã lỗi"
 path: "9. PHỤ LỤC > Phụ lục A: Mã lỗi"
 chunk: phu-luc-a-ma-loi.md
-source_lines: 1213-1246
-source_sha1: 25b82ae17f
-ids: [D-79, ERR_ARCHIVE_INVALID, ERR_ARCHIVE_TOO_LARGE, ERR_AST_INVALID, ERR_AST_TOO_LARGE, ERR_AUDIO_DECODE, ERR_AUDIO_TOO_LONG, ERR_AUDIO_TOO_MANY, ERR_EXPORT_FAILED, ERR_EXPORT_STALLED, ERR_FILE_TOO_LARGE, ERR_FRAME_TIMEOUT, ERR_NO_NOTES, ERR_NO_SUPPORTED_ENCODER, ERR_NO_SUPPORTED_ENV, ERR_PACK_HASH, ERR_PACK_INVALID, ERR_PARSER_TIMEOUT, ERR_PRESET_INVALID, ERR_PRESET_TOO_LARGE, ERR_PSD_EMPTY, ERR_PSD_INVALID, ERR_PSD_TOO_DEEP, ERR_PSD_TOO_LARGE, ERR_PSD_TOO_MANY_LAYERS, ERR_PSD_UNSUPPORTED, ERR_SCHEMA_INVALID, ERR_SCHEMA_NEWER, ERR_STORAGE_FAILED, ERR_UNSUPPORTED_FORMAT, NFR-SEC-04, REQ-AUDIO-01]
+source_lines: 1213-1254
+source_sha1: 9428bcfec0
+ids: [D-79, ERR_ARCHIVE_INVALID, ERR_ARCHIVE_TOO_LARGE, ERR_AST_INVALID, ERR_AST_TOO_LARGE, ERR_AUDIO_DECODE, ERR_AUDIO_TOO_LONG, ERR_AUDIO_TOO_MANY, ERR_EXPORT_FAILED, ERR_EXPORT_STALLED, ERR_FILE_TOO_LARGE, ERR_FRAME_TIMEOUT, ERR_LIBRARY_ENTRY_INVALID, ERR_LIBRARY_FETCH, ERR_LIBRARY_HASH_MISMATCH, ERR_LIBRARY_INDEX_INVALID, ERR_LIBRARY_INDEX_VERSION, ERR_LIBRARY_REVOKED, ERR_LIBRARY_TOO_LARGE, ERR_LIBRARY_UNSUPPORTED_KIND, ERR_NO_NOTES, ERR_NO_SUPPORTED_ENCODER, ERR_NO_SUPPORTED_ENV, ERR_PACK_HASH, ERR_PACK_INVALID, ERR_PARSER_TIMEOUT, ERR_PRESET_INVALID, ERR_PRESET_TOO_LARGE, ERR_PSD_EMPTY, ERR_PSD_INVALID, ERR_PSD_TOO_DEEP, ERR_PSD_TOO_LARGE, ERR_PSD_TOO_MANY_LAYERS, ERR_PSD_UNSUPPORTED, ERR_SCHEMA_INVALID, ERR_SCHEMA_NEWER, ERR_STORAGE_FAILED, ERR_UNSUPPORTED_FORMAT, NFR-SEC-04, REQ-AUDIO-01]
 ---
 ### Phụ lục A: Mã lỗi
 
@@ -30,6 +30,14 @@ ids: [D-79, ERR_ARCHIVE_INVALID, ERR_ARCHIVE_TOO_LARGE, ERR_AST_INVALID, ERR_AST
 | `ERR_SCHEMA_NEWER` | Dữ liệu từ phiên bản mới hơn (preset: phiên bản chính.phụ lớn hơn 0.4; Project Pack: phiên bản chính lớn hơn 1) | Cập nhật ứng dụng. |
 | `ERR_PACK_INVALID` | Project Pack thiếu `manifest.json`, thiếu tệp dự án nguồn, manifest sai dạng hoặc nêu tệp không có trong gói | Xuất lại gói từ ứng dụng. |
 | `ERR_PACK_HASH` | Một tệp trong Project Pack không khớp băm SHA-256 trong manifest (gói hỏng hoặc bị sửa) | Lấy lại bản gốc của gói. |
+| `ERR_LIBRARY_INDEX_INVALID` | `index.json` của thư viện cộng đồng hỏng hoặc sai `format`/`formatVersion`/`entries` (T-25) | Dùng bản đệm ngoại tuyến nếu có; báo người duy trì danh mục. |
+| `ERR_LIBRARY_INDEX_VERSION` | `formatVersion` của index mới hơn bản ứng dụng hiểu (T-25) | Cập nhật ứng dụng. |
+| `ERR_LIBRARY_FETCH` | Tải từ thư viện thất bại (mạng, HTTP, thiếu `crypto.subtle`); `details.url`, `details.status` (T-25) | Dùng bản đệm; thử lại khi có mạng. |
+| `ERR_LIBRARY_TOO_LARGE` | Phản hồi vượt giới hạn (index 4 MB, mục 20 MB) (T-25) | Không dùng dữ liệu. |
+| `ERR_LIBRARY_HASH_MISMATCH` | Tệp của mục sai cỡ hoặc sai SHA-256 so với index; không bao giờ trả dữ liệu sai băm, không đệm (T-25) | Thử lại; nếu lặp lại, báo người duy trì danh mục. |
+| `ERR_LIBRARY_REVOKED` | Mục đã bị thu hồi (`revoked` trong index) nên từ chối tải/cài; `details.reason` (T-25) | Không cài. |
+| `ERR_LIBRARY_UNSUPPORTED_KIND` | Loại mục chưa cài được (hiện chỉ `scene`, `note-style`) (T-25) | Chờ bản sau. |
+| `ERR_LIBRARY_ENTRY_INVALID` | Nội dung mục không phải preset hợp lệ dù đúng băm; `details.cause` là mã của bộ đọc preset (T-25) | Không cài. |
 | `ERR_PSD_INVALID` | Tệp không phải PSD (thiếu chữ ký `8BPS`) hoặc ag-psd không đọc được (D-79) | Mở lại tệp trong Photoshop và lưu thành .psd. |
 | `ERR_PSD_UNSUPPORTED` | Tệp PSB (Large Document Format, phiên bản 2) | Lưu lại thành .psd. |
 | `ERR_PSD_TOO_LARGE` | Tệp PSD lớn hơn 200 MB | Giảm cỡ hoặc gộp lớp. |

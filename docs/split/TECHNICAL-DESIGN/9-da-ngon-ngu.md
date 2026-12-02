@@ -4,8 +4,8 @@ doc_title: "THIẾT KẾ KỸ THUẬT CHI TIẾT (TECHNICAL DESIGN) — DAW VISU
 section: "9. Đa ngôn ngữ 🟢"
 path: "9. Đa ngôn ngữ 🟢"
 chunk: 9-da-ngon-ngu.md
-source_lines: 480-482
-source_sha1: 6d4c3ab685
+source_lines: 481-483
+source_sha1: a71742405c
 ids: []
 ---
 ## 9. Đa ngôn ngữ 🟢

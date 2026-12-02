@@ -534,7 +534,7 @@
   },
   "SRS.md": {
    "title": "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)",
-   "sha1": "25b82ae17f",
+   "sha1": "9428bcfec0",
    "chunks": [
     {
      "n": 0,
@@ -2636,10 +2636,10 @@
       "9. PHỤ LỤC",
       "Phụ lục A: Mã lỗi"
      ],
-     "chars": 3916,
+     "chars": 5065,
      "lines": [
       1213,
-      1246
+      1254
      ],
      "ids": [
       "D-79",
@@ -2654,6 +2654,14 @@
       "ERR_EXPORT_STALLED",
       "ERR_FILE_TOO_LARGE",
       "ERR_FRAME_TIMEOUT",
+      "ERR_LIBRARY_ENTRY_INVALID",
+      "ERR_LIBRARY_FETCH",
+      "ERR_LIBRARY_HASH_MISMATCH",
+      "ERR_LIBRARY_INDEX_INVALID",
+      "ERR_LIBRARY_INDEX_VERSION",
+      "ERR_LIBRARY_REVOKED",
+      "ERR_LIBRARY_TOO_LARGE",
+      "ERR_LIBRARY_UNSUPPORTED_KIND",
       "ERR_NO_NOTES",
       "ERR_NO_SUPPORTED_ENCODER",
       "ERR_NO_SUPPORTED_ENV",
@@ -2684,15 +2692,22 @@
       "9. PHỤ LỤC",
       "Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)"
      ],
-     "chars": 2520,
+     "chars": 3414,
      "lines": [
-      1247,
-      1268
+      1255,
+      1283
      ],
      "ids": [
       "D-75",
       "NFR-SEC-04",
       "REQ-STORAGE-02",
+      "WARN_LIBRARY_DUPLICATE",
+      "WARN_LIBRARY_ENTRY_INVALID",
+      "WARN_LIBRARY_INSTALLED_REVOKED",
+      "WARN_LIBRARY_KIND_UNKNOWN",
+      "WARN_LIBRARY_OFFLINE",
+      "WARN_LIBRARY_PATH_UNSAFE",
+      "WARN_LIBRARY_REVOKED_MALFORMED",
       "WARN_MATTE_INVALID",
       "WARN_MATTE_LIMIT",
       "WARN_PACK_AUDIO_MISSING",
@@ -2720,8 +2735,8 @@
      ],
      "chars": 920,
      "lines": [
-      1269,
-      1279
+      1284,
+      1294
      ],
      "ids": [
       "D-79",
@@ -2743,8 +2758,8 @@
      ],
      "chars": 1759,
      "lines": [
-      1280,
-      1285
+      1295,
+      1300
      ],
      "ids": [
       "REQ-AUDIO-01",
@@ -2806,8 +2821,8 @@
      ],
      "chars": 2904,
      "lines": [
-      1286,
-      1317
+      1301,
+      1332
      ],
      "ids": [
       "D-20",
@@ -2993,7 +3008,7 @@
   },
   "TECHNICAL-DESIGN.md": {
    "title": "THIẾT KẾ KỸ THUẬT CHI TIẾT (TECHNICAL DESIGN) — DAW VISUALIZER",
-   "sha1": "6d4c3ab685",
+   "sha1": "a71742405c",
    "chunks": [
     {
      "n": 0,
@@ -3664,14 +3679,17 @@
      "path": [
       "8. Lưu trữ 🟢 (M4, T-10)"
      ],
-     "chars": 1704,
+     "chars": 3116,
      "lines": [
       473,
-      479
+      480
      ],
      "ids": [
+      "ERR_LIBRARY_HASH_MISMATCH",
+      "ERR_LIBRARY_INDEX_",
       "ERR_PRESET_INVALID",
       "ERR_SCHEMA_NEWER",
+      "WARN_LIBRARY_",
       "WARN_PRESET_MIGRATED"
      ]
     },
@@ -3684,8 +3702,8 @@
      ],
      "chars": 492,
      "lines": [
-      480,
-      482
+      481,
+      483
      ],
      "ids": []
     },
@@ -3698,8 +3716,8 @@
      ],
      "chars": 470,
      "lines": [
-      483,
-      487
+      484,
+      488
      ],
      "ids": [
       "D-13"
@@ -3714,8 +3732,8 @@
      ],
      "chars": 1164,
      "lines": [
-      488,
-      498
+      489,
+      499
      ],
      "ids": [
       "D-63",
@@ -3732,8 +3750,8 @@
      ],
      "chars": 728,
      "lines": [
-      499,
-      501
+      500,
+      502
      ],
      "ids": [
       "OI-07"
@@ -3748,8 +3766,8 @@
      ],
      "chars": 906,
      "lines": [
-      502,
-      508
+      503,
+      509
      ],
      "ids": [
       "D-12",
@@ -3766,8 +3784,8 @@
      ],
      "chars": 760,
      "lines": [
-      509,
-      516
+      510,
+      517
      ],
      "ids": []
     }
@@ -7364,7 +7382,7 @@
   },
   "COMMUNITY-CONTENT.md": {
    "title": "Tài nguyên (assets) và bộ kiểu (presets) do cộng đồng đóng góp",
-   "sha1": "349b46f877",
+   "sha1": "ac54a7d57f",
    "chunks": [
     {
      "n": 0,
@@ -7444,10 +7462,10 @@
      "path": [
       "5. Cách đóng góp"
      ],
-     "chars": 356,
+     "chars": 987,
      "lines": [
       52,
-      57
+      59
      ],
      "ids": [
       "D-42",
@@ -7461,12 +7479,17 @@
      "path": [
       "6. Kế hoạch tách repo (T-16)"
      ],
-     "chars": 823,
+     "chars": 2469,
      "lines": [
-      58,
-      67
+      60,
+      77
      ],
-     "ids": []
+     "ids": [
+      "AD-15",
+      "ERR_LIBRARY_",
+      "WARN_LIBRARY_",
+      "WARN_LIBRARY_INSTALLED_REVOKED"
+     ]
     }
    ]
   },
@@ -9160,7 +9183,8 @@
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
    "SRS/3-8-tuy-bien-hieu-ung-va-bieu-thuc-d-38-d-39-d-4.md",
    "EXPRESSIONS/bieu-thuc-nguoi-dung-mo-hinh-bao-mat-va-kiem-duy.md",
-   "EXPRESSIONS/6-kiem-duyet-template-va-preset-qua-cong-dong-ad.md"
+   "EXPRESSIONS/6-kiem-duyet-template-va-preset-qua-cong-dong-ad.md",
+   "COMMUNITY-CONTENT/6-ke-hoach-tach-repo-t-16.md"
   ],
   "ARC-01": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
@@ -10645,6 +10669,31 @@
    "TECHNICAL-DESIGN/7-4-export-worker-va-giao-dien-t-09-2026-11-14.md",
    "EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md"
   ],
+  "ERR_LIBRARY_ENTRY_INVALID": [
+   "SRS/phu-luc-a-ma-loi.md"
+  ],
+  "ERR_LIBRARY_FETCH": [
+   "SRS/phu-luc-a-ma-loi.md"
+  ],
+  "ERR_LIBRARY_HASH_MISMATCH": [
+   "SRS/phu-luc-a-ma-loi.md",
+   "TECHNICAL-DESIGN/8-luu-tru-m4-t-10.md"
+  ],
+  "ERR_LIBRARY_INDEX_INVALID": [
+   "SRS/phu-luc-a-ma-loi.md"
+  ],
+  "ERR_LIBRARY_INDEX_VERSION": [
+   "SRS/phu-luc-a-ma-loi.md"
+  ],
+  "ERR_LIBRARY_REVOKED": [
+   "SRS/phu-luc-a-ma-loi.md"
+  ],
+  "ERR_LIBRARY_TOO_LARGE": [
+   "SRS/phu-luc-a-ma-loi.md"
+  ],
+  "ERR_LIBRARY_UNSUPPORTED_KIND": [
+   "SRS/phu-luc-a-ma-loi.md"
+  ],
   "ERR_PSD_EMPTY": [
    "SRS/phu-luc-a-ma-loi.md"
   ],
@@ -10667,6 +10716,28 @@
   ],
   "ERR_STORAGE_FAILED": [
    "SRS/phu-luc-a-ma-loi.md"
+  ],
+  "WARN_LIBRARY_DUPLICATE": [
+   "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"
+  ],
+  "WARN_LIBRARY_ENTRY_INVALID": [
+   "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"
+  ],
+  "WARN_LIBRARY_INSTALLED_REVOKED": [
+   "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md",
+   "COMMUNITY-CONTENT/6-ke-hoach-tach-repo-t-16.md"
+  ],
+  "WARN_LIBRARY_KIND_UNKNOWN": [
+   "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"
+  ],
+  "WARN_LIBRARY_OFFLINE": [
+   "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"
+  ],
+  "WARN_LIBRARY_PATH_UNSAFE": [
+   "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"
+  ],
+  "WARN_LIBRARY_REVOKED_MALFORMED": [
+   "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"
   ],
   "WARN_MATTE_INVALID": [
    "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"
@@ -10857,6 +10928,13 @@
   ],
   "ERR_PRESET_": [
    "TECHNICAL-DESIGN/6-4-store-lenh-hoan-tac-va-che-do-chinh-sua-t-07.md"
+  ],
+  "ERR_LIBRARY_INDEX_": [
+   "TECHNICAL-DESIGN/8-luu-tru-m4-t-10.md"
+  ],
+  "WARN_LIBRARY_": [
+   "TECHNICAL-DESIGN/8-luu-tru-m4-t-10.md",
+   "COMMUNITY-CONTENT/6-ke-hoach-tach-repo-t-16.md"
   ],
   "AD-09": [
    "CUSTOMIZATION/4-duong-cong-chuyen-dong-easing-ad-09.md",
@@ -11160,6 +11238,9 @@
   ],
   "PD-18": [
    "PARSER-SDD/10-quyet-dinh-thiet-ke-va-danh-doi.md"
+  ],
+  "ERR_LIBRARY_": [
+   "COMMUNITY-CONTENT/6-ke-hoach-tach-repo-t-16.md"
   ]
  }
 }

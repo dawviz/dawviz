@@ -5,7 +5,7 @@ section: "4. Quy tắc cho assets"
 path: "4. Quy tắc cho assets"
 chunk: 4-quy-tac-cho-assets.md
 source_lines: 45-51
-source_sha1: 349b46f877
+source_sha1: ac54a7d57f
 ids: []
 ---
 ## 4. Quy tắc cho assets

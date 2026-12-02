@@ -4,8 +4,8 @@ doc_title: "THIẾT KẾ KỸ THUẬT CHI TIẾT (TECHNICAL DESIGN) — DAW VISU
 section: "10. Lỗi, ghi nhật ký, quan sát"
 path: "10. Lỗi, ghi nhật ký, quan sát"
 chunk: 10-loi-ghi-nhat-ky-quan-sat.md
-source_lines: 483-487
-source_sha1: 6d4c3ab685
+source_lines: 484-488
+source_sha1: a71742405c
 ids: [D-13]
 ---
 ## 10. Lỗi, ghi nhật ký, quan sát

@@ -5,7 +5,7 @@ section: "2. Mô hình dữ liệu và thời gian 🟢"
 path: "2. Mô hình dữ liệu và thời gian 🟢"
 chunk: 2-mo-hinh-du-lieu-va-thoi-gian.md
 source_lines: 38-64
-source_sha1: 6d4c3ab685
+source_sha1: a71742405c
 ids: [D-50, REQ-AST-02, WARN_TEMPO_RAMP]
 ---
 ## 2. Mô hình dữ liệu và thời gian 🟢

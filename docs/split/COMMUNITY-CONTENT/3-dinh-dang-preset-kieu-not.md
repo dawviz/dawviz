@@ -5,7 +5,7 @@ section: "3. Định dạng preset kiểu nốt"
 path: "3. Định dạng preset kiểu nốt"
 chunk: 3-dinh-dang-preset-kieu-not.md
 source_lines: 23-44
-source_sha1: 349b46f877
+source_sha1: ac54a7d57f
 ids: [REQ-GRAPHICS-07, REQ-STORAGE-02]
 ---
 ## 3. Định dạng preset kiểu nốt

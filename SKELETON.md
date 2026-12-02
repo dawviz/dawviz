@@ -199,6 +199,8 @@ dawviz/
 │     │  │  ├─ layerName.ts
 │     │  │  ├─ layerTimeline.test.ts
 │     │  │  ├─ layerTimeline.ts
+│     │  │  ├─ library.test.ts
+│     │  │  ├─ library.ts
 │     │  │  ├─ masterClock.test.ts
 │     │  │  ├─ masterClock.ts
 │     │  │  ├─ menuPlacement.test.ts
@@ -571,7 +573,8 @@ dawviz/
 │  │  ├─ build-index.mjs
 │  │  ├─ community.test.mjs
 │  │  ├─ dco-check.mjs
-│  │  └─ index.test.mjs
+│  │  ├─ index.test.mjs
+│  │  └─ stage-catalog.mjs
 │  ├─ docs-site/
 │  │  ├─ assets/
 │  │  │  ├─ app.js
@@ -3753,6 +3756,48 @@ function uncompose(scene: SceneDocument, layerId: string, duration: number):    
 function markersToPhases(markers: readonly { name: string; timeSeconds: number }[], duration: number): Phase[]   // Phase từ marker của dự án (T-52, REQ-GRAPHICS-14): mỗi marker một phase cùng tên, bắt đầu tại thời điểm của m…
 ```
 
+#### `apps/web/src/lib/library.ts`
+
+Tầng dữ liệu của màn Thư viện cộng đồng (T-25, AD-15). KHÔNG có giao diện: giao diện dựng sau ở T-160 (e).
+
+```text
+const LIBRARY_INDEX_FORMAT
+const LIBRARY_CACHE_NAME   // Tên Cache API có phiên bản: đổi định dạng đệm thì tăng số, bản cũ bị xoá bằng `purgeOldLibraryCaches`.
+const LIBRARY_KINDS
+type LibraryKind
+const INSTALLABLE_KINDS   // Loại `installLibraryEntry` cài được hôm nay; phông/ảnh nền chỉ tải và kiểm băm (cài ở bước giao diện, cùng tà…
+const LIBRARY_LIMITS
+interface LibraryEntry
+interface LibraryProblem   // Cảnh báo/lỗi có mã; giao diện dịch theo `warn.<code>` / `errors.<code>` kèm `details`.
+class LibraryError extends Error
+  constructor(code: string, message: string, details?: Record<string, unknown>)
+function isSafeLibraryPath(p: unknown): p is string   // Đường dẫn an toàn: tương đối, chỉ dưới presets/ hoặc assets/, không "..", ".", gạch ngược, ký tự điều khiển, …
+function parseLibraryIndex(json: unknown):    // Trả mục hợp lệ + cảnh báo `WARN_LIBRARY_*` cho từng mục bị bỏ; ném `LibraryError` (ERR_LIBRARY_*) khi cả tệp …
+interface LibraryResponse   // ───── Phụ thuộc truyền vào ─────
+interface LibraryCache   // Đệm đơn giản theo khoá chuỗi; `cacheFromCacheStorage` nối với Cache API thật.
+interface LibraryDeps
+function cacheFromCacheStorage(caches: Pick<CacheStorage, 'open'>, name = LIBRARY_CACHE_NAME): LibraryCache
+async function purgeOldLibraryCaches(caches: Pick<CacheStorage, 'keys' | 'delete'>): Promise<void>   // Xoá đệm thư viện của phiên bản cũ (gọi khi khởi động).
+async function sha256Hex(bytes: Uint8Array, c: LibraryDeps['crypto'] = globalThis.crypto): Promise<string>
+type LibraryStatus   // ───── Tải danh mục ─────
+interface LibraryCatalog
+async function loadLibraryIndex(deps: LibraryDeps): Promise<LibraryCatalog>   // Tải index.json cùng origin; lỗi mạng/HTTP/index hỏng thì dùng bản đệm gần nhất (status 'offline'); không có đ…
+async function fetchLibraryEntry(entry: LibraryEntry, deps: LibraryDeps): Promise<Uint8Array>   // Tải tệp của mục, kiểm cỡ và SHA-256 TRƯỚC khi trả; sai băm → ERR_LIBRARY_HASH_MISMATCH và không trả dữ liệu. …
+interface InstalledItem   // ───── Trạng thái cài ─────
+const loadInstalled = () =>
+const saveInstalled = (items: readonly InstalledItem[]) =>
+type LibraryEntryState
+function libraryEntryState(entry: LibraryEntry, installed: readonly InstalledItem[]): LibraryEntryState   // Thu hồi thắng mọi trạng thái; cùng path khác băm = có bản mới; cùng path cùng băm = đã cài.
+function installedRevocations(entries: readonly LibraryEntry[], installed: readonly InstalledItem[]): LibraryProblem[]   // Mục đã cài mà index nay thu hồi: giao diện cảnh báo (không tự gỡ, không xoá dự án của người dùng). Dùng mã WA…
+interface LibraryStore   // Kho đọc/ghi trạng thái; mặc định là prefs + userPresets (cùng đường nạp như "Mở preset"/gói .dawviz-preset.zi…
+const defaultLibraryStore
+interface LibraryState
+function applyLibraryInstall(entry: LibraryEntry, bytes: Uint8Array, state: LibraryState, now: Date): LibraryState &   // Phần thuần: áp một mục đã kiểm băm vào trạng thái. Cài lại (bản mới) thay mục cũ tại chỗ, giữ id preset để ô …
+function applyLibraryUninstall(path: string, state: LibraryState): LibraryState &   // Phần thuần: gỡ mục đã cài; scene thì xoá khỏi userPresets (không đụng preset người dùng tự tạo). Mục chưa cài…
+async function installLibraryEntry(entry: LibraryEntry, deps: LibraryDeps, store: LibraryStore = defaultLibraryStore, now: () => Date = () => new Date()): Promise<LibraryState &   // Tải + kiểm băm + cài + lưu. Trả trạng thái mới để giao diện cập nhật state ngay, không cần tải lại trang.
+function uninstallLibraryEntry(path: string, store: LibraryStore = defaultLibraryStore): LibraryState &
+```
+
 #### `apps/web/src/lib/masterClock.ts`
 
 Toán đồng hồ chủ (T-08, Technical Design §6.2.2). Hàm thuần, không biết Web Audio, không đọc đồng hồ thật.
@@ -4830,6 +4875,7 @@ type SpectrumOut
 - `scripts/community/community.test.mjs` — Test của bộ lọc spam (antispam.mjs) và kiểm DCO (dco-check.mjs), T-39.
 - `scripts/community/dco-check.mjs` — Kiểm DCO (D-42): mọi commit trong khoảng base..head phải có dòng "Signed-off-by: Tên <email>".
 - `scripts/community/index.test.mjs` — Test của build-index.mjs (T-16): preset hiện có hợp lệ, băm đúng; tài nguyên sai quy tắc bị báo.
+- `scripts/community/stage-catalog.mjs` — T-25: chép danh mục đã duyệt vào thư mục phục vụ CÙNG ORIGIN với ứng dụng (CSP connect-src 'self', AD-15 §6.2).
 - `scripts/docs-site/assets/app.js` — Giao diện trang tài liệu: đổi sáng/tối, mở menu trên di động, tìm kiếm phía máy khách (chỉ mục nằm trong search-index.js).
 - `scripts/docs-site/build.mjs` — Dựng trang web tài liệu tĩnh từ các tệp .md của repo (không phụ thuộc thư viện; chạy offline).
 - `scripts/docs-site/markdown.mjs` — Bộ chuyển Markdown → HTML tối giản, không phụ thuộc thư viện. Hỗ trợ đúng phần tài liệu của dự án dùng:
@@ -4897,6 +4943,7 @@ type SpectrumOut
 - `apps/web/src/lib/latencyCalibration.test.ts`
 - `apps/web/src/lib/layerName.test.ts`
 - `apps/web/src/lib/layerTimeline.test.ts`
+- `apps/web/src/lib/library.test.ts`
 - `apps/web/src/lib/masterClock.test.ts`
 - `apps/web/src/lib/menuPlacement.test.ts`
 - `apps/web/src/lib/notation.test.ts`
@@ -5014,4 +5061,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2287 ký hiệu công khai -->
+<!-- 11 thư mục src, 2322 ký hiệu công khai -->

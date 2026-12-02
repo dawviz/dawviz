@@ -5,7 +5,7 @@ section: "2. Cấu trúc"
 path: "2. Cấu trúc"
 chunk: 2-cau-truc.md
 source_lines: 10-22
-source_sha1: 349b46f877
+source_sha1: ac54a7d57f
 ids: []
 ---
 ## 2. Cấu trúc
