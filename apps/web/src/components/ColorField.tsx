@@ -55,7 +55,7 @@ export function ColorField({ label, value, onChange, alpha = true, disabled, var
   return (
     <>
       {variant === 'swatch'
-        ? <button {...common} className={`color-swatch ${className}`}><ColorChip color={value} className="h-3.5 w-3.5 rounded-full" /></button>
+        ? <button {...common} className={`color-swatch ${className}`}><ColorChip color={value} className="h-3.5 w-3.5" /></button>
         : variant === 'compact'
         ? <button {...common} className={`relative h-5 min-w-0 flex-1 cursor-pointer overflow-hidden rounded-sm border border-control disabled:cursor-default ${className}`}><ColorChip color={value} className="absolute inset-0 h-full w-full" /></button>
         : <button {...common} className={`field flex min-h-[var(--hit)] w-full min-w-0 items-center gap-1.5 px-1.5 text-left text-xs tabular-nums hover:border-line-strong disabled:cursor-not-allowed disabled:opacity-60 ${className}`}>

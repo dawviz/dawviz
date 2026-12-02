@@ -40,7 +40,7 @@ export function InspectorSection({ n, id, title, more, children }: {
         {more && open && !q && (
           <button type="button" className="btn-ghost flex items-center gap-1.5" aria-expanded={more.open} onClick={more.onToggle}
             title={more.edited && !more.open ? i18n.t('web.more.edited') : undefined}>
-            {more.edited && !more.open && <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-line-strong" />}
+            {more.edited && !more.open && <span aria-hidden className="h-1.5 w-1.5 bg-line-strong" />}
             {more.open ? i18n.t('web.less') : i18n.t('web.more')}
             {more.edited && !more.open && <span className="sr-only">({i18n.t('web.more.edited')})</span>}
           </button>

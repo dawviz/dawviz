@@ -92,6 +92,22 @@
   /* Điều khiển gốc của trình duyệt vẽ lại theo token (ô đánh dấu, ô chọn, thanh trượt). */
   /* Ô đánh dấu tô mực, không màu nhấn (Datamatics: màu nhấn chỉ cho thẻ đang mở, vạch chọn, keyframe chọn, vạch phát, phần đã phát). */
   input[type='checkbox'], input[type='radio'] { accent-color: rgb(var(--text)); }
+  /* Ô tick và nút radio vẽ lại vuông (Datamatics: bo 0–2 px; ô tick gốc của trình duyệt bo tròn). Viền line-control 3:1; tick: nền mực, dấu ✓ màu nền;
+     radio: ô vuông, chấm vuông mực ở giữa. Focus dùng vòng :focus-visible chung. */
+  input[type='checkbox'], input[type='radio'] {
+    appearance: none; display: inline-grid; place-content: center; flex-shrink: 0; width: 14px; height: 14px; margin: 0; vertical-align: middle;
+    border: 1px solid rgb(var(--line-control)); background: transparent; cursor: pointer;
+  }
+  input[type='checkbox']:checked, input[type='checkbox']:indeterminate { background: rgb(var(--text)); border-color: rgb(var(--text)); }
+  input[type='checkbox']:checked::after {
+    content: ''; width: 10px; height: 10px; background: rgb(var(--bg));
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='square'%3E%3Cpath d='M2 5.2 4.2 7.4 8 2.8'/%3E%3C/svg%3E") center / contain no-repeat;
+            mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='square'%3E%3Cpath d='M2 5.2 4.2 7.4 8 2.8'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+  input[type='checkbox']:indeterminate::after { content: ''; width: 8px; height: 2px; background: rgb(var(--bg)); }
+  input[type='radio']:checked { border-color: rgb(var(--text)); }
+  input[type='radio']:checked::after { content: ''; width: 6px; height: 6px; background: rgb(var(--text)); }
+  input[type='checkbox']:disabled, input[type='radio']:disabled { opacity: 0.4; cursor: not-allowed; }
 
   /* Mũi tên ô chọn vẽ ở .select-wrap (components/Select.tsx) bằng mask + currentColor để theo theme. */
   select { appearance: none; padding-right: 1.5rem !important; padding-left: 0.5rem; min-height: 1.75rem; cursor: pointer; }
@@ -154,7 +170,7 @@
   .btn-toggle { position: relative; }
   .btn-toggle[aria-pressed='true'], .btn-toggle[aria-pressed='true']:hover { @apply bg-selection text-accent; }
   .btn-toggle[aria-pressed='true']::before {
-    content: ''; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; border-radius: 9999px; background: currentColor;
+    content: ''; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; background: currentColor;
   }
   /* Thanh phát (components/Transport.tsx, UI-DIRECTION 8.7 mục 4). Hàng nút + vị trí nhạc + thời gian; dưới 30 rem (khung dọc hẹp)
      thời gian xuống hàng hai. Ngưỡng khớp TRANSPORT_WRAP trong lib/useStageWidth.ts. */
@@ -203,7 +219,7 @@
 /* Ô màu track: chấm tròn 14 px nhìn thấy, vùng bấm --hit; lề âm trả lại chỗ chiếm trong dòng như ô 14 px. */
 .color-swatch {
   box-sizing: border-box; display: grid; place-items: center; width: var(--hit); height: var(--hit); margin: calc((0.875rem - var(--hit)) / 2);
-  border: 0; border-radius: 9999px; background: transparent; cursor: pointer; flex-shrink: 0;
+  border: 0; background: transparent; cursor: pointer; flex-shrink: 0;
 }
 .color-swatch:disabled { cursor: not-allowed; opacity: 0.6; }
 .color-swatch:not(:disabled):hover .color-chip { box-shadow: inset 0 0 0 1px rgb(var(--line-strong)), 0 0 0 1px rgb(var(--line-strong)); }
