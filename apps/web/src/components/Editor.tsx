@@ -525,7 +525,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
                 )}
               </figure>
             </div>
-            {transport && <div className="mx-7 border border-line bg-surface" data-testid="editor-transport">{transport}</div>}
+            {transport && <div className="mx-7 border-y border-line" data-testid="editor-transport">{transport}</div>}
             {/* Cách thao tác bằng chuột/bàn phím: chỉ cho trình đọc màn hình (khung có aria-describedby); người xem đọc trong hướng dẫn sử dụng. */}
             <p id="editor-keys" className="sr-only">{i18n.t(advanced ? 'web.editor.keysAdv' : 'web.editor.keys')}</p>
           </div>

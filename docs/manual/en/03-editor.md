@@ -210,7 +210,7 @@ The layer column is on the left, the time ruler and the bars on the right. Each 
 - **Fade in / fade out:** drag the small squares at the top corners of a bar (they show on hover or when the layer is selected).
 - **Bar names stay in view:** when you scroll or zoom the Timeline and a bar's start is off screen, the layer's name stays at the left edge of the view until the bar ends.
 - **Snapping:** while you drag, bars stick to the playhead, the edges of other bars, phases, chord changes (while the Music lanes are open) and the beats of the song. When you trim, a bar also sticks to the **length** of other bars: the label "= Progress (0:12)" means both layers are the same length at that point. Hold Alt to turn it off.
-- **Music lanes:** press **Music** under the Phases lane to show a chord lane and one note lane per track, to line bars up with the music. Each track row works like the track list on the Preview tab, and changes here show up in Preview too:
+- **Music lanes:** when closed, the **Music** lane draws the notes of the whole song as thin bars (shown tracks only), so you can see where the music is busy or sparse. Press **Music** under the Phases lane to show a chord lane and one note lane per track, to line bars up with the music. Each track row works like the track list on the Preview tab, and changes here show up in Preview too:
   - **Reorder:** drag the six-dot handle up or down, or click the handle and press Alt+Up / Alt+Down.
   - **Change the color:** click the color dot to open the color picker. The track's notes in the lane change color too.
   - **Hide / solo:** click the eye to hide the track, click **S** to show only soloed tracks. A hidden track keeps its row (empty lane, name crossed out) so you can turn it back on.

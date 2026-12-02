@@ -4,7 +4,7 @@ import { useLayoutEffect, useState, type RefObject } from 'react';
 
 /** Chiều cao cố định (px) của phần quanh canvas trong khối sân khấu: dòng thông số, dòng thời gian, khoảng cách, thanh phát. */
 /** `proof`: Xem trước có khung bản in thử; `plain`: không có (dòng bộ chọn tỉ lệ riêng); `editor`: thẻ Chỉnh sửa (chưa tính bàn đệm và dòng chữ phụ). */
-export const STAGE_CHROME = { proof: 205, plain: 204, editor: 158 } as const;
+export const STAGE_CHROME = { proof: 205, plain: 204, editor: 88 } as const;
 /** Sàn bề rộng khung (px). Hạ từ 280 xuống 200 (1.0): khung dọc 9:16 vẫn thu nhỏ được khi người dùng mở rộng Timeline/Thuộc tính, thay vì kẹt ở cỡ lớn và bắt vùng giữa cuộn. */
 export const STAGE_MIN_WIDTH = 200;
 /** Thanh phát: thời gian xuống hàng hai khi khung hẹp hơn `below` px (container query 30 rem trong index.css); hàng thêm cao `extra` px. */

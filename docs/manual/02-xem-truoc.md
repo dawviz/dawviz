@@ -22,7 +22,7 @@ Thanh phát nằm dưới khung xem trước.
 
 Cạnh các nút là vị trí nhạc (ô nhịp, phách, phần tư phách, ví dụ `036.2.1`), rồi vị trí hiện tại và độ dài bài. Nhấp vào vị trí hiện tại để gõ một thời điểm (`1:30`, `90.5`, `1:02:03`, hay `+=10` để tới 10 giây sau vị trí hiện tại) rồi nhấn Enter: vạch phát nhảy tới đó (cả ở thẻ Chỉnh sửa và Timeline). Esc để thôi; gõ sai hoặc quá độ dài bài thì ô viền đỏ và vạch phát đứng yên.
 
-Thanh tua vẽ nốt của cả bài thành các vạch mảnh: chỗ vạch dày là chỗ nhiều nốt. Phần đã phát đổi sang màu nhấn. Nếu dự án có marker (đoạn bài), tên đoạn hiện dưới thanh tua. Khi khung hẹp (ví dụ khung dọc 9:16), vị trí hiện tại và độ dài bài xuống hàng dưới các nút.
+Thanh tua vẽ nốt của cả bài thành các vạch mảnh: chỗ vạch dày là chỗ nhiều nốt. Phần đã phát đổi sang màu nhấn. Nếu dự án có marker (đoạn bài), tên đoạn hiện dưới thanh tua. Khi khung hẹp (ví dụ khung dọc 9:16), vị trí hiện tại và độ dài bài xuống hàng dưới các nút. Ở thẻ Chỉnh sửa, thanh phát gọn thành một hàng (cùng các nút và thanh tua, không có vị trí nhạc và tên đoạn) để khung video và Timeline có thêm chỗ.
 
 ## Phong cách video
 

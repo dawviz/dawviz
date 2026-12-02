@@ -21,7 +21,7 @@ export function musicPos(p: { bar: number; beat: number; beatPhase: number }): s
   return `${String(p.bar).padStart(3, '0')}.${p.beat}.${Math.min(4, Math.floor(p.beatPhase * 4) + 1)}`;
 }
 
-export function Transport({ playback, duration, wave, offsetMs = 0, ast }: { playback: Playback; duration: number; wave?: WaveData | null; offsetMs?: number; /** Có thì lùi/tới theo ô nhịp, hiện vị trí nhạc và nhãn đoạn bài. */ ast?: UnifiedProjectAST | null }) {
+export function Transport({ playback, duration, wave, offsetMs = 0, ast, compact = false }: { playback: Playback; duration: number; wave?: WaveData | null; offsetMs?: number; /** Có thì lùi/tới theo ô nhịp, hiện vị trí nhạc và nhãn đoạn bài. */ ast?: UnifiedProjectAST | null; /** Thanh gọn một hàng cho thẻ Chỉnh sửa (phác thảo editor-*.webp): nút, thời gian, thanh tua mã vạch 20 px, độ dài, lặp. */ compact?: boolean }) {
   const { i18n } = useI18n();
   const t = usePlayback(playback, (s) => s.t);
   const playing = usePlayback(playback, (s) => s.playing);
@@ -44,6 +44,48 @@ export function Transport({ playback, duration, wave, offsetMs = 0, ast }: { pla
     playback.seek(Math.max(0, Math.min(duration, target)));
   };
   const backLabel = grid ? i18n.t('web.backBar') : i18n.t('web.back'), fwdLabel = grid ? i18n.t('web.forwardBar') : i18n.t('web.forward');
+  const scrub = (h: string, barcodeH: number, pitch: number, sine: boolean) => (
+    <div className={`tp-scrub relative ${h} border border-control has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus`}>
+      {loop && duration > 0 && (
+        <span aria-hidden data-testid="loop-region" className="pointer-events-none absolute inset-y-0 bg-accent/10"
+          style={{ left: `${(loop.start / duration) * 100}%`, width: `${((loop.end - loop.start) / duration) * 100}%` }} />
+      )}
+      {/* Mã vạch nốt của cả bài (+ sin ở thanh lớn); rộng theo độ dài dự án trong độ dài phát (âm thanh có thể dài hơn). */}
+      {ast && duration > 0 && (
+        <div className="pointer-events-none absolute inset-y-0 left-0 py-0.5" style={{ width: `${Math.min(100, (ast.meta.totalDurationSeconds / duration) * 100)}%` }}>
+          <Barcode ast={ast} played={ast.meta.totalDurationSeconds > 0 ? Math.min(1, t / ast.meta.totalDurationSeconds) : 0} height={barcodeH} pitch={pitch} sine={sine} />
+        </div>
+      )}
+      {!ast && path && (
+        <svg viewBox={`0 0 ${WAVE_COLS} ${WAVE_H}`} preserveAspectRatio="none" aria-hidden data-testid="waveform"
+          className="pointer-events-none absolute inset-x-0 top-1/2 h-full w-full -translate-y-1/2 text-faint">
+          <path d={path} stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke" fill="none" />
+          <g className="text-accent" style={{ clipPath: `inset(0 ${100 - pct}% 0 0)` }}><path d={path} stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke" fill="none" /></g>
+        </svg>
+      )}
+      {!ast && !path && <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 bg-accent/15" style={{ width: `${pct}%` }} data-testid="scrub-played" />}
+      <span aria-hidden className="tp-head pointer-events-none absolute -bottom-1 -top-2 w-0.5 -translate-x-px bg-fg" style={{ left: `${pct}%` }} />
+      <input aria-label={i18n.t('web.seek')} aria-valuetext={formatClock(t)} type="range" min={0} max={duration} step={0.01} value={t}
+        onChange={(e) => playback.seek(Number(e.target.value))} className="tp-range absolute inset-0 m-0 h-full w-full" />
+    </div>
+  );
+  if (compact) {
+    const ib = 'grid h-7 w-7 shrink-0 place-items-center text-muted hover:text-fg';
+    return (
+      <div className="flex h-10 items-center gap-2 px-2" data-testid="transport">
+        <button type="button" className={ib} onClick={() => playback.seek(0)} aria-label={i18n.t('web.toStart')} aria-keyshortcuts="Home" title={hint(i18n.t('web.toStart'), 'web.key.home')}><ToStart /></button>
+        <button type="button" className={ib} onClick={() => stepBar(-1)} aria-label={backLabel} title={backLabel}><Back /></button>
+        <button type="button" onClick={() => playback.toggle()} aria-label={label} aria-keyshortcuts="Space" title={hint(label, 'web.key.space')}
+          className="grid h-7 w-8 shrink-0 place-items-center border border-fg bg-fg text-page" data-testid="play">{playing ? <Pause /> : <Play />}</button>
+        <button type="button" className={ib} onClick={() => stepBar(1)} aria-label={fwdLabel} title={fwdLabel}><Forward /></button>
+        <ClockField t={t} duration={duration} playing={playing} label={i18n.t('web.seekTo')} onSeek={(v) => playback.seek(v)} />
+        <div className="min-w-[4rem] flex-1">{scrub('h-6', 20, 2, false)}</div>
+        <span className="shrink-0 whitespace-nowrap text-sm tabular-nums text-muted" data-testid="transport-duration">{formatClock(duration)}</span>
+        <button type="button" className={`${ib} tp-loop relative`} aria-pressed={looping} aria-label={i18n.t('web.loop')} title={loopLabel}
+          onClick={() => playback.setLoop(looping ? null : 'all')} data-testid="loop"><Repeat /></button>
+      </div>
+    );
+  }
   return (
     <div className="tp" data-testid="transport">
       <div className="tp-row">
@@ -66,29 +108,7 @@ export function Transport({ playback, duration, wave, offsetMs = 0, ast }: { pla
         </span>
       </div>
       {/* Thanh tua 56 px: ô trượt gốc phủ kín (đọc màn hình, phím mũi tên), các lớp vẽ nằm dưới nó và không nhận chuột. */}
-      <div className="tp-scrub relative mt-3 h-14 border border-control has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus">
-        {loop && duration > 0 && (
-          <span aria-hidden data-testid="loop-region" className="pointer-events-none absolute inset-y-0 bg-accent/10"
-            style={{ left: `${(loop.start / duration) * 100}%`, width: `${((loop.end - loop.start) / duration) * 100}%` }} />
-        )}
-        {/* Mã vạch nốt của cả bài + đường sin (nét riêng Datamatics); rộng theo độ dài dự án trong độ dài phát (âm thanh có thể dài hơn). */}
-        {ast && duration > 0 && (
-          <div className="pointer-events-none absolute inset-y-0 left-0 py-1" style={{ width: `${Math.min(100, (ast.meta.totalDurationSeconds / duration) * 100)}%` }}>
-            <Barcode ast={ast} played={ast.meta.totalDurationSeconds > 0 ? Math.min(1, t / ast.meta.totalDurationSeconds) : 0} height={46} pitch={3} sine />
-          </div>
-        )}
-        {!ast && path && (
-          <svg viewBox={`0 0 ${WAVE_COLS} ${WAVE_H}`} preserveAspectRatio="none" aria-hidden data-testid="waveform"
-            className="pointer-events-none absolute inset-x-0 top-1/2 h-10 w-full -translate-y-1/2 text-faint">
-            <path d={path} stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke" fill="none" />
-            <g className="text-accent" style={{ clipPath: `inset(0 ${100 - pct}% 0 0)` }}><path d={path} stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke" fill="none" /></g>
-          </svg>
-        )}
-        {!ast && !path && <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 bg-accent/15" style={{ width: `${pct}%` }} data-testid="scrub-played" />}
-        <span aria-hidden className="tp-head pointer-events-none absolute -bottom-1 -top-2 w-0.5 -translate-x-px bg-fg" style={{ left: `${pct}%` }} />
-        <input aria-label={i18n.t('web.seek')} aria-valuetext={formatClock(t)} type="range" min={0} max={duration} step={0.01} value={t}
-          onChange={(e) => playback.seek(Number(e.target.value))} className="tp-range absolute inset-0 m-0 h-full w-full" />
-      </div>
+      <div className="mt-3">{scrub('h-14', 46, 3, true)}</div>
       <div className="relative mt-1 h-4 overflow-hidden text-xs text-muted" aria-hidden data-testid="transport-sections">
         {duration > 0 && markers.map((m, i) => (
           <span key={i} className="absolute inset-y-0 whitespace-nowrap border-l border-line-strong pl-1 leading-4" style={{ left: `${(m.timeSeconds / duration) * 100}%` }}>{m.name}</span>

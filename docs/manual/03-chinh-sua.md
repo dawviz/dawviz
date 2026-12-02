@@ -208,7 +208,7 @@ Bên trái là cột lớp, bên phải là thước thời gian và các thanh.
 - **Hiện dần / ẩn dần:** kéo ô vuông nhỏ ở góc trên đầu hoặc cuối thanh (hiện khi rê chuột hoặc khi lớp đang chọn).
 - **Tên thanh dính mép:** khi cuộn hoặc phóng to Timeline mà đầu thanh đã ra khỏi màn hình, tên lớp vẫn hiện ở mép trái vùng nhìn cho tới hết thanh.
 - **Bắt dính:** khi kéo, thanh bám vào vạch phát, mép các thanh khác, phase, chỗ đổi hợp âm (khi làn Nhạc đang mở) và phách của bài. Khi cắt mép, thanh còn bám vào **độ dài** của thanh khác: nhãn "= Tiến độ (0:12)" nghĩa là lúc đó hai lớp dài bằng nhau. Giữ Alt để tắt.
-- **Làn Nhạc:** bấm **Nhạc** dưới làn Phase để hiện làn hợp âm và một làn nốt cho mỗi track, giúp căn thanh theo nhạc. Mỗi hàng track chỉnh được như danh sách Track ở thẻ Xem trước, và sửa ở đây thì Xem trước đổi theo:
+- **Làn Nhạc:** khi đóng, làn **Nhạc** vẽ nốt của cả bài thành các vạch mảnh (chỉ track đang hiện), để thấy chỗ nào nhạc dày, chỗ nào thưa. Bấm **Nhạc** dưới làn Phase để hiện làn hợp âm và một làn nốt cho mỗi track, giúp căn thanh theo nhạc. Mỗi hàng track chỉnh được như danh sách Track ở thẻ Xem trước, và sửa ở đây thì Xem trước đổi theo:
   - **Đổi thứ tự:** kéo tay nắm sáu chấm lên hoặc xuống, hoặc bấm vào tay nắm rồi Alt+Lên / Alt+Xuống.
   - **Đổi màu:** bấm chấm màu để mở bộ chọn màu. Nốt của track trên làn đổi màu theo.
   - **Ẩn / solo:** bấm mắt để ẩn track, bấm **S** để chỉ hiện các track solo. Track đang ẩn vẫn còn hàng (làn trống, tên gạch ngang) để bạn bật lại.
