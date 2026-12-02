@@ -189,8 +189,8 @@ Nguồn: `docs/product/SRS.md` · [thứ tự đọc](docs/split/SRS/_index.md)
 - [6. MA TRẬN TRUY XUẤT NGUỒN GỐC YÊU CẦU](docs/split/SRS/6-ma-tran-truy-xuat-nguon-goc-yeu-cau.md) · 1.5k
 - [7. ĐIỀU KIỆN NGHIỆM THU VÀ BÀN GIAO](docs/split/SRS/7-dieu-kien-nghiem-thu-va-ban-giao.md) · 8.4k
 - [8. CÁC VẤN ĐỀ CÒN MỞ CỦA SRS](docs/split/SRS/8-cac-van-de-con-mo-cua-srs.md) · 4.1k
-- [9. PHỤ LỤC › Phụ lục A: Mã lỗi](docs/split/SRS/phu-luc-a-ma-loi.md) · 3.9k
-- [9. PHỤ LỤC › Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)](docs/split/SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md) · 2.5k
+- [9. PHỤ LỤC › Phụ lục A: Mã lỗi](docs/split/SRS/phu-luc-a-ma-loi.md) · 5.1k
+- [9. PHỤ LỤC › Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)](docs/split/SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md) · 3.4k
 - [9. PHỤ LỤC › Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)](docs/split/SRS/phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md) · 0.9k
 - [9. PHỤ LỤC › Phụ lục A2: Mã cảnh báo của Parser Library](docs/split/SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md) · 1.8k
 - [9. PHỤ LỤC › Phụ lục B: Ghi chú rà soát](docs/split/SRS/phu-luc-b-ghi-chu-ra-soat.md) · 2.9k
@@ -247,7 +247,7 @@ Nguồn: `docs/design/TECHNICAL-DESIGN.md` · [thứ tự đọc](docs/split/TEC
 - [7. Đường ống xuất video ⚪ (M3; Spike 1 là cơ sở) › 7.2 Quyết định kỹ thuật](docs/split/TECHNICAL-DESIGN/7-2-quyet-dinh-ky-thuat.md) · 1.8k
 - [7. Đường ống xuất video ⚪ (M3; Spike 1 là cơ sở) › 7.3 Phần lõi thuần đã làm (T-09, 2026-11-14)](docs/split/TECHNICAL-DESIGN/7-3-phan-loi-thuan-da-lam-t-09-2026-11-14.md) · 2.6k
 - [7. Đường ống xuất video ⚪ (M3; Spike 1 là cơ sở) › 7.4 Export Worker và giao diện (T-09, 2026-11-14)](docs/split/TECHNICAL-DESIGN/7-4-export-worker-va-giao-dien-t-09-2026-11-14.md) · 9.4k
-- [8. Lưu trữ 🟢 (M4, T-10)](docs/split/TECHNICAL-DESIGN/8-luu-tru-m4-t-10.md) · 1.7k
+- [8. Lưu trữ 🟢 (M4, T-10)](docs/split/TECHNICAL-DESIGN/8-luu-tru-m4-t-10.md) · 3.1k
 - [9. Đa ngôn ngữ 🟢](docs/split/TECHNICAL-DESIGN/9-da-ngon-ngu.md) · 0.5k
 - [10. Lỗi, ghi nhật ký, quan sát](docs/split/TECHNICAL-DESIGN/10-loi-ghi-nhat-ky-quan-sat.md) · 0.5k
 - [11. Hiệu năng và bộ nhớ (ngân sách)](docs/split/TECHNICAL-DESIGN/11-hieu-nang-va-bo-nho-ngan-sach.md) · 1.2k
@@ -551,8 +551,8 @@ Nguồn: `docs/COMMUNITY-CONTENT.md` · [thứ tự đọc](docs/split/COMMUNITY
 - [2. Cấu trúc](docs/split/COMMUNITY-CONTENT/2-cau-truc.md) · 0.4k
 - [3. Định dạng preset kiểu nốt](docs/split/COMMUNITY-CONTENT/3-dinh-dang-preset-kieu-not.md) · 1.4k
 - [4. Quy tắc cho assets](docs/split/COMMUNITY-CONTENT/4-quy-tac-cho-assets.md) · 0.5k
-- [5. Cách đóng góp](docs/split/COMMUNITY-CONTENT/5-cach-dong-gop.md) · 0.4k
-- [6. Kế hoạch tách repo (T-16)](docs/split/COMMUNITY-CONTENT/6-ke-hoach-tach-repo-t-16.md) · 0.8k
+- [5. Cách đóng góp](docs/split/COMMUNITY-CONTENT/5-cach-dong-gop.md) · 1.0k
+- [6. Kế hoạch tách repo (T-16)](docs/split/COMMUNITY-CONTENT/6-ke-hoach-tach-repo-t-16.md) · 2.5k
 
 ### COMMUNITY-MODERATION.md — Kiểm soát issue, bình luận và đóng góp (T-39)
 

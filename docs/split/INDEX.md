@@ -100,8 +100,8 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [6. MA TRẬN TRUY XUẤT NGUỒN GỐC YÊU CẦU](SRS/6-ma-tran-truy-xuat-nguon-goc-yeu-cau.md) · 1468 ký tự
 - [7. ĐIỀU KIỆN NGHIỆM THU VÀ BÀN GIAO](SRS/7-dieu-kien-nghiem-thu-va-ban-giao.md) · 8446 ký tự
 - [8. CÁC VẤN ĐỀ CÒN MỞ CỦA SRS](SRS/8-cac-van-de-con-mo-cua-srs.md) · 4118 ký tự
-- [Phụ lục A: Mã lỗi](SRS/phu-luc-a-ma-loi.md) · 3916 ký tự
-- [Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)](SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md) · 2520 ký tự
+- [Phụ lục A: Mã lỗi](SRS/phu-luc-a-ma-loi.md) · 5065 ký tự
+- [Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)](SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md) · 3414 ký tự
 - [Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)](SRS/phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md) · 920 ký tự
 - [Phụ lục A2: Mã cảnh báo của Parser Library](SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md) · 1759 ký tự
 - [Phụ lục B: Ghi chú rà soát](SRS/phu-luc-b-ghi-chu-ra-soat.md) · 2904 ký tự
@@ -154,7 +154,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [7.2 Quyết định kỹ thuật](TECHNICAL-DESIGN/7-2-quyet-dinh-ky-thuat.md) · 1792 ký tự
 - [7.3 Phần lõi thuần đã làm (T-09, 2026-11-14)](TECHNICAL-DESIGN/7-3-phan-loi-thuan-da-lam-t-09-2026-11-14.md) · 2596 ký tự
 - [7.4 Export Worker và giao diện (T-09, 2026-11-14)](TECHNICAL-DESIGN/7-4-export-worker-va-giao-dien-t-09-2026-11-14.md) · 9389 ký tự
-- [8. Lưu trữ 🟢 (M4, T-10)](TECHNICAL-DESIGN/8-luu-tru-m4-t-10.md) · 1704 ký tự
+- [8. Lưu trữ 🟢 (M4, T-10)](TECHNICAL-DESIGN/8-luu-tru-m4-t-10.md) · 3116 ký tự
 - [9. Đa ngôn ngữ 🟢](TECHNICAL-DESIGN/9-da-ngon-ngu.md) · 492 ký tự
 - [10. Lỗi, ghi nhật ký, quan sát](TECHNICAL-DESIGN/10-loi-ghi-nhat-ky-quan-sat.md) · 470 ký tự
 - [11. Hiệu năng và bộ nhớ (ngân sách)](TECHNICAL-DESIGN/11-hieu-nang-va-bo-nho-ngan-sach.md) · 1164 ký tự
@@ -422,8 +422,8 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [2. Cấu trúc](COMMUNITY-CONTENT/2-cau-truc.md) · 399 ký tự
 - [3. Định dạng preset kiểu nốt](COMMUNITY-CONTENT/3-dinh-dang-preset-kieu-not.md) · 1434 ký tự
 - [4. Quy tắc cho assets](COMMUNITY-CONTENT/4-quy-tac-cho-assets.md) · 531 ký tự
-- [5. Cách đóng góp](COMMUNITY-CONTENT/5-cach-dong-gop.md) · 356 ký tự
-- [6. Kế hoạch tách repo (T-16)](COMMUNITY-CONTENT/6-ke-hoach-tach-repo-t-16.md) · 823 ký tự
+- [5. Cách đóng góp](COMMUNITY-CONTENT/5-cach-dong-gop.md) · 987 ký tự
+- [6. Kế hoạch tách repo (T-16)](COMMUNITY-CONTENT/6-ke-hoach-tach-repo-t-16.md) · 2469 ký tự
 
 ## COMMUNITY-MODERATION.md — Kiểm soát issue, bình luận và đóng góp (T-39)
 

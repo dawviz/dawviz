@@ -1,0 +1,50 @@
+name: Gửi preset cộng đồng (không cần dùng Git)
+description: Đóng góp một preset hoặc bộ kiểu bằng cách đính kèm tệp .dawviz-preset.zip; người duy trì sẽ chuyển thành pull request
+labels: [community-preset]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Dành cho người **không dùng Git**. Trong ứng dụng, bấm **Chia sẻ thành preset…** để tạo tệp `.dawviz-preset.zip`, rồi kéo tệp vào ô bên dưới.
+        Chỉ gửi những gì **bạn có quyền phân phối**. Preset được kiểm tự động (schema, kích thước, giấy phép, tài nguyên) và được kiểm duyệt viên xem trước khi vào thư viện. Xem [hướng dẫn đóng góp](https://github.com/dawviz/dawviz/blob/main/docs/COMMUNITY-CONTENT.md#5-cách-đóng-góp).
+  - type: input
+    id: name
+    attributes:
+      label: Tên preset
+    validations: { required: true }
+  - type: textarea
+    id: file
+    attributes:
+      label: Tệp .dawviz-preset.zip
+      description: Kéo tệp `.dawviz-preset.zip` vào ô này (hoặc dán liên kết tải trực tiếp). Kiểm trước nếu muốn bằng `npm run preset:check -- --community <tệp>`.
+    validations: { required: true }
+  - type: dropdown
+    id: license
+    attributes:
+      label: Giấy phép (SPDX)
+      description: Phải trùng với giấy phép ghi trong gói.
+      options: [CC0-1.0, CC-BY-4.0, CC-BY-SA-4.0, MIT, Apache-2.0, OFL-1.1, BSD-2-Clause, BSD-3-Clause, ISC]
+    validations: { required: true }
+  - type: input
+    id: author
+    attributes:
+      label: Tên tác giả hiển thị
+      description: Tên này sẽ hiện công khai cùng preset.
+    validations: { required: true }
+  - type: textarea
+    id: sources
+    attributes:
+      label: Nguồn tài nguyên (ảnh, phông, SVG)
+      description: Với mỗi tài nguyên: tên tệp, tác giả, đường dẫn nguồn, giấy phép. Ghi "không có tài nguyên" nếu gói chỉ có preset.
+    validations: { required: true }
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Xác nhận
+      options:
+        - label: Tôi là tác giả, hoặc có quyền phân phối lại mọi thứ trong gói theo giấy phép đã chọn.
+          required: true
+        - label: Tôi hiểu preset và tài nguyên sẽ được công khai theo giấy phép đó, và người duy trì có thể gỡ nếu có yêu cầu hợp lệ.
+          required: true
+        - label: Gói không chứa nội dung phản cảm, mã thực thi hay liên kết ngoài.
+          required: true

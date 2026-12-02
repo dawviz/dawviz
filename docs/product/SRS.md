@@ -1232,6 +1232,14 @@ Phiên bản đạt nghiệm thu khi vượt qua toàn bộ các kiểm thử sa
 | `ERR_SCHEMA_NEWER` | Dữ liệu từ phiên bản mới hơn (preset: phiên bản chính.phụ lớn hơn 0.4; Project Pack: phiên bản chính lớn hơn 1) | Cập nhật ứng dụng. |
 | `ERR_PACK_INVALID` | Project Pack thiếu `manifest.json`, thiếu tệp dự án nguồn, manifest sai dạng hoặc nêu tệp không có trong gói | Xuất lại gói từ ứng dụng. |
 | `ERR_PACK_HASH` | Một tệp trong Project Pack không khớp băm SHA-256 trong manifest (gói hỏng hoặc bị sửa) | Lấy lại bản gốc của gói. |
+| `ERR_LIBRARY_INDEX_INVALID` | `index.json` của thư viện cộng đồng hỏng hoặc sai `format`/`formatVersion`/`entries` (T-25) | Dùng bản đệm ngoại tuyến nếu có; báo người duy trì danh mục. |
+| `ERR_LIBRARY_INDEX_VERSION` | `formatVersion` của index mới hơn bản ứng dụng hiểu (T-25) | Cập nhật ứng dụng. |
+| `ERR_LIBRARY_FETCH` | Tải từ thư viện thất bại (mạng, HTTP, thiếu `crypto.subtle`); `details.url`, `details.status` (T-25) | Dùng bản đệm; thử lại khi có mạng. |
+| `ERR_LIBRARY_TOO_LARGE` | Phản hồi vượt giới hạn (index 4 MB, mục 20 MB) (T-25) | Không dùng dữ liệu. |
+| `ERR_LIBRARY_HASH_MISMATCH` | Tệp của mục sai cỡ hoặc sai SHA-256 so với index; không bao giờ trả dữ liệu sai băm, không đệm (T-25) | Thử lại; nếu lặp lại, báo người duy trì danh mục. |
+| `ERR_LIBRARY_REVOKED` | Mục đã bị thu hồi (`revoked` trong index) nên từ chối tải/cài; `details.reason` (T-25) | Không cài. |
+| `ERR_LIBRARY_UNSUPPORTED_KIND` | Loại mục chưa cài được (hiện chỉ `scene`, `note-style`) (T-25) | Chờ bản sau. |
+| `ERR_LIBRARY_ENTRY_INVALID` | Nội dung mục không phải preset hợp lệ dù đúng băm; `details.cause` là mã của bộ đọc preset (T-25) | Không cài. |
 | `ERR_PSD_INVALID` | Tệp không phải PSD (thiếu chữ ký `8BPS`) hoặc ag-psd không đọc được (D-79) | Mở lại tệp trong Photoshop và lưu thành .psd. |
 | `ERR_PSD_UNSUPPORTED` | Tệp PSB (Large Document Format, phiên bản 2) | Lưu lại thành .psd. |
 | `ERR_PSD_TOO_LARGE` | Tệp PSD lớn hơn 200 MB | Giảm cỡ hoặc gộp lớp. |
@@ -1262,6 +1270,13 @@ Mọi cảnh báo có `details.path` (đường dẫn JSON, ví dụ `$.widgets[
 | `WARN_PRESET_ASSET_REUSED` | Tài nguyên của gói trùng băm SHA-256 với tài nguyên đã có trong phiên (T-31); `details.count` | Dùng lại bản có sẵn, không thêm lần hai |
 | `WARN_PRESET_ASSET_NAME_CLASH` | Tài nguyên của gói trùng tên nhưng khác nội dung với tài nguyên có sẵn (T-31); `details.count` | Giữ cả hai (băm là danh tính) |
 | `WARN_PRESET_ASSET_MISSING` | Gói `.dawviz-preset.zip` có widget Ảnh dùng ảnh mà gói không kèm (T-31); `details.count` | Widget để trống tới khi chọn lại ảnh; gói cộng đồng phải tự đủ (`preset:check --community` báo lỗi) |
+| `WARN_LIBRARY_ENTRY_INVALID` | Một mục của index thiếu/sai `sha256`, `bytes`, `name`…; `details.index`, `details.field` (T-25) | Bỏ mục đó, giữ các mục còn lại |
+| `WARN_LIBRARY_PATH_UNSAFE` | `path` của mục có `..`, tuyệt đối, URL hoặc ngoài `presets/`, `assets/` (T-25) | Bỏ mục đó |
+| `WARN_LIBRARY_KIND_UNKNOWN` | `kind` của mục không thuộc danh sách biết; `details.kind` (T-25) | Bỏ mục đó |
+| `WARN_LIBRARY_DUPLICATE` | Hai mục cùng `path`; `details.path` (T-25) | Giữ mục đầu |
+| `WARN_LIBRARY_REVOKED_MALFORMED` | `revoked` của mục thiếu `reason`/`date` (T-25) | Vẫn coi là bị thu hồi (an toàn) |
+| `WARN_LIBRARY_OFFLINE` | Không tải được index mới, đang dùng bản đệm; `details.reason` là mã lỗi gốc (T-25) | Hiện danh mục đã lưu |
+| `WARN_LIBRARY_INSTALLED_REVOKED` | Mục đã cài nay bị thu hồi; `details.name`, `reason`, `date` (T-25) | Cảnh báo người dùng; không xoá dự án của họ |
 | `WARN_PRESET_UNSAFE_KEY` | Có khoá `__proto__`, `constructor` hoặc `prototype` ở bất kỳ độ sâu nào (NFR-SEC-04) | Bỏ khoá đó, giữ phần còn lại |
 | `WARN_MATTE_INVALID` | Mặt nạ lớp (0.11.0, D-75) trỏ tới lớp không có cùng cấp, lớp precomp, hoặc lớp tự có mặt nạ | Bỏ `matte`, vẽ lớp như không có mặt nạ |
 | `WARN_MATTE_LIMIT` | Hơn 8 lớp có mặt nạ trong một danh sách lớp | Giữ; mỗi khung chỉ 8 lớp đầu (theo thứ tự vẽ) dùng mặt nạ |

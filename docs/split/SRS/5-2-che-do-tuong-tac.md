@@ -5,7 +5,7 @@ section: "5.2. Chế độ tương tác"
 path: "5. ĐẶC TẢ GIAO DIỆN & TRẢI NGHIỆM NGƯỜI DÙNG > 5.2. Chế độ tương tác"
 chunk: 5-2-che-do-tuong-tac.md
 source_lines: 1051-1055
-source_sha1: 25b82ae17f
+source_sha1: 9428bcfec0
 ids: [REQ-GRAPHICS-05]
 ---
 ### 5.2. Chế độ tương tác
