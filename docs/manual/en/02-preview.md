@@ -26,7 +26,7 @@ The seek bar draws the notes of the whole song as thin bars: where the bars are 
 
 ## Video styles
 
-The left column lists the video styles. Each thumbnail is drawn from your own song (all thumbnails share the same wide frame, whether the style is vertical, square or wide). Click one to switch. A style sets the background colour, the note look, the text and where each block sits on the frame. The plus tile at the end of the column opens a preset `.json` file or a `.dawviz-preset.zip` pack; a single-preset pack shows the **Open preset pack** box (summary and preview picture) so you can press **Apply** or **Cancel** before anything changes. Details on the [Settings](04-settings.md) page.
+The left column lists the video styles. Each thumbnail is drawn from your own song (all thumbnails share the same wide frame, whether the style is vertical, square or wide). Click one to switch. A style sets the background colour, the note look, the text and where each block sits on the frame. Under the list, **More in the Library →** opens the [Library](12-library.md) tab to find styles shared by the community. The plus tile at the end of the column opens a preset `.json` file or a `.dawviz-preset.zip` pack; a single-preset pack shows the **Open preset pack** box (summary and preview picture) so you can press **Apply** or **Cancel** before anything changes. Details on the [Settings](04-settings.md) page.
 
 Once you change something, the style name shows "edited". Each style keeps its own work in progress: switch to another style and back and your changes are still there. To return a style to its original, hover its tile and press **×**; Ctrl+Z still undoes it. Work in progress on every tile is remembered in this browser (it survives a reload). The duplicate button on a tile makes a new preset from what you see. The plus tile below the list adds a preset from a `.json` file (see [Settings](04-settings.md)). **Paste preset** opens a box where you paste a preset's JSON text directly (for example one an AI chatbot wrote for you, see [Using an AI agent](11-ai-agent.md)), then press **Add preset**; warnings and errors show as when opening a file.
 
@@ -71,7 +71,7 @@ For each track:
 - **Colour swatch:** change the track's colour in the video. Click it to open the colour picker: type a colour code, set transparency, pick a colour from the screen or reuse a recent one (see [Editor](03-editor.md)). **Use project colour** goes back to the original.
 - **Eye:** hide or show the track in the video.
 - **S (solo):** only soloed tracks are shown.
-- The top row controls all tracks: the eye hides or shows them all, S clears every solo.
+- The top row (**All tracks**) controls all tracks: the eye hides or shows them all, S clears every solo.
 - Under each track name is a strip of thin bars: that track's notes across the whole song, with the played part in the accent colour. It shows at a glance which track plays where. When you open one track's details, the other tracks' strips fade.
 - **Quick hide or solo:** press and hold an eye (or S) and drag up or down over other tracks; every track you pass gets the same state as the first one you pressed. The whole drag is one undo step.
 - **Reorder** (Basic and Advanced): drag the six-dot handle, or select a row and press Alt+Up / Alt+Down. When notes overlap, the higher track is drawn on top.

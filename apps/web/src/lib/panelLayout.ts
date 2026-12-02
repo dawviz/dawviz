@@ -18,7 +18,7 @@ export const DEFAULT_LAYOUT: PanelLayout = { size: { layers: 224, props: 336, ti
 export interface Profile { defaults: Record<PanelId, number>; limits: Readonly<Record<PanelId, readonly [number, number]>> }
 export const PROFILES: Readonly<Record<'editor' | 'preview', Profile>> = {
   editor: { defaults: DEFAULT_LAYOUT.size, limits: PANEL_LIMITS },
-  preview: { defaults: { ...DEFAULT_LAYOUT.size, layers: 168, props: 320 }, limits: { ...PANEL_LIMITS, layers: [136, 320] } },
+  preview: { defaults: { ...DEFAULT_LAYOUT.size, layers: 240, props: 320 }, limits: { ...PANEL_LIMITS, layers: [200, 320] } }, // 240 px: Datamatics FIRST VIEWPORT
 };
 /** Cỡ khi thu gọn: dải dọc chứa nút mở (cột) và thanh tiêu đề (timeline). */
 export const RAIL = 36, TIMELINE_BAR = 36;

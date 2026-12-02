@@ -7,7 +7,7 @@
 // Bàn phím (khi timeline có focus): Ctrl+K tách lớp tại vạch phát, Ctrl+G gom thành precomp, [ / ] đưa đầu/cuối thanh tới vạch phát,
 // Alt+[ / Alt+] cắt đầu/cuối tại vạch phát, Alt+←/→ dời 1/30 s (thêm Shift: 1 s), ↑/↓ chọn lớp trên/dưới, Enter mở. Phép thuần ở lib/layerTimeline.ts.
 import { memo, useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
-import { Barcode } from './Barcode.tsx';
+import { PlayingBarcode } from './Barcode.tsx';
 import { MAX_PHASES, MAX_PHASE_NAME, compOf, isKeyAnim, type ChordSeg, type NoteStyle, type Phase, type ProjectTrack, type SceneDocument, type TempoPoint, type TrackIndex, type TrackRange, type WidgetSpec } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { Playback } from '../lib/playback.ts';
@@ -687,7 +687,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
                 <div aria-hidden className="absolute inset-x-0 border-b border-line bg-page/40" style={{ top: ROW_H, height: ROW_H }}>
                   {/* Mã vạch nốt của cả bài trong làn Nhạc (Datamatics, UI-DIRECTION 8.5): chỉ track đang hiện. */}
                   <div className="absolute inset-y-1" style={{ left: PAD, width: duration * pps }} data-testid="music-barcode">
-                    <Barcode ast={musicAst} shown={musicShown} shownKey={musicShownKey} height={ROW_H - 8} />
+                    <PlayingBarcode ast={musicAst} shown={musicShown} shownKey={musicShownKey} height={ROW_H - 8} playback={playback} />
                   </div>
                 </div>
               )}
@@ -741,7 +741,7 @@ const Bars = memo(function Bars({ w, name, pps, duration, tempoMap, on, locked, 
           <button key={c.i} type="button" data-clip-of={w.id} data-clip={c.i} tabIndex={k === 0 ? 0 : -1} aria-pressed={on} aria-label={label}
             title={`${label}${locked ? '' : ` — ${i18n.t(comp ? 'web.layers.clipHintComp' : 'web.layers.clipHint')}`}`}
             onPointerDown={(e) => onDown(e, c)} onDoubleClick={(e) => { e.stopPropagation(); onOpen(); }}
-            className={`group absolute top-1 flex items-center overflow-clip rounded-sm border text-left text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-focus ${w.visible ? '' : 'opacity-50'} ${on ? 'border-accent bg-accent/15 text-fg' : 'border-control bg-raised text-muted hover:border-line-strong'} ${locked ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'}`}
+            className={`group absolute top-1 flex items-center overflow-clip rounded-sm border text-left text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-focus ${w.visible ? '' : 'opacity-50'} ${on ? 'border-line-strong bg-raised font-bold text-fg ring-1 ring-line-strong' : 'border-control bg-raised text-muted hover:border-line-strong'} ${locked ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'}`}
             style={{ left: PAD + c.from * pps, width: Math.max(4, (c.to - c.from) * pps), bottom: ranges ? RANGE_H + 4 : 4 }}>
             {!locked && <span aria-hidden className="absolute inset-y-0 left-0 w-1.5 cursor-ew-resize group-hover:bg-control/60" />}
             {!locked && <span aria-hidden className="absolute inset-y-0 right-0 w-1.5 cursor-ew-resize group-hover:bg-control/60" />}

@@ -2,6 +2,7 @@
 import { useRef, useState } from 'react';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { useAssets } from '../lib/assetsRuntime.ts';
+import { StatusIcon } from './StatusIcon.tsx';
 
 export type SaveState = { kind: 'idle' } | { kind: 'saved'; at: number } | { kind: 'degraded' } | { kind: 'failed' };
 
@@ -14,17 +15,17 @@ export function SessionSettings({ hasProject, busy, state, missing, onSavePack, 
   return (
     <div className="space-y-3" data-testid="session-settings">
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="btn-ghost border border-control" disabled={!hasProject || busy} onClick={onSavePack} data-testid="pack-save">{i18n.t('web.session.savePack')}</button>
-        <button type="button" className="btn-ghost border border-control" disabled={busy} onClick={() => input.current?.click()} data-testid="pack-open">{i18n.t('web.session.openPack')}</button>
+        <button type="button" className="btn" disabled={!hasProject || busy} onClick={onSavePack} data-testid="pack-save">{i18n.t('web.session.savePack')}</button>
+        <button type="button" className="btn" disabled={busy} onClick={() => input.current?.click()} data-testid="pack-open">{i18n.t('web.session.openPack')}</button>
         {/* Xoá bản đã lưu là không hoàn tác được: hỏi lại tại chỗ bằng hai nút, không dùng hộp thoại. */}
         {confirming ? (
           <span className="flex flex-wrap items-center gap-2 text-xs text-fg" role="group" aria-label={i18n.t('web.session.discard')} data-testid="session-discard-confirm">
             <span>{i18n.t('web.session.discardAsk')}</span>
-            <button type="button" className="btn-ghost border border-danger text-danger" autoFocus onClick={() => { setConfirming(false); onDiscard(); }} data-testid="session-discard-yes">{i18n.t('web.session.discardYes')}</button>
-            <button type="button" className="btn-ghost border border-control" onClick={() => setConfirming(false)} data-testid="session-discard-no">{i18n.t('web.session.discardNo')}</button>
+            <button type="button" className="btn border-danger text-danger" autoFocus onClick={() => { setConfirming(false); onDiscard(); }} data-testid="session-discard-yes">{i18n.t('web.session.discardYes')}</button>
+            <button type="button" className="btn" onClick={() => setConfirming(false)} data-testid="session-discard-no">{i18n.t('web.session.discardNo')}</button>
           </span>
         ) : (
-          <button type="button" className="btn-ghost text-danger" onClick={() => setConfirming(true)} data-testid="session-discard">{i18n.t('web.session.discard')}</button>
+          <button type="button" className="btn border-danger text-danger" onClick={() => setConfirming(true)} data-testid="session-discard"><StatusIcon kind="warning" className="h-3.5 w-3.5" />{i18n.t('web.session.discard')}</button>
         )}
         <input ref={input} type="file" accept=".zip,application/zip" hidden data-testid="pack-input" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onOpenPack(f); }} />
       </div>

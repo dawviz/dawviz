@@ -162,7 +162,7 @@ export function TrackColumnsHead({ p, className = '', compact, lead, padRight = 
   const soloLabel = i18n.t(solo ? 'web.tracks.soloClear' : 'web.tracks.soloNone');
   return (
     <div role="group" aria-label={i18n.t('web.tracks.head')} className={`flex items-center gap-1.5 ${className}`} style={padRight ? { paddingRight: `calc(0.75rem + ${padRight}px)` } : undefined} data-testid="track-head">
-      {!compact && <div className="flex min-w-0 flex-1 items-center">{lead}</div>}
+      {!compact && <div className="flex min-w-0 flex-1 items-center">{lead ?? <span className="truncate text-xs text-muted" data-testid="track-head-label">{i18n.t('web.tracks.allLabel')}</span>}</div>}
       {p.onToggleAllHidden && (
         <button type="button" className="tog" aria-pressed={allHidden ? true : someHidden ? 'mixed' : false} aria-label={eyeLabel} title={eyeLabel} onClick={p.onToggleAllHidden} data-testid="track-all-hidden">
           {allHidden ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className={`h-3.5 w-3.5 ${someHidden ? 'opacity-50' : ''}`} />}
