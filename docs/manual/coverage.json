@@ -142,8 +142,8 @@
         "locales/en.json#web.psd."
       ],
       "uiHash": "9cec7a251ec5",
-      "viHash": "0924ec5ab4cd",
-      "enHash": "14a8cfca7f29",
+      "viHash": "09adcb0ca153",
+      "enHash": "9cc48514875f",
       "coverHashes": {
         "apps/web/src/components/Editor.tsx": "48b8febb20c7",
         "apps/web/src/components/EditorOverlay.tsx": "6637611f3304",
@@ -207,16 +207,16 @@
         "apps/web/src/lib/presetPack.ts",
         "locales/en.json#web.share."
       ],
-      "uiHash": "a61b8aebb8ec",
-      "viHash": "a7f90a277b70",
-      "enHash": "78b1351be605",
+      "uiHash": "2649777945c5",
+      "viHash": "241083703e19",
+      "enHash": "645a8af0f005",
       "coverHashes": {
         "apps/web/src/components/ThemeSelect.tsx": "59f8201a72ab",
         "apps/web/src/components/VideoStyles.tsx": "db40f272ae35",
         "apps/web/src/components/PackPreviewDialog.tsx": "a4f34c086210",
         "locales/en.json#web.pack.": "1a64f9d33de6",
         "locales/en.json#web.settings.": "324cc95c9e1f",
-        "locales/en.json#web.theme.": "05a823a18b7d",
+        "locales/en.json#web.theme.": "78112995ded4",
         "locales/en.json#web.preset.": "2098267b7c76",
         "apps/web/src/components/SessionSettings.tsx": "c219b962dda8",
         "locales/en.json#web.session.": "7d5771692537",

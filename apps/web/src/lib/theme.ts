@@ -1,11 +1,11 @@
-// Theme giao diện ứng dụng (REQ-UI-10, D-52): chỉ đổi màu qua bộ token cố định (UI-DIRECTION mục 5.2, 5.4).
+// Theme giao diện ứng dụng (REQ-UI-10, D-52): chỉ đổi màu qua bộ token cố định (UI-DIRECTION mục 5.2; giá trị 1.1 Datamatics ở 8.5, 8.7).
 // Giá trị của theme dựng sẵn nằm trong src/index.css (nguồn duy nhất); tệp này lo lựa chọn của người dùng, áp lên <html>
 // và kiểm tương phản AA (dùng cho test của theme dựng sẵn và, ở 1.1, cho theme cộng đồng trước khi áp).
 // Theme không bao giờ chạm khung video: canvas do Render Core vẽ theo preset.
 
-/** Bộ token màu của một theme (UI-DIRECTION 5.2). Không có token nào khác được nhận. */
+/** Bộ token màu của một theme (UI-DIRECTION 5.2; 1.1 thêm `tray`: khay sân khấu quanh khung video). Không có token nào khác được nhận. */
 export const THEME_TOKENS = [
-  'bg', 'surface', 'surface-raised', 'line', 'line-control', 'line-strong',
+  'bg', 'surface', 'surface-raised', 'tray', 'line', 'line-control', 'line-strong',
   'text', 'text-muted', 'text-faint',
   'accent', 'accent-text', 'focus', 'selection',
   'danger', 'warning', 'success',
@@ -16,12 +16,17 @@ export type ThemeColors = Record<ThemeToken, string>;
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 export const THEME_MODES: readonly ThemeMode[] = ['light', 'dark', 'system'];
-export const PALETTES = ['studio', 'print', 'brass', 'riso'] as const;
+/** Bảng màu nhấn dựng sẵn của 1.1 (UI-DIRECTION 8.5): Đỏ tín hiệu (mặc định), Cam studio, Đồng, Hồng riso. */
+export const PALETTES = ['signal', 'studio', 'brass', 'riso'] as const;
 export type Palette = (typeof PALETTES)[number];
+/** Lựa chọn đã lưu từ bản 1.0 (D-82: không làm hỏng tuỳ chọn cũ). "Bản in đỏ" không còn, gần nhất là Đỏ tín hiệu;
+ *  Studio cam, Đồng, Riso hồng giữ nguyên tên. Khoá lưu dùng chung với bản 1.0 ở /app/1.0/ (D-83): bản đó gặp `signal` thì
+ *  rơi về mặc định của nó, không ghi đè. */
+export const LEGACY_PALETTES: Readonly<Record<string, Palette>> = { print: 'signal' };
 
 export interface ThemePref { mode: ThemeMode; palette: Palette }
-/** Tối là mặc định hiện nay (REQ-UI-10); Studio cam là bảng màu mặc định (D-53). */
-export const DEFAULT_THEME: ThemePref = { mode: 'dark', palette: 'studio' };
+/** Tối là mặc định (REQ-UI-10); Đỏ tín hiệu là bảng màu mặc định của 1.1 (D-82). */
+export const DEFAULT_THEME: ThemePref = { mode: 'dark', palette: 'signal' };
 /** Khoá localStorage; public/theme-boot.js đọc đúng khoá này để áp theme trước lần vẽ đầu. */
 export const THEME_STORAGE_KEY = 'dawviz.prefs.v1.theme';
 
@@ -29,7 +34,8 @@ export function sanitizeThemePref(v: unknown): ThemePref {
   const o = (v && typeof v === 'object' ? v : {}) as Partial<ThemePref>;
   return {
     mode: THEME_MODES.includes(o.mode as ThemeMode) ? (o.mode as ThemeMode) : DEFAULT_THEME.mode,
-    palette: PALETTES.includes(o.palette as Palette) ? (o.palette as Palette) : DEFAULT_THEME.palette,
+    palette: PALETTES.includes(o.palette as Palette) ? (o.palette as Palette)
+      : (typeof o.palette === 'string' && LEGACY_PALETTES[o.palette]) || DEFAULT_THEME.palette,
   };
 }
 
@@ -82,6 +88,12 @@ const RULES: ReadonlyArray<{ fg: ThemeToken; on: readonly ThemeToken[]; need: nu
   // `line-strong` là vòng hover của nút chính (vẽ cách nút 2 px, nằm trên nền).
   ...(['line-control', 'line-strong', 'focus', 'scrub-played', 'scrub-rest'] as const)
     .map((fg) => ({ fg, on: ['bg', 'surface', 'surface-raised'] as const, need: 3 })),
+  // Khay sân khấu chỉ chứa khung video và lớp phủ: thông số dọc mép (chữ) cần 4,5:1; màu nhấn ở đây chỉ là vạch phát,
+  // viền, tay nắm (3:1). UI-DIRECTION 8.7: màu nhấn sáng đạt 4,21–4,30 trên khay nên không được làm chữ trên khay.
+  ...(['text', 'text-muted'] as const).map((fg) => ({ fg, on: ['tray'] as const, need: 4.5 })),
+  ...(['accent', 'line-control', 'focus'] as const).map((fg) => ({ fg, on: ['tray'] as const, need: 3 })),
+  // Chọn bằng đảo nền (Datamatics): chữ màu nền trên nền mực.
+  { fg: 'bg', on: ['text'], need: 4.5 },
 ];
 
 /** Trạng thái tô nhạt dùng trong giao diện (`bg-<tint>/<alpha>` của Tailwind, phủ lên một nền).

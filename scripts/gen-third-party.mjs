@@ -60,7 +60,7 @@ const bar = '='.repeat(72);
 const body = [
   'DAW Visualizer: third-party software in this build',
   '',
-  'Font licences (Space Grotesk, Inter, and the SMuFL glyph data of the sheet music widget from Bravura,',
+  'Font licences (Space Grotesk, JetBrains Mono, and the SMuFL glyph data of the sheet music widget from Bravura,',
   'Petaluma, Petaluma Script and Academico, (c) Steinberg Media Technologies GmbH) are in fonts/OFL-*.txt.',
   '',
   ...list.map((p) => `- ${p.name} ${p.version} (${p.license})`),

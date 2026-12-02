@@ -5,7 +5,7 @@ section: "5.2 Hợp đồng widget 🟢"
 path: "5. Render Core (chi tiết) 🟢 Scene, Piano Roll; ⚪ widget còn lại > 5.2 Hợp đồng widget 🟢"
 chunk: 5-2-hop-dong-widget.md
 source_lines: 131-142
-source_sha1: a71742405c
+source_sha1: 3fe962c2a5
 ids: []
 ---
 ### 5.2 Hợp đồng widget 🟢

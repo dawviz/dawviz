@@ -23,6 +23,17 @@ jobs:
           DAWVIZ_BASE="/${{ github.event.repository.name }}/app/" npm run build
           mkdir -p dist-docs/app
           cp -r apps/web/dist/. dist-docs/app/
+      # Giao diện 1.0 cố định ở /app/1.0/ (D-83, T-161): dựng từ tag v1.0, cơ sở dữ liệu phiên riêng (dawviz-1.0).
+      # Chưa có tag thì bỏ qua bước này.
+      - name: Dựng giao diện 1.0 vào /app/1.0/
+        run: |
+          if ! git fetch --depth 1 origin tag v1.0; then echo "Chưa có tag v1.0, bỏ qua"; exit 0; fi
+          git worktree add ../dawviz-1.0 v1.0
+          cd ../dawviz-1.0
+          npm ci
+          DAWVIZ_BASE="/${{ github.event.repository.name }}/app/1.0/" DAWVIZ_DB_NAME=dawviz-1.0 npm run build
+          mkdir -p "$GITHUB_WORKSPACE/dist-docs/app/1.0"
+          cp -r apps/web/dist/. "$GITHUB_WORKSPACE/dist-docs/app/1.0/"
       # Danh mục cộng đồng đã duyệt, CÙNG origin với ứng dụng (CSP connect-src 'self'; T-25, AD-15). Nguồn là một thư mục: hiện là gốc repo này
       # (presets/ + assets/); sau T-16 đổi COMMUNITY_SRC sang bản checkout của dawviz/dawviz-community, không đổi gì khác.
       - name: Chép danh mục cộng đồng vào /app/community/

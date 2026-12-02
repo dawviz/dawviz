@@ -3,8 +3,10 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { I18nProvider } from './i18n/I18nProvider.tsx';
 import { App } from './App.tsx';
-// Phông tự host (CSP chỉ cho font-src 'self'): không nạp thì máy không cài Inter sẽ rơi về phông hệ thống.
-import '@fontsource-variable/inter';
+// Phông giao diện tự host (CSP chỉ cho font-src 'self'; D-84): JetBrains Mono 400 và 700, mọi bộ chữ (có tiếng Việt),
+// trình duyệt chỉ tải bộ chữ cần theo unicode-range.
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/700.css';
 import './index.css';
 
 createRoot(document.getElementById('root')!).render(

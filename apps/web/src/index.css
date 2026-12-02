@@ -2,60 +2,65 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Theme giao diện ứng dụng (REQ-UI-10, D-52): CHỈ token màu, theo docs/design/UI-DIRECTION.md mục 5.2 và 5.4 (v0.5, đã kiểm AA).
-   Đây là nguồn giá trị duy nhất của theme dựng sẵn; test/theme.test.ts đọc tệp này và kiểm AA cho 4 bảng màu × sáng/tối.
-   Dạng "r g b" để Tailwind dùng được độ đục (`bg-accent/15`). Theme không đổi khung video (canvas do Render Core vẽ).
-   Áp bằng thuộc tính trên <html>: data-theme="light|dark" (đã giải "theo hệ thống") và data-palette="studio|print|brass|riso". */
+/* Theme giao diện ứng dụng (REQ-UI-10, D-52): CHỈ token màu. Bộ token 1.1 theo hướng Datamatics (D-82, T-160 (b),
+   docs/design/UI-DIRECTION.md mục 8.5 và 8.7). Đây là nguồn giá trị duy nhất của theme dựng sẵn; lib/theme.test.ts đọc tệp này
+   và kiểm AA cho 4 bảng màu × sáng/tối. Dạng "r g b" để Tailwind dùng được độ đục (`bg-accent/15`).
+   Theme không đổi khung video (canvas do Render Core vẽ theo preset, D-51).
+   Áp bằng thuộc tính trên <html>: data-theme="light|dark" (đã giải "theo hệ thống") và data-palette="signal|studio|brass|riso".
+   Nền một lớp: bg = surface (không panel riêng); surface-raised chỉ hơi nổi cho ô nhập, menu và hover.
+   Kẻ phân vùng là mực trộn với nền (30 % tối, 25 % sáng), viền điều khiển là mực 60 % (đạt 3:1). */
 
-/* Tối (mặc định) — nền, bề mặt, kẻ, chữ, trạng thái dùng chung cho mọi bảng màu. */
+/* Tối (mặc định) — nền, kẻ, chữ, trạng thái dùng chung cho mọi bảng màu. */
 :root {
   color-scheme: dark;
-  --bg: 21 22 23;              /* #151617 */
-  --surface: 30 31 33;         /* #1E1F21 */
-  --surface-raised: 38 40 43;  /* #26282B */
-  --line: 51 54 58;            /* #33363A  chỉ để phân vùng */
-  --line-control: 112 115 120; /* #707378  viền điều khiển, 3:1 */
-  --line-strong: 230 230 227;  /* #E6E6E3 */
-  --text: 230 230 227;         /* #E6E6E3 */
-  --text-muted: 163 163 160;   /* #A3A3A0 */
-  --text-faint: 142 144 145;   /* #8E9091  vẫn là chữ, 4,5:1 */
-  --accent-text: 21 22 23;     /* #151617  = bg tối */
-  --selection: 59 63 69;       /* #3B3F45 */
-  --danger: 255 138 128;       /* #FF8A80 */
+  --bg: 18 18 18;              /* #121212 */
+  --surface: 18 18 18;         /* #121212  một lớp nền */
+  --surface-raised: 28 28 28;  /* #1C1C1C  ô nhập, menu, hover */
+  --tray: 18 18 18;            /* #121212  khay sân khấu quanh khung video */
+  --line: 80 80 80;            /* #505050  mực 30 %, chỉ để phân vùng */
+  --line-control: 142 142 142; /* #8E8E8E  mực 60 %, viền điều khiển, 3:1 */
+  --line-strong: 224 224 224;  /* #E0E0E0  = mực */
+  --text: 224 224 224;         /* #E0E0E0  mực */
+  --text-muted: 154 154 154;   /* #9A9A9A */
+  --text-faint: 133 133 133;   /* #858585  vẫn là chữ, 4,5:1 */
+  --accent-text: 18 18 18;     /* #121212  = bg tối */
+  --selection: 58 58 58;       /* #3A3A3A  nền chữ được chọn; mục đang chọn dùng đảo nền (bg-fg text-page) */
+  --danger: 255 138 128;       /* #FF8A80  luôn kèm biểu tượng */
   --warning: 232 180 74;       /* #E8B44A */
   --success: 127 196 138;      /* #7FC48A */
   --guide: 0 140 158;          /* #008C9E  vẽ trên khung video, giống nhau ở hai theme (D-55) */
-  /* Studio cam tối (mặc định) */
-  --accent: 255 106 43;        /* #FF6A2B */
+  /* Đỏ tín hiệu tối (mặc định) */
+  --accent: 255 59 48;         /* #FF3B30 */
 }
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --bg: 237 236 232;           /* #EDECE8 */
-  --surface: 246 245 242;      /* #F6F5F2 */
-  --surface-raised: 255 255 255; /* #FFFFFF */
-  --line: 214 212 206;         /* #D6D4CE */
-  --line-control: 135 133 128; /* #878580 */
-  --line-strong: 28 28 26;     /* #1C1C1A */
-  --text: 28 28 26;            /* #1C1C1A */
-  --text-muted: 94 92 87;      /* #5E5C57 */
-  --text-faint: 108 105 99;    /* #6C6963 */
+  --bg: 242 242 240;           /* #F2F2F0 */
+  --surface: 242 242 240;      /* #F2F2F0  một lớp nền */
+  --surface-raised: 250 250 249; /* #FAFAF9 */
+  --tray: 228 228 225;         /* #E4E4E1  khay sân khấu, khung video viền mực 1 px */
+  --line: 187 187 185;         /* #BBBBB9  mực 25 % */
+  --line-control: 109 109 108; /* #6D6D6C  mực 60 % */
+  --line-strong: 20 20 20;     /* #141414 */
+  --text: 20 20 20;            /* #141414  mực */
+  --text-muted: 94 94 94;      /* #5E5E5E */
+  --text-faint: 102 102 100;   /* #666664 */
   --accent-text: 255 255 255;  /* #FFFFFF */
-  --selection: 211 207 198;    /* #D3CFC6 */
-  --danger: 149 26 18;         /* #951A12  thẫm hơn đỏ Bản in, luôn kèm biểu tượng */
+  --selection: 208 208 204;    /* #D0D0CC */
+  --danger: 149 26 18;         /* #951A12  thẫm hơn đỏ tín hiệu, luôn kèm biểu tượng */
   --warning: 138 90 0;         /* #8A5A00 */
   --success: 46 107 52;        /* #2E6B34 */
   --guide: 0 140 158;          /* #008C9E */
-  --accent: 190 61 4;          /* #BE3D04  Studio cam sáng */
+  --accent: 206 38 28;         /* #CE261C  Đỏ tín hiệu sáng (UI-DIRECTION 8.7) */
 }
 
-/* Bảng màu dựng sẵn: chỉ đổi nhóm nhấn (UI-DIRECTION 5.4). */
-:root[data-palette='studio'] { --accent: 255 106 43; }                  /* #FF6A2B */
-:root[data-palette='print'] { --accent: 255 90 79; }                    /* #FF5A4F */
-:root[data-palette='brass'] { --accent: 201 164 103; }                  /* #C9A467 */
-:root[data-palette='riso'] { --accent: 255 92 184; }                    /* #FF5CB8 */
+/* Bảng màu dựng sẵn: chỉ đổi màu nhấn (D-52, UI-DIRECTION 8.5/8.7). */
+:root[data-palette='signal'] { --accent: 255 59 48; }                    /* #FF3B30 */
+:root[data-palette='studio'] { --accent: 255 106 43; }                   /* #FF6A2B */
+:root[data-palette='brass'] { --accent: 201 164 103; }                   /* #C9A467 */
+:root[data-palette='riso'] { --accent: 255 92 184; }                     /* #FF5CB8 */
+:root[data-theme='light'][data-palette='signal'] { --accent: 206 38 28; } /* #CE261C */
 :root[data-theme='light'][data-palette='studio'] { --accent: 190 61 4; }  /* #BE3D04 */
-:root[data-theme='light'][data-palette='print'] { --accent: 200 38 30; }  /* #C8261E */
 :root[data-theme='light'][data-palette='brass'] { --accent: 133 100 46; } /* #85642E */
 :root[data-theme='light'][data-palette='riso'] { --accent: 190 44 123; }  /* #BE2C7B */
 
@@ -64,10 +69,11 @@
    ô nhập, thanh trượt và ô màu (không có ::after) dùng --hit làm chiều cao tối thiểu / padding. */
 :root { --hit: 1.5rem; }
 
-/* Token dẫn xuất: cùng giá trị ở mọi theme dựng sẵn; theme cộng đồng (1.1) có thể khai báo riêng. */
+/* Token dẫn xuất: cùng giá trị ở mọi theme dựng sẵn; theme cộng đồng (1.1) có thể khai báo riêng.
+   Datamatics: phần đã phát (thanh tua, mã vạch) dùng màu nhấn (UI-DIRECTION 8.5). */
 :root {
   --focus: var(--accent);
-  --scrub-played: var(--text);
+  --scrub-played: var(--accent);
   --scrub-rest: var(--line-control);
   --waveform: var(--text-faint);
 }
@@ -76,7 +82,6 @@
   html, body { @apply bg-page text-fg; }
   body {
     @apply font-sans antialiased;
-    font-feature-settings: 'cv11', 'ss01';
   }
   :focus-visible { outline: 2px solid rgb(var(--focus)); outline-offset: 2px; }
   input::placeholder, textarea::placeholder { color: rgb(var(--text-faint)); opacity: 1; } /* mặc định của trình duyệt (#9ca3af) chỉ 2,5:1 trên nền sáng */

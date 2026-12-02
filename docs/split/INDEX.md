@@ -132,7 +132,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [5.4 Piano Roll 🟢](TECHNICAL-DESIGN/5-4-piano-roll.md) · 2432 ký tự
 - [5.5 Quy tắc tất định (kiểm bằng test)](TECHNICAL-DESIGN/5-5-quy-tac-tat-dinh-kiem-bang-test.md) · 640 ký tự
 - [5.6 Phát sáng động khi chạm 🟢](TECHNICAL-DESIGN/5-6-phat-sang-dong-khi-cham.md) · 1776 ký tự
-- [5.7 Primitive chữ và nạp phông 🟢 (T-69, SRS REQ-WIDGET-02)](TECHNICAL-DESIGN/5-7-primitive-chu-va-nap-phong-t-69-srs-req-widg.md) · 5581 ký tự
+- [5.7 Primitive chữ và nạp phông 🟢 (T-69, SRS REQ-WIDGET-02)](TECHNICAL-DESIGN/5-7-primitive-chu-va-nap-phong-t-69-srs-req-widg.md) · 5605 ký tự
 - [5.8 Dữ liệu cho widget Bar.Beat: AST đã có bản đồ nhịp 🟢 (đã dùng ở T-69)](TECHNICAL-DESIGN/5-8-du-lieu-cho-widget-bar-beat-ast-da-co-ban-do.md) · 925 ký tự
 - [5.9 Kiểu chữ cho mọi chữ trong video 🟢 (T-72, SRS REQ-GRAPHICS-18, D-58)](TECHNICAL-DESIGN/5-9-kieu-chu-cho-moi-chu-trong-video-t-72-srs-re.md) · 6552 ký tự
 - [5.10 Chỗ giữ trong chữ và Ô chữ 🟢 (T-73, SRS REQ-GRAPHICS-19, D-60/OI-18)](TECHNICAL-DESIGN/5-10-cho-giu-trong-chu-va-o-chu-t-73-srs-req-gra.md) · 5437 ký tự
@@ -273,7 +273,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [8.2 Ứng viên cho vòng chọn hướng](UI-DIRECTION/8-2-ung-vien-cho-vong-chon-huong.md) · 1859 ký tự
 - [8.3 Các bước (T-160)](UI-DIRECTION/8-3-cac-buoc-t-160.md) · 938 ký tự
 - [8.4 Prompt sinh ảnh thử](UI-DIRECTION/8-4-prompt-sinh-anh-thu.md) · 605 ký tự
-- [8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01)](UI-DIRECTION/8-5-huong-da-chon-datamatics-chot-2026-12-01.md) · 3183 ký tự
+- [8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01)](UI-DIRECTION/8-5-huong-da-chon-datamatics-chot-2026-12-01.md) · 3592 ký tự
 - [8.6 Giao diện 1.0 (D-83)](UI-DIRECTION/8-6-giao-dien-1-0-d-83.md) · 469 ký tự
 - [8.7 Bốn việc còn mở: kết quả đo và quyết định (2026-12-01)](UI-DIRECTION/8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md) · 4219 ký tự
 - [8.8 Màn khởi đầu (chưa có dự án)](UI-DIRECTION/8-8-man-khoi-dau-chua-co-du-an.md) · 621 ký tự

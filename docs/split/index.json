@@ -3008,7 +3008,7 @@
   },
   "TECHNICAL-DESIGN.md": {
    "title": "THIẾT KẾ KỸ THUẬT CHI TIẾT (TECHNICAL DESIGN) — DAW VISUALIZER",
-   "sha1": "a71742405c",
+   "sha1": "3fe962c2a5",
    "chunks": [
     {
      "n": 0,
@@ -3224,12 +3224,13 @@
       "5. Render Core (chi tiết) 🟢 Scene, Piano Roll; ⚪ widget còn lại",
       "5.7 Primitive chữ và nạp phông 🟢 (T-69, SRS REQ-WIDGET-02)"
      ],
-     "chars": 5581,
+     "chars": 5605,
      "lines": [
       169,
       196
      ],
      "ids": [
+      "D-84",
       "ERR_FONT_LOAD",
       "NFR-SEC-03",
       "REQ-STORAGE-05",
@@ -4972,7 +4973,7 @@
   },
   "UI-DIRECTION.md": {
    "title": "Định hướng hình ảnh: khung preview và giao diện web",
-   "sha1": "71d5debd55",
+   "sha1": "681fa2fe43",
    "chunks": [
     {
      "n": 0,
@@ -5383,7 +5384,7 @@
       "8. Thiết kế lại cho 1.1 (D-82)",
       "8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01)"
      ],
-     "chars": 3183,
+     "chars": 3592,
      "lines": [
       479,
       512
@@ -9400,6 +9401,7 @@
   ],
   "D-84": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
+   "TECHNICAL-DESIGN/5-7-primitive-chu-va-nap-phong-t-69-srs-req-widg.md",
    "UI-DIRECTION/8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md"
   ],
   "NFR-ACC-02": [
