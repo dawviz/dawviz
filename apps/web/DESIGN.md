@@ -245,6 +245,9 @@ Hộp viền `line` bo 4 px trong mục Thiết lập của Piano Roll, chỉ hi
 ### Thanh trên và thanh phát (1.1, T-160 (c))
 Thanh trên một hàng 48 px: tên ứng dụng in hoa đậm giãn 0,08 em, tệp đang mở sau kẻ dọc `line`, các thẻ cao bằng thanh (đang mở: chữ đậm + gạch dưới 2 px `accent`), bên phải Hoàn tác/Làm lại, `.seg` Cơ bản|Nâng cao, Mở tệp (`.btn`), Xuất video (`.btn .btn-primary`: nền mực đặc; chưa có dự án thì chỉ viền, mờ 40 %). Thanh phát (`Transport.tsx`): nút 32 px viền `line-control`, Phát nền mực, Lặp bật = đảo nền + chấm `accent` 4 px; vị trí nhạc `036.2.1` 24 px đậm; thanh tua 56 px chứa `Barcode` (bước 3 px, sin ở dải giữa 40 %), ô trượt gốc phủ kín và trong suốt, focus bàn phím = viền `focus` 2 px quanh thanh; nhãn đoạn bài từ marker. Nút chọn chia đoạn (`.seg`): ô liền viền, ô đang chọn đảo nền.
 
+### Hộp thoại (1.1)
+Mọi hộp thoại (Xuất, Chữ, Photoshop, xem trước gói preset, xác nhận) và các biểu mẫu nội tuyến (Chia sẻ preset, chọn xung đột khi nhập bộ preset) theo mẫu `ConfirmDialog`. Lớp phủ `bg-page/60`; hộp `border border-line-strong bg-page`, không bo góc, không bóng, không gradient. Tiêu đề hộp `text-[13px] font-bold`; tiêu đề nhóm `text-xs font-bold uppercase tracking-[0.08em]`. Mỗi hộp có một nút chính duy nhất `btn btn-primary` (nền mực, không nền nhấn); nút khác `btn`; nút đóng dùng `.tog`. Mục đang chọn trong danh sách: vạch nhấn 4 px bên trái cộng chữ đậm (hộp Chữ). Ảnh thu nhỏ hoặc khung video trong hộp: viền `border-line-strong` 1 px trên nền khay `bg-tray`. Lỗi, cảnh báo luôn kèm biểu tượng trạng thái. Vùng bấm ≥ 24 px.
+
 ### Nút
 - **Nút chính** ("Export video"): nền `accent`, chữ `accent-text`, bo 4 px; hover là vòng `line-strong` cách 2 px, không làm nhạt nền.
 - **Nút phụ**: nền `surface-raised`, viền `line-control`, chữ 12 px đậm 500, cao 24 px; hover viền `line-strong`.
