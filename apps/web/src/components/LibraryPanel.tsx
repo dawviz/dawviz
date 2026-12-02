@@ -7,7 +7,7 @@ import type { SceneDocument, UnifiedProjectAST } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { NoteStyle } from '@dawviz/render-core';
 import {
-  LibraryError, applyLibraryInstall, cacheFromCacheStorage, fetchLibraryEntry, installLibraryEntry, libraryEntryState, loadInstalled, loadLibraryIndex, saveInstalled, uninstallLibraryEntry,
+  LibraryError, applyLibraryInstall, cacheFromCacheStorage, fetchLibraryEntry, installLibraryEntry, libraryEntryState, loadInstalled, loadLibraryIndex, pruneInstalled, saveInstalled, uninstallLibraryEntry,
   type InstalledItem, type LibraryCatalog, type LibraryDeps, type LibraryEntry, type LibraryEntryState, type LibraryKind, type LibraryProblem, type LibraryStore,
 } from '../lib/library.ts';
 import { parsePresetText } from '../lib/presetFile.ts';
@@ -75,6 +75,10 @@ export function LibraryPanel({ ast, pkey = '', userPresets, onUserPresets, onApp
   const [verified, setVerified] = useState<Record<string, true>>({});
   const [preview, setPreview] = useState<{ path: string; url?: string } | null>(null);
   const presetsRef = useRef(userPresets); presetsRef.current = userPresets;
+  // Preset cài từ Thư viện bị xoá ở cột Phong cách video: bỏ trạng thái "đã cài" để cài lại được.
+  useEffect(() => {
+    setInstalled((cur) => { const next = pruneInstalled(cur, new Set(userPresets.map((p) => p.id))); if (next !== cur) saveInstalled([...next]); return next === cur ? cur : [...next]; });
+  }, [userPresets]);
 
   // Tải danh mục lần đầu mở thẻ (không tải khi người dùng chưa vào Thư viện).
   useEffect(() => {

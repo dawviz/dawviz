@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildIndex } from '../../../../scripts/community/build-index.mjs';
-import {
+import { pruneInstalled,
   applyLibraryInstall, fetchLibraryEntry, installLibraryEntry, installedRevocations, isSafeLibraryPath, libraryEntryState, loadLibraryIndex, parseLibraryIndex,
   uninstallLibraryEntry, LibraryError, type InstalledItem, type LibraryCache, type LibraryDeps, type LibraryEntry, type LibraryStore,
 } from './library.ts';
@@ -156,4 +156,16 @@ test('cài: nội dung hỏng, loại chưa hỗ trợ và mục thu hồi bị 
   await assert.rejects(installLibraryEntry(font, deps({ [BASE + font.path]: file(styleEntry) }), store), (e: LibraryError) => e.code === 'ERR_LIBRARY_UNSUPPORTED_KIND');
   await assert.rejects(installLibraryEntry({ ...sceneEntry, revoked: { reason: 'x', date: '2026-12-02' } }, deps({}), store), (e: LibraryError) => e.code === 'ERR_LIBRARY_REVOKED');
   assert.deepEqual([store.st.installed, store.st.presets], [[], []]);
+});
+
+test('pruneInstalled: scene đã cài mà preset bị xoá ở Phong cách video thì bỏ khỏi danh sách đã cài; kiểu nốt và preset còn thì giữ', () => {
+  const sha = 'a'.repeat(64);
+  const items = [
+    { path: 'presets/scene/a.json', sha256: sha, kind: 'scene', name: 'A', installedAt: '2026-12-02', userPresetId: 'u1' },
+    { path: 'presets/scene/b.json', sha256: sha, kind: 'scene', name: 'B', installedAt: '2026-12-02', userPresetId: 'u2' },
+    { path: 'presets/note-style/c.json', sha256: sha, kind: 'note-style', name: 'C', installedAt: '2026-12-02' },
+  ] as const;
+  const out = pruneInstalled(items as never, new Set(['u1']));
+  assert.deepEqual(out.map((x) => x.path), ['presets/scene/a.json', 'presets/note-style/c.json']);
+  assert.equal(pruneInstalled(items as never, new Set(['u1', 'u2'])), items, 'không đổi thì trả cùng mảng');
 });

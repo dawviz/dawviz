@@ -346,6 +346,11 @@ describe('preset .json trong cột Video styles (T-07)', () => {
     await waitFor(() => expect(screen.getByRole('radio', { name: /Test X/ })).toBeInTheDocument());
     expect(JSON.parse(localStorage.getItem('dawviz.prefs.v1.userPresets')!).items).toHaveLength(1);
     fireEvent.click(screen.getByRole('button', { name: /(Delete|Xoá) “Test X”/ }));
+    // Xoá không hoàn tác được nên hỏi trước: Giữ lại thì không đổi gì, Xoá thì mất.
+    fireEvent.click(screen.getByTestId('preset-delete-confirm-cancel'));
+    expect(screen.getByRole('radio', { name: /Test X/ })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /(Delete|Xoá) “Test X”/ }));
+    fireEvent.click(screen.getByTestId('preset-delete-confirm-ok'));
     await waitFor(() => expect(screen.queryByRole('radio', { name: /Test X/ })).toBeNull());
     expect(JSON.parse(localStorage.getItem('dawviz.prefs.v1.userPresets')!).items).toHaveLength(0);
   });

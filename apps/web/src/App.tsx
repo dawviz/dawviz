@@ -712,7 +712,10 @@ export function App() {
       : await buildCollectionPack(info, picked.map((u, i) => ({ name: u.name, description: '', scene: scenes[i] })), assets);
     downloadBytes(bytes, packFileName(info.name));
   };
-  const onDeleteUserPreset = (id: string) => { setUserPresets((l) => removeUserPreset(l, id)); setActiveUser((a) => (a === id ? null : a)); setWorking((w) => { const n = { ...w }; delete n[id]; return n; }); };
+  const deleteUserPreset = (id: string) => { setUserPresets((l) => removeUserPreset(l, id)); setActiveUser((a) => (a === id ? null : a)); setWorking((w) => { const n = { ...w }; delete n[id]; return n; }); };
+  // Xoá preset không hoàn tác được (nằm ngoài lịch sử dự án): hỏi trước.
+  const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
+  const onDeleteUserPreset = (id: string) => setConfirmDelete(id);
 
   // Phím tắt kiểu DAW (Space phát/dừng, Home về đầu) ở thẻ Preview. Space chỉ thuộc về thanh phát khi nút/radio đang focus
   // do chuột; focus do bàn phím thì Space bấm nút như chuẩn; ô gõ chữ giữ nguyên (lib/transportKeys.ts).
@@ -1088,6 +1091,11 @@ export function App() {
     </div>
     {exporting && derived && renderAst && <Suspense fallback={null}><ExportDialog scene={drawScene} ast={renderAst} derived={derived} audio={audio} offsetMs={offsetMs} projectSec={duration} fileName={loaded?.name ?? 'dawviz'} advanced={advanced} layerName={widgetName} styleId={doc.videoStyle} styleName={VIDEO_STYLES.includes(doc.videoStyle) ? i18n.t(`web.style.video.${doc.videoStyle}`) : undefined} onClose={() => setExporting(false)} /></Suspense>}
     {agentExport && derived && renderAst && <Suspense fallback={null}><ExportDialog scene={drawScene} ast={renderAst} derived={derived} audio={audio} offsetMs={offsetMs} projectSec={duration} fileName={loaded?.name ?? 'dawviz'} advanced={advanced} layerName={widgetName} styleId={doc.videoStyle} styleName={VIDEO_STYLES.includes(doc.videoStyle) ? i18n.t(`web.style.video.${doc.videoStyle}`) : undefined} onClose={() => agentExport.onFinish({ error: 'closed' })} auto={agentExport} /></Suspense>}
+    {confirmDelete && (() => { const pr = userPresets.find((x) => x.id === confirmDelete); return pr ? (
+      <ConfirmDialog testId="preset-delete-confirm" title={i18n.t('web.preset.deleteTitle', { name: pr.name })} message={i18n.t('web.preset.deleteMessage')}
+        cancelLabel={i18n.t('web.preset.deleteCancel')} confirmLabel={i18n.t('web.preset.deleteOk')}
+        onCancel={() => setConfirmDelete(null)} onConfirm={() => { deleteUserPreset(pr.id); setConfirmDelete(null); }} />
+    ) : null; })()}
     {pendingPack && <PackPreviewDialog data={pendingPack} onApply={confirmPack} onCancel={cancelPack} />}
     {/* REQ-UI-13: lần đầu mở app thì hỏi Cơ bản hay Nâng cao (nhớ theo trình duyệt, không hỏi lại). Esc = Cơ bản. Không hỏi khi agent điều khiển (?agent=1). */}
     {!agent && !ui.modeChosen && <ConfirmDialog testId="mode-choice" title={i18n.t('web.modeChoice.title')} message={i18n.t('web.modeChoice.message')}

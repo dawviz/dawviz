@@ -17,7 +17,7 @@ Với phong cách video, khi đã mở dự án, cột chi tiết vẽ phong cá
 
 ## Cài và dùng
 
-- **Phong cách video:** bấm **Cài**. Phong cách xuất hiện ở cột **Phong cách video** của thẻ Xem trước, không cần tải lại trang. Bấm **Áp vào dự án** để dùng ngay; **Gỡ** để bỏ khỏi danh sách.
+- **Phong cách video:** bấm **Cài**. Phong cách xuất hiện ở cột **Phong cách video** của thẻ Xem trước, không cần tải lại trang. Bấm **Áp vào dự án** để dùng ngay; **Gỡ** để bỏ khỏi danh sách. Lỡ xoá phong cách đó ở cột **Phong cách video** thì Thư viện lại hiện nút **Cài** để cài lại.
 - **Kiểu nốt:** bấm **Áp vào dự án** để đổi hình nốt của Piano Roll trong dự án đang mở. Hoàn tác được như mọi thay đổi khác.
 - Khi tệp trên danh mục có bản mới, nút đổi thành **Cập nhật**.
 - Các loại khác (đường cong easing, hạt, phông, ảnh nền) ghi **Sẽ có sau**.

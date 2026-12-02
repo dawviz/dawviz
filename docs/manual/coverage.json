@@ -207,9 +207,9 @@
         "apps/web/src/lib/presetPack.ts",
         "locales/en.json#web.share."
       ],
-      "uiHash": "82ab86f745db",
-      "viHash": "f406111fc75d",
-      "enHash": "16b7086e4b51",
+      "uiHash": "1d4896b9088b",
+      "viHash": "a4f8a7c0e013",
+      "enHash": "1751878c076f",
       "coverHashes": {
         "apps/web/src/components/ThemeSelect.tsx": "38ea7b27320b",
         "apps/web/src/components/VideoStyles.tsx": "c1f25d7ecaef",
@@ -217,7 +217,7 @@
         "locales/en.json#web.pack.": "1a64f9d33de6",
         "locales/en.json#web.settings.": "51899ba6115d",
         "locales/en.json#web.theme.": "78112995ded4",
-        "locales/en.json#web.preset.": "2098267b7c76",
+        "locales/en.json#web.preset.": "fb4452e3497b",
         "apps/web/src/components/SessionSettings.tsx": "a345fab414d9",
         "locales/en.json#web.session.": "7d5771692537",
         "apps/web/src/components/DeviceLatency.tsx": "4eb4f5538b35",
@@ -416,11 +416,11 @@
         "apps/web/src/components/LibraryPanel.tsx",
         "locales/en.json#web.library."
       ],
-      "uiHash": "a011527e373b",
-      "viHash": "688411737e7d",
-      "enHash": "08746e180794",
+      "uiHash": "4319bc49ba18",
+      "viHash": "fedd593f8f59",
+      "enHash": "b6aa70aac2dd",
       "coverHashes": {
-        "apps/web/src/components/LibraryPanel.tsx": "625836a28058",
+        "apps/web/src/components/LibraryPanel.tsx": "7f316d7e4618",
         "locales/en.json#web.library.": "0f765257282e"
       }
     }

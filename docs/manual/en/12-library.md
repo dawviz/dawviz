@@ -17,7 +17,7 @@ For a video style, once a project is open, the details column draws that style o
 
 ## Install and use
 
-- **Video style:** click **Install**. The style appears in the **Video styles** column of the Preview tab, without reloading the page. Click **Use in project** to use it now; **Remove** takes it off the list.
+- **Video style:** click **Install**. The style appears in the **Video styles** column of the Preview tab, without reloading the page. Click **Use in project** to use it now; **Remove** takes it off the list. If you delete that style in the **Video styles** column, the Library shows **Install** again so you can get it back.
 - **Note style:** click **Use in project** to change how the Piano Roll draws notes in the open project. You can undo it like any other change.
 - When the catalogue has a newer version of a file, the button turns into **Update**.
 - Other types (easing curves, particles, fonts, backgrounds) say **Coming later**.
