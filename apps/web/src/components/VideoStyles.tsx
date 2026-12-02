@@ -88,12 +88,13 @@ export function VideoStyles({ value, edited, onPick, thumb, presets, headerActio
   const dirty = new Set(presets?.dirty ?? []);
   return (
     // Danh sách cuộn riêng bên trong cột (chiều cao theo chỗ còn lại), phần lối Thư viện và nút thêm/dán/chia sẻ luôn hiện ở dưới.
+    // Làn 8 px bên phải (pr-2) cho thanh cuộn: ô đang chọn (đảo nền) không kéo tới mép, nên thanh cuộn kiểu nổi (Firefox, Chrome Linux) không chìm vào nền sáng.
     <nav aria-labelledby="styles-h" className="flex h-full min-h-0 flex-col pt-3">
       <div className="flex items-start justify-between gap-1 pb-2 pl-4 pr-2">
         <h2 id="styles-h" className="min-w-0 break-words text-[13px] font-bold uppercase leading-tight tracking-[0.08em] text-fg">{i18n.t('web.styles.title')}</h2>
         {headerAction}
       </div>
-      <ul role="radiogroup" aria-labelledby="styles-h" data-testid="video-styles" onKeyDown={radioKeys} className="min-h-[9rem] flex-1 overflow-y-auto overscroll-contain border-b border-line">
+      <ul role="radiogroup" aria-labelledby="styles-h" data-testid="video-styles" onKeyDown={radioKeys} className="min-h-[9rem] flex-1 overflow-y-auto overscroll-contain border-b border-line pr-2 [scrollbar-gutter:stable]">
         {VIDEO_STYLES.map((id) => tile(id, i18n.t(`web.style.video.${id}`), () => onPick(id), id === selected, id === selected ? edited : dirty.has(id), false))}
         {users.map((u) => tile(u.id, u.name, () => presets!.onPick(u.id), u.id === selected, u.id === selected ? edited : dirty.has(u.id), true))}
       </ul>
