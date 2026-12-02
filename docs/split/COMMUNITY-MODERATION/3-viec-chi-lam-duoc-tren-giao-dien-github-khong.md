@@ -5,7 +5,7 @@ section: "3. Việc chỉ làm được trên giao diện GitHub (không nằm t
 path: "3. Việc chỉ làm được trên giao diện GitHub (không nằm trong mã)"
 chunk: 3-viec-chi-lam-duoc-tren-giao-dien-github-khong.md
 source_lines: 30-36
-source_sha1: 3851679b18
+source_sha1: 24a30f151d
 ids: []
 ---
 ## 3. Việc chỉ làm được trên giao diện GitHub (không nằm trong mã)

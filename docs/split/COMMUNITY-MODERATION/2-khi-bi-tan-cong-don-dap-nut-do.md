@@ -5,7 +5,7 @@ section: "2. Khi bị tấn công dồn dập (\"nút đỏ\")"
 path: "2. Khi bị tấn công dồn dập (\"nút đỏ\")"
 chunk: 2-khi-bi-tan-cong-don-dap-nut-do.md
 source_lines: 21-29
-source_sha1: 3851679b18
+source_sha1: 24a30f151d
 ids: []
 ---
 ## 2. Khi bị tấn công dồn dập ("nút đỏ")

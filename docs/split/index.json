@@ -7496,7 +7496,7 @@
   },
   "COMMUNITY-MODERATION.md": {
    "title": "Kiểm soát issue, bình luận và đóng góp (T-39)",
-   "sha1": "3851679b18",
+   "sha1": "24a30f151d",
    "chunks": [
     {
      "n": 0,
@@ -7517,7 +7517,7 @@
      "path": [
       "1. Các lớp phòng thủ (đã có trong repo)"
      ],
-     "chars": 1923,
+     "chars": 2053,
      "lines": [
       5,
       20

@@ -5,7 +5,7 @@ section: "Kiểm soát issue, bình luận và đóng góp (T-39) (mở đầu)"
 path: "Kiểm soát issue, bình luận và đóng góp (T-39) (mở đầu)"
 chunk: kiem-soat-issue-binh-luan-va-dong-gop-t-39-mo-da.md
 source_lines: 1-4
-source_sha1: 3851679b18
+source_sha1: 24a30f151d
 ids: []
 ---
 # Kiểm soát issue, bình luận và đóng góp (T-39)
