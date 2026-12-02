@@ -1,0 +1,941 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-02T11:18:39.442Z",
+  "title": "Design System: DAW Visualizer (apps/web)",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Nền mực tối",
+        "canonical": "#121212",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#222222",
+          "#3A3A3A",
+          "#555555",
+          "#808080",
+          "#A4A4A4",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Nền một lớp",
+        "canonical": "#121212",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#222222",
+          "#3A3A3A",
+          "#555555",
+          "#808080",
+          "#A4A4A4",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "surface-raised": {
+        "role": "neutral",
+        "displayName": "Nền nổi nhẹ",
+        "canonical": "#1C1C1C",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#222222",
+          "#3A3A3A",
+          "#555555",
+          "#808080",
+          "#A4A4A4",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "tray": {
+        "role": "neutral",
+        "displayName": "Khay sân khấu",
+        "canonical": "#121212",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#222222",
+          "#3A3A3A",
+          "#555555",
+          "#808080",
+          "#A4A4A4",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Kẻ phân vùng",
+        "canonical": "#505050",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#222222",
+          "#3A3A3A",
+          "#555555",
+          "#808080",
+          "#A4A4A4",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "line-control": {
+        "role": "neutral",
+        "displayName": "Viền điều khiển",
+        "canonical": "#8E8E8E",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#222222",
+          "#3A3A3A",
+          "#555555",
+          "#808080",
+          "#A4A4A4",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Mực kẻ đậm",
+        "canonical": "#E0E0E0",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#222222",
+          "#3A3A3A",
+          "#555555",
+          "#808080",
+          "#A4A4A4",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "text": {
+        "role": "neutral",
+        "displayName": "Mực",
+        "canonical": "#E0E0E0",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#222222",
+          "#3A3A3A",
+          "#555555",
+          "#808080",
+          "#A4A4A4",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "text-muted": {
+        "role": "neutral",
+        "displayName": "Mực phụ",
+        "canonical": "#9A9A9A",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#222222",
+          "#3A3A3A",
+          "#555555",
+          "#808080",
+          "#A4A4A4",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "text-faint": {
+        "role": "neutral",
+        "displayName": "Mực mờ",
+        "canonical": "#858585",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#222222",
+          "#3A3A3A",
+          "#555555",
+          "#808080",
+          "#A4A4A4",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Đỏ tín hiệu",
+        "canonical": "#FF3B30",
+        "tonalRamp": [
+          "#460000",
+          "#6B0000",
+          "#8F0000",
+          "#B40000",
+          "#EB201B",
+          "#FF5546",
+          "#FF8470",
+          "#FFCDBD"
+        ]
+      },
+      "accent-text": {
+        "role": "primary",
+        "displayName": "Chữ trên nền nhấn",
+        "canonical": "#121212",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#222222",
+          "#3A3A3A",
+          "#555555",
+          "#808080",
+          "#A4A4A4",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "selection": {
+        "role": "neutral",
+        "displayName": "Nền chọn",
+        "canonical": "#3A3A3A",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#222222",
+          "#3A3A3A",
+          "#555555",
+          "#808080",
+          "#A4A4A4",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "danger": {
+        "role": "tertiary",
+        "displayName": "Nguy hiểm",
+        "canonical": "#FF8A80",
+        "tonalRamp": [
+          "#330000",
+          "#530000",
+          "#740009",
+          "#952927",
+          "#C75851",
+          "#F17E74",
+          "#FFA79C",
+          "#FFDBD3"
+        ]
+      },
+      "warning": {
+        "role": "tertiary",
+        "displayName": "Cảnh báo",
+        "canonical": "#E8B44A",
+        "tonalRamp": [
+          "#240000",
+          "#3F1200",
+          "#5C2E00",
+          "#794A00",
+          "#A87600",
+          "#CE9B2B",
+          "#F9C55C",
+          "#FFEBB6"
+        ]
+      },
+      "success": {
+        "role": "tertiary",
+        "displayName": "Thành công",
+        "canonical": "#7FC48A",
+        "tonalRamp": [
+          "#001400",
+          "#002E00",
+          "#004915",
+          "#1F6531",
+          "#4E925B",
+          "#73B77E",
+          "#9CE2A6",
+          "#D4FAD9"
+        ]
+      },
+      "guide": {
+        "role": "tertiary",
+        "displayName": "Xanh mòng két (đường gióng)",
+        "canonical": "#008C9E",
+        "tonalRamp": [
+          "#001222",
+          "#002C3C",
+          "#004758",
+          "#006375",
+          "#0E90A2",
+          "#48B6C8",
+          "#76E0F3",
+          "#C4F9FF"
+        ]
+      },
+      "accent-studio": {
+        "role": "primary",
+        "displayName": "Cam studio",
+        "canonical": "#FF6A2B",
+        "tonalRamp": [
+          "#3D0000",
+          "#600000",
+          "#820000",
+          "#A50000",
+          "#DA4700",
+          "#FF7032",
+          "#FF9B60",
+          "#FFD7B7"
+        ]
+      },
+      "accent-brass": {
+        "role": "primary",
+        "displayName": "Đồng",
+        "canonical": "#C9A467",
+        "tonalRamp": [
+          "#1D0200",
+          "#381900",
+          "#533300",
+          "#704E07",
+          "#9D7A3D",
+          "#C39E61",
+          "#EEC789",
+          "#FFEBCA"
+        ]
+      },
+      "accent-riso": {
+        "role": "primary",
+        "displayName": "Hồng riso",
+        "canonical": "#FF5CB8",
+        "tonalRamp": [
+          "#390018",
+          "#5B0031",
+          "#7E004B",
+          "#A10067",
+          "#D63294",
+          "#FF5EBA",
+          "#FF89E4",
+          "#FFCEFB"
+        ]
+      },
+      "bg-light": {
+        "role": "neutral",
+        "displayName": "Nền mực tối (sáng)",
+        "canonical": "#F2F2F0",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#222220",
+          "#3B3B39",
+          "#555554",
+          "#80807E",
+          "#A5A5A3",
+          "#CECECC",
+          "#EEEEED"
+        ]
+      },
+      "surface-light": {
+        "role": "neutral",
+        "displayName": "Nền một lớp (sáng)",
+        "canonical": "#F2F2F0",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#222220",
+          "#3B3B39",
+          "#555554",
+          "#80807E",
+          "#A5A5A3",
+          "#CECECC",
+          "#EEEEED"
+        ]
+      },
+      "surface-raised-light": {
+        "role": "neutral",
+        "displayName": "Nền nổi nhẹ (sáng)",
+        "canonical": "#FAFAF9",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#222221",
+          "#3A3A3A",
+          "#555554",
+          "#80807F",
+          "#A4A4A4",
+          "#CECECD",
+          "#EEEEEE"
+        ]
+      },
+      "tray-light": {
+        "role": "neutral",
+        "displayName": "Khay sân khấu (sáng)",
+        "canonical": "#E4E4E1",
+        "tonalRamp": [
+          "#0B0B09",
+          "#222220",
+          "#3B3B38",
+          "#555553",
+          "#80807E",
+          "#A5A5A2",
+          "#CECECB",
+          "#EEEEED"
+        ]
+      },
+      "line-light": {
+        "role": "neutral",
+        "displayName": "Kẻ phân vùng (sáng)",
+        "canonical": "#BBBBB9",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#222220",
+          "#3B3B39",
+          "#555554",
+          "#80807E",
+          "#A5A5A3",
+          "#CECECC",
+          "#EEEEED"
+        ]
+      },
+      "line-control-light": {
+        "role": "neutral",
+        "displayName": "Viền điều khiển (sáng)",
+        "canonical": "#6D6D6C",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#222221",
+          "#3A3A3A",
+          "#555554",
+          "#80807F",
+          "#A5A5A3",
+          "#CECECD",
+          "#EEEEEE"
+        ]
+      },
+      "line-strong-light": {
+        "role": "neutral",
+        "displayName": "Mực kẻ đậm (sáng)",
+        "canonical": "#141414",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#222222",
+          "#3A3A3A",
+          "#555555",
+          "#808080",
+          "#A4A4A4",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "text-light": {
+        "role": "neutral",
+        "displayName": "Mực (sáng)",
+        "canonical": "#141414",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#222222",
+          "#3A3A3A",
+          "#555555",
+          "#808080",
+          "#A4A4A4",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "text-muted-light": {
+        "role": "neutral",
+        "displayName": "Mực phụ (sáng)",
+        "canonical": "#5E5E5E",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#222222",
+          "#3A3A3A",
+          "#555555",
+          "#808080",
+          "#A4A4A4",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "text-faint-light": {
+        "role": "neutral",
+        "displayName": "Mực mờ (sáng)",
+        "canonical": "#666664",
+        "tonalRamp": [
+          "#0B0B0A",
+          "#222220",
+          "#3B3B39",
+          "#555553",
+          "#80807E",
+          "#A5A5A2",
+          "#CECECB",
+          "#EEEEED"
+        ]
+      },
+      "accent-light": {
+        "role": "primary",
+        "displayName": "Đỏ tín hiệu (sáng)",
+        "canonical": "#CE261C",
+        "tonalRamp": [
+          "#400000",
+          "#630000",
+          "#870000",
+          "#AA0000",
+          "#E03B2E",
+          "#FF6654",
+          "#FF917C",
+          "#FFD2C3"
+        ]
+      },
+      "accent-text-light": {
+        "role": "primary",
+        "displayName": "Chữ trên nền nhấn (sáng)",
+        "canonical": "#FFFFFF",
+        "tonalRamp": [
+          "#0B0B0B",
+          "#222222",
+          "#3A3A3A",
+          "#555555",
+          "#808080",
+          "#A4A4A4",
+          "#CECECE",
+          "#EEEEEE"
+        ]
+      },
+      "selection-light": {
+        "role": "neutral",
+        "displayName": "Nền chọn (sáng)",
+        "canonical": "#D0D0CC",
+        "tonalRamp": [
+          "#0B0B09",
+          "#22221F",
+          "#3B3B37",
+          "#555552",
+          "#80807D",
+          "#A5A5A1",
+          "#CECECA",
+          "#EEEFEC"
+        ]
+      },
+      "danger-light": {
+        "role": "tertiary",
+        "displayName": "Nguy hiểm (sáng)",
+        "canonical": "#951A12",
+        "tonalRamp": [
+          "#360000",
+          "#570000",
+          "#790000",
+          "#9A2017",
+          "#CE5345",
+          "#F87968",
+          "#FFA390",
+          "#FFD9CD"
+        ]
+      },
+      "warning-light": {
+        "role": "tertiary",
+        "displayName": "Cảnh báo (sáng)",
+        "canonical": "#8A5A00",
+        "tonalRamp": [
+          "#230000",
+          "#3E1300",
+          "#5B2E00",
+          "#784A00",
+          "#A7752B",
+          "#CD9A53",
+          "#F9C37C",
+          "#FFE9C3"
+        ]
+      },
+      "success-light": {
+        "role": "tertiary",
+        "displayName": "Thành công (sáng)",
+        "canonical": "#2E6B34",
+        "tonalRamp": [
+          "#001400",
+          "#002D00",
+          "#024811",
+          "#27642E",
+          "#549158",
+          "#78B77B",
+          "#A1E1A3",
+          "#D7FAD7"
+        ]
+      },
+      "accent-studio-light": {
+        "role": "primary",
+        "displayName": "Cam studio (sáng)",
+        "canonical": "#BE3D04",
+        "tonalRamp": [
+          "#390000",
+          "#5B0000",
+          "#7C0000",
+          "#9E1A00",
+          "#D25022",
+          "#FD774C",
+          "#FFA175",
+          "#FFD9C0"
+        ]
+      },
+      "accent-brass-light": {
+        "role": "primary",
+        "displayName": "Đồng (sáng)",
+        "canonical": "#85642E",
+        "tonalRamp": [
+          "#1D0300",
+          "#371A00",
+          "#523300",
+          "#6F4F16",
+          "#9C7A44",
+          "#C29E68",
+          "#ECC790",
+          "#FFEBCD"
+        ]
+      },
+      "accent-riso-light": {
+        "role": "primary",
+        "displayName": "Hồng riso (sáng)",
+        "canonical": "#BE2C7B",
+        "tonalRamp": [
+          "#360012",
+          "#58002A",
+          "#7A0043",
+          "#9C005F",
+          "#D13F8B",
+          "#FB68B0",
+          "#FF92D9",
+          "#FFD1F5"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Vị trí nhạc 036.2.1 ở thanh phát (24 px đậm, số đều); chỉ một chỗ."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Tên widget đang chọn ở Editor, câu mời thả tệp (15 px đậm)."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Tên ứng dụng, tiêu đề mục và panel in hoa giãn 0,08 em (13 px đậm); tiêu đề hộp thoại cùng cỡ không in hoa."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Chữ chính, tên lớp và track, giá trị, ô nhập (12 px / 18 px)."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Nhãn inspector, nút, đơn vị, thước Timeline (11 px, giãn -0,02 em)."
+      }
+    },
+    "rounded": [
+      {
+        "name": "none",
+        "value": "0px",
+        "purpose": "Nút, ô của .seg, hộp thoại, thẻ preset."
+      },
+      {
+        "name": "sm",
+        "value": "1px",
+        "purpose": ".tog và keyframe vuông."
+      },
+      {
+        "name": "md",
+        "value": "2px",
+        "purpose": "Mặc định: ô nhập .field, nút ghost, menu; lg cũng 2 px."
+      }
+    ],
+    "spacing": [
+      {
+        "name": "unit",
+        "value": "4px"
+      },
+      {
+        "name": "hit",
+        "value": "24px",
+        "purpose": "Vùng bấm tối thiểu (WCAG 2.5.8)."
+      },
+      {
+        "name": "panel-x",
+        "value": "16px"
+      },
+      {
+        "name": "row",
+        "value": "24px"
+      },
+      {
+        "name": "top-bar",
+        "value": "48px"
+      },
+      {
+        "name": "control",
+        "value": "28px",
+        "purpose": "Chiều cao .btn."
+      }
+    ],
+    "shadows": [],
+    "motion": [
+      {
+        "name": "instant",
+        "value": "transition-none",
+        "purpose": ".btn và .seg-btn đổi trạng thái tức thì (Instant-State Rule)."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition-duration: 0ms",
+        "purpose": "prefers-reduced-motion: reduce đưa mọi chuyển về 0."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "lg",
+        "value": "1024px",
+        "purpose": "Dưới mức này Editor xếp dọc; Thư viện một cột."
+      },
+      {
+        "name": "stage-wrap",
+        "value": "30rem",
+        "purpose": "Thanh phát đưa thời gian xuống hàng hai (TRANSPORT_WRAP)."
+      },
+      {
+        "name": "compact-group",
+        "value": "560px",
+        "purpose": "CompactGroup gộp thanh công cụ thành nút tóm tắt."
+      }
+    ],
+    "palettes": {
+      "signal": {
+        "light": "#CE261C",
+        "dark": "#FF3B30",
+        "label": "Đỏ tín hiệu (mặc định)"
+      },
+      "studio": {
+        "light": "#BE3D04",
+        "dark": "#FF6A2B",
+        "label": "Cam studio"
+      },
+      "brass": {
+        "light": "#85642E",
+        "dark": "#C9A467",
+        "label": "Đồng"
+      },
+      "riso": {
+        "light": "#BE2C7B",
+        "dark": "#FF5CB8",
+        "label": "Hồng riso"
+      }
+    },
+    "panelWidths": {
+      "previewLeft": "240px (200-320)",
+      "previewRight": "320px",
+      "editorProps": "336px (272-560)",
+      "editorTimeline": "220px (140-2000)",
+      "editorTree": "300px (248-480)",
+      "libraryColumns": "240px | 1fr | 360px"
+    }
+  },
+  "components": [
+    {
+      "name": "Nút",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Nút thường: viền mực 60 %, không bo góc, hover viền đậm.",
+      "html": "<button class=\"ds-btn\">Mở tệp</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;height:28px;padding:0 10px;border:1px solid #8E8E8E;background:transparent;color:#E0E0E0;font:11px/16px \"JetBrains Mono\",ui-monospace,monospace;letter-spacing:-0.02em;border-radius:0}.ds-btn:hover{border-color:#E0E0E0}.ds-btn:focus-visible{outline:2px solid #FF3B30;outline-offset:2px}"
+    },
+    {
+      "name": "Nút chính",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Nút chính nền mực đặc (Xuất video, Cài); hover thêm vòng line-strong cách 2 px, không làm nhạt nền.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Xuất video</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;height:28px;padding:0 10px;border:1px solid #8E8E8E;background:transparent;color:#E0E0E0;font:11px/16px \"JetBrains Mono\",ui-monospace,monospace;letter-spacing:-0.02em;border-radius:0}.ds-btn:hover{border-color:#E0E0E0}.ds-btn:focus-visible{outline:2px solid #FF3B30;outline-offset:2px}.ds-btn-primary{background:#E0E0E0;border-color:#E0E0E0;color:#121212;font-weight:700}.ds-btn-primary:hover{box-shadow:0 0 0 2px #121212,0 0 0 3px #E0E0E0}"
+    },
+    {
+      "name": "Nút chọn chia đoạn",
+      "kind": "custom",
+      "refersTo": "segment-selected",
+      "description": "Các ô liền viền 1 px; ô đang chọn đảo nền (nền mực, chữ màu nền).",
+      "html": "<div class=\"ds-seg\" role=\"radiogroup\"><button role=\"radio\" aria-checked=\"true\">Cơ bản</button><button role=\"radio\" aria-checked=\"false\">Nâng cao</button></div>",
+      "css": ".ds-seg{display:inline-flex;border:1px solid #8E8E8E;font:11px/16px \"JetBrains Mono\",ui-monospace,monospace;letter-spacing:-0.02em}.ds-seg button{padding:4px 10px;background:transparent;border:0;color:#9A9A9A;cursor:pointer}.ds-seg button+button{border-left:1px solid #8E8E8E}.ds-seg button:hover{color:#E0E0E0}.ds-seg button[aria-checked=\"true\"]{background:#E0E0E0;color:#121212;font-weight:700}.ds-seg button:focus-visible{outline:2px solid #FF3B30;outline-offset:2px}"
+    },
+    {
+      "name": "Thẻ trên thanh trên",
+      "kind": "nav",
+      "refersTo": "tab-active",
+      "description": "Thẻ cao 48 px; đang mở chữ đậm kèm gạch dưới 2 px màu nhấn.",
+      "html": "<nav class=\"ds-tabs\"><a class=\"on\">Xem trước</a><a>Chỉnh sửa</a><a>Thư viện</a><a>Cài đặt</a></nav>",
+      "css": ".ds-tabs{display:flex;height:48px;border-bottom:1px solid #505050;font:12px/18px \"JetBrains Mono\",ui-monospace,monospace}.ds-tabs a{display:flex;align-items:center;padding:0 14px;margin-bottom:-1px;color:#9A9A9A;border-bottom:2px solid transparent;cursor:pointer}.ds-tabs a:hover{color:#E0E0E0}.ds-tabs a.on{color:#E0E0E0;font-weight:700;border-bottom-color:#FF3B30}"
+    },
+    {
+      "name": "Mục danh sách đang chọn",
+      "kind": "custom",
+      "refersTo": "list-item-selected",
+      "description": "Đảo nền cộng vạch nhấn 4 px sát mép trái (danh mục Thư viện, phong cách video).",
+      "html": "<ul class=\"ds-list\"><li class=\"on\"><span>Tất cả</span><span>13</span></li><li><span>Kiểu nốt</span><span>5</span></li></ul>",
+      "css": ".ds-list{list-style:none;margin:0;padding:0;width:240px;font:12px/18px \"JetBrains Mono\",ui-monospace,monospace;color:#E0E0E0}.ds-list li{position:relative;display:flex;justify-content:space-between;height:32px;align-items:center;padding:0 16px;cursor:pointer}.ds-list li:hover{background:#1C1C1C}.ds-list li.on{background:#E0E0E0;color:#121212;font-weight:700}.ds-list li.on::before{content:\"\";position:absolute;inset:0 auto 0 0;width:4px;background:#FF3B30}"
+    },
+    {
+      "name": "Ô số",
+      "kind": "input",
+      "refersTo": "input-number",
+      "description": "Ô số: nền nổi nhẹ, viền điều khiển, số đều căn phải, cao 24 px.",
+      "html": "<input class=\"ds-num\" value=\"120\" />",
+      "css": ".ds-num{height:24px;width:72px;padding:0 6px;background:#1C1C1C;border:1px solid #8E8E8E;border-radius:2px;color:#E0E0E0;text-align:right;font:12px \"JetBrains Mono\",ui-monospace,monospace;font-variant-numeric:tabular-nums}.ds-num:hover{border-color:#E0E0E0}.ds-num:focus-visible{outline:2px solid #FF3B30;outline-offset:2px}"
+    },
+    {
+      "name": "Thẻ preset (Thư viện)",
+      "kind": "card",
+      "refersTo": "dialog",
+      "description": "Thẻ viền 1 px, không bo, không bóng; dấu vân tay mã vạch ở đầu, mã danh mục và giấy phép, tên, chân thẻ có nút.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-fp\" aria-hidden=\"true\"></div><div class=\"ds-meta\"><span>NS-001</span><span>Apache-2.0</span></div><b>Flat</b><div class=\"ds-foot\"><span>356 B</span><button class=\"ds-b\">Áp vào dự án</button></div></div>",
+      "css": ".ds-card{width:224px;border:1px solid #505050;color:#E0E0E0;font:11px/16px \"JetBrains Mono\",ui-monospace,monospace;display:flex;flex-direction:column;gap:6px;padding:8px 12px}.ds-card:hover{background:#1C1C1C}.ds-card b{font-size:13px}.ds-fp{height:18px;background:repeating-linear-gradient(90deg,#E0E0E0 0 1px,transparent 1px 4px)}.ds-meta,.ds-foot{display:flex;justify-content:space-between;align-items:center;color:#9A9A9A}.ds-b{height:24px;padding:0 8px;border:1px solid #8E8E8E;background:transparent;color:#E0E0E0;font:inherit;border-radius:0}.ds-b:hover{border-color:#E0E0E0}"
+    },
+    {
+      "name": "Mã vạch nốt",
+      "kind": "custom",
+      "refersTo": "keyframe",
+      "description": "Nét riêng: vạch dọc 1 px mực, phần đã phát (bên trái đầu phát) màu nhấn; aria-hidden. Bản mẫu dùng CSS thay cho canvas.",
+      "html": "<div class=\"ds-bc\" aria-hidden=\"true\"><i></i></div>",
+      "css": ".ds-bc{position:relative;width:240px;height:40px;background:repeating-linear-gradient(90deg,#E0E0E0 0 1px,transparent 1px 3px);border:1px solid #8E8E8E}.ds-bc i{position:absolute;inset:0 auto 0 0;width:40%;background:repeating-linear-gradient(90deg,#FF3B30 0 1px,#121212 1px 3px)}.ds-bc i::after{content:\"\";position:absolute;right:-1px;top:0;bottom:0;width:2px;background:#E0E0E0}"
+    },
+    {
+      "name": "Hộp thoại",
+      "kind": "custom",
+      "refersTo": "dialog",
+      "description": "Hộp viền line-strong 1 px, không bo, không bóng; một nút chính nền mực.",
+      "html": "<div class=\"ds-dlg\" role=\"alertdialog\"><h2>Bạn muốn bắt đầu thế nào?</h2><p>Cơ bản chỉ hiện những thiết lập hay dùng.</p><div class=\"ds-act\"><button class=\"ds-x\">Tôi mới dùng</button><button class=\"ds-x ds-p\">Tôi biết phần mềm dựng video</button></div></div>",
+      "css": ".ds-dlg{width:320px;box-sizing:border-box;padding:20px;background:#121212;border:1px solid #E0E0E0;color:#E0E0E0;font:12px/18px \"JetBrains Mono\",ui-monospace,monospace}.ds-dlg h2{margin:0 0 12px;font-size:13px;font-weight:700}.ds-dlg p{margin:0 0 12px;color:#9A9A9A}.ds-act{display:flex;gap:8px;justify-content:flex-end}.ds-x{height:28px;padding:0 10px;border:1px solid #8E8E8E;background:transparent;color:#E0E0E0;font:11px \"JetBrains Mono\",ui-monospace,monospace;border-radius:0}.ds-x:hover{border-color:#E0E0E0}.ds-x:focus-visible{outline:2px solid #FF3B30;outline-offset:2px}.ds-p{background:#E0E0E0;border-color:#E0E0E0;color:#121212;font-weight:700}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Bài nhạc đọc như một bảng dữ liệu",
+    "overview": "Giao diện là một bảng dữ liệu đen trắng: mực trên một lớp nền, một phông mono đều chữ, số căn phải, kẻ mảnh thay cho hộp. Trang trí duy nhất là chính nốt nhạc của dự án, vẽ thành **mã vạch** vạch dọc 1 px: dưới mỗi track, trong làn Nhạc của timeline, trên thanh tua, và làm dấu vân tay của preset ở Thư viện. Ở giữa là khung video trắng của preset, vật sáng nhất màn hình; giao diện lùi lại phía sau nó.\n\nMàu gần như không có: nền, mực, hai bậc chữ phụ, và đúng một màu nhấn (Đỏ tín hiệu mặc định) dành cho vài vai trò, nên mỗi lần nó xuất hiện là một tín hiệu: thẻ đang mở, vạch chọn, keyframe đang chọn, phần đã phát, tiêu điểm. Chọn một thứ được báo bằng **đảo nền** (nền mực, chữ màu nền) hoặc vạch 4 px, không bằng hộp, bóng hay tô màu. Thế giới này không nhận gradient, phát sáng, kính mờ, thẻ nổi hay nút viên thuốc; bo góc 0–2 px.\n\nTheme chỉ đổi màu trên cấu trúc cố định (D-52); khung video không bao giờ đổi theo theme (D-51).",
+    "keyCharacteristics": [
+      "Khung preview là video, luôn theo preset video (mặc định \"Bản in\" nền trắng, D-51), kể cả khi theme app tối; trong theme sáng nó có viền mực 1 px trên khay `tray`.",
+      "Một lớp nền cho mọi vùng (`bg` = `surface`); phân vùng bằng kẻ 1 px, không thẻ, không bóng.",
+      "Một phông mono tự host (JetBrains Mono) cho mọi chữ; số đều (tabular), căn phải; tiêu đề mục in hoa đậm giãn 0,08 em.",
+      "Mã vạch nốt là nét riêng và là trang trí duy nhất; nó có thông tin (mật độ nốt theo thời gian) và luôn `aria-hidden` kèm số nốt bằng chữ.",
+      "Chọn bằng đảo nền hoặc vạch 4 px; nút chính nền mực; đổi trạng thái tức thì.",
+      "Dày đặc nhưng chịu được 15+ track và inspector ở chế độ Nâng cao dài gấp ba."
+    ],
+    "rules": [
+      {
+        "name": "The Two Worlds Rule",
+        "body": "Theme app không bao giờ chạm vào khung video, và preset video không bao giờ chạm vào giao diện app. Bất kỳ token app nào xuất hiện bên trong canvas là lỗi.",
+        "section": "overview"
+      },
+      {
+        "name": "The Colour-Only Theme Rule",
+        "body": "Một theme chỉ được khai báo giá trị cho các token màu đã định (`THEME_TOKENS` trong `lib/theme.ts`). Phông, cỡ, khoảng cách, bo góc, bố cục và component không thuộc theme; CSS tuỳ ý không được nhận (D-52).",
+        "section": "overview"
+      },
+      {
+        "name": "The Barcode-Is-The-Ornament Rule",
+        "body": "Mã vạch nốt là trang trí duy nhất của giao diện, và nó phải mang thông tin (nốt thật của dự án, hoặc dấu vân tay băm của preset). Không thêm hoạ tiết, hình minh hoạ hay đường trang trí khác.",
+        "section": "overview"
+      },
+      {
+        "name": "The One Red, Five Roles Rule",
+        "body": "Mỗi màn hình chỉ có một màu nhấn, dùng cho đúng năm vai trò kể trên. Không có màu nhấn thứ hai, không gradient, không phát sáng. Một thứ chỉ \"đang chọn\" thì dùng đảo nền hoặc vạch, không tô nhấn.",
+        "section": "colors"
+      },
+      {
+        "name": "The Danger-Is-Not-Accent Rule",
+        "body": "`danger` phải khác rõ `accent` (đỏ tín hiệu và `danger` chỉ cách nhau 1,55–1,61:1), nên lỗi luôn đi kèm biểu tượng cảnh báo, để nút xuất và phần đã phát không bị đọc như lỗi.",
+        "section": "colors"
+      },
+      {
+        "name": "The Faint-Is-Still-Text Rule",
+        "body": "`text-faint` là chữ, nên đạt 4,5:1 trên `bg`, `surface` và `surface-raised` như mọi chữ khác. Chi tiết nhạt hơn mức đó không phải chữ (đường kẻ, dấu cắt, vạch chia) và dùng token kẻ.",
+        "section": "colors"
+      },
+      {
+        "name": "The Visible-Edge Rule",
+        "body": "Điều khiển nhận ra được nhờ `line-control` (3:1 trên cả ba nền và trên khay, WCAG 1.4.11). `line` chỉ để phân vùng.",
+        "section": "colors"
+      },
+      {
+        "name": "The Accent-Anywhere Rule",
+        "body": "`accent` đạt 4,5:1 trên `bg`, `surface` và `surface-raised`, `accent-text` đạt 4,5:1 trên `accent`; trên khay chỉ cần 3:1 vì khay không có chữ màu nhấn (`accent` sáng chỉ 4,21–4,30:1 trên khay, UI-DIRECTION 8.7). Khi chỉnh hoặc thêm bảng màu, giữ tông và độ rực (OKLCH H, C), chỉ dịch độ sáng L.",
+        "section": "colors"
+      },
+      {
+        "name": "The No-Giant-Type Rule",
+        "body": "Không có chữ khổng lồ làm trang trí; cỡ lớn nhất là 24 px và nó là một con số có nghĩa (vị trí nhạc).",
+        "section": "typography"
+      },
+      {
+        "name": "The Self-Hosted Rule",
+        "body": "CSP chỉ cho `font-src 'self'`: mọi phông được đóng gói trong repo, có giấy phép mở (OFL), không nạp từ CDN.",
+        "section": "typography"
+      },
+      {
+        "name": "The Long-String Rule",
+        "body": "Mọi chữ đi qua `locales/en.json` và `locales/vi.json`; bố cục phải chịu được chuỗi tiếng Việt dài hơn tiếng Anh mà không tràn, không cắt mất nghĩa (nút trong cột hẹp dùng `.btn-block`: xuống dòng thay vì tràn).",
+        "section": "typography"
+      },
+      {
+        "name": "The Stage-First Rule",
+        "body": "Khung preview là vùng lớn nhất và sáng nhất màn hình ở thẻ Xem trước; không vùng giao diện nào tranh chỗ với nó.",
+        "section": "layout"
+      },
+      {
+        "name": "The Stage-Keeps-Its-Floor Rule",
+        "body": "Ở Editor, panel nhường chỗ trước sân khấu: khi cửa sổ hẹp hoặc thấp, cột lớn hơn co trước (không dưới giới hạn của nó) và Timeline thấp bớt, để sân khấu luôn còn tối thiểu 360 × 180 px (`STAGE_MIN`). Riêng bề rộng của chính khung xem trước (`STAGE_MIN_WIDTH` ở `lib/useStageWidth.ts`) có sàn 200 px để khung dọc 9:16 thu nhỏ được. Cỡ người dùng đã lưu không bị ghi đè.",
+        "section": "layout"
+      },
+      {
+        "name": "The No-Shadow-Card Rule",
+        "body": "Không có thẻ nổi có bóng, không gradient. Vùng tách nhau bằng đường kẻ `line`, không bằng hộp; thẻ preset ở Thư viện chỉ có viền `line` 1 px.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Instant-State Rule",
+        "body": "Đổi trạng thái tức thì: `.btn` và `.seg-btn` là `transition-none`; chọn, bật, hover không dùng easing mềm. Giảm chuyển động (`prefers-reduced-motion`) đưa mọi thời gian chuyển về 0.",
+        "section": "elevation"
+      },
+      {
+        "name": "The 24-Pixel Hit Rule",
+        "body": "Mọi điều khiển bấm được có vùng nhận bấm tối thiểu 24 × 24 px (`--hit` trong `index.css`, WCAG 2.5.8 AA), dù phần nhìn thấy nhỏ hơn (ô màu 14 px, thanh trượt 16 px, nút ghost 20 px). Nới bằng vùng vô hình, không bằng chỗ chiếm trong bố cục: lớp `.hit`, `.btn-ghost`, `.tog` dùng `::after` căn giữa; ô nhập chữ/số, thanh trượt và ô màu (không có `::after`) dùng `--hit` làm chiều cao tối thiểu, hoặc padding trừ lề âm để phần nhìn thấy giữ nguyên. Điều khiển mới phải qua quy tắc này, không tự đặt cỡ riêng. Hai điểm cần biết: ô nhập số cao 24 px thay vì 22 px (khung nhìn thấy được); ô đánh dấu gốc 13 px luôn nằm trong `<label>` bấm được cả dòng, nên vùng bấm thật là cả dòng đó.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Invert-To-Select Rule",
+        "body": "Chọn một thứ (ô của `.seg`, mục danh sách, mẫu, hàng) được báo bằng đảo nền (nền `text`, chữ `bg`) hoặc vạch `accent` 4 px, không bằng hộp, tô màu nhấn hay bóng. Hover không được ghi đè diện mạo của thứ đang chọn.",
+        "section": "components"
+      },
+      {
+        "name": "The Ink-Primary Rule",
+        "body": "Nút chính là nền mực đặc (`.btn-primary`), mỗi hộp thoại hoặc cột chi tiết chỉ một nút; màu nhấn không bao giờ là nền nút. Hover thêm vòng `line-strong` cách 2 px, không làm nhạt nền (`accent/90` bị cấm: chữ trắng trên Đồng sáng chỉ còn 4,39:1).",
+        "section": "components"
+      },
+      {
+        "name": "The Shape-Carries-Meaning Rule",
+        "body": "Hình dạng keyframe là thông tin (cách đi tiếp), không phải trang trí; không thêm hình dạng hay màu nào chỉ để đẹp.",
+        "section": "components"
+      },
+      {
+        "name": "The Timeline-Is-Quiet Rule",
+        "body": "Timeline lặp lại hàng chục lần một hàng: mọi trạng thái \"bật\" trên hàng dùng đổi màu biểu tượng/chữ, không hộp viền; màu nhấn chỉ cho keyframe và dòng đang chọn.",
+        "section": "components"
+      }
+    ],
+    "dos": [
+      "**Do** để khung preview luôn hiển thị đúng preset video (mặc định \"Bản in\" nền trắng) ở cả theme sáng lẫn tối.",
+      "**Do** khai báo theme chỉ bằng các token màu `bg`, `surface`, `surface-raised`, `tray`, `line`, `line-control`, `line-strong`, `text`, `text-muted`, `text-faint`, `accent`, `accent-text`, `focus`, `selection`, `danger`, `warning`, `success`, `scrub-played`, `scrub-rest`, `waveform`, `guide`; thiếu token nào thì lấy của theme mặc định.",
+      "**Do** kiểm AA tự động khi nạp theme (chữ và `accent` 4,5:1 trên ba nền, `accent-text`/`accent` 4,5:1, `line-control`, `guide`, `focus` 3:1, chữ trên khay 4,5:1) và từ chối cả theme nếu trượt.",
+      "**Do** phân vùng bằng đường kẻ 1 px và đánh số mục `01`, `02`, `03` ở inspector và Cài đặt.",
+      "**Do** đặt mọi số liệu bằng chữ số đều, căn phải; mọi thanh trượt có ô số.",
+      "**Do** dùng đảo nền hoặc vạch 4 px để báo mục đang chọn; nút chính là nền mực.",
+      "**Do** vẽ nốt của dự án thành mã vạch (`Barcode`) khi cần một nét trang trí, và đặt `aria-hidden` kèm số bằng chữ.",
+      "**Do** làm hover của nút chính bằng vòng `line-strong` cách nút 2 px; chỉ dùng các kiểu tô nhạt đã có luật kiểm trong `STATE_RULES` (`accent/15`, `accent/10`, `danger/10`, `warning/10`).",
+      "**Do** tự host mọi phông và đưa mọi chữ qua `locales/`.",
+      "**Do** gọi phong cách khung video là \"Video styles\" / \"Phong cách video\", và theme app là \"Giao diện ứng dụng\".",
+      "**Do** đặt khoá (lock) chỉ ở danh sách lớp của Editor; dòng track ở Xem trước có tay nắm kéo, ô màu, mắt, `S`, số nốt.",
+      "**Do** cho panel mới của Editor đổi cỡ bằng `Splitter` và thu gọn được; dùng `lib/panelLayout.ts` cho giới hạn, không tự đặt cỡ cố định.",
+      "**Do** để mục inspector mới đi qua `InspectorSection` (đánh số, gấp được); đừng tự vẽ tiêu đề mục.",
+      "**Do** vẽ lớp chỉnh sửa của Editor (khung chọn, tay nắm, đường gióng, dấu khoảng cách đều) bằng một màu `guide` trên nền trắng của tay nắm; chip số đo trên khung nền trắng, chữ `#1C1C1A`, viền `guide`. Đường gióng nét liền; khung chờ của widget là chấm mảnh nhạt. Lớp này nằm trong bàn đệm quanh khung và không bao giờ vào canvas (T-68)."
+    ],
+    "donts": [
+      "**Don't** quay lại giao diện khung cũ: nền xanh đen với màu nhấn xanh dương điện tử, gradient, kính mờ, phát sáng, thẻ bo góc có bóng xếp lưới đều, nút viên thuốc ở mọi nơi (UI-DIRECTION mục 2). Bản 1.0 (Inter, nút chính màu nhấn) đã có ở `/app/1.0/`; không thêm công tắc giao diện cũ vào ứng dụng (D-83).",
+      "**Don't** đảo khung preview thành nền tối khi theme app tối.",
+      "**Don't** dùng hơn một màu nhấn trên một màn hình, hoặc dùng `accent` ngoài năm vai trò đã ghi (thẻ đang mở, vạch chọn 4 px, keyframe đang chọn, phần đã phát, `focus`).",
+      "**Don't** thêm trang trí không mang thông tin (hộp, hoạ tiết, chữ khổng lồ, đường trang trí); mã vạch là trang trí duy nhất.",
+      "**Don't** tô nền nút chính bằng `accent`, và đừng đổi nút chính thành nền nhấn \"cho nổi\".",
+      "**Don't** dùng nhãn bọc trong ngoặc kiểu `[IN HOA]`.",
+      "**Don't** nhận CSS tuỳ ý trong theme, hoặc cho theme đổi phông, cỡ, khoảng cách, bố cục.",
+      "**Don't** dùng `line` làm viền duy nhất của điều khiển, hoặc dùng màu cam của màu nhấn cho đường gióng.",
+      "**Don't** tô màu nhấn cho vạch phát (vạch phát là mực, chỉ phần đã phát bên trái nó được tô `accent`), đường cong easing hay keyframe chưa chọn; không phát sáng keyframe.",
+      "**Don't** để phím Delete/Ctrl+A trong Timeline lọt ra Editor (xoá hay chọn widget).",
+      "**Don't** làm nhạt nền nhấn khi hover (`accent/90`): chữ trắng trên Đồng sáng chỉ còn 4,39:1.",
+      "**Don't** thêm easing mềm hay chuyển động dài vào đổi trạng thái; đổi tức thì hoặc ≤ 90 ms (xem chỗ lệch ở phần báo cáo của lần viết lại này).",
+      "**Don't** dùng tên, bài hát hay nhận diện của kênh tham chiếu trong preset \"Bản in\".",
+      "**Don't** dùng ảnh thử AI trong UI-DIRECTION mục 4 hoặc ảnh phác thảo `docs/design/images/datamatics/` như ảnh chụp sản phẩm hay như bản vẽ chi tiết phải chép theo; ảnh phác thảo nền trắng còn dùng đỏ cũ `#D92B21`."
+    ]
+  }
+}
