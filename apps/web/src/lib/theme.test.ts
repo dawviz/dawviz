@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { readdirSync } from 'node:fs';
-import { applyTheme, checkTheme, contrast, mix, PALETTES, resolveMode, sanitizeThemePref, STATE_RULES, THEME_STORAGE_KEY, THEME_TOKENS } from './theme.ts';
+import { applyTheme, checkTheme, contrast, LEGACY_PALETTES, mix, PALETTES, resolveMode, sanitizeThemePref, STATE_RULES, THEME_STORAGE_KEY, THEME_TOKENS } from './theme.ts';
 
 // Đọc giá trị thật của theme dựng sẵn từ index.css (nguồn duy nhất) và giải theo đúng thứ tự cascade của các khối :root.
 const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -89,7 +89,7 @@ test('contrast: đúng công thức WCAG (đen/trắng 21:1), nhận hex và "r 
 });
 
 test('lựa chọn theme: làm sạch, giải "theo hệ thống", áp lên phần tử gốc', () => {
-  assert.deepEqual(sanitizeThemePref({ mode: 'neon', palette: 'gold' }), { mode: 'dark', palette: 'studio' });
+  assert.deepEqual(sanitizeThemePref({ mode: 'neon', palette: 'gold' }), { mode: 'dark', palette: 'signal' });
   assert.deepEqual(sanitizeThemePref({ mode: 'system', palette: 'riso' }), { mode: 'system', palette: 'riso' });
   assert.equal(resolveMode('system', true), 'dark');
   assert.equal(resolveMode('system', false), 'light');
@@ -103,5 +103,21 @@ test('theme-boot.js đọc đúng khoá và cùng tập giá trị với theme.t
   const boot = readFileSync(new URL('../../public/theme-boot.js', import.meta.url), 'utf8');
   assert.ok(boot.includes(`'${THEME_STORAGE_KEY}'`));
   for (const p of PALETTES) assert.ok(boot.includes(`'${p}'`), p);
-  assert.ok(boot.includes("mode = 'dark', palette = 'studio'"));
+  assert.ok(boot.includes("mode = 'dark', palette = 'signal'"));
+  for (const [old, now] of Object.entries(LEGACY_PALETTES)) assert.ok(boot.includes(`p.palette === '${old}') palette = '${now}'`), old);
+});
+
+test('bảng màu đã lưu ở bản 1.0 được ánh xạ sang bộ 1.1, không mất lựa chọn (D-82)', () => {
+  assert.deepEqual(sanitizeThemePref({ mode: 'light', palette: 'print' }), { mode: 'light', palette: 'signal' });
+  for (const p of ['studio', 'brass', 'riso']) assert.equal(sanitizeThemePref({ mode: 'dark', palette: p }).palette, p);
+  assert.equal(sanitizeThemePref({}).palette, 'signal');
+});
+
+test('Datamatics: nền một lớp, khay sân khấu riêng ở nền trắng, đỏ tín hiệu sáng đã chỉnh AA (UI-DIRECTION 8.7)', () => {
+  const light = themeFor('light', 'signal'), dark = themeFor('dark', 'signal');
+  assert.equal(light.bg, light.surface); assert.equal(dark.bg, dark.surface);
+  assert.equal(light.accent, '206 38 28'); assert.equal(dark.accent, '255 59 48');
+  assert.equal(light.tray, '228 228 225');
+  // màu nhấn không làm chữ trên khay (chỉ vạch phát, viền): 3:1 đạt, 4,5:1 thì không với đỏ sáng
+  assert.ok(contrast(light.accent, light.tray) >= 3 && contrast(light.accent, light.tray) < 4.5);
 });
