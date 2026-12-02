@@ -1,0 +1,115 @@
+// Mã vạch nốt (D-82/D-84, UI-DIRECTION 8.5 và 8.7 mục 2): canvas 2D, vạch dọc 1 px CSS, một Path2D cho cả lớp tĩnh.
+// Hai lớp canvas: lớp tĩnh (mực) vẽ một lần khi đổi dữ liệu, bề rộng, theme; lớp phủ (màu nhấn) cắt theo `played` nên mỗi khung phát chỉ tô lại lớp này.
+// Hình trang trí có thông tin: aria-hidden, không nhận focus (số nốt vẫn có ở dạng chữ ở nơi dùng). Không chuyển động riêng nên prefers-reduced-motion
+// chỉ ảnh hưởng chuyển mờ của `dim` (tắt bằng motion-safe).
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import type { UnifiedProjectAST } from '@dawviz/render-core';
+import { barHeight, sinePoints, songBarcode, trackBarcode, type Barcode as BarcodeData, type ShownFn } from '../lib/barcode.ts';
+import { useElementWidth } from '../lib/useElementWidth.ts';
+import { usePlayback, type Playback } from '../lib/playback.ts';
+
+export interface BarcodeProps {
+  ast: Pick<UnifiedProjectAST, 'tracks'> & { meta: Pick<UnifiedProjectAST['meta'], 'totalDurationSeconds'> };
+  /** Một track; bỏ trống = cả bài (chỉ track đang hiện, theo `shown`). */
+  trackId?: string;
+  shown?: ShownFn;
+  /** Đổi khi tập track hiện đổi (vd. id ẩn nối lại); đệm theo khoá này. */
+  shownKey?: string;
+  /** Phần đã phát 0..1 (tô màu nhấn). Bỏ trống = không tô. */
+  played?: number;
+  height?: number;
+  /** Mờ lại khi một track/làn khác đang được chọn. */
+  dim?: boolean;
+  /** Đường sin mảnh (thanh tua). */
+  sine?: boolean;
+  className?: string;
+}
+
+const readRgb = (cs: CSSStyleDeclaration, name: string, fallback: string): string => {
+  const v = cs.getPropertyValue(name).trim();
+  return v ? `rgb(${v})` : fallback;
+};
+
+/** Màu mực (`--text`) và nhấn (`--accent`) từ token; vẽ lại khi <html> đổi data-theme hoặc data-palette. */
+function useInkColors(): { ink: string; accent: string } {
+  const read = () => {
+    if (typeof document === 'undefined') return { ink: '#E0E0E0', accent: '#FF3B30' };
+    const cs = getComputedStyle(document.documentElement);
+    return { ink: readRgb(cs, '--text', '#E0E0E0'), accent: readRgb(cs, '--accent', '#FF3B30') };
+  };
+  const [c, setC] = useState(read);
+  useEffect(() => {
+    if (typeof MutationObserver === 'undefined') return;
+    const mo = new MutationObserver(() => { const n = read(); setC((p) => (p.ink === n.ink && p.accent === n.accent ? p : n)); });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-palette'] });
+    return () => mo.disconnect();
+  }, []);
+  return c;
+}
+
+function sizeCanvas(c: HTMLCanvasElement, w: number, h: number, dpr: number): CanvasRenderingContext2D | null {
+  const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+  if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; } // đổi cỡ xoá canvas và tốn kém: chỉ khi thật sự đổi
+  const ctx = c.getContext('2d'); if (!ctx) return null;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+
+export function Barcode({ ast, trackId, shown, shownKey, played, height = 16, dim = false, sine = false, className }: BarcodeProps) {
+  const box = useRef<HTMLDivElement>(null), base = useRef<HTMLCanvasElement>(null), over = useRef<HTMLCanvasElement>(null);
+  const paths = useRef<{ bars: Path2D; sine: Path2D | null } | null>(null);
+  const width = useElementWidth(box, null, 0), { ink, accent } = useInkColors();
+  const dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
+  const data: BarcodeData | null = useMemo(() => {
+    if (width < 1) return null;
+    return trackId ? trackBarcode(ast, trackId, width) : songBarcode(ast, width, shown, shownKey);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `shown` là hàm; `shownKey` đại diện cho nó
+  }, [ast, trackId, width, shownKey]);
+
+  // Lớp tĩnh: dựng Path2D một lần, tô bằng mực.
+  useLayoutEffect(() => {
+    const c = base.current; paths.current = null;
+    if (!c || !data || typeof Path2D === 'undefined') return;
+    const ctx = sizeCanvas(c, width, height, dpr); if (!ctx) return;
+    const bars = new Path2D();
+    for (let i = 0; i < data.density.length; i++) {
+      const h = Math.max(1, Math.round(barHeight(data.density[i]) * height));
+      if (data.density[i] > 0) bars.rect(i, height - h, 1, h);
+    }
+    let sp: Path2D | null = null;
+    if (sine) {
+      const p = sinePoints(data.density, width, height); sp = new Path2D();
+      for (let i = 0; i < p.length; i += 2) { if (i === 0) sp.moveTo(p[0], p[1]); else sp.lineTo(p[i], p[i + 1]); }
+    }
+    paths.current = { bars, sine: sp };
+    ctx.clearRect(0, 0, width, height);
+    ctx.fillStyle = ink; ctx.fill(bars);
+    if (sp) { ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.stroke(sp); }
+  }, [data, width, height, dpr, ink, sine]);
+
+  // Lớp phủ: chỉ phần bên trái `played`, cắt bằng clip; không đụng lớp tĩnh.
+  useLayoutEffect(() => {
+    const c = over.current, p = paths.current; if (!c) return;
+    const ctx = sizeCanvas(c, width, height, dpr); if (!ctx) return;
+    ctx.clearRect(0, 0, width, height);
+    if (!p || !played || played <= 0) return;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, Math.min(1, played) * width, height); ctx.clip();
+    ctx.fillStyle = accent; ctx.fill(p.bars);
+    if (p.sine) { ctx.strokeStyle = accent; ctx.lineWidth = 1; ctx.stroke(p.sine); }
+    ctx.restore();
+  }, [data, played, width, height, dpr, accent, sine]);
+
+  return (
+    <div ref={box} aria-hidden="true" className={`relative w-full motion-safe:transition-opacity ${dim ? 'opacity-30' : ''} ${className ?? ''}`} style={{ height }} data-testid="barcode">
+      <canvas ref={base} data-layer="base" className="absolute left-0 top-0" style={{ width, height }} tabIndex={-1} />
+      <canvas ref={over} data-layer="played" className="absolute left-0 top-0" style={{ width, height }} tabIndex={-1} />
+    </div>
+  );
+}
+
+/** Mã vạch nối với kho phát: chỉ component này vẽ lại mỗi khung (chọn `t / duration`, T-70). */
+export function PlayingBarcode({ playback, ...rest }: Omit<BarcodeProps, 'played'> & { playback: Playback }) {
+  const d = rest.ast.meta.totalDurationSeconds;
+  const played = usePlayback(playback, (s) => (d > 0 ? Math.min(1, Math.max(0, s.t / d)) : 0));
+  return <Barcode {...rest} played={played} />;
+}
