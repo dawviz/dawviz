@@ -3,7 +3,7 @@ name: Docs site
 on:
   push:
     branches: [main]
-    paths: ['docs/**', '*.md', 'scripts/docs-site/**', 'packages/**', 'apps/**', 'locales/**', 'presets/**', 'package-lock.json', '.github/workflows/docs.yml']
+    paths: ['docs/**', '*.md', 'scripts/docs-site/**', 'packages/**', 'apps/**', 'locales/**', 'presets/**', 'assets/**', 'revoked.json', 'scripts/community/**', 'package-lock.json', '.github/workflows/docs.yml']
   workflow_dispatch:
 permissions: { contents: read, pages: write, id-token: write }
 concurrency: { group: pages, cancel-in-progress: true }
@@ -23,6 +23,11 @@ jobs:
           DAWVIZ_BASE="/${{ github.event.repository.name }}/app/" npm run build
           mkdir -p dist-docs/app
           cp -r apps/web/dist/. dist-docs/app/
+      # Danh mục cộng đồng đã duyệt, CÙNG origin với ứng dụng (CSP connect-src 'self'; T-25, AD-15). Nguồn là một thư mục: hiện là gốc repo này
+      # (presets/ + assets/); sau T-16 đổi COMMUNITY_SRC sang bản checkout của dawviz/dawviz-community, không đổi gì khác.
+      - name: Chép danh mục cộng đồng vào /app/community/
+        env: { COMMUNITY_SRC: . }
+        run: node scripts/community/stage-catalog.mjs --src "$COMMUNITY_SRC" --out dist-docs/app/community
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with: { path: dist-docs, include-hidden-files: true }  # giữ .nojekyll (bản mới mặc định bỏ tệp ẩn)
