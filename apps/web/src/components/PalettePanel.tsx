@@ -3,7 +3,8 @@
 // rồi "Áp lần lượt cho track": track thứ i nhận màu thứ i (quay vòng khi ít màu hơn), cả bảng là một bước hoàn tác (lệnh applyTrackPalette).
 import { useId, useRef, useState } from 'react';
 import { useI18n } from '../i18n/I18nProvider.tsx';
-import { assignPalette, loadPalettes, MAX_PALETTE_COLORS, MAX_PALETTE_NAME, parsePalette, savePalettes, upsertPalette, type Palette } from '../lib/palette.ts';
+import { AseError, parseAse } from '../lib/ase.ts';
+import { assignPalette, loadPalettes, MAX_PALETTE_COLORS, MAX_PALETTE_NAME, parsePalette, savePalettes, upsertPalette, type Palette, type PaletteParse } from '../lib/palette.ts';
 import { ColorField } from './ColorField.tsx';
 import { Select } from './Select.tsx';
 import { Minus, Plus, Trash } from './Icons.tsx';
@@ -22,11 +23,17 @@ export function PalettePanel({ tracks, onApply }: { tracks: readonly PaletteTrac
   const fileRef = useRef<HTMLInputElement>(null);
 
   const setDraft = (next: string[], nextName = name) => { setColors(next.slice(0, MAX_PALETTE_COLORS)); setName(nextName); setSelected(''); };
-  const read = (src: string) => {
-    const r = parsePalette(src);
+  const read = (src: string | PaletteParse) => {
+    const r = typeof src === 'string' ? parsePalette(src) : src;
     if (!r.colors.length) { setStatus(i18n.t('web.palette.empty')); return; }
     setDraft(r.colors, r.name ?? name);
     setStatus(r.skipped ? i18n.t('web.palette.resultSkipped', { n: String(r.colors.length), skipped: String(r.skipped) }) : i18n.t('web.palette.result', { n: String(r.colors.length) }));
+  };
+  const readFile = async (f: File) => {
+    const head = new Uint8Array(await f.slice(0, 4).arrayBuffer());
+    const isAse = /\.ase$/i.test(f.name) || String.fromCharCode(...head) === 'ASEF';
+    if (!isAse) { read(await f.text()); return; }
+    try { read(parseAse(new Uint8Array(await f.arrayBuffer()))); } catch (e) { if (e instanceof AseError) setStatus(i18n.t('web.palette.notAse')); else throw e; }
   };
   const pick = (n: string) => {
     if (!n) { setSelected(''); return; }
@@ -89,8 +96,8 @@ export function PalettePanel({ tracks, onApply }: { tracks: readonly PaletteTrac
         <div className="flex flex-wrap gap-1">
           <button type="button" className="btn-ghost border border-control" disabled={!text.trim()} onClick={() => read(text)} data-testid="palette-read">{i18n.t('web.palette.read')}</button>
           <button type="button" className="btn-ghost border border-control" onClick={() => fileRef.current?.click()}>{i18n.t('web.palette.file')}</button>
-          <input ref={fileRef} type="file" accept=".gpl,.json,.css,.txt,.hex,text/plain,application/json,text/css" className="hidden" tabIndex={-1} aria-hidden data-testid="palette-file"
-            onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void f.text().then(read); }} />
+          <input ref={fileRef} type="file" accept=".gpl,.ase,.json,.css,.txt,.hex,text/plain,application/json,text/css" className="hidden" tabIndex={-1} aria-hidden data-testid="palette-file"
+            onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) void readFile(f); }} />
           <button type="button" className="btn-ghost border border-control" disabled={!tracks.length} onClick={() => { setDraft(tracks.map((t) => t.color)); setStatus(''); }} data-testid="palette-from-tracks">{i18n.t('web.palette.fromTracks')}</button>
         </div>
         <p role="status" aria-live="polite" className={status ? 'text-muted' : 'sr-only'} data-testid="palette-status">{status}</p>
