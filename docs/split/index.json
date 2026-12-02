@@ -4838,17 +4838,17 @@
   },
   "REFERENCE-VIDEOS.md": {
    "title": "Video tham chiếu: ý tưởng, mức tái hiện và lộ trình",
-   "sha1": "c70df036af",
+   "sha1": "50cf41f48a",
    "chunks": [
     {
      "n": 0,
      "file": "REFERENCE-VIDEOS/video-tham-chieu-y-tuong-muc-tai-hien-va-lo-trin.md",
      "title": "Video tham chiếu: ý tưởng, mức tái hiện và lộ trình (mở đầu)",
      "path": [],
-     "chars": 1762,
+     "chars": 1988,
      "lines": [
       1,
-      12
+      14
      ],
      "ids": []
     },
@@ -4859,10 +4859,10 @@
      "path": [
       "Cách đối chiếu bằng trình duyệt"
      ],
-     "chars": 933,
+     "chars": 971,
      "lines": [
-      13,
-      23
+      15,
+      25
      ],
      "ids": []
     },
@@ -4875,8 +4875,8 @@
      ],
      "chars": 2160,
      "lines": [
-      24,
-      33
+      26,
+      35
      ],
      "ids": [
       "D-51"
@@ -4891,8 +4891,8 @@
      ],
      "chars": 1044,
      "lines": [
-      34,
-      45
+      36,
+      47
      ],
      "ids": []
     },
@@ -4905,8 +4905,8 @@
      ],
      "chars": 2579,
      "lines": [
-      46,
-      61
+      48,
+      63
      ],
      "ids": []
     },
@@ -4919,8 +4919,8 @@
      ],
      "chars": 1263,
      "lines": [
-      62,
-      73
+      64,
+      75
      ],
      "ids": []
     },
@@ -4933,8 +4933,8 @@
      ],
      "chars": 2631,
      "lines": [
-      74,
-      93
+      76,
+      95
      ],
      "ids": []
     },
@@ -4947,8 +4947,8 @@
      ],
      "chars": 1549,
      "lines": [
-      94,
-      106
+      96,
+      108
      ],
      "ids": [
       "D-66",
@@ -4964,8 +4964,8 @@
      ],
      "chars": 995,
      "lines": [
-      107,
-      118
+      109,
+      120
      ],
      "ids": []
     }
@@ -7383,7 +7383,7 @@
   },
   "COMMUNITY-CONTENT.md": {
    "title": "Tài nguyên (assets) và bộ kiểu (presets) do cộng đồng đóng góp",
-   "sha1": "ac54a7d57f",
+   "sha1": "2b38ddba80",
    "chunks": [
     {
      "n": 0,
@@ -7404,7 +7404,7 @@
      "path": [
       "1. Hiện trạng và mục tiêu"
      ],
-     "chars": 420,
+     "chars": 703,
      "lines": [
       5,
       9
@@ -7418,7 +7418,7 @@
      "path": [
       "2. Cấu trúc"
      ],
-     "chars": 399,
+     "chars": 413,
      "lines": [
       10,
       22
@@ -7463,7 +7463,7 @@
      "path": [
       "5. Cách đóng góp"
      ],
-     "chars": 987,
+     "chars": 1179,
      "lines": [
       52,
       59
@@ -7475,12 +7475,12 @@
     },
     {
      "n": 6,
-     "file": "COMMUNITY-CONTENT/6-ke-hoach-tach-repo-t-16.md",
-     "title": "6. Kế hoạch tách repo (T-16)",
+     "file": "COMMUNITY-CONTENT/6-tach-repo-t-16-xong-2026-12-02.md",
+     "title": "6. Tách repo (T-16, xong 2026-12-02)",
      "path": [
-      "6. Kế hoạch tách repo (T-16)"
+      "6. Tách repo (T-16, xong 2026-12-02)"
      ],
-     "chars": 2469,
+     "chars": 2800,
      "lines": [
       60,
       77
@@ -9185,7 +9185,7 @@
    "SRS/3-8-tuy-bien-hieu-ung-va-bieu-thuc-d-38-d-39-d-4.md",
    "EXPRESSIONS/bieu-thuc-nguoi-dung-mo-hinh-bao-mat-va-kiem-duy.md",
    "EXPRESSIONS/6-kiem-duyet-template-va-preset-qua-cong-dong-ad.md",
-   "COMMUNITY-CONTENT/6-ke-hoach-tach-repo-t-16.md"
+   "COMMUNITY-CONTENT/6-tach-repo-t-16-xong-2026-12-02.md"
   ],
   "ARC-01": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
@@ -10727,7 +10727,7 @@
   ],
   "WARN_LIBRARY_INSTALLED_REVOKED": [
    "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md",
-   "COMMUNITY-CONTENT/6-ke-hoach-tach-repo-t-16.md"
+   "COMMUNITY-CONTENT/6-tach-repo-t-16-xong-2026-12-02.md"
   ],
   "WARN_LIBRARY_KIND_UNKNOWN": [
    "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"
@@ -10936,7 +10936,7 @@
   ],
   "WARN_LIBRARY_": [
    "TECHNICAL-DESIGN/8-luu-tru-m4-t-10.md",
-   "COMMUNITY-CONTENT/6-ke-hoach-tach-repo-t-16.md"
+   "COMMUNITY-CONTENT/6-tach-repo-t-16-xong-2026-12-02.md"
   ],
   "AD-09": [
    "CUSTOMIZATION/4-duong-cong-chuyen-dong-easing-ad-09.md",
@@ -11242,7 +11242,7 @@
    "PARSER-SDD/10-quyet-dinh-thiet-ke-va-danh-doi.md"
   ],
   "ERR_LIBRARY_": [
-   "COMMUNITY-CONTENT/6-ke-hoach-tach-repo-t-16.md"
+   "COMMUNITY-CONTENT/6-tach-repo-t-16-xong-2026-12-02.md"
   ]
  }
 }

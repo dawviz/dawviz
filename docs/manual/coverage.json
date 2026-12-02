@@ -362,8 +362,8 @@
         "packages/render-core/src/parenting.ts"
       ],
       "uiHash": "ff556371f0bd",
-      "viHash": "21297577e5d6",
-      "enHash": "5aa7de36c6d6",
+      "viHash": "c823f6003e03",
+      "enHash": "3b073e197994",
       "coverHashes": {
         "packages/render-core/src/insight.ts": "9e3bb7981cb1",
         "packages/render-core/src/naming.ts": "9a90045d7e7c",

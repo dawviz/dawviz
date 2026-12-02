@@ -5,7 +5,7 @@ section: "2. Cấu trúc"
 path: "2. Cấu trúc"
 chunk: 2-cau-truc.md
 source_lines: 10-22
-source_sha1: ac54a7d57f
+source_sha1: 2b38ddba80
 ids: []
 ---
 ## 2. Cấu trúc
@@ -19,4 +19,4 @@ assets/
   backgrounds/<slug>/             ảnh nền + LICENSE + meta.json
 ```
 
-Sau khi tách repo, thêm `index.json` (danh mục sinh tự động, có băm SHA-256 từng tệp) ở gốc repo cộng đồng.
+Cây trên là cấu trúc của repo cộng đồng; `index.json` (danh mục sinh tự động, có băm SHA-256 từng tệp) nằm ở gốc repo đó.

@@ -4,13 +4,15 @@ doc_title: "Video tham chiếu: ý tưởng, mức tái hiện và lộ trình"
 section: "Video tham chiếu: ý tưởng, mức tái hiện và lộ trình (mở đầu)"
 path: "Video tham chiếu: ý tưởng, mức tái hiện và lộ trình (mở đầu)"
 chunk: video-tham-chieu-y-tuong-muc-tai-hien-va-lo-trin.md
-source_lines: 1-12
-source_sha1: c70df036af
+source_lines: 1-14
+source_sha1: 50cf41f48a
 ids: []
 ---
 # Video tham chiếu: ý tưởng, mức tái hiện và lộ trình
 
 > Năm video YouTube làm **nguồn ý tưởng** cho preset và widget. Ta không có bản quyền các video đó: video và khung hình chỉ nằm ở `references/` trên máy từng người (bị `.gitignore`, tạo lại bằng `bash scripts/references/fetch.sh`, xem `references/README.md`). Repo chỉ lấy **ngôn ngữ trình bày** (bố cục, cách dùng màu, kiểu chuyển động), không dùng tên bài, tên kênh, logo, hình nền hay âm nhạc của họ trong preset, mã hay tài liệu ngoài mục ghi công (`CREDITS.md`).
+
+Preset ở cột Preset nằm trong repo [dawviz/dawviz-community](https://github.com/dawviz/dawviz-community) (`presets/scene/`, T-16), trừ `paper-*` dựng sẵn ở repo này; `<dawviz-community>` trong lệnh dưới là bản clone repo đó.
 
 | # | Video | Kênh (ghi công) | Tệp tham chiếu | Preset | Mức tái hiện |
 |---|---|---|---|---|---|

@@ -10,6 +10,7 @@ const csp = { name: 'dawviz-csp', apply: 'build' as const, transformIndexHtml: (
 
 // T-25: dev server phục vụ /community/ cùng origin như bản demo (docs.yml chạy stage-catalog.mjs cho bản build). Chọn plugin middleware thay vì tệp tĩnh sinh ra:
 // không có tệp phát sinh để quên commit, sửa preset là thấy ngay, và dùng đúng buildIndex/catalogFiles của CI. Chỉ phục vụ tệp NẰM TRONG index (không đọc đĩa tuỳ ý).
+// Nguồn (T-16): thư mục bản clone dawviz/dawviz-community trong biến DAWVIZ_COMMUNITY_DIR; không đặt thì dùng các preset dựng sẵn của repo này.
 const community = {
   name: 'dawviz-community',
   apply: 'serve' as const,
@@ -20,7 +21,7 @@ const community = {
     server.middlewares.use((req, res, next) => {
       const url = (req.url ?? '').split('?')[0];
       if (!url.startsWith(prefix)) return next();
-      const rel = decodeURIComponent(url.slice(prefix.length)), cat = catalogFiles(root);
+      const rel = decodeURIComponent(url.slice(prefix.length)), cat = catalogFiles(process.env.DAWVIZ_COMMUNITY_DIR || root);
       if (rel === 'index.json') { res.setHeader('Content-Type', 'application/json'); res.end(JSON.stringify(cat.index, null, 2)); return; }
       const abs = cat.files.get(rel);
       if (!abs) { res.statusCode = 404; res.end('Not found'); return; }
