@@ -282,9 +282,9 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
   const mb = (b: number) => i18n.number(b / 1e6, { maximumFractionDigits: 1 });
   const unsupported = choice === null;
   return (
-    <div className="fixed inset-0 z-50 grid content-start justify-items-center overflow-y-auto bg-black/50 p-4 pt-[5vh]" data-testid="export-dialog">
-      <div role="dialog" aria-modal="true" aria-labelledby="export-title" className="w-full max-w-md space-y-4 rounded border border-line bg-surface p-5 text-fg">
-        <h2 id="export-title" className="text-[16px] font-semibold">{i18n.t('web.export.title')}</h2>
+    <div className="fixed inset-0 z-50 grid content-start justify-items-center overflow-y-auto bg-page/60 p-4 pt-[5vh]" data-testid="export-dialog">
+      <div role="dialog" aria-modal="true" aria-labelledby="export-title" className="w-full max-w-md space-y-4 border border-line-strong bg-page p-5 text-fg">
+        <h2 id="export-title" className="text-[13px] font-bold">{i18n.t('web.export.title')}</h2>
 
         {phase !== 'running' && phase !== 'done' && (
           <div className="space-y-3">
@@ -404,7 +404,7 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
             {kind === 'video' && unsupported && <p role="alert" className="text-sm text-danger">{i18n.t('errors.ERR_NO_SUPPORTED_ENCODER')}</p>}
             {kind === 'video' && notes.length > 0 && <ul className="space-y-1 text-sm text-warning">{notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
             <div className="space-y-2">
-              <button type="button" className="btn-ghost border border-control" disabled={report === 'running'} data-testid="export-diagnose"
+              <button type="button" className="btn" disabled={report === 'running'} data-testid="export-diagnose"
                 onClick={() => { setReport('running'); setCopied(false); runDiagnostics(pkg.version).then(setReport, (e) => setReport(`Diagnostics failed: ${e}`)); }}>
                 {report === 'running' ? i18n.t('web.export.diagnose.running') : i18n.t('web.export.diagnose')}
               </button>
@@ -412,7 +412,7 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
                 <div className="space-y-1.5">
                   <textarea readOnly rows={7} value={report} aria-label={i18n.t('web.export.diagnose.report')} data-testid="export-report" className="field w-full font-mono text-[12px]" />
                   <div className="flex items-center gap-2">
-                    <button type="button" className="btn-ghost border border-control" onClick={() => { void navigator.clipboard?.writeText(report).then(() => setCopied(true), () => {}); }}>{copied ? i18n.t('web.export.diagnose.copied') : i18n.t('web.export.diagnose.copy')}</button>
+                    <button type="button" className="btn" onClick={() => { void navigator.clipboard?.writeText(report).then(() => setCopied(true), () => {}); }}>{copied ? i18n.t('web.export.diagnose.copied') : i18n.t('web.export.diagnose.copy')}</button>
                     <a className="text-sm text-accent underline" href="https://github.com/dawviz/dawviz/issues/new?template=test-result.yml" target="_blank" rel="noopener noreferrer">{i18n.t('web.export.diagnose.send')}</a>
                   </div>
                 </div>
@@ -424,12 +424,12 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
 
         {phase === 'running' && (
           <div className="space-y-3">
-            <div className="relative overflow-hidden rounded border border-line bg-raised">
+            <div className="relative bg-tray p-2"><div className="relative overflow-hidden border border-line-strong">
               <canvas ref={thumbCanvas} className="block h-auto w-full" aria-label={i18n.t('web.export.preview')} role="img" data-testid="export-thumb" />
-              <span className="absolute bottom-1.5 left-1.5 max-w-[calc(100%-12px)] truncate rounded-full bg-black/65 px-2 py-0.5 text-[11px] text-white" data-testid="export-pill">{pill}</span>
-            </div>
+              <span className="absolute bottom-1.5 left-1.5 max-w-[calc(100%-12px)] truncate bg-page/80 px-2 py-0.5 text-[11px] text-fg" data-testid="export-pill">{pill}</span>
+            </div></div>
             <div className="space-y-2" aria-live="polite">
-              <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((progress?.fraction ?? 0) * 100)} aria-label={i18n.t('web.export.running')} className="h-2 w-full overflow-hidden rounded bg-raised">
+              <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((progress?.fraction ?? 0) * 100)} aria-label={i18n.t('web.export.running')} className="h-2 w-full overflow-hidden border border-line-strong bg-raised">
                 <div className="h-full bg-accent" style={{ width: `${(progress?.fraction ?? 0) * 100}%` }} />
               </div>
               <p className="text-sm tabular-nums text-muted">
@@ -450,7 +450,7 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
                 <dd className="break-all">{stats ? `${stats.container} · ${stats.videoCodec} · ${stats.audioCodec ?? i18n.t('web.export.audioNone')}` : '—'}</dd>
               </dl>
               {stats?.slowing && <p role="status" className="mt-2 text-warning" data-testid="export-slowing">{i18n.t('web.export.stat.slowing', { first: i18n.number(stats.drawFirstMs ?? 0, { maximumFractionDigits: 1 }), now: i18n.number(stats.drawMs, { maximumFractionDigits: 1 }) })}</p>}
-              <button type="button" className="btn-ghost mt-2 border border-control" disabled={!stats} onClick={copyExportReport} data-testid="export-copy-report">{copiedRun ? i18n.t('web.export.diagnose.copied') : i18n.t('web.export.copyReport')}</button>
+              <button type="button" className="btn mt-2" disabled={!stats} onClick={copyExportReport} data-testid="export-copy-report">{copiedRun ? i18n.t('web.export.diagnose.copied') : i18n.t('web.export.copyReport')}</button>
             </details>
           </div>
         )}
@@ -459,19 +459,19 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
           <div className="space-y-2 text-sm" aria-live="polite">
             <p>{i18n.t('web.export.done', { name: result.name, size: mb(result.bytes), seconds: i18n.number(result.ms / 1000, { maximumFractionDigits: 1 }) })}</p>
             {result.url
-              ? <a className="inline-block rounded border border-accent px-3 py-1.5 font-medium text-accent" href={result.url} download={result.name} data-testid="export-download">{i18n.t('web.export.download')}</a>
+              ? <a className="btn btn-primary" href={result.url} download={result.name} data-testid="export-download">{i18n.t('web.export.download')}</a>
               : <p className="text-muted">{i18n.t('web.export.saved')}</p>}
-            {finalReport && <button type="button" className="btn-ghost block border border-control" onClick={copyExportReport} data-testid="export-copy-report">{copiedRun ? i18n.t('web.export.diagnose.copied') : i18n.t('web.export.copyReport')}</button>}
+            {finalReport && <button type="button" className="btn" onClick={copyExportReport} data-testid="export-copy-report">{copiedRun ? i18n.t('web.export.diagnose.copied') : i18n.t('web.export.copyReport')}</button>}
           </div>
         )}
 
         <div className="flex justify-end gap-2">
           {phase === 'running'
-            ? <button type="button" className="btn-ghost border border-control" onClick={() => handle.current?.cancel()} data-testid="export-cancel">{i18n.t('web.export.cancel')}</button>
+            ? <button type="button" className="btn" onClick={() => handle.current?.cancel()} data-testid="export-cancel">{i18n.t('web.export.cancel')}</button>
             : <>
-                <button type="button" className="btn-ghost border border-control" onClick={onClose} data-testid="export-close">{i18n.t('web.export.close')}</button>
+                <button type="button" className="btn" onClick={onClose} data-testid="export-close">{i18n.t('web.export.close')}</button>
                 {phase !== 'done' && <button ref={startBtn} type="button" disabled={(kind === 'video' && (choice === 'checking' || unsupported)) || busy || notationPending || invalid} onClick={() => void start()}
-                  className="rounded border border-accent px-3 py-1.5 text-sm font-medium text-accent transition hover:bg-raised disabled:cursor-not-allowed disabled:opacity-50" data-testid="export-start">{i18n.t('web.export.start')}</button>}
+                  className="btn btn-primary" data-testid="export-start">{i18n.t('web.export.start')}</button>}
               </>}
         </div>
       </div>
