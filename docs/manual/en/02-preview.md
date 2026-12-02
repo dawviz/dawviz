@@ -22,7 +22,7 @@ The transport sits under the preview.
 
 Next to the buttons is the musical position (bar, beat, quarter of a beat, for example `036.2.1`), then the current time and the song length. Click the current time to type a time (`1:30`, `90.5`, `1:02:03`, or `+=10` for 10 seconds after the current position) and press Enter: the playhead jumps there (in the Editor tab and the Timeline too). Esc to cancel; a wrong time or one past the end turns the box red and the playhead stays put.
 
-The seek bar draws the notes of the whole song as thin bars: where the bars are dense, many notes play. The played part turns the accent colour. If the project has markers (song sections), their names show under the seek bar. When the frame is narrow (for example the vertical 9:16 frame), the current time and song length move under the buttons. In the Editor tab the transport is a single compact row (the same buttons and seek bar, without the musical position and section names) to leave more room for the frame and the Timeline.
+The seek bar draws the notes of the whole song as thin bars: where the bars are dense, many notes play. The played part turns the accent colour. If the project has markers (song sections), their names show under the seek bar. When the frame is narrow (for example the vertical 9:16 frame), the current time and song length move under the buttons. In the Editor tab the transport is a single compact row across the whole stage area (the same buttons and seek bar, without the musical position and section names) to leave more room for the frame and the Timeline.
 
 ## Video styles
 

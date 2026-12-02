@@ -164,6 +164,13 @@
     .tp-row { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: 'btns pos' 'time time'; row-gap: 0.25rem; }
     .tp-time { grid-area: time; }
   }
+  /* Thanh phát gọn của thẻ Chỉnh sửa: một hàng 40 px; khung hẹp hơn 30 rem thì thanh tua xuống hàng riêng cả bề rộng
+     (cùng ngưỡng TRANSPORT_WRAP, nên phép tính cỡ khung đã chừa chiều cao hàng thêm). Không bao giờ tràn ra ngoài khung. */
+  .tpc { container-type: inline-size; }
+  .tpc-in { display: flex; flex-wrap: wrap; align-items: center; column-gap: 0.5rem; row-gap: 0.25rem; min-height: 2.5rem; padding: 0.25rem 0.5rem; }
+  @container (max-width: 30rem) {
+    .tpc-scrub { order: 9; flex-basis: 100%; }
+  }
   /* Lặp bật: đảo nền + chấm nhấn 4 px ở góc (không chỉ dựa vào màu). */
   .tp-loop[aria-pressed='true'], .tp-loop[aria-pressed='true']:hover { @apply border-fg bg-fg text-page; }
   .tp-loop[aria-pressed='true']::after { content: ''; position: absolute; top: 3px; right: 3px; width: 4px; height: 4px; background: rgb(var(--accent)); }

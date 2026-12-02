@@ -73,11 +73,11 @@
         "locales/en.json#web.comp.styleApplied",
         "locales/en.json#web.preset.paste"
       ],
-      "uiHash": "c3e5017e44e3",
-      "viHash": "4245a5dabbee",
-      "enHash": "f3098a53608a",
+      "uiHash": "757113620d8e",
+      "viHash": "c1b85f54c44d",
+      "enHash": "acce5d800020",
       "coverHashes": {
-        "apps/web/src/components/Transport.tsx": "bd9e10b72fb4",
+        "apps/web/src/components/Transport.tsx": "fc3ad9d98a7c",
         "apps/web/src/components/VideoStyles.tsx": "5265e5202bed",
         "apps/web/src/components/AudioPanel.tsx": "11547f9d52e7",
         "apps/web/src/components/TrackPanel.tsx": "a69e93b899ac",
@@ -141,11 +141,11 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "a78bcd9ac475",
+      "uiHash": "b0d2cf396593",
       "viHash": "138a04f67346",
       "enHash": "02f35754fea1",
       "coverHashes": {
-        "apps/web/src/components/Editor.tsx": "76b157aa1aee",
+        "apps/web/src/components/Editor.tsx": "fc330c914123",
         "apps/web/src/components/EditorOverlay.tsx": "6637611f3304",
         "apps/web/src/components/StylePanel.tsx": "55d0edc82a8d",
         "locales/en.json#web.editor.": "be9a5adb13f9",
@@ -242,7 +242,7 @@
         "apps/web/src/components/LayerTimeline.tsx",
         "apps/web/src/components/DrawLayer.tsx"
       ],
-      "uiHash": "3c36f6206a24",
+      "uiHash": "44dcf508489c",
       "viHash": "6a77e5d9e89c",
       "enHash": "3c76fe09c67d",
       "coverHashes": {
@@ -250,7 +250,7 @@
         "apps/web/src/lib/undoKeys.ts": "07c2c99f5cf4",
         "apps/web/src/components/EditorOverlay.tsx": "6637611f3304",
         "apps/web/src/lib/numberInput.ts": "8e27c53523c3",
-        "apps/web/src/components/Editor.tsx": "76b157aa1aee",
+        "apps/web/src/components/Editor.tsx": "fc330c914123",
         "apps/web/src/components/KeyframeTimeline.tsx": "82277bf7d57f",
         "apps/web/src/components/Splitter.tsx": "7ae82f8548cb",
         "apps/web/src/components/LayerTimeline.tsx": "918f22c0926e",

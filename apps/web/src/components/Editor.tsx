@@ -251,7 +251,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
   // Giữ cỡ khung khi kéo rộng bảng thuộc tính: tính như thể bảng còn ở bề rộng mặc định; phần dư cuộn ngang trong vùng giữa (tuỳ chọn ở Cài đặt).
   // Tương tự cho Timeline/keyframe kéo cao: coi như còn ở chiều cao mặc định; phần dư cuộn dọc trong vùng giữa. Hai tuỳ chọn độc lập.
   const { w: reserve, h: reserveH } = stageReserve(r, { props: holdStage, timeline: holdStageTimeline });
-  const width = useStageWidth(scrollerRef, stageRef, { aspect: scene.canvas.designWidth / scene.canvas.designHeight, chrome: STAGE_CHROME.editor + 48 + 2 * PASTEBOARD, extra: 2 * PASTEBOARD, active: active && !!derived, reserve, reserveH });
+  const width = useStageWidth(scrollerRef, stageRef, { aspect: scene.canvas.designWidth / scene.canvas.designHeight, chrome: STAGE_CHROME.editor + 48 + 2 * PASTEBOARD, extra: 2 * PASTEBOARD, active: active && !!derived, reserve, reserveH, wrap: false });
 
   // Danh sách lớp: trên cùng trước (zIndex giảm dần; cùng zIndex thì đứng sau trong tài liệu được vẽ sau, nên đứng trước ở đây).
   const order = useMemo(() => layerOrder(scene), [scene]);
@@ -499,6 +499,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
       <div ref={scrollerRef} className="relative min-h-0 min-w-0 overflow-y-auto bg-page p-3 max-lg:order-1 max-lg:h-[75svh] lg:col-start-1 lg:row-start-1 lg:p-6"
         onPointerDown={(e) => { if (live.length && !(e.target as HTMLElement).closest('figure, button, [role="radiogroup"], input, select, [data-testid="editor-transport"]')) setSelected([]); }}>
         {derived && ast ? (
+          <>
           <div ref={stageRef} className="mx-auto grid gap-y-2" style={{ width: width + 2 * PASTEBOARD, gridTemplateColumns: `${width + 2 * PASTEBOARD}px` }}>
             <div ref={barRef} className="flex items-center justify-between gap-3 px-7 text-xs tabular-nums text-muted">
               <span className="min-w-0 truncate" title={styleName ? i18n.t('web.stage.style', { name: styleName }) : undefined}>
@@ -510,7 +511,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
             </div>
             {/* Bàn đệm: tay nắm ra ngoài khung vẫn thấy được nhưng bị cắt ở mép bàn, không đè thanh phát. */}
             <div className="overflow-hidden" style={{ padding: PASTEBOARD }} data-testid="editor-pasteboard">
-              <figure aria-label={i18n.t('web.stage')} className="relative outline outline-1 outline-line">
+              <figure aria-label={i18n.t('web.stage')} className="relative outline outline-1 outline-line-strong">
                 {/* Dấu cắt như bản in thử ở thẻ Xem trước: nằm ngoài khung (trong bàn đệm), không vào video xuất. */}
                 {proof && <>
                   <Crop className="-left-5 -top-5" /><Crop className="-right-5 -top-5 -scale-x-100" />
@@ -525,10 +526,12 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
                 )}
               </figure>
             </div>
-            {transport && <div className="mx-7 border-y border-line" data-testid="editor-transport">{transport}</div>}
             {/* Cách thao tác bằng chuột/bàn phím: chỉ cho trình đọc màn hình (khung có aria-describedby); người xem đọc trong hướng dẫn sử dụng. */}
             <p id="editor-keys" className="sr-only">{i18n.t(advanced ? 'web.editor.keysAdv' : 'web.editor.keys')}</p>
           </div>
+          {/* Thanh phát gọn trải hết bề rộng vùng sân khấu (phác thảo editor-*.webp), không bó theo khung video: khung nhỏ vẫn đủ chỗ cho thanh tua. */}
+          {transport && <div className="mt-2 border-y border-line" data-testid="editor-transport">{transport}</div>}
+          </>
         ) : (
           <p className="flex h-full min-h-32 items-center justify-center px-4 text-center text-sm text-muted" data-testid="editor-empty">{i18n.t('web.editor.empty')}</p>
         )}
