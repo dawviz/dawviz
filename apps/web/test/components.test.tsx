@@ -2,7 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { render, screen, fireEvent, act, waitFor, within } from '@testing-library/react';
 import { I18nProvider } from '../src/i18n/I18nProvider.tsx';
-import { Transport } from '../src/components/Transport.tsx';
+import { musicPos, Transport } from '../src/components/Transport.tsx';
 import { Notices } from '../src/components/Notices.tsx';
 import { LanguageSelect } from '../src/components/LanguageSelect.tsx';
 import { AppearanceSettings, ThemeToggle, useTheme } from '../src/components/ThemeSelect.tsx';
@@ -59,15 +59,20 @@ describe('Transport', () => {
     expect(pb.get().t).toBe(7);
   });
   // T-128: jsdom không dàn trang nên chỉ kiểm cấu trúc (luật CSS kiểm ở lib/useStageWidth.test.ts); đo thật (không chữ số nào tràn khung ở 260–700 px) cần kiểm tay trên trình duyệt.
-  it('cột thời gian rộng theo nội dung (không bề rộng cố định), thanh tua là phần co; khung hẹp thì độ dài bài xuống dòng', () => {
+  it('thời gian rộng theo nội dung, không xuống dòng; thanh tua 56 px phủ kín bằng ô trượt (Datamatics, UI-DIRECTION 8.7)', () => {
     const pb = createPlayback({ request: () => 1, cancel: () => {}, now: () => 0 }); pb.reset(754.5);
     wrap(<Transport playback={pb} duration={754.5} />);
     const dur = screen.getByTestId('transport-duration'), clock = screen.getByTestId('transport-time') as HTMLInputElement;
     expect(dur.textContent).toBe('12:34.500');
-    expect(dur.className).not.toMatch(/\bw-\[/); expect(dur.className).toMatch(/\bshrink-0\b/); expect(dur.className).toMatch(/\bwhitespace-nowrap\b/); expect(dur.className).toMatch(/\btabular-nums\b/);
+    expect(dur.className).not.toMatch(/\bw-\[/); expect(dur.className).toMatch(/\btabular-nums\b/);
+    expect(dur.parentElement!.className).toMatch(/\bwhitespace-nowrap\b/);
     expect(clock.className).not.toMatch(/\bw-\[/); expect(clock.style.width).toMatch(/^calc\(9ch \+/); // "12:34.500" = 9 ký tự
     const bar = screen.getByRole('slider').parentElement!;
-    expect(bar.className).toMatch(/\btp-bar\b/); expect(bar.className).toMatch(/\bflex-1\b/);
+    expect(bar.className).toMatch(/\btp-scrub\b/); expect(bar.className).toMatch(/\bh-14\b/);
+  });
+  it('vị trí nhạc dạng 036.2.1 và lùi/tới theo ô nhịp khi có dự án', () => {
+    expect(musicPos({ bar: 36, beat: 2, beatPhase: 0.1 })).toBe('036.2.1');
+    expect(musicPos({ bar: 7, beat: 4, beatPhase: 0.99 })).toBe('007.4.4');
   });
 });
 describe('Notices', () => {

@@ -2352,7 +2352,7 @@ Mã vạch nốt (D-82/D-84, UI-DIRECTION 8.5 và 8.7 mục 2): canvas 2D, vạc
 
 ```text
 interface BarcodeProps
-function Barcode({ ast, trackId, shown, shownKey, played, height = 16, dim = false, sine = false, className }: BarcodeProps)
+function Barcode({ ast, trackId, shown, shownKey, played, height = 16, dim = false, sine = false, pitch = 2, className }: BarcodeProps)
 function PlayingBarcode({ playback, ...rest }: Omit<BarcodeProps, 'played'> & { playback: Playback })   // Mã vạch nối với kho phát: chỉ component này vẽ lại mỗi khung (chọn `t / duration`, T-70).
 ```
 
@@ -2915,11 +2915,12 @@ function TrackColumnsHead({ p, className = '', compact, lead, padRight = 0 }: { 
 
 #### `apps/web/src/components/Transport.tsx`
 
-Thanh phát (UI-DIRECTION 5.3): lùi / phát / tới bằng biểu tượng, thanh tua, thời gian m:ss.mmm tô màu nhấn khi đang phát.
+Thanh phát (Datamatics, UI-DIRECTION 8.7 mục 4): năm nút 32 px viền 1 px (về đầu, lùi một ô nhịp, phát, tới một ô nhịp, lặp);
 
 ```text
 interface WaveData
-function Transport({ playback, duration, wave, offsetMs = 0 }: { playback: Playback; duration: number; wave?: WaveData | null; offsetMs?: number })
+function musicPos(p: { bar: number; beat: number; beatPhase: number }): string   // Vị trí nhạc dạng `ô.phách.phần-tư-phách`, ô nhịp đệm 3 chữ số (`036.2.1`). Hàm thuần, xuất để test.
+function Transport({ playback, duration, wave, offsetMs = 0, ast }: { playback: Playback; duration: number; wave?: WaveData | null; offsetMs?: number; /** Có thì lùi/tới theo ô nhịp, hiện vị trí nhạc và nhãn đoạn bài. */ ast?: UnifiedProjectAST | null })
 ```
 
 #### `apps/web/src/components/VideoStyles.tsx`
@@ -4754,8 +4755,7 @@ Chiều rộng khung xem trước (px), tính theo chỗ còn lại thực sự 
 ```text
 const STAGE_CHROME   // `proof`: Xem trước có khung bản in thử; `plain`: không có (dòng bộ chọn tỉ lệ riêng); `editor`: thẻ Chỉnh sửa…
 const STAGE_MIN_WIDTH   // Sàn bề rộng khung (px). Hạ từ 280 xuống 200 (1.0): khung dọc 9:16 vẫn thu nhỏ được khi người dùng mở rộng Tim…
-const TRANSPORT_WRAP   // Thanh phát xuống hai hàng khi khung hẹp hơn `below` px (container query 34 rem trong index.css); hàng thêm ca…
-const TRANSPORT_WRAP_DURATION   // Hẹp hơn nữa (container query 22,5 rem): độ dài bài xuống thêm một dòng dưới thanh tua (T-128), cao thêm `extr…
+const TRANSPORT_WRAP   // Thanh phát: thời gian xuống hàng hai khi khung hẹp hơn `below` px (container query 30 rem trong index.css); h…
 function fitStageWidth(o: { availW: number; availH: number; aspect: number; chrome: number; extra: number }): number   // Hàm thuần: rộng nhất sao cho khối sân khấu vừa cả chiều ngang lẫn chiều dọc.
 function useStageWidth(scroller: RefObject<HTMLElement>, stage: RefObject<HTMLElement>, o: { aspect: number; chrome: number; extra: number; active: boolean; fallback?: number; /** px cộng thêm vào bề rộng còn lại: giữ cỡ khung khi vùng giữa bị bảng bên cạnh lấn (khung cuộn ngang thay vì thu nhỏ). */ reserve?: number; /** px cộng thêm vào chiều cao còn lại: giữ cỡ khung khi Timeline/Keyframe kéo cao lấn vùng giữa (vùng cuộn dọc thay vì thu nhỏ khung). */ reserveH?: number }): number   // `stage` là phần tử bọc khối sân khấu; chỗ còn lại theo chiều dọc = phần vùng cuộn dưới mép trên của nó (tự tí…
 ```

@@ -15,12 +15,14 @@ The transport sits under the preview.
 | Button | What it does |
 |---|---|
 | ⏮ | Back to the start (Home key) |
-| « / » | Back or forward 5 seconds |
+| « / » | Back or forward one bar (5 seconds if the project has no bars) |
 | ▶ | Play or pause (Space) |
+| ⟳ | Turn looping on or off; when on, the button is inverted and has a small dot in the corner |
 | Seek bar | Drag or click to jump |
-| ⟳ | Turn looping on or off |
 
-The current time is on the left of the seek bar, the song length on the right. Click the current time to type a time (`1:30`, `90.5`, `1:02:03`, or `+=10` for 10 seconds after the current position) and press Enter: the playhead jumps there (in the Editor tab and the Timeline too). Esc to cancel; a wrong time or one past the end turns the box red and the playhead stays put. When the frame is narrow (for example the vertical 9:16 frame) the transport splits into two rows: the buttons and loop button on top, the current time, seek bar and song length below. When the frame is narrower still, the song length moves to its own line, under the right end of the seek bar.
+Next to the buttons is the musical position (bar, beat, quarter of a beat, for example `036.2.1`), then the current time and the song length. Click the current time to type a time (`1:30`, `90.5`, `1:02:03`, or `+=10` for 10 seconds after the current position) and press Enter: the playhead jumps there (in the Editor tab and the Timeline too). Esc to cancel; a wrong time or one past the end turns the box red and the playhead stays put.
+
+The seek bar draws the notes of the whole song as thin bars: where the bars are dense, many notes play. The played part turns the accent colour. If the project has markers (song sections), their names show under the seek bar. When the frame is narrow (for example the vertical 9:16 frame), the current time and song length move under the buttons.
 
 ## Video styles
 

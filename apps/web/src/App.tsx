@@ -61,7 +61,7 @@ import { useFontsStatus } from './lib/fonts.ts';
 import { projectKey, styleThumbnail } from './lib/thumbnails.ts';
 import { NotationStatusContext, useNotation } from './lib/notation/useNotation.ts';
 import { Facts, InspectorSection } from './components/Inspector.tsx';
-import { Mark, PanelLeft, PanelRight } from './components/Icons.tsx';
+import { PanelLeft, PanelRight } from './components/Icons.tsx';
 import { PanelCollapse, Rail } from './components/PanelChrome.tsx';
 import { Splitter } from './components/Splitter.tsx';
 import { usePanelLayout, usePanelShortcuts } from './lib/usePanelLayout.ts';
@@ -945,7 +945,7 @@ export function App() {
           </>}
         </div>
       )}
-      <div ref={scrollerRef} className={`relative min-h-0 min-w-0 overflow-y-auto bg-page p-3 max-lg:order-1 max-lg:h-[75svh] lg:p-6 ${loaded ? 'lg:col-start-2' : ''}`}>
+      <div ref={scrollerRef} className={`relative min-h-0 min-w-0 overflow-y-auto bg-tray p-3 max-lg:order-1 max-lg:h-[75svh] lg:p-6 ${loaded ? 'lg:col-start-2' : ''}`}>
         <div className={`space-y-4 ${loaded ? '' : 'mx-auto max-w-2xl pt-10'}`}>
           {midi && midiLevel && <MissingMidiPanel info={midi} level={midiLevel} busy={busy} onAdd={addMidi} />}
           {needsSchema && source && <SchemaPanel schemas={schemas} busy={busy} onAdd={(schema) => reparse({ schemas: [...schemas, { name: String((schema as { name?: unknown; id?: unknown }).name ?? (schema as { id?: unknown }).id ?? 'schema').slice(0, 60), schema }] })} onRemove={(i) => reparse({ schemas: schemas.filter((_, k) => k !== i) })} />}
@@ -956,7 +956,7 @@ export function App() {
           <div ref={stageRef} className={aboveStage ? 'mt-4' : ''}>
             <Stage onAspect={(a) => run((d) => Cmds.setAspect(d, a))} scene={drawScene} exprOff={{ count: exprOffMap.size, onEnable: exprOff.onEnable }} derived={derived} ast={renderAst} playback={playback} proof={ui.proofFrame} width={stageWidth} fonts={fonts}
               styleName={styleLabel}>
-              <Transport playback={playback} duration={playDuration} offsetMs={offsetMs} wave={audio && peaks ? { peaks, durationSec: audio.durationSec } : null} />
+              <Transport playback={playback} duration={playDuration} offsetMs={offsetMs} ast={renderAst} wave={audio && peaks ? { peaks, durationSec: audio.durationSec } : null} />
             </Stage>
           </div>
         )}
@@ -1046,7 +1046,7 @@ export function App() {
           <Editor proof={ui.proofFrame} holdStage={ui.holdStage} holdStageTimeline={ui.holdStageTimeline} styleName={styleLabel} scene={edoc.scene} root={scene} compPath={livePath} onCompPath={setCompPath} flatFull={flatFull} derived={derived} ast={renderAst} playback={playback} fonts={fonts} exprOff={exprOff} advanced={advanced} actions={editorActions} active={tab === 'editor'}
             layoutRef={edoc.layoutRef} trackLocks={trackLocks} onLockTrack={onLockTrack} trackEdit={trackEdit}
             widgetSections={(w, n, lk) => (w.type === 'PIANO_ROLL' ? [w.id === epiano?.id ? lookSection(n) : null, settingsSection(w, n + (w.id === epiano?.id ? 1 : 0), lk)] : hasWidgetSettings(w.type) ? [settingsSection(w, n, lk), textSection(w, n + 1, lk)] : [textSection(w, n, lk)])}
-            transport={loaded ? <Transport playback={playback} duration={playDuration} offsetMs={offsetMs} wave={audio && peaks ? { peaks, durationSec: audio.durationSec } : null} /> : undefined} />
+            transport={loaded ? <Transport playback={playback} duration={playDuration} offsetMs={offsetMs} ast={renderAst} wave={audio && peaks ? { peaks, durationSec: audio.durationSec } : null} /> : undefined} />
         </div>
         <div role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" hidden={tab !== 'settings'} className="h-full overflow-y-auto bg-page">
           <div className="relative mx-auto max-w-3xl border-x border-line bg-surface lg:my-8 lg:border-y" data-testid="settings-sheet">
@@ -1056,15 +1056,15 @@ export function App() {
               <AppearanceSettings pref={theme} onChange={setTheme} />
             </InspectorSection>
             <InspectorSection n={2} id="stage" title={i18n.t('web.settings.stage')}>
-              <label className="flex items-start gap-2 text-[13px] text-fg">
+              <label className="flex items-start gap-2 text-sm text-fg">
                 <input type="checkbox" className="mt-0.5" checked={ui.proofFrame} onChange={(e) => setUi((u) => ({ ...u, proofFrame: e.target.checked }))} data-testid="proof-toggle" />
                 <span>{i18n.t('web.settings.proof')}</span>
               </label>
-              <label className="mt-2 flex items-start gap-2 text-[13px] text-fg">
+              <label className="mt-2 flex items-start gap-2 text-sm text-fg">
                 <input type="checkbox" className="mt-0.5" checked={ui.holdStage} onChange={(e) => setUi((u) => ({ ...u, holdStage: e.target.checked }))} data-testid="hold-stage-toggle" />
                 <span>{i18n.t('web.settings.holdStage')}</span>
               </label>
-              <label className="mt-2 flex items-start gap-2 text-[13px] text-fg">
+              <label className="mt-2 flex items-start gap-2 text-sm text-fg">
                 <input type="checkbox" className="mt-0.5" checked={ui.holdStageTimeline} onChange={(e) => setUi((u) => ({ ...u, holdStageTimeline: e.target.checked }))} data-testid="hold-stage-timeline-toggle" />
                 <span>{i18n.t('web.settings.holdStageTimeline')}</span>
               </label>
@@ -1090,8 +1090,10 @@ export function App() {
   );
 }
 
-/** Thanh trên hai hàng (UI-DIRECTION 5.3). Hàng 1: dấu + tên, tệp đang mở; chế độ, mở tệp, xuất video, sáng/tối, ngôn ngữ.
- *  Hàng 2: ba thẻ, thẻ đang mở gạch chân màu nhấn; phím ←/→ chuyển thẻ (WAI-ARIA tabs, kích hoạt tự động). */
+/** Thanh trên một hàng 48 px (Datamatics, UI-DIRECTION 8.5, hợp đồng .impeccable/surfaces/src-app-tsx.md: FIRST VIEWPORT).
+ *  Trái: tên ứng dụng in hoa đậm | tệp đang mở; các thẻ cao bằng thanh, thẻ đang mở chữ đậm + gạch dưới 2 px màu nhấn.
+ *  Phải: Hoàn tác/Làm lại, Cơ bản|Nâng cao (đảo nền), Mở tệp, Xuất video (nền mực đặc), sáng/tối, ngôn ngữ.
+ *  Phím ←/→/Home/End chuyển thẻ (WAI-ARIA tabs, kích hoạt tự động). Khung hẹp thì phần phải xuống dòng. */
 const prefetchExport = () => { void loadExportDialog(); };
 function TopBar({ tab, onTab, fileName, onExport, mode, onMode, file, theme, history, shortcuts, onUndo, onRedo, onJump, stepLabel, announce }: { tab: Tab; onTab(t: Tab): void; fileName?: string; onExport?(): void; mode: UiMode; onMode(m: UiMode): void; file: React.ReactNode; theme: React.ReactNode; history: History<Doc>; shortcuts: { undo: string; redo: string }; onUndo(): void; onRedo(): void; onJump(position: number): void; stepLabel(h: History<Doc>, position: number): string; announce: { n: number; text: string } }) {
   const { i18n } = useI18n();
@@ -1103,47 +1105,40 @@ function TopBar({ tab, onTab, fileName, onExport, mode, onMode, file, theme, his
     onTab(next); document.getElementById(`tab-${next}`)?.focus();
   };
   return (
-    <header className="shrink-0 border-b border-line bg-surface">
-      <div className="flex min-h-12 flex-wrap items-center gap-x-3 gap-y-1 px-4 max-sm:py-1.5">
-        <h1 className="flex shrink-0 items-center gap-2 text-[20px] font-semibold leading-none tracking-tight text-fg"><Mark className="h-12 w-12" />{i18n.t('web.title')}</h1>
-        {fileName && <span className="hidden min-w-0 truncate text-[13px] text-muted md:block" title={fileName}><span className="text-faint" aria-hidden>/ </span>{fileName}</span>}
-        <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
-          <div className="seg" role="radiogroup" aria-label={i18n.t('web.mode')} data-testid="mode-switch" onKeyDown={radioKeys}>
-            {(['basic', 'advanced'] as const).map((m) => (
-              <button key={m} type="button" role="radio" aria-checked={mode === m} tabIndex={radioTab(mode === m)} onClick={() => onMode(m)}
-                className="seg-btn">{i18n.t(`web.mode.${m}`)}</button>
-            ))}
-          </div>
-          {file}
-          {/* Chưa mở dự án thì chưa có gì để xuất: nút giữ chỗ cho bố cục ổn định và nói rõ vì sao chưa bấm được. */}
-          <button type="button" disabled={!onExport} onClick={onExport} onPointerEnter={prefetchExport} onPointerDown={prefetchExport} onFocus={prefetchExport} aria-describedby={onExport ? undefined : 'export-why'} title={onExport ? undefined : i18n.t('web.export.needProject')}
-            className="rounded border border-accent bg-accent px-3 py-1.5 text-[13px] font-semibold text-on-accent transition ring-offset-2 ring-offset-surface enabled:hover:ring-2 enabled:hover:ring-line-strong enabled:active:brightness-95 disabled:cursor-not-allowed disabled:opacity-60" data-testid="export">
-            {i18n.t('web.export')}
-          </button>
-          {!onExport && <span id="export-why" className="sr-only">{i18n.t('web.export.needProject')}</span>}
-          {theme}
-          <LanguageSelect />
-        </div>
-      </div>
-      <div className="flex gap-5 px-4">
-        {/* Chỉ các thẻ nằm trong tablist (ARIA: tablist chỉ chứa tab); Hoàn tác/Làm lại là anh em bên cạnh. */}
-        <div className="flex gap-5" role="tablist" aria-label={i18n.t('web.tabs')}>
+    <header className="flex min-h-12 shrink-0 flex-wrap items-stretch gap-x-4 border-b border-line bg-page px-4">
+      <h1 className="flex shrink-0 items-center text-[13px] font-bold uppercase leading-none tracking-[0.08em] text-fg">{i18n.t('web.title')}</h1>
+      {fileName && <span className="hidden min-w-0 max-w-[16rem] items-center self-center truncate border-l border-line pl-4 text-sm text-muted md:block" title={fileName}>{fileName}</span>}
+      {/* Chỉ các thẻ nằm trong tablist (ARIA: tablist chỉ chứa tab). */}
+      <div className="flex items-stretch" role="tablist" aria-label={i18n.t('web.tabs')}>
         {TABS.map((t) => (
           <button key={t} id={`tab-${t}`} type="button" role="tab" aria-selected={tab === t} aria-controls={`panel-${t}`} tabIndex={tab === t ? 0 : -1}
             onClick={() => onTab(t)} onKeyDown={onKey}
-            className={`-mb-px border-b-2 py-2 text-[13px] transition ${tab === t ? 'border-accent font-medium text-fg' : 'border-transparent text-muted hover:text-fg'}`}>
+            className={`-mb-px flex items-center border-b-2 px-3.5 text-sm ${tab === t ? 'border-accent font-bold text-fg' : 'border-transparent text-muted hover:text-fg'}`}>
             {i18n.t(`web.tab.${t}`)}
           </button>
         ))}
+      </div>
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-x-2 gap-y-1 py-2">
+        <HistoryMenu history={history} items={historyItems(history, (i) => stepLabel(history, i + 1), i18n.t('web.hist.origin'))}
+          undoName={i18n.t('web.undo.label', { shortcut: shortcuts.undo })} undoTitle={history.canUndo ? i18n.t('web.undo.labelWith', { action: stepLabel(history, history.position), shortcut: shortcuts.undo }) : i18n.t('web.undo.label', { shortcut: shortcuts.undo })}
+          redoName={i18n.t('web.redo.label', { shortcut: shortcuts.redo })} redoTitle={history.canRedo ? i18n.t('web.redo.labelWith', { action: stepLabel(history, history.position + 1), shortcut: shortcuts.redo }) : i18n.t('web.redo.label', { shortcut: shortcuts.redo })}
+          onUndo={onUndo} onRedo={onRedo} onJump={onJump} />
+        <span key={announce.n} role="status" aria-live="polite" className="sr-only" data-testid="history-announce">{announce.text}</span>
+        <div className="seg" role="radiogroup" aria-label={i18n.t('web.mode')} data-testid="mode-switch" onKeyDown={radioKeys}>
+          {(['basic', 'advanced'] as const).map((m) => (
+            <button key={m} type="button" role="radio" aria-checked={mode === m} tabIndex={radioTab(mode === m)} onClick={() => onMode(m)}
+              className="seg-btn">{i18n.t(`web.mode.${m}`)}</button>
+          ))}
         </div>
-        {/* Hoàn tác / Làm lại ở hàng 2, căn phải: hàng 1 đã đủ chỗ cho chế độ, mở tệp, xuất, giao diện, ngôn ngữ ở 1024 px. */}
-        <div className="ml-auto py-1">
-          <HistoryMenu history={history} items={historyItems(history, (i) => stepLabel(history, i + 1), i18n.t('web.hist.origin'))}
-            undoName={i18n.t('web.undo.label', { shortcut: shortcuts.undo })} undoTitle={history.canUndo ? i18n.t('web.undo.labelWith', { action: stepLabel(history, history.position), shortcut: shortcuts.undo }) : i18n.t('web.undo.label', { shortcut: shortcuts.undo })}
-            redoName={i18n.t('web.redo.label', { shortcut: shortcuts.redo })} redoTitle={history.canRedo ? i18n.t('web.redo.labelWith', { action: stepLabel(history, history.position + 1), shortcut: shortcuts.redo }) : i18n.t('web.redo.label', { shortcut: shortcuts.redo })}
-            onUndo={onUndo} onRedo={onRedo} onJump={onJump} />
-          <span key={announce.n} role="status" aria-live="polite" className="sr-only" data-testid="history-announce">{announce.text}</span>
-        </div>
+        {file}
+        {/* Chưa mở dự án thì chưa có gì để xuất: nút chỉ còn viền, mờ 40 % (UI-DIRECTION 8.8), và nói rõ vì sao chưa bấm được. */}
+        <button type="button" disabled={!onExport} onClick={onExport} onPointerEnter={prefetchExport} onPointerDown={prefetchExport} onFocus={prefetchExport} aria-describedby={onExport ? undefined : 'export-why'} title={onExport ? undefined : i18n.t('web.export.needProject')}
+          className="btn btn-primary" data-testid="export">
+          {i18n.t('web.export')}
+        </button>
+        {!onExport && <span id="export-why" className="sr-only">{i18n.t('web.export.needProject')}</span>}
+        {theme}
+        <LanguageSelect />
       </div>
     </header>
   );

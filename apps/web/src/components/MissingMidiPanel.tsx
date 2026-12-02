@@ -25,7 +25,7 @@ export function MissingMidiPanel({ info, level, busy, onAdd }: { info: ExternalM
         <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
           <h2 className="flex min-w-0 flex-1 items-start gap-2 text-[15px] font-semibold"><StatusIcon kind={level} className={`mt-0.5 h-4 w-4 shrink-0 ${level === 'error' ? 'text-danger' : 'text-warning'}`} /><span className="min-w-0">{i18n.t('web.missing.title', { n: info.missing.length })}</span></h2>
           <button type="button" disabled={busy} onClick={() => input.current?.click()}
-            className="field shrink-0 px-3 py-1.5 text-[13px] font-semibold hover:border-line-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50">
+            className="field shrink-0 px-3 py-1.5 text-sm font-semibold hover:border-line-strong focus:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50">
             {busy ? i18n.t('web.drop.busy') : i18n.t('web.missing.add')}
           </button>
         </div>

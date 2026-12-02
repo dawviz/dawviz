@@ -291,6 +291,8 @@
   "web.exprOff.message": "Faulty expressions turned off: {count}. The frame uses their fixed values for this session.",
   "web.exprOff.enable": "Turn back on",
   "web.stage.noTempo": "No tempo",
+  "web.backBar": "Back one bar",
+  "web.forwardBar": "Forward one bar",
   "web.back": "Back 5 seconds",
   "web.forward": "Forward 5 seconds",
   "web.inspector": "Inspector",

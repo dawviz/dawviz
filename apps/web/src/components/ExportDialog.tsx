@@ -291,7 +291,7 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
             <div className="seg w-full" role="radiogroup" aria-label={i18n.t('web.export.kind')} onKeyDown={radioKeys} data-testid="export-kind">
               {(['video', 'png'] as const).map((k) => <button key={k} type="button" role="radio" aria-checked={kind === k} tabIndex={kind === k ? 0 : -1} className="seg-btn flex-1" onClick={() => setKind(k)} data-testid={`export-kind-${k}`}>{i18n.t(`web.export.kind.${k}`)}</button>)}
             </div>
-            <div className="grid grid-cols-[7rem_1fr] items-center gap-2 text-[13px]">
+            <div className="grid grid-cols-[7rem_1fr] items-center gap-2 text-sm">
               <label htmlFor="exp-size" className="text-muted">{i18n.t('web.export.size')}</label>
               <Select id="exp-size" value={cls} onChange={(e) => { const v = e.target.value; if (v === 'custom') { setCustom({ w: size.width, h: size.height }); setCls('custom'); } else setCls(Number(v) as ResolutionClass); }}>
                 {CLASSES.map((c) => <option key={c} value={c}>{CLASS_LABEL[c]}</option>)}
@@ -347,7 +347,7 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
               </>}
             </div>
             {kind === 'png' && (
-              <div className="space-y-1.5 text-[13px]" data-testid="export-png">
+              <div className="space-y-1.5 text-sm" data-testid="export-png">
                 <label className="flex items-center gap-2"><input type="checkbox" checked={wav && !!audio} disabled={!audio} onChange={(e) => setWav(e.target.checked)} data-testid="export-png-wav" />{i18n.t('web.export.png.wav')}</label>
                 <p className="tabular-nums text-muted" data-testid="export-png-summary">{i18n.t('web.export.png.summary', { frames: i18n.number(pre.frames), size: mb(pngBytes), where: i18n.t(hasDirPicker ? 'web.export.png.toFolder' : 'web.export.png.toZip') })}</p>
                 {!hasDirPicker && pngBytes > ZIP_WARN_BYTES && <p role="alert" className="text-warning" data-testid="export-png-big">{i18n.t('web.export.png.big')}</p>}
@@ -355,7 +355,7 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
               </div>
             )}
             {(advanced || kind === 'png') && roots.length > 1 && (
-              <details className="text-[13px]" data-testid="export-layers">
+              <details className="text-sm" data-testid="export-layers">
                 <summary className="disclosure cursor-pointer text-muted">{i18n.t('web.export.layers', { n: roots.length - excluded.size, total: roots.length })}</summary>
                 <div className="mt-1.5 space-y-0.5">
                   <button type="button" className="hit text-xs text-muted underline-offset-2 hover:text-fg hover:underline disabled:opacity-40" disabled={!excluded.size} onClick={() => setExcluded(new Set())} data-testid="export-layers-all">{i18n.t('web.export.layers.all')}</button>
@@ -374,7 +374,7 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
               </details>
             )}
             {kind === 'video' && advanced && support !== 'checking' && effSel && (
-              <div className="grid grid-cols-[7rem_1fr] items-center gap-2 text-[13px]" data-testid="export-format-pickers">
+              <div className="grid grid-cols-[7rem_1fr] items-center gap-2 text-sm" data-testid="export-format-pickers">
                 <label htmlFor="exp-container" className="text-muted">{i18n.t('web.export.container')}</label>
                 <Select id="exp-container" value={effSel.container} onChange={(e) => setSel({ ...effSel, container: e.target.value as ContainerId })}>
                   {usableContainers(support).map((c) => <option key={c} value={c}>{CONTAINER_LABEL[c]}</option>)}
@@ -390,19 +390,19 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
                 </Select>
               </div>
             )}
-            {kind === 'video' && <p className="text-[13px] tabular-nums text-muted" data-testid="export-summary">
+            {kind === 'video' && <p className="text-sm tabular-nums text-muted" data-testid="export-summary">
               {i18n.t('web.export.summary', { width: String(size.width), height: String(size.height), fps: String(fps), duration: mmss(range.duration), frames: i18n.number(pre.frames), size: mb(pre.bytes) })}
             </p>}
-            <p className="text-[13px]" aria-live="polite">
+            <p className="text-sm" aria-live="polite">
               {kind === 'png' ? i18n.t('web.export.format', { format: `PNG ${i18n.t('web.export.png.alpha')}${audio && wav ? ' + WAV' : ''}` }) : choice === 'checking' ? i18n.t('web.export.checking') : unsupported ? '' : i18n.t('web.export.format', { format: format ?? '' })}
             </p>
-            <p className="break-all text-[13px] text-muted" data-testid="export-filename">{i18n.t('web.export.fileName', { name: kind === 'png' ? (hasDirPicker ? `${pngBase}_000001.png…` : `${pngBase}.zip`) : `${outBase}.${choice && choice !== 'checking' ? CONTAINER_EXT[choice.container] : CONTAINER_EXT[sel.container]}` }) }</p>
-            {blockers.length > 0 && <ul role="alert" className="space-y-1 text-[13px] text-danger" data-testid="export-blockers">{blockers.map((n) => <li key={n}>{n}</li>)}</ul>}
-            {common.length > 0 && <ul className="space-y-1 text-[13px] text-warning" data-testid="export-notes">{common.map((n, i) => <li key={i}>{n}</li>)}</ul>}
-            {busy && <p role="alert" className="text-[13px] text-warning" data-testid="export-busy">{i18n.t('web.export.busy')}</p>}
-            {notationPending && <p role="status" className="text-[13px] text-warning" data-testid="export-notation-pending">{i18n.t('web.export.notationPending')}</p>}
-            {kind === 'video' && unsupported && <p role="alert" className="text-[13px] text-danger">{i18n.t('errors.ERR_NO_SUPPORTED_ENCODER')}</p>}
-            {kind === 'video' && notes.length > 0 && <ul className="space-y-1 text-[13px] text-warning">{notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
+            <p className="break-all text-sm text-muted" data-testid="export-filename">{i18n.t('web.export.fileName', { name: kind === 'png' ? (hasDirPicker ? `${pngBase}_000001.png…` : `${pngBase}.zip`) : `${outBase}.${choice && choice !== 'checking' ? CONTAINER_EXT[choice.container] : CONTAINER_EXT[sel.container]}` }) }</p>
+            {blockers.length > 0 && <ul role="alert" className="space-y-1 text-sm text-danger" data-testid="export-blockers">{blockers.map((n) => <li key={n}>{n}</li>)}</ul>}
+            {common.length > 0 && <ul className="space-y-1 text-sm text-warning" data-testid="export-notes">{common.map((n, i) => <li key={i}>{n}</li>)}</ul>}
+            {busy && <p role="alert" className="text-sm text-warning" data-testid="export-busy">{i18n.t('web.export.busy')}</p>}
+            {notationPending && <p role="status" className="text-sm text-warning" data-testid="export-notation-pending">{i18n.t('web.export.notationPending')}</p>}
+            {kind === 'video' && unsupported && <p role="alert" className="text-sm text-danger">{i18n.t('errors.ERR_NO_SUPPORTED_ENCODER')}</p>}
+            {kind === 'video' && notes.length > 0 && <ul className="space-y-1 text-sm text-warning">{notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
             <div className="space-y-2">
               <button type="button" className="btn-ghost border border-control" disabled={report === 'running'} data-testid="export-diagnose"
                 onClick={() => { setReport('running'); setCopied(false); runDiagnostics(pkg.version).then(setReport, (e) => setReport(`Diagnostics failed: ${e}`)); }}>
@@ -413,12 +413,12 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
                   <textarea readOnly rows={7} value={report} aria-label={i18n.t('web.export.diagnose.report')} data-testid="export-report" className="field w-full font-mono text-[12px]" />
                   <div className="flex items-center gap-2">
                     <button type="button" className="btn-ghost border border-control" onClick={() => { void navigator.clipboard?.writeText(report).then(() => setCopied(true), () => {}); }}>{copied ? i18n.t('web.export.diagnose.copied') : i18n.t('web.export.diagnose.copy')}</button>
-                    <a className="text-[13px] text-accent underline" href="https://github.com/dawviz/dawviz/issues/new?template=test-result.yml" target="_blank" rel="noopener noreferrer">{i18n.t('web.export.diagnose.send')}</a>
+                    <a className="text-sm text-accent underline" href="https://github.com/dawviz/dawviz/issues/new?template=test-result.yml" target="_blank" rel="noopener noreferrer">{i18n.t('web.export.diagnose.send')}</a>
                   </div>
                 </div>
               )}
             </div>
-            {phase === 'error' && <p role="alert" className="text-[13px] text-danger">{i18n.t(`errors.${errorCode}`)}{error ? ` (${error})` : ''}</p>}
+            {phase === 'error' && <p role="alert" className="text-sm text-danger">{i18n.t(`errors.${errorCode}`)}{error ? ` (${error})` : ''}</p>}
           </div>
         )}
 
@@ -432,12 +432,12 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
               <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((progress?.fraction ?? 0) * 100)} aria-label={i18n.t('web.export.running')} className="h-2 w-full overflow-hidden rounded bg-raised">
                 <div className="h-full bg-accent" style={{ width: `${(progress?.fraction ?? 0) * 100}%` }} />
               </div>
-              <p className="text-[13px] tabular-nums text-muted">
+              <p className="text-sm tabular-nums text-muted">
                 {progress ? `${Math.round(progress.fraction * 100)}% · ${i18n.t('web.export.frame', { frame: i18n.number(progress.frame), total: i18n.number(progress.total) })}` : i18n.t('web.export.running')}
                 {progress?.etrSec != null && ` · ${i18n.t('web.export.etr', { time: mmss(progress.etrSec) })}`}
               </p>
             </div>
-            <details className="text-[13px]" data-testid="export-details">
+            <details className="text-sm" data-testid="export-details">
               <summary className="disclosure cursor-pointer text-muted">{i18n.t('web.export.details')}</summary>
               <dl className="mt-2 grid grid-cols-[6.5rem_1fr] gap-x-2 gap-y-1 font-mono text-[12px] tabular-nums">
                 <dt className="text-muted">{i18n.t('web.export.stat.speed')}</dt>
@@ -456,7 +456,7 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
         )}
 
         {phase === 'done' && result && (
-          <div className="space-y-2 text-[13px]" aria-live="polite">
+          <div className="space-y-2 text-sm" aria-live="polite">
             <p>{i18n.t('web.export.done', { name: result.name, size: mb(result.bytes), seconds: i18n.number(result.ms / 1000, { maximumFractionDigits: 1 }) })}</p>
             {result.url
               ? <a className="inline-block rounded border border-accent px-3 py-1.5 font-medium text-accent" href={result.url} download={result.name} data-testid="export-download">{i18n.t('web.export.download')}</a>
@@ -471,7 +471,7 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
             : <>
                 <button type="button" className="btn-ghost border border-control" onClick={onClose} data-testid="export-close">{i18n.t('web.export.close')}</button>
                 {phase !== 'done' && <button ref={startBtn} type="button" disabled={(kind === 'video' && (choice === 'checking' || unsupported)) || busy || notationPending || invalid} onClick={() => void start()}
-                  className="rounded border border-accent px-3 py-1.5 text-[13px] font-medium text-accent transition hover:bg-raised disabled:cursor-not-allowed disabled:opacity-50" data-testid="export-start">{i18n.t('web.export.start')}</button>}
+                  className="rounded border border-accent px-3 py-1.5 text-sm font-medium text-accent transition hover:bg-raised disabled:cursor-not-allowed disabled:opacity-50" data-testid="export-start">{i18n.t('web.export.start')}</button>}
               </>}
         </div>
       </div>

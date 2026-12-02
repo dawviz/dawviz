@@ -22,6 +22,8 @@ export interface BarcodeProps {
   dim?: boolean;
   /** Đường sin mảnh (thanh tua). */
   sine?: boolean;
+  /** Bước cột (px CSS): vạch 1 px và khe `pitch − 1` px. Mặc định 2; thanh tua dùng 3 cho vạch mảnh như phác thảo. */
+  pitch?: number;
   className?: string;
 }
 
@@ -55,16 +57,17 @@ function sizeCanvas(c: HTMLCanvasElement, w: number, h: number, dpr: number): Ca
   return ctx;
 }
 
-export function Barcode({ ast, trackId, shown, shownKey, played, height = 16, dim = false, sine = false, className }: BarcodeProps) {
+export function Barcode({ ast, trackId, shown, shownKey, played, height = 16, dim = false, sine = false, pitch = 2, className }: BarcodeProps) {
   const box = useRef<HTMLDivElement>(null), base = useRef<HTMLCanvasElement>(null), over = useRef<HTMLCanvasElement>(null);
   const paths = useRef<{ bars: Path2D; sine: Path2D | null } | null>(null);
   const width = useElementWidth(box, null, 0), { ink, accent } = useInkColors();
   const dpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1;
   const data: BarcodeData | null = useMemo(() => {
-    if (width < 1) return null;
-    return trackId ? trackBarcode(ast, trackId, width) : songBarcode(ast, width, shown, shownKey);
+    const cols = Math.floor(width / Math.max(1, pitch));
+    if (cols < 1) return null;
+    return trackId ? trackBarcode(ast, trackId, cols) : songBarcode(ast, cols, shown, shownKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `shown` là hàm; `shownKey` đại diện cho nó
-  }, [ast, trackId, width, shownKey]);
+  }, [ast, trackId, width, shownKey, pitch]);
 
   // Lớp tĩnh: dựng Path2D một lần, tô bằng mực.
   useLayoutEffect(() => {
@@ -74,18 +77,20 @@ export function Barcode({ ast, trackId, shown, shownKey, played, height = 16, di
     const bars = new Path2D();
     for (let i = 0; i < data.density.length; i++) {
       const h = Math.max(1, Math.round(barHeight(data.density[i]) * height));
-      if (data.density[i] > 0) bars.rect(i, height - h, 1, h);
+      if (data.density[i] > 0) bars.rect(i * Math.max(1, pitch), height - h, 1, h);
     }
     let sp: Path2D | null = null;
     if (sine) {
-      const p = sinePoints(data.density, width, height); sp = new Path2D();
-      for (let i = 0; i < p.length; i += 2) { if (i === 0) sp.moveTo(p[0], p[1]); else sp.lineTo(p[i], p[i + 1]); }
+      // Sin mảnh nằm ở dải giữa (40 % chiều cao) để vạch nốt vẫn là lớp đọc trước; nó chỉ gợi nhịp, không phải dữ liệu chính.
+      const band = Math.round(height * 0.4), off = (height - band) / 2;
+      const p = sinePoints(data.density, width, band); sp = new Path2D();
+      for (let i = 0; i < p.length; i += 2) { if (i === 0) sp.moveTo(p[0], p[1] + off); else sp.lineTo(p[i], p[i + 1] + off); }
     }
     paths.current = { bars, sine: sp };
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = ink; ctx.fill(bars);
     if (sp) { ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.stroke(sp); }
-  }, [data, width, height, dpr, ink, sine]);
+  }, [data, width, height, dpr, ink, sine, pitch]);
 
   // Lớp phủ: chỉ phần bên trái `played`, cắt bằng clip; không đụng lớp tĩnh.
   useLayoutEffect(() => {

@@ -48,7 +48,7 @@ function Segmented<T extends string>({ label, value, options, name, onChange }: 
     <div className="seg flex-wrap" role="radiogroup" aria-label={label} onKeyDown={radioKeys}>
       {options.map((o) => (
         <button key={o} type="button" role="radio" aria-checked={value === o} tabIndex={radioTab(value === o)} onClick={() => onChange(o)}
-          className="seg-btn px-3 text-[13px]">{name(o)}</button>
+          className="seg-btn px-3 text-sm">{name(o)}</button>
       ))}
     </div>
   );
@@ -59,7 +59,7 @@ export function AppearanceSettings({ pref, onChange }: { pref: ThemePref; onChan
   const { i18n } = useI18n();
   return (
     <div className="space-y-3" data-testid="appearance-settings">
-      <div className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] items-center gap-3 text-[13px] text-muted">
+      <div className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] items-center gap-3 text-sm text-muted">
         <span>{i18n.t('web.theme.mode')}</span>
         <Segmented label={i18n.t('web.theme.mode')} value={pref.mode} options={THEME_MODES} name={(m) => i18n.t(`web.theme.${m}`)} onChange={(mode: ThemeMode) => onChange({ ...pref, mode })} />
         <span>{i18n.t('web.theme.palette')}</span>

@@ -100,7 +100,7 @@ export function DeviceLatency({ prefs, onChange, makeCalibration = () => createC
           <input type="text" aria-label={i18n.t('web.latency.name')} defaultValue={active.name} key={active.id + active.name} maxLength={MAX_PROFILE_NAME} data-testid="device-name"
             onBlur={(e) => { const v = e.target.value.trim(); if (!v) e.target.value = active.name; else if (v !== active.name) onChange(updateProfile(prefs, active.id, { name: v })); }}
             onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
-            className="col-span-3 w-full min-w-0 rounded border border-control bg-raised px-2 py-1 text-[13px] text-fg" />
+            className="col-span-3 w-full min-w-0 rounded border border-control bg-raised px-2 py-1 text-sm text-fg" />
           <span>{i18n.t('web.latency.offset')}</span>
           <NumberField label={i18n.t('web.latency.offset')} value={active.offsetMs} spec={{ min: -DEVICE_OFFSET_LIMIT_MS, max: DEVICE_OFFSET_LIMIT_MS, step: 1, units: { ms: 1 } }} range={[-200, 200]}
             onChange={(v) => onChange(updateProfile(prefs, active.id, { offsetMs: v }))} />
@@ -131,7 +131,7 @@ export function DeviceLatency({ prefs, onChange, makeCalibration = () => createC
 
       {result && (
         <div className="space-y-2 rounded border border-line p-3" role="status" data-testid="latency-result">
-          <p className="flex items-start gap-1.5 text-[13px] text-fg">
+          <p className="flex items-start gap-1.5 text-sm text-fg">
             {result.status !== 'ok' && <StatusIcon kind="warning" className="mt-px h-3.5 w-3.5 shrink-0 text-warning" />}
             <span>{result.status === 'tooFew'
               ? i18n.t('web.latency.result.tooFew', { valid: result.valid, total: result.total })
@@ -141,7 +141,7 @@ export function DeviceLatency({ prefs, onChange, makeCalibration = () => createC
             <div className="flex flex-wrap items-center gap-2">
               {active && <button type="button" className={btn} onClick={() => apply(result)} data-testid="latency-apply">{i18n.t('web.latency.apply', { name: active.name })}</button>}
               <input type="text" aria-label={i18n.t('web.latency.name')} placeholder={uniqueProfileName(prefs.profiles, i18n.t('web.latency.defaultName', { n: prefs.profiles.length + 1 }))} value={saveName} maxLength={MAX_PROFILE_NAME}
-                onChange={(e) => setSaveName(e.target.value)} data-testid="latency-name" className="min-w-0 flex-1 rounded border border-control bg-raised px-2 py-1 text-[13px] text-fg" />
+                onChange={(e) => setSaveName(e.target.value)} data-testid="latency-name" className="min-w-0 flex-1 rounded border border-control bg-raised px-2 py-1 text-sm text-fg" />
               <button type="button" className={btn} onClick={() => saveNew(result)} data-testid="latency-save">{i18n.t('web.latency.save')}</button>
             </div>
           )}

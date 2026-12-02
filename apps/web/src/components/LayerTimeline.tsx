@@ -621,7 +621,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
                             requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-layer="${CSS.escape(w.id)}"] button[aria-pressed]`)?.focus());
                           }}
                           onClick={(e) => { if (dragged.current) return; onSelect(e.shiftKey || e.metaKey || e.ctrlKey ? (on ? selected.filter((x) => x !== w.id) : [...selected, w.id]) : [w.id]); }}
-                          className={`flex min-h-[var(--hit)] min-w-0 flex-1 items-center py-1 text-left text-[13px] transition ${on ? 'font-medium text-fg' : 'text-muted hover:text-fg'}`}>
+                          className={`flex min-h-[var(--hit)] min-w-0 flex-1 items-center py-1 text-left text-sm transition ${on ? 'font-medium text-fg' : 'text-muted hover:text-fg'}`}>
                           <span className={`truncate ${w.visible ? '' : 'line-through decoration-faint'}`}>{name(w.id)}</span>
                         </button>
                       )}

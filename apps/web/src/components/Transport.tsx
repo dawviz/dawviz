@@ -1,19 +1,27 @@
-// Thanh phát (UI-DIRECTION 5.3): lùi / phát / tới bằng biểu tượng, thanh tua, thời gian m:ss.mmm tô màu nhấn khi đang phát.
-// Theo dõi kho đồng hồ trực tiếp nên chỉ thanh này vẽ lại mỗi khung hình. Sóng âm (T-08) là SVG nằm trên thanh tua: vạch muted cho cả bài,
-// vạch nhấn cho phần đã phát (clip-path theo t); màu theo theme nhờ currentColor, tính lại chỉ khi đổi đỉnh/offset/độ dài.
+// Thanh phát (Datamatics, UI-DIRECTION 8.7 mục 4): năm nút 32 px viền 1 px (về đầu, lùi một ô nhịp, phát, tới một ô nhịp, lặp);
+// nút Phát là nút duy nhất tô đặc (nền mực, biểu tượng màu nền); Lặp bật = đảo nền + chấm nhấn 4 px. Vị trí nhạc `036.2.1` 24 px đậm,
+// thời gian 12 px; thanh tua cao 56 px: lớp sóng âm (sau này là mã vạch nốt), phần đã phát tô màu nhấn, đầu phát 2 px màu mực có mũi tên;
+// hàng nhãn đoạn bài (marker của dự án) bên dưới. Theo dõi kho đồng hồ trực tiếp nên chỉ thanh này vẽ lại mỗi khung hình.
 import { useMemo, useRef, useState } from 'react';
+import { barPosAt, barStartSec, buildBarGrid, type UnifiedProjectAST } from '@dawviz/render-core';
 import { parseTimeInput } from '../lib/timeText.ts';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { usePlayback, usePlaybackLoop, type Playback } from '../lib/playback.ts';
 import { peaksPath, placePeaks } from '../lib/audioPeaks.ts';
 import { formatClock } from '../lib/timeFormat.ts';
 import { Back, Forward, Pause, Play, Repeat, ToStart } from './Icons.tsx';
+import { Barcode } from './Barcode.tsx';
 
-const STEP = 5, WAVE_COLS = 600, WAVE_H = 24;
+const STEP = 5, WAVE_COLS = 600, WAVE_H = 40;
 export interface WaveData { peaks: Float32Array; durationSec: number }
-const iconBtn = 'grid h-8 w-8 shrink-0 place-items-center rounded text-muted transition hover:bg-raised hover:text-fg';
+const btn = 'relative grid h-8 w-8 shrink-0 place-items-center border border-control text-fg hover:border-line-strong';
 
-export function Transport({ playback, duration, wave, offsetMs = 0 }: { playback: Playback; duration: number; wave?: WaveData | null; offsetMs?: number }) {
+/** Vị trí nhạc dạng `ô.phách.phần-tư-phách`, ô nhịp đệm 3 chữ số (`036.2.1`). Hàm thuần, xuất để test. */
+export function musicPos(p: { bar: number; beat: number; beatPhase: number }): string {
+  return `${String(p.bar).padStart(3, '0')}.${p.beat}.${Math.min(4, Math.floor(p.beatPhase * 4) + 1)}`;
+}
+
+export function Transport({ playback, duration, wave, offsetMs = 0, ast }: { playback: Playback; duration: number; wave?: WaveData | null; offsetMs?: number; /** Có thì lùi/tới theo ô nhịp, hiện vị trí nhạc và nhãn đoạn bài. */ ast?: UnifiedProjectAST | null }) {
   const { i18n } = useI18n();
   const t = usePlayback(playback, (s) => s.t);
   const playing = usePlayback(playback, (s) => s.playing);
@@ -23,43 +31,68 @@ export function Transport({ playback, duration, wave, offsetMs = 0 }: { playback
   const loopSpec = playback.getLoop();
   const loop = loopSpec === 'all' ? { start: 0, end: duration } : loopSpec;
   const loopLabel = looping ? i18n.t('web.loop.on') : i18n.t('web.loop.off');
+  const grid = useMemo(() => (ast ? buildBarGrid(ast.tempoMap, ast.meta.internalPPQ || 960) : null), [ast]);
+  const markers = useMemo(() => (ast?.meta.markers ?? []).filter((m) => m.timeSeconds >= 0 && m.timeSeconds < duration), [ast, duration]);
   const path = useMemo(() => (wave && duration > 0 ? peaksPath(placePeaks(wave.peaks, wave.durationSec, offsetMs / 1000, duration, WAVE_COLS), WAVE_H) : ''), [wave, duration, offsetMs]);
-  const pct = duration > 0 ? (t / duration) * 100 : 0;
+  const pct = duration > 0 ? Math.min(100, (t / duration) * 100) : 0;
+  const pos = grid ? barPosAt(grid, t) : null;
+  // Lùi: về đầu ô đang phát (nếu đã vào ô quá 0,25 s) hoặc về ô trước; tới: đầu ô sau. Không có lưới ô nhịp thì ±5 giây.
+  const stepBar = (dir: -1 | 1) => {
+    if (!grid || !pos) { playback.nudge(dir * STEP); return; }
+    const cur = barStartSec(grid, pos.bar - 1);
+    const target = dir > 0 ? barStartSec(grid, pos.bar) : t - cur > 0.25 ? cur : barStartSec(grid, Math.max(0, pos.bar - 2));
+    playback.seek(Math.max(0, Math.min(duration, target)));
+  };
+  const backLabel = grid ? i18n.t('web.backBar') : i18n.t('web.back'), fwdLabel = grid ? i18n.t('web.forwardBar') : i18n.t('web.forward');
   return (
     <div className="tp" data-testid="transport">
-      <div className="tp-in">
-        <div className="tp-btns">
-          <button type="button" className={iconBtn} onClick={() => playback.seek(0)} aria-label={i18n.t('web.toStart')} aria-keyshortcuts="Home" title={hint(i18n.t('web.toStart'), 'web.key.home')}><ToStart /></button>
-          <button type="button" className={iconBtn} onClick={() => playback.nudge(-STEP)} aria-label={i18n.t('web.back')} title={i18n.t('web.back')}><Back /></button>
+      <div className="tp-row">
+        <div className="flex shrink-0 items-center gap-1">
+          <button type="button" className={btn} onClick={() => playback.seek(0)} aria-label={i18n.t('web.toStart')} aria-keyshortcuts="Home" title={hint(i18n.t('web.toStart'), 'web.key.home')}><ToStart /></button>
+          <button type="button" className={btn} onClick={() => stepBar(-1)} aria-label={backLabel} title={backLabel}><Back /></button>
           <button type="button" onClick={() => playback.toggle()} aria-label={label} aria-keyshortcuts="Space" title={hint(label, 'web.key.space')}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded bg-fg text-page transition hover:ring-1 hover:ring-line-strong hover:ring-offset-2 hover:ring-offset-surface active:scale-95">
+            className="grid h-8 w-10 shrink-0 place-items-center border border-fg bg-fg text-page hover:ring-1 hover:ring-line-strong hover:ring-offset-2 hover:ring-offset-page" data-testid="play">
             {playing ? <Pause /> : <Play />}
           </button>
-          <button type="button" className={iconBtn} onClick={() => playback.nudge(STEP)} aria-label={i18n.t('web.forward')} title={i18n.t('web.forward')}><Forward /></button>
+          <button type="button" className={btn} onClick={() => stepBar(1)} aria-label={fwdLabel} title={fwdLabel}><Forward /></button>
+          <button type="button" className={`${btn} tp-loop`} aria-pressed={looping} aria-label={i18n.t('web.loop')} title={loopLabel}
+            onClick={() => playback.setLoop(looping ? null : 'all')} data-testid="loop"><Repeat /></button>
         </div>
-        {/* Thời gian hiện tại, thanh tua, độ dài bài luôn đi cùng nhau; khung hẹp thì cả cụm xuống hàng hai (index.css, .tp). */}
-        <div className="tp-seek">
+        {pos && <span className="tp-pos whitespace-nowrap text-2xl font-bold leading-none tabular-nums text-fg" aria-hidden data-testid="transport-pos">{musicPos(pos)}</span>}
+        <span className="tp-time flex items-center gap-1 whitespace-nowrap text-sm text-muted">
           <ClockField t={t} duration={duration} playing={playing} label={i18n.t('web.seekTo')} onSeek={(v) => playback.seek(v)} />
-          <div className="tp-bar relative min-w-[4rem] flex-1">
-            <input aria-label={i18n.t('web.seek')} aria-valuetext={formatClock(t)} type="range" min={0} max={duration} step={0.01} value={t}
-              style={{ '--p': `${pct}%` } as React.CSSProperties}
-              onChange={(e) => playback.seek(Number(e.target.value))} className="block w-full min-w-0" />
-            {loop && duration > 0 && (
-              <span aria-hidden data-testid="loop-region" className="pointer-events-none absolute top-1/2 h-6 -translate-y-1/2 rounded-sm bg-accent/15"
-                style={{ left: `${(loop.start / duration) * 100}%`, width: `${((loop.end - loop.start) / duration) * 100}%` }} />
-            )}
-            {path && (
-              <svg viewBox={`0 0 ${WAVE_COLS} ${WAVE_H}`} preserveAspectRatio="none" aria-hidden data-testid="waveform"
-                className="pointer-events-none absolute inset-x-0 top-1/2 h-6 w-full -translate-y-1/2 text-muted">
-                <path d={path} stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke" fill="none" opacity="0.55" />
-                <g className="text-accent" style={{ clipPath: `inset(0 ${100 - pct}% 0 0)` }}><path d={path} stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke" fill="none" /></g>
-              </svg>
-            )}
+          <span aria-hidden>/</span>
+          <span className="tabular-nums" data-testid="transport-duration">{formatClock(duration)}</span>
+        </span>
+      </div>
+      {/* Thanh tua 56 px: ô trượt gốc phủ kín (đọc màn hình, phím mũi tên), các lớp vẽ nằm dưới nó và không nhận chuột. */}
+      <div className="tp-scrub relative mt-3 h-14 border border-control has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus">
+        {loop && duration > 0 && (
+          <span aria-hidden data-testid="loop-region" className="pointer-events-none absolute inset-y-0 bg-accent/10"
+            style={{ left: `${(loop.start / duration) * 100}%`, width: `${((loop.end - loop.start) / duration) * 100}%` }} />
+        )}
+        {/* Mã vạch nốt của cả bài + đường sin (nét riêng Datamatics); rộng theo độ dài dự án trong độ dài phát (âm thanh có thể dài hơn). */}
+        {ast && duration > 0 && (
+          <div className="pointer-events-none absolute inset-y-0 left-0 py-1" style={{ width: `${Math.min(100, (ast.meta.totalDurationSeconds / duration) * 100)}%` }}>
+            <Barcode ast={ast} played={ast.meta.totalDurationSeconds > 0 ? Math.min(1, t / ast.meta.totalDurationSeconds) : 0} height={46} pitch={3} sine />
           </div>
-          <span className="tp-dur shrink-0 whitespace-nowrap text-right text-[13px] tabular-nums text-muted" data-testid="transport-duration">{formatClock(duration)}</span>
-        </div>
-        <button type="button" className={`${iconBtn} btn-toggle tp-loop`} aria-pressed={looping} aria-label={i18n.t('web.loop')} title={loopLabel}
-          onClick={() => playback.setLoop(looping ? null : 'all')} data-testid="loop"><Repeat /></button>
+        )}
+        {!ast && path && (
+          <svg viewBox={`0 0 ${WAVE_COLS} ${WAVE_H}`} preserveAspectRatio="none" aria-hidden data-testid="waveform"
+            className="pointer-events-none absolute inset-x-0 top-1/2 h-10 w-full -translate-y-1/2 text-faint">
+            <path d={path} stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke" fill="none" />
+            <g className="text-accent" style={{ clipPath: `inset(0 ${100 - pct}% 0 0)` }}><path d={path} stroke="currentColor" strokeWidth="1" vectorEffect="non-scaling-stroke" fill="none" /></g>
+          </svg>
+        )}
+        {!ast && !path && <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 bg-accent/15" style={{ width: `${pct}%` }} data-testid="scrub-played" />}
+        <span aria-hidden className="tp-head pointer-events-none absolute -bottom-1 -top-2 w-0.5 -translate-x-px bg-fg" style={{ left: `${pct}%` }} />
+        <input aria-label={i18n.t('web.seek')} aria-valuetext={formatClock(t)} type="range" min={0} max={duration} step={0.01} value={t}
+          onChange={(e) => playback.seek(Number(e.target.value))} className="tp-range absolute inset-0 m-0 h-full w-full" />
+      </div>
+      <div className="relative mt-1 h-4 overflow-hidden text-xs text-muted" aria-hidden data-testid="transport-sections">
+        {duration > 0 && markers.map((m, i) => (
+          <span key={i} className="absolute inset-y-0 whitespace-nowrap border-l border-line-strong pl-1 leading-4" style={{ left: `${(m.timeSeconds / duration) * 100}%` }}>{m.name}</span>
+        ))}
       </div>
     </div>
   );
@@ -99,6 +132,6 @@ function ClockField({ t, duration, playing, label, onSeek }: { t: number; durati
         else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancel(); e.currentTarget.blur(); }
       }}
       style={{ width: `calc(${chars}ch + 0.5rem + 2px)` }}
-      className={`tp-clock shrink-0 rounded border bg-transparent px-1 py-0.5 text-[13px] font-medium tabular-nums outline-none transition hover:border-control focus:border-focus focus:bg-raised ${bad ? 'border-danger' : 'border-transparent'} ${playing && text === null ? 'text-accent' : 'text-fg'}`} />
+      className={`shrink-0 border bg-transparent px-1 py-0.5 text-sm tabular-nums outline-none hover:border-control focus:border-focus focus:bg-raised ${bad ? 'border-danger' : 'border-transparent'} ${playing && text === null ? 'text-fg' : 'text-muted'}`} />
   );
 }

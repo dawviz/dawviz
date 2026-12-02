@@ -98,7 +98,7 @@ export function ResetButton({ label, changed, disabled, onReset, text }: { label
 export function TickField({ label, checked, onChange, reference, testId, disabled, strong }: { label: string; checked: boolean; onChange(v: boolean): void; reference?: boolean; testId?: string; disabled?: boolean; strong?: boolean }) {
   return (
     <div className="flex items-center gap-2">
-      <label className={`flex min-w-0 flex-1 items-center gap-2 ${strong ? 'text-[13px] text-fg' : 'text-xs text-muted'}`}>
+      <label className={`flex min-w-0 flex-1 items-center gap-2 ${strong ? 'text-sm text-fg' : 'text-xs text-muted'}`}>
         <input type="checkbox" checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} data-testid={testId} />{label}
       </label>
       <ResetButton label={label} changed={!disabled && reference !== undefined && reference !== checked} disabled={disabled} onReset={() => onChange(reference!)} />

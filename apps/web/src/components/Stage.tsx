@@ -43,15 +43,15 @@ export function LiveCanvas({ scene, derived, ast, playback, fonts = 'ready', exp
     <div className="relative">
       <SceneCanvas scene={scene} derived={derived} ast={ast} t={t} blocked={fonts !== 'ready'} onFrameTime={onFrameTime} />
       {exprOff && exprOff.count > 0 && (
-        <div role="status" data-testid="expr-off" className="absolute inset-x-0 top-0 flex items-center gap-2 border-b border-warning/60 bg-surface px-3 py-1.5 text-[13px] text-fg">
+        <div role="status" data-testid="expr-off" className="absolute inset-x-0 top-0 flex items-center gap-2 border-b border-warning/60 bg-surface px-3 py-1.5 text-sm text-fg">
           <StatusIcon kind="warning" className="h-4 w-4 shrink-0 text-warning" />
           <p className="min-w-0 flex-1">{i18n.t('web.exprOff.message', { count: exprOff.count })}</p>
           <button type="button" className="btn-ghost h-6 shrink-0 px-2" onClick={exprOff.onEnable} data-testid="expr-off-enable">{i18n.t('web.exprOff.enable')}</button>
         </div>
       )}
-      {overdue && <p role="alert" data-testid="frame-timeout" className="absolute inset-x-0 bottom-0 border-t border-line bg-surface px-3 py-2 text-[13px] text-danger">{i18n.t('errors.ERR_FRAME_TIMEOUT')}</p>}
+      {overdue && <p role="alert" data-testid="frame-timeout" className="absolute inset-x-0 bottom-0 border-t border-line bg-surface px-3 py-2 text-sm text-danger">{i18n.t('errors.ERR_FRAME_TIMEOUT')}</p>}
       {fonts !== 'ready' && (
-        <p role="status" data-testid="fonts-status" className="absolute inset-0 grid place-items-center bg-white px-6 text-center text-[13px] text-neutral-600">
+        <p role="status" data-testid="fonts-status" className="absolute inset-0 grid place-items-center bg-white px-6 text-center text-sm text-neutral-600">
           {i18n.t(fonts === 'error' ? 'web.stage.fontsError' : 'web.stage.fontsLoading')}
         </p>
       )}
@@ -67,7 +67,7 @@ export function Stage({ scene, derived, ast, playback, styleName, proof, width, 
   const { i18n } = useI18n();
   const { designWidth: w, designHeight: h, aspectRatio } = scene.canvas;
   const canvas = <LiveCanvas scene={scene} derived={derived} ast={ast} playback={playback} fonts={fonts} exprOff={exprOff} />;
-  const bar = children && <div className="border border-line bg-surface" style={{ gridColumn: 1 }}>{children}</div>;
+  const bar = children && <div style={{ gridColumn: 1 }}>{children}</div>;
   if (!proof) {
     return (
       <div className="mx-auto grid gap-y-2" style={{ width, gridTemplateColumns: `${width}px` }}>
@@ -90,7 +90,7 @@ export function Stage({ scene, derived, ast, playback, styleName, proof, width, 
         <Crop className="-bottom-5 -left-5 -scale-y-100" /><Crop className="-bottom-5 -right-5 -scale-100" />
         {canvas}
       </figure>
-      {bar && <div className="border border-line bg-surface" style={{ gridColumn: 1, gridRow: 3 }}>{children}</div>}
+      {bar && <div className="pt-3" style={{ gridColumn: 1, gridRow: 3 }}>{children}</div>}
     </div>
   );
 }

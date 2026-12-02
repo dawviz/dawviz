@@ -242,6 +242,9 @@ Nét riêng của hướng Datamatics: nhịp đánh nốt vẽ thành vạch d�
 ### Hộp tự dựng chuyển động nốt (`NoteTransitionEditor`)
 Hộp viền `line` bo 4 px trong mục Thiết lập của Piano Roll, chỉ hiện khi chọn Tuỳ chỉnh: khung xem trước (canvas 240×64, nền `surface-raised`, nốt tô theo màu `accent`), rồi bốn `fieldset` pha (tiêu đề 12 px đậm 500, đường kẻ `line` phân cách), mỗi pha lưới 2 cột gồm `NumberField` và `Select` dùng chung; không có màu hay cỡ riêng. Xem trước đứng yên khi hệ thống bật giảm chuyển động.
 
+### Thanh trên và thanh phát (1.1, T-160 (c))
+Thanh trên một hàng 48 px: tên ứng dụng in hoa đậm giãn 0,08 em, tệp đang mở sau kẻ dọc `line`, các thẻ cao bằng thanh (đang mở: chữ đậm + gạch dưới 2 px `accent`), bên phải Hoàn tác/Làm lại, `.seg` Cơ bản|Nâng cao, Mở tệp (`.btn`), Xuất video (`.btn .btn-primary`: nền mực đặc; chưa có dự án thì chỉ viền, mờ 40 %). Thanh phát (`Transport.tsx`): nút 32 px viền `line-control`, Phát nền mực, Lặp bật = đảo nền + chấm `accent` 4 px; vị trí nhạc `036.2.1` 24 px đậm; thanh tua 56 px chứa `Barcode` (bước 3 px, sin ở dải giữa 40 %), ô trượt gốc phủ kín và trong suốt, focus bàn phím = viền `focus` 2 px quanh thanh; nhãn đoạn bài từ marker. Nút chọn chia đoạn (`.seg`): ô liền viền, ô đang chọn đảo nền.
+
 ### Nút
 - **Nút chính** ("Export video"): nền `accent`, chữ `accent-text`, bo 4 px; hover là vòng `line-strong` cách 2 px, không làm nhạt nền.
 - **Nút phụ**: nền `surface-raised`, viền `line-control`, chữ 12 px đậm 500, cao 24 px; hover viền `line-strong`.

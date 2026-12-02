@@ -5,7 +5,7 @@ import { useI18n } from '../i18n/I18nProvider.tsx';
 import { draftToOverride, emptyDraft, type TempoDraft, type TempoOverride, type TempoUnit } from '../lib/tempoRows.ts';
 import { Select } from './Select.tsx';
 
-const input = 'field w-full min-w-0 px-2 py-1 text-[13px] tabular-nums';
+const input = 'field w-full min-w-0 px-2 py-1 text-sm tabular-nums';
 
 export function TempoPanel({ source, draft, overridden, busy, advanced, onApply, onClear }: {
   source: string; draft: TempoDraft | null; overridden: boolean; busy: boolean; advanced: boolean;
@@ -29,7 +29,7 @@ export function TempoPanel({ source, draft, overridden, busy, advanced, onApply,
       {advanced && (
         <label className="flex items-center gap-2 text-xs text-muted">
           <span className="shrink-0">{i18n.t('web.tempo.unit')}</span>
-          <Select wrapClassName="min-w-0 flex-1" className="w-full px-2 py-1 text-[13px]" value={d.unit} onChange={(e) => set({ ...d, unit: e.target.value as TempoUnit })} data-testid="tempo-unit">
+          <Select wrapClassName="min-w-0 flex-1" className="w-full px-2 py-1 text-sm" value={d.unit} onChange={(e) => set({ ...d, unit: e.target.value as TempoUnit })} data-testid="tempo-unit">
             {(['time', 'reaper', 'sixteenth'] as const).map((u) => <option key={u} value={u}>{i18n.t(`web.tempo.unit.${u}`)}</option>)}
           </Select>
         </label>

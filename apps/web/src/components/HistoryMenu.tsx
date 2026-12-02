@@ -17,7 +17,7 @@ export function HistoryMenu({ history, items, undoName, undoTitle, redoName, red
   const root = useRef<HTMLDivElement>(null), trigger = useRef<HTMLButtonElement>(null), menu = useRef<HTMLDivElement>(null);
   const menuId = useId();
   const place = useMenuPlacement(open, menu); // T-114: lật lên khi thiếu chỗ phía dưới
-  const btn = 'btn-ghost inline-flex items-center gap-1.5 text-[13px] disabled:cursor-not-allowed disabled:opacity-40';
+  const btn = 'btn-ghost inline-flex items-center gap-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-40';
 
   const close = (refocus = true) => { setOpen(false); if (refocus) trigger.current?.focus(); };
   const nodes = () => [...(menu.current?.querySelectorAll<HTMLElement>('[role="menuitem"]') ?? [])];
@@ -67,7 +67,7 @@ export function HistoryMenu({ history, items, undoName, undoTitle, redoName, red
             return (
               <button key={it.position} type="button" role="menuitem" tabIndex={-1} aria-current={current ? 'step' : undefined} data-testid="history-item" data-position={it.position}
                 onClick={() => { onJump(it.position); close(); }}
-                className={`relative flex w-full items-baseline gap-2 py-1.5 pl-4 pr-3 text-left text-[13px] transition hover:bg-raised focus-visible:bg-raised ${current ? 'bg-selection font-medium text-fg' : it.redo ? 'text-faint' : 'text-fg'}`}>
+                className={`relative flex w-full items-baseline gap-2 py-1.5 pl-4 pr-3 text-left text-sm transition hover:bg-raised focus-visible:bg-raised ${current ? 'bg-selection font-medium text-fg' : it.redo ? 'text-faint' : 'text-fg'}`}>
                 {current && <span aria-hidden className="absolute inset-y-0 left-0 w-0.5 bg-accent" />}
                 <span className="min-w-0 flex-1 truncate" title={it.label}>{it.label}</span>
                 {it.redo && <span className="sr-only">{i18n.t('web.history.redoable')}</span>}
