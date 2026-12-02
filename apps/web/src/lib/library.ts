@@ -162,6 +162,11 @@ export const loadInstalled = (): InstalledItem[] => {
   return raw.slice(0, LIBRARY_LIMITS.maxInstalled).filter((x): x is InstalledItem => !!x && typeof x === 'object' && isSafeLibraryPath((x as InstalledItem).path) && SHA.test(String((x as InstalledItem).sha256)) && LIBRARY_KINDS.includes((x as InstalledItem).kind));
 };
 export const saveInstalled = (items: readonly InstalledItem[]) => savePref('libraryInstalled', { items });
+/** Bỏ mục scene đã cài mà preset của nó không còn trong "Phong cách video" (người dùng đã xoá ở đó): mục trở lại "có thể cài". Trả về cùng mảng nếu không đổi. */
+export function pruneInstalled(installed: readonly InstalledItem[], userPresetIds: ReadonlySet<string>): readonly InstalledItem[] {
+  const keep = installed.filter((it) => it.kind !== 'scene' || !it.userPresetId || userPresetIds.has(it.userPresetId));
+  return keep.length === installed.length ? installed : keep;
+}
 
 export type LibraryEntryState = 'available' | 'installed' | 'update' | 'revoked';
 /** Thu hồi thắng mọi trạng thái; cùng path khác băm = có bản mới; cùng path cùng băm = đã cài. */

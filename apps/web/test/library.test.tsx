@@ -75,4 +75,19 @@ describe('Thư viện', () => {
     wrap(<LibraryPanel {...base} deps={d} />);
     await waitFor(() => expect(screen.getByRole('alert').textContent).toMatch(/built-in|dựng sẵn/));
   });
+
+  it('xoá phong cách đã cài ở cột Phong cách video thì Thư viện cho cài lại', async () => {
+    localStorage.clear();
+    let list: unknown[] = [];
+    const d = deps({ 'presets/scene/paper-16x9.json': scene }, [entry('presets/scene/paper-16x9.json', 'scene', 'Paper', scene)]);
+    const ui = (presets: unknown[]) => <I18nProvider><LibraryPanel {...base} deps={d} userPresets={presets as never} onUserPresets={(l) => { list = l; }} /></I18nProvider>;
+    const r = render(ui([]));
+    await waitFor(() => screen.getByTestId('library-install'));
+    fireEvent.click(screen.getByTestId('library-install'));
+    await waitFor(() => expect(list).toHaveLength(1));
+    r.rerender(ui(list));
+    await waitFor(() => expect(screen.queryByTestId('library-install')).toBeNull()); // đã cài
+    r.rerender(ui([])); // người dùng xoá ở cột Phong cách video
+    await waitFor(() => expect(screen.getByTestId('library-install')).toBeInTheDocument());
+  });
 });

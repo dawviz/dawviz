@@ -3838,6 +3838,7 @@ async function fetchLibraryEntry(entry: LibraryEntry, deps: LibraryDeps): Promis
 interface InstalledItem   // ───── Trạng thái cài ─────
 const loadInstalled = () =>
 const saveInstalled = (items: readonly InstalledItem[]) =>
+function pruneInstalled(installed: readonly InstalledItem[], userPresetIds: ReadonlySet<string>): readonly InstalledItem[]   // Bỏ mục scene đã cài mà preset của nó không còn trong "Phong cách video" (người dùng đã xoá ở đó): mục trở lại…
 type LibraryEntryState
 function libraryEntryState(entry: LibraryEntry, installed: readonly InstalledItem[]): LibraryEntryState   // Thu hồi thắng mọi trạng thái; cùng path khác băm = có bản mới; cùng path cùng băm = đã cài.
 function installedRevocations(entries: readonly LibraryEntry[], installed: readonly InstalledItem[]): LibraryProblem[]   // Mục đã cài mà index nay thu hồi: giao diện cảnh báo (không tự gỡ, không xoá dự án của người dùng). Dùng mã WA…
@@ -5117,4 +5118,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2345 ký hiệu công khai -->
+<!-- 11 thư mục src, 2346 ký hiệu công khai -->
