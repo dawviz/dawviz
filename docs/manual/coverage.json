@@ -73,14 +73,14 @@
         "locales/en.json#web.comp.styleApplied",
         "locales/en.json#web.preset.paste"
       ],
-      "uiHash": "51767a270c68",
+      "uiHash": "e5dbdcb7297b",
       "viHash": "567f74470c17",
       "enHash": "e916cdfd1262",
       "coverHashes": {
         "apps/web/src/components/Transport.tsx": "0a981234a2e5",
         "apps/web/src/components/VideoStyles.tsx": "935a39f849b2",
         "apps/web/src/components/AudioPanel.tsx": "11547f9d52e7",
-        "apps/web/src/components/TrackPanel.tsx": "05c76e0c15b6",
+        "apps/web/src/components/TrackPanel.tsx": "07fe98cd1534",
         "apps/web/src/components/Stage.tsx": "d8274b34de5c",
         "locales/en.json#web.audio.": "833abe622053",
         "locales/en.json#web.track": "679422632b29",
