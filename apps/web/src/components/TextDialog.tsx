@@ -37,12 +37,12 @@ export function TextDialog({ scene, fontsReady, onPick, onClose }: { scene: Scen
   };
   const group = (g: TextTemplate['group']) => (
     <section aria-labelledby={`text-dlg-${g}`} className="space-y-1">
-      <h3 id={`text-dlg-${g}`} className="text-[11px] font-semibold text-muted">{i18n.t(`web.textDlg.${g}`)}</h3>
+      <h3 id={`text-dlg-${g}`} className="text-xs font-bold uppercase tracking-[0.08em] text-muted">{i18n.t(`web.textDlg.${g}`)}</h3>
       <ul className="space-y-px">
         {TEXT_TEMPLATES.filter((t) => t.group === g).map((t) => (
           <li key={t.id}>
             <button type="button" data-template={t.id} data-testid={`text-tpl-${t.id}`} aria-describedby="text-dlg-preview-name"
-              className={`flex min-h-[var(--hit)] w-full items-center rounded-sm px-2 text-left text-xs text-fg hover:bg-raised focus:bg-raised focus:outline-none focus-visible:ring-1 focus-visible:ring-focus ${shown.id === t.id ? 'bg-raised' : ''}`}
+              className={`flex min-h-[var(--hit)] w-full items-center border-l-4 px-2 text-left text-xs text-fg hover:bg-raised focus:bg-raised focus:outline-none focus-visible:ring-1 focus-visible:ring-focus ${shown.id === t.id ? 'border-accent bg-raised font-bold' : 'border-transparent'}`}
               onMouseEnter={(e) => e.currentTarget.focus()} onFocus={() => setShown(t)} onClick={() => onPick(t)}>
               {i18n.t(templateLabelKey(t))}
             </button>
@@ -52,19 +52,19 @@ export function TextDialog({ scene, fontsReady, onPick, onClose }: { scene: Scen
     </section>
   );
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" data-testid="text-dialog" onKeyDown={keys}
+    <div className="fixed inset-0 z-50 grid place-items-center bg-page/60 p-4" data-testid="text-dialog" onKeyDown={keys}
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div ref={box} role="dialog" aria-modal="true" aria-labelledby="text-dlg-title" className="flex max-h-full w-full max-w-2xl flex-col gap-3 rounded border border-line bg-surface p-5 text-fg">
+      <div ref={box} role="dialog" aria-modal="true" aria-labelledby="text-dlg-title" className="flex max-h-full w-full max-w-2xl flex-col gap-3 border border-line-strong bg-page p-5 text-fg">
         <div className="flex items-center justify-between gap-2">
-          <h2 id="text-dlg-title" className="text-[16px] font-semibold">{i18n.t('web.textDlg.title')}</h2>
+          <h2 id="text-dlg-title" className="text-[13px] font-bold">{i18n.t('web.textDlg.title')}</h2>
           <button type="button" className="tog" aria-label={i18n.t('web.textDlg.close')} title={i18n.t('web.textDlg.close')} onClick={onClose} data-testid="text-dialog-close"><Close className="h-3.5 w-3.5" /></button>
         </div>
         <div className="grid min-h-0 grid-cols-[minmax(0,13rem)_minmax(0,1fr)] gap-4">
           <div className="min-h-0 space-y-3 overflow-y-auto pr-1">{group('box')}{group('drawn')}</div>
           <figure className="min-w-0 space-y-2" data-testid="text-dialog-preview">
-            <div className="overflow-hidden rounded border border-line">
+            <div className="overflow-hidden bg-tray p-2"><div className="overflow-hidden border border-line-strong">
               <SceneCanvas scene={preview.scene} derived={preview.derived} ast={preview.ast} t={preview.t} blocked={!fontsReady} />
-            </div>
+            </div></div>
             <figcaption id="text-dlg-preview-name" className="text-xs text-muted">{i18n.t(templateLabelKey(shown))}</figcaption>
           </figure>
         </div>
