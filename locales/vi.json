@@ -630,6 +630,7 @@
   "web.hist.moveMany": "Dời {n, plural, other {# widget}}",
   "web.hist.rotateMany": "Xoay {n, plural, other {# widget}}",
   "web.number.scrub": "Kéo lên/xuống trên ô để đổi giá trị (Shift ×10, Alt ×0,1). Nhấp để gõ.",
+  "web.reset.unchanged": "{name}: đang là giá trị gốc",
   "web.reset.to": "Đưa {name} về giá trị của bộ dựng sẵn",
   "web.reset.altHint": "{key}+nhấp vào nhãn cũng khôi phục",
   "web.cmd.moveLayer": "đổi thứ tự lớp",
