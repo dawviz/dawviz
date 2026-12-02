@@ -1,24 +1,25 @@
 // Màn Thư viện (T-25, T-160 e): danh mục cùng origin giả bằng fetch trong bộ nhớ, tệp preset thật của repo, kiểm băm thật (crypto.subtle).
-import { describe, it, expect, vi } from 'vitest';
+import { beforeAll, describe, it, expect, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-import { createHash, webcrypto } from 'node:crypto';
+import sceneText from '../../../presets/scene/paper-16x9.json?raw';
+import styleText from '../../../presets/note-style/flat.json?raw';
 import { I18nProvider } from '../src/i18n/I18nProvider.tsx';
 import { LibraryPanel, catalogCodes } from '../src/components/LibraryPanel.tsx';
 import type { LibraryDeps, LibraryEntry } from '../src/lib/library.ts';
 
-// Vitest chạy ở apps/web (jsdom nên import.meta.url không phải file:): đọc theo thư mục làm việc.
-const file = (p: string) => new Uint8Array(readFileSync(path.resolve(process.cwd(), '../..', p)));
-const sha = (b: Uint8Array) => createHash('sha256').update(b).digest('hex');
-const scene = file('presets/scene/paper-16x9.json'), style = file('presets/note-style/flat.json');
-const entry = (path: string, kind: string, name: string, b: Uint8Array, extra: object = {}) => ({ path, kind, name, author: 'DAW Visualizer team', license: 'Apache-2.0', bytes: b.length, sha256: sha(b), ...extra });
+// Tệp preset thật của repo (Vite `?raw`), băm bằng crypto.subtle như ứng dụng.
+const enc = (s: string) => new TextEncoder().encode(s);
+const scene = enc(sceneText), style = enc(styleText);
+const hashes = new Map<Uint8Array, string>();
+const hex = (buf: ArrayBuffer) => Array.from(new Uint8Array(buf), (x) => x.toString(16).padStart(2, '0')).join('');
+beforeAll(async () => { for (const b of [scene, style]) hashes.set(b, hex(await crypto.subtle.digest('SHA-256', b as BufferSource))); });
+const entry = (path: string, kind: string, name: string, b: Uint8Array, extra: object = {}) => ({ path, kind, name, author: 'DAW Visualizer team', license: 'Apache-2.0', bytes: b.length, sha256: hashes.get(b)!, ...extra });
 
 function deps(files: Record<string, Uint8Array>, entries: object[]): LibraryDeps {
   const index = new TextEncoder().encode(JSON.stringify({ format: 'dawviz-community-index', formatVersion: 1, entries }));
   const all: Record<string, Uint8Array> = { 'index.json': index, ...files };
   return {
-    baseUrl: '/community/', cache: null, crypto: webcrypto as never,
+    baseUrl: '/community/', cache: null,
     fetch: async (url) => { const k = url.replace('/community/', ''); const b = all[k]; return { ok: !!b, status: b ? 200 : 404, arrayBuffer: async () => (b ?? new Uint8Array()).slice().buffer }; },
   };
 }
