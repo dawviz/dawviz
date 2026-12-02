@@ -383,7 +383,7 @@ export function App() {
   const [sessionProblems, setSessionProblems] = useState<Problem[]>([]);
   const [saveState, setSaveState] = useState<SaveState>({ kind: 'idle' });
   const [missingFiles, setMissingFiles] = useState<string[]>([]);
-  const backend = useMemo<Backend | null>(() => (typeof indexedDB === 'undefined' ? null : lazyDexieBackend()), []);
+  const backend = useMemo<Backend | null>(() => (typeof indexedDB === 'undefined' ? null : lazyDexieBackend(__DAWVIZ_DB__)), []);
   const saver = useMemo(() => (backend ? createSaver(backend) : null), [backend]);
   const parts: SessionParts | null = useMemo(() => (loaded && source ? {
     title: loaded.ast.meta.title || loaded.name, source: source.main, extras: source.extras, schemas, tempo, scene: doc.scene,

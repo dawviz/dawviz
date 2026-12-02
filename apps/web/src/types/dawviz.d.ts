@@ -1,4 +1,7 @@
 // Các gói parser/i18n viết bằng JavaScript (JSDoc); khai báo vừa đủ để app gõ kiểu.
+
+/** Tên cơ sở dữ liệu IndexedDB của phiên (vite.config.ts, biến DAWVIZ_DB_NAME lúc build; mặc định 'dawviz'). D-83/T-161. */
+declare const __DAWVIZ_DB__: string;
 declare module '@dawviz/parser' {
   import type { UnifiedProjectAST } from '@dawviz/render-core';
   export interface ParseWarning { code: string; message: string; details?: Record<string, unknown> }
