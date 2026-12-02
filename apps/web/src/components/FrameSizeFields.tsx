@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { NumberField } from './NumberField.tsx';
 import { Select } from './Select.tsx';
+import { ResetButton } from './Inspector.tsx';
 import { FRAME_MAX, FRAME_MIN, FRAME_PRESETS, frameRatioLabel, lockedFrameSize, matchFramePreset, swapFrameSize } from '../lib/frameSize.ts';
 
 const ROW = 'grid grid-cols-[minmax(0,1fr)_1.5rem_4.5rem] reset-left items-center gap-2 text-xs text-muted';
@@ -15,6 +16,8 @@ export function FrameSizeFields({ width, height, onSize }: { width: number; heig
   const preset = matchFramePreset(width, height);
   const setW = (v: number) => (lock ? onSize(...lockedFrameSize(width, height, 'w', v)) : onSize(v, height));
   const setH = (v: number) => (lock ? onSize(...lockedFrameSize(width, height, 'h', v)) : onSize(width, v));
+  // ↺ về cỡ chuẩn của tỉ lệ đang dùng (vd. 16:9 → 1920 × 1080); tỉ lệ lạ thì 1920 × 1080.
+  const ref = FRAME_PRESETS.find((p) => p.width * height === p.height * width) ?? { width: 1920, height: 1080 };
   return (
     <>
       <div className="flex items-center gap-2 text-xs text-muted">
@@ -28,12 +31,12 @@ export function FrameSizeFields({ width, height, onSize }: { width: number; heig
       <div className={ROW}>
         <span className="min-w-0 break-words leading-tight">{i18n.t('web.editor.frameW')}</span>
         <div className="min-w-0"><NumberField label={i18n.t('web.editor.frameW')} value={width} spec={spec} onChange={setW} testId="frame-width" /></div>
-        <span aria-hidden />
+        <ResetButton label={i18n.t('web.editor.frameW')} changed={width !== ref.width} onReset={() => setW(ref.width)} />
       </div>
       <div className={ROW}>
         <span className="min-w-0 break-words leading-tight">{i18n.t('web.editor.frameH')}</span>
         <div className="min-w-0"><NumberField label={i18n.t('web.editor.frameH')} value={height} spec={spec} onChange={setH} testId="frame-height" /></div>
-        <span aria-hidden />
+        <ResetButton label={i18n.t('web.editor.frameH')} changed={height !== ref.height} onReset={() => setH(ref.height)} />
       </div>
       <div className="flex items-center gap-2 text-xs text-muted">
         <label className="flex min-w-0 flex-1 items-center gap-2">

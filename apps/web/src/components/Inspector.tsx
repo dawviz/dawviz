@@ -86,9 +86,13 @@ export function ResetButton({ label, changed, disabled, onReset, text }: { label
     row.addEventListener('click', h, true); // pha bắt: chạy trước việc nhãn bật/tắt ô tick
     return () => row.removeEventListener('click', h, true);
   }, []);
-  if (!changed) return <span ref={el} aria-hidden className="reset-slot block h-6 w-6 shrink-0" />;
+  // Luôn hiện (cột ↺ không còn ô trống): chưa đổi thì mờ và không bấm được (giống Premiere), đã đổi thì sáng màu mực.
+  // Nút bị vô hiệu không cần đạt tương phản (WCAG 1.4.3/1.4.11 miễn cho điều khiển không hoạt động) và không nằm trong thứ tự Tab.
+  const off = !changed || disabled;
   return (
-    <button ref={el as React.RefObject<HTMLButtonElement>} type="button" className="reset-slot tog shrink-0" disabled={disabled} aria-label={name} title={`${name} (${i18n.t('web.reset.altHint', { key: altName() })})`} onClick={onReset} data-testid="reset">
+    <button ref={el as React.RefObject<HTMLButtonElement>} type="button" className={`reset-slot tog shrink-0 ${changed ? 'text-fg' : 'opacity-30'}`} disabled={off}
+      aria-hidden={changed ? undefined : true} aria-label={changed ? name : undefined} title={changed ? `${name} (${i18n.t('web.reset.altHint', { key: altName() })})` : i18n.t('web.reset.unchanged', { name: label })}
+      onClick={onReset} data-testid={changed ? 'reset' : 'reset-off'}>
       <RotateReset className="h-3.5 w-3.5" />
     </button>
   );

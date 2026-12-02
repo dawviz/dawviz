@@ -630,6 +630,7 @@
   "web.hist.moveMany": "Move {n, plural, one {# widget} other {# widgets}}",
   "web.hist.rotateMany": "Rotate {n, plural, one {# widget} other {# widgets}}",
   "web.number.scrub": "Drag up/down on the field to change the value (Shift ×10, Alt ×0.1). Click to type.",
+  "web.reset.unchanged": "{name}: already at its original value",
   "web.reset.to": "Reset {name} to the preset value",
   "web.reset.altHint": "{key}+click the name to reset too",
   "web.cmd.moveLayer": "reorder layer",

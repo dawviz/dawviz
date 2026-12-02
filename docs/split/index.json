@@ -4973,7 +4973,7 @@
   },
   "UI-DIRECTION.md": {
    "title": "Định hướng hình ảnh: khung preview và giao diện web",
-   "sha1": "0d6b3efd48",
+   "sha1": "a3bb46b996",
    "chunks": [
     {
      "n": 0,
@@ -5230,7 +5230,7 @@
       "5. Theme giao diện chỉ đổi màu (D-52)",
       "5.3 Cấu trúc giao diện: D + A + E (D-53, đã chốt 2026-11-13)"
      ],
-     "chars": 4666,
+     "chars": 4668,
      "lines": [
       335,
       357
