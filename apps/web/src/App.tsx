@@ -50,7 +50,7 @@ import { audioLengthCheck } from './lib/audioLength.ts';
 import { peaksInWorker, spectrumInWorker } from './lib/audioWorkers.ts';
 import { CUSTOM_STYLE, initialDoc, pianoOf, type Doc } from './lib/commands.ts';
 import { liftCmd, pianoPathAt, viewDoc } from './lib/compLens.ts';
-import { agentEnabled, createAgentApi, type AgentHost, type ExportOptions } from './lib/agentApi.ts';
+import { agentEnabled, createAgentApi, type AgentHost, type AgentStatus, type ExportOptions } from './lib/agentApi.ts';
 import type { AutoExport } from './components/ExportDialog.tsx';
 import { GestureContext, useStoreState } from './lib/storeReact.ts';
 import { bindUndoKeys, shortcutLabels } from './lib/undoKeys.ts';
@@ -997,6 +997,8 @@ export function App() {
   const agent = useMemo(() => typeof location !== 'undefined' && agentEnabled(location.search), []);
   const [agentExport, setAgentExport] = useState<(ExportOptions & { onFinish: AutoExport['onFinish'] }) | null>(null);
   const hostRef = useRef<AgentHost | null>(null);
+  // Lịch sử đọc thẳng từ store: lần render chưa kịp chạy sau undo/redo thì `history` của hàm này vẫn là bản cũ.
+  const agentHistory = (): AgentStatus['history'] => { const h = store.state().history; return { canUndo: h.canUndo, canRedo: h.canRedo, ...(h.canUndo ? { undoLabel: stepLabel(h, h.position) } : {}) }; };
   hostRef.current = {
     status: () => ({
       version: 1, busy: busy || audioBusy || featBusy || [...notation.busy].some((id) => !notation.errors.has(id)), // Bản nhạc đang dựng cũng tính là bận (frame() chờ xong, không chụp khuông trống)
@@ -1004,7 +1006,7 @@ export function App() {
       audio: audio && audioFile ? { name: audioFile.name, duration: audio.durationSec } : null,
       tab, t: playback.get().t, playing: playback.get().playing, videoStyle: doc.videoStyle, styles: [...VIDEO_STYLES],
       userPresets: userPresets.map(({ id, name }) => ({ id, name })),
-      history: { canUndo: history.canUndo, canRedo: history.canRedo, ...(history.canUndo ? { undoLabel: stepLabel(history, history.position) } : {}) },
+      history: agentHistory(),
       problems: problems.map((p) => `${p.code}: ${p.text}`),
     }),
     loadProject: async (files) => { await load({ main: files[0], extras: files.slice(1) }); },
@@ -1015,7 +1017,7 @@ export function App() {
     pickStyle: (id) => pickVideoStyle(id),
     pickPreset: (id) => onPickUserPreset(id),
     seek: (t) => playback.seek(t), play: () => { if (!playback.get().playing) playback.toggle(); }, pause: () => { if (playback.get().playing) playback.toggle(); },
-    setTab: (t) => setTab(t), undo: doUndo, redo: doRedo,
+    setTab: (t) => setTab(t), undo: () => { doUndo(); return agentHistory(); }, redo: () => { doRedo(); return agentHistory(); },
     frame: async (t, width) => {
       if (!derived || !renderAst) throw new Error('no project loaded');
       const sc = store.get().scene, c = document.createElement('canvas'), k = width / sc.canvas.designWidth;
