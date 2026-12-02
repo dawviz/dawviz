@@ -5,7 +5,7 @@ section: "5.2 Bộ token (đề xuất, chốt khi làm)"
 path: "5. Theme giao diện chỉ đổi màu (D-52) > 5.2 Bộ token (đề xuất, chốt khi làm)"
 chunk: 5-2-bo-token-de-xuat-chot-khi-lam.md
 source_lines: 322-334
-source_sha1: 681fa2fe43
+source_sha1: 0d6b3efd48
 ids: [REQ-GRAPHICS-02]
 ---
 ### 5.2 Bộ token (đề xuất, chốt khi làm)

@@ -6,7 +6,7 @@ import { NumberField } from './NumberField.tsx';
 import { Select } from './Select.tsx';
 import { FRAME_MAX, FRAME_MIN, FRAME_PRESETS, frameRatioLabel, lockedFrameSize, matchFramePreset, swapFrameSize } from '../lib/frameSize.ts';
 
-const ROW = 'grid grid-cols-[minmax(0,1fr)_4.5rem_1.5rem] items-center gap-2 text-xs text-muted';
+const ROW = 'grid grid-cols-[minmax(0,1fr)_1.5rem_4.5rem] reset-left items-center gap-2 text-xs text-muted';
 
 export function FrameSizeFields({ width, height, onSize }: { width: number; height: number; onSize(w: number, h: number): void }) {
   const { i18n } = useI18n();

@@ -287,6 +287,9 @@ Hình dạng keyframe mang nghĩa (thoi = đều, vuông = giữ rồi nhảy, t
 
 Mọi component dùng token màu qua lớp Tailwind (`bg-surface`, `text-muted`, `border-control`…), không màu cứng. Trạng thái chung: hover viền `line-strong` hoặc nền `surface-raised` (không làm nhạt nền), focus vòng 2 px `focus` lệch 2 px (quy tắc chung trong `index.css`), tắt `opacity` 40–60 % kèm con trỏ cấm.
 
+### Dòng thông số và nút ↺ (2026-12-02)
+Mọi dòng thông số là lưới `nhãn | ↺ 1,5rem | ô` (lớp `reset-left`): nút ↺ (`ResetButton`, lớp `reset-slot`) hoặc chỗ giữ trống của nó luôn ở cột 2 ngay trước ô, chỉ hiện khi giá trị khác bộ dựng sẵn; ô số/ô chọn sát mép phải nên thẳng hàng với mọi dòng khác, không còn dải trống ở mép phải. Nút ♪ (Gắn nhạc nhanh) nằm cuối cột nhãn, ngay trước ↺. Nút hành động khác của dòng (⋯ của Kiểu chữ) cũng dùng cột 2. Menu thả xuống của ♪ dựng vào `document.body` và đặt theo cửa sổ (`useMenuPlacement` `fixed`): không bị bảng hẹp cắt, không nằm dưới khung xem trước.
+
 ### Nút
 - **Nút** (`.btn`): cao 28 px, viền `line-control` 1 px, nền trong suốt, chữ `text` 11 px, đệm ngang 10 px, **không bo góc**; hover viền `line-strong`; tắt mờ 40 %. Nút cả bề rộng trong cột hẹp (`.btn-block`, cột Phong cách video): xuống dòng được, căn giữa, `h-auto min-h-7`.
 - **Nút chính** (`.btn .btn-primary`: "Xuất video", "Cài", nút xác nhận hộp thoại, "Bắt đầu xuất"): **nền mực** (`bg-fg`, chữ `text-page`, đậm), viền cùng mực; hover là vòng `line-strong` 1 px cách nút 2 px, không làm nhạt nền. Tắt: chỉ viền `line-control`, nền trong suốt, chữ thường. Mỗi hộp thoại và mỗi cột chi tiết chỉ có **một** nút chính. Nút chính **không** dùng nền `accent`.

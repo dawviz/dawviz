@@ -761,7 +761,7 @@ function Properties({ background, scene, selected, locked, name, advanced, actio
   const field = (l: WidgetLayout, k: 'x' | 'y' | 'width' | 'height', label: string, min: number, max: number) => {
     const full = i18n.t(`web.editor.${k === 'width' ? 'w' : k === 'height' ? 'h' : k}`);
     return (
-      <div className="grid grid-cols-[1.25rem_minmax(0,1fr)_1.5rem] items-center gap-1.5 text-xs text-muted">
+      <div className="grid grid-cols-[1.25rem_1.5rem_minmax(0,1fr)] reset-left items-center gap-1.5 text-xs text-muted">
         <span aria-hidden className="text-center">{label}</span>
         <NumberField label={full} value={l[k]} spec={{ min, max, step: 1, units: { pt: 1 } }} disabled={lk} onChange={(v) => set({ [k]: v })} />
         {/* ↺ về bố cục của phong cách/preset áp gần nhất; chỉ hiện khi đã đổi. */}
@@ -827,7 +827,7 @@ function Properties({ background, scene, selected, locked, name, advanced, actio
         </NumRow>
         {/* Điểm neo là khái niệm của trình dựng chuyển động: chỉ ở Nâng cao (Cơ bản xoay quanh tâm). */}
         {advanced && <>
-          <div className="grid grid-cols-[minmax(0,1fr)_auto_1.5rem] items-center gap-2 text-xs text-muted">
+          <div className="grid grid-cols-[minmax(0,1fr)_1.5rem_auto] reset-left items-center gap-2 text-xs text-muted">
             <span className="min-w-0 break-words leading-tight">{i18n.t('web.editor.anchor')}</span>
             <AnchorPicker value={l.anchor} disabled={lk} onChange={(a) => editLayouts({ [w.id]: setAnchor(l, a) })} />
             <ResetButton label={i18n.t('web.editor.anchor')} text={i18n.t('web.editor.resetAnchor')} changed={l.anchor.x !== 0.5 || l.anchor.y !== 0.5} disabled={lk}
@@ -939,10 +939,10 @@ function RotateBy({ label, disabled, onDelta }: { label: string; disabled?: bool
 
 function NumRow({ label, reset, children }: { label: string; reset?: ReactNode; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_4.5rem_1.5rem] items-center gap-2 text-xs text-muted">
+    <div className="grid grid-cols-[minmax(0,1fr)_1.5rem_4.5rem] reset-left items-center gap-2 text-xs text-muted">
       <span className="min-w-0 break-words leading-tight">{label}</span>
       <div className="min-w-0">{children}</div>
-      {reset ?? <span aria-hidden />}
+      {reset ?? <span aria-hidden className="reset-slot" />}
     </div>
   );
 }

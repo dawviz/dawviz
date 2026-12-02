@@ -187,6 +187,9 @@
   @container (max-width: 30rem) {
     .tpc-scrub { order: 9; flex-basis: 100%; }
   }
+  /* Dòng thông số: nhãn | ↺ | ô (↺ ngay trước ô, chỉ hiện khi đã đổi; ô sát mép phải, thẳng hàng với ô chọn). Nút ↺ (hoặc chỗ giữ của nó) luôn ở cột 2,
+     nhãn và ô tự rơi vào cột 1 và 3 nhờ thứ tự xếp của lưới, nên không phải sắp lại JSX từng dòng. */
+  .reset-left > .reset-slot { grid-column: 2; grid-row: 1; }
   /* Lặp bật: đảo nền + chấm nhấn 4 px ở góc (không chỉ dựa vào màu). */
   .tp-loop[aria-pressed='true'], .tp-loop[aria-pressed='true']:hover { @apply border-fg bg-fg text-page; }
   .tp-loop[aria-pressed='true']::after { content: ''; position: absolute; top: 3px; right: 3px; width: 4px; height: 4px; background: rgb(var(--accent)); }

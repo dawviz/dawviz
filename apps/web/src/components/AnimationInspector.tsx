@@ -237,10 +237,10 @@ export function AnimationInspector({ n, widget, sel, tempoMap, locked, getTime, 
 
 function Row({ label, children, reset }: { label: string; children: ReactNode; reset?: ReactNode }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,9.5rem)_1.5rem] items-center gap-2 text-xs text-muted">
+    <div className="grid grid-cols-[minmax(0,1fr)_1.5rem_minmax(0,9.5rem)] reset-left items-center gap-2 text-xs text-muted">
       <span className="min-w-0 break-words leading-tight">{label}</span>
       {children}
-      {reset ?? <span aria-hidden />}
+      {reset ?? <span aria-hidden className="reset-slot" />}
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { InspectorSection, ResetButton } from './Inspector.tsx';
 import { NumberField } from './NumberField.tsx';
 
 const PCT = { min: 0, max: 0, step: 1, units: { '%': 1 } } as const;
-const row = 'grid grid-cols-[minmax(0,1fr)_4.5rem_1.5rem] items-center gap-2 text-xs text-muted';
+const row = 'grid grid-cols-[minmax(0,1fr)_1.5rem_4.5rem] reset-left items-center gap-2 text-xs text-muted';
 const L = CAMERA_LIMITS;
 
 export function CameraSection({ n, cam, onChange }: { n: number; cam: CameraSpec | undefined; onChange(c: CameraSpec | null, key?: string): void }) {

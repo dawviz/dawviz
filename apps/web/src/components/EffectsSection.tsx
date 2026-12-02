@@ -6,7 +6,7 @@ import { canvasFilterSupported } from '../lib/canvasFilter.ts';
 import { InspectorSection, ResetButton } from './Inspector.tsx';
 import { NumberField } from './NumberField.tsx';
 
-const row = 'grid grid-cols-[minmax(0,1fr)_4.5rem_1.5rem] items-center gap-2 text-xs text-muted';
+const row = 'grid grid-cols-[minmax(0,1fr)_1.5rem_4.5rem] reset-left items-center gap-2 text-xs text-muted';
 const L = EFFECT_LIMITS;
 /** Các ô số: [khoá, hệ số hiển thị, đơn vị, khoảng kéo thường dùng]. Độ sáng/tương phản/bão hoà hiện theo %, độ mờ theo pt, màu theo độ. */
 const FIELDS: readonly [EffectNumberKey, number, string, [number, number]][] = [

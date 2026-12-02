@@ -5,7 +5,7 @@ section: "3.8 Prompt vòng 2 (dùng kèm tệp đính kèm)"
 path: "3. Bộ prompt sinh ảnh giao diện web > 3.8 Prompt vòng 2 (dùng kèm tệp đính kèm)"
 chunk: 3-8-prompt-vong-2-dung-kem-tep-dinh-kem.md
 source_lines: 180-286
-source_sha1: 681fa2fe43
+source_sha1: 0d6b3efd48
 ids: []
 ---
 ### 3.8 Prompt vòng 2 (dùng kèm tệp đính kèm)

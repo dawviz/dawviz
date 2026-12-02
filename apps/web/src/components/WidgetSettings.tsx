@@ -27,7 +27,7 @@ import { matchesQuery, queryTerms } from '../lib/settingsSearch.ts';
 import { useSettingsSearch } from './SettingsSearch.tsx';
 
 type Obj = Record<string, unknown>;
-const numRow = 'grid grid-cols-[minmax(0,1fr)_4.5rem_1.5rem] items-center gap-2 text-xs text-muted';
+const numRow = 'grid grid-cols-[minmax(0,1fr)_1.5rem_4.5rem] reset-left items-center gap-2 text-xs text-muted';
 
 /** Widget nào có mục Thiết lập. */
 export const hasWidgetSettings = hasWidgetFields;
@@ -110,7 +110,7 @@ export function WidgetSettings({ widget, advanced, disabled, reference, onProps,
           : f.lanes && !i18n.has(`${f.prefix}${o}`) ? `${laneLabel(i18n, String(o), lanes)}${lanes.some((l) => l.id === o) ? '' : ` (${i18n.t('web.glow.lane.absent')})`}`
           : i18n.t(`${f.prefix}${o}`);
         return (
-        <div key={f.path.join('.')} className="grid grid-cols-[minmax(0,1fr)_minmax(0,9.5rem)_1.5rem] items-center gap-2 text-xs text-muted">
+        <div key={f.path.join('.')} className="grid grid-cols-[minmax(0,1fr)_1.5rem_minmax(0,9.5rem)] reset-left items-center gap-2 text-xs text-muted">
           <label>{T(f.label)}</label>
           <Select value={String(v)} disabled={disabled} aria-label={label} onChange={(e) => set(f)(f.options!.find((o) => String(o) === e.target.value) ?? e.target.value)} className="py-1 pl-2" wrapClassName="min-w-0" data-testid={f.testId}>
             {opts.map((o) => <option key={o} value={o}>{optLabel(o)}</option>)}
@@ -369,7 +369,7 @@ function FontField({ label, text, value, disabled, onChange, testId, reset }: { 
   const { i18n } = useI18n();
   const assets = useAssets(), families = [...BUNDLED_FAMILIES, ...assets.list.filter((a) => a.family).map((a) => a.family!)];
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,9.5rem)_1.5rem] items-center gap-2 text-xs text-muted">
+    <div className="grid grid-cols-[minmax(0,1fr)_1.5rem_minmax(0,9.5rem)] reset-left items-center gap-2 text-xs text-muted">
       <label>{text}</label>
       <Select value={value} disabled={disabled} aria-label={label} onChange={(e) => onChange(e.target.value)} className="py-1 pl-2" wrapClassName="min-w-0" data-testid={testId ?? 'ws-font'}>
         <option value="">{i18n.t('web.ws.fontDefault')}</option>

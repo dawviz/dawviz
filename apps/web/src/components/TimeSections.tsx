@@ -24,7 +24,7 @@ export function MotionSection({ n, widgetId, value, disabled, onChange }: { n: n
           </Select>
         </label>
         {p && (
-          <div className="grid grid-cols-[minmax(0,1fr)_4.5rem_1.5rem] items-center gap-2 text-xs text-muted">
+          <div className="grid grid-cols-[minmax(0,1fr)_1.5rem_4.5rem] reset-left items-center gap-2 text-xs text-muted">
             <span>{i18n.t('web.motion.sec')}</span>
             <NumberField label={`${i18n.t(`web.motion.${k}`)}: ${i18n.t('web.motion.sec')}`} value={p.sec} spec={MOTION_SEC} range={[0, 3]} disabled={disabled} onChange={(v) => onChange({ ...cur, [k]: { ...p, sec: v } }, `${k}Sec`)} />
             <ResetButton label={i18n.t('web.motion.sec')} changed={p.sec !== DEFAULT_PHASE.sec} disabled={disabled} onReset={() => onChange({ ...cur, [k]: { ...p, sec: DEFAULT_PHASE.sec } }, `${k}Sec`)} />
@@ -46,7 +46,7 @@ export function MotionSection({ n, widgetId, value, disabled, onChange }: { n: n
         </Select>
       </label>
       {lp && (
-        <div className="grid grid-cols-[minmax(0,1fr)_4.5rem_1.5rem] items-center gap-2 text-xs text-muted">
+        <div className="grid grid-cols-[minmax(0,1fr)_1.5rem_4.5rem] reset-left items-center gap-2 text-xs text-muted">
           <span>{i18n.t('web.motion.amount')}</span>
           <NumberField label={i18n.t('web.motion.amount')} value={lp.amount} spec={{ min: 0, max: 1, step: 0.05 }} disabled={disabled} onChange={(v) => onChange({ ...cur, loop: { ...lp, amount: v } }, 'amount')} />
           <ResetButton label={i18n.t('web.motion.amount')} changed={lp.amount !== DEFAULT_LOOP.amount} disabled={disabled} onReset={() => onChange({ ...cur, loop: { ...lp, amount: DEFAULT_LOOP.amount } }, 'amount')} />
