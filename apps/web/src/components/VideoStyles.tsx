@@ -87,26 +87,25 @@ export function VideoStyles({ value, edited, onPick, thumb, presets, headerActio
   };
   const dirty = new Set(presets?.dirty ?? []);
   return (
-    <nav aria-labelledby="styles-h" className="py-3">
+    // Danh sách cuộn riêng bên trong cột (chiều cao theo chỗ còn lại), phần lối Thư viện và nút thêm/dán/chia sẻ luôn hiện ở dưới.
+    <nav aria-labelledby="styles-h" className="flex h-full min-h-0 flex-col pt-3">
       <div className="flex items-start justify-between gap-1 pb-2 pl-4 pr-2">
         <h2 id="styles-h" className="min-w-0 break-words text-[13px] font-bold uppercase leading-tight tracking-[0.08em] text-fg">{i18n.t('web.styles.title')}</h2>
         {headerAction}
       </div>
-      <ul role="radiogroup" aria-labelledby="styles-h" data-testid="video-styles" onKeyDown={radioKeys}>
+      <ul role="radiogroup" aria-labelledby="styles-h" data-testid="video-styles" onKeyDown={radioKeys} className="min-h-[9rem] flex-1 overflow-y-auto overscroll-contain border-b border-line">
         {VIDEO_STYLES.map((id) => tile(id, i18n.t(`web.style.video.${id}`), () => onPick(id), id === selected, id === selected ? edited : dirty.has(id), false))}
         {users.map((u) => tile(u.id, u.name, () => presets!.onPick(u.id), u.id === selected, u.id === selected ? edited : dirty.has(u.id), true))}
       </ul>
       {onOpenLibrary && (
-        <div className="mx-4 my-3 border-t border-line pt-3">
+        <div className="mx-4 my-3 shrink-0">
           <button type="button" onClick={onOpenLibrary} className="text-left text-sm text-fg underline underline-offset-2 hover:decoration-2" data-testid="open-library">{i18n.t('web.styles.moreInLibrary')}</button>
         </div>
       )}
       {presets && (
-        <div className="space-y-2 px-4 pt-2">
-          <button type="button" onClick={() => input.current?.click()} data-testid="preset-add" aria-label={i18n.t('web.preset.add')} title={i18n.t('web.preset.add')}
-            className="flex aspect-video w-full flex-col items-center justify-center gap-1 rounded border border-dashed border-line-strong px-2 text-center text-muted transition hover:border-line-strong hover:text-fg">
-            <Plus className="h-5 w-5" />
-            <span className="text-xs leading-tight">{i18n.t('web.preset.add')}</span>
+        <div className="shrink-0 space-y-2 px-4 pb-3">
+          <button type="button" onClick={() => input.current?.click()} data-testid="preset-add" title={i18n.t('web.preset.add')} className="btn btn-block border-dashed">
+            <Plus className="h-3.5 w-3.5 shrink-0" /><span>{i18n.t('web.preset.add')}</span>
           </button>
           <PastePreset onAdd={presets.onAddFile} />
           {presets.onShare && <SharePreset onShare={presets.onShare} defaultName={presets.shareName ?? ''} />}

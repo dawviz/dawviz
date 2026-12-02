@@ -105,7 +105,7 @@ The **Particles** widget throws out small particles whenever a note starts. Part
 
 For slow, plentiful embers: raise Particles per note and Lifetime, lower Speed. For fast sparks: raise Speed, lower Lifetime. On a light style such as Paper, pick a dark colour, because the default of "One colour" is white. Ready-made particle sets (fire, smoke, mist, snow…) are planned for a later version, so you will not have to pick the settings yourself.
 
-**Share as preset…** at the top of a Particles widget's **Settings** downloads this set of particle values as a `.dawviz-preset.zip` pack (fill it in as on the Settings page). The recipient opens it with the plus tile and gets a new Particles widget.
+**Share as preset…** at the top of a Particles widget's **Settings** downloads this set of particle values as a `.dawviz-preset.zip` pack (fill it in as on the Settings page). The recipient opens it with the **Add preset from file** button and gets a new Particles widget.
 
 ## Sheet music
 

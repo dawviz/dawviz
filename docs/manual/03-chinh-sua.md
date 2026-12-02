@@ -103,7 +103,7 @@ Widget **Hạt** phát ra các hạt nhỏ mỗi khi có nốt. Hạt chỉ ph�
 
 Muốn tàn lửa chậm và nhiều hơn: tăng Số hạt và Tuổi thọ, giảm Tốc độ. Muốn tia lửa nhanh: tăng Tốc độ, giảm Tuổi thọ. Trên nền sáng như phong cách Paper, nhớ chọn màu đậm vì mặc định của "Một màu" là trắng. Các bộ hạt dựng sẵn (lửa, khói, sương, tuyết…) sẽ có ở bản sau để bạn khỏi phải tự đặt thông số.
 
-Ô **Chia sẻ thành preset…** ở đầu mục **Thiết lập** của widget Hạt tải về bộ thông số hạt này thành một gói `.dawviz-preset.zip` (cách điền như ở trang Cài đặt). Người nhận mở gói bằng ô dấu cộng và được một widget Hạt mới.
+Ô **Chia sẻ thành preset…** ở đầu mục **Thiết lập** của widget Hạt tải về bộ thông số hạt này thành một gói `.dawviz-preset.zip` (cách điền như ở trang Cài đặt). Người nhận mở gói bằng nút **Thêm preset từ tệp** và được một widget Hạt mới.
 
 ## Bản nhạc
 
