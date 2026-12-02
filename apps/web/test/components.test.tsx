@@ -275,6 +275,12 @@ describe('TrackPanel: Track Info và ngưỡng độ sáng (T-03)', () => {
     expect(screen.queryByRole('spinbutton', { name: /^(Floor|Sàn)/ })).toBeNull();
     expect(screen.queryByTestId('brightness-now-t1')).toBeNull(); // "đều nhau": không có số độ sáng
   });
+  it('mỗi dòng track có mã vạch nốt (aria-hidden) khi có dữ liệu dự án (T-160 d)', () => {
+    const ast = { meta: { totalDurationSeconds: 4 }, tracks: [{ ...(tr as object), notes: [{ startTimeSeconds: 0.5, endTimeSeconds: 1 }] }] } as never;
+    wrap(<TrackPanel tracks={[tr as any]} config={{ t1: { ...DEFAULT_BRIGHTNESS, source: 'off' } }} overrides={{}} onChange={() => {}} onStyle={() => {}} barcodeAst={ast} layout={{ mode: 'list', columns: 'auto' }} />);
+    const strip = screen.getByTestId('track-barcode-t1');
+    expect(strip.querySelector('[data-testid="barcode"]')?.getAttribute('aria-hidden')).toBe('true');
+  });
 });
 
 import { MissingMidiPanel } from '../src/components/MissingMidiPanel.tsx';
