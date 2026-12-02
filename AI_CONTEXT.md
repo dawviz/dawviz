@@ -4,7 +4,7 @@
 
 ## 1. Dự án trong 5 dòng
 
-DAW Visualizer: trình duyệt đọc tệp dự án DAW (Ableton `.als/.alp`, Reaper `.rpp`, `.dawproject`, `.mid`, nhị phân theo schema) → **Unified AST** (tick, PPQ 960) → **Render Core** (khung hình = hàm của thời gian `t`) → Preview Canvas và xuất MP4/WebM bằng WebCodecs. Không backend. Monorepo: `packages/*` (parser, i18n, render-core, expr…), `apps/web` (React), `plugins/dawviz` (skill cho AI agent), `docs/`. Trạng thái hiện tại: M1 đóng; M2/M3/M4 đã có mã và chờ kiểm tay, 11 widget + Bản nhạc + timeline lớp/precomp + skill AI agent đã làm; bản demo công khai tại `https://dawviz.github.io/dawviz/app/` — xem [PROGRESS.md](PROGRESS.md) (§3a: việc cần kiểm tay).
+DAW Visualizer: trình duyệt đọc tệp dự án DAW (Ableton `.als/.alp`, Reaper `.rpp`, `.dawproject`, `.mid`, nhị phân theo schema) → **Unified AST** (tick, PPQ 960) → **Render Core** (khung hình = hàm của thời gian `t`) → Preview Canvas và xuất MP4/WebM bằng WebCodecs. Không backend. Monorepo: `packages/*` (parser, i18n, render-core, expr…), `apps/web` (React), `plugins/dawviz` (skill cho AI agent), `docs/`. Trạng thái hiện tại: M1 đóng; M2/M3/M4 đã có mã và chờ kiểm tay, 11 widget + Bản nhạc + timeline lớp/precomp + skill AI agent đã làm; bản 1.1 đã có giao diện Datamatics (T-160) và thẻ Thư viện (T-25, nội dung ở repo `dawviz/dawviz-community`, T-16); bản demo công khai tại `https://dawviz.github.io/dawviz/app/` (giao diện 1.0 ở `/app/1.0/`) — xem [PROGRESS.md](PROGRESS.md) (§3a: việc cần kiểm tay).
 
 ## 2. Bốn tệp lõi
 
@@ -559,7 +559,7 @@ Nguồn: `docs/COMMUNITY-CONTENT.md` · [thứ tự đọc](docs/split/COMMUNITY
 Nguồn: `docs/COMMUNITY-MODERATION.md` · [thứ tự đọc](docs/split/COMMUNITY-MODERATION/_index.md)
 
 - [Kiểm soát issue, bình luận và đóng góp (T-39) (mở đầu)](docs/split/COMMUNITY-MODERATION/kiem-soat-issue-binh-luan-va-dong-gop-t-39-mo-da.md) · 0.2k
-- [1. Các lớp phòng thủ (đã có trong repo)](docs/split/COMMUNITY-MODERATION/1-cac-lop-phong-thu-da-co-trong-repo.md) · 1.9k
+- [1. Các lớp phòng thủ (đã có trong repo)](docs/split/COMMUNITY-MODERATION/1-cac-lop-phong-thu-da-co-trong-repo.md) · 2.1k
 - [2. Khi bị tấn công dồn dập ("nút đỏ")](docs/split/COMMUNITY-MODERATION/2-khi-bi-tan-cong-don-dap-nut-do.md) · 0.9k
 - [3. Việc chỉ làm được trên giao diện GitHub (không nằm trong mã)](docs/split/COMMUNITY-MODERATION/3-viec-chi-lam-duoc-tren-giao-dien-github-khong.md) · 0.7k
 
