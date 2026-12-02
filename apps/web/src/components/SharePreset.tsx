@@ -16,7 +16,7 @@ export function SharePreset({ onShare, defaultName, kind }: { onShare(info: Pres
   const [name, setName] = useState(defaultName), [author, setAuthor] = useState(() => { try { return localStorage.getItem(AUTHOR_KEY) ?? ''; } catch { return ''; } });
   const [license, setLicense] = useState('CC-BY-4.0'), [description, setDescription] = useState(''), [preview, setPreview] = useState(true);
   const field = 'field w-full text-xs';
-  if (!open) return <button type="button" className="btn-ghost w-full border border-control" onClick={() => { setName(defaultName); setErr(null); setOpen(true); }} data-testid={tid('preset-share')}>{i18n.t('web.share.open')}</button>;
+  if (!open) return <button type="button" className="btn w-full justify-center" onClick={() => { setName(defaultName); setErr(null); setOpen(true); }} data-testid={tid('preset-share')}>{i18n.t('web.share.open')}</button>;
   const submit = async () => {
     if (!name.trim() || !author.trim()) { setErr('missing'); return; }
     setBusy(true); setErr(null);
@@ -25,8 +25,8 @@ export function SharePreset({ onShare, defaultName, kind }: { onShare(info: Pres
     finally { setBusy(false); }
   };
   return (
-    <form className="space-y-2 rounded border border-line p-2" onSubmit={(e) => { e.preventDefault(); void submit(); }} aria-label={i18n.t('web.share.title')} data-testid={tid('preset-share-form')}>
-      <p className="text-xs font-medium text-fg">{i18n.t('web.share.title')}</p>
+    <form className="space-y-2 border border-line-strong bg-page p-2" onSubmit={(e) => { e.preventDefault(); void submit(); }} aria-label={i18n.t('web.share.title')} data-testid={tid('preset-share-form')}>
+      <p className="text-xs font-bold uppercase tracking-[0.08em] text-fg">{i18n.t('web.share.title')}</p>
       <label className="block space-y-0.5 text-xs text-muted">{i18n.t('web.share.name')}<input className={field} value={name} maxLength={60} required onChange={(e) => setName(e.target.value)} data-testid={tid('share-name')} /></label>
       <label className="block space-y-0.5 text-xs text-muted">{i18n.t('web.share.author')}<input className={field} value={author} maxLength={60} required onChange={(e) => setAuthor(e.target.value)} data-testid={tid('share-author')} /></label>
       <label className="block space-y-0.5 text-xs text-muted">{i18n.t('web.share.license')}
@@ -36,8 +36,8 @@ export function SharePreset({ onShare, defaultName, kind }: { onShare(info: Pres
       <label className="flex items-start gap-2 text-xs text-fg" title={i18n.t('web.share.previewHint')}><input type="checkbox" className="mt-0.5" checked={preview} onChange={(e) => setPreview(e.target.checked)} data-testid={tid('share-preview')} /><span>{i18n.t('web.share.preview')}</span></label>
       {err && <p role="alert" className="text-xs text-danger" data-testid={tid('share-error')}>{err === 'missing' ? i18n.t('web.share.missing') : i18n.t(`errors.${err}`)}</p>}
       <div className="flex flex-wrap gap-2">
-        <button type="submit" className="btn-ghost flex-1 border border-control" disabled={busy} title=".dawviz-preset.zip" data-testid={tid('share-download')}>{i18n.t('web.share.download')}</button>
-        <button type="button" className="btn-ghost" onClick={() => setOpen(false)}>{i18n.t('web.share.cancel')}</button>
+        <button type="submit" className="btn btn-primary flex-1 justify-center" disabled={busy} title=".dawviz-preset.zip" data-testid={tid('share-download')}>{i18n.t('web.share.download')}</button>
+        <button type="button" className="btn" onClick={() => setOpen(false)}>{i18n.t('web.share.cancel')}</button>
       </div>
     </form>
   );
