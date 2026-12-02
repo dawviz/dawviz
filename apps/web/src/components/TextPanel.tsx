@@ -23,8 +23,8 @@ import { More } from './Icons.tsx';
 /** Độ đậm chọn được ở mục Chữ: đúng các mặt phông đóng gói (Mảnh, Thường, Đậm). */
 const TEXT_WEIGHTS = [300, 400, 700] as const;
 
-const row = 'grid grid-cols-[minmax(0,1fr)_minmax(0,9.5rem)_1.5rem] items-center gap-2 text-xs text-muted';
-const numRow = 'grid grid-cols-[minmax(0,1fr)_4.5rem_1.5rem] items-center gap-2 text-xs text-muted';
+const row = 'grid grid-cols-[minmax(0,1fr)_1.5rem_minmax(0,9.5rem)] reset-left items-center gap-2 text-xs text-muted';
+const numRow = 'grid grid-cols-[minmax(0,1fr)_1.5rem_4.5rem] reset-left items-center gap-2 text-xs text-muted';
 const btn = 'btn-ghost border border-line px-2 py-1 text-xs';
 const FAMILIES = [...new Set(BUNDLED_FONTS.map((f) => f.family))];
 const LOAD_FONT = '\u0000load-font';
@@ -110,7 +110,7 @@ export function TextPanel({ widget, styles, advanced, disabled, onRef, onStyles,
           <Select value={slot.field} onChange={(e) => setPick(e.target.value)} className="py-1 pl-2" wrapClassName="min-w-0" data-testid="text-slot">
             {slots.map((s) => <option key={s.field} value={s.field}>{label(s.field)}{overrideCount(props[s.field] as TextRef) ? ' •' : ''}</option>)}
           </Select>
-          <span aria-hidden />
+          <span aria-hidden className="reset-slot" />
         </label>
       )}
       {!slot.parent && (
@@ -351,7 +351,7 @@ function StyleBar(p: StyleBarProps) {
           </Select>
           {n > 0 && <span role="img" aria-label={modified} title={modified} className="shrink-0 text-sm leading-none text-fg" data-testid="text-style-modified">•</span>}
         </span>
-        <button ref={trigger} type="button" className="tog" disabled={p.disabled} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined}
+        <button ref={trigger} type="button" className="reset-slot tog" disabled={p.disabled} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined}
           aria-label={i18n.t('web.text.styleMenu')} title={i18n.t('web.text.styleMenu')} data-testid="text-style-menu"
           onClick={() => { if (open) close(); else { setView('main'); setOpen(true); } }}
           onKeyDown={(e) => { if (e.key === 'ArrowDown' && !open) { e.preventDefault(); setView('main'); setOpen(true); } }}>

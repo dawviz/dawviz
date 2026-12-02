@@ -94,7 +94,7 @@ export function DeviceLatency({ prefs, onChange, makeCalibration = () => createC
       </div>
 
       {active && (
-        <div className="grid grid-cols-[minmax(0,1fr)_6rem_1.5rem] items-center gap-x-3 gap-y-2 text-xs text-muted" data-testid="device-edit">
+        <div className="grid grid-cols-[minmax(0,1fr)_1.5rem_6rem] items-center gap-x-3 gap-y-2 text-xs text-muted" data-testid="device-edit">
           <span>{i18n.t('web.latency.name')}</span>
           <span aria-hidden className="col-span-2" />
           <input type="text" aria-label={i18n.t('web.latency.name')} defaultValue={active.name} key={active.id + active.name} maxLength={MAX_PROFILE_NAME} data-testid="device-name"
@@ -102,9 +102,9 @@ export function DeviceLatency({ prefs, onChange, makeCalibration = () => createC
             onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }}
             className="col-span-3 w-full min-w-0 rounded border border-control bg-raised px-2 py-1 text-sm text-fg" />
           <span>{i18n.t('web.latency.offset')}</span>
+          <ResetButton label={i18n.t('web.latency.offset')} changed={active.offsetMs !== 0} onReset={() => onChange(updateProfile(prefs, active.id, { offsetMs: 0 }))} />
           <NumberField label={i18n.t('web.latency.offset')} value={active.offsetMs} spec={{ min: -DEVICE_OFFSET_LIMIT_MS, max: DEVICE_OFFSET_LIMIT_MS, step: 1, units: { ms: 1 } }} range={[-200, 200]}
             onChange={(v) => onChange(updateProfile(prefs, active.id, { offsetMs: v }))} />
-          <ResetButton label={i18n.t('web.latency.offset')} changed={active.offsetMs !== 0} onReset={() => onChange(updateProfile(prefs, active.id, { offsetMs: 0 }))} />
         </div>
       )}
 

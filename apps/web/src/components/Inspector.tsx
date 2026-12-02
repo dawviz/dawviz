@@ -86,9 +86,9 @@ export function ResetButton({ label, changed, disabled, onReset, text }: { label
     row.addEventListener('click', h, true); // pha bắt: chạy trước việc nhãn bật/tắt ô tick
     return () => row.removeEventListener('click', h, true);
   }, []);
-  if (!changed) return <span ref={el} aria-hidden className="block h-6 w-6 shrink-0" />;
+  if (!changed) return <span ref={el} aria-hidden className="reset-slot block h-6 w-6 shrink-0" />;
   return (
-    <button ref={el as React.RefObject<HTMLButtonElement>} type="button" className="tog shrink-0" disabled={disabled} aria-label={name} title={`${name} (${i18n.t('web.reset.altHint', { key: altName() })})`} onClick={onReset} data-testid="reset">
+    <button ref={el as React.RefObject<HTMLButtonElement>} type="button" className="reset-slot tog shrink-0" disabled={disabled} aria-label={name} title={`${name} (${i18n.t('web.reset.altHint', { key: altName() })})`} onClick={onReset} data-testid="reset">
       <RotateReset className="h-3.5 w-3.5" />
     </button>
   );

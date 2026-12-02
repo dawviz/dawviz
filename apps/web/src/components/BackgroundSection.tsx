@@ -16,7 +16,7 @@ export function BackgroundSection({ n, state, spec, onPick, onRemove, onSpec }: 
   const input = useRef<HTMLInputElement>(null);
   const s = spec ?? DEFAULT_BACKGROUND;
   const num = (k: 'opacity' | 'dim', label: string) => (
-    <div className="grid grid-cols-[minmax(0,1fr)_4.5rem_1.5rem] items-center gap-2 text-xs text-muted">
+    <div className="grid grid-cols-[minmax(0,1fr)_1.5rem_4.5rem] reset-left items-center gap-2 text-xs text-muted">
       <span>{label}</span>
       <NumberField label={label} value={Math.round(s[k] * 100)} spec={{ min: 0, max: 100, step: 1, units: { '%': 1 } }} range={[0, 100]} onChange={(v) => onSpec({ [k]: v / 100 })} />
       <ResetButton label={label} changed={s[k] !== DEFAULT_BACKGROUND[k]} onReset={() => onSpec({ [k]: DEFAULT_BACKGROUND[k] })} />

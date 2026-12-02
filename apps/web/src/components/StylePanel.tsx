@@ -16,7 +16,7 @@ const MODES: ColorMode[] = ['track', 'custom', 'pitch', 'velocity'];
 /** Trường chỉ có ở Nâng cao (REQ-UI-13). Dùng để biết phần nâng cao đang khác mặc định hay không. */
 export const ADVANCED_STYLE_KEYS: readonly (keyof NoteStyle)[] = ['inactiveOpacity', 'glowRadius', 'borderWidth', 'bounceAmount', 'bounceMs', 'glowActiveOnly', 'glowMin', 'glowMax', 'glowInvert', 'glowRelease', 'glowLane', 'glowPanMode'];
 // Cùng lưới với dòng số (SliderField): nhãn | điều khiển | ô ↺, để cột ↺ thẳng hàng ở mọi dòng.
-const row = 'grid grid-cols-[minmax(0,1fr)_minmax(0,9.5rem)_1.5rem] items-center gap-2 text-xs text-muted';
+const row = 'grid grid-cols-[minmax(0,1fr)_1.5rem_minmax(0,9.5rem)] reset-left items-center gap-2 text-xs text-muted';
 
 /** `lanes`: tên lane automation có trong dự án đang mở (cho nguồn phát sáng "automation").
  *  `playhead`: vị trí vạch phát (0..1) và hàm đổi; bàn phím bật thì cả hai ô vạch phát bị ẩn (T-71).
@@ -37,7 +37,7 @@ export function StylePanel({ style, keyboard, onStyle, onKeyboard, lanes = [], l
             {matchNotePreset(b) === 'custom' && <option value="custom">{i18n.t('web.style.preset.custom')}</option>}
             {notePresets.map((id) => <option key={id} value={id}>{i18n.t(`web.style.preset.${id}`)}</option>)}
           </Select>
-          <span aria-hidden />
+          <span aria-hidden className="reset-slot" />
         </label>
       )}
       <label className={row}>
