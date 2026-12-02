@@ -18,6 +18,7 @@ import { Select } from './Select.tsx';
 import { ChevronRight, Eye, EyeOff, Grip } from './Icons.tsx';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { usePlayback, type Playback } from '../lib/playback.ts';
+import { Barcode, PlayingBarcode, type BarcodeProps } from './Barcode.tsx';
 import { radioKeys, radioTab } from '../lib/a11y.ts';
 import { clickIsKeyboard, startPaintDrag } from '../lib/paintDrag.ts';
 
@@ -48,6 +49,8 @@ interface Props {
   onChange(id: string, patch: Partial<BrightnessConfig>): void; onStyle(id: string, patch: Partial<NoteStyle> | null): void;
   /** Thời điểm cố định (test); khi có `playback` thì độ sáng hiện tại theo dõi đồng hồ phát. */
   t?: number; playback?: Playback; tempoMap?: TempoPoint[]; layout?: TrackLayout;
+  /** Có thì mỗi dòng track có mã vạch nốt riêng (Datamatics, T-160 d); mở chi tiết một track thì mã vạch các track khác mờ đi. */
+  barcodeAst?: BarcodeProps['ast'];
   advanced?: boolean; view?: TrackView;
   onToggleHidden?(id: string): void; onToggleSolo?(id: string): void;
   /** Hàng đầu: bật/tắt mắt mọi track (hiện hết trước), bỏ mọi solo. */
@@ -285,6 +288,11 @@ function TrackGrid(p: Props & { columns: number | 'auto' }) {
               {/* Dải màu track ở mép trên: nhận ra track bằng màu như trong DAW, không chỉ bằng chấm nhỏ. */}
               <span aria-hidden className="absolute inset-x-0 top-0 h-[3px]" style={{ background: p.overrides[tr.id]?.customColor ?? tr.color }} />
               <TrackHeader tr={tr} i={i} p={p} focusRef={ref} />
+              {p.barcodeAst && (
+                <div className="mt-1.5" data-testid={`track-barcode-${tr.id}`}>
+                  {p.playback ? <PlayingBarcode ast={p.barcodeAst} trackId={tr.id} playback={p.playback} height={8} /> : <Barcode ast={p.barcodeAst} trackId={tr.id} height={8} />}
+                </div>
+              )}
               <details className="mt-2 border-t border-line pt-2" data-testid={`track-details-${tr.id}`}>
                 <summary className="disclosure text-xs" data-track-focus aria-label={`${i18n.t('web.track.details')}: ${tr.name}`} onKeyDown={(e) => arrowNav(e, ref.current)}>{i18n.t('web.track.details')}</summary>
                 <div className="mt-2"><TrackBody tr={tr} p={p} /></div>
@@ -299,7 +307,7 @@ function TrackGrid(p: Props & { columns: number | 'auto' }) {
 
 /** Số dòng track thấy được trước khi cuộn riêng, và chiều cao một dòng (rem, khớp `py-1` + nút 24 px + kẻ 1 px). */
 const LIST_ROWS = 6;
-const LIST_ROW_REM = 2.0625;
+const LIST_ROW_REM = 2.9375; // dòng 33 px + mã vạch 8 px + lề dưới 6 px
 
 function TrackList(p: Props) {
   const { i18n } = useI18n();
@@ -355,6 +363,12 @@ function TrackList(p: Props) {
               <div className={`flex items-center px-3 py-1 ${isOpen ? '' : 'hover:bg-raised'}`}>
                 <TrackHeader tr={tr} i={i} p={p} expanded={isOpen} onExpand={() => toggle(tr.id)} focusRef={ref} />
               </div>
+              {p.barcodeAst && (
+                <div className="px-3 pb-1.5" data-testid={`track-barcode-${tr.id}`}>
+                  {p.playback ? <PlayingBarcode ast={p.barcodeAst} trackId={tr.id} playback={p.playback} height={8} dim={open.size > 0 && !isOpen} />
+                    : <Barcode ast={p.barcodeAst} trackId={tr.id} height={8} dim={open.size > 0 && !isOpen} />}
+                </div>
+              )}
               <AnimatePresence initial={false} onExitComplete={() => { if (revealAfterClose.current === tr.id) { revealAfterClose.current = null; reveal(tr.id); window.setTimeout(() => reveal(tr.id), 350); /* sau khi các dòng bên dưới xếp lại xong */ } }}>
                 {isOpen && (
                   <motion.div key="body" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.18 }} onAnimationComplete={() => reveal(tr.id)}

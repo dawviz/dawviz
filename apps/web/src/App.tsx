@@ -795,7 +795,7 @@ export function App() {
     [loaded, ordered, view, style.tracks, onMove, onToggleHidden, onToggleSolo, onPaint, onToggleAllHidden, onClearSolo, onSetTrackLock, onLockAllTracks, patchTrackStyle]);
   const trackProps = loaded && {
     tracks: ordered, config: brightness, overrides: style.tracks, onChange: patchBrightness, onStyle: patchTrackStyle,
-    playback, tempoMap: loaded.ast.tempoMap, layout: trackLayout, advanced: showAdv('tracks'), view,
+    playback, tempoMap: loaded.ast.tempoMap, layout: trackLayout, advanced: showAdv('tracks'), view, barcodeAst: loaded.ast,
     onToggleHidden, onToggleSolo, onMove, onToggleAllHidden, onClearSolo, onPaint, gesture, locked: trackLocks,
   };
   const tempoSource = (loaded?.ast.meta.tempoSource ?? 'file');

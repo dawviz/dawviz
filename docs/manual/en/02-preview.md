@@ -72,6 +72,7 @@ For each track:
 - **Eye:** hide or show the track in the video.
 - **S (solo):** only soloed tracks are shown.
 - The top row controls all tracks: the eye hides or shows them all, S clears every solo.
+- Under each track name is a strip of thin bars: that track's notes across the whole song, with the played part in the accent colour. It shows at a glance which track plays where. When you open one track's details, the other tracks' strips fade.
 - **Quick hide or solo:** press and hold an eye (or S) and drag up or down over other tracks; every track you pass gets the same state as the first one you pressed. The whole drag is one undo step.
 - **Reorder** (Basic and Advanced): drag the six-dot handle, or select a row and press Alt+Up / Alt+Down. When notes overlap, the higher track is drawn on top.
 
