@@ -73,11 +73,11 @@
         "locales/en.json#web.comp.styleApplied",
         "locales/en.json#web.preset.paste"
       ],
-      "uiHash": "e5dbdcb7297b",
-      "viHash": "567f74470c17",
-      "enHash": "e916cdfd1262",
+      "uiHash": "1b64f163ec8c",
+      "viHash": "c926785fba42",
+      "enHash": "43450a58ca58",
       "coverHashes": {
-        "apps/web/src/components/Transport.tsx": "0a981234a2e5",
+        "apps/web/src/components/Transport.tsx": "bd9e10b72fb4",
         "apps/web/src/components/VideoStyles.tsx": "935a39f849b2",
         "apps/web/src/components/AudioPanel.tsx": "11547f9d52e7",
         "apps/web/src/components/TrackPanel.tsx": "07fe98cd1534",
@@ -141,11 +141,11 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "9a6b2946b48a",
-      "viHash": "09adcb0ca153",
-      "enHash": "9cc48514875f",
+      "uiHash": "7ef2a2efd863",
+      "viHash": "138a04f67346",
+      "enHash": "02f35754fea1",
       "coverHashes": {
-        "apps/web/src/components/Editor.tsx": "c41e621c3997",
+        "apps/web/src/components/Editor.tsx": "239f53385413",
         "apps/web/src/components/EditorOverlay.tsx": "6637611f3304",
         "apps/web/src/components/StylePanel.tsx": "55d0edc82a8d",
         "locales/en.json#web.editor.": "be9a5adb13f9",
@@ -166,7 +166,7 @@
         "locales/en.json#web.bg.": "ddb0f8fad7f2",
         "locales/en.json#web.page.": "f8c609802e31",
         "apps/web/src/components/Splitter.tsx": "7ae82f8548cb",
-        "apps/web/src/components/TimelinePanel.tsx": "c7b5324b3a9f",
+        "apps/web/src/components/TimelinePanel.tsx": "5a43da8f5837",
         "apps/web/src/lib/panelLayout.ts": "c03aa538ef07",
         "locales/en.json#web.panel.": "b0c8bed5d17f",
         "locales/en.json#web.section.": "8001c069c069",
@@ -177,7 +177,7 @@
         "packages/render-core/src/image.ts": "314b9694a52b",
         "apps/web/src/lib/sessionAssets.ts": "4b7d4b364be5",
         "locales/en.json#web.asset.": "dffd9c37b639",
-        "apps/web/src/components/LayerTimeline.tsx": "224d7eda3a1f",
+        "apps/web/src/components/LayerTimeline.tsx": "ce4f728ec63d",
         "apps/web/src/lib/layerTimeline.ts": "d310694f5b96",
         "locales/en.json#web.layers.": "d711f83ad5d4",
         "locales/en.json#web.comp.": "e1706abf8437",
@@ -242,7 +242,7 @@
         "apps/web/src/components/LayerTimeline.tsx",
         "apps/web/src/components/DrawLayer.tsx"
       ],
-      "uiHash": "5405b38769e2",
+      "uiHash": "1595f7285889",
       "viHash": "6a77e5d9e89c",
       "enHash": "3c76fe09c67d",
       "coverHashes": {
@@ -250,10 +250,10 @@
         "apps/web/src/lib/undoKeys.ts": "07c2c99f5cf4",
         "apps/web/src/components/EditorOverlay.tsx": "6637611f3304",
         "apps/web/src/lib/numberInput.ts": "8e27c53523c3",
-        "apps/web/src/components/Editor.tsx": "c41e621c3997",
+        "apps/web/src/components/Editor.tsx": "239f53385413",
         "apps/web/src/components/KeyframeTimeline.tsx": "82277bf7d57f",
         "apps/web/src/components/Splitter.tsx": "7ae82f8548cb",
-        "apps/web/src/components/LayerTimeline.tsx": "224d7eda3a1f",
+        "apps/web/src/components/LayerTimeline.tsx": "ce4f728ec63d",
         "apps/web/src/components/DrawLayer.tsx": "4ca8619f33e8"
       }
     },
@@ -361,7 +361,7 @@
         "apps/web/src/lib/animateFields.ts",
         "packages/render-core/src/parenting.ts"
       ],
-      "uiHash": "447375696647",
+      "uiHash": "ff556371f0bd",
       "viHash": "70492790ccb9",
       "enHash": "a666a424589f",
       "coverHashes": {
@@ -385,7 +385,7 @@
         "apps/web/src/components/LiveLayout.tsx": "bbb99682cb91",
         "apps/web/src/components/GraphEditor.tsx": "0efc14a3516c",
         "apps/web/src/lib/graphEditor.ts": "2013ea7d804d",
-        "apps/web/src/components/TimelinePanel.tsx": "c7b5324b3a9f",
+        "apps/web/src/components/TimelinePanel.tsx": "5a43da8f5837",
         "locales/en.json#web.graph.": "d68685280d49",
         "apps/web/src/components/DiscreteValue.tsx": "df1fbdcba939",
         "apps/web/src/lib/animateFields.ts": "7f6390ffb921",

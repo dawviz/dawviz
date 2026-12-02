@@ -7,6 +7,7 @@
 // Bàn phím (khi timeline có focus): Ctrl+K tách lớp tại vạch phát, Ctrl+G gom thành precomp, [ / ] đưa đầu/cuối thanh tới vạch phát,
 // Alt+[ / Alt+] cắt đầu/cuối tại vạch phát, Alt+←/→ dời 1/30 s (thêm Shift: 1 s), ↑/↓ chọn lớp trên/dưới, Enter mở. Phép thuần ở lib/layerTimeline.ts.
 import { memo, useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
+import { Barcode } from './Barcode.tsx';
 import { MAX_PHASES, MAX_PHASE_NAME, compOf, isKeyAnim, type ChordSeg, type NoteStyle, type Phase, type ProjectTrack, type SceneDocument, type TempoPoint, type TrackIndex, type TrackRange, type WidgetSpec } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { Playback } from '../lib/playback.ts';
@@ -134,6 +135,10 @@ export function LayerTimeline(props: LayerTimelineProps) {
     const idx = new Map(music.tracks.map((ti) => [ti.track.id, ti]));
     return trackEdit.tracks.map((t) => ({ id: t.id, name: t.name, color: trackEdit.overrides[t.id]?.customColor ?? t.color, ti: idx.get(t.id), shown: isShown(t.id, trackEdit.view) }));
   }, [music, trackEdit]);
+  const musicAst = useMemo(() => ({ meta: { totalDurationSeconds: duration }, tracks: (music?.tracks ?? []).map((ti) => ti.track) }), [music, duration]);
+  const hiddenIds = trackRows.filter((r) => !r.shown).map((r) => r.id);
+  const musicShownKey = hiddenIds.join('|');
+  const musicShown = useMemo(() => { const h = new Set(musicShownKey ? musicShownKey.split('|') : []); return (id: string) => !h.has(id); }, [musicShownKey]);
   const musicRows = music ? 1 + (trackEdit ? 1 : 0) + trackRows.length : 0; // hợp âm + (hàng Tất cả track) + mỗi track một làn
   const allRow = musicOpen && !!trackEdit;
   const tHidden = trackEdit ? trackRows.filter((r) => trackEdit.view.hidden.has(r.id)).length : 0, tLocked = props.trackLocks ? trackRows.filter((r) => props.trackLocks!.has(r.id)).length : 0;
@@ -605,7 +610,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
                   return (
                     <li key={w.id} data-layer={w.id} data-locked={lk || undefined} {...rowDrag(i)}
                       className={`group relative flex items-center gap-1 border-b border-r border-line/70 pl-1 pr-1 ${on ? 'bg-raised' : 'hover:bg-raised'}`} style={{ height: rowH }}>
-                      {on && <span aria-hidden className="absolute inset-y-0 left-0 w-0.5 bg-accent" />}
+                      {on && <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-accent" />}
                       {drop?.i === i && <span aria-hidden className={`pointer-events-none absolute inset-x-1 h-0.5 bg-focus ${drop.after ? '-bottom-px' : '-top-px'}`} data-testid="layer-drop" />}
                       {lk ? <span aria-hidden className="w-4 shrink-0" />
                         : <span draggable aria-hidden className="grid h-6 w-4 shrink-0 cursor-grab place-items-center text-faint hover:text-fg active:cursor-grabbing" data-testid="layer-grip" title={i18n.t('web.editor.layerDrag', { name: name(w.id) })}
@@ -621,7 +626,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
                             requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-layer="${CSS.escape(w.id)}"] button[aria-pressed]`)?.focus());
                           }}
                           onClick={(e) => { if (dragged.current) return; onSelect(e.shiftKey || e.metaKey || e.ctrlKey ? (on ? selected.filter((x) => x !== w.id) : [...selected, w.id]) : [w.id]); }}
-                          className={`flex min-h-[var(--hit)] min-w-0 flex-1 items-center py-1 text-left text-sm transition ${on ? 'font-medium text-fg' : 'text-muted hover:text-fg'}`}>
+                          className={`flex min-h-[var(--hit)] min-w-0 flex-1 items-center py-1 text-left text-sm ${on ? 'font-bold text-fg' : 'text-muted hover:text-fg'}`}>
                           <span className={`truncate ${w.visible ? '' : 'line-through decoration-faint'}`}>{name(w.id)}</span>
                         </button>
                       )}
@@ -678,7 +683,14 @@ export function LayerTimeline(props: LayerTimelineProps) {
                   );
                 })}
               </div>
-              {music && <div aria-hidden className="absolute inset-x-0 border-b border-line bg-page/40" style={{ top: ROW_H, height: ROW_H }} />}
+              {music && (
+                <div aria-hidden className="absolute inset-x-0 border-b border-line bg-page/40" style={{ top: ROW_H, height: ROW_H }}>
+                  {/* Mã vạch nốt của cả bài trong làn Nhạc (Datamatics, UI-DIRECTION 8.5): chỉ track đang hiện. */}
+                  <div className="absolute inset-y-1" style={{ left: PAD, width: duration * pps }} data-testid="music-barcode">
+                    <Barcode ast={musicAst} shown={musicShown} shownKey={musicShownKey} height={ROW_H - 8} />
+                  </div>
+                </div>
+              )}
               {music && musicOpen && <MusicLanes chords={music.chords} rows={trackRows} pps={pps} left={view.left} width={Math.max(0, view.w - tree)} top={2 * ROW_H} duration={duration} skip={allRow ? 1 : 0} />}
               {layers.map((w, i) => (
                 <div key={w.id} className={`absolute inset-x-0 border-b border-line/70 ${sel.has(w.id) ? 'bg-raised/60' : ''}`} style={{ top: head + i * rowH, height: rowH }} data-lane={w.id}>
