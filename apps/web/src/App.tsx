@@ -947,7 +947,7 @@ export function App() {
         </div>
       )}
       <div ref={scrollerRef} className={`relative min-h-0 min-w-0 overflow-y-auto bg-tray p-3 max-lg:order-1 max-lg:h-[75svh] lg:p-6 ${loaded ? 'lg:col-start-2' : ''}`}>
-        <div className={`space-y-4 ${loaded ? '' : 'mx-auto max-w-2xl pt-10'}`}>
+        <div className={`space-y-4 ${loaded ? '' : 'mx-auto max-w-[740px] pt-10'}`}>
           {midi && midiLevel && <MissingMidiPanel info={midi} level={midiLevel} busy={busy} onAdd={addMidi} />}
           {needsSchema && source && <SchemaPanel schemas={schemas} busy={busy} onAdd={(schema) => reparse({ schemas: [...schemas, { name: String((schema as { name?: unknown; id?: unknown }).name ?? (schema as { id?: unknown }).id ?? 'schema').slice(0, 60), schema }] })} onRemove={(i) => reparse({ schemas: schemas.filter((_, k) => k !== i) })} />}
           {!loaded && <FileDrop proof={ui.proofFrame} onPick={onPick} busy={busy} slim={!!(midi && midiLevel)} onSample={onSample} />}
@@ -1112,10 +1112,10 @@ function TopBar({ tab, onTab, fileName, onExport, mode, onMode, file, theme, his
   };
   return (
     <header className="flex min-h-12 shrink-0 flex-wrap items-stretch gap-x-4 border-b border-line bg-page px-4">
-      <h1 className="flex shrink-0 items-center text-[13px] font-bold uppercase leading-none tracking-[0.08em] text-fg">{i18n.t('web.title')}</h1>
+      <h1 className="flex h-12 shrink-0 items-center text-[13px] font-bold uppercase leading-none tracking-[0.08em] text-fg">{i18n.t('web.title')}</h1>
       {fileName && <span className="hidden min-w-0 max-w-[16rem] items-center self-center truncate border-l border-line pl-4 text-sm text-muted md:block" title={fileName}>{fileName}</span>}
       {/* Chỉ các thẻ nằm trong tablist (ARIA: tablist chỉ chứa tab). */}
-      <div className="flex items-stretch" role="tablist" aria-label={i18n.t('web.tabs')}>
+      <div className="flex h-12 items-stretch" role="tablist" aria-label={i18n.t('web.tabs')}>
         {TABS.map((t) => (
           <button key={t} id={`tab-${t}`} type="button" role="tab" aria-selected={tab === t} aria-controls={`panel-${t}`} tabIndex={tab === t ? 0 : -1}
             onClick={() => onTab(t)} onKeyDown={onKey}
