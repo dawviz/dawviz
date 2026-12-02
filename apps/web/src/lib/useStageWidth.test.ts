@@ -21,6 +21,11 @@ test('chỉ thu nhỏ, không phóng to; không nhỏ hơn mức tối thiểu',
   assert.equal(fitStageWidth({ availW: 100, availH: 100, aspect: 1, chrome: 100, extra: 0 }), STAGE_MIN_WIDTH);
 });
 
+test('thẻ Chỉnh sửa (wrap: false): thanh phát không theo bề rộng khung nên khung hẹp không bị chừa hàng thêm', () => {
+  const o = { availW: 2000, availH: 900, aspect: 9 / 16, chrome: 100, extra: 0 };
+  assert.equal(fitStageWidth({ ...o, wrap: false }), Math.floor((900 - 100) * (9 / 16)));
+});
+
 test('ngưỡng px khớp container query của thanh phát trong index.css (rem × 16 + 2 px)', () => {
   const css = readFileSync(new URL('../index.css', import.meta.url), 'utf8');
   const q = [...css.matchAll(/@container \(max-width: ([\d.]+)rem\)\s*\{([^@]*)/g)].map(([, r, body]) => ({ px: Number(r) * 16 + 2, body }));

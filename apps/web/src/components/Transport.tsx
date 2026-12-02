@@ -72,17 +72,19 @@ export function Transport({ playback, duration, wave, offsetMs = 0, ast, compact
   if (compact) {
     const ib = 'grid h-7 w-7 shrink-0 place-items-center text-muted hover:text-fg';
     return (
-      <div className="flex h-10 items-center gap-2 px-2" data-testid="transport">
+      <div className="tpc" data-testid="transport">
+      <div className="tpc-in">
         <button type="button" className={ib} onClick={() => playback.seek(0)} aria-label={i18n.t('web.toStart')} aria-keyshortcuts="Home" title={hint(i18n.t('web.toStart'), 'web.key.home')}><ToStart /></button>
         <button type="button" className={ib} onClick={() => stepBar(-1)} aria-label={backLabel} title={backLabel}><Back /></button>
         <button type="button" onClick={() => playback.toggle()} aria-label={label} aria-keyshortcuts="Space" title={hint(label, 'web.key.space')}
           className="grid h-7 w-8 shrink-0 place-items-center border border-fg bg-fg text-page" data-testid="play">{playing ? <Pause /> : <Play />}</button>
         <button type="button" className={ib} onClick={() => stepBar(1)} aria-label={fwdLabel} title={fwdLabel}><Forward /></button>
         <ClockField t={t} duration={duration} playing={playing} label={i18n.t('web.seekTo')} onSeek={(v) => playback.seek(v)} />
-        <div className="min-w-[4rem] flex-1">{scrub('h-6', 20, 2, false)}</div>
+        <div className="tpc-scrub min-w-[4rem] flex-1">{scrub('h-6', 20, 2, false)}</div>
         <span className="shrink-0 whitespace-nowrap text-sm tabular-nums text-muted" data-testid="transport-duration">{formatClock(duration)}</span>
         <button type="button" className={`${ib} tp-loop relative`} aria-pressed={looping} aria-label={i18n.t('web.loop')} title={loopLabel}
           onClick={() => playback.setLoop(looping ? null : 'all')} data-testid="loop"><Repeat /></button>
+      </div>
       </div>
     );
   }

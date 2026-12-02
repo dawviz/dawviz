@@ -1035,7 +1035,8 @@ export function App() {
 
   return (
     <SettingsSearchContext.Provider value={searchCtx}><GestureContext.Provider value={gesture}><NotationStatusContext.Provider value={notation}><AssetsContext.Provider value={assetsApi}><MotionConfig reducedMotion="user"><LayoutGroup>
-    <div className="flex h-screen min-h-0 flex-col">
+    {/* Phóng to mạnh (khung nhìn rất nhỏ): giữ tối thiểu 36 rem × 40 rem và để trang tự cuộn, thay vì ép vùng làm việc còn 0 px. */}
+    <div className="flex h-screen min-h-[36rem] min-w-[40rem] flex-col">
       <DeviceNotice />
       {agent && <div role="status" className="shrink-0 border-b border-guide/60 bg-guide/10 px-4 py-1 text-xs text-fg" data-testid="agent-banner">{i18n.t('web.agent.banner')}</div>}
       <TopBar tab={tab} onTab={setTab} fileName={loaded?.name} onExport={derived && renderAst ? () => setExporting(true) : undefined} mode={ui.mode} onMode={(mode) => setUi((u) => ({ ...u, mode, modeChosen: true }))}
