@@ -481,7 +481,7 @@ Nguồn: thế giới `ikeda-datamatics` của thư viện impeccable (nghệ th
 
 **Nét riêng: mã vạch nốt.** Hoạt động nốt của dự án vẽ thành vạch dọc 1 px với mật độ theo nốt: dưới mỗi dòng track, trong làn Nhạc của timeline, trên thanh tua (kèm đường sin mảnh) và làm "dấu vân tay" của preset trong Thư viện. Phần đã phát (bên trái vạch phát) dùng màu nhấn. Chọn một track hay một làn thì mã vạch và số của nó nổi lên, phần còn lại lùi thành vạch mờ.
 
-**Token nháp** (giá trị cuối cùng chốt khi dựng, kiểm AA như T-48):
+**Token** (bảng dưới là bản nháp khi chọn hướng; giá trị đã dựng ở T-160 (b), 2026-12-02, nằm ở `apps/web/src/index.css` và `apps/web/DESIGN.md` mục Colors, kiểm AA tự động bằng `lib/theme.test.ts`. Thêm token `tray` cho khay sân khấu; kẻ phân vùng và viền điều khiển là mực trộn sẵn với nền (`line` `#505050` / `#BBBBB9`, `line-control` `#8E8E8E` / `#6D6D6C`); `surface-raised` `#1C1C1C` / `#FAFAF9` cho ô nhập, menu và hover; "Bản in đỏ" đã lưu ở 1.0 đổi thành Đỏ tín hiệu):
 
 | Vai trò | Tối | Sáng |
 | :--- | :--- | :--- |

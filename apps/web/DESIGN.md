@@ -3,50 +3,51 @@ name: DAW Visualizer
 description: Bàn làm việc trật tự như thiết bị studio, bao quanh một khung video "bản in" trắng.
 # Nguồn giá trị: apps/web/src/index.css (token theme, dạng "r g b") và tailwind.config.js. Theme tối là mặc định; khoá *-light là theme sáng.
 colors:
-  bg: "#151617"
-  surface: "#1E1F21"
-  surface-raised: "#26282B"
-  line: "#33363A"
-  line-control: "#707378"
-  line-strong: "#E6E6E3"
-  text: "#E6E6E3"
-  text-muted: "#A3A3A0"
-  text-faint: "#8E9091"
-  accent: "#FF6A2B"
-  accent-text: "#151617"
-  selection: "#3B3F45"
+  bg: "#121212"
+  surface: "#121212"
+  surface-raised: "#1C1C1C"
+  tray: "#121212"
+  line: "#505050"
+  line-control: "#8E8E8E"
+  line-strong: "#E0E0E0"
+  text: "#E0E0E0"
+  text-muted: "#9A9A9A"
+  text-faint: "#858585"
+  accent: "#FF3B30"
+  accent-text: "#121212"
+  selection: "#3A3A3A"
   danger: "#FF8A80"
   warning: "#E8B44A"
   success: "#7FC48A"
   guide: "#008C9E"
-  bg-light: "#EDECE8"
-  surface-light: "#F6F5F2"
-  surface-raised-light: "#FFFFFF"
-  line-light: "#D6D4CE"
-  line-control-light: "#878580"
-  line-strong-light: "#1C1C1A"
-  text-light: "#1C1C1A"
-  text-muted-light: "#5E5C57"
-  text-faint-light: "#6C6963"
-  accent-light: "#BE3D04"
+  bg-light: "#F2F2F0"
+  surface-light: "#F2F2F0"
+  surface-raised-light: "#FAFAF9"
+  tray-light: "#E4E4E1"
+  line-light: "#BBBBB9"
+  line-control-light: "#6D6D6C"
+  line-strong-light: "#141414"
+  text-light: "#141414"
+  text-muted-light: "#5E5E5E"
+  text-faint-light: "#666664"
+  accent-light: "#CE261C"
   accent-text-light: "#FFFFFF"
-  selection-light: "#D3CFC6"
+  selection-light: "#D0D0CC"
 typography:
   title:
-    fontFamily: "Inter Variable, Inter, system-ui, sans-serif"
+    fontFamily: "JetBrains Mono, ui-monospace, monospace"
     fontSize: "15px"
-    fontWeight: 600
+    fontWeight: 700
   body:
-    fontFamily: "Inter Variable, Inter, system-ui, sans-serif"
+    fontFamily: "JetBrains Mono, ui-monospace, monospace"
     fontSize: "13px"
     fontWeight: 400
-    fontFeature: "'cv11', 'ss01', 'tnum' (số)"
   label:
-    fontFamily: "Inter Variable, Inter, system-ui, sans-serif"
+    fontFamily: "JetBrains Mono, ui-monospace, monospace"
     fontSize: "12px"
     fontWeight: 400
   micro:
-    fontFamily: "Inter Variable, Inter, system-ui, sans-serif"
+    fontFamily: "JetBrains Mono, ui-monospace, monospace"
     fontSize: "11px"
     fontWeight: 400
 rounded:
@@ -117,54 +118,58 @@ Trang trí phải mang thông tin: số mục, thông số khung, số liệu c�
 
 ## Colors
 
-Chiến lược Restrained: trung tính xám ấm, cộng đúng một màu nhấn có vai trò. Giá trị dưới đây theo UI-DIRECTION 5.4 v0.5, **đã kiểm AA** (số đo ở đó); T-48 vẫn chạy kiểm tự động khi dựng token.
+> **Bản 1.1 (T-160 (b), 2026-12-02):** màu và phông đã chuyển sang hướng Datamatics (D-82, UI-DIRECTION 8.5, 8.7). Bố cục, cỡ chữ và component bên dưới vẫn là của 1.0 cho tới khi T-160 (c), (d) dựng lại; T-160 (f) viết lại cả tệp này.
+
+Chiến lược: đen trắng như nghệ thuật dữ liệu, mực trên một lớp nền, cộng đúng một màu nhấn có vai trò. Giá trị **đã kiểm AA tự động** (`lib/theme.test.ts` đọc `src/index.css`, 4 bảng màu × 2 nền).
 
 ### Primary
-Mỗi bảng màu dựng sẵn chỉ đổi nhóm nhấn. `accent-text` là chữ trên nền nhấn: trắng ở theme sáng, `bg` tối ở theme tối.
+Mỗi bảng màu dựng sẵn chỉ đổi màu nhấn. `accent-text` là chữ trên nền nhấn: trắng ở nền sáng, `bg` ở nền tối.
 
 | Bảng màu | `accent` sáng | `accent` tối |
 | :--- | :--- | :--- |
-| **Studio cam** (mặc định) | `#BE3D04` | `#FF6A2B` |
-| **Bản in đỏ** | `#C8261E` | `#FF5A4F` |
+| **Đỏ tín hiệu** (mặc định) | `#CE261C` | `#FF3B30` |
+| **Cam studio** | `#BE3D04` | `#FF6A2B` |
 | **Đồng** | `#85642E` | `#C9A467` |
-| **Riso hồng** | `#BE2C7B` | `#FF5CB8` |
+| **Hồng riso** | `#BE2C7B` | `#FF5CB8` |
 
-Vai trò của màu nhấn, và chỉ những vai trò này: nút chính "Export video", gạch chân thẻ đang mở, dấu preset đang chọn, trạng thái bật của công tắc/nút chọn, thời gian kiểu nhạc khi đang phát, vạch dọc 2 px của dòng đang chọn (Lớp, cây thuộc tính của Timeline), **keyframe đang chọn** trên Timeline, khung chọn bằng hộp (`accent/10` + viền `focus`), `focus`. Màu nhấn đặc (nền) chỉ dành cho nút "Export video"; nút Phát dùng nền `text` với biểu tượng màu `bg`.
+Lựa chọn đã lưu từ 1.0: "Bản in đỏ" (`print`) đổi thành Đỏ tín hiệu, ba bảng còn lại giữ nguyên (`LEGACY_PALETTES` trong `lib/theme.ts`, `public/theme-boot.js`).
+
+Vai trò của màu nhấn (Datamatics) và chỉ những vai trò này: thẻ đang mở, vạch chọn 4 px, keyframe đang chọn, vạch phát và phần đã phát (thanh tua, mã vạch), `focus`. Nút "Xuất video" là nền mực đặc, không phải nền nhấn; mục đang chọn dùng đảo nền (nền `text`, chữ `bg`).
 
 ### Neutral
 | Token | Sáng | Tối | Vai trò |
 | :--- | :--- | :--- | :--- |
-| `bg` | `#EDECE8` | `#151617` | Nền trang, vùng quanh sân khấu |
-| `surface` | `#F6F5F2` | `#1E1F21` | Thanh trên, cột trái, inspector, thanh phát |
-| `surface-raised` | `#FFFFFF` | `#26282B` | Ô nhập, menu, hộp thoại |
-| `line` | `#D6D4CE` | `#33363A` | Đường kẻ phân vùng 1 px; không bao giờ là viền duy nhất của điều khiển |
-| `line-control` | `#878580` | `#707378` | Viền ô nhập, ô chọn, ô đánh dấu, rãnh thanh trượt, nút phụ (3:1) |
-| `line-strong` | `#1C1C1A` | `#E6E6E3` | Đường kẻ nhấn mạnh |
-| `text` | `#1C1C1A` | `#E6E6E3` | Chữ chính |
-| `text-muted` | `#5E5C57` | `#A3A3A0` | Nhãn, chú thích, đơn vị |
-| `text-faint` | `#6C6963` | `#8E9091` | Bậc chữ phụ thứ ba (vẫn đạt 4,5:1) |
+| `bg` = `surface` | `#F2F2F0` | `#121212` | Một lớp nền cho mọi vùng; không panel riêng |
+| `surface-raised` | `#FAFAF9` | `#1C1C1C` | Ô nhập, menu, hover |
+| `tray` | `#E4E4E1` | `#121212` | Khay sân khấu quanh khung video; chỉ chứa khung và lớp phủ |
+| `line` | `#BBBBB9` | `#505050` | Kẻ phân vùng 1 px (mực 25 % / 30 %); không bao giờ là viền duy nhất của điều khiển |
+| `line-control` | `#6D6D6C` | `#8E8E8E` | Viền điều khiển (mực 60 %, 3:1) |
+| `line-strong` | `#141414` | `#E0E0E0` | Mực: kẻ nhấn mạnh, mã vạch |
+| `text` | `#141414` | `#E0E0E0` | Chữ chính (mực) |
+| `text-muted` | `#5E5E5E` | `#9A9A9A` | Nhãn, chú thích, đơn vị |
+| `text-faint` | `#666664` | `#858585` | Bậc chữ phụ thứ ba (vẫn đạt 4,5:1) |
 
 ### Trạng thái và thanh phát
-Chốt khi làm T-48 (UI-DIRECTION 5.4 v0.6): `danger` `#951A12` / `#FF8A80`, `warning` `#8A5A00` / `#E8B44A`, `success` `#2E6B34` / `#7FC48A` (sáng / tối), mỗi lỗi và cảnh báo luôn kèm biểu tượng; `selection` `#D3CFC6` / `#3B3F45`; `focus` = `accent`; thanh trượt và thanh tua dùng `scrub-played` = `text` và `scrub-rest` = `line-control`; `waveform` = `text-faint`. `guide` (đường gióng ở Edit Mode, REQ-GRAPHICS-02) là `#008C9E` ở cả hai theme: xanh mòng két khác tông mọi màu nhấn, vẽ trên khung video nên không đổi theo theme.
+`danger` `#951A12` / `#FF8A80`, `warning` `#8A5A00` / `#E8B44A`, `success` `#2E6B34` / `#7FC48A` (sáng / tối), mỗi lỗi và cảnh báo luôn kèm biểu tượng; `selection` `#D0D0CC` / `#3A3A3A` (nền chữ được chọn); `focus` = `accent`; thanh tua: `scrub-played` = `accent` (phần đã phát), `scrub-rest` = `line-control`; `waveform` = `text-faint`. `guide` (đường gióng ở Edit Mode, REQ-GRAPHICS-02) là `#008C9E` ở cả hai nền, vẽ trên khung video nên không đổi theo theme.
 
 ### Named Rules
 **The One Signal Rule.** Mỗi màn hình chỉ có một màu nhấn, dùng cho đúng các vai trò kể trên. Không có màu nhấn thứ hai, không gradient, không phát sáng.
 
-**The Danger-Is-Not-Accent Rule.** `danger` phải khác rõ `accent`; với bảng Bản in đỏ, `danger` dùng đỏ thẫm hơn và luôn đi kèm biểu tượng cảnh báo, để nút xuất không bị đọc như lỗi.
+**The Danger-Is-Not-Accent Rule.** `danger` phải khác rõ `accent` (đỏ tín hiệu và `danger` chỉ cách nhau 1,55–1,61:1), nên lỗi luôn đi kèm biểu tượng cảnh báo, để nút xuất và vạch phát không bị đọc như lỗi.
 
 **The Faint-Is-Still-Text Rule.** `text-faint` là chữ, nên đạt 4,5:1 trên `bg`, `surface` và `surface-raised` như mọi chữ khác. Chi tiết nhạt hơn mức đó không phải chữ (đường kẻ, dấu cắt, vạch chia) và dùng token kẻ.
 
-**The Visible-Edge Rule.** Điều khiển nhận ra được nhờ `line-control` (3:1 trên cả ba nền, WCAG 1.4.11). `line` chỉ để phân vùng, không bao giờ là dấu hiệu duy nhất của một điều khiển.
+**The Visible-Edge Rule.** Điều khiển nhận ra được nhờ `line-control` (3:1 trên cả ba nền và trên khay, WCAG 1.4.11). `line` chỉ để phân vùng.
 
-**The Accent-Anywhere Rule.** `accent` đạt 4,5:1 trên cả `bg`, `surface` và `surface-raised`, và `accent-text` đạt 4,5:1 trên `accent`. Khi chỉnh hoặc thêm bảng màu, giữ tông và độ rực (OKLCH H, C), chỉ dịch độ sáng L.
+**The Accent-Anywhere Rule.** `accent` đạt 4,5:1 trên `bg`, `surface` và `surface-raised`, `accent-text` đạt 4,5:1 trên `accent`; trên khay chỉ cần 3:1 vì khay không có chữ màu nhấn. Khi chỉnh hoặc thêm bảng màu, giữ tông và độ rực (OKLCH H, C), chỉ dịch độ sáng L.
 
 ## Typography
 
-**Body Font:** Inter Variable, tự host qua `@fontsource-variable/inter` (fallback `Inter, system-ui, sans-serif`)
-**Display Font:** cùng Inter; không có phông display riêng
-**Label/Mono Font:** không dùng phông mono cho nhãn
+**Body Font:** JetBrains Mono 400 và 700 (OFL), tự host qua `@fontsource/jetbrains-mono` (fallback `ui-monospace, monospace`), D-84
+**Display Font:** cùng JetBrains Mono; không có phông display riêng
+**Label/Mono Font:** một phông mono cho mọi chữ (Datamatics)
 
-**Character:** Một grotesk trung tính làm mọi việc, giống chữ in lụa trên thiết bị: rõ, đều, không biểu cảm. Cá tính đến từ trật tự (số mục, căn phải, chữ số đều), không từ phông.
+**Character:** Một phông mono làm mọi việc, như bảng dữ liệu: rõ, đều, mọi chữ số đã thẳng cột. Cá tính đến từ trật tự và mã vạch nốt, không từ phông. Quyết định cỡ ở D-84 (nhãn và nút 11 px giãn −0,02 em, giá trị và tiêu đề mục 12 px, tiêu đề mục in hoa đậm giãn 0,08 em) áp khi dựng khung và panel (T-160 (c), (d)); thang bên dưới vẫn là của 1.0.
 
 ### Hierarchy
 Thang cố định (px, không co giãn theo khung): **17** đậm 600 (tên widget đang chọn), **15** đậm 600 (tiêu đề mục inspector, tiêu đề panel Lớp), **13** (chữ chính: tên lớp, tiêu đề panel Timeline, ô thời gian), **12** (`text-xs`: nhãn inspector, ô số, nút phụ, dòng cây thuộc tính), **11** (nhãn thước Timeline, chip thời gian khi kéo, tên x1/y1 của bezier). Khoảng cách dòng `leading-tight`/`leading-snug` cho nhãn nhiều dòng. Các ràng buộc đã chốt:

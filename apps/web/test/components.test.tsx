@@ -458,7 +458,7 @@ describe('Giao diện ứng dụng', () => {
     localStorage.clear();
     wrap(<ThemeHarness />);
     const root = document.documentElement;
-    expect(root.dataset.theme).toBe('dark'); expect(root.dataset.palette).toBe('studio');
+    expect(root.dataset.theme).toBe('dark'); expect(root.dataset.palette).toBe('signal');
     fireEvent.click(screen.getByRole('radio', { name: /^(Light|Sáng)$/ }));
     fireEvent.click(screen.getByRole('radio', { name: /Riso/ }));
     expect(root.dataset.theme).toBe('light'); expect(root.dataset.palette).toBe('riso');

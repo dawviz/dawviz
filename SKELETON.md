@@ -13,7 +13,7 @@ dawviz/
 │  └─ web/   # ứng dụng React (Vite, Tailwind, Framer Motion)
 │     ├─ public/
 │     │  ├─ fonts/
-│     │  │  ├─ OFL-Inter.txt
+│     │  │  ├─ OFL-JetBrainsMono.txt
 │     │  │  ├─ OFL-SMuFL-Steinberg.txt
 │     │  │  ├─ OFL-SpaceGrotesk.txt
 │     │  │  ├─ space-grotesk-latin-300-normal.woff2
@@ -4445,18 +4445,19 @@ function previewOf(tpl: TextTemplate, base: SceneDocument):    // Scene của �
 
 #### `apps/web/src/lib/theme.ts`
 
-Theme giao diện ứng dụng (REQ-UI-10, D-52): chỉ đổi màu qua bộ token cố định (UI-DIRECTION mục 5.2, 5.4).
+Theme giao diện ứng dụng (REQ-UI-10, D-52): chỉ đổi màu qua bộ token cố định (UI-DIRECTION mục 5.2; giá trị 1.1 Datamatics ở 8.5, 8.7).
 
 ```text
-const THEME_TOKENS   // Bộ token màu của một theme (UI-DIRECTION 5.2). Không có token nào khác được nhận.
+const THEME_TOKENS   // Bộ token màu của một theme (UI-DIRECTION 5.2; 1.1 thêm `tray`: khay sân khấu quanh khung video). Không có tok…
 type ThemeToken
 type ThemeColors
 type ThemeMode
 const THEME_MODES
-const PALETTES
+const PALETTES   // Bảng màu nhấn dựng sẵn của 1.1 (UI-DIRECTION 8.5): Đỏ tín hiệu (mặc định), Cam studio, Đồng, Hồng riso.
 type Palette
+const LEGACY_PALETTES   // Lựa chọn đã lưu từ bản 1.0 (D-82: không làm hỏng tuỳ chọn cũ). "Bản in đỏ" không còn, gần nhất là Đỏ tín hiệu…
 interface ThemePref
-const DEFAULT_THEME   // Tối là mặc định hiện nay (REQ-UI-10); Studio cam là bảng màu mặc định (D-53).
+const DEFAULT_THEME   // Tối là mặc định (REQ-UI-10); Đỏ tín hiệu là bảng màu mặc định của 1.1 (D-82).
 const THEME_STORAGE_KEY   // Khoá localStorage; public/theme-boot.js đọc đúng khoá này để áp theme trước lần vẽ đầu.
 function sanitizeThemePref(v: unknown): ThemePref
 function resolveMode(mode: ThemeMode, systemDark: boolean): 'light' | 'dark'
@@ -5028,4 +5029,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2291 ký hiệu công khai -->
+<!-- 11 thư mục src, 2292 ký hiệu công khai -->

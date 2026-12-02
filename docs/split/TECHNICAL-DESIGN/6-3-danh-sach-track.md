@@ -5,7 +5,7 @@ section: "6.3 Danh sách track 🟢"
 path: "6. Ứng dụng web và phát lại 🟡 > 6.3 Danh sách track 🟢"
 chunk: 6-3-danh-sach-track.md
 source_lines: 348-357
-source_sha1: 6d4c3ab685
+source_sha1: 46e8ce1790
 ids: [D-50, REQ-UI-14]
 ---
 ### 6.3 Danh sách track 🟢
