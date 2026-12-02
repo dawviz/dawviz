@@ -92,6 +92,20 @@ export function trackBarcode(ast: Ast, trackId: string, columns: number): Barcod
 }
 const startOf = (n: { startTimeSeconds: number }): number => n.startTimeSeconds; // không tạo mảng trung gian: 500.000 nốt
 
+/**
+ * Mã vạch cả bài nhưng chỉ cho đoạn [from, to] giây (Timeline phóng to: chỉ vẽ phần đang thấy, canvas không bao giờ rộng hơn khung nhìn).
+ * Mật độ chuẩn hoá theo cột dày nhất TRONG đoạn. Đệm theo (ast, columns, from, to làm tròn 1 ms, shownKey).
+ */
+export function rangeBarcode(ast: Ast, columns: number, from: number, to: number, shown?: ShownFn, shownKey = ''): Barcode {
+  const f = Math.max(0, from), span = to - f;
+  return memo(ast, `${barcodeKey(null, columns, shownKey)}|${f.toFixed(3)}-${to.toFixed(3)}`, () => {
+    const cols = Math.max(0, Math.floor(columns)), out = EMPTY(cols);
+    if (!(span > 0) || cols < 1) return out;
+    for (const t of ast.tracks) if (!shown || shown(t.id)) addNotes(out.counts, t.notes, span, (n) => n.startTimeSeconds - f);
+    return finish(out);
+  });
+}
+
 /** Chiều cao tương đối của vạch cột `i`: 0 nếu không có nốt, còn lại từ `floor` tới 1 theo mật độ. */
 export const barHeight = (density: number, floor = 0.3): number => (density > 0 ? floor + (1 - floor) * density : 0);
 
