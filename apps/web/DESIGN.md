@@ -236,6 +236,9 @@ Thanh trượt luôn đi kèm ô số căn phải (REQ-UI-15, D-49): không thu�
 
 Mọi component dùng token màu qua lớp Tailwind (`bg-surface`, `text-muted`, `border-control`…), không màu cứng. Trạng thái chung: hover nền `surface-raised`, focus vòng 2 px `focus` (lệch 2 px, quy tắc chung trong `index.css`), tắt `opacity` 40–60% kèm con trỏ cấm.
 
+### Mã vạch nốt (`Barcode`, T-160 c, D-82)
+Nét riêng của hướng Datamatics: nhịp đánh nốt vẽ thành vạch dọc 1 px, cao theo mật độ (thang log, `lib/barcode.ts`). Dùng `<Barcode ast trackId? shown? shownKey? played? height dim sine />` (một track hoặc cả bài, track ẩn không góp vào mã vạch cả bài) hoặc `<PlayingBarcode playback …/>` để chỉ nó vẽ lại mỗi khung. Canvas 2D hai lớp: tĩnh (mực = token `text`) và phủ cắt theo `played` (màu nhấn = `accent`); đọc token qua `getComputedStyle`, tự vẽ lại khi `<html>` đổi `data-theme`/`data-palette`. `dim` mờ 30 % khi track/làn khác đang chọn; `sine` thêm đường sin mảnh của thanh tua (cao 56 px). `aria-hidden`, không nhận focus (số nốt phải có ở dạng chữ cạnh nó). Chưa gắn vào màn nào; đo 500.000 nốt gom 3 ms.
+
 ### Hộp tự dựng chuyển động nốt (`NoteTransitionEditor`)
 Hộp viền `line` bo 4 px trong mục Thiết lập của Piano Roll, chỉ hiện khi chọn Tuỳ chỉnh: khung xem trước (canvas 240×64, nền `surface-raised`, nốt tô theo màu `accent`), rồi bốn `fieldset` pha (tiêu đề 12 px đậm 500, đường kẻ `line` phân cách), mỗi pha lưới 2 cột gồm `NumberField` và `Select` dùng chung; không có màu hay cỡ riêng. Xem trước đứng yên khi hệ thống bật giảm chuyển động.
 

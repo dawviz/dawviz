@@ -51,6 +51,7 @@ dawviz/
 │     │  │  ├─ AspectSwitch.tsx
 │     │  │  ├─ AudioPanel.tsx
 │     │  │  ├─ BackgroundSection.tsx
+│     │  │  ├─ Barcode.tsx
 │     │  │  ├─ CameraSection.tsx
 │     │  │  ├─ ColorField.tsx
 │     │  │  ├─ CompactGroup.tsx
@@ -144,6 +145,8 @@ dawviz/
 │     │  │  ├─ audioWorkers.ts
 │     │  │  ├─ backgroundImage.test.ts
 │     │  │  ├─ backgroundImage.ts
+│     │  │  ├─ barcode.test.ts
+│     │  │  ├─ barcode.ts
 │     │  │  ├─ calibrationRunner.test.ts
 │     │  │  ├─ calibrationRunner.ts
 │     │  │  ├─ calibrationSounds.ts
@@ -317,6 +320,7 @@ dawviz/
 │     ├─ test/
 │     │  ├─ addMenuPreview.test.tsx
 │     │  ├─ app.test.tsx
+│     │  ├─ barcode.test.tsx
 │     │  ├─ compactNotice.test.tsx
 │     │  ├─ components.test.tsx
 │     │  ├─ confirmDialog.test.tsx
@@ -2342,6 +2346,16 @@ interface BackgroundState
 function BackgroundSection({ n, state, spec, onPick, onRemove, onSpec }: { n: number; state: BackgroundState; spec: BackgroundImageSpec | undefined; onPick(f: File): void; onRemove(): void; onSpec(p: Partial<BackgroundImageSpec>): void })
 ```
 
+#### `apps/web/src/components/Barcode.tsx`
+
+Mã vạch nốt (D-82/D-84, UI-DIRECTION 8.5 và 8.7 mục 2): canvas 2D, vạch dọc 1 px CSS, một Path2D cho cả lớp tĩnh.
+
+```text
+interface BarcodeProps
+function Barcode({ ast, trackId, shown, shownKey, played, height = 16, dim = false, sine = false, className }: BarcodeProps)
+function PlayingBarcode({ playback, ...rest }: Omit<BarcodeProps, 'played'> & { playback: Playback })   // Mã vạch nối với kho phát: chỉ component này vẽ lại mỗi khung (chọn `t / duration`, T-70).
+```
+
 #### `apps/web/src/components/CameraSection.tsx`
 
 Mục "Camera" của bảng Thuộc tính khi không chọn widget (T-34c): phóng, dời, xoay cả khung; trôi từ đầu đến cuối (Ken Burns); rung theo nhịp.
@@ -3147,6 +3161,23 @@ interface BitmapLike
 interface DecodeDeps
 const browserDecode
 async function loadBackground(file: File, deps: DecodeDeps = browserDecode): Promise<BitmapLike>
+```
+
+#### `apps/web/src/lib/barcode.ts`
+
+Mã vạch nốt (D-82/D-84, UI-DIRECTION 8.5 và 8.7 mục 2): nhịp đánh nốt của dự án gom vào cột điểm ảnh, vẽ thành vạch dọc 1 px.
+
+```text
+interface BarNote   // Một nốt tối thiểu (giây). `ASTNote` của AST thoả khi ánh xạ `startTimeSeconds`/`endTimeSeconds`.
+interface Barcode
+function binNotes(notes: readonly BarNote[], duration: number, columns: number): Barcode   // Gom nốt vào `columns` cột đều nhau trên [0, duration]. Nốt bắt đầu ngoài [0, duration] hoặc không phải số hữu…
+type ShownFn   // Track hiện? Truyền `(id) => isShown(id, view)` (components/TrackPanel.tsx: ẩn và solo). Mặc định: mọi track h…
+function barcodeKey(trackId: string | null, columns: number, shownKey = ''): string   // Khoá bộ nhớ đệm: một lần cho mỗi (dự án, track, bề rộng, tập track hiện). Dự án mới = AST mới, đệm cũ tự giải…
+function songBarcode(ast: Ast, columns: number, shown?: ShownFn, shownKey = ''): Barcode   // Mã vạch cả bài: gộp nốt của mọi track đang hiện (track ẩn không góp). `shownKey` phải đổi khi tập track hiện …
+function trackBarcode(ast: Ast, trackId: string, columns: number): Barcode   // Mã vạch của một track (không phụ thuộc track ẩn: dòng track vẫn hiện mã vạch của chính nó). Track không có th…
+const barHeight = (density: number, floor = 0.3) =>   // Chiều cao tương đối của vạch cột `i`: 0 nếu không có nốt, còn lại từ `floor` tới 1 theo mật độ.
+const SINE_WAVELENGTH   // Bước sóng (px) của đường sin trên thanh tua: cố định theo px để đường luôn đọc là sóng sin, bất kể bề rộng.
+function sinePoints(envelope: ArrayLike<number>, width: number, height: number, minAmp = 0.12): Float32Array   // Điểm đường sin mảnh của thanh tua (8.7 mục 4), dạng phẳng [x0, y0, x1, y1, ...] mỗi 1 px. Biên độ lấy từ `env…
 ```
 
 #### `apps/web/src/lib/calibrationRunner.ts`
@@ -4934,6 +4965,7 @@ type SpectrumOut
 - `apps/web/src/lib/audioMap.test.ts`
 - `apps/web/src/lib/audioPeaks.test.ts`
 - `apps/web/src/lib/backgroundImage.test.ts`
+- `apps/web/src/lib/barcode.test.ts`
 - `apps/web/src/lib/calibrationRunner.test.ts`
 - `apps/web/src/lib/clock.test.ts`
 - `apps/web/src/lib/color.test.ts`
@@ -5002,6 +5034,7 @@ type SpectrumOut
 - `apps/web/src/lib/workspaceStore.test.ts`
 - `apps/web/test/addMenuPreview.test.tsx`
 - `apps/web/test/app.test.tsx`
+- `apps/web/test/barcode.test.tsx`
 - `apps/web/test/compactNotice.test.tsx`
 - `apps/web/test/components.test.tsx`
 - `apps/web/test/confirmDialog.test.tsx`
@@ -5076,4 +5109,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2327 ký hiệu công khai -->
+<!-- 11 thư mục src, 2340 ký hiệu công khai -->
