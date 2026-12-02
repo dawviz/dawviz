@@ -2,6 +2,8 @@
 
 > Năm video YouTube làm **nguồn ý tưởng** cho preset và widget. Ta không có bản quyền các video đó: video và khung hình chỉ nằm ở `references/` trên máy từng người (bị `.gitignore`, tạo lại bằng `bash scripts/references/fetch.sh`, xem `references/README.md`). Repo chỉ lấy **ngôn ngữ trình bày** (bố cục, cách dùng màu, kiểu chuyển động), không dùng tên bài, tên kênh, logo, hình nền hay âm nhạc của họ trong preset, mã hay tài liệu ngoài mục ghi công (`CREDITS.md`).
 
+Preset ở cột Preset nằm trong repo [dawviz/dawviz-community](https://github.com/dawviz/dawviz-community) (`presets/scene/`, T-16), trừ `paper-*` dựng sẵn ở repo này; `<dawviz-community>` trong lệnh dưới là bản clone repo đó.
+
 | # | Video | Kênh (ghi công) | Tệp tham chiếu | Preset | Mức tái hiện |
 |---|---|---|---|---|---|
 | 1 | Bản nhạc nền trắng, thanh nốt ngang | Usagin_P | `references/frames/01-usagin-last-dice/` | ``paper-light-1x1.json`` (và `paper-*` có sẵn) | Gần khớp |
@@ -14,10 +16,10 @@
 
 ```bash
 cd apps/web && npx vite --port 5311 &              # hoặc thêm --serve vào lệnh dưới
-node scripts/references/shot.mjs presets/scene/dark-score-16x9.json --times 0:20,0:40 --out references/shots
+node scripts/references/shot.mjs <dawviz-community>/presets/scene/dark-score-16x9.json --times 0:20,0:40 --out references/shots
 ```
 
-Cách khác, dùng chính skill dawviz (cách C): `node plugins/dawviz/skills/dawviz/scripts/dawviz.mjs --repo . --project bai.mid --audio bai.wav --preset presets/scene/glow-score-scroll-16x9.json --frames 30,90 --out-dir references/shots`; `--audio` là cần thiết cho widget âm thanh, và từ lược đồ 0.14.0 khung chỉ được chụp sau khi bản nhạc và phổ đã xong.
+Cách khác, dùng chính skill dawviz (cách C): `node plugins/dawviz/skills/dawviz/scripts/dawviz.mjs --repo . --project bai.mid --audio bai.wav --preset <dawviz-community>/presets/scene/glow-score-scroll-16x9.json --frames 30,90 --out-dir references/shots`; `--audio` là cần thiết cho widget âm thanh, và từ lược đồ 0.14.0 khung chỉ được chụp sau khi bản nhạc và phổ đã xong.
 
 Script `shot.mjs` mở ứng dụng bằng Playwright, nạp dự án (mặc định `test/fixtures/Reaper/BigProject4.rpp`), nhập preset ở cột Phong cách rồi chụp canvas ở các mốc. Đặt ảnh chụp cạnh khung tham chiếu để chỉnh. Fixture không có âm thanh nên các visualizer âm thanh (cột, sóng) không hiện trong ảnh chụp; kiểm riêng bằng dự án có audio.
 

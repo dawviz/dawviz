@@ -46,7 +46,7 @@ DAW Visualizer: trình duyệt đọc tệp dự án DAW (Ableton `.als/.alp`, R
 | Dựng/sửa giao diện web (panel, component, màu, khoảng cách) | `apps/web/DESIGN.md` (đọc trước) · [UI-DIRECTION §5.3–5.4, §7](docs/design/UI-DIRECTION.md) · `PRODUCT.md` | `apps/web/src/index.css` (token), `apps/web/src/components/` |
 | Giao diện, phát lại, chế độ chỉnh sửa | [Technical Design §6](docs/split/TECHNICAL-DESIGN/6-1-trang-thai.md#61-trạng-thái) · [SDD §4](docs/split/SDD/4-ung-dung-web-apps-web-d-34.md#4-ứng-dụng-web-appsweb-d-34) · [SRS §5.1](docs/split/SRS/5-1-bo-cuc-khong-gian-lam-viec.md#51-bố-cục-không-gian-làm-việc) | `apps/web/src/` |
 | Tùy biến: storyboard, chuyển cảnh nốt, easing, hạt, tài nguyên phiên, preset cộng đồng | [CUSTOMIZATION](docs/design/CUSTOMIZATION.md) (đề xuất, AD-08…AD-12) · [ANIMATION](docs/design/ANIMATION.md) · [COMMUNITY-CONTENT](docs/COMMUNITY-CONTENT.md) | `packages/render-core/src/style.ts`, `presets/` (motion/particles: chưa có — T-17…T-20) |
-| Repo cộng đồng `dawviz/dawviz-community` (preset, tài nguyên, `index.json`; T-16) | [COMMUNITY-CONTENT](docs/COMMUNITY-CONTENT.md) · [COMMUNITY-MODERATION](docs/COMMUNITY-MODERATION.md). Repo riêng: <https://github.com/dawviz/dawviz-community> (lúc ghi: còn trống; nguồn hiện ở `presets/` và `assets/` của repo này). Đường dẫn bản clone trên máy là việc của từng người, không ghi ở đây | `scripts/community/build-index.mjs`, `.github/workflows/community.yml`, `presets/` |
+| Repo cộng đồng `dawviz/dawviz-community` (preset, tài nguyên, `index.json`; T-16) | [COMMUNITY-CONTENT](docs/COMMUNITY-CONTENT.md) · [COMMUNITY-MODERATION](docs/COMMUNITY-MODERATION.md). Repo riêng: <https://github.com/dawviz/dawviz-community> (chứa preset/tài nguyên cộng đồng và `index.json`, có CI kiểm bằng công cụ của repo này; `presets/` ở đây chỉ còn bộ dựng sẵn; dev server đọc bản clone qua biến `DAWVIZ_COMMUNITY_DIR`). Đường dẫn bản clone trên máy là việc của từng người, không ghi ở đây | `scripts/community/build-index.mjs`, `.github/workflows/community.yml`, `presets/` |
 | Biểu thức người dùng, bảo mật, kiểm duyệt preset cộng đồng | [EXPRESSIONS](docs/design/EXPRESSIONS.md) (đề xuất, AD-13…AD-15) · [ANIMATION-CATALOG](docs/design/ANIMATION-CATALOG.md) · SRS NFR-SEC | `packages/expr/src/` (T-29), `packages/render-core/src/animation.ts` (`{expr}`, `EXPR_VARS`, ngân sách khung T-30), `scripts/preset-check/` (T-31) |
 | Bản nhạc (notation), lượng tử hoá, nét tay (D-63) | [Technical Design §5.11](docs/design/TECHNICAL-DESIGN.md) · SRS REQ-WIDGET-09 / REQ-NOTATION-01 / REQ-GRAPHICS-20 · [SPIKE-4](docs/spikes/SPIKE-4-NOTATION.md) (số đo, giới hạn) | `packages/render-core/src/notation/`, `apps/web/src/lib/notation/`, `apps/web/src/workers/notation.worker.ts`, `scripts/gen-notation-fonts.mjs` (sinh bảng glyph), `scripts/notation/` (công cụ đo, e2e xuất video) |
 | Widget phân tích P-02…P-13, cách ghi tên nốt (P-12), marker/lời/automation | [SRS 3.4b](docs/split/SRS/3-4-dac-ta-8-widget-hud-br-02-br-03-br-04.md) · [hướng dẫn](docs/manual/10-phan-tich.md) · PROGRESS T-37/38/41/42/97 | `packages/render-core/src/insight.ts`, `naming.ts`; parser: `meta.markers/lyrics` ở `packages/core/src/ast.js`, `rpp.js`, `als.js`, `dawproject.js`, `midi.js`; `test/cues-automation.test.js`, `packages/render-core/test/insight.test.ts` |
@@ -344,8 +344,8 @@ Nguồn: `docs/design/EXPRESSIONS.md` · [thứ tự đọc](docs/split/EXPRESSI
 
 Nguồn: `docs/design/REFERENCE-VIDEOS.md` · [thứ tự đọc](docs/split/REFERENCE-VIDEOS/_index.md)
 
-- [Video tham chiếu: ý tưởng, mức tái hiện và lộ trình (mở đầu)](docs/split/REFERENCE-VIDEOS/video-tham-chieu-y-tuong-muc-tai-hien-va-lo-trin.md) · 1.8k
-- [Cách đối chiếu bằng trình duyệt](docs/split/REFERENCE-VIDEOS/cach-doi-chieu-bang-trinh-duyet.md) · 0.9k
+- [Video tham chiếu: ý tưởng, mức tái hiện và lộ trình (mở đầu)](docs/split/REFERENCE-VIDEOS/video-tham-chieu-y-tuong-muc-tai-hien-va-lo-trin.md) · 2.0k
+- [Cách đối chiếu bằng trình duyệt](docs/split/REFERENCE-VIDEOS/cach-doi-chieu-bang-trinh-duyet.md) · 1.0k
 - [Video 1 (Usagin_P): đã làm](docs/split/REFERENCE-VIDEOS/video-1-usagin-p-da-lam.md) · 2.2k
 - [Video 2 (tn-shi): đã làm phần lớn](docs/split/REFERENCE-VIDEOS/video-2-tn-shi-da-lam-phan-lon.md) · 1.0k
 - [Video 3 (Emocute): lộ trình](docs/split/REFERENCE-VIDEOS/video-3-emocute-lo-trinh.md) · 2.6k
@@ -547,12 +547,12 @@ Nguồn: `docs/PUBLISHING.md` · [thứ tự đọc](docs/split/PUBLISHING/_inde
 Nguồn: `docs/COMMUNITY-CONTENT.md` · [thứ tự đọc](docs/split/COMMUNITY-CONTENT/_index.md)
 
 - [Tài nguyên (assets) và bộ kiểu (presets) do cộng đồng đóng góp (mở đầu)](docs/split/COMMUNITY-CONTENT/tai-nguyen-assets-va-bo-kieu-presets-do-cong-don.md) · 0.2k
-- [1. Hiện trạng và mục tiêu](docs/split/COMMUNITY-CONTENT/1-hien-trang-va-muc-tieu.md) · 0.4k
+- [1. Hiện trạng và mục tiêu](docs/split/COMMUNITY-CONTENT/1-hien-trang-va-muc-tieu.md) · 0.7k
 - [2. Cấu trúc](docs/split/COMMUNITY-CONTENT/2-cau-truc.md) · 0.4k
 - [3. Định dạng preset kiểu nốt](docs/split/COMMUNITY-CONTENT/3-dinh-dang-preset-kieu-not.md) · 1.4k
 - [4. Quy tắc cho assets](docs/split/COMMUNITY-CONTENT/4-quy-tac-cho-assets.md) · 0.5k
-- [5. Cách đóng góp](docs/split/COMMUNITY-CONTENT/5-cach-dong-gop.md) · 1.0k
-- [6. Kế hoạch tách repo (T-16)](docs/split/COMMUNITY-CONTENT/6-ke-hoach-tach-repo-t-16.md) · 2.5k
+- [5. Cách đóng góp](docs/split/COMMUNITY-CONTENT/5-cach-dong-gop.md) · 1.2k
+- [6. Tách repo (T-16, xong 2026-12-02)](docs/split/COMMUNITY-CONTENT/6-tach-repo-t-16-xong-2026-12-02.md) · 2.8k
 
 ### COMMUNITY-MODERATION.md — Kiểm soát issue, bình luận và đóng góp (T-39)
 

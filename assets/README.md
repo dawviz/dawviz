@@ -1,5 +1,3 @@
 # Tài nguyên (assets)
 
-Chỗ cho phông chữ (`fonts/`) và ảnh nền (`backgrounds/`) dùng chung. **Hiện để trống**: chưa có tài nguyên nào vì chưa có tệp nào đã xác nhận quyền phân phối.
-
-Quy tắc, cấu trúc và kế hoạch chuyển sang repo riêng: [docs/COMMUNITY-CONTENT.md](../docs/COMMUNITY-CONTENT.md).
+Phông chữ và ảnh nền do cộng đồng đóng góp nằm ở repo [dawviz/dawviz-community](https://github.com/dawviz/dawviz-community) (`assets/fonts/`, `assets/backgrounds/`, T-16). Quy tắc và cấu trúc: [docs/COMMUNITY-CONTENT.md](../docs/COMMUNITY-CONTENT.md). Phông đi kèm ứng dụng ở `apps/web/public/fonts/`.

@@ -840,9 +840,9 @@
   - [4. Quy tắc cho assets](COMMUNITY-CONTENT/4-quy-tac-cho-assets.md#4-quy-tắc-cho-assets)
 - [5. Cách đóng góp](COMMUNITY-CONTENT/5-cach-dong-gop.md)
   - [5. Cách đóng góp](COMMUNITY-CONTENT/5-cach-dong-gop.md#5-cách-đóng-góp)
-- [6. Kế hoạch tách repo (T-16)](COMMUNITY-CONTENT/6-ke-hoach-tach-repo-t-16.md)
-  - [6. Kế hoạch tách repo (T-16)](COMMUNITY-CONTENT/6-ke-hoach-tach-repo-t-16.md#6-kế-hoạch-tách-repo-t-16)
-    - [Tầng dữ liệu của Thư viện (T-25, xong 2026-12-02; giao diện chờ T-160 (e))](COMMUNITY-CONTENT/6-ke-hoach-tach-repo-t-16.md#tầng-dữ-liệu-của-thư-viện-t-25-xong-2026-12-02-giao-diện-chờ-t-160-e)
+- [6. Tách repo (T-16, xong 2026-12-02)](COMMUNITY-CONTENT/6-tach-repo-t-16-xong-2026-12-02.md)
+  - [6. Tách repo (T-16, xong 2026-12-02)](COMMUNITY-CONTENT/6-tach-repo-t-16-xong-2026-12-02.md#6-tách-repo-t-16-xong-2026-12-02)
+    - [Tầng dữ liệu của Thư viện (T-25, xong 2026-12-02; giao diện chờ T-160 (e))](COMMUNITY-CONTENT/6-tach-repo-t-16-xong-2026-12-02.md#tầng-dữ-liệu-của-thư-viện-t-25-xong-2026-12-02-giao-diện-chờ-t-160-e)
 
 ## COMMUNITY-MODERATION.md
 

@@ -239,8 +239,8 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 
 ## REFERENCE-VIDEOS.md — Video tham chiếu: ý tưởng, mức tái hiện và lộ trình
 
-- [Video tham chiếu: ý tưởng, mức tái hiện và lộ trình (mở đầu)](REFERENCE-VIDEOS/video-tham-chieu-y-tuong-muc-tai-hien-va-lo-trin.md) · 1762 ký tự
-- [Cách đối chiếu bằng trình duyệt](REFERENCE-VIDEOS/cach-doi-chieu-bang-trinh-duyet.md) · 933 ký tự
+- [Video tham chiếu: ý tưởng, mức tái hiện và lộ trình (mở đầu)](REFERENCE-VIDEOS/video-tham-chieu-y-tuong-muc-tai-hien-va-lo-trin.md) · 1988 ký tự
+- [Cách đối chiếu bằng trình duyệt](REFERENCE-VIDEOS/cach-doi-chieu-bang-trinh-duyet.md) · 971 ký tự
 - [Video 1 (Usagin_P): đã làm](REFERENCE-VIDEOS/video-1-usagin-p-da-lam.md) · 2160 ký tự
 - [Video 2 (tn-shi): đã làm phần lớn](REFERENCE-VIDEOS/video-2-tn-shi-da-lam-phan-lon.md) · 1044 ký tự
 - [Video 3 (Emocute): lộ trình](REFERENCE-VIDEOS/video-3-emocute-lo-trinh.md) · 2579 ký tự
@@ -418,12 +418,12 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 ## COMMUNITY-CONTENT.md — Tài nguyên (assets) và bộ kiểu (presets) do cộng đồng đóng góp
 
 - [Tài nguyên (assets) và bộ kiểu (presets) do cộng đồng đóng góp (mở đầu)](COMMUNITY-CONTENT/tai-nguyen-assets-va-bo-kieu-presets-do-cong-don.md) · 242 ký tự
-- [1. Hiện trạng và mục tiêu](COMMUNITY-CONTENT/1-hien-trang-va-muc-tieu.md) · 420 ký tự
-- [2. Cấu trúc](COMMUNITY-CONTENT/2-cau-truc.md) · 399 ký tự
+- [1. Hiện trạng và mục tiêu](COMMUNITY-CONTENT/1-hien-trang-va-muc-tieu.md) · 703 ký tự
+- [2. Cấu trúc](COMMUNITY-CONTENT/2-cau-truc.md) · 413 ký tự
 - [3. Định dạng preset kiểu nốt](COMMUNITY-CONTENT/3-dinh-dang-preset-kieu-not.md) · 1434 ký tự
 - [4. Quy tắc cho assets](COMMUNITY-CONTENT/4-quy-tac-cho-assets.md) · 531 ký tự
-- [5. Cách đóng góp](COMMUNITY-CONTENT/5-cach-dong-gop.md) · 987 ký tự
-- [6. Kế hoạch tách repo (T-16)](COMMUNITY-CONTENT/6-ke-hoach-tach-repo-t-16.md) · 2469 ký tự
+- [5. Cách đóng góp](COMMUNITY-CONTENT/5-cach-dong-gop.md) · 1179 ký tự
+- [6. Tách repo (T-16, xong 2026-12-02)](COMMUNITY-CONTENT/6-tach-repo-t-16-xong-2026-12-02.md) · 2800 ký tự
 
 ## COMMUNITY-MODERATION.md — Kiểm soát issue, bình luận và đóng góp (T-39)
 

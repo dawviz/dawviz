@@ -5,7 +5,7 @@ section: "Tài nguyên (assets) và bộ kiểu (presets) do cộng đồng đó
 path: "Tài nguyên (assets) và bộ kiểu (presets) do cộng đồng đóng góp (mở đầu)"
 chunk: tai-nguyen-assets-va-bo-kieu-presets-do-cong-don.md
 source_lines: 1-4
-source_sha1: ac54a7d57f
+source_sha1: 2b38ddba80
 ids: []
 ---
 # Tài nguyên (assets) và bộ kiểu (presets) do cộng đồng đóng góp
