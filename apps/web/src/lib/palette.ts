@@ -4,7 +4,7 @@ import { normalizeColor, toHex } from './color.ts';
 import { loadPref, savePref } from './prefs.ts';
 
 export interface Palette { name: string; colors: string[] }
-export type PaletteFormat = 'gpl' | 'json' | 'css' | 'list';
+export type PaletteFormat = 'gpl' | 'json' | 'css' | 'list' | 'ase' | 'coolors';
 export interface PaletteParse { format: PaletteFormat; name?: string; colors: string[]; /** Mục không đọc được (bỏ qua). */ skipped: number }
 
 export const MAX_PALETTE_COLORS = 256, MAX_PALETTES = 64, MAX_PALETTE_NAME = 64, RECENT_MAX = 12;
@@ -54,14 +54,28 @@ function parseJson(text: string): PaletteParse | null {
   return { format: 'json', name, colors, skipped };
 }
 
-/** Đọc bảng màu từ chữ: tự nhận .gpl, JSON (mảng mã hoặc {name, colors}), biến CSS (--x: #…;) hay danh sách mã (phẩy, khoảng trắng, xuống dòng). */
+/** Coolors (chỉ đọc chữ, không gọi mạng): URL coolors.co/palette/264653-2a9d8f-…, coolors.co/264653-…, chuỗi "264653-2a9d8f-…" hoặc mảng JS ['264653', …] (nháy đơn). */
+function parseCoolors(src: string): PaletteParse | null {
+  const t = src.trim();
+  const slug = /^(?:https?:\/\/)?(?:www\.)?coolors\.co\/(?:(?:palette|pal|palettes)\/)?([0-9a-f]{3,8}(?:-[0-9a-f]{3,8})*)(?:[/?#].*)?$/i.exec(t)?.[1] ?? (/^[0-9a-f]{6}(?:-[0-9a-f]{6}){1,}$/i.test(t) ? t : null);
+  let toks: string[] | null = slug ? slug.split('-') : null;
+  if (!toks && /^\[[\s'",0-9a-f]*\]$/i.test(t) && /'/.test(t)) toks = t.slice(1, -1).split(',').map((x) => x.trim()).filter(Boolean);
+  if (!toks) return null;
+  const colors: string[] = []; let skipped = 0;
+  for (const tok of toks) { const c = listToken(tok); if (c) colors.push(c); else skipped++; }
+  return { format: 'coolors', colors, skipped };
+}
+
+/** Đọc bảng màu từ chữ: tự nhận Coolors, .gpl, JSON (mảng mã hoặc {name, colors}), biến CSS (--x: #…;) hay danh sách mã (phẩy, khoảng trắng, xuống dòng). */
 export function parsePalette(text: string): PaletteParse {
   const src = String(text ?? '').replace(/^\u{FEFF}/u, '');
   const lines = src.split(/\r?\n/);
   let out: PaletteParse;
   const first = lines.find((l) => l.trim())?.trim() ?? '';
   const json = /^[[{]/.test(first) ? parseJson(src) : null;
-  if (/^gimp palette/i.test(first)) out = parseGpl(lines.slice(lines.findIndex((l) => l.trim())));
+  const cool = parseCoolors(src);
+  if (cool) out = cool;
+  else if (/^gimp palette/i.test(first)) out = parseGpl(lines.slice(lines.findIndex((l) => l.trim())));
   else if (json) out = json;
   else if (/--[\w-]+\s*:/.test(src)) {
     let skipped = 0; const colors: string[] = [];
