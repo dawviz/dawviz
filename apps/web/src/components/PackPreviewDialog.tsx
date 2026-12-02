@@ -32,12 +32,12 @@ export function PackPreviewDialog({ data, onApply, onCancel }: { data: PackPrevi
   };
   const { info } = data, row = 'grid grid-cols-[7rem_1fr] gap-2 text-xs', warn = 'text-xs text-warning';
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" data-testid="pack-preview" onKeyDown={keys}>
-      <div ref={box} role="dialog" aria-modal="true" aria-labelledby="pack-preview-title" className="max-h-full w-full max-w-md space-y-3 overflow-y-auto rounded border border-line bg-surface p-5 text-fg">
-        <h2 id="pack-preview-title" className="text-[16px] font-semibold">{i18n.t('web.pack.title')}</h2>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-page/60 p-4" data-testid="pack-preview" onKeyDown={keys}>
+      <div ref={box} role="dialog" aria-modal="true" aria-labelledby="pack-preview-title" className="max-h-full w-full max-w-md space-y-3 overflow-y-auto border border-line-strong bg-page p-5 text-fg">
+        <h2 id="pack-preview-title" className="text-[13px] font-bold">{i18n.t('web.pack.title')}</h2>
         {data.previewUrl && (
-          <figure className="space-y-1">
-            <img src={data.previewUrl} alt={i18n.t('web.pack.previewAlt', { name: info.name })} className="mx-auto block max-h-48 w-auto max-w-full border border-line bg-raised" data-testid="pack-preview-image" />
+          <figure className="space-y-1 bg-tray p-2">
+            <img src={data.previewUrl} alt={i18n.t('web.pack.previewAlt', { name: info.name })} className="mx-auto block max-h-48 w-auto max-w-full border border-line-strong" data-testid="pack-preview-image" />
             <figcaption className="text-center text-xs text-muted" data-testid="pack-preview-caption">{i18n.t(data.embedded ? 'web.pack.previewEmbedded' : 'web.pack.previewBuilt')}</figcaption>
           </figure>
         )}
@@ -56,8 +56,8 @@ export function PackPreviewDialog({ data, onApply, onCancel }: { data: PackPrevi
           <p className="text-xs text-muted">{i18n.t('web.pack.unreviewed')}</p>
         </div>
         <div className="flex justify-end gap-2 pt-1">
-          <button ref={cancel} type="button" className="flex min-h-[var(--hit)] items-center rounded border border-control bg-raised px-3 text-xs font-medium text-fg transition hover:border-line-strong" onClick={onCancel} data-testid="pack-preview-cancel">{i18n.t('web.pack.cancel')}</button>
-          <button type="button" className="flex min-h-[var(--hit)] items-center rounded border border-accent bg-accent px-3 text-xs font-semibold text-on-accent transition hover:ring-2 hover:ring-line-strong" onClick={onApply} data-testid="pack-preview-apply">{i18n.t('web.pack.apply')}</button>
+          <button ref={cancel} type="button" className="btn" onClick={onCancel} data-testid="pack-preview-cancel">{i18n.t('web.pack.cancel')}</button>
+          <button type="button" className="btn btn-primary" onClick={onApply} data-testid="pack-preview-apply">{i18n.t('web.pack.apply')}</button>
         </div>
       </div>
     </div>

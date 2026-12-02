@@ -174,8 +174,8 @@ function CollectionConflicts({ conflicts, onResolve, onCancel }: { conflicts: st
   const { i18n } = useI18n();
   const [choice, setChoice] = useState<Record<string, 'overwrite' | 'rename'>>(() => Object.fromEntries(conflicts.map((c) => [c, 'rename' as const])));
   return (
-    <form className="space-y-2 rounded border border-line p-2" onSubmit={(e) => { e.preventDefault(); onResolve(choice); }} aria-label={i18n.t('web.collection.conflictTitle')} data-testid="collection-conflicts">
-      <p className="text-xs font-medium text-fg">{i18n.t('web.collection.conflictTitle')}</p>
+    <form className="space-y-2 border border-line-strong bg-page p-2" onSubmit={(e) => { e.preventDefault(); onResolve(choice); }} aria-label={i18n.t('web.collection.conflictTitle')} data-testid="collection-conflicts">
+      <p className="text-xs font-bold uppercase tracking-[0.08em] text-fg">{i18n.t('web.collection.conflictTitle')}</p>
       <p className="text-xs text-muted">{i18n.t('web.collection.conflictHint')}</p>
       {conflicts.map((c, i) => (
         <fieldset key={c} className="space-y-1">
@@ -188,8 +188,8 @@ function CollectionConflicts({ conflicts, onResolve, onCancel }: { conflicts: st
         </fieldset>
       ))}
       <div className="flex flex-wrap gap-2">
-        <button type="submit" className="btn-ghost flex-1 border border-control" data-testid="collection-apply">{i18n.t('web.collection.apply')}</button>
-        <button type="button" className="btn-ghost" onClick={onCancel} data-testid="collection-cancel">{i18n.t('web.collection.cancel')}</button>
+        <button type="submit" className="btn btn-primary flex-1 justify-center" data-testid="collection-apply">{i18n.t('web.collection.apply')}</button>
+        <button type="button" className="btn" onClick={onCancel} data-testid="collection-cancel">{i18n.t('web.collection.cancel')}</button>
       </div>
     </form>
   );

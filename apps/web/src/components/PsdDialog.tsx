@@ -8,9 +8,8 @@ import type { PsdWarning } from '../lib/psdModel.ts';
 export interface PsdResult { layers: number; warnings: PsdWarning[] }
 interface Props { fileName: string; onImport(mode: PsdMode): Promise<PsdResult>; onClose(): void }
 
-const btn = 'flex min-h-[var(--hit)] items-center rounded border px-3 text-xs transition';
-const secondary = `${btn} border-control bg-raised font-medium text-fg hover:border-line-strong`;
-const primary = `${btn} border-accent bg-accent font-semibold text-on-accent hover:ring-2 hover:ring-line-strong`;
+const secondary = 'btn';
+const primary = 'btn btn-primary';
 
 export function PsdDialog({ fileName, onImport, onClose }: Props) {
   const { i18n } = useI18n();
@@ -32,9 +31,9 @@ export function PsdDialog({ fileName, onImport, onClose }: Props) {
   };
   const warnText = (w: PsdWarning) => i18n.t(`warn.${w.code}`, Object.fromEntries(Object.entries(w.details ?? {}).map(([k, v]) => [k, String(v)])));
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" data-testid="psd-dialog" onKeyDown={keys}>
-      <div ref={box} role="dialog" aria-modal="true" aria-labelledby="psd-title" aria-busy={state.k === 'busy'} className="w-full max-w-md space-y-3 rounded border border-line bg-surface p-5 text-fg">
-        <h2 id="psd-title" className="text-[16px] font-semibold">{i18n.t('web.psd.title')}</h2>
+    <div className="fixed inset-0 z-50 grid place-items-center bg-page/60 p-4" data-testid="psd-dialog" onKeyDown={keys}>
+      <div ref={box} role="dialog" aria-modal="true" aria-labelledby="psd-title" aria-busy={state.k === 'busy'} className="w-full max-w-md space-y-3 border border-line-strong bg-page p-5 text-fg">
+        <h2 id="psd-title" className="text-[13px] font-bold">{i18n.t('web.psd.title')}</h2>
         <p className="break-words text-sm text-muted">{fileName}</p>
         {state.k === 'choose' && (
           <div className="flex justify-end gap-2 pt-1">
