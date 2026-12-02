@@ -252,7 +252,7 @@ Precomp gom nhiều lớp thành một lớp, như precomp của After Effects. 
 
 Mọi ô màu đều mở cùng một bộ chọn: kéo trong vùng màu và thanh sắc màu, hoặc gõ mã vào ô nhập. Ô nhập hiểu `#f80`, `#ff8800`, `#ff880080` (hai số cuối là độ đục), `rgb(255 136 0)`, `hsl(32 100% 50%)`, `hsv(32 100% 100%)`, `oklch(0.75 0.15 60)`, tên màu CSS như `tomato`, hoặc một số. Thanh **Độ đục** chỉ hiện ở ô cho phép trong suốt; màu lưu dạng `#rrggbbaa`, preset cũ không đổi hình. Công tắc HEX/RGB/HSL/HSV đổi cách hiển thị, nút sao chép lấy mã, nút ống hút lấy màu từ màn hình (chỉ có khi trình duyệt hỗ trợ, như Chrome và Edge). **Gần đây** giữ 12 màu vừa dùng. Esc đóng bộ chọn.
 
-**Bảng màu** nằm ở đầu mục **Track**: dán danh sách mã màu, một bảng GIMP `.gpl`, JSON hoặc các biến CSS (`--ten: #aabbcc`), hoặc bấm **Lấy màu track hiện tại**; sửa từng màu, đặt tên rồi **Lưu bảng màu**. **Áp lần lượt cho track** gán các màu theo thứ tự track (hết màu thì quay vòng) bằng một bước hoàn tác (Ctrl+Z).
+**Bảng màu** nằm ở đầu mục **Track**: dán danh sách mã màu, một bảng GIMP `.gpl`, JSON, các biến CSS (`--ten: #aabbcc`) hoặc liên kết Coolors (ví dụ `https://coolors.co/palette/264653-2a9d8f-e9c46a`, chỉ đọc chữ, không truy cập mạng), mở tệp Adobe Swatch Exchange `.ase` bằng **Mở tệp…** (màu CMYK được đổi sang RGB gần đúng, nên có thể lệch so với bản in), hoặc bấm **Lấy màu track hiện tại**; sửa từng màu, đặt tên rồi **Lưu bảng màu**. **Áp lần lượt cho track** gán các màu theo thứ tự track (hết màu thì quay vòng) bằng một bước hoàn tác (Ctrl+Z).
 
 ## Cách ghi tên nốt
 
