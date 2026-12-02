@@ -200,6 +200,9 @@
 /* Ô tick / nút radio gốc nằm trong <label> bấm được cả dòng: rê chuột vào dòng thì ô hiện viền line-strong (nhãn không đổi màu được vì đã là text hoặc muted tuỳ chỗ). */
 label:hover > input[type='checkbox']:not(:disabled), label:hover > input[type='radio']:not(:disabled) { outline: 1px solid rgb(var(--line-strong)); outline-offset: 1px; }
 
+/* Dải mã vạch rỗng của màn khởi đầu (UI-DIRECTION 8.8): vạch 1 px mực 15 %, bước 4 px. Trang trí, aria-hidden. */
+.barcode-empty { background: repeating-linear-gradient(90deg, rgb(var(--text) / 0.15) 0 1px, transparent 1px 4px); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0ms !important; }
 }

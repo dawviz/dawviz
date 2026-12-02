@@ -76,21 +76,25 @@ export function FileDrop({ onPick, busy, compact = false, slim = false, onSample
           <Crop className="-left-5 -top-5" /><Crop className="-right-5 -top-5 -scale-x-100" />
           <Crop className="-bottom-5 -left-5 -scale-y-100" /><Crop className="-bottom-5 -right-5 -scale-100" />
         </>}
+        {/* Datamatics (UI-DIRECTION 8.8): viền nét đứt 1 px, dải mã vạch rỗng mờ ở đáy (nhãn "chưa có nốt") sẽ đầy lên khi mở dự án. */}
         <div {...handlers}
-          className={`group flex cursor-pointer flex-col items-center justify-center gap-3 border px-6 py-16 text-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus ${over ? 'border-accent bg-accent/10' : 'border-control bg-surface hover:border-line-strong'}`}>
-          <UploadIcon className={`h-7 w-7 transition ${over ? 'text-accent' : 'text-muted group-hover:text-fg'} ${busy ? 'motion-safe:animate-pulse' : ''}`} />
-          <p className="text-lg font-semibold tracking-tight text-fg">{busy ? i18n.t('web.drop.busy') : i18n.t('web.drop.title')}</p>
-          <p className="max-w-md text-sm leading-relaxed text-muted">{i18n.t('web.drop.hint')}</p>
-          <p className="max-w-md text-sm leading-relaxed text-muted">{i18n.t('web.drop.fl')}</p>
+          className={`group relative flex min-h-[23rem] cursor-pointer flex-col items-center px-6 pb-20 pt-12 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus ${over ? 'border border-dashed border-accent bg-accent/10' : 'border border-dashed border-control hover:border-line-strong'}`}>
+          <UploadIcon className={`mb-3.5 h-7 w-7 ${over ? 'text-accent' : 'text-fg'} ${busy ? 'motion-safe:animate-pulse' : ''}`} />
+          <p className="mb-3.5 text-[15px] font-bold text-fg">{busy ? i18n.t('web.drop.busy') : i18n.t('web.drop.title')}</p>
+          <p className="mb-2 max-w-xl text-sm text-muted">{i18n.t('web.drop.hint')}</p>
+          <p className="max-w-xl text-sm text-muted">{i18n.t('web.drop.fl')}</p>
+          <div aria-hidden className="absolute inset-x-6 bottom-3 text-center">
+            <div className="barcode-empty h-[22px]" />
+            <span className="mt-1 block text-xs text-muted">{i18n.t('web.drop.noNotes')}</span>
+          </div>
           {fileInput}
         </div>
       </div>
       {onSample && (
-        <p className="pt-3 text-center text-sm text-muted">
-          {i18n.t('web.sample.or')}{' '}
-          <button type="button" disabled={busy} onClick={onSample} data-testid="sample-open"
-            className="rounded border border-accent px-3 py-1 text-sm font-medium text-accent disabled:cursor-not-allowed disabled:opacity-60">{i18n.t('web.sample.open')}</button>
-        </p>
+        <div className="pt-7 text-center text-sm text-muted">
+          <p className="mb-2.5">{i18n.t('web.sample.or')}</p>
+          <button type="button" disabled={busy} onClick={onSample} data-testid="sample-open" className="btn">{i18n.t('web.sample.open')}</button>
+        </div>
       )}
     </div>
   );

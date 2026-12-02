@@ -48,10 +48,10 @@ export function HistoryMenu({ history, items, undoName, undoTitle, redoName, red
   return (
     <div ref={root} className="relative flex items-center gap-0.5" role="group" aria-label={i18n.t('web.history')}>
       <button type="button" disabled={!history.canUndo} onClick={onUndo} aria-label={undoName} title={undoTitle} data-testid="undo-button" className={btn}>
-        <UndoIcon className="h-3.5 w-3.5" /><span>{i18n.t('web.undo')}</span>
+        <UndoIcon className="h-3.5 w-3.5" /><span className="max-2xl:sr-only">{i18n.t('web.undo')}</span>
       </button>
       <button type="button" disabled={!history.canRedo} onClick={onRedo} aria-label={redoName} title={redoTitle} data-testid="redo-button" className={`${btn} ml-1`}>
-        <RedoIcon className="h-3.5 w-3.5" /><span>{i18n.t('web.redo')}</span>
+        <RedoIcon className="h-3.5 w-3.5" /><span className="max-2xl:sr-only">{i18n.t('web.redo')}</span>
       </button>
       {/* Chỉ có biểu tượng: tên và tooltip qua locales. Luôn bấm được; lịch sử rỗng thì danh sách chỉ có mốc "Mở dự án". */}
       <button ref={trigger} type="button" aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined}
