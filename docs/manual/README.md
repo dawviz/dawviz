@@ -19,6 +19,7 @@ Hướng dẫn này viết dần theo ứng dụng. Phần nào chưa có trong 
 9. [Bản nhạc](09-ban-nhac.md): viết nốt thành bản nhạc, nốt đang phát sáng và phóng to, nét viết tay.
 10. [Widget phân tích](10-phan-tich.md): tempo, ô nhịp, giọng, velocity, mật độ, vòng cao độ, tên đoạn, lời, automation, cách ghi tên nốt.
 11. [Dùng với AI agent](11-ai-agent.md): nhờ AI viết preset hoặc điều khiển ứng dụng, ba cách dùng, `?agent=1`.
+12. [Thư viện](12-thu-vien.md): tìm, xem trước trên bài của bạn và cài preset cộng đồng.
 
 ## Vài điều nên biết trước
 

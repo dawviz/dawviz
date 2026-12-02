@@ -19,6 +19,7 @@ This guide grows with the app. If something isn't in the app yet, it isn't descr
 9. [Sheet music](09-sheet-music.md): writing the notes as a score, playing notes that light up and grow, a hand-drawn look.
 10. [Analysis widgets](10-analysis-widgets.md): tempo, bar and beat, key, velocity, density, pitch wheel, sections, lyrics, automation, note names.
 11. [Using an AI agent](11-ai-agent.md): let an AI write presets or drive the app, three ways, `?agent=1`.
+12. [Library](12-library.md): find community presets, preview them on your song and install them.
 
 ## Good to know
 

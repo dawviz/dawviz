@@ -74,6 +74,7 @@ dawviz/
 │     │  │  ├─ KeyframeTimeline.tsx
 │     │  │  ├─ LanguageSelect.tsx
 │     │  │  ├─ LayerTimeline.tsx
+│     │  │  ├─ LibraryPanel.tsx
 │     │  │  ├─ LiveLayout.tsx
 │     │  │  ├─ MissingMidiPanel.tsx
 │     │  │  ├─ NoteTransitionEditor.tsx
@@ -326,6 +327,7 @@ dawviz/
 │     │  ├─ confirmDialog.test.tsx
 │     │  ├─ exprOff.test.tsx
 │     │  ├─ frameTimeout.test.tsx
+│     │  ├─ library.test.tsx
 │     │  ├─ noteTransitionEditor.test.tsx
 │     │  ├─ packPreviewDialog.test.tsx
 │     │  ├─ pianoRollLook.test.tsx
@@ -2622,6 +2624,17 @@ Timeline lớp (tầng 1, D-69, T-112; UI-DIRECTION 5.3, DESIGN.md "Timeline l�
 interface LayerTimelineProps
 interface TrackEdit   // Track của dự án và các lệnh như danh sách Track ở Xem trước (App.tsx: moveTrack, toggleHidden, toggleSolo, pa…
 function LayerTimeline(props: LayerTimelineProps)
+```
+
+#### `apps/web/src/components/LibraryPanel.tsx`
+
+Màn Thư viện cộng đồng (T-25, T-160 (e), Datamatics: UI-DIRECTION 8.5, phác thảo .impeccable/mocks/datamatics/library-*.html).
+
+```text
+function catalogCodes(entries: readonly LibraryEntry[]): Map<string, string>   // Mã danh mục của mỗi mục: tiền tố theo loại + số thứ tự trong loại (theo đường dẫn), vd `VS-003`. Hàm thuần, x…
+function Fingerprint({ sha, className = '' }: { sha: string; className?: string })   // Dấu vân tay mã vạch: 32 byte của SHA-256 thành 32 vạch 1 px (vị trí lệch và chiều cao theo byte). Cùng băm = …
+interface LibraryPanelProps
+function LibraryPanel({ ast, pkey = '', userPresets, onUserPresets, onApply, onApplyNoteStyle, deps: depsIn, active }: LibraryPanelProps)
 ```
 
 #### `apps/web/src/components/LiveLayout.tsx`
@@ -5040,6 +5053,7 @@ type SpectrumOut
 - `apps/web/test/confirmDialog.test.tsx`
 - `apps/web/test/exprOff.test.tsx`
 - `apps/web/test/frameTimeout.test.tsx`
+- `apps/web/test/library.test.tsx`
 - `apps/web/test/noteTransitionEditor.test.tsx`
 - `apps/web/test/packPreviewDialog.test.tsx`
 - `apps/web/test/pianoRollLook.test.tsx`
@@ -5109,4 +5123,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2340 ký hiệu công khai -->
+<!-- 11 thư mục src, 2344 ký hiệu công khai -->
