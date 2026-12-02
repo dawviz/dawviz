@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { binNotes, songBarcode, trackBarcode, barHeight, sinePoints, barcodeKey } from './barcode.ts';
+import { rangeBarcode, binNotes, songBarcode, trackBarcode, barHeight, sinePoints, barcodeKey } from './barcode.ts';
 
 const at = (...s: number[]) => s.map((x) => ({ start: x, end: x + 0.1 }));
 const sum = (a: ArrayLike<number>) => Array.from(a).reduce((x, y) => x + y, 0);
@@ -78,4 +78,11 @@ test('hiệu năng: binNotes 500.000 nốt (ngưỡng rộng)', () => {
   const t0 = performance.now(); const b = binNotes(notes, 300, 1600); const ms = performance.now() - t0;
   console.log(`binNotes 500k nốt x 1600 cột: ${ms.toFixed(2)} ms`);
   assert.equal(sum(b.counts), N); assert.ok(ms < 500);
+});
+
+test('rangeBarcode: chỉ gom nốt trong đoạn đang thấy, cột tính trong đoạn đó (Timeline phóng to không vẽ canvas cả bài)', () => {
+  const ast = { meta: { totalDurationSeconds: 100 }, tracks: [{ id: 'a', notes: [1, 42, 42.5, 43.9, 80].map((s) => ({ startTimeSeconds: s, endTimeSeconds: s + 0.1 })) }] } as never;
+  const b = rangeBarcode(ast, 4, 42, 44);
+  assert.deepEqual([...b.counts], [1, 1, 0, 1]); // mỗi cột 0,5 s: 42 ở cột 0, 42,5 ở cột 1, 43,9 ở cột cuối; 1 và 80 ngoài đoạn
+  assert.equal(rangeBarcode(ast, 4, 42, 44, (id) => id !== 'a', 'a').max, 0);
 });

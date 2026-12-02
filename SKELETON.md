@@ -2347,7 +2347,7 @@ Mã vạch nốt (D-82/D-84, UI-DIRECTION 8.5 và 8.7 mục 2): canvas 2D, vạc
 
 ```text
 interface BarcodeProps
-function Barcode({ ast, trackId, shown, shownKey, played, height = 16, dim = false, sine = false, pitch = 2, className }: BarcodeProps)
+function Barcode({ ast, trackId, shown, shownKey, played, height = 16, dim = false, sine = false, pitch = 2, range, className }: BarcodeProps)
 function PlayingBarcode({ playback, ...rest }: Omit<BarcodeProps, 'played'> & { playback: Playback })   // Mã vạch nối với kho phát: chỉ component này vẽ lại mỗi khung (chọn `t / duration`, T-70).
 ```
 
@@ -3182,6 +3182,7 @@ type ShownFn   // Track hiện? Truyền `(id) => isShown(id, view)` (components
 function barcodeKey(trackId: string | null, columns: number, shownKey = ''): string   // Khoá bộ nhớ đệm: một lần cho mỗi (dự án, track, bề rộng, tập track hiện). Dự án mới = AST mới, đệm cũ tự giải…
 function songBarcode(ast: Ast, columns: number, shown?: ShownFn, shownKey = ''): Barcode   // Mã vạch cả bài: gộp nốt của mọi track đang hiện (track ẩn không góp). `shownKey` phải đổi khi tập track hiện …
 function trackBarcode(ast: Ast, trackId: string, columns: number): Barcode   // Mã vạch của một track (không phụ thuộc track ẩn: dòng track vẫn hiện mã vạch của chính nó). Track không có th…
+function rangeBarcode(ast: Ast, columns: number, from: number, to: number, shown?: ShownFn, shownKey = ''): Barcode   // Mã vạch cả bài nhưng chỉ cho đoạn [from, to] giây (Timeline phóng to: chỉ vẽ phần đang thấy, canvas không bao…
 const barHeight = (density: number, floor = 0.3) =>   // Chiều cao tương đối của vạch cột `i`: 0 nếu không có nốt, còn lại từ `floor` tới 1 theo mật độ.
 const SINE_WAVELENGTH   // Bước sóng (px) của đường sin trên thanh tua: cố định theo px để đường luôn đọc là sóng sin, bất kể bề rộng.
 function sinePoints(envelope: ArrayLike<number>, width: number, height: number, minAmp = 0.12): Float32Array   // Điểm đường sin mảnh của thanh tua (8.7 mục 4), dạng phẳng [x0, y0, x1, y1, ...] mỗi 1 px. Biên độ lấy từ `env…
@@ -5116,4 +5117,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2344 ký hiệu công khai -->
+<!-- 11 thư mục src, 2345 ký hiệu công khai -->

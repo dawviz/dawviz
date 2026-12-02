@@ -168,6 +168,12 @@ export function LayerTimeline(props: LayerTimelineProps) {
   const [zoom, setZoom] = useState<number | null>(null);
   const pps = zoom === null ? fit : clampPps(zoom, fit);
   const contentW = PAD + Math.max(laneW - PAD, duration * pps) + 16;
+  // Đoạn thời gian đang thấy trên làn (giây), làm tròn theo 1/4 khung nhìn để không tính lại mã vạch ở mỗi pixel cuộn.
+  const musicView = useMemo(() => {
+    const vis = Math.max(1, view.w - tree), q = vis / 4;
+    const left = Math.floor(Math.max(0, view.left - PAD) / q) * q;
+    return { from: Math.min(duration, left / pps), to: Math.min(duration, (left + vis + q) / pps) };
+  }, [view.left, view.w, tree, pps, duration]);
   const live = useRef({ pps, fit, tree, rowH, head }); live.current = { pps, fit, tree, rowH, head };
   const zoomBy = (factor: number) => {
     const el = scroller.current, L = live.current; if (!el) return;
@@ -686,9 +692,12 @@ export function LayerTimeline(props: LayerTimelineProps) {
               {music && (
                 <div aria-hidden className="absolute inset-x-0 border-b border-line bg-page/40" style={{ top: ROW_H, height: ROW_H }}>
                   {/* Mã vạch nốt của cả bài trong làn Nhạc (Datamatics, UI-DIRECTION 8.5): chỉ track đang hiện. */}
-                  <div className="absolute inset-y-1" style={{ left: PAD, width: duration * pps }} data-testid="music-barcode">
-                    <PlayingBarcode ast={musicAst} shown={musicShown} shownKey={musicShownKey} height={ROW_H - 8} playback={playback} />
-                  </div>
+                  {/* Chỉ vẽ đoạn đang thấy: canvas cả bài × mức phóng vượt giới hạn trình duyệt và làm trắng cả trang khi phóng to Timeline. */}
+                  {musicView.to > musicView.from && (
+                    <div className="absolute inset-y-1" style={{ left: PAD + musicView.from * pps, width: (musicView.to - musicView.from) * pps }} data-testid="music-barcode">
+                      <PlayingBarcode ast={musicAst} shown={musicShown} shownKey={musicShownKey} height={ROW_H - 8} playback={playback} range={musicView} />
+                    </div>
+                  )}
                 </div>
               )}
               {music && musicOpen && <MusicLanes chords={music.chords} rows={trackRows} pps={pps} left={view.left} width={Math.max(0, view.w - tree)} top={2 * ROW_H} duration={duration} skip={allRow ? 1 : 0} />}

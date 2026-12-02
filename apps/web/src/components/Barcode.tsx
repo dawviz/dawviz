@@ -4,7 +4,7 @@
 // chỉ ảnh hưởng chuyển mờ của `dim` (tắt bằng motion-safe).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { UnifiedProjectAST } from '@dawviz/render-core';
-import { barHeight, sinePoints, songBarcode, trackBarcode, type Barcode as BarcodeData, type ShownFn } from '../lib/barcode.ts';
+import { barHeight, rangeBarcode, sinePoints, songBarcode, trackBarcode, type Barcode as BarcodeData, type ShownFn } from '../lib/barcode.ts';
 import { useElementWidth } from '../lib/useElementWidth.ts';
 import { usePlayback, type Playback } from '../lib/playback.ts';
 
@@ -22,6 +22,8 @@ export interface BarcodeProps {
   dim?: boolean;
   /** Đường sin mảnh (thanh tua). */
   sine?: boolean;
+  /** Chỉ vẽ đoạn [from, to] giây của cả bài (Timeline phóng to): canvas rộng bằng phần đang thấy, không phải cả bài. */
+  range?: { from: number; to: number };
   /** Bước cột (px CSS): vạch 1 px và khe `pitch − 1` px. Mặc định 2; thanh tua dùng 3 cho vạch mảnh như phác thảo. */
   pitch?: number;
   className?: string;
@@ -49,7 +51,10 @@ function useInkColors(): { ink: string; accent: string } {
   return c;
 }
 
-function sizeCanvas(c: HTMLCanvasElement, w: number, h: number, dpr: number): CanvasRenderingContext2D | null {
+/** Trần bề rộng canvas (điểm ảnh thiết bị): canvas quá lớn làm trình duyệt mất khả năng vẽ cả trang (trang trắng). Vượt thì hạ độ phân giải. */
+const MAX_CANVAS_PX = 8192;
+function sizeCanvas(c: HTMLCanvasElement, w: number, h: number, dpr0: number): CanvasRenderingContext2D | null {
+  const dpr = Math.min(dpr0, MAX_CANVAS_PX / Math.max(1, w), MAX_CANVAS_PX / Math.max(1, h));
   const pw = Math.round(w * dpr), ph = Math.round(h * dpr);
   if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; } // đổi cỡ xoá canvas và tốn kém: chỉ khi thật sự đổi
   const ctx = c.getContext('2d'); if (!ctx) return null;
@@ -57,7 +62,7 @@ function sizeCanvas(c: HTMLCanvasElement, w: number, h: number, dpr: number): Ca
   return ctx;
 }
 
-export function Barcode({ ast, trackId, shown, shownKey, played, height = 16, dim = false, sine = false, pitch = 2, className }: BarcodeProps) {
+export function Barcode({ ast, trackId, shown, shownKey, played, height = 16, dim = false, sine = false, pitch = 2, range, className }: BarcodeProps) {
   const box = useRef<HTMLDivElement>(null), base = useRef<HTMLCanvasElement>(null), over = useRef<HTMLCanvasElement>(null);
   const paths = useRef<{ bars: Path2D; sine: Path2D | null } | null>(null);
   const width = useElementWidth(box, null, 0), { ink, accent } = useInkColors();
@@ -65,9 +70,10 @@ export function Barcode({ ast, trackId, shown, shownKey, played, height = 16, di
   const data: BarcodeData | null = useMemo(() => {
     const cols = Math.floor(width / Math.max(1, pitch));
     if (cols < 1) return null;
+    if (range) return rangeBarcode(ast, cols, range.from, range.to, shown, shownKey);
     return trackId ? trackBarcode(ast, trackId, cols) : songBarcode(ast, cols, shown, shownKey);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- `shown` là hàm; `shownKey` đại diện cho nó
-  }, [ast, trackId, width, shownKey, pitch]);
+  }, [ast, trackId, width, shownKey, pitch, range?.from, range?.to]);
 
   // Lớp tĩnh: dựng Path2D một lần, tô bằng mực.
   useLayoutEffect(() => {
@@ -114,7 +120,7 @@ export function Barcode({ ast, trackId, shown, shownKey, played, height = 16, di
 
 /** Mã vạch nối với kho phát: chỉ component này vẽ lại mỗi khung (chọn `t / duration`, T-70). */
 export function PlayingBarcode({ playback, ...rest }: Omit<BarcodeProps, 'played'> & { playback: Playback }) {
-  const d = rest.ast.meta.totalDurationSeconds;
-  const played = usePlayback(playback, (s) => (d > 0 ? Math.min(1, Math.max(0, s.t / d)) : 0));
+  const from = rest.range?.from ?? 0, d = rest.range ? rest.range.to - from : rest.ast.meta.totalDurationSeconds;
+  const played = usePlayback(playback, (s) => (d > 0 ? Math.min(1, Math.max(0, (s.t - from) / d)) : 0));
   return <Barcode {...rest} played={played} />;
 }
