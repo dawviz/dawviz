@@ -1,0 +1,1347 @@
+{
+  "schemaVersion": "0.15.0",
+  "presetName": "Showcase 16:9 (Datamatics)",
+  "author": "DAW Visualizer examples",
+  "canvas": {
+    "aspectRatio": "16:9",
+    "designWidth": 1920,
+    "designHeight": 1080,
+    "backgroundColor": "#0f0f0f",
+    "backgroundImageData": null,
+    "snapping": {
+      "gridEnabled": true,
+      "gridSize": 8,
+      "smartGuidesEnabled": true
+    }
+  },
+  "phases": [
+    {
+      "name": "Exposition",
+      "start": 0
+    },
+    {
+      "name": "Development",
+      "start": 30
+    },
+    {
+      "name": "Climax",
+      "start": 100
+    },
+    {
+      "name": "Coda",
+      "start": 136
+    }
+  ],
+  "widgets": [
+    {
+      "id": "intro",
+      "type": "COMP",
+      "name": "Intro",
+      "zIndex": 60,
+      "visible": true,
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "comp": "intro",
+        "start": 96,
+        "speed": 1
+      },
+      "visibility": {
+        "ranges": [
+          {
+            "from": 96,
+            "to": 101
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.6
+      },
+      "motion": {
+        "enter": null,
+        "exit": {
+          "effect": "wipe-up",
+          "sec": 0.7,
+          "ease": "easeInCubic"
+        },
+        "loop": null
+      }
+    },
+    {
+      "id": "hit-dot",
+      "type": "SHAPE",
+      "name": "Hit dot",
+      "zIndex": 31,
+      "visible": true,
+      "layout": {
+        "x": 64,
+        "y": 66,
+        "width": 14,
+        "height": 14,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "kind": "RECT",
+        "radius": 0,
+        "fill": {
+          "color": "#ff3b30",
+          "gradient": null
+        }
+      },
+      "visibility": {
+        "ranges": [
+          {
+            "from": 100.6,
+            "to": 121.3
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.2
+      },
+      "animate": {
+        "opacity": {
+          "expr": "0.25 + 0.75 * note.hit"
+        }
+      },
+      "motion": {
+        "enter": null,
+        "exit": {
+          "effect": "fade",
+          "sec": 0.6,
+          "ease": "easeInCubic"
+        },
+        "loop": null
+      }
+    },
+    {
+      "id": "hdr-title",
+      "type": "TEXT",
+      "name": "Header title",
+      "zIndex": 30,
+      "visible": true,
+      "layout": {
+        "x": 92,
+        "y": 54,
+        "width": 700,
+        "height": 40,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "text": "{title}",
+        "align": "left",
+        "style": {
+          "styleId": "label",
+          "size": 22,
+          "weight": 700,
+          "color": "#e6e6e6",
+          "tracking": 120,
+          "textCase": "upper"
+        }
+      },
+      "visibility": {
+        "ranges": [
+          {
+            "from": 100.6,
+            "to": 121.3
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.2
+      },
+      "motion": {
+        "enter": {
+          "effect": "wipe-right",
+          "sec": 0.6,
+          "ease": "easeInOutCubic"
+        },
+        "exit": {
+          "effect": "wipe-left",
+          "sec": 0.6,
+          "ease": "easeInCubic"
+        },
+        "loop": null
+      }
+    },
+    {
+      "id": "hdr-section",
+      "type": "SECTION",
+      "name": "Section",
+      "zIndex": 30,
+      "visible": true,
+      "layout": {
+        "x": 760,
+        "y": 54,
+        "width": 400,
+        "height": 40,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "align": "center",
+        "template": "{section}",
+        "showNext": false,
+        "style": {
+          "styleId": "label",
+          "size": 22,
+          "weight": 700,
+          "color": "#ff3b30",
+          "tracking": 160,
+          "textCase": "upper"
+        }
+      },
+      "visibility": {
+        "ranges": [
+          {
+            "from": 100.6,
+            "to": 121.3
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.2
+      },
+      "motion": {
+        "enter": {
+          "effect": "fade",
+          "sec": 0.6,
+          "ease": "easeInOutCubic"
+        },
+        "exit": {
+          "effect": "fade",
+          "sec": 0.6,
+          "ease": "easeInCubic"
+        },
+        "loop": null
+      }
+    },
+    {
+      "id": "hdr-meta",
+      "type": "TEXT",
+      "name": "Header meta",
+      "zIndex": 30,
+      "visible": true,
+      "layout": {
+        "x": 1156,
+        "y": 54,
+        "width": 700,
+        "height": 40,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "text": "{bpm:0} BPM   {sig}   {time}",
+        "align": "right",
+        "style": {
+          "styleId": "label",
+          "size": 22,
+          "weight": 400,
+          "color": "#8e8e8e",
+          "tracking": 60,
+          "tabularNums": true
+        }
+      },
+      "visibility": {
+        "ranges": [
+          {
+            "from": 100.6,
+            "to": 121.3
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.2
+      },
+      "motion": {
+        "enter": {
+          "effect": "wipe-left",
+          "sec": 0.6,
+          "ease": "easeInOutCubic"
+        },
+        "exit": {
+          "effect": "wipe-left",
+          "sec": 0.6,
+          "ease": "easeInCubic"
+        },
+        "loop": null
+      }
+    },
+    {
+      "id": "hdr-rule",
+      "type": "SHAPE",
+      "name": "Header rule",
+      "zIndex": 30,
+      "visible": true,
+      "layout": {
+        "x": 64,
+        "y": 112,
+        "width": 1792,
+        "height": 2,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "kind": "RECT",
+        "radius": 0,
+        "fill": {
+          "color": "#3a3a3a",
+          "gradient": null
+        }
+      },
+      "visibility": {
+        "ranges": [
+          {
+            "from": 100.6,
+            "to": 121.3
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.2
+      },
+      "motion": {
+        "enter": {
+          "effect": "wipe-right",
+          "sec": 0.8,
+          "ease": "easeInOutCubic"
+        },
+        "exit": {
+          "effect": "wipe-left",
+          "sec": 0.6,
+          "ease": "easeInCubic"
+        },
+        "loop": null
+      }
+    },
+    {
+      "id": "roll",
+      "type": "PIANO_ROLL",
+      "name": "Piano roll",
+      "zIndex": 10,
+      "visible": true,
+      "layout": {
+        "x": 64,
+        "y": 136,
+        "width": 1240,
+        "height": 540,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "visibleSeconds": 6,
+        "playheadPositionRatio": 0.3,
+        "pitchRangeMode": "CUSTOM",
+        "noteStyle": {
+          "base": {
+            "colorMode": "custom",
+            "customColor": "#e6e6e6",
+            "opacity": 1,
+            "inactiveOpacity": 1,
+            "cornerRadius": 1,
+            "heightScale": 0.72,
+            "glow": 0.8,
+            "glowRadius": 20,
+            "glowActiveOnly": true,
+            "borderWidth": 0,
+            "borderColor": "",
+            "bounceAmount": 0,
+            "bounceMs": 450,
+            "playedColor": "#404040",
+            "activeColor": "#ff3b30",
+            "upcomingColor": "#b8b8b8",
+            "gradientFrom": "",
+            "gradientTo": ""
+          },
+          "tracks": {}
+        },
+        "keyboard": {
+          "enabled": false,
+          "width": 56,
+          "whiteColor": "#d8d8d8",
+          "blackColor": "#161616",
+          "useTrackColor": false,
+          "pressedColor": "#ff3b30",
+          "shape": "FLAT",
+          "pressDepth": 0.5
+        },
+        "transition": "custom",
+        "transitionCustom": {
+          "name": "Signal hit",
+          "license": "CC0-1.0",
+          "enter": {
+            "ms": 0,
+            "ease": "linear",
+            "scaleX": 1,
+            "scaleY": 1,
+            "dx": 0,
+            "dy": 0,
+            "opacity": 1,
+            "rotate": 0,
+            "ripple": 0,
+            "glow": 0
+          },
+          "hit": {
+            "ms": 420,
+            "ease": "easeOutCubic",
+            "scaleX": 1,
+            "scaleY": 1.7,
+            "dx": 0,
+            "dy": 0,
+            "opacity": 1,
+            "rotate": 0,
+            "ripple": 0.7,
+            "glow": 1
+          },
+          "sustain": {
+            "ms": 0,
+            "ease": "linear",
+            "scaleX": 1,
+            "scaleY": 1,
+            "dx": 0,
+            "dy": 0,
+            "opacity": 1,
+            "rotate": 0,
+            "ripple": 0,
+            "glow": 0
+          },
+          "exit": {
+            "ms": 350,
+            "ease": "easeOutCubic",
+            "scaleX": 1,
+            "scaleY": 1,
+            "dx": 0,
+            "dy": 0,
+            "opacity": 0.7,
+            "rotate": 0,
+            "ripple": 0,
+            "glow": 0
+          }
+        },
+        "playheadColor": "#ff3b30",
+        "playheadWidth": 2,
+        "playheadStyle": "LINE",
+        "playheadGlow": 0.6,
+        "playheadHit": "FLASH",
+        "grid": {
+          "bars": true,
+          "beats": false,
+          "numbers": true,
+          "color": "#ffffff",
+          "opacity": 0.14
+        },
+        "pitchMin": 34,
+        "pitchMax": 106
+      },
+      "visibility": {
+        "ranges": [
+          {
+            "from": 100.6,
+            "to": 121.3
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.2
+      },
+      "motion": {
+        "enter": {
+          "effect": "wipe-right",
+          "sec": 1,
+          "ease": "easeInOutCubic"
+        },
+        "exit": {
+          "effect": "wipe-left",
+          "sec": 0.6,
+          "ease": "easeInCubic"
+        },
+        "loop": null
+      }
+    },
+    {
+      "id": "sparks",
+      "type": "PARTICLES",
+      "name": "Sparks",
+      "zIndex": 12,
+      "visible": true,
+      "layout": {
+        "x": 64,
+        "y": 136,
+        "width": 1240,
+        "height": 540,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "originX": "NOTE",
+        "perNote": 3,
+        "colorMode": "SOLID",
+        "color": "#ff3b30",
+        "shape": "STAR",
+        "life": 0.8,
+        "speed": 150,
+        "spread": 70,
+        "angle": 0,
+        "gravity": 40,
+        "sizeStart": 7,
+        "sizeEnd": 1,
+        "glow": 0.6,
+        "opacity": 0.9
+      },
+      "visibility": {
+        "ranges": [
+          {
+            "from": 101.6,
+            "to": 121.3
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.2
+      },
+      "motion": {
+        "enter": null,
+        "exit": {
+          "effect": "fade",
+          "sec": 0.6,
+          "ease": "easeInCubic"
+        },
+        "loop": null
+      }
+    },
+    {
+      "id": "wheel",
+      "type": "PITCH_WHEEL",
+      "name": "Circle of fifths",
+      "zIndex": 10,
+      "visible": true,
+      "layout": {
+        "x": 1368,
+        "y": 178,
+        "width": 464,
+        "height": 420,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "order": "FIFTHS",
+        "litColor": "#ff3b30",
+        "dimColor": "#2a2a2a",
+        "dimAlpha": 0.9,
+        "nodeShape": "CIRCLE",
+        "polygon": true,
+        "polygonColor": "#ff3b30",
+        "polygonAlpha": 0.18,
+        "litTextColor": "#ffffff",
+        "glow": 0.6,
+        "nameStyle": {
+          "styleId": "label",
+          "size": 13,
+          "color": "#8e8e8e"
+        },
+        "chordStyle": {
+          "styleId": "heading",
+          "size": 40,
+          "color": "#e6e6e6"
+        },
+        "subTemplate": "",
+        "subStyle": {
+          "styleId": "label",
+          "size": 14,
+          "color": "#8e8e8e",
+          "tracking": 120
+        },
+        "progress": "BAR",
+        "progressColor": "#ff3b30",
+        "progressWidth": 2
+      },
+      "visibility": {
+        "ranges": [
+          {
+            "from": 100.89999999999999,
+            "to": 121.3
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.2
+      },
+      "motion": {
+        "enter": {
+          "effect": "iris",
+          "sec": 1,
+          "ease": "easeOutCubic"
+        },
+        "exit": {
+          "effect": "fade",
+          "sec": 0.6,
+          "ease": "easeInCubic"
+        },
+        "loop": null
+      }
+    },
+    {
+      "id": "panel",
+      "type": "PANEL",
+      "name": "Signal panel",
+      "zIndex": 9,
+      "visible": true,
+      "layout": {
+        "x": 1344,
+        "y": 136,
+        "width": 512,
+        "height": 540,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "number": "01",
+        "title": "HARMONY",
+        "numberColor": "#ff3b30",
+        "titleStyle": {
+          "styleId": "label",
+          "weight": 700,
+          "tracking": 160,
+          "color": "#e6e6e6",
+          "size": 14
+        },
+        "frame": true,
+        "frameColor": "#3a3a3a",
+        "frameWidth": 1,
+        "fillColor": "",
+        "fillAlpha": 1,
+        "rough": 0,
+        "boilFps": 0,
+        "roughSeed": 3,
+        "stats": [
+          {
+            "label": "BAR",
+            "value": "{bar}.{beat}"
+          },
+          {
+            "label": "ELAPSED",
+            "value": "{elapsed}"
+          },
+          {
+            "label": "PLAYED",
+            "value": "{played}"
+          },
+          {
+            "label": "",
+            "value": ""
+          },
+          {
+            "label": "",
+            "value": ""
+          },
+          {
+            "label": "",
+            "value": ""
+          }
+        ],
+        "labelStyle": {
+          "styleId": "label",
+          "size": 12,
+          "color": "#8e8e8e",
+          "tracking": 120
+        },
+        "valueStyle": {
+          "styleId": "body",
+          "size": 26,
+          "color": "#e6e6e6",
+          "tabularNums": true
+        }
+      },
+      "visibility": {
+        "ranges": [
+          {
+            "from": 101.1,
+            "to": 121.3
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.2
+      },
+      "motion": {
+        "enter": {
+          "effect": "wipe-down",
+          "sec": 0.8,
+          "ease": "easeInOutCubic"
+        },
+        "exit": {
+          "effect": "wipe-left",
+          "sec": 0.6,
+          "ease": "easeInCubic"
+        },
+        "loop": null
+      }
+    },
+    {
+      "id": "score",
+      "type": "NOTATION",
+      "name": "Score",
+      "zIndex": 10,
+      "visible": true,
+      "layout": {
+        "x": 64,
+        "y": 690,
+        "width": 1792,
+        "height": 272,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "layoutMode": "SCROLL",
+        "scrollSpeed": "FOLLOW",
+        "staffView": "GRAND",
+        "scrollAnchor": 0.35,
+        "musicFont": "BRAVURA",
+        "inkColor": "#e6e6e6",
+        "playedColor": "#5a5a5a",
+        "activeColor": "#ff3b30",
+        "upcomingOpacity": 0.9,
+        "zoom": 1.2,
+        "zoomMode": "PULSE",
+        "zoomMs": 380,
+        "glow": 0.55,
+        "glowSize": 2.5,
+        "glowMode": "HALO",
+        "ring": true,
+        "ringSize": 2.6,
+        "ringMs": 650,
+        "ringWidth": 1.4,
+        "ringAlpha": 0.9,
+        "playhead": "LINE",
+        "playheadColor": "#ff3b30",
+        "playheadWidth": 2,
+        "rough": 0,
+        "boilFps": 0
+      },
+      "visibility": {
+        "ranges": [
+          {
+            "from": 101.3,
+            "to": 121.3
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.2
+      },
+      "motion": {
+        "enter": {
+          "effect": "wipe-right",
+          "sec": 1,
+          "ease": "easeInOutCubic"
+        },
+        "exit": {
+          "effect": "wipe-left",
+          "sec": 0.6,
+          "ease": "easeInCubic"
+        },
+        "loop": null
+      }
+    },
+    {
+      "id": "barcode",
+      "type": "NOTE_GRID",
+      "name": "Song barcode",
+      "zIndex": 10,
+      "visible": true,
+      "layout": {
+        "x": 64,
+        "y": 978,
+        "width": 1792,
+        "height": 48,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "rows": "PITCH",
+        "span": "SONG",
+        "light": "VELOCITY",
+        "shape": "BAR",
+        "cols": 320,
+        "maxRows": 24,
+        "colorMode": "SOLID",
+        "color": "#e6e6e6",
+        "minAlpha": 0.1,
+        "upcomingAlpha": 0.3,
+        "rowGap": 0,
+        "cellGap": 1,
+        "playheadMark": "LINE",
+        "playheadColor": "#ff3b30",
+        "playheadWidth": 2
+      },
+      "visibility": {
+        "ranges": [
+          {
+            "from": 101.5,
+            "to": 121.3
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0.2
+      },
+      "motion": {
+        "enter": {
+          "effect": "wipe-right",
+          "sec": 1.2,
+          "ease": "easeOutCubic"
+        },
+        "exit": {
+          "effect": "wipe-left",
+          "sec": 0.6,
+          "ease": "easeInCubic"
+        },
+        "loop": null
+      }
+    },
+    {
+      "id": "outro",
+      "type": "COMP",
+      "name": "Outro",
+      "zIndex": 60,
+      "visible": true,
+      "layout": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080,
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        }
+      },
+      "trackMappingMode": "ALL",
+      "assignedTrackIndices": [],
+      "properties": {
+        "comp": "outro",
+        "start": 121,
+        "speed": 1
+      },
+      "visibility": {
+        "ranges": [
+          {
+            "from": 121,
+            "to": null
+          }
+        ],
+        "fadeIn": 0.3,
+        "fadeOut": 0
+      }
+    }
+  ],
+  "comps": {
+    "intro": {
+      "name": "Intro",
+      "widgets": [
+        {
+          "id": "kicker",
+          "type": "TEXT",
+          "name": "Kicker",
+          "zIndex": 2,
+          "visible": true,
+          "layout": {
+            "x": 160,
+            "y": 330,
+            "width": 1600,
+            "height": 40,
+            "rotation": 0,
+            "anchor": {
+              "x": 0.5,
+              "y": 0.5
+            }
+          },
+          "trackMappingMode": "ALL",
+          "assignedTrackIndices": [],
+          "properties": {
+            "text": "DAW VISUALIZER  /  REAPER PROJECT",
+            "align": "left",
+            "style": {
+              "styleId": "label",
+              "size": 20,
+              "weight": 700,
+              "color": "#ff3b30",
+              "tracking": 200
+            }
+          },
+          "animate": {
+            "opacity": {
+              "keys": [
+                {
+                  "at": {
+                    "sec": 0.2
+                  },
+                  "value": 0
+                },
+                {
+                  "at": {
+                    "sec": 0.6
+                  },
+                  "value": 1,
+                  "ease": "easeOutCubic"
+                }
+              ]
+            }
+          },
+          "visibility": {
+            "ranges": [
+              {
+                "from": 0,
+                "to": null
+              }
+            ],
+            "fadeIn": 0,
+            "fadeOut": 0
+          }
+        },
+        {
+          "id": "big-title",
+          "type": "TEXT",
+          "name": "Big title",
+          "zIndex": 3,
+          "visible": true,
+          "layout": {
+            "x": 150,
+            "y": 380,
+            "width": 1620,
+            "height": 170,
+            "rotation": 0,
+            "anchor": {
+              "x": 0.5,
+              "y": 0.5
+            }
+          },
+          "trackMappingMode": "ALL",
+          "assignedTrackIndices": [],
+          "properties": {
+            "text": "{title}",
+            "align": "left",
+            "style": {
+              "styleId": "title",
+              "size": 150,
+              "weight": 700,
+              "color": "#e6e6e6",
+              "tracking": -20,
+              "textCase": "upper"
+            },
+            "animator": {
+              "enabled": true,
+              "effect": "scramble",
+              "unit": "char",
+              "order": "forward",
+              "direction": "in",
+              "start": 0.4,
+              "duration": 0.5,
+              "stagger": 0.05,
+              "ease": "easeOutCubic",
+              "seed": 7,
+              "scrambleChars": "01#/\\|-_=+",
+              "scrambleRate": 24
+            }
+          },
+          "visibility": {
+            "ranges": [
+              {
+                "from": 0,
+                "to": null
+              }
+            ],
+            "fadeIn": 0,
+            "fadeOut": 0
+          }
+        },
+        {
+          "id": "rule",
+          "type": "SHAPE",
+          "name": "Rule",
+          "zIndex": 1,
+          "visible": true,
+          "layout": {
+            "x": 160,
+            "y": 580,
+            "width": 1600,
+            "height": 6,
+            "rotation": 0,
+            "anchor": {
+              "x": 0.5,
+              "y": 0.5
+            }
+          },
+          "trackMappingMode": "ALL",
+          "assignedTrackIndices": [],
+          "properties": {
+            "kind": "LINE",
+            "fill": {
+              "color": "",
+              "gradient": null
+            },
+            "stroke": {
+              "width": 3,
+              "color": "#ff3b30",
+              "cap": "butt",
+              "join": "miter",
+              "dash": []
+            },
+            "trim": {
+              "start": 0,
+              "end": 0,
+              "offset": 0
+            }
+          },
+          "animate": {
+            "trim.end": {
+              "keys": [
+                {
+                  "at": {
+                    "sec": 0.6
+                  },
+                  "value": 0
+                },
+                {
+                  "at": {
+                    "sec": 2
+                  },
+                  "value": 1,
+                  "ease": "easeOutExpo"
+                }
+              ]
+            }
+          },
+          "visibility": {
+            "ranges": [
+              {
+                "from": 0,
+                "to": null
+              }
+            ],
+            "fadeIn": 0,
+            "fadeOut": 0
+          }
+        },
+        {
+          "id": "facts",
+          "type": "TEXT",
+          "name": "Facts",
+          "zIndex": 2,
+          "visible": true,
+          "layout": {
+            "x": 160,
+            "y": 610,
+            "width": 1600,
+            "height": 50,
+            "rotation": 0,
+            "anchor": {
+              "x": 0.5,
+              "y": 0.5
+            }
+          },
+          "trackMappingMode": "ALL",
+          "assignedTrackIndices": [],
+          "properties": {
+            "text": "{bpm:0} BPM   {sig}   {total_time}   {total} NOTES",
+            "align": "left",
+            "style": {
+              "styleId": "subtitle",
+              "size": 30,
+              "weight": 400,
+              "color": "#8e8e8e",
+              "tabularNums": true,
+              "tracking": 60
+            },
+            "animator": {
+              "enabled": true,
+              "effect": "typewriter",
+              "unit": "char",
+              "order": "forward",
+              "direction": "in",
+              "start": 1.2,
+              "duration": 0,
+              "stagger": 0.025,
+              "ease": "linear"
+            }
+          },
+          "visibility": {
+            "ranges": [
+              {
+                "from": 0,
+                "to": null
+              }
+            ],
+            "fadeIn": 0,
+            "fadeOut": 0
+          }
+        }
+      ]
+    },
+    "outro": {
+      "name": "Outro",
+      "widgets": [
+        {
+          "id": "frame",
+          "type": "SHAPE",
+          "name": "Hand-drawn frame",
+          "zIndex": 1,
+          "visible": true,
+          "layout": {
+            "x": 300,
+            "y": 330,
+            "width": 1320,
+            "height": 420,
+            "rotation": 0,
+            "anchor": {
+              "x": 0.5,
+              "y": 0.5
+            }
+          },
+          "trackMappingMode": "ALL",
+          "assignedTrackIndices": [],
+          "properties": {
+            "kind": "RECT",
+            "radius": 0,
+            "fill": {
+              "color": "",
+              "gradient": null
+            },
+            "stroke": {
+              "width": 2,
+              "color": "#e6e6e6",
+              "cap": "round",
+              "join": "round",
+              "dash": []
+            },
+            "rough": 2.2,
+            "boilFps": 8,
+            "roughSeed": 5
+          },
+          "motion": {
+            "enter": {
+              "effect": "clock-wipe",
+              "sec": 0.9,
+              "ease": "easeOutCubic"
+            },
+            "exit": null,
+            "loop": null
+          },
+          "visibility": {
+            "ranges": [
+              {
+                "from": 0,
+                "to": null
+              }
+            ],
+            "fadeIn": 0,
+            "fadeOut": 0
+          }
+        },
+        {
+          "id": "o-kicker",
+          "type": "TEXT",
+          "name": "Outro kicker",
+          "zIndex": 2,
+          "visible": true,
+          "layout": {
+            "x": 360,
+            "y": 380,
+            "width": 1200,
+            "height": 40,
+            "rotation": 0,
+            "anchor": {
+              "x": 0.5,
+              "y": 0.5
+            }
+          },
+          "trackMappingMode": "ALL",
+          "assignedTrackIndices": [],
+          "properties": {
+            "text": "DAW VISUALIZER",
+            "align": "center",
+            "style": {
+              "styleId": "label",
+              "size": 22,
+              "weight": 700,
+              "color": "#ff3b30",
+              "tracking": 300
+            }
+          },
+          "visibility": {
+            "ranges": [
+              {
+                "from": 0,
+                "to": null
+              }
+            ],
+            "fadeIn": 0,
+            "fadeOut": 0
+          }
+        },
+        {
+          "id": "o-count",
+          "type": "TEXT",
+          "name": "Note count",
+          "zIndex": 2,
+          "visible": true,
+          "layout": {
+            "x": 360,
+            "y": 440,
+            "width": 1200,
+            "height": 150,
+            "rotation": 0,
+            "anchor": {
+              "x": 0.5,
+              "y": 0.5
+            }
+          },
+          "trackMappingMode": "ALL",
+          "assignedTrackIndices": [],
+          "properties": {
+            "text": "{total} NOTES",
+            "align": "center",
+            "style": {
+              "styleId": "title",
+              "size": 120,
+              "weight": 700,
+              "color": "#e6e6e6",
+              "tabularNums": true
+            },
+            "animator": {
+              "enabled": true,
+              "effect": "fade",
+              "unit": "line",
+              "order": "forward",
+              "direction": "in",
+              "start": 0.2,
+              "duration": 1.4,
+              "stagger": 0,
+              "ease": "easeOutCubic",
+              "countUp": true
+            }
+          },
+          "visibility": {
+            "ranges": [
+              {
+                "from": 0,
+                "to": null
+              }
+            ],
+            "fadeIn": 0,
+            "fadeOut": 0
+          }
+        },
+        {
+          "id": "o-sub",
+          "type": "TEXT",
+          "name": "Outro line",
+          "zIndex": 2,
+          "visible": true,
+          "layout": {
+            "x": 360,
+            "y": 620,
+            "width": 1200,
+            "height": 50,
+            "rotation": 0,
+            "anchor": {
+              "x": 0.5,
+              "y": 0.5
+            }
+          },
+          "trackMappingMode": "ALL",
+          "assignedTrackIndices": [],
+          "properties": {
+            "text": "ONE PROJECT FILE  /  NO UPLOAD  /  EVERY FRAME A FUNCTION OF TIME",
+            "align": "center",
+            "style": {
+              "styleId": "subtitle",
+              "size": 24,
+              "weight": 400,
+              "color": "#8e8e8e",
+              "tracking": 80
+            },
+            "animator": {
+              "enabled": true,
+              "effect": "typewriter",
+              "unit": "char",
+              "order": "forward",
+              "direction": "in",
+              "start": 0.9,
+              "duration": 0,
+              "stagger": 0.018,
+              "ease": "linear"
+            }
+          },
+          "visibility": {
+            "ranges": [
+              {
+                "from": 0,
+                "to": null
+              }
+            ],
+            "fadeIn": 0,
+            "fadeOut": 0
+          }
+        }
+      ]
+    }
+  },
+  "license": "CC0-1.0"
+}

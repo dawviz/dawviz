@@ -7,7 +7,7 @@ description: Make music-visualizer videos with DAW Visualizer (DawViz) from a DA
 
 DAW Visualizer runs entirely in the browser: it reads the user's DAW project (notes, tempo, tracks), draws a video frame as a pure function of time, and exports MP4/WebM with WebCodecs. Nothing is uploaded anywhere. **Never send the user's project or audio files to any other service.**
 
-Everything you design is one **preset JSON** (scene document, `schemaVersion` `0.15.0`): canvas, layers (widgets), when each layer appears, keyframes, precomps and phases. The same preset works in all three ways of working below. Read [references/preset.md](references/preset.md) before writing one; start from an example in `examples/`.
+Everything you design is one **preset JSON** (scene document, `schemaVersion` `0.15.0`): canvas, layers (widgets), when each layer appears, keyframes, precomps and phases. The same preset works in all three ways of working below. Read [references/preset.md](references/preset.md) before writing one; start from an example in `examples/`: `intro-precomp-16x9.json` (title card precomp), `section-cards-9x16.json` (one card per section, vertical), `showcase-16x9.json` (dark data-sheet look with one accent colour: scramble title precomp, piano roll with a custom note motion and sparks, circle of fifths in a panel, scrolling grand staff, whole-song barcode, mask-reveal entrances and exits, a hand-drawn outro frame, one expression).
 
 ## 1. Pick how you will work
 
@@ -54,7 +54,7 @@ node dawviz.mjs --repo /path/to/dawviz \
   --frames 0,8,40 --out-dir out --export out/video.mp4 --resolution 1080 --fps 30
 ```
 
-Prints one JSON line (`ok`, project info, preset warnings, frame files, export file). Look at the frame PNGs before exporting a long video. With no `--url` and no `--repo`, it opens the public build. Use `--url` when the app is already running somewhere else, `--repo` to start it from a clone. MP4 (H.264) needs a browser with an H.264 encoder: Google Chrome (`--channel chrome`, tried first) and Playwright's Chromium both gave MP4 on Linux when tested; a browser without H.264 falls back to WebM and the script says so. Audio inside the MP4 is AAC when the machine can encode it, otherwise Opus (check `mime` and `ffprobe`). `node dawviz.mjs --validate my-video.json --repo …` checks a preset without a project. `--size 1080x1350` exports a custom width × height, `--range 45-105` only that section (seconds).
+Prints one JSON line (`ok`, project info, preset warnings, frame files, export file). Look at the frame PNGs before exporting a long video. With no `--url` and no `--repo`, it opens the public build. Use `--url` when the app is already running somewhere else, `--repo` to start it from a clone. MP4 (H.264) needs a browser with an H.264 encoder: Google Chrome (`--channel chrome`, tried first) and Playwright's Chromium both gave MP4 on Linux when tested; a browser without H.264 falls back to WebM and the script says so. Audio inside the MP4 is AAC when the machine can encode it, otherwise Opus (check `mime` and `ffprobe`). `node dawviz.mjs --validate my-video.json --repo …` checks a preset without a project. `--size 1080x1350` exports a custom width × height, `--range 45-105` only that section (seconds). Headless Chrome/Chromium on Linux often draws with the software renderer (SwiftShader), which is slow; if the machine has a GPU, pass `--browser-args "--use-gl=angle --use-angle=gl-egl --ignore-gpu-blocklist"`.
 
 ## Rules
 
