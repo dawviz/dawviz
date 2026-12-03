@@ -123,6 +123,21 @@ test('phông chỉ nhận giấy phép phông mở; tài nguyên kiểm magic by
   assert.equal(index.entries.find((e) => e.path.endsWith('sky.png')).name, 'Sky');
 });
 
+test('giới hạn dung lượng: phông ≤ 10 MiB (CJK, OI-13), ảnh nền ≤ 2 MiB', () => {
+  const d = tmp('dvz-size-');
+  const pad = (head, n) => Buffer.concat([Buffer.from(head), Buffer.alloc(n - head.length)]);
+  put(d, 'assets/fonts/cjk/meta.json', meta('OFL-1.1', { name: 'CJK' }));
+  put(d, 'assets/fonts/cjk/cjk.otf', pad('OTTO', 8 * 1024 * 1024));
+  put(d, 'assets/fonts/too-big/meta.json', meta('OFL-1.1'));
+  put(d, 'assets/fonts/too-big/a.otf', pad('OTTO', 10 * 1024 * 1024 + 1));
+  put(d, 'assets/backgrounds/big/meta.json', meta('CC0-1.0'));
+  put(d, 'assets/backgrounds/big/a.png', Buffer.concat([pngOf(100, 100), Buffer.alloc(2 * 1024 * 1024)]));
+  const { errors } = buildIndex(d);
+  assert.ok(!errors.some((e) => e.includes('cjk')));
+  assert.ok(errors.some((e) => e.includes('too-big/a.otf') && e.includes('vượt')));
+  assert.ok(errors.some((e) => e.includes('big/a.png') && e.includes('vượt')));
+});
+
 test('trust.json: mức chính thức / đã duyệt theo tệp hoặc tiền tố (cụ thể nhất thắng), mặc định cộng đồng; sai định dạng bị báo', () => {
   const d = tmp('dvz-trust-');
   for (const n of ['flat', 'neon', 'outline']) fs.cpSync(path.join(repoRoot, 'presets/note-style', n + '.json'), path.join(d, 'presets/note-style', n + '.json'));

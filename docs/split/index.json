@@ -7393,7 +7393,7 @@
   },
   "COMMUNITY-CONTENT.md": {
    "title": "Tài nguyên (assets) và bộ kiểu (presets) do cộng đồng đóng góp",
-   "sha1": "84d91b2366",
+   "sha1": "8ec285cc23",
    "chunks": [
     {
      "n": 0,
@@ -7459,12 +7459,14 @@
      "path": [
       "4. Quy tắc cho assets"
      ],
-     "chars": 834,
+     "chars": 939,
      "lines": [
       57,
       65
      ],
-     "ids": []
+     "ids": [
+      "OI-13"
+     ]
     },
     {
      "n": 5,
@@ -8623,7 +8625,8 @@
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
    "BRD/8-cac-van-de-con-mo-open-issues.md",
    "SRS/3-7-da-ngon-ngu-va-cong-dong-dich-br-09-d-30-kpi.md",
-   "SRS/8-cac-van-de-con-mo-cua-srs.md"
+   "SRS/8-cac-van-de-con-mo-cua-srs.md",
+   "COMMUNITY-CONTENT/4-quy-tac-cho-assets.md"
   ],
   "OI-14": [
    "BRD/lich-su-phien-ban.md",
