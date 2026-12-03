@@ -4,9 +4,9 @@ doc_title: "Biểu thức người dùng, mô hình bảo mật và kiểm duy�
 section: "3. Ngôn ngữ biểu thức (AD-13)"
 path: "3. Ngôn ngữ biểu thức (AD-13)"
 chunk: 3-ngon-ngu-bieu-thuc-ad-13.md
-source_lines: 39-101
-source_sha1: fc8f5d5a37
-ids: [AD-07, AD-13]
+source_lines: 41-103
+source_sha1: 914464a140
+ids: [AD-07, AD-13, ERR_EXPR_CYCLE]
 ---
 ## 3. Ngôn ngữ biểu thức (AD-13)
 
@@ -56,7 +56,7 @@ Dấu chấm (`note.velocity`) **không phải truy cập thuộc tính JavaScri
 | Màu | `rgb, hsl, oklch, mix, lighten, darken, saturate, alpha, hue` |
 | Vector | `vec(x, y)`, `length, normalize, dot, rotate` |
 
-Không có `Date`, `random` thật, I/O, hay bất kỳ thứ gì phụ thuộc máy (giữ AD-07). `valueAt` chỉ đọc **cùng thuộc tính**; không đọc chéo giữa các phần tử trong v1, để tránh vòng phụ thuộc. Nếu cần liên kết chéo, chỉ thêm khi có kiểm tra đồ thị phụ thuộc không có chu trình.
+Không có `Date`, `random` thật, I/O, hay bất kỳ thứ gì phụ thuộc máy (giữ AD-07). `valueAt` chỉ đọc **cùng thuộc tính**. Đọc chéo giữa các lớp chỉ qua biến chỉ đọc `layer.<lớp>.<thuộc tính>` (T-29, 2026-12-03), có kiểm đồ thị phụ thuộc: tham chiếu nằm trong chu trình dùng giá trị tĩnh và báo `ERR_EXPR_CYCLE` (§0).
 
 ### 3.4 Giới hạn cứng
 

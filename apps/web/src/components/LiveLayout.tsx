@@ -2,7 +2,7 @@
 // phải theo đúng chỗ widget đang được vẽ, không đứng yên ở bố cục tĩnh. Chỉ theo dõi đồng hồ phát khi có hoạt hình bố cục (không vẽ lại mỗi khung vô ích).
 // Sửa trên khung/ô khi thuộc tính đang có keyframe thì đặt keyframe tại vạch phát (Editor.editLayouts, như After Effects).
 import { useMemo, type ReactNode } from 'react';
-import { resolveAnimated, tracksFor, type Derived, type SceneDocument, type UnifiedProjectAST, type WidgetLayout, type WidgetSpec } from '@dawviz/render-core';
+import { animatedAt, resolveAnimated, tracksFor, type Derived, type SceneDocument, type UnifiedProjectAST, type WidgetLayout, type WidgetSpec } from '@dawviz/render-core';
 import { usePlayback, type Playback } from '../lib/playback.ts';
 import { EditorOverlay } from './EditorOverlay.tsx';
 import { scaledLayout, unscalePatch } from '../lib/editorGeometry.ts';
@@ -35,9 +35,10 @@ export function LiveOverlay({ ctx, scene, onLayouts, ...rest }: { ctx: LiveCtx }
   const t = usePlayback(ctx.playback, (s) => (moving ? s.t : 0));
   const frames = useMemo(() => {
     const m = new Map<string, { layout: WidgetLayout; scale: number }>();
-    if (moving) for (const w of scene.widgets) {
+    const at = moving ? animatedAt(scene, ctx.derived, ctx.ast, t) : null; // cùng hàm với khung vẽ, kể cả layer.* (T-29)
+    if (at) for (const w of scene.widgets) {
       if (!hasFrameAnim(w)) continue;
-      const r = resolveAnimated(w, { ast: ctx.ast, derived: ctx.derived, tracks: tracksFor(w, ctx.derived.index, t), t }, scene.canvas);
+      const r = at(w.id); if (!r) continue;
       m.set(w.id, { layout: scaledLayout(r.widget.layout, r.scale), scale: r.scale });
     }
     return m;

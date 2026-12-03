@@ -116,6 +116,18 @@ When the Timeline has focus (click it first):
 | U | Show only animated properties |
 | Arrows (on a curve handle) | Move the handle (Shift ×10, Alt ×0.1) |
 
+## Expression box
+
+| Keys | What it does |
+|---|---|
+| Ctrl+Space | Open the suggestion list |
+| Up / Down (list open) | Choose a suggestion |
+| Enter or Tab (list open) | Insert the suggestion |
+| Esc (list open) | Close the list |
+| Enter | Save the expression (when valid) |
+| Shift+Enter | New line |
+| Esc | Drop what you typed |
+
 ## Number fields
 
 | Action | What it does |

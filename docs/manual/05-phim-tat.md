@@ -116,6 +116,18 @@ Khi Timeline đang có focus (bấm vào nó trước):
 | U | Chỉ hiện thuộc tính đang animate |
 | Mũi tên (trên tay nắm đường cong) | Chỉnh tay nắm (Shift ×10, Alt ×0,1) |
 
+## Ô biểu thức
+
+| Phím | Việc |
+|---|---|
+| Ctrl+Space | Mở danh sách gợi ý |
+| Lên / Xuống (khi có danh sách) | Chọn gợi ý |
+| Enter hoặc Tab (khi có danh sách) | Chèn gợi ý |
+| Esc (khi có danh sách) | Đóng danh sách |
+| Enter | Lưu biểu thức (khi đúng) |
+| Shift+Enter | Xuống dòng |
+| Esc | Bỏ phần vừa gõ |
+
 ## Ô nhập số
 
 | Thao tác | Việc |

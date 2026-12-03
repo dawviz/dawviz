@@ -44,7 +44,9 @@ import { StatusIcon } from './StatusIcon.tsx';
 import { BackgroundSection, type BackgroundState } from './BackgroundSection.tsx';
 import { CameraSection } from './CameraSection.tsx';
 import { EffectsSection } from './EffectsSection.tsx';
-import { AnimationInspector, hasInspectorTarget } from './AnimationInspector.tsx';
+import { AnimationInspector, hasInspectorTarget, type ExprEnv } from './AnimationInspector.tsx';
+import { layerChoices, wouldCycle } from '../lib/exprAssist.ts';
+import { animationSampler } from '@dawviz/render-core';
 import { LiveLayout, LiveOverlay, type LiveCtx } from './LiveLayout.tsx';
 import { DEFAULT_DRAW_OPTS, DRAW_TOOLS, DrawLayer, DrawToolbar, TOOL_KEYS, type DrawOpts, type DrawTool } from './DrawLayer.tsx';
 import { canAppendTo } from '../lib/penPath.ts';
@@ -476,6 +478,17 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
   // Tầng 2 (keyframe của một lớp): mở bằng nhấp đúp thanh, nút ◆ của dòng hoặc Enter; Esc hay breadcrumb quay về timeline lớp.
   const [keysOpen, setKeysOpen] = useState(false);
   const single = live.length === 1 ? scene.widgets.find((w) => w.id === live[0]) ?? null : null;
+  // Trình soạn biểu thức (T-29): lớp gọi được bằng layer.*, kiểm vòng phụ thuộc, lấy mẫu để Bake (dựng bộ lấy mẫu lười, khi bấm Bake).
+  const exprEnv = useMemo<ExprEnv | undefined>(() => {
+    if (!single) return undefined;
+    let sampler: ReturnType<typeof animationSampler> | null = null;
+    return {
+      layers: layerChoices(scene.widgets, single.id, (w) => name(w.id)),
+      cycle: (path, src) => wouldCycle(scene, single.id, path, src),
+      duration,
+      sample: derived && ast ? (path, t) => (sampler ??= animationSampler(scene, derived, ast))(single.id, path, t) : undefined,
+    };
+  }, [single, scene, derived, ast, duration, name]);
   const openKeys = (id: string) => { setSelected([id]); setKeysOpen(true); if (!r.open.timeline) panels.setOpen('timeline', true); };
   // Vùng chọn của Timeline keyframe (keyframe + hàng thuộc tính), gắn với widget đang chọn: đổi widget thì vùng chọn cũ không còn hiệu lực.
   const [keySelRaw, setKeySel] = useState<{ id: string; sel: KeySel }>({ id: '', sel: NO_SEL });
@@ -555,7 +568,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
           onDuplicate={duplicateSel} onRemove={removeSel} onDeselect={deselect} live={liveCtx} editLayouts={editLayouts} onOpenComp={openComp} onOpenKeys={openKeys} inComp={frames.length > 0} onUncompose={uncomposeSel} onPrecompose={precomposeSel} compSpeed={(w) => Math.round((compOf(w)?.speed ?? 1) * frameA * 100)} onCompSpeed={setCompSpeed}
           keyInspector={single && ast && keysOpen && hasInspectorTarget(single, keySel) ? (n) => (
             <AnimationInspector n={n} widget={single} sel={keySel} tempoMap={ast.tempoMap} locked={locked.has(single.id)} getTime={() => playback.get().t} lanes={lanes}
-              onAnimate={(p, v, k) => actions.animate(single.id, p, v, k)} onAnimateMany={(ch, k) => actions.animEdit({ [single.id]: { animate: ch } }, k)} onSel={onKeySel} gesture={gestureCtx} />
+              onAnimate={(p, v, k) => actions.animate(single.id, p, v, k)} onAnimateMany={(ch, k) => actions.animEdit({ [single.id]: { animate: ch } }, k)} onSel={onKeySel} gesture={gestureCtx} exprEnv={exprEnv} />
           ) : undefined} />
         <SearchEmpty />
         </div>

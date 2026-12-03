@@ -3,7 +3,7 @@
 //  • Chọn keyframe (một hay nhiều): thời điểm và giá trị (khi chọn một), đồ thị đường cong đi TỚI keyframe (cubic-bezier kéo được + 4 ô số),
 //    đường cong có tên, cách đi tiếp, sau keyframe cuối. Áp cho mọi keyframe đang chọn trong một bước hoàn tác.
 //  • Chọn hàng (không keyframe): cách thay đổi Keyframe | Theo nhạc; form "Theo nhạc" (nguồn, khoảng nguồn, khoảng giá trị, đường cong).
-import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ColorField } from './ColorField.tsx';
 import { EASING_NAMES, ExprError, compileExpr, isBinding, isExpr, isKeyAnim, type Animation, type Binding, type BindSource, type EaseSpec, type Key, type KeyAnimation, type KeyValue, type LoopMode, type TempoPoint, type WidgetSpec } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
@@ -22,6 +22,18 @@ import { Trash } from './Icons.tsx';
 import { DiscreteValue } from './DiscreteValue.tsx';
 import { NO_SEL, type KeySel } from './KeyframeTimeline.tsx';
 import { rowOfPath, timelineRows, visibleKeyCount } from '../lib/timelineRows.ts';
+import { BakePanel, ExprEditor } from './ExprEditor.tsx';
+import { bakeExpression, type LayerChoice } from '../lib/exprAssist.ts';
+
+/** Dữ liệu cho trình soạn biểu thức (T-29) mà chỉ Editor có: lớp gọi được, kiểm vòng `layer.*`, lấy mẫu để Bake. */
+export interface ExprEnv {
+  layers: readonly LayerChoice[];
+  /** Biểu thức `src` ở `path` của widget đang chọn có tạo vòng phụ thuộc không. */
+  cycle?(path: string, src: string): boolean;
+  /** Độ dài bài (giây) và bộ lấy mẫu giá trị hiện tại của một đường dẫn tại t (Render Core animationSampler). Vắng = chưa mở dự án: không Bake được. */
+  duration: number;
+  sample?(path: string, t: number): KeyValue | undefined;
+}
 
 const EASES = [...EASING_NAMES, 'hold'];
 const LOOPS: LoopMode[] = ['NONE', 'CYCLE', 'PINGPONG', 'OFFSET'];
@@ -42,6 +54,8 @@ export interface AnimationInspectorProps {
   gesture: Gesture;
   /** Lane automation của dự án đang mở (T-66): thêm vào danh sách nguồn "Theo nhạc", gọi theo tên. */
   lanes?: readonly LaneChoice[];
+  /** Trình soạn biểu thức: lớp, vòng phụ thuộc, Bake (T-29). */
+  exprEnv?: ExprEnv;
 }
 
 /** Có gì để hiện không (để cột Thiết lập biết có đánh số thêm một mục hay không). */
@@ -50,8 +64,9 @@ export function hasInspectorTarget(widget: WidgetSpec, sel: KeySel): boolean {
   return !!sel.row && timelineRows(widget.type, widget.animate).some((r) => r.id === sel.row);
 }
 
-export function AnimationInspector({ n, widget, sel, tempoMap, locked, getTime, onAnimate, onAnimateMany, onSel, gesture, lanes = [] }: AnimationInspectorProps) {
+export function AnimationInspector({ n, widget, sel, tempoMap, locked, getTime, onAnimate, onAnimateMany, onSel, gesture, lanes = [], exprEnv }: AnimationInspectorProps) {
   const { i18n } = useI18n();
+  const [baked, setBaked] = useState<{ row: string; text: string } | null>(null);
   const fields = animFields(widget.type), byPath = new Map(fields.map((f) => [f.path, f]));
   const label = (f: AnimField) => (f.labelKey && i18n.has(f.labelKey) ? i18n.t(f.labelKey) : f.path);
   const anim = (p: string): KeyAnimation | null => { const a = widget.animate?.[p]; return a && isKeyAnim(a) ? a : null; };
@@ -210,6 +225,7 @@ export function AnimationInspector({ n, widget, sel, tempoMap, locked, getTime, 
         return (
           <>
             <p className="text-xs leading-snug text-muted">{i18n.t('web.keyinsp.keyCount', { n: Math.max(...ka.map((a) => a.keys.length)) })}</p>
+            {baked?.row === row.id && <p className="text-xs leading-snug text-muted" role="status" data-testid="keyinsp-baked">{baked.text}</p>}
             <Row label={i18n.t('web.anim.loop')} reset={<ResetButton label={i18n.t('web.anim.loop')} text={i18n.t('web.keyinsp.resetLoop')} changed={loop !== 'NONE'} disabled={locked}
               onReset={() => many((put) => { row.paths.forEach((p, j) => { const a = anims[j]; if (a && isKeyAnim(a) && a.loop) { const { loop: _l, ...rest } = a; put(p, rest); } }); })} />}>
               <Select wrapClassName="w-full" aria-label={i18n.t('web.anim.loop')} value={loop === 'mixed' ? MIXED : loop ?? 'NONE'} disabled={locked} data-testid="keyinsp-loop"
@@ -222,8 +238,24 @@ export function AnimationInspector({ n, widget, sel, tempoMap, locked, getTime, 
         );
       })()}
       {mode === 'expr' && row.fields.map((f, j) => { const ex = anims[j]; return ex && isExpr(ex)
-        ? <ExprEditor key={f.path} f={f} source={ex.expr} name={row.paths.length > 1 ? label(f) : rname} disabled={locked} onChange={(v) => onAnimate(f.path, { expr: v }, `expr${f.path}`)} />
+        ? <ExprEditor key={f.path} f={f} source={ex.expr} name={row.paths.length > 1 ? label(f) : rname} disabled={locked} layers={exprEnv?.layers}
+            cycle={exprEnv?.cycle && ((src) => exprEnv.cycle!(f.path, src))} onChange={(v) => onAnimate(f.path, { expr: v }, `expr${f.path}`)} />
         : null; })}
+      {mode === 'expr' && (() => {
+        const bad = row.fields.some((f, j) => { const ex = anims[j]; if (!ex || !isExpr(ex)) return false; try { compileExpr(ex.expr, f.kind); return false; } catch (e) { return e instanceof ExprError; } });
+        const can = !!exprEnv?.sample && exprEnv.duration > 0 && !bad;
+        return (
+          <BakePanel disabled={locked || !can} reason={!exprEnv?.sample || !(exprEnv.duration > 0) ? i18n.t('web.expr.bake.noProject') : bad ? i18n.t('web.expr.bake.fixFirst') : undefined}
+            onBake={(o) => {
+              const sample = exprEnv?.sample; if (!sample || locked) return;
+              const out = row.fields.flatMap((f, j) => { const ex = anims[j]; if (!ex || !isExpr(ex)) return []; const r = bakeExpression(f.kind, (t) => sample(f.path, t), o, exprEnv!.duration, tempoMap); return r ? [{ f, r }] : []; });
+              if (!out.length) return;
+              many((put) => { for (const { f, r } of out) put(f.path, r.anim); }, 'bake');
+              const n = Math.max(...out.map((x) => x.r.keys)), raised = out.find((x) => x.r.raised);
+              setBaked({ row: row.id, text: raised ? i18n.t('web.expr.bake.raised', { n, pct: i18n.number(raised.r.tolerancePct) }) : i18n.t('web.expr.bake.done', { n }) });
+            }} />
+        );
+      })()}
       {mode === 'bind' && row.fields.map((f, j) => { const b = anims[j]; return b && isBinding(b)
         ? <BindEditor key={f.path} f={f} b={b} name={row.paths.length > 1 ? label(f) : rname} disabled={locked} lanes={lanes} onChange={(v, key) => onAnimate(f.path, v, key)} />
         : null; })}
@@ -250,29 +282,6 @@ function newExprSource(w: WidgetSpec, f: AnimField): string {
   const v = staticValue(w, f.path);
   return typeof v === 'boolean' ? String(v) : typeof v === 'number' ? String(Math.round(v * 1000) / 1000) : String(v);
 }
-/** Ô biểu thức (T-29): kiểm khi gõ bằng đúng bộ biên dịch của Render Core; chỉ ghi vào tài liệu khi hợp lệ (Enter hoặc rời ô). */
-function ExprEditor({ f, source, name, disabled, onChange }: { f: AnimField; source: string; name: string; disabled: boolean; onChange(v: string): void }) {
-  const { i18n } = useI18n();
-  const [text, setText] = useState(source);
-  useEffect(() => { setText(source); }, [source]);
-  const id = useId();
-  const err = useMemo(() => { try { compileExpr(text, f.kind); return null; } catch (e) { return e instanceof ExprError ? e : null; } }, [text, f.kind]);
-  const commit = () => { if (!err && text !== source) onChange(text); };
-  return (
-    <div className="space-y-1" data-testid="keyinsp-expr">
-      <label htmlFor={id} className="block text-xs text-muted">{name}</label>
-      <textarea id={id} value={text} disabled={disabled} spellCheck={false} rows={3} maxLength={2000} aria-invalid={!!err} aria-describedby={`${id}-msg`}
-        onChange={(e) => setText(e.target.value)} onBlur={commit}
-        onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); commit(); } else if (e.key === 'Escape') setText(source); }}
-        className={`block w-full resize-y rounded border bg-raised px-2 py-1 font-mono text-xs leading-snug text-fg focus:outline-none focus:ring-1 focus:ring-focus disabled:opacity-60 ${err ? 'border-danger' : 'border-control'}`}
-        data-testid={`keyinsp-expr-${f.path}`} />
-      <p id={`${id}-msg`} className={`text-[11px] leading-snug ${err ? 'text-danger' : 'text-muted'}`} role={err ? 'alert' : undefined}>
-        {err ? i18n.t('web.anim.expr.error', { message: i18n.t(`errors.${err.code}`), pos: err.pos + 1 }) : i18n.t('web.anim.expr.ok')}
-      </p>
-    </div>
-  );
-}
-
 /** Form "Theo nhạc": nguồn, khoảng nguồn, khoảng giá trị, đường cong (chuyển từ mục Hoạt hình cũ). */
 function BindEditor({ f, b, name, disabled, lanes, onChange }: { f: AnimField; b: Binding; name: string; disabled: boolean; lanes: readonly LaneChoice[]; onChange(v: Binding, key?: string): void }) {
   const { i18n } = useI18n();

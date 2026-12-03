@@ -4635,7 +4635,7 @@
   },
   "EXPRESSIONS.md": {
    "title": "Biểu thức người dùng, mô hình bảo mật và kiểm duyệt cộng đồng",
-   "sha1": "fc8f5d5a37",
+   "sha1": "914464a140",
    "chunks": [
     {
      "n": 0,
@@ -4667,13 +4667,14 @@
      "path": [
       "0. Trạng thái cài đặt (2026-11-22)"
      ],
-     "chars": 1880,
+     "chars": 4089,
      "lines": [
       5,
-      11
+      13
      ],
      "ids": [
       "ERR_EXPORT_STALLED",
+      "ERR_EXPR_CYCLE",
       "ERR_FRAME_TIMEOUT"
      ]
     },
@@ -4686,8 +4687,8 @@
      ],
      "chars": 690,
      "lines": [
-      12,
-      17
+      14,
+      19
      ],
      "ids": [
       "AD-08"
@@ -4702,8 +4703,8 @@
      ],
      "chars": 2998,
      "lines": [
-      18,
-      38
+      20,
+      40
      ],
      "ids": [
       "AD-12",
@@ -4719,14 +4720,15 @@
      "path": [
       "3. Ngôn ngữ biểu thức (AD-13)"
      ],
-     "chars": 3579,
+     "chars": 3622,
      "lines": [
-      39,
-      101
+      41,
+      103
      ],
      "ids": [
       "AD-07",
-      "AD-13"
+      "AD-13",
+      "ERR_EXPR_CYCLE"
      ]
     },
     {
@@ -4738,8 +4740,8 @@
      ],
      "chars": 2040,
      "lines": [
-      102,
-      128
+      104,
+      130
      ],
      "ids": []
     },
@@ -4752,8 +4754,8 @@
      ],
      "chars": 1661,
      "lines": [
-      129,
-      141
+      131,
+      143
      ],
      "ids": [
       "AD-14",
@@ -4771,8 +4773,8 @@
      ],
      "chars": 3827,
      "lines": [
-      142,
-      196
+      144,
+      198
      ],
      "ids": [
       "AD-15",
@@ -4790,8 +4792,8 @@
      ],
      "chars": 497,
      "lines": [
-      197,
-      205
+      199,
+      207
      ],
      "ids": [
       "NFR-SEC-05",
@@ -4810,8 +4812,8 @@
      ],
      "chars": 451,
      "lines": [
-      206,
-      216
+      208,
+      218
      ],
      "ids": []
     },
@@ -4824,8 +4826,8 @@
      ],
      "chars": 207,
      "lines": [
-      217,
-      220
+      219,
+      222
      ],
      "ids": [
       "D-41",
@@ -10949,6 +10951,10 @@
   "AD-14": [
    "EXPRESSIONS/bieu-thuc-nguoi-dung-mo-hinh-bao-mat-va-kiem-duy.md",
    "EXPRESSIONS/5-phong-thu-nhieu-lop-cho-ung-dung-ad-14.md"
+  ],
+  "ERR_EXPR_CYCLE": [
+   "EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md",
+   "EXPRESSIONS/3-ngon-ngu-bieu-thuc-ad-13.md"
   ],
   "REQ-FMT-01": [
    "PARSER-SRS/2-dinh-dang-ho-tro.md",

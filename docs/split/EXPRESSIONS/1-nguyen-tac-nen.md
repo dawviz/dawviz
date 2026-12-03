@@ -4,8 +4,8 @@ doc_title: "Biểu thức người dùng, mô hình bảo mật và kiểm duy�
 section: "1. Nguyên tắc nền"
 path: "1. Nguyên tắc nền"
 chunk: 1-nguyen-tac-nen.md
-source_lines: 12-17
-source_sha1: fc8f5d5a37
+source_lines: 14-19
+source_sha1: 914464a140
 ids: [AD-08]
 ---
 ## 1. Nguyên tắc nền
