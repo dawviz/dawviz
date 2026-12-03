@@ -509,6 +509,7 @@ dawviz/
 │  │  │  ├─ blend.test.ts
 │  │  │  ├─ bounce.test.ts
 │  │  │  ├─ camera.test.ts
+│  │  │  ├─ chord-consistency.test.ts
 │  │  │  ├─ chord-kpi.test.ts
 │  │  │  ├─ color.test.ts
 │  │  │  ├─ comp.test.ts
@@ -1384,6 +1385,8 @@ const chordKey = (tracks: TrackIndex[], mode: ChordMode = 'sustained') =>
 const STRIKE_WINDOW_SEC   // Khung gom nốt của chế độ Strike: các nốt bắt đầu cách nốt đầu nhóm ≤ 30 ms là một lần dập (SRS REQ-WIDGET-06).
 function chordTimeline(hud: HudData, tracks: TrackIndex[], mode: ChordMode = 'sustained'): ChordSeg[]   // Danh sách đoạn hợp âm (SRS REQ-WIDGET-06) của một nhóm track theo chế độ; đệm theo (derived, chế độ, nhóm tra…
 function chordName(pitches: number[]): string | null
+const chordSegsOf = (hud: HudData, tracks: TrackIndex[], mode: ChordMode = 'sustained') =>   // Hợp âm đang vang tại t của một tập track theo chế độ: MỘT nguồn sự thật cho mọi nơi hiện tên hợp âm (widget H…
+function chordSegAt(hud: HudData, tracks: TrackIndex[], t: number, mode: ChordMode = 'sustained'): ChordSeg | null
 function chordAt(segs: ChordSeg[], t: number): ChordSeg | null
 interface PlaceholderSource   // Nguồn của chỗ giữ chung: dự án, dữ liệu dẫn xuất, các track của widget đang vẽ.
 function globalValues(src: PlaceholderSource, t: number): Record<string, PV>   // Tập chỗ giữ chung tại `t`. Mỗi giá trị chỉ tính khi mẫu thật sự dùng tới (getter, đệm trong một lần vẽ), nên …
@@ -1538,6 +1541,9 @@ Nhận diện giọng (P-04, Krumhansl–Schmuckler) và nốt chủ dùng để
 ```text
 function keyFromHistogram(h: readonly number[]):    // Giọng tốt nhất của một biểu đồ 12 lớp cao độ (trọng số = độ dài nốt trong cửa sổ). `confidence` = hệ số tương…
 function keyAt(tracks: readonly TrackIndex[], t: number, windowSec: number)   // Giọng đang chạy tại t: biểu đồ lớp cao độ của các nốt chạm cửa sổ [t − windowSec, t].
+const DEGREE_KEY_WINDOW_SEC   // Cửa sổ dò giọng mặc định (giây) khi đọc bậc: chỗ giữ {degree}/{next_degree}; widget Vòng cao độ, Bậc hợp âm c…
+const CHORD_KEY_LAG_SEC   // Độ trễ (giây) sau lúc hợp âm vào mà giọng được dò tới: giọng đọc bậc cố định trong suốt một đoạn hợp âm.
+function chordTonic(derived: Derived, tracks: readonly TrackIndex[], seg: { start: number; end: number }, windowSec: number): number | null   // Nốt chủ để đọc bậc của MỘT đoạn hợp âm: giọng tính tới ngay sau lúc hợp âm vào (không theo t), nên mọi nơi đọ…
 function tonicAt(derived: Derived, tracks: readonly TrackIndex[], t: number, windowSec: number): number | null   // Nốt chủ dùng để đọc bậc: scene.tonic nếu đã đặt, không thì giọng nhận diện trong cửa sổ; chưa đủ nốt thì null.
 ```
 
@@ -5361,6 +5367,7 @@ type SpectrumOut
 - `packages/render-core/test/blend.test.ts`
 - `packages/render-core/test/bounce.test.ts`
 - `packages/render-core/test/camera.test.ts`
+- `packages/render-core/test/chord-consistency.test.ts`
 - `packages/render-core/test/chord-kpi.test.ts`
 - `packages/render-core/test/color.test.ts`
 - `packages/render-core/test/comp.test.ts`
@@ -5418,4 +5425,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2501 ký hiệu công khai -->
+<!-- 11 thư mục src, 2506 ký hiệu công khai -->

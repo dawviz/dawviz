@@ -4,8 +4,8 @@ doc_title: "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICA
 section: "REQ-GRAPHICS-09: Bộ máy keyframe, easing và Graph Editor"
 path: "3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40) > REQ-GRAPHICS-09: Bộ máy keyframe, easing và Graph Editor"
 chunk: req-graphics-09-bo-may-keyframe-easing-va-graph.md
-source_lines: 923-926
-source_sha1: 48f5f312d5
+source_lines: 924-927
+source_sha1: 324082ec0d
 ids: [REQ-GRAPHICS-09]
 ---
 #### REQ-GRAPHICS-09: Bộ máy keyframe, easing và Graph Editor

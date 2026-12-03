@@ -4,8 +4,8 @@ doc_title: "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICA
 section: "REQ-EXPORT-06: Chọn định dạng và chuỗi dự phòng codec (D-05, D-61, R-06)"
 path: "3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.6. Đường ống xuất video ngoại tuyến (BR-06, BR-07) > REQ-EXPORT-06: Chọn định dạng và chuỗi dự phòng codec (D-05, D-61, R-06)"
 chunk: req-export-06-chon-dinh-dang-va-chuoi-du-phong-c.md
-source_lines: 855-881
-source_sha1: 48f5f312d5
+source_lines: 856-882
+source_sha1: 324082ec0d
 ids: [D-05, D-61, ERR_NO_SUPPORTED_ENCODER, KPI-03, REQ-EXPORT-06]
 ---
 #### REQ-EXPORT-06: Chọn định dạng và chuỗi dự phòng codec (D-05, D-61, R-06)
