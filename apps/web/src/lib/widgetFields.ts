@@ -2,7 +2,7 @@
 // `WidgetSettings` vẽ điều khiển, nút ↺ và dấu "đã chỉnh nâng cao" từ chính bảng này, nên thêm một thiết lập mới là tự có ↺
 // (test `widgetFields.test.ts` bắt thiết lập có trong mặc định mà thiếu trong bảng). Hàm thuần, không DOM.
 import { NOTE_TRANSITION_CHOICES, type WidgetSpec, type WidgetType } from '@dawviz/render-core';
-import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, EASING_NAMES, PEAK_STYLES, SPECTRUM_SHAPES, SPECTRUM_STYLES, SPRITE_FITS, VECTORSCOPE_STYLES } from '@dawviz/render-core';
+import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, KARAOKE_SOURCES, TEXT_PATHS, EASING_NAMES, PEAK_STYLES, SPECTRUM_SHAPES, SPECTRUM_STYLES, SPRITE_FITS, VECTORSCOPE_STYLES } from '@dawviz/render-core';
 import { DEFAULT_KEYBOARD_STYLE, DEFAULT_ROLL_GRID, KEYBOARD_SCALES, KEYBOARD_SHAPES, KEY_LABEL_MODES, PLAYHEAD_HITS, PLAYHEAD_STYLES, widgetDefaults } from '@dawviz/render-core';
 
 type Obj = Record<string, unknown>;
@@ -29,6 +29,8 @@ export interface FieldDef {
   raw?: boolean;
   /** kind 'select': thêm các lane automation của dự án đang mở (T-66) vào `options`, gọi theo tên lane. */
   lanes?: boolean;
+  /** kind 'select': thêm các lớp Hình của cảnh (chữ theo đường, T-35) vào `options`, gọi theo tên lớp. */
+  shapes?: boolean;
   /** kind 'text'. `placeholder`: khoá con của `web.ws.*` khi để trống. */
   text?: { max?: number; multiline?: boolean; placeholder?: string };
   testId?: string;
@@ -71,6 +73,8 @@ const spLevels = (P: Obj) => spectral(P) || spStyle(P) === 'METER';
 const ta = (P: Obj) => (P.animator ?? {}) as Obj;
 const taOn = (P: Obj) => !!ta(P).enabled;
 const taCustom = (P: Obj) => taOn(P) && ta(P).effect === 'custom';
+const taFx = (...fx: string[]) => (P: Obj) => taOn(P) && fx.includes(String(ta(P).effect));
+const taNot = (...fx: string[]) => (P: Obj) => taOn(P) && !fx.includes(String(ta(P).effect ?? 'fade'));
 /** Đối tượng lồng tuỳ chọn và giá trị mặc định của nó: bảng Thiết lập đọc/ghi trên bản đã trộn, nên bật lần đầu ghi đủ trường. */
 const NESTED_DEFAULTS: Partial<Record<WidgetType, Obj>> = { TEXT: { animator: DEFAULT_TEXT_ANIMATOR as unknown as Obj }, PIANO_ROLL: { keyboard: DEFAULT_KEYBOARD_STYLE as unknown as Obj, grid: DEFAULT_ROLL_GRID as unknown as Obj } };
 /** Piano Roll của tài liệu cũ có thể thiếu các trường phẳng mới (T-58/T-59): lấy mặc định của loại. */
@@ -523,9 +527,15 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
     L(['animator', 'order'], 'select', 'taOrder', { when: taOn, options: ANIM_ORDERS, prefix: 'web.ws.taOrder.' }),
     L(['animator', 'direction'], 'choice', 'taDir', { when: taOn, options: ['in', 'out'], prefix: 'web.ws.taDir.' }),
     L(['animator', 'start'], 'num', 'taStart', { when: taOn, num: { min: 0, max: 86400, step: 0.1, range: [0, 60] } }),
-    L(['animator', 'duration'], 'num', 'taDuration', { when: (P) => taOn(P) && ta(P).effect !== 'typewriter', num: { min: 0, max: 30, step: 0.05, range: [0, 3] } }),
-    L(['animator', 'stagger'], 'num', 'taStagger', { when: taOn, num: { min: 0, max: 10, step: 0.01, range: [0, 0.5] } }),
-    L(['animator', 'ease'], 'select', 'taEase', { adv: true, when: (P) => taOn(P) && ta(P).effect !== 'typewriter', options: EASING_NAMES, raw: true }),
+    L(['animator', 'duration'], 'num', 'taDuration', { when: taNot('typewriter', 'none'), num: { min: 0, max: 30, step: 0.05, range: [0, 3] } }),
+    L(['animator', 'stagger'], 'num', 'taStagger', { when: taNot('karaoke', 'none'), num: { min: 0, max: 10, step: 0.01, range: [0, 0.5] } }),
+    L(['animator', 'ease'], 'select', 'taEase', { adv: true, when: taNot('typewriter', 'none'), options: EASING_NAMES, raw: true }),
+    // v1.1: Scramble (bộ ký tự, nhịp đổi), Karaoke (nguồn thời điểm, màu/độ đục phần chưa tô).
+    L(['animator', 'scrambleChars'], 'text', 'taScrambleChars', { when: taFx('scramble'), text: { max: 200 } }),
+    L(['animator', 'scrambleRate'], 'num', 'taScrambleRate', { adv: true, when: taFx('scramble'), num: { min: 1, max: 120, step: 1, range: [1, 60] } }),
+    L(['animator', 'karaokeSource'], 'select', 'taKaraokeSource', { when: taFx('karaoke'), options: KARAOKE_SOURCES, prefix: 'web.ws.taKaraokeSource.', testId: 'ws-ta-karaoke' }),
+    L(['animator', 'karaokeColor'], 'colorOpt', 'taKaraokeColor', { when: taFx('karaoke') }),
+    L(['animator', 'karaokeDim'], 'num', 'taKaraokeDim', { when: taFx('karaoke'), num: { min: 0, max: 1, step: 0.05 } }),
     L(['animator', 'fromOpacity'], 'num', 'taFromOpacity', { when: taCustom, num: { min: 0, max: 1, step: 0.05 } }),
     L(['animator', 'fromX'], 'num', 'taFromX', { when: taCustom, num: { min: -2000, max: 2000, step: 1, range: [-200, 200] } }),
     L(['animator', 'fromY'], 'num', 'taFromY', { when: taCustom, num: { min: -2000, max: 2000, step: 1, range: [-200, 200] } }),
@@ -533,7 +543,12 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
     L(['animator', 'fromRotate'], 'num', 'taFromRotate', { when: taCustom, num: { min: -720, max: 720, step: 5, range: [-180, 180] } }),
     L(['animator', 'fromColor'], 'colorOpt', 'taFromColor', { when: taCustom }),
     L(['animator', 'countUp'], 'check', 'taCount', { when: taOn }),
-    L(['animator', 'seed'], 'num', 'taSeed', { adv: true, when: (P) => taOn(P) && ta(P).order === 'random', num: { min: 0, max: 1e9, step: 1, range: [0, 100] } }),
+    L(['animator', 'seed'], 'num', 'taSeed', { adv: true, when: (P) => taOn(P) && (ta(P).order === 'random' || ta(P).effect === 'scramble'), num: { min: 0, max: 1e9, step: 1, range: [0, 100] } }),
+    // Chữ chạy theo đường (v1.1): đường tròn/cung theo khung, hoặc đường của một lớp Hình.
+    L(['animator', 'path'], 'select', 'taPath', { when: taOn, options: TEXT_PATHS, prefix: 'web.ws.taPath.', testId: 'ws-ta-path' }),
+    L(['animator', 'pathLayer'], 'select', 'taPathLayer', { when: (P) => taOn(P) && ta(P).path === 'layer', options: [''], shapes: true, prefix: 'web.ws.taPathLayer.', testId: 'ws-ta-path-layer' }),
+    L(['animator', 'pathOffset'], 'num', 'taPathOffset', { when: (P) => taOn(P) && (ta(P).path ?? 'none') !== 'none', num: { min: -1, max: 1, step: 0.01 } }),
+    L(['animator', 'pathSpeed'], 'num', 'taPathSpeed', { adv: true, when: (P) => taOn(P) && (ta(P).path ?? 'none') !== 'none', num: { min: -10, max: 10, step: 0.01, range: [-1, 1] } }),
   ],
   // Bản nhạc (D-63): nhóm "bản nhạc" (đổi thì dựng lại, vài trăm ms) rồi nhóm "hình vẽ" (đổi ngay).
   NOTATION: [
@@ -717,7 +732,9 @@ export const WIDGET_SECTIONS: Readonly<Partial<Record<WidgetType, readonly Secti
   ],
   TEXT: [
     SEC('animator', ['animator.enabled', 'animator.effect', 'animator.unit', 'animator.order', 'animator.direction', 'animator.start', 'animator.duration', 'animator.stagger', 'animator.ease',
-      'animator.fromOpacity', 'animator.fromX', 'animator.fromY', 'animator.fromScale', 'animator.fromRotate', 'animator.fromColor', 'animator.countUp', 'animator.seed'], { head: 'animator.enabled' }),
+      'animator.scrambleChars', 'animator.scrambleRate', 'animator.karaokeSource', 'animator.karaokeColor', 'animator.karaokeDim',
+      'animator.fromOpacity', 'animator.fromX', 'animator.fromY', 'animator.fromScale', 'animator.fromRotate', 'animator.fromColor', 'animator.countUp', 'animator.seed',
+      'animator.path', 'animator.pathLayer', 'animator.pathOffset', 'animator.pathSpeed'], { head: 'animator.enabled' }),
   ],
   NOTATION: [
     SEC('score', ['musicFont', 'layoutMode', 'scrollSpeed', 'scrollStretch', 'staffView', 'scrollAnchor', 'barsPerSystem', 'systemsPerPage', 'division', 'triplets', 'simplify', 'voices', 'splitPitch', 'keyMode', 'keyFifths', 'keyMinor',

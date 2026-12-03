@@ -5,7 +5,7 @@ section: "13. Chữ (text)"
 path: "13. Chữ (text)"
 chunk: 13-chu-text.md
 source_lines: 211-223
-source_sha1: c3b89408a2
+source_sha1: a06382803a
 ids: []
 ---
 ## 13. Chữ (text)
@@ -15,8 +15,8 @@ ids: []
 | Typewriter | Hiện từng ký tự (**đã làm 2026-11-22**, T-35) | v1.0 | C2D |
 | Text animator theo phạm vi | Áp hiệu ứng (vị trí, xoay, mờ, màu) cho ký tự/từ/dòng trong một **range selector** chạy theo thời gian (**đã làm 2026-11-22**, T-35; **xoay từng phần tử: 2026-11-30**, `fromRotate` của hiệu ứng Tuỳ chỉnh, áp cả chữ `rich` từ 2026-12-01 (`TextPrim.rotation` quay cả dòng quanh đầu dòng); áp cho widget chữ khác ngoài Ô chữ: chưa, các widget đó dàn chữ riêng và đã có hiệu ứng vào/ra cả widget) | v1.0 | C2D |
 | Stagger theo ký tự/từ/dòng | Lệch thời gian theo thứ tự, ngẫu nhiên, từ giữa ra | v1.0 | C2D |
-| Scramble / Decode | Ký tự đổi ngẫu nhiên rồi lộ chữ thật | v1.1 | C2D |
+| Scramble / Decode | Ký tự đổi ngẫu nhiên rồi lộ chữ thật (**đã làm 2026-12-03**, T-35: hiệu ứng Xáo chữ của Ô chữ, bộ ký tự và nhịp đổi tuỳ chọn, tất định theo hạt giống) | v1.1 | C2D |
 | Counter | Số đếm chạy (BPM, số nốt, thời gian) (**đã làm 2026-11-22**, T-35: Số đếm lên của Ô chữ) | v1.0 | C2D |
-| Karaoke highlight | Tô màu theo từng chữ khớp thời gian lời | v1.1 | C2D |
-| Text on path | Chữ chạy theo đường cong | v1.1 | C2D |
+| Karaoke highlight | Tô màu theo từng chữ khớp thời gian lời (**đã làm 2026-12-03**, T-35: hiệu ứng Karaoke của Ô chữ, thời điểm theo khoảng hiển thị, theo lời hoặc theo marker; phần chưa tô mờ/đổi màu) | v1.1 | C2D |
+| Text on path | Chữ chạy theo đường cong (**đã làm 2026-12-03**, T-35: Ô chữ theo vòng tròn, cung hoặc đường của lớp Hình; điểm bắt đầu, tốc độ chạy; cụm ký tự quay theo tiếp tuyến) | v1.1 | C2D |
 | Kinetic typography | Tổ hợp các mục trên thành template sẵn | v1.1 | C2D |

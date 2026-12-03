@@ -33,6 +33,8 @@ export function styleUseCounts(scene: SceneDocument): Record<string, number> {
       const id = sid && set[sid] ? sid : fallback;
       if (id) out[id] = (out[id] ?? 0) + 1;
     }
+    // Kiểu theo dòng của Ô chữ (T-138): chỉ tính dòng có styleId riêng.
+    if (w.type === 'TEXT') for (const r of (P.lineStyles as (TextRef | undefined)[] | undefined) ?? []) if (r?.styleId && set[r.styleId]) out[r.styleId] = (out[r.styleId] ?? 0) + 1;
   }
   return out;
 }
@@ -61,6 +63,8 @@ export function deleteTextStyle(scene: SceneDocument, id: string): Pick<SceneDoc
       const { styleId: _s, ...r } = ref;
       (props ??= { ...P })[f] = r;
     }
+    const ls = P.lineStyles as (TextRef | undefined)[] | undefined;
+    if (w.type === 'TEXT' && ls?.some((r) => r?.styleId === id)) (props ??= { ...P }).lineStyles = ls.map((r) => { if (r?.styleId !== id) return r; const { styleId: _s, ...rest } = r; return rest; });
     return props ? { ...w, properties: props } as WidgetSpec : w;
   });
   const comps = scene.comps ? Object.fromEntries(Object.entries(scene.comps).map(([k, c]) => [k, { ...c, widgets: fix(c.widgets) }])) : undefined;

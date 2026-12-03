@@ -7,6 +7,7 @@ import { clampOffsetMs } from './audioMap.ts';
 import { sceneForStyle, videoStyleBase, videoStyleKeyboard, withTrackOverrides } from './videoScenes.ts';
 import * as TextStyles from './textStyles.ts';
 import { spectrumPathOf } from './penPath.ts';
+import { getField, setField } from './textRef.ts';
 
 export type TrackId = string;
 export interface Doc {
@@ -301,8 +302,9 @@ export const resetWidgetProps = (d: Doc, widgetId: string): Cmd | null => {
 export const patchTextRef = (d: Doc, widgetId: string, field: string, next: TextRef, path: string): Cmd | null => {
   const w = d.scene.widgets.find((x) => x.id === widgetId);
   if (!w) return null;
-  const get = (x: Doc) => (x.scene.widgets.find((q) => q.id === widgetId)!.properties as Record<string, unknown>)[field] as TextRef;
-  const set = (x: Doc, v: TextRef) => withWidget(x, widgetId, (q) => ({ ...q, properties: { ...(q.properties as object), [field]: v } }));
+  // `field` có thể là dòng của Ô chữ (`lineStyles.2`, T-138 phần 2).
+  const get = (x: Doc) => getField(x.scene.widgets.find((q) => q.id === widgetId)!.properties as Record<string, unknown>, field) as TextRef;
+  const set = (x: Doc, v: TextRef) => withWidget(x, widgetId, (q) => ({ ...q, properties: setField(q.properties as Record<string, unknown>, field, v) }));
   return slice(d, 'patchTextRef', 'web.cmd.text', get, set, next, `text:${widgetId}:${field}:${path}`, { widget: widgetId, field });
 };
 /**
@@ -360,6 +362,18 @@ export const addWidgets = (d: Doc, ws: WidgetSpec[], refs: Doc['propsRef'] = {},
   const set = (x: Doc, v: { widgets: WidgetSpec[]; propsRef: Doc['propsRef']; comps: Doc['scene']['comps'] }): Doc => ({ ...x, scene: { ...x.scene, widgets: v.widgets, comps: v.comps }, propsRef: v.propsRef });
   const after = { comps: Object.keys(comps).length ? { ...(d.scene.comps ?? {}), ...comps } : d.scene.comps, widgets: [...d.scene.widgets, ...ws], propsRef: { ...d.propsRef, ...Object.fromEntries(ws.map((w) => [w.id, refs[w.id] ?? widgetDefaults(w.type)])) } };
   return slice(d, 'duplicateWidgets', 'web.cmd.duplicate', get, set, after, undefined, { n: ws.length, ...(ws.length === 1 ? { widget: ws[0].id } : {}) });
+};
+/**
+ * Thay một widget bằng bản đã đổi loại ở đúng chỗ (lệnh "Chuyển thành Ô chữ", T-138 phần 2): giữ id và vị trí trong danh sách lớp; mốc ↺ của lớp
+ * về mặc định của loại mới. Một bước hoàn tác.
+ */
+export const replaceWidget = (d: Doc, w: WidgetSpec, label = 'web.cmd.toTextBox'): Cmd | null => {
+  const i = d.scene.widgets.findIndex((x) => x.id === w.id);
+  if (i < 0) return null;
+  const get = (x: Doc) => ({ widgets: x.scene.widgets, propsRef: x.propsRef });
+  const set = (x: Doc, v: { widgets: WidgetSpec[]; propsRef: Doc['propsRef'] }): Doc => ({ ...x, scene: { ...x.scene, widgets: v.widgets }, propsRef: v.propsRef });
+  const widgets = d.scene.widgets.map((x, k) => (k === i ? w : x));
+  return slice(d, 'replaceWidget', label, get, set, { widgets, propsRef: { ...d.propsRef, [w.id]: widgetDefaults(w.type) } }, undefined, { widget: w.id, from: d.scene.widgets[i].type, type: w.type });
 };
 /** Xoá widget (T-68). Hoàn tác trả widget về đúng chỗ trong tài liệu (giữ thứ tự và zIndex). Con của widget bị xoá thôi có cha, lớp dùng nó làm mặt nạ thôi có mặt nạ (cùng một bước). */
 export const removeWidgets = (d: Doc, ids: readonly string[]): Cmd | null => {

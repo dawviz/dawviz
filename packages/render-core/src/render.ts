@@ -36,7 +36,7 @@ import { particleRenderer, particlesInCanvasSpace } from './particles.ts';
 import { DEFAULT_BACKGROUND, placeImage, type BackgroundImage } from './background.ts';
 import { notationRenderer } from './notation/widget.ts';
 import { imageRenderer } from './image.ts';
-import { shapeRenderer } from './shape.ts';
+import { shapeContours, shapeRenderer, type ShapeProps } from './shape.ts';
 import { drawPathPrim } from './notation/draw.ts';
 
 /** Ngữ cảnh vẽ đủ cho renderFrame (Canvas 2D và OffscreenCanvas đều có). */
@@ -447,6 +447,15 @@ export function layoutFrame(scene0: SceneDocument, derived0: Derived, ast: Unifi
     o = { we, opacity, sc, fx };
     owns.set(w.id, o); return o;
   };
+  // Đường của lớp Hình cho chữ chạy theo đường (T-35): đường đầu tiên của hình, theo bố cục đã animate và góc xoay của lớp (không tính cha/motion).
+  const pathOf: LayoutCtx['pathOf'] = (id) => {
+    const sw = byId.get(id); if (!sw || sw.type !== 'SHAPE') return null;
+    const L = ownOf(sw).we.layout, c = shapeContours(ownOf(sw).we.properties as ShapeProps, 0, 0, L.width, L.height)[0];
+    if (!c) return null;
+    const m = widgetMatrix(L, normalizeAngle(L.rotation));
+    const pts: number[] = []; for (let i = 0; i + 1 < c.pts.length; i += 2) pts.push(m[0] * c.pts[i] + m[2] * c.pts[i + 1] + m[4], m[1] * c.pts[i] + m[3] * c.pts[i + 1] + m[5]);
+    return { pts, closed: c.closed };
+  };
   // Phần thay đổi cộng dồn của chuỗi cha và độ đục của chuỗi cha (parenting, 0.7.0). Cha bị ẩn vẫn dẫn con.
   const { parents } = scene.widgets.some((w) => w.parent) ? resolveParents(scene.widgets) : { parents: new Map<string, string>() };
   const chain = new Map<string, { m: Mat; a: number }>();
@@ -470,7 +479,7 @@ export function layoutFrame(scene0: SceneDocument, derived0: Derived, ast: Unifi
     const own = ownOf(w), we = own.we, fx = own.fx, par = parentOf(w.id);
     k *= own.opacity * (par ? par.a : 1);
     if (k <= 0 || own.sc <= 0) continue;
-    const prims = renderers[w.type]!.layout({ ast, derived, tracks: wTracks, measure, textStyles, fonts: derived.fonts, emitter }, we, t);
+    const prims = renderers[w.type]!.layout({ ast, derived, tracks: wTracks, measure, textStyles, fonts: derived.fonts, emitter, pathOf }, we, t);
     const ka = fx ? k * fx.alpha : k;
     if (fx && (ka <= 0 || (fx.reveal && fx.reveal.p <= 0))) continue; // vào/ra: đang ẩn hẳn
     const efx = effectsAt(we.effects, t, ast.tempoMap);

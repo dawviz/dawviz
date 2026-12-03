@@ -73,3 +73,16 @@ test('T-68: thêm/nhân bản/xoá widget là lệnh hoàn tác; xoá rồi hoà
   assert.deepEqual(rm.undo(d3).scene.widgets.map((x) => x.id), ids);
   assert.equal(removeWidgets(d, ['nope']), null);
 });
+
+test('kiểu theo dòng của Ô chữ (T-138): một chỗ chữ cho mỗi dòng khi có từ hai dòng; đọc/ghi lineStyles.N; dòng chưa chọn kiểu theo kiểu của cả ô', async () => {
+  const { getField, setField, textSlots: slots, slotStyles: styles } = await import('./textRef.ts');
+  const { DEFAULT_TEXT_STYLES } = await import('@dawviz/render-core');
+  assert.deepEqual(slots('TEXT', { text: 'một dòng' }).map((s) => s.field), ['style', 'valueStyle']);
+  assert.deepEqual(slots('TEXT', { text: 'a\nb' }).map((s) => s.field), ['style', 'lineStyles.0', 'lineStyles.1', 'valueStyle']);
+  const P = setField({ text: 'a\nb\nc' }, 'lineStyles.2', { size: 40 });
+  assert.deepEqual(P.lineStyles, [{}, {}, { size: 40 }]); assert.deepEqual(getField(P, 'lineStyles.2'), { size: 40 }); assert.equal(getField(P, 'lineStyles.0') && Object.keys(getField(P, 'lineStyles.0') as object).length, 0);
+  assert.equal('lineStyles' in setField(P, 'lineStyles.2', {}), false, 'hết ghi đè thì bỏ mảng');
+  const slot = slots('TEXT', { text: 'a\nb' })[2];
+  const r = styles({ text: 'a\nb', style: { styleId: 'heading' }, lineStyles: [{}, { size: 40 }] }, slot, DEFAULT_TEXT_STYLES);
+  assert.equal(r.base.size, DEFAULT_TEXT_STYLES.heading.size); assert.equal(r.resolved.size, 40);
+});

@@ -5,7 +5,7 @@ section: "15. Camera"
 path: "15. Camera"
 chunk: 15-camera.md
 source_lines: 240-251
-source_sha1: c3b89408a2
+source_sha1: a06382803a
 ids: [REQ-GRAPHICS-15]
 ---
 ## 15. Camera

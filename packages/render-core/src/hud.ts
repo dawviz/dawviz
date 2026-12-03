@@ -4,7 +4,7 @@
 import { detect } from '@tonaljs/chord-detect';
 import { notesInRange, type TimelineIndex, type TrackIndex } from './notes.ts';
 import type { ASTNote, TempoPoint, UnifiedProjectAST } from './types.ts';
-import type { Derived, Primitive, RectPrim, WidgetRenderer } from './prims.ts';
+import type { Derived, LayoutCtx, Primitive, RectPrim, WidgetRenderer } from './prims.ts';
 import type { WidgetSpec } from './scene.ts';
 import { fixed, groupDigits, pad, type Measure } from './text.ts';
 import { pitchName } from './music.ts';
@@ -16,10 +16,10 @@ import { bandShareAt, dbText, levelsAt, lufsAt } from './loudness.ts';
 import { stereoAt } from './vectorscope.ts';
 import { RECENT_ONSETS, degreeName, formatUnits, ioiSixteenths, pitchClassName, quarterFraction, recentOnsets } from './musicAnalysis.ts';
 import { listV, numV, timeV, type PV } from './placeholders.ts';
-import { DEFAULT_TEXT_STYLES, resolveTextStyle, templateSpans, textPrims, textWidth, type Align, type TextRef, type TextSpan, type TextStyle, type TextStyleSet } from './typography.ts';
+import { DEFAULT_TEXT_STYLES, clusters, resolveTextStyle, templateSpans, textPrims, textWidth, type Align, type TextRef, type TextSpan, type TextStyle, type TextStyleSet } from './typography.ts';
 import { EASINGS } from './motion.ts';
 import { activeRange } from './widgetMotion.ts';
-import { DEFAULT_TEXT_ANIMATOR, MAX_ANIM_ELEMENTS, countUpText, effectFrom, elementProgress, ranks, splitLine, transformText, type TextAnimator } from './textAnimator.ts';
+import { DEFAULT_TEXT_ANIMATOR, MAX_ANIM_ELEMENTS, countUpText, effectFrom, elementProgress, karaokeProgress, karaokeTimes, ranks, scrambleText, splitLine, textPathOf, transformText, type TextAnimator } from './textAnimator.ts';
 
 // ───────────────────────────── thuộc tính ─────────────────────────────
 export type { Align };
@@ -38,7 +38,23 @@ export interface TimeBarProps {
   showBars: boolean; barLength: number; barThickness: number; barColor: string; barTrackColor: string;
 }
 /** Ô chữ người dùng thêm (T-73, REQ-GRAPHICS-19): chữ nhiều dòng, có chỗ giữ dùng chung. `style`: kiểu của dòng; `valueStyle`: ghi đè cho phần giá trị của chỗ giữ. */
-export interface TextBoxProps { align: Align; text: string; style: TextRef; valueStyle: TextRef; /** Text animator (T-35); vắng hoặc tắt = chữ đứng yên như trước. */ animator?: TextAnimator }
+export interface TextBoxProps {
+  align: Align; text: string; style: TextRef; valueStyle: TextRef;
+  /** Text animator (T-35); vắng hoặc tắt = chữ đứng yên như trước. */ animator?: TextAnimator;
+  /**
+   * Kiểu chữ theo dòng (T-138 phần 2, D-76): phần tử i áp cho dòng i của `text`. Có `styleId` = kiểu đó (cộng ghi đè của dòng); không có = kiểu của
+   * cả ô cộng ghi đè của dòng (cỡ, màu…). Vắng, rỗng hoặc dòng không có phần tử = như cả ô.
+   */
+  lineStyles?: TextRef[];
+}
+/** Số dòng tối đa có kiểu riêng. */
+export const MAX_LINE_STYLES = 64;
+/** TextRef của dòng `i` trong Ô chữ (xem `TextBoxProps.lineStyles`). */
+export function lineStyleRef(p: Pick<TextBoxProps, 'style' | 'lineStyles'>, i: number): TextRef {
+  const l = p.lineStyles?.[i];
+  if (!l || !Object.keys(l).length) return p.style;
+  return l.styleId ? l : { ...p.style, ...l };
+}
 export type ChordMode = 'sustained' | 'strike';
 export interface ChordProps { mode: ChordMode; align: Align; nameStyle: TextRef; bassStyle: TextRef; notesStyle: TextRef; notesValueStyle: TextRef; alwaysShowNotes: boolean; notesTemplate: string; unrecognized: 'nc' | 'notes'; noChordText: string }
 export interface ProgressBarProps { orientation: 'HORIZONTAL' | 'VERTICAL'; thickness: number; progressColor: string; trackColor: string; radius: number; showTime: boolean; timeStyle: TextRef; timeValueStyle: TextRef; timeTemplate: string; timeAlign: Align }
@@ -294,6 +310,14 @@ export function globalValues(src: PlaceholderSource, t: number): Record<string, 
   const asc = (s: string) => (nm?.ascii ? romanAscii(s) : s);
   // Hợp âm KẾ TIẾP = đoạn đầu tiên sau t có tên khác hợp âm đang vang (đoạn liền sau cùng tên chỉ là đổi nốt trong cùng hợp âm).
   const nextChord = () => { const cs = chords(), cur = chordAt(cs, t)?.name ?? null; for (const s of cs) if (s.start > t + 1e-9 && s.name && s.name !== cur) return s; return null; };
+  let kd: ReturnType<typeof keyAt> | undefined; const detected = () => (kd !== undefined ? kd : (kd = keyAt(shown(tracks), t, 16)));
+  let sc: { cues: { time: number; name: string }[]; i: number } | null = null;
+  const sec = () => {
+    if (sc) return sc;
+    const mk = ast.meta.markers, cues = mk && mk.length ? mk.map((m) => ({ time: m.timeSeconds, name: m.name })) : (derived.phases ?? []).map((ph) => ({ time: ph.start, name: ph.name })).sort((a, b) => a.time - b.time);
+    let i = -1; for (let j = 0; j < cues.length && cues[j].time <= t + 1e-9; j++) i = j;
+    return (sc = { cues, i });
+  };
   let tn: number | null | undefined; const tonic = () => (tn !== undefined ? tn : (tn = derived.tonic ?? keyAt(shown(tracks), t, 16)?.tonic ?? null));
   let bs: ReturnType<typeof bandShareAt> | undefined; const share = (k: 'low' | 'mid' | 'high'): PV => { bs ??= bandShareAt(derived.audio, t); const v = bs ? bs[k] * 100 : 0; return numV(v, bs ? `${Math.round(v)}%` : '—'); };
   let lv: ReturnType<typeof levelsAt> | undefined; const lvl = (k: 'short' | 'average' | 'peak'): PV => { lv ??= levelsAt(derived.audio, t); const v = lv ? lv[k] : -Infinity; return numV(Number.isFinite(v) ? v : -120, lv ? dbText(v) : '—'); };
@@ -316,6 +340,14 @@ export function globalValues(src: PlaceholderSource, t: number): Record<string, 
     next_degree: () => { const s = nextChord(), k = tonic(); return s?.name ? (k === null ? s.name : asc(chordDegree(s.name, k))) : ''; },
     chord_count: () => { let n = 0; for (const s of chords()) { if (s.start > t) break; if (s.name) n++; } return n; },
     key: () => { const k = tonic(); return k === null ? '' : pcN(k); },
+    // Giọng dò từ nốt (cửa sổ 16 s, như widget Giọng mặc định) và đoạn theo marker/phase (như widget Tên đoạn): Ô chữ thay được hai widget đó (T-138).
+    scale: () => { const k = detected(); return k ? (k.minor ? 'minor' : 'major') : ''; },
+    key_confidence: () => { const k = detected(); return numV(k ? k.confidence * 100 : 0, k ? `${Math.round(k.confidence * 100)}%` : ''); },
+    section: () => { const s = sec(); return s.i >= 0 ? s.cues[s.i].name : ''; },
+    next_section: () => sec().cues[sec().i + 1]?.name ?? '',
+    next_section_in: () => { const nx = sec().cues[sec().i + 1]; return timeV(nx ? Math.max(0, nx.time - t) : 0); },
+    section_no: () => sec().i + 1,
+    section_elapsed: () => { const s = sec(); return timeV(s.i >= 0 ? t - s.cues[s.i].time : 0); },
     lows: () => share('low'), mids: () => share('mid'), highs: () => share('high'),
     correlation: () => stereo('correlation'), width: () => stereo('width'),
     lufs_m: () => lufs('momentary'), lufs_s: () => lufs('shortTerm'), lufs_i: () => lufs('integrated'),
@@ -531,16 +563,18 @@ export const progressBarRenderer: WidgetRenderer<ProgressBarProps> = {
 /** Ô chữ (T-73): mỗi dòng của `text` là một mẫu; xuống dòng cao theo kiểu chữ, dòng trống vẫn chiếm một dòng. */
 export const textBoxRenderer: WidgetRenderer<TextBoxProps> = {
   type: 'TEXT',
-  layout({ ast, derived, tracks, measure, textStyles, fonts }, spec, t) {
+  layout(ctx, spec, t) {
+    const { ast, derived, tracks, measure, textStyles, fonts } = ctx;
     const p = spec.properties, W = spec.layout.width, x = xFor(p.align, W), out: Primitive[] = [], T = typo(textStyles, measure, fonts);
     const st = T.style(p.style, 'body'), G = globalValues({ ast, derived, tracks }, t);
-    let y = base(st.size);
     const an = p.animator?.enabled ? { ...DEFAULT_TEXT_ANIMATOR, ...p.animator } : null; // trường thiếu (bản lưu cũ, sửa dở) lấy mặc định
-    if (an) return animateTextBox(out, p, an, G, T, st, x, W, t, spec, derived.index.duration);
-    for (const line of p.text.split('\n')) {
-      const spans = templateSpans(line, G, p.valueStyle);
-      y += spans.length ? T.text(out, spans, x, y, st, p.align, W) : st.size * st.leading;
-    }
+    if (an) return animateTextBox(out, p, an, G, T, st, x, t, spec, ctx);
+    // Mỗi dòng: đỉnh dòng cộng dồn chiều cao dòng trước, đường chân theo cỡ của chính dòng đó (kiểu theo dòng, T-138); cùng một kiểu thì như cũ.
+    let top = 0;
+    p.text.split('\n').forEach((line, i) => {
+      const sl = p.lineStyles?.length ? T.style(lineStyleRef(p, i), 'body') : st, spans = templateSpans(line, G, p.valueStyle);
+      top += spans.length ? T.text(out, spans, x, top + base(sl.size), sl, p.align, W) : sl.size * sl.leading;
+    });
     return out;
   },
 };
@@ -548,35 +582,76 @@ export const textBoxRenderer: WidgetRenderer<TextBoxProps> = {
 /**
  * Ô chữ có text animator (T-35): dàn từng phần tử (ký tự/từ/dòng) bằng textPrims ở đúng chỗ của nó trong dòng, rồi biến đổi theo tiến độ riêng.
  * Phần tử khoảng trắng không tính lượt. Quá MAX_ANIM_ELEMENTS phần tử thì phần còn lại hiện như chữ thường.
+ * v1.1: Scramble thay chữ bằng ký tự ngẫu nhiên tất định tới khi phần tử chốt; Karaoke tô theo lịch riêng (khoảng hiển thị/lời/marker);
+ * chữ theo đường đặt từng cụm ký tự lên đường (tâm cụm trên đường, quay theo tiếp tuyến), dòng sau lùi xuống theo pháp tuyến.
  */
-function animateTextBox(out: Primitive[], p: TextBoxProps, an: TextAnimator, G: Readonly<Record<string, PV>>, T: ReturnType<typeof typo>, st: TextStyle,
-  x: number, W: number, t: number, spec: WidgetSpec<TextBoxProps>, duration: number): Primitive[] {
+function animateTextBox(out: Primitive[], p: TextBoxProps, an: TextAnimator, G: Readonly<Record<string, PV>>, T: ReturnType<typeof typo>, st0: TextStyle,
+  x: number, t: number, spec: WidgetSpec<TextBoxProps>, ctx: LayoutCtx): Primitive[] {
+  const { width: W, height: H } = spec.layout, duration = ctx.derived.index.duration;
   const { from, duration: dur } = effectFrom(an);
-  const t0 = (activeRange(spec.visibility, t, duration)?.from ?? 0) + an.start, tt = t - t0;
+  const range = activeRange(spec.visibility, t, duration), r0 = range?.from ?? 0;
+  const t0 = r0 + an.start, tt = t - t0;
   const lines = p.text.split('\n').map((l) => templateSpans(l, G, p.valueStyle));
   const units = lines.map((sp) => splitLine(sp, an.unit));
   const n = Math.min(MAX_ANIM_ELEMENTS, units.reduce((s, u) => s + u.filter((e) => e.visible).length, 0));
   const rk = ranks(n, an.order, an.seed), total = dur + Math.max(0, n - 1) * an.stagger;
   const countK = an.countUp ? (total <= 0 ? (tt >= 0 ? 1 : 0) : (EASINGS[an.ease] ?? EASINGS.linear)(Math.min(1, Math.max(0, tt / total)))) : 1;
   const fix = (sp: TextSpan[]) => (an.countUp ? sp.map((s) => ({ ...s, text: countUpText(s.text, countK) })) : sp);
-  let y = base(st.size), k = 0;
+  // Karaoke: lịch tô theo lượt; nguồn lời/marker lấy thời điểm từ dự án.
+  const meta = ctx.ast.meta as { lyrics?: readonly { timeSeconds: number }[]; markers?: readonly { timeSeconds: number }[] };
+  const kt = an.effect === 'karaoke'
+    ? karaokeTimes(an.karaokeSource, n, t0, range?.to ?? duration, (an.karaokeSource === 'lyrics' ? meta.lyrics : an.karaokeSource === 'markers' ? meta.markers : undefined)?.map((c) => c.timeSeconds) ?? [])
+    : null;
+  const progress = (r: number) => (an.effect === 'none' ? 1 : kt ? karaokeProgress(t, kt[r], dur, an.ease) : elementProgress(tt, r, dur, an.stagger, an.ease));
+  const scr = an.effect === 'scramble' ? { chars: clusters(an.scrambleChars || DEFAULT_TEXT_ANIMATOR.scrambleChars), frame: Math.floor(Math.max(0, tt) * an.scrambleRate) } : null;
+  const layer = an.path === 'layer' && an.pathLayer ? ctx.pathOf?.(an.pathLayer) : null;
+  const path = an.path === 'none' ? null : textPathOf(an.path, W, H, st0.size * 0.8, layer && { pts: layer.pts.map((v, i) => v - (i % 2 ? spec.layout.y : spec.layout.x)), closed: layer.closed });
+  const pathShift = path ? (an.pathOffset + an.pathSpeed * Math.max(0, t - r0)) * path.len : 0;
+  const styleOf = (li: number) => (p.lineStyles?.length ? T.style(lineStyleRef(p, li), 'body') : st0);
+  const y0 = base(styleOf(0).size);
+  let top = 0, k = 0;
   for (let li = 0; li < lines.length; li++) {
-    const spans = fix(lines[li]);
-    if (!spans.length) { y += st.size * st.leading; continue; }
+    const spans = fix(lines[li]), st = styleOf(li), y = top + base(st.size);
+    if (!spans.length) { top += st.size * st.leading; continue; }
     const lineW = T.width(spans, st), x0 = p.align === 'center' ? x - lineW / 2 : p.align === 'right' ? x - lineW : x;
+    // Trên đường: căn lề theo độ dài đường (trái = đầu đường, giữa = giữa đường, phải = cuối đường).
+    const sLine = path ? (p.align === 'center' ? (path.len - lineW) / 2 : p.align === 'right' ? path.len - lineW : 0) + pathShift : 0;
     let lineH = st.size * st.leading;
     for (const e of units[li]) {
-      const sp = fix(e.spans), ex = x0 + (e.before.length ? T.width(fix(e.before), st) : 0), tmp: Primitive[] = [];
-      lineH = Math.max(lineH, T.text(tmp, sp, ex, y, st, 'left', W * 4));
-      if (!e.visible) { out.push(...tmp); continue; }
-      const idx = k++;
-      if (idx >= n) { out.push(...tmp); continue; }
-      const pr = elementProgress(tt, rk[idx], dur, an.stagger, an.ease), m = an.direction === 'in' ? 1 - pr : pr; // m = lượng "từ" còn lại
-      const ew = T.width(sp, st), cx = ex + ew / 2, cy = y - st.size * 0.35;
-      transformText(tmp, cx, cy, from.x * m, from.y * m, 1 + (from.scale - 1) * m, 1 + (from.opacity - 1) * m, from.color, m, from.rotate * m);
-      if (m < 1 || from.opacity > 0) out.push(...tmp); // đang ẩn hẳn: không đẩy primitive
+      const ex = x0 + (e.before.length ? T.width(fix(e.before), st) : 0);
+      let sp = fix(e.spans), m = 0, idx = -1;
+      if (e.visible && k < n) {
+        idx = k++;
+        const pr = progress(rk[idx]);
+        m = an.direction === 'in' ? 1 - pr : pr; // m = lượng "từ" còn lại
+        if (scr) { // in: trước lúc bắt đầu ẩn, rồi nhiễu tới khi chốt; out: nhiễu rồi ẩn khi xong
+          const hide = an.direction === 'in' ? tt < 0 : pr >= 1;
+          if (hide) continue;
+          if (m > 0) sp = sp.map((s) => ({ ...s, text: scrambleText(s.text, scr.chars, an.seed, idx, scr.frame) }));
+          m = 0;
+        }
+      } else if (e.visible) k++;
+      if (idx >= 0 && !(m < 1 || from.opacity > 0)) { lineH = Math.max(lineH, T.text([], sp, ex, y, st, 'left', W * 4)); continue; } // đang ẩn hẳn: không đẩy primitive
+      // Không theo đường: cả phần tử một khối. Theo đường: từng cụm ký tự một (giữ kiểu của đoạn).
+      const pieces: { sp: TextSpan[]; px: number }[] = [];
+      if (!path || !e.visible) pieces.push({ sp, px: ex });
+      else { let px = ex; for (const s of sp) for (const c of clusters(s.text)) { const one = [s.style ? { text: c, style: s.style } : { text: c }]; pieces.push({ sp: one, px }); px += T.width(one, st); } }
+      for (const pc of pieces) {
+        const tmp: Primitive[] = [];
+        lineH = Math.max(lineH, T.text(tmp, pc.sp, pc.px, y, st, 'left', W * 4));
+        const ew = T.width(pc.sp, st), cx = (path ? pc.px : ex) + (path ? ew : T.width(sp, st)) / 2, cy = y - st.size * 0.35;
+        if (idx >= 0 && m !== 0) transformText(tmp, cx, cy, from.x * m, from.y * m, 1 + (from.scale - 1) * m, 1 + (from.opacity - 1) * m, from.color, m, from.rotate * m);
+        if (path) {
+          const s = sLine + (pc.px + ew / 2 - x0);
+          if (!path.closed && (s < 0 || s > path.len)) continue; // ngoài đường hở: không vẽ
+          const P = path.at(s), dn = y - y0; // dòng sau lùi xuống theo pháp tuyến
+          const px = P.x - Math.sin(P.a) * dn, py = P.y + Math.cos(P.a) * dn;
+          transformText(tmp, pc.px + ew / 2, y, px - (pc.px + ew / 2), py - y, 1, 1, '', 0, P.a * 180 / Math.PI);
+        }
+        out.push(...tmp);
+      }
     }
-    y += lineH;
+    top += lineH;
   }
   return out;
 }

@@ -12,6 +12,7 @@ import { NO_DISABLED, withoutDisabledExprs, type DisabledExprs } from '../lib/ex
 import { GestureContext } from '../lib/storeReact.ts';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { menuWidgets, type TextTemplate } from '../lib/textTemplates.ts';
+import { canOfferToTextBox, toTextBox } from '../lib/toTextBox.ts';
 import { cachedWidgetPreview, queueWidgetPreviews } from '../lib/widgetPreviews.ts';
 import { TextDialog, templateLabelKey } from './TextDialog.tsx';
 import { projectLanes } from '../lib/animateFields.ts';
@@ -122,6 +123,8 @@ export interface EditorActions {
   add(type: WidgetType, props?: Record<string, unknown>, layout?: Partial<WidgetLayout>): string;
   /** Nhân bản; trả id các bản sao. */
   duplicate(ids: string[]): string[];
+  /** "Chuyển thành Ô chữ" (T-138 phần 2): thay lớp chữ cũ bằng Ô chữ tương đương ở đúng chỗ, một bước hoàn tác. */
+  toTextBox(id: string): void;
   remove(ids: string[]): void;
   /** Timeline lớp (D-69): thay danh sách lớp (dời/cắt/tách thanh, gom precomp) trong một lệnh; `key` gộp cả lần kéo. */
   layers(kind: LayerEdit, next: { widgets: WidgetSpec[]; comps?: SceneDocument['comps']; layoutRef?: Doc['layoutRef']; propsRef?: Doc['propsRef'] }, key?: string): void;
@@ -865,6 +868,18 @@ function Properties({ background, scene, selected, locked, name, advanced, actio
           <button type="button" className={`${btn} w-9 justify-center px-0`} aria-label={i18n.t('web.editor.duplicate')} disabled={lk} title={`${i18n.t('web.editor.duplicate')} (Ctrl+D)`} onClick={onDuplicate} data-testid="duplicate"><Duplicate className="h-3.5 w-3.5" /></button>
           <button type="button" className={`${btn} w-9 justify-center px-0`} disabled={lk} aria-label={i18n.t('web.editor.remove')} title={`${i18n.t('web.editor.remove')} (Delete)`} onClick={onRemove} data-testid="remove"><Trash className="h-3.5 w-3.5" /></button>
         </div>
+        {canOfferToTextBox(w.type) && (() => {
+          // Chuyển thành Ô chữ: loại có phần vẽ riêng thì nút tắt kèm lý do; chuyển được mà có phần không giữ được thì kể trong chú thích.
+          const r = toTextBox(w, scene);
+          const tip = r.ok ? [i18n.t('web.toText.hint'), ...r.lost.map((k) => i18n.t(`web.toText.lost.${k}`))].join('\n') : i18n.t(`web.toText.reason.${r.reason}`);
+          return (
+            <div className="space-y-1">
+              <button type="button" className={`${btn} w-full justify-center`} disabled={lk || !r.ok} title={tip} aria-describedby={r.ok ? undefined : `to-text-why-${w.id}`}
+                onClick={() => actions.toTextBox(w.id)} data-testid="to-text-box">{i18n.t('web.toText.button')}</button>
+              {!r.ok && <p id={`to-text-why-${w.id}`} className="text-xs leading-snug text-muted" data-testid="to-text-box-why">{i18n.t(`web.toText.reason.${r.reason}`)}</p>}
+            </div>
+          );
+        })()}
         <label className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] items-center gap-2 text-xs text-muted">
           <span className="min-w-0 break-words leading-tight">{i18n.t('web.editor.parent')}</span>
           <Select wrapClassName="w-full" aria-label={i18n.t('web.editor.parent')} title={i18n.t('web.editor.parentHint')} value={w.parent ?? ''} disabled={lk}

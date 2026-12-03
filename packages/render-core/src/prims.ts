@@ -123,6 +123,8 @@ export interface LayoutCtx {
   fonts?: ReadonlySet<string>;
   /** Điểm một nốt chạm vạch phát của Piano Roll đầu tiên đang hiện, theo toạ độ khung (pt); null = ngoài tầm. Vắng = không có Piano Roll. Cho hạt `NOTE`. */
   emitter?: (pitch: number, startSec: number) => { x: number; y: number } | null;
+  /** Đường của một lớp Hình theo id (toạ độ khung, pt; đã tính hoạt hình và góc xoay của lớp đó trong khung này), cho chữ chạy theo đường (T-35). Vắng hoặc null = không có. */
+  pathOf?: (id: string) => { pts: number[]; closed: boolean } | null;
 }
 
 export interface WidgetRenderer<P = unknown> {

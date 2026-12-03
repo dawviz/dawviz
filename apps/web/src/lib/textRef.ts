@@ -1,6 +1,6 @@
 // Ghi đè kiểu chữ của một chỗ chữ trong widget (T-72, REQ-GRAPHICS-18): đọc/đặt/bỏ theo đường dẫn `size`, `stroke.width`…
 // Hàm thuần cho mục "Chữ" của bảng Thuộc tính. Một thuộc tính có mặt trong TextRef = đang ghi đè; bỏ đi = theo kiểu (↺).
-import { TEXT_FIELDS, TEXT_SPAN_OF, applyOverride, resolveTextStyle, type TextRef, type TextStyle, type TextStyleSet, type WidgetType } from '@dawviz/render-core';
+import { MAX_LINE_STYLES, TEXT_FIELDS, TEXT_SPAN_OF, applyOverride, resolveTextStyle, type TextRef, type TextStyle, type TextStyleSet, type WidgetType } from '@dawviz/render-core';
 
 export type TextPath = string; // 'size' | 'stroke.width' | 'gradient' …
 
@@ -40,20 +40,50 @@ export interface TextSlot {
   parent?: string;
   /** Kiểu mặc định của chỗ chữ (dòng); đoạn thì theo dòng cha. */
   fallbackId: string;
+  /** Kiểu của một dòng trong Ô chữ (T-138 phần 2): `field` = `lineStyles.<line>`; không chọn kiểu thì theo kiểu của cả ô (`style`). */
+  line?: number;
+}
+const LINE = /^lineStyles\.(\d+)$/;
+/** Giá trị của chỗ chữ `field` trong thuộc tính (`lineStyles.2` = phần tử 2 của mảng). */
+export function getField(props: Obj, field: string): unknown {
+  const m = LINE.exec(field);
+  return m ? (props.lineStyles as unknown[] | undefined)?.[Number(m[1])] ?? undefined : props[field];
+}
+/** Thuộc tính mới sau khi đặt chỗ chữ `field` (mảng `lineStyles` được nối dài bằng {} nếu cần, phần rỗng ở cuối bị bỏ). */
+export function setField(props: Obj, field: string, v: unknown): Obj {
+  const m = LINE.exec(field);
+  if (!m) return { ...props, [field]: v };
+  const arr = [...((props.lineStyles as Obj[] | undefined) ?? [])], i = Number(m[1]);
+  while (arr.length <= i) arr.push({});
+  arr[i] = (v ?? {}) as Obj;
+  while (arr.length && !Object.keys(arr[arr.length - 1] ?? {}).length) arr.pop();
+  const out = { ...props, lineStyles: arr };
+  if (!arr.length) delete (out as Obj).lineStyles;
+  return out;
 }
 /** Các chỗ chữ của một loại widget, theo thứ tự hiển thị. */
-export function textSlots(type: WidgetType): TextSlot[] {
+export function textSlots(type: WidgetType, props?: Obj): TextSlot[] {
   const fields = (TEXT_FIELDS as Record<string, Record<string, string | null>>)[type];
   if (!fields) return [];
   const spans = (TEXT_SPAN_OF as Record<string, Record<string, string>>)[type] ?? {};
-  return Object.entries(fields).map(([field, id]) => (id ? { field, fallbackId: id } : { field, parent: spans[field], fallbackId: fields[spans[field]] ?? 'body' }));
+  const out: TextSlot[] = Object.entries(fields).map(([field, id]) => (id ? { field, fallbackId: id } : { field, parent: spans[field], fallbackId: fields[spans[field]] ?? 'body' }));
+  // Ô chữ nhiều dòng: thêm một chỗ chữ cho từng dòng (kiểu theo dòng), đứng sau chỗ chữ của cả ô.
+  if (type === 'TEXT' && props) {
+    const n = Math.min(MAX_LINE_STYLES, String(props.text ?? '').split('\n').length);
+    if (n > 1) out.splice(1, 0, ...Array.from({ length: n }, (_, i) => ({ field: `lineStyles.${i}`, fallbackId: fields.style ?? 'body', line: i })));
+  }
+  return out;
 }
 /**
  * Kiểu tham chiếu của chỗ chữ (đích của ↺) và kiểu thật đang vẽ. Dòng: tham chiếu = kiểu `styleId` (hoặc mặc định) không ghi đè.
  * Đoạn: tham chiếu = kiểu thật của dòng cha (đoạn không ghi đè thì giống hệt dòng).
  */
 export function slotStyles(props: Obj, slot: TextSlot, set: TextStyleSet): { base: TextStyle; resolved: TextStyle; ref: TextRef } {
-  const ref = (props[slot.field] ?? {}) as TextRef;
+  const ref = (getField(props, slot.field) ?? {}) as TextRef;
+  if (slot.line !== undefined && !ref.styleId) { // dòng chưa chọn kiểu: nền là kiểu thật của cả ô
+    const base = resolveTextStyle(props.style as TextRef | undefined, set, slot.fallbackId);
+    return { base, resolved: applyOverride(base, ref), ref };
+  }
   if (slot.parent) {
     const base = resolveTextStyle(props[slot.parent] as TextRef | undefined, set, slot.fallbackId);
     return { base, resolved: applyOverride(base, ref), ref };

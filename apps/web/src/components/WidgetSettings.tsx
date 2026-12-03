@@ -48,6 +48,8 @@ export interface WidgetSettingsProps {
   onTrackRanges?(ranges: TrackRange[]): void;
   /** Lane automation của dự án (T-66): ô chọn lane của widget Automation liệt kê theo tên. */
   lanes?: readonly LaneChoice[];
+  /** Lớp Hình của cảnh (chữ theo đường của Ô chữ, T-35): ô chọn lớp liệt kê theo tên. */
+  shapes?: readonly { id: string; name: string }[];
   /** Gắn nhạc nhanh (T-137): gắn (hoặc bỏ, null) hoạt hình cho một ô. Thiếu thì không có nút ♪. */
   onAnimate?(path: string, anim: Animation | null): void;
   /** "Đặt lại cả widget" (1.0): đưa mọi thuộc tính về mặc định của loại, một bước hoàn tác. Thiếu thì không có nút. `atDefaults`: đã ở mặc định (nút tắt). */
@@ -55,7 +57,7 @@ export interface WidgetSettingsProps {
   atDefaults?: boolean;
 }
 
-export function WidgetSettings({ widget, advanced, disabled, reference, onProps, tracks, onTracks, onTrackRanges, lanes = [], onAnimate, onResetAll, atDefaults }: WidgetSettingsProps) {
+export function WidgetSettings({ widget, advanced, disabled, reference, onProps, tracks, onTracks, onTrackRanges, lanes = [], shapes = [], onAnimate, onResetAll, atDefaults }: WidgetSettingsProps) {
   const { i18n } = useI18n();
   const gesture = useContext(GestureContext);
   const P = withNestedDefaults(widget.type, widget.properties as Obj), groups = fieldGroups(widget.type);
@@ -107,8 +109,10 @@ export function WidgetSettings({ widget, advanced, disabled, reference, onProps,
         </div>);
       case 'select': {
         // Lane automation (T-66): lựa chọn cố định + lane của dự án + giá trị đang dùng (đánh dấu khi dự án không có lane đó).
-        const opts = f.lanes ? [...new Set([...f.options!.map(String), ...lanes.map((l) => l.id), String(v)])] : f.options!;
+        const opts = f.lanes ? [...new Set([...f.options!.map(String), ...lanes.map((l) => l.id), String(v)])]
+          : f.shapes ? [...new Set([...f.options!.map(String), ...shapes.filter((s) => s.id !== widget.id).map((s) => s.id), String(v)])] : f.options!;
         const optLabel = (o: string | number) => f.raw ? String(o)
+          : f.shapes ? (o === '' ? i18n.t(`${f.prefix}none`) : shapes.find((s) => s.id === o)?.name ?? `${o} (${i18n.t(`${f.prefix}absent`)})`)
           : f.lanes && !i18n.has(`${f.prefix}${o}`) ? `${laneLabel(i18n, String(o), lanes)}${lanes.some((l) => l.id === o) ? '' : ` (${i18n.t('web.glow.lane.absent')})`}`
           : i18n.t(`${f.prefix}${o}`);
         return (

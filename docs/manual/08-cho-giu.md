@@ -43,6 +43,10 @@ Chữ của widget có sẵn vẫn như cũ. Ở chế độ **Nâng cao**, ô c
 | `{events}`, `{events_total}` | số sự kiện đã xảy ra, tổng số sự kiện; mỗi nốt có hai sự kiện (bắt đầu và kết thúc) nên tổng gấp đôi số nốt |
 | `{pct}` | phần trăm nốt đã phát, số nguyên |
 | `{key}` | tên nốt chủ của giọng (không kèm trưởng/thứ); trống nếu chưa biết |
+| `{scale}`, `{key_confidence}` | giọng dò được trong 16 giây gần nhất là `major` hay `minor`, và độ tin cậy của lần dò đó (kèm `%`) |
+| `{section}`, `{next_section}` | tên đoạn đang phát và đoạn kế tiếp (theo marker của dự án; không có marker thì theo phase) |
+| `{next_section_in}`, `{section_elapsed}` | còn bao lâu tới đoạn kế tiếp, đã vào đoạn hiện tại bao lâu (thời gian, ví dụ `{next_section_in:m:ss}`) |
+| `{section_no}` | số thứ tự của đoạn đang phát (1, 2, …) |
 | `{degree}` | bậc của hợp âm đang vang theo giọng, ví dụ `VIm7`; chưa biết giọng thì hiện tên hợp âm |
 | `{next_chord}`, `{next_degree}` | hợp âm kế tiếp (tên khác hợp âm đang vang) và bậc của nó |
 | `{chord_count}` | số lần hợp âm đã đổi tính tới thời điểm này |
@@ -57,7 +61,7 @@ Chữ của widget có sẵn vẫn như cũ. Ở chế độ **Nâng cao**, ô c
 
 Số liệu tính theo các track đang hiện (xem [thẻ Xem trước](02-xem-truoc.md) để ẩn hoặc solo track). Muốn một widget chỉ đọc vài track, chọn ở mục **Track** trong **Thiết lập** của nó: **Chọn track** rồi bấm vào các track cần. Bấm giữ rồi kéo qua nhiều dòng để chọn hoặc bỏ nhanh (cả lần kéo là một bước hoàn tác); **Chọn tất cả** và **Bỏ chọn tất cả** ở đầu danh sách. Nút ↺ cạnh chữ **Track** (hoặc Alt+nhấp vào chữ đó) đưa về **Mọi track đang hiện**. Ô chữ có mục này ở chế độ Cơ bản; bộ đếm nốt, nốt đang phát và hợp âm có ở Nâng cao.
 
-Tên nốt và hợp âm trong các chỗ giữ (`{notes}`, `{chord}`, `{bass}`, `{pitch_classes}`, `{name}`) theo **Cách ghi tên nốt** của cả dự án. Các [widget phân tích](10-phan-tich.md) có tên riêng: Giọng (`{key}`, `{scale}`, `{confidence}`), Tên đoạn (`{section}`, `{next}`, `{next_in}`, `{section_no}`, `{section_elapsed}`), dòng số nốt đang vang của Lưới nốt (`{poly}`).
+Tên nốt và hợp âm trong các chỗ giữ (`{notes}`, `{chord}`, `{bass}`, `{pitch_classes}`, `{name}`) theo **Cách ghi tên nốt** của cả dự án. Các [widget phân tích](10-phan-tich.md) có tên riêng: Giọng (`{key}`, `{scale}`, `{confidence}`), Tên đoạn (`{section}`, `{next}`, `{next_in}`, `{section_no}`, `{section_elapsed}`), dòng số nốt đang vang của Lưới nốt (`{poly}`). Đoạn và giọng cũng có tên chung ở bảng trên, nên Ô chữ hiện được cùng nội dung với hai widget đó.
 
 Một số widget có thêm tên riêng và chúng được ưu tiên hơn tên chung: nốt đang phát có `{name}`, `{velocity}`, `{track}`, `{pitch}`; thanh tiến độ có `{elapsed}`, `{total}`, `{remaining}`, `{pct}` theo thời gian của bài (ở đó `{total}` là độ dài bài, không phải số nốt).
 

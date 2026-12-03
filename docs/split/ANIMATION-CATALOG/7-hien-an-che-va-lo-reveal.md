@@ -5,7 +5,7 @@ section: "7. Hiện/ẩn, che và lộ (reveal)"
 path: "7. Hiện/ẩn, che và lộ (reveal)"
 chunk: 7-hien-an-che-va-lo-reveal.md
 source_lines: 123-137
-source_sha1: c3b89408a2
+source_sha1: a06382803a
 ids: [D-74, D-75]
 ---
 ## 7. Hiện/ẩn, che và lộ (reveal)

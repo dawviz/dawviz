@@ -5,7 +5,7 @@ section: "16. Nhân bản và vệt"
 path: "16. Nhân bản và vệt"
 chunk: 16-nhan-ban-va-vet.md
 source_lines: 252-260
-source_sha1: c3b89408a2
+source_sha1: a06382803a
 ids: []
 ---
 ## 16. Nhân bản và vệt

@@ -5,7 +5,7 @@
 import { BLEND_MODES, type BlendMode } from './blend.ts';
 import { MATTE_MODES, MAX_MATTES, resolveMattes, type WidgetMatte } from './matte.ts';
 import {
-  DEFAULT_CHORD, DEFAULT_EVENT_COUNTER, DEFAULT_LIVE_TRIGGER, DEFAULT_PROGRESS_BAR, DEFAULT_TEXT_BOX, DEFAULT_TIME_BAR, DEFAULT_TRACK_INFO, TEMPLATE_KEYS, TEXT_FIELDS,
+  DEFAULT_CHORD, DEFAULT_EVENT_COUNTER, DEFAULT_LIVE_TRIGGER, DEFAULT_PROGRESS_BAR, DEFAULT_TEXT_BOX, DEFAULT_TIME_BAR, DEFAULT_TRACK_INFO, MAX_LINE_STYLES, TEMPLATE_KEYS, TEXT_FIELDS,
   type Align, type ChordProps, type EventCounterProps, type LineCfg, type LiveTriggerProps, type ProgressBarProps, type TextBoxProps, type TimeBarProps, type TrackInfoProps,
 } from './hud.ts';
 import { BASE_TEXT_STYLE, BUNDLED_TEXT_FAMILIES, DEFAULT_TEXT_STYLES, TEXT_DEFAULT_FONT, applyOverride, cloneStyle, type NamedTextStyle, type TextRef, type TextStyle, type TextStyleSet } from './typography.ts';
@@ -34,7 +34,7 @@ import { MAX_FADE, MAX_PHASES, MAX_PHASE_NAME, MAX_RANGES, type Phase, type Time
 import { isLaneId } from './glow.ts';
 import { DEFAULT_KEYBOARD_STYLE, DEFAULT_NOTE_STYLE, DEFAULT_ROLL_GRID, KEYBOARD_SCALES, KEYBOARD_SHAPES, KEY_LABEL_MODES, PLAYHEAD_HITS, PLAYHEAD_STYLES, sanitizeStyle, type KeyboardStyle, type NoteStyle, type PlayheadHit, type PlayheadStyle, type RollGrid, type StyleConfig } from './style.ts';
 import { MAX_PARENT_DEPTH, resolveParents } from './parenting.ts';
-import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, type TextAnimator } from './textAnimator.ts';
+import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, KARAOKE_SOURCES, MAX_SCRAMBLE_CHARS, TEXT_PATHS, type TextAnimator } from './textAnimator.ts';
 import { EASING_NAMES } from './motion.ts';
 import { ASSET_REF, DEFAULT_IMAGE, IMAGE_FITS, type ImageProps } from './image.ts';
 import { DEFAULT_SHAPE, SHAPE_KINDS, SHAPE_REPEATS, STROKE_CAPS, STROKE_JOINS, type ShapePath, type ShapeProps } from './shape.ts';
@@ -279,6 +279,13 @@ function sanitizeTextAnimator(S: Sanitizer, v: unknown, p: string): TextAnimator
     fromOpacity: S.num(A.fromOpacity, d.fromOpacity, 0, 1, `${p}.fromOpacity`), fromX: S.num(A.fromX, d.fromX, -2000, 2000, `${p}.fromX`), fromY: S.num(A.fromY, d.fromY, -2000, 2000, `${p}.fromY`),
     fromScale: S.num(A.fromScale, d.fromScale, 0, 10, `${p}.fromScale`), fromColor: S.str(A.fromColor, d.fromColor, `${p}.fromColor`, (s) => s === '' || HEX.test(s)),
     fromRotate: S.num(A.fromRotate, d.fromRotate, -720, 720, `${p}.fromRotate`), countUp: S.bool(A.countUp, d.countUp, `${p}.countUp`), seed: Math.round(S.num(A.seed, d.seed, 0, 1e9, `${p}.seed`)),
+    // v1.1 (T-35 phần còn lại): trường tuỳ chọn, vắng = mặc định; giá trị lạ về mặc định kèm cảnh báo (không đổi schemaVersion).
+    scrambleChars: S.str(A.scrambleChars, d.scrambleChars, `${p}.scrambleChars`, (s) => s.trim().length > 0 && s.length <= MAX_SCRAMBLE_CHARS),
+    scrambleRate: S.num(A.scrambleRate, d.scrambleRate, 1, 120, `${p}.scrambleRate`),
+    karaokeSource: S.oneOf(A.karaokeSource, KARAOKE_SOURCES, d.karaokeSource, `${p}.karaokeSource`),
+    karaokeColor: S.str(A.karaokeColor, d.karaokeColor, `${p}.karaokeColor`, (s) => s === '' || HEX.test(s)), karaokeDim: S.num(A.karaokeDim, d.karaokeDim, 0, 1, `${p}.karaokeDim`),
+    path: S.oneOf(A.path, TEXT_PATHS, d.path, `${p}.path`), pathLayer: S.str(A.pathLayer, d.pathLayer, `${p}.pathLayer`, (s) => s.length <= 64),
+    pathOffset: S.num(A.pathOffset, d.pathOffset, -1, 1, `${p}.pathOffset`), pathSpeed: S.num(A.pathSpeed, d.pathSpeed, -10, 10, `${p}.pathSpeed`),
   };
 }
 
@@ -643,6 +650,7 @@ export function sanitizeScene(input: unknown, opts: { fonts?: readonly string[] 
   const fontsOf = (list: WidgetSpec[], at: string) => list.forEach((wd, i) => {
     const P = wd.properties as Record<string, unknown>;
     for (const f of Object.keys((TEXT_FIELDS as Record<string, object>)[wd.type] ?? {})) missing((P[f] as TextRef | undefined)?.font, `${at}[${i}].properties.${f}.font`);
+    if (wd.type === 'TEXT' && Array.isArray(P.lineStyles)) (P.lineStyles as (TextRef | undefined)[]).forEach((r, j) => missing(r?.font, `${at}[${i}].properties.lineStyles[${j}].font`));
     if (wd.type === 'PIANO_ROLL') { const lf = (P.keyboard as { labelFont?: unknown } | undefined)?.labelFont; if (lf) missing(lf, `${at}[${i}].properties.keyboard.labelFont`); } // T-51
   });
   fontsOf(widgets, '$.widgets');
@@ -830,6 +838,15 @@ const textRef = (S: Sanitizer, v: unknown, d: TextRef, path: string): TextRef =>
   }
   return out;
 };
+/** Kiểu chữ theo dòng của Ô chữ (T-138 phần 2): trường tuỳ chọn; vắng = không có trường; không phải mảng = bỏ kèm cảnh báo; ô null = như cả ô. */
+const textLineStyles = (S: Sanitizer, v: unknown, path: string): { lineStyles?: TextRef[] } => {
+  if (v === undefined) return {};
+  if (!Array.isArray(v)) { S.warn(path, v, 'không phải mảng; bỏ'); return {}; }
+  if (v.length > MAX_LINE_STYLES) S.warn(path, v.length, `quá ${MAX_LINE_STYLES} dòng; bỏ phần sau`);
+  const out = v.slice(0, MAX_LINE_STYLES).map((x, i) => (x === null ? {} : textRef(S, x, {}, `${path}[${i}]`)));
+  while (out.length && !Object.keys(out[out.length - 1]).length) out.pop();
+  return out.length ? { lineStyles: out } : {};
+};
 const ALIGNS = ['left', 'center', 'right'] as const;
 const lineCfg = (S: Sanitizer, v: unknown, d: LineCfg, path: string, keys: readonly string[]): LineCfg => {
   const o = isObj(v) ? v : {};
@@ -927,7 +944,8 @@ const HUD_SANITIZERS = {
     const d = DEFAULT_TEXT_BOX;
     return { align: S.oneOf(P.align, ALIGNS, d.align, `${p}.align`), text: tpl(S, P.text, d.text, `${p}.text`, TEMPLATE_KEYS.TEXT, 2000),
       style: textRef(S, P.style, d.style, `${p}.style`), valueStyle: textRef(S, P.valueStyle, d.valueStyle, `${p}.valueStyle`),
-      animator: P.animator === undefined ? { ...DEFAULT_TEXT_ANIMATOR } : sanitizeTextAnimator(S, P.animator, `${p}.animator`) };
+      animator: P.animator === undefined ? { ...DEFAULT_TEXT_ANIMATOR } : sanitizeTextAnimator(S, P.animator, `${p}.animator`),
+      ...textLineStyles(S, P.lineStyles, `${p}.lineStyles`) };
   },
   SHAPE(P: Obj, p: string, S: Sanitizer): ShapeProps {
     const d = DEFAULT_SHAPE, col = (v: unknown, dv: string, path: string) => S.str(v, dv, path, (x) => x === '' || HEX.test(x)), int = (v: unknown, dv: number, lo: number, hi: number, path: string) => Math.round(S.num(v, dv, lo, hi, path));

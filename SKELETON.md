@@ -285,6 +285,8 @@ dawviz/
 │     │  │  ├─ timelineRows.ts
 │     │  │  ├─ timeText.test.ts
 │     │  │  ├─ timeText.ts
+│     │  │  ├─ toTextBox.test.ts
+│     │  │  ├─ toTextBox.ts
 │     │  │  ├─ trackRanges.test.ts
 │     │  │  ├─ trackRanges.ts
 │     │  │  ├─ transportKeys.ts
@@ -521,6 +523,7 @@ dawviz/
 │  │  │  ├─ spectrum.test.ts
 │  │  │  ├─ stems.test.ts
 │  │  │  ├─ textAnimator.test.ts
+│  │  │  ├─ textBoxLines.test.ts
 │  │  │  ├─ typography.test.ts
 │  │  │  ├─ vectorscope.test.ts
 │  │  │  ├─ visibility.test.ts
@@ -1276,6 +1279,8 @@ interface LiveTriggerProps
 interface ClockCfg
 interface TimeBarProps
 interface TextBoxProps   // Ô chữ người dùng thêm (T-73, REQ-GRAPHICS-19): chữ nhiều dòng, có chỗ giữ dùng chung. `style`: kiểu của dòng;…
+const MAX_LINE_STYLES   // Số dòng tối đa có kiểu riêng.
+function lineStyleRef(p: Pick<TextBoxProps, 'style' | 'lineStyles'>, i: number): TextRef   // TextRef của dòng `i` trong Ô chữ (xem `TextBoxProps.lineStyles`).
 type ChordMode
 interface ChordProps
 interface ProgressBarProps
@@ -2111,11 +2116,16 @@ Text animator cơ bản (T-35, ANIMATION-CATALOG §13, v1.0): áp hiệu ứng c
 type AnimUnit
 type AnimOrder
 type AnimEffect
+type KaraokeSource   // Karaoke (v1.1): thời điểm tô từng phần tử theo khoảng hiển thị (chia đều), theo lời (âm tiết thứ k) hoặc theo…
+type TextPathKind   // Chữ chạy theo đường (v1.1): không, elip nội tiếp khung, cung trên của khung, hoặc đường của một lớp Hình.
 interface TextAnimator
 const DEFAULT_TEXT_ANIMATOR
 const ANIM_UNITS
 const ANIM_ORDERS
 const ANIM_EFFECTS
+const KARAOKE_SOURCES
+const TEXT_PATHS
+const MAX_SCRAMBLE_CHARS   // Độ dài tối đa của bộ ký tự scramble.
 const MAX_ANIM_ELEMENTS
 function effectFrom(a: TextAnimator):    // Trạng thái "từ" của hiệu ứng (bộ dựng sẵn) và thời lượng thật (gõ chữ: bật ngay).
 interface Element   // Phần tử của một dòng: đoạn chữ (giữ kiểu của từng đoạn) và đoạn đứng trước nó (để đo vị trí). `visible` = khô…
@@ -2124,6 +2134,13 @@ function ranks(n: number, order: AnimOrder, seed: number): number[]   // Thứ t
 function elementProgress(tt: number, rank: number, duration: number, stagger: number, ease: string): number   // Tiến độ (0..1, đã easing) của phần tử có lượt `rank` tại thời điểm tương đối `tt` (giây từ lúc bắt đầu hiệu ứ…
 function countUpText(s: string, k: number): string   // Đếm số: mọi số trong chuỗi (có thể có phần thập phân) nhân với k, giữ số chữ số thập phân.
 function transformText(prims: Primitive[], cx: number, cy: number, dx: number, dy: number, s: number, alpha: number, color: string, mix: number, rot = 0): void   // Biến đổi các primitive chữ của một phần tử: tỉ lệ quanh (cx, cy), dời (dx, dy), nhân độ đục, pha màu về `colo…
+function scrambleText(s: string, chars: readonly string[], seed: number, element: number, frame: number): string   // Scramble: thay mỗi cụm không phải khoảng trắng bằng một ký tự của bộ `chars`, chọn bằng băm của (seed, phần t…
+function karaokeTimes(src: KaraokeSource, n: number, t0: number, end: number, cues: readonly number[]): number[]   // Karaoke: thời điểm (giây, tuyệt đối) phần tử có lượt r bắt đầu được tô. 'range': chia đều [t0, end); 'lyrics'…
+function karaokeProgress(t: number, at: number, duration: number, ease: string): number   // Tiến độ tô (0..1, đã easing) của phần tử bắt đầu tô lúc `at`; thời lượng 0 = đổi ngay.
+interface TextPath   // Đường cho chữ chạy theo: độ dài và điểm + góc tiếp tuyến (radian) tại quãng đường s (đường kín: vòng lại; đườ…
+function polylinePath(pts: readonly number[], closed: boolean): TextPath | null   // Đường gấp khúc [x0, y0, x1, y1, …] → TextPath; dưới 2 điểm hoặc độ dài 0 → null.
+function ellipsePts(cx: number, cy: number, rx: number, ry: number, a0: number, a1: number, segs = 192): number[]   // Điểm của cung elip tâm (cx, cy), bán kính (rx, ry), từ góc a0 tới a1 (độ, 0 = đỉnh, theo chiều kim đồng hồ).
+function textPathOf(kind: TextPathKind, W: number, H: number, inset: number, layer?: { pts: readonly number[]; closed: boolean } | null): TextPath | null   // Đường của Ô chữ (toạ độ widget W × H). 'circle': elip nội tiếp khung, lùi vào `inset` để chữ nằm trong khung,…
 ```
 
 #### `packages/render-core/src/thumbnail.ts`
@@ -2982,7 +2999,7 @@ const hasWidgetSettings   // Widget nào có mục Thiết lập.
 const placeholderNames = (type: string) =>   // Tên chỗ giữ dùng được trong mẫu của widget: riêng của widget trước, rồi chỗ giữ chung (T-73).
 interface TrackChoice
 interface WidgetSettingsProps
-function WidgetSettings({ widget, advanced, disabled, reference, onProps, tracks, onTracks, onTrackRanges, lanes = [], onAnimate, onResetAll, atDefaults }: WidgetSettingsProps)
+function WidgetSettings({ widget, advanced, disabled, reference, onProps, tracks, onTracks, onTrackRanges, lanes = [], shapes = [], onAnimate, onResetAll, atDefaults }: WidgetSettingsProps)
 ```
 
 #### `apps/web/src/i18n/I18nProvider.tsx`
@@ -3344,6 +3361,7 @@ const renameTextStyle = (d: Doc, id: string, name: string) =>   // Đổi tên m
 const deleteTextStyle = (d: Doc, id: string) =>   // Xoá kiểu chữ người dùng tạo (T-126): mọi chỗ chữ đang dùng nó, ở gốc và trong mọi precomp, về kiểu gốc của ch…
 const addWidget = (d: Doc, w: WidgetSpec, ref?: Record<string, unknown>) =>   // Thêm widget (T-68). Một bước hoàn tác.
 const addWidgets = (d: Doc, ws: WidgetSpec[], refs: Doc['propsRef'] = {}, comps: Record<string, CompSpec> = {}) =>   // Thêm nhiều widget một lúc (nhân bản vùng chọn).
+const replaceWidget = (d: Doc, w: WidgetSpec, label = 'web.cmd.toTextBox') =>   // Thay một widget bằng bản đã đổi loại ở đúng chỗ (lệnh "Chuyển thành Ô chữ", T-138 phần 2): giữ id và vị trí t…
 const removeWidgets = (d: Doc, ids: readonly string[]) =>   // Xoá widget (T-68). Hoàn tác trả widget về đúng chỗ trong tài liệu (giữ thứ tự và zIndex). Con của widget bị x…
 function parentCandidates(scene: SceneDocument, id: string): string[]   // Widget có thể làm cha của `id`: mọi widget khác trừ chính nó và con cháu của nó (tránh vòng lặp).
 const setWidgetParent = (d: Doc, widgetId: string, parent: string | null) =>   // Đặt (hoặc bỏ, `null`) widget cha (parenting, 0.7.0). Cha tạo vòng lặp hoặc không tồn tại → không làm gì. Hoàn…
@@ -4533,7 +4551,9 @@ function setOverride(ref: TextRef | undefined, path: TextPath, value: unknown): 
 function clearOverride(ref: TextRef | undefined, path: TextPath): TextRef   // Bỏ ghi đè (↺); đối tượng con rỗng thì bỏ luôn.
 function valueAt(st: TextStyle, path: TextPath): unknown   // Giá trị thật ở `path` của một kiểu đã gộp.
 interface TextSlot
-function textSlots(type: WidgetType): TextSlot[]   // Các chỗ chữ của một loại widget, theo thứ tự hiển thị.
+function getField(props: Obj, field: string): unknown   // Giá trị của chỗ chữ `field` trong thuộc tính (`lineStyles.2` = phần tử 2 của mảng).
+function setField(props: Obj, field: string, v: unknown): Obj   // Thuộc tính mới sau khi đặt chỗ chữ `field` (mảng `lineStyles` được nối dài bằng {} nếu cần, phần rỗng ở cuối …
+function textSlots(type: WidgetType, props?: Obj): TextSlot[]   // Các chỗ chữ của một loại widget, theo thứ tự hiển thị.
 function slotStyles(props: Obj, slot: TextSlot, set: TextStyleSet):    // Kiểu tham chiếu của chỗ chữ (đích của ↺) và kiểu thật đang vẽ. Dòng: tham chiếu = kiểu `styleId` (hoặc mặc đị…
 const overrideCount = (ref: TextRef | undefined) =>   // Số thuộc tính đang ghi đè (không tính `styleId`).
 function newStyleId(styles: TextStyleSet, name: string): string   // Id kiểu mới từ tên (chữ Latin, số, gạch), không trùng id có sẵn.
@@ -4691,6 +4711,18 @@ function visibleKeyCount(rows: readonly RowDef[], picked: readonly { path: strin
 function parseTime(text: string): number | null   // Chuỗi → giây, hoặc null nếu không đọc được.
 function formatTime(sec: number): string   // Giây → `m:ss`, thêm phần lẻ (tối đa 3 chữ số, bỏ số 0 cuối) khi có; từ 1 giờ: `h:mm:ss`.
 function parseTimeInput(text: string, current: number | null): number | null   // Như ô số thường (`parseNumberInput`): nhận phép tính `+ - /` và ngoặc giữa các giá trị thời gian (`1:30+15`, …
+```
+
+#### `apps/web/src/lib/toTextBox.ts`
+
+Lệnh "Chuyển thành Ô chữ" (T-138 phần 2, D-76, WIDGET-REVAMP §5 điểm 4): đổi một widget chữ cũ có tương đương Ô chữ thành Ô chữ (`TEXT`)
+
+```text
+type ToTextBlock   // Lý do không chuyển được (khoá `web.toText.reason.<lý do>`).
+type ToTextLoss   // Phần không giữ được khi chuyển (khoá `web.toText.lost.<phần>`): báo trong chú thích của nút, không chặn.
+type ToTextResult
+const canOfferToTextBox = (type: WidgetType) =>   // Loại có nút "Chuyển thành Ô chữ" (widget chữ cũ, trừ chính Ô chữ).
+function toTextBox(w: WidgetSpec, scene: SceneDocument): ToTextResult   // Ô chữ tương đương với widget `w` (hoặc lý do không chuyển được).
 ```
 
 #### `apps/web/src/lib/trackRanges.ts`
@@ -5081,6 +5113,7 @@ type SpectrumOut
 - `apps/web/src/lib/timeText.test.ts`
 - `apps/web/src/lib/timeline.test.ts`
 - `apps/web/src/lib/timelineRows.test.ts`
+- `apps/web/src/lib/toTextBox.test.ts`
 - `apps/web/src/lib/trackRanges.test.ts`
 - `apps/web/src/lib/undoKeys.test.ts`
 - `apps/web/src/lib/usePref.test.ts`
@@ -5149,6 +5182,7 @@ type SpectrumOut
 - `packages/render-core/test/spectrum.test.ts`
 - `packages/render-core/test/stems.test.ts`
 - `packages/render-core/test/textAnimator.test.ts`
+- `packages/render-core/test/textBoxLines.test.ts`
 - `packages/render-core/test/typography.test.ts`
 - `packages/render-core/test/vectorscope.test.ts`
 - `packages/render-core/test/visibility.test.ts`
@@ -5168,4 +5202,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2376 ký hiệu công khai -->
+<!-- 11 thư mục src, 2398 ký hiệu công khai -->
