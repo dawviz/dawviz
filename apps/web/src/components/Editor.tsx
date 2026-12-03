@@ -543,7 +543,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
       ) : <>
       <aside id="editor-props-panel" aria-label={i18n.t('web.editor.properties')} className="relative flex h-full min-h-0 flex-col border-t border-line bg-surface max-lg:h-auto max-lg:overflow-visible lg:border-l lg:border-t-0" data-testid="editor-props">
         <div className="flex h-8 shrink-0 items-center justify-between gap-2 border-b border-line pl-4 pr-2">
-          <span className="truncate text-xs text-muted">{i18n.t('web.editor.properties')}</span>
+          <h2 className="truncate text-sm font-bold uppercase tracking-[0.08em] text-fg">{i18n.t('web.editor.properties')}</h2>
           <PanelCollapse label={keyHint(i18n.t('web.panel.collapse', { name: i18n.t('web.editor.properties') }), 'Ctrl+Alt+B')} icon={<PanelRight className="h-3.5 w-3.5" />} onClick={() => panels.setOpen('props', false)} testId="collapse-props" />
         </div>
         <SettingsSearchBox />

@@ -1,4 +1,4 @@
-// Nút ♪ "Gắn nhạc nhanh" (T-137) cạnh một ô số/màu: mở danh sách công thức; chọn một công thức là gắn hoạt hình cho ô đó (một bước hoàn tác).
+// Nút nốt nhạc (♪) "Gắn nhạc nhanh" (T-137) cạnh một ô số/màu: mở danh sách công thức; chọn một công thức là gắn hoạt hình cho ô đó (một bước hoàn tác).
 // Ô đã có hoạt hình thì nút sáng lên và danh sách có thêm "Bỏ hoạt hình". Chỉnh tiếp ở Timeline như hoạt hình thường.
 import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -8,6 +8,7 @@ import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { AnimField } from '../lib/animateFields.ts';
 import { quickAnimation, recipesFor, type QuickRecipe } from '../lib/quickMusic.ts';
 import type { WidgetSpec } from '@dawviz/render-core';
+import { MusicNote } from './Icons.tsx';
 
 export function QuickMusicButton({ widget, field, label, disabled, onAnimate }: {
   widget: WidgetSpec; field: AnimField; label: string; disabled?: boolean; onAnimate(path: string, anim: Animation | null): void;
@@ -36,7 +37,7 @@ export function QuickMusicButton({ widget, field, label, disabled, onAnimate }: 
     }}>
       <button ref={btn} type="button" className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-xs disabled:opacity-40 ${active ? 'bg-fg font-bold text-page' : 'text-muted hover:bg-raised hover:text-fg'}`}
         aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined} aria-label={title} title={active ? i18n.t('web.qm.active') : title} disabled={disabled}
-        onClick={() => { setOpen((o) => !o); requestAnimationFrame(() => items()[0]?.focus()); }} data-testid={`qm-${field.path}`}>♪</button>
+        onClick={() => { setOpen((o) => !o); requestAnimationFrame(() => items()[0]?.focus()); }} data-testid={`qm-${field.path}`}><MusicNote className="h-3.5 w-3.5" /></button>
       {open && createPortal(
         <span ref={menu} id={menuId} role="menu" aria-label={title} style={place.style} className="fixed z-50 flex w-max min-w-[13rem] flex-col overflow-y-auto border border-line-strong bg-page p-1 text-xs text-fg"
           onKeyDown={(e) => {

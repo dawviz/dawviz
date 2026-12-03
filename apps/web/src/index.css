@@ -169,6 +169,9 @@
   .tog[aria-pressed='true'] { @apply bg-fg font-semibold text-page; }
   /* Hover KHÔNG được ghi đè trạng thái đang chọn: ô đang chọn giữ nguyên diện mạo khi trỏ chuột vào (độ ưu tiên cao hơn :hover của tiện ích). */
   .seg-btn[aria-checked='true']:hover { @apply bg-fg font-bold text-page; }
+  /* Hàng đang chọn đảo nền (hàng lớp ở Timeline lớp): nút nhỏ trong hàng dùng màu nền để còn thấy trên nền mực; nút đang bật đảo ngược lần nữa. */
+  .row-inv .tog { @apply text-page hover:bg-page/20 hover:text-page; }
+  .row-inv .tog[aria-pressed='true'] { @apply bg-page text-fg; }
   /* Nút thường (viền mực 60 %) và nút chính nền mực đặc (Xuất video, D-82). Hover: viền mực đậm; không làm nhạt. */
   .btn { @apply inline-flex h-7 items-center gap-1.5 whitespace-nowrap border border-control px-2.5 text-xs text-fg transition-none hover:border-line-strong disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-control; }
   /* Nút cả bề rộng trong cột hẹp (cột Phong cách video): được xuống dòng thay vì tràn (chuỗi tiếng Việt dài). */

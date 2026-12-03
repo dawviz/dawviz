@@ -618,14 +618,14 @@ export function LayerTimeline(props: LayerTimelineProps) {
                   const on = sel.has(w.id), lk = locked.has(w.id), comp = compOf(w), keyed = Object.values(w.animate ?? {}).some(isKeyAnim);
                   return (
                     <li key={w.id} data-layer={w.id} data-locked={lk || undefined} {...rowDrag(i)}
-                      className={`group relative flex items-center gap-1 border-b border-r border-line/70 pl-1 pr-1 ${on ? 'bg-raised' : 'hover:bg-raised'}`} style={{ height: rowH }}>
+                      className={`group relative flex items-center gap-1 border-b border-r border-line/70 pl-1 pr-1 ${on ? 'row-inv bg-fg text-page' : 'hover:bg-raised'}`} style={{ height: rowH }}>
                       {on && <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-accent" />}
                       {drop?.i === i && <span aria-hidden className={`pointer-events-none absolute inset-x-1 h-0.5 bg-focus ${drop.after ? '-bottom-px' : '-top-px'}`} data-testid="layer-drop" />}
                       {lk ? <span aria-hidden className="w-4 shrink-0" />
-                        : <span draggable aria-hidden className="grid h-6 w-4 shrink-0 cursor-grab place-items-center text-faint hover:text-fg active:cursor-grabbing" data-testid="layer-grip" title={i18n.t('web.editor.layerDrag', { name: name(w.id) })}
+                        : <span draggable aria-hidden className={`grid h-6 w-4 shrink-0 cursor-grab place-items-center active:cursor-grabbing ${on ? 'text-page' : 'text-faint hover:text-fg'}`} data-testid="layer-grip" title={i18n.t('web.editor.layerDrag', { name: name(w.id) })}
                             onDragStart={(e) => { dragId.current = w.id; e.dataTransfer.setData(LAYER_MIME, w.id); e.dataTransfer.effectAllowed = 'move'; const row = e.currentTarget.closest('[data-layer]'); if (row) e.dataTransfer.setDragImage(row, 16, 12); }}
                             onDragEnd={() => { setDrop(null); dragId.current = null; }}><Grip className="h-3.5 w-3.5" /></span>}
-                      {comp && <Precomp className="h-3.5 w-3.5 shrink-0 text-muted" />}
+                      {comp && <Precomp className={`h-3.5 w-3.5 shrink-0 ${on ? 'text-page' : 'text-muted'}`} />}
                       {props.editing === w.id ? props.renameInput(w.id) : (
                         <button type="button" aria-pressed={on} onDoubleClick={() => props.onEdit(w.id)} onPointerDown={(e) => startNameSelect(e, w.id)}
                           onKeyDown={(e) => {
@@ -635,8 +635,8 @@ export function LayerTimeline(props: LayerTimelineProps) {
                             requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-layer="${CSS.escape(w.id)}"] button[aria-pressed]`)?.focus());
                           }}
                           onClick={(e) => { if (dragged.current) return; onSelect(e.shiftKey || e.metaKey || e.ctrlKey ? (on ? selected.filter((x) => x !== w.id) : [...selected, w.id]) : [w.id]); }}
-                          className={`flex min-h-[var(--hit)] min-w-0 flex-1 items-center py-1 text-left text-sm ${on ? 'font-bold text-fg' : 'text-muted hover:text-fg'}`}>
-                          <span className={`truncate ${w.visible ? '' : 'line-through decoration-faint'}`}>{name(w.id)}</span>
+                          className={`flex min-h-[var(--hit)] min-w-0 flex-1 items-center py-1 text-left text-sm ${on ? 'font-bold text-page' : 'text-muted hover:text-fg'}`}>
+                          <span className={`truncate ${w.visible ? '' : on ? 'line-through decoration-page/60' : 'line-through decoration-faint'}`}>{name(w.id)}</span>
                         </button>
                       )}
                       <button type="button" className={`tog ${keyed ? 'text-fg' : ''}`} onClick={() => open(w.id)} data-testid={`layer-open-${w.id}`}

@@ -28,6 +28,8 @@ import { useSettingsSearch } from './SettingsSearch.tsx';
 
 type Obj = Record<string, unknown>;
 const numRow = 'grid grid-cols-[minmax(0,1fr)_1.5rem_4.5rem] reset-left items-center gap-2 text-xs text-muted';
+/** Dòng màu: cột ô rộng hơn ô số để mã hex (#RRGGBB, kể cả ô tick "hiện" đi kèm) hiện đủ, không bị cắt (Long-String Rule). */
+const colorRow = 'grid grid-cols-[minmax(0,1fr)_1.5rem_7rem] reset-left items-center gap-2 text-xs text-muted';
 
 /** Widget nào có mục Thiết lập. */
 export const hasWidgetSettings = hasWidgetFields;
@@ -121,9 +123,9 @@ export function WidgetSettings({ widget, advanced, disabled, reference, onProps,
       case 'color': case 'colorOpt': {
         const opt = f.kind === 'colorOpt', s = String(v ?? '');
         return (
-          <div key={f.path.join('.')} className={numRow}>
+          <div key={f.path.join('.')} className={colorRow}>
             {labelCell(f, label)}
-            <span className="flex items-center gap-1.5">
+            <span className="flex min-w-0 items-center gap-1.5">
               {opt && <input type="checkbox" aria-label={i18n.t('web.ws.show', { name: label })} checked={!!s} disabled={disabled} onChange={(e) => set(f)(e.target.checked ? '#E4E4E4' : '')} />}
               {(!opt || s) && <ColorField label={label} value={s || '#000000'} disabled={disabled} onChange={set(f)} testId={f.testId} />}
             </span>

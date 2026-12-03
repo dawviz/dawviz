@@ -14,7 +14,7 @@ Button names are shown in English / Vietnamese (the app follows the browser lang
 
 With `?agent=1` a banner under the top bar says an agent can control the window (`agent-banner`). Without it, the very first visit shows a Basic/Advanced choice (`mode-choice`): **I'm new to this / Tôi mới dùng** (Basic) or **I know video editing software / Tôi biết phần mềm dựng video** (Advanced); Esc picks Basic. It is not shown again, and never with `?agent=1`.
 
-**Reset buttons (↺):** every setting row is `label | ↺ | field`. The ↺ is always there: dimmed, disabled and hidden from the accessibility tree (`reset-off`) while the value is the preset's, bright and clickable (`reset`) once changed. Alt + click on the row also resets. **♪ Follow the music quickly** (`qm-<property path>`) opens a menu above everything (`qm-<recipe>` items, `qm-remove`).
+**Reset buttons (↺):** every setting row is `label | ↺ | field`. The ↺ is always there: dimmed, disabled and hidden from the accessibility tree (`reset-off`) while the value is the preset's, bright and clickable (`reset`) once changed. Alt + click on the row also resets. **Follow the music quickly** (music-note icon button, `qm-<property path>`) opens a menu above everything (`qm-<recipe>` items, `qm-remove`).
 
 The right-hand panel of Preview and Editor starts with **Find a setting… / Tìm thiết lập…** (`settings-search`): typing keeps only the matching sections and fields, Advanced ones included.
 
