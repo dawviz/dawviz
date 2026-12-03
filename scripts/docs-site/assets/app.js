@@ -2,10 +2,20 @@
 (function () {
   var root = document.documentElement;
   function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } }
+  // Ảnh <picture><source media="(prefers-color-scheme: …)"> đi theo theme đã chọn trên site (không chỉ theo hệ điều hành).
+  function syncPictures() {
+    var theme = root.getAttribute('data-theme');
+    document.querySelectorAll('picture source[media*="prefers-color-scheme"]').forEach(function (s) {
+      var orig = s.getAttribute('data-media'); if (orig == null) { orig = s.getAttribute('media'); s.setAttribute('data-media', orig); }
+      var want = /dark/.test(orig) ? 'dark' : 'light';
+      s.setAttribute('media', theme ? (theme === want ? 'all' : 'not all') : orig);
+    });
+  }
   var saved = store('docs.theme'); if (saved) root.setAttribute('data-theme', saved);
+  syncPictures();
   document.getElementById('theme').addEventListener('click', function () {
     var dark = root.getAttribute('data-theme') ? root.getAttribute('data-theme') === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
-    var next = dark ? 'light' : 'dark'; root.setAttribute('data-theme', next); store('docs.theme', next);
+    var next = dark ? 'light' : 'dark'; root.setAttribute('data-theme', next); store('docs.theme', next); syncPictures();
   });
   document.getElementById('navbtn').addEventListener('click', function () { document.body.classList.toggle('navopen'); });
 

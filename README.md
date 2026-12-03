@@ -94,7 +94,7 @@ New here? Read the [user guide](https://dawviz.github.io/dawviz/).
   </tr>
 </table>
 
-<sub>Screenshots follow your GitHub theme: switch between light and dark to see both.</sub>
+<sub>Screenshots follow your light or dark theme: switch it to see both.</sub>
 
 ## Privacy
 
