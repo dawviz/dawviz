@@ -335,7 +335,7 @@ Nguồn: `docs/design/EXPRESSIONS.md` · [thứ tự đọc](docs/split/EXPRESSI
 - [3. Ngôn ngữ biểu thức (AD-13)](docs/split/EXPRESSIONS/3-ngon-ngu-bieu-thuc-ad-13.md) · 3.6k
 - [4. Trình thông dịch an toàn](docs/split/EXPRESSIONS/4-trinh-thong-dich-an-toan.md) · 2.0k
 - [5. Phòng thủ nhiều lớp cho ứng dụng (AD-14)](docs/split/EXPRESSIONS/5-phong-thu-nhieu-lop-cho-ung-dung-ad-14.md) · 1.7k
-- [6. Kiểm duyệt template và preset qua cộng đồng (AD-15)](docs/split/EXPRESSIONS/6-kiem-duyet-template-va-preset-qua-cong-dong-ad.md) · 3.5k
+- [6. Kiểm duyệt template và preset qua cộng đồng (AD-15)](docs/split/EXPRESSIONS/6-kiem-duyet-template-va-preset-qua-cong-dong-ad.md) · 3.8k
 - [7. Yêu cầu tương ứng (đã đưa vào SRS v1.1)](docs/split/EXPRESSIONS/7-yeu-cau-tuong-ung-da-dua-vao-srs-v1-1.md) · 0.5k
 - [8. Ước lượng](docs/split/EXPRESSIONS/8-uoc-luong.md) · 0.5k
 - [9. Vấn đề mở](docs/split/EXPRESSIONS/9-van-de-mo.md) · 0.2k
@@ -548,11 +548,11 @@ Nguồn: `docs/COMMUNITY-CONTENT.md` · [thứ tự đọc](docs/split/COMMUNITY
 
 - [Tài nguyên (assets) và bộ kiểu (presets) do cộng đồng đóng góp (mở đầu)](docs/split/COMMUNITY-CONTENT/tai-nguyen-assets-va-bo-kieu-presets-do-cong-don.md) · 0.2k
 - [1. Hiện trạng và mục tiêu](docs/split/COMMUNITY-CONTENT/1-hien-trang-va-muc-tieu.md) · 0.7k
-- [2. Cấu trúc](docs/split/COMMUNITY-CONTENT/2-cau-truc.md) · 0.4k
-- [3. Định dạng preset kiểu nốt](docs/split/COMMUNITY-CONTENT/3-dinh-dang-preset-kieu-not.md) · 1.4k
-- [4. Quy tắc cho assets](docs/split/COMMUNITY-CONTENT/4-quy-tac-cho-assets.md) · 0.5k
+- [2. Cấu trúc](docs/split/COMMUNITY-CONTENT/2-cau-truc.md) · 0.6k
+- [3. Định dạng preset kiểu nốt](docs/split/COMMUNITY-CONTENT/3-dinh-dang-preset-kieu-not.md) · 2.1k
+- [4. Quy tắc cho assets](docs/split/COMMUNITY-CONTENT/4-quy-tac-cho-assets.md) · 0.8k
 - [5. Cách đóng góp](docs/split/COMMUNITY-CONTENT/5-cach-dong-gop.md) · 1.2k
-- [6. Tách repo (T-16, xong 2026-12-02)](docs/split/COMMUNITY-CONTENT/6-tach-repo-t-16-xong-2026-12-02.md) · 2.8k
+- [6. Tách repo (T-16, xong 2026-12-02)](docs/split/COMMUNITY-CONTENT/6-tach-repo-t-16-xong-2026-12-02.md) · 4.0k
 
 ### COMMUNITY-MODERATION.md — Kiểm soát issue, bình luận và đóng góp (T-39)
 

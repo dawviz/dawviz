@@ -1,8 +1,10 @@
-// Tầng dữ liệu của màn Thư viện cộng đồng (T-25, AD-15). KHÔNG có giao diện: giao diện dựng sau ở T-160 (e).
+// Tầng dữ liệu của màn Thư viện cộng đồng (T-25, AD-15). KHÔNG có giao diện (giao diện: components/LibraryPanel.tsx).
 // Luồng: tải `community/index.json` CÙNG ORIGIN (CSP connect-src 'self') → kiểm từng mục → tải tệp → kiểm cỡ + SHA-256 → đệm bản đã kiểm → cài.
 // Mọi phụ thuộc (fetch, crypto, đệm, kho prefs) được truyền vào để test không cần trình duyệt. Chi tiết: TECHNICAL-DESIGN §8, COMMUNITY-CONTENT §6.
-import { DEFAULT_NOTE_STYLE, sanitizeStyle, type NoteStyle } from '@dawviz/render-core';
+import type { NoteStyle } from '@dawviz/render-core';
+import { EASE_LIBRARY_KEY, addSavedEase, parseEaseLibrary, type SavedEase } from './graphEditor.ts';
 import { parsePresetText } from './presetFile.ts';
+import { PresetPackError, presetPayloadOf, type PresetPayload } from './presetPack.ts';
 import { loadPref, savePref } from './prefs.ts';
 import { addUserPreset, cleanPresetName, loadUserPresets, saveUserPresets, uniquePresetName, type UserPreset } from './userPresets.ts';
 
@@ -11,13 +13,29 @@ export const LIBRARY_INDEX_FORMAT = 'dawviz-community-index', LIBRARY_INDEX_VERS
 export const LIBRARY_CACHE_NAME = 'dawviz-library-v1';
 export const LIBRARY_KINDS = ['scene', 'note-style', 'easing', 'particle', 'note-transition', 'font', 'background'] as const;
 export type LibraryKind = (typeof LIBRARY_KINDS)[number];
-/** Loại `installLibraryEntry` cài được hôm nay; phông/ảnh nền chỉ tải và kiểm băm (cài ở bước giao diện, cùng tài nguyên phiên). */
-export const INSTALLABLE_KINDS: readonly LibraryKind[] = ['scene', 'note-style'];
+/**
+ * Loại `installLibraryEntry` cài được (scene → Phong cách video, easing → thư viện easing, kiểu nốt chỉ nhớ style).
+ * Phông và ảnh nền cài vào TÀI NGUYÊN PHIÊN ở giao diện (App.addAsset, cùng đường với "Thêm phông"/ảnh): trạng thái đọc từ danh sách tài nguyên phiên.
+ * Kiểu nốt, hạt, chuyển động nốt: áp thẳng vào dự án đang mở (APPLY_KINDS), như khi mở gói .dawviz-preset.zip.
+ */
+export const INSTALLABLE_KINDS: readonly LibraryKind[] = ['scene', 'note-style', 'easing'];
+export const APPLY_KINDS: readonly LibraryKind[] = ['note-style', 'particle', 'note-transition'];
+export const SESSION_ASSET_KINDS: readonly LibraryKind[] = ['font', 'background'];
+/** Mức tin cậy (AD-15, EXPRESSIONS §6.1) trong index: ví dụ chính thức / đã duyệt (có người duyệt) / cộng đồng. Thiếu hoặc lạ = 'community' (thấp nhất). */
+export const TRUST_LEVELS = ['official', 'reviewed', 'community'] as const;
+export type TrustLevel = (typeof TRUST_LEVELS)[number];
+/** Ảnh xem trước cạnh preset (`<slug>.preview.png`, build-index): PNG ≤ 256 KiB như preview.png trong gói (T-31). */
+export const LIBRARY_PREVIEW_MAX_BYTES = 256 * 1024;
 export const LIBRARY_LIMITS = Object.freeze({ maxIndexBytes: 4 * 1024 * 1024, maxEntries: 5000, maxEntryBytes: 20 * 1024 * 1024, maxInstalled: 500 });
 
 export interface LibraryEntry {
   path: string; kind: LibraryKind; name: string; author: string | null; license: string | null; credit: string | null;
   bytes: number; sha256: string; revoked?: { reason: string; date: string };
+  trust: TrustLevel; reviewedBy: string[] | null;
+  /** Tỉ lệ khung của preset scene ("16:9"…), null với loại khác hoặc index cũ. */
+  aspect: string | null;
+  /** Ảnh PNG xem trước do repo cộng đồng dựng sẵn; tải và kiểm băm như mục (fetchLibraryEntry(previewEntry(e))). */
+  preview?: { path: string; bytes: number; sha256: string };
 }
 /** Cảnh báo/lỗi có mã; giao diện dịch theo `warn.<code>` / `errors.<code>` kèm `details`. */
 export interface LibraryProblem { code: string; details?: Record<string, unknown> }
@@ -57,7 +75,15 @@ export function parseLibraryIndex(json: unknown): { entries: LibraryEntry[]; war
     const name = str(e.name, 120); if (!name) return bad(index, 'name');
     if (seen.has(e.path)) return void warnings.push({ code: 'WARN_LIBRARY_DUPLICATE', details: { index, path: e.path } });
     seen.add(e.path);
-    const entry: LibraryEntry = { path: e.path, kind: e.kind as LibraryKind, name, author: str(e.author, 120), license: str(e.license, 60), credit: str(e.credit, 300), bytes: e.bytes, sha256: e.sha256 };
+    const trust = TRUST_LEVELS.includes(e.trust as TrustLevel) ? e.trust as TrustLevel : 'community';
+    const by = Array.isArray(e.reviewedBy) ? e.reviewedBy.filter((x): x is string => typeof x === 'string' && /^[A-Za-z0-9-]{1,39}$/.test(x)).slice(0, 5) : [];
+    const aspect = typeof e.aspect === 'string' && /^\d{1,3}:\d{1,3}$/.test(e.aspect) ? e.aspect : null;
+    const entry: LibraryEntry = { path: e.path, kind: e.kind as LibraryKind, name, author: str(e.author, 120), license: str(e.license, 60), credit: str(e.credit, 300), bytes: e.bytes, sha256: e.sha256,
+      trust, reviewedBy: trust === 'community' || !by.length ? null : by, aspect };
+    const pv = e.preview as Record<string, unknown> | undefined;
+    // Ảnh xem trước hỏng chỉ bị bỏ (mục vẫn dùng được; giao diện tự dựng ảnh thu nhỏ).
+    if (pv && typeof pv === 'object' && isSafeLibraryPath(pv.path) && /\.png$/.test(pv.path) && typeof pv.sha256 === 'string' && SHA.test(pv.sha256)
+      && typeof pv.bytes === 'number' && Number.isInteger(pv.bytes) && pv.bytes > 0 && pv.bytes <= LIBRARY_PREVIEW_MAX_BYTES) entry.preview = { path: pv.path, bytes: pv.bytes, sha256: pv.sha256 };
     if (e.revoked !== undefined && e.revoked !== null) {
       const r = e.revoked as Record<string, unknown>, ok = typeof r === 'object' && typeof r.reason === 'string' && typeof r.date === 'string';
       // Mục thu hồi hỏng vẫn tính là bị thu hồi (an toàn là mặc định) và báo để người duy trì sửa index.
@@ -148,6 +174,32 @@ export async function fetchLibraryEntry(entry: LibraryEntry, deps: LibraryDeps):
   return bytes;
 }
 
+/** Mục giả cho ảnh xem trước của một mục, để tải qua fetchLibraryEntry (cùng kiểm đường dẫn, cỡ, SHA-256, đệm). Mục thu hồi: không có ảnh. */
+export function previewEntry(e: LibraryEntry): LibraryEntry | null {
+  if (!e.preview || e.revoked) return null;
+  return { ...e, path: e.preview.path, bytes: e.preview.bytes, sha256: e.preview.sha256, preview: undefined };
+}
+
+/** Nội dung của mục JSON không phải scene (kiểu nốt, easing, hạt, chuyển động nốt): đúng bộ đọc của gói .dawviz-preset.zip (presetPayloadOf). */
+export function libraryPayload(entry: LibraryEntry, bytes: Uint8Array): PresetPayload {
+  if (entry.kind !== 'note-style' && entry.kind !== 'easing' && entry.kind !== 'particle' && entry.kind !== 'note-transition') throw new LibraryError('ERR_LIBRARY_UNSUPPORTED_KIND', 'không phải preset JSON nhỏ', { kind: entry.kind });
+  const text = new TextDecoder('utf-8').decode(bytes);
+  let raw: unknown; try { raw = JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text); } catch { throw new LibraryError('ERR_LIBRARY_ENTRY_INVALID', 'không phải JSON'); }
+  const o = raw as Record<string, unknown>;
+  if (!o || typeof o !== 'object' || Array.isArray(o) || o.kind !== entry.kind) throw new LibraryError('ERR_LIBRARY_ENTRY_INVALID', 'sai loại preset', { kind: entry.kind });
+  if (entry.kind === 'note-style' && (!o.style || typeof o.style !== 'object')) throw new LibraryError('ERR_LIBRARY_ENTRY_INVALID', 'không phải preset kiểu nốt');
+  try { return presetPayloadOf(entry.kind, o, { name: cleanPresetName(entry.name), license: entry.license ?? '' }); }
+  catch (e) { throw new LibraryError('ERR_LIBRARY_ENTRY_INVALID', (e as Error).message, { cause: e instanceof PresetPackError ? e.code : undefined }); }
+}
+
+/** Tên tệp khi đưa phông/ảnh nền vào tài nguyên phiên: tên mục (thành họ phông, xem fontFamilyFor) + đuôi của tệp gốc. */
+export function libraryAssetName(entry: LibraryEntry): string {
+  const ext = /\.([a-z0-9]+)$/i.exec(entry.path)?.[1]?.toLowerCase() ?? 'bin';
+  return `${cleanPresetName(entry.name, entry.kind === 'font' ? 'Font' : 'Background').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim()}.${ext}`;
+}
+/** Id tài nguyên phiên của một mục phông/ảnh nền: cùng nội dung = cùng id (sessionAssets: `sha256:<hex>`). */
+export const libraryAssetId = (entry: Pick<LibraryEntry, 'sha256'>) => `sha256:${entry.sha256}`;
+
 // ───── Trạng thái cài ─────
 export interface InstalledItem {
   path: string; sha256: string; kind: LibraryKind; name: string; installedAt: string;
@@ -155,6 +207,8 @@ export interface InstalledItem {
   userPresetId?: string;
   /** Kiểu nốt: phần NoteStyle đã làm sạch (chưa có danh sách kiểu nốt người dùng, giao diện đọc từ đây). */
   style?: Partial<NoteStyle>;
+  /** Easing: đường cong đã thêm vào thư viện easing (để gỡ đúng cái đã thêm). */
+  bezier?: [number, number, number, number];
 }
 export const loadInstalled = (): InstalledItem[] => {
   const raw = loadPref<{ items?: unknown }>('libraryInstalled', {}).items;
@@ -162,16 +216,23 @@ export const loadInstalled = (): InstalledItem[] => {
   return raw.slice(0, LIBRARY_LIMITS.maxInstalled).filter((x): x is InstalledItem => !!x && typeof x === 'object' && isSafeLibraryPath((x as InstalledItem).path) && SHA.test(String((x as InstalledItem).sha256)) && LIBRARY_KINDS.includes((x as InstalledItem).kind));
 };
 export const saveInstalled = (items: readonly InstalledItem[]) => savePref('libraryInstalled', { items });
-/** Bỏ mục scene đã cài mà preset của nó không còn trong "Phong cách video" (người dùng đã xoá ở đó): mục trở lại "có thể cài". Trả về cùng mảng nếu không đổi. */
-export function pruneInstalled(installed: readonly InstalledItem[], userPresetIds: ReadonlySet<string>): readonly InstalledItem[] {
-  const keep = installed.filter((it) => it.kind !== 'scene' || !it.userPresetId || userPresetIds.has(it.userPresetId));
+/**
+ * Bỏ mục scene đã cài mà preset của nó không còn trong "Phong cách video" (người dùng đã xoá ở đó), và easing đã cài mà thư viện easing không còn
+ * (khi truyền `easeNames`): mục trở lại "có thể cài". Trả về cùng mảng nếu không đổi.
+ */
+export function pruneInstalled(installed: readonly InstalledItem[], userPresetIds: ReadonlySet<string>, easeNames?: ReadonlySet<string>): readonly InstalledItem[] {
+  const keep = installed.filter((it) => (it.kind !== 'scene' || !it.userPresetId || userPresetIds.has(it.userPresetId)) && (it.kind !== 'easing' || !easeNames || easeNames.has(it.name)));
   return keep.length === installed.length ? installed : keep;
 }
 
 export type LibraryEntryState = 'available' | 'installed' | 'update' | 'revoked';
-/** Thu hồi thắng mọi trạng thái; cùng path khác băm = có bản mới; cùng path cùng băm = đã cài. */
-export function libraryEntryState(entry: LibraryEntry, installed: readonly InstalledItem[]): LibraryEntryState {
+/**
+ * Thu hồi thắng mọi trạng thái; cùng path khác băm = có bản mới; cùng path cùng băm = đã cài.
+ * Phông/ảnh nền: đã cài = tài nguyên phiên có cùng nội dung (`sessionAssetIds`), vì chúng sống trong phiên chứ không trong danh sách đã cài.
+ */
+export function libraryEntryState(entry: LibraryEntry, installed: readonly InstalledItem[], sessionAssetIds?: ReadonlySet<string>): LibraryEntryState {
   if (entry.revoked) return 'revoked';
+  if (SESSION_ASSET_KINDS.includes(entry.kind)) return sessionAssetIds?.has(libraryAssetId(entry)) ? 'installed' : 'available';
   const it = installed.find((x) => x.path === entry.path);
   return !it ? 'available' : it.sha256 === entry.sha256 ? 'installed' : 'update';
 }
@@ -187,9 +248,15 @@ export function installedRevocations(entries: readonly LibraryEntry[], installed
 
 // ───── Cài / gỡ ─────
 /** Kho đọc/ghi trạng thái; mặc định là prefs + userPresets (cùng đường nạp như "Mở preset"/gói .dawviz-preset.zip). Truyền vào để test. */
-export interface LibraryStore { loadInstalled(): InstalledItem[]; saveInstalled(items: InstalledItem[]): void; loadUserPresets(): UserPreset[]; saveUserPresets(items: UserPreset[]): void }
-export const defaultLibraryStore: LibraryStore = { loadInstalled, saveInstalled, loadUserPresets, saveUserPresets };
-export interface LibraryState { installed: InstalledItem[]; userPresets: UserPreset[] }
+export interface LibraryStore {
+  loadInstalled(): InstalledItem[]; saveInstalled(items: InstalledItem[]): void; loadUserPresets(): UserPreset[]; saveUserPresets(items: UserPreset[]): void;
+  /** Thư viện easing của Graph Editor (localStorage `EASE_LIBRARY_KEY`); thiếu = không cài được easing. */
+  loadEases?(): SavedEase[]; saveEases?(items: SavedEase[]): void;
+}
+export const loadEases = (): SavedEase[] => { try { return parseEaseLibrary(localStorage.getItem(EASE_LIBRARY_KEY)); } catch { return []; } };
+export const saveEases = (items: SavedEase[]) => { try { localStorage.setItem(EASE_LIBRARY_KEY, JSON.stringify(items)); } catch { /* bộ nhớ bị chặn */ } };
+export const defaultLibraryStore: LibraryStore = { loadInstalled, saveInstalled, loadUserPresets, saveUserPresets, loadEases, saveEases };
+export interface LibraryState { installed: InstalledItem[]; userPresets: UserPreset[]; /** Thư viện easing (chỉ khi kho có). */ eases?: SavedEase[] }
 
 /** Phần thuần: áp một mục đã kiểm băm vào trạng thái. Cài lại (bản mới) thay mục cũ tại chỗ, giữ id preset để ô đang chọn vẫn là ô đó. */
 export function applyLibraryInstall(entry: LibraryEntry, bytes: Uint8Array, state: LibraryState, now: Date): LibraryState & { item: InstalledItem; warnings: LibraryProblem[] } {
@@ -197,7 +264,7 @@ export function applyLibraryInstall(entry: LibraryEntry, bytes: Uint8Array, stat
   const text = new TextDecoder('utf-8').decode(bytes), warnings: LibraryProblem[] = [];
   const prev = state.installed.find((x) => x.path === entry.path);
   const item: InstalledItem = { path: entry.path, sha256: entry.sha256, kind: entry.kind, name: cleanPresetName(entry.name), installedAt: now.toISOString() };
-  let userPresets = state.userPresets;
+  let userPresets = state.userPresets, eases = state.eases;
   try {
     if (entry.kind === 'scene') {
       const { scene, warnings: ws } = parsePresetText(text);
@@ -208,37 +275,42 @@ export function applyLibraryInstall(entry: LibraryEntry, bytes: Uint8Array, stat
       if (i >= 0) { userPresets = userPresets.slice(); userPresets[i] = { ...userPresets[i], name, scene: full }; item.userPresetId = userPresets[i].id; }
       else { const r = addUserPreset(userPresets, name, full); userPresets = r.list; item.userPresetId = r.preset.id; }
       item.name = name;
+    } else if (entry.kind === 'easing') {
+      const p = libraryPayload(entry, bytes);
+      if (p.kind !== 'easing' || !state.eases) throw new LibraryError('ERR_LIBRARY_UNSUPPORTED_KIND', 'không có thư viện easing', { kind: entry.kind });
+      // Cùng tên với đường cong có sẵn (người dùng tự lưu): ghi đè như "Lưu" trong Graph Editor; bản cũ của chính mục này thì thay tại chỗ.
+      eases = addSavedEase(state.eases.filter((x) => x.name !== prev?.name), item.name, p.bezier);
+      item.name = eases[eases.length - 1].name; item.bezier = [...eases[eases.length - 1].bezier];
     } else {
-      let raw: unknown; try { raw = JSON.parse(text.charCodeAt(0) === 0xfeff ? text.slice(1) : text); } catch { throw new LibraryError('ERR_LIBRARY_ENTRY_INVALID', 'không phải JSON'); }
-      const o = raw as { kind?: unknown; style?: unknown };
-      if (!o || typeof o !== 'object' || o.kind !== 'note-style' || !o.style || typeof o.style !== 'object') throw new LibraryError('ERR_LIBRARY_ENTRY_INVALID', 'không phải preset kiểu nốt');
-      const rs = o.style as Record<string, unknown>, full = sanitizeStyle({ ...DEFAULT_NOTE_STYLE, ...rs } as NoteStyle) as unknown as Record<string, unknown>;
-      item.style = Object.fromEntries(Object.keys(rs).filter((k) => k in DEFAULT_NOTE_STYLE).map((k) => [k, full[k]])) as Partial<NoteStyle>;
+      const p = libraryPayload(entry, bytes);
+      if (p.kind === 'note-style') item.style = p.style;
     }
   } catch (e) {
     if (e instanceof LibraryError) throw e;
     throw new LibraryError('ERR_LIBRARY_ENTRY_INVALID', (e as Error).message, { cause: (e as { code?: string }).code }); // SceneError: ERR_PRESET_INVALID, ERR_SCHEMA_NEWER…
   }
   const installed = [...state.installed.filter((x) => x.path !== entry.path), item].slice(-LIBRARY_LIMITS.maxInstalled);
-  return { installed, userPresets, item, warnings };
+  return { installed, userPresets, ...(eases ? { eases } : {}), item, warnings };
 }
 
 /** Phần thuần: gỡ mục đã cài; scene thì xoá khỏi userPresets (không đụng preset người dùng tự tạo). Mục chưa cài: không đổi gì. */
 export function applyLibraryUninstall(path: string, state: LibraryState): LibraryState & { removed: InstalledItem | undefined } {
   const removed = state.installed.find((x) => x.path === path);
   if (!removed) return { ...state, removed };
-  return { installed: state.installed.filter((x) => x.path !== path), userPresets: removed.userPresetId ? state.userPresets.filter((p) => p.id !== removed.userPresetId) : state.userPresets, removed };
+  // Easing: chỉ xoá đường cong cùng tên (người dùng đổi tên/sửa ở Graph Editor thì đó là của họ, giữ nguyên).
+  const eases = state.eases && removed.kind === 'easing' ? state.eases.filter((x) => x.name !== removed.name || !removed.bezier || JSON.stringify(x.bezier) !== JSON.stringify(removed.bezier)) : state.eases;
+  return { installed: state.installed.filter((x) => x.path !== path), userPresets: removed.userPresetId ? state.userPresets.filter((p) => p.id !== removed.userPresetId) : state.userPresets, ...(eases ? { eases } : {}), removed };
 }
 
 /** Tải + kiểm băm + cài + lưu. Trả trạng thái mới để giao diện cập nhật state ngay, không cần tải lại trang. */
 export async function installLibraryEntry(entry: LibraryEntry, deps: LibraryDeps, store: LibraryStore = defaultLibraryStore, now: () => Date = () => new Date()): Promise<LibraryState & { item: InstalledItem; warnings: LibraryProblem[] }> {
   const bytes = await fetchLibraryEntry(entry, deps);
-  const r = applyLibraryInstall(entry, bytes, { installed: store.loadInstalled(), userPresets: store.loadUserPresets() }, now());
-  store.saveUserPresets(r.userPresets); store.saveInstalled(r.installed);
+  const r = applyLibraryInstall(entry, bytes, { installed: store.loadInstalled(), userPresets: store.loadUserPresets(), ...(store.loadEases ? { eases: store.loadEases() } : {}) }, now());
+  store.saveUserPresets(r.userPresets); if (r.eases) store.saveEases?.(r.eases); store.saveInstalled(r.installed);
   return r;
 }
 export function uninstallLibraryEntry(path: string, store: LibraryStore = defaultLibraryStore): LibraryState & { removed: InstalledItem | undefined } {
-  const r = applyLibraryUninstall(path, { installed: store.loadInstalled(), userPresets: store.loadUserPresets() });
-  if (r.removed) { store.saveUserPresets(r.userPresets); store.saveInstalled(r.installed); }
+  const r = applyLibraryUninstall(path, { installed: store.loadInstalled(), userPresets: store.loadUserPresets(), ...(store.loadEases ? { eases: store.loadEases() } : {}) });
+  if (r.removed) { store.saveUserPresets(r.userPresets); if (r.eases) store.saveEases?.(r.eases); store.saveInstalled(r.installed); }
   return r;
 }

@@ -164,23 +164,37 @@ async function openPack(bytes: Uint8Array, limits: typeof PRESET_PACK_LIMITS, ki
   return { kind, info, assets, preview, ids, body };
 }
 
+/**
+ * Nội dung một preset KHÔNG phải scene từ thân JSON (`style` / `bezier` / `properties` / `transition`), qua đúng bộ kiểm của loại.
+ * Dùng chung cho gói .dawviz-preset.zip, Thư viện cộng đồng (tệp JSON lẻ, T-25) và preset:check. Cảnh báo (giá trị bị kẹp, trường lạ) ghi vào `warnings`.
+ * Ném PresetPackError('ERR_PRESET_INVALID') khi thiếu phần bắt buộc.
+ */
+export function presetPayloadOf(kind: Exclude<PresetKind, 'scene'>, body: Record<string, unknown>, info: { name: string; license: string }, warnings: SceneWarning[] = []): PresetPayload {
+  if (kind === 'note-style') {
+    const raw = (body.style && typeof body.style === 'object' ? body.style : {}) as Record<string, unknown>, full = sanitizeStyle({ ...DEFAULT_NOTE_STYLE, ...raw } as NoteStyle);
+    return { kind, style: Object.fromEntries(Object.keys(raw).filter((k) => k in DEFAULT_NOTE_STYLE).map((k) => [k, (full as unknown as Record<string, unknown>)[k]])) as Partial<NoteStyle> };
+  }
+  if (kind === 'easing') {
+    const b = body.bezier;
+    if (!Array.isArray(b) || b.length !== 4 || !b.every((x) => typeof x === 'number' && Number.isFinite(x))) throw new PresetPackError('ERR_PRESET_INVALID', 'easing needs bezier [x1, y1, x2, y2]');
+    return { kind, bezier: clampBezier(b) };
+  }
+  if (kind === 'note-transition') {
+    if (!body.transition || typeof body.transition !== 'object') throw new PresetPackError('ERR_PRESET_INVALID', 'note-transition needs "transition"');
+    const t = sanitizeCustomTransition(collectingSanitizer(warnings), body.transition, 'transition');
+    return { kind, transition: { ...t, name: info.name, license: info.license } };
+  }
+  if (!body.properties || typeof body.properties !== 'object') throw new PresetPackError('ERR_PRESET_INVALID', 'particle needs "properties"');
+  return { kind, properties: sanitizeWidgetProps('PARTICLES', body.properties, silentSanitizer()) ?? {} };
+}
+
 /** Đọc gói một preset: nội dung qua đúng bộ kiểm của loại. Lỗi → PresetPackError có mã. Gói `collection` bị từ chối ở đây (dùng readCollectionPack). */
 export async function readPresetPack(bytes: Uint8Array, limits = PRESET_PACK_LIMITS): Promise<ReadPreset> {
   const { kind: k, info, assets, preview, ids, body } = await openPack(bytes, limits, PRESET_KINDS);
   const kind = k as PresetKind;
   let payload: PresetPayload, warnings: SceneWarning[] = [], missing: string[] = [];
   if (kind === 'scene') { const r = sanitizeScene(body.scene); payload = { kind, scene: r.scene }; warnings = r.warnings; missing = missingAssets(r.scene, ids); }
-  else if (kind === 'note-style') {
-    const raw = (body.style && typeof body.style === 'object' ? body.style : {}) as Record<string, unknown>, full = sanitizeStyle({ ...DEFAULT_NOTE_STYLE, ...raw } as NoteStyle);
-    payload = { kind, style: Object.fromEntries(Object.keys(raw).filter((k) => k in DEFAULT_NOTE_STYLE).map((k) => [k, (full as unknown as Record<string, unknown>)[k]])) as Partial<NoteStyle> };
-  } else if (kind === 'easing') {
-    const b = body.bezier;
-    if (!Array.isArray(b) || b.length !== 4 || !b.every((x) => typeof x === 'number' && Number.isFinite(x))) throw new PresetPackError('ERR_PRESET_INVALID', 'easing needs bezier [x1, y1, x2, y2]');
-    payload = { kind, bezier: clampBezier(b) };
-  } else if (kind === 'note-transition') {
-    const t = sanitizeCustomTransition(collectingSanitizer(warnings), body.transition, 'transition');
-    payload = { kind, transition: { ...t, name: info.name, license: info.license } };
-  } else payload = { kind, properties: sanitizeWidgetProps('PARTICLES', body.properties, silentSanitizer()) ?? {} };
+  else payload = presetPayloadOf(kind, body, info, warnings);
   return { info, payload, assets, ...(preview ? { preview } : {}), warnings, missingAssets: missing };
 }
 

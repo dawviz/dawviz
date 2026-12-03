@@ -232,7 +232,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [3. Ngôn ngữ biểu thức (AD-13)](EXPRESSIONS/3-ngon-ngu-bieu-thuc-ad-13.md) · 3579 ký tự
 - [4. Trình thông dịch an toàn](EXPRESSIONS/4-trinh-thong-dich-an-toan.md) · 2040 ký tự
 - [5. Phòng thủ nhiều lớp cho ứng dụng (AD-14)](EXPRESSIONS/5-phong-thu-nhieu-lop-cho-ung-dung-ad-14.md) · 1661 ký tự
-- [6. Kiểm duyệt template và preset qua cộng đồng (AD-15)](EXPRESSIONS/6-kiem-duyet-template-va-preset-qua-cong-dong-ad.md) · 3506 ký tự
+- [6. Kiểm duyệt template và preset qua cộng đồng (AD-15)](EXPRESSIONS/6-kiem-duyet-template-va-preset-qua-cong-dong-ad.md) · 3827 ký tự
 - [7. Yêu cầu tương ứng (đã đưa vào SRS v1.1)](EXPRESSIONS/7-yeu-cau-tuong-ung-da-dua-vao-srs-v1-1.md) · 497 ký tự
 - [8. Ước lượng](EXPRESSIONS/8-uoc-luong.md) · 451 ký tự
 - [9. Vấn đề mở](EXPRESSIONS/9-van-de-mo.md) · 207 ký tự
@@ -419,11 +419,11 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 
 - [Tài nguyên (assets) và bộ kiểu (presets) do cộng đồng đóng góp (mở đầu)](COMMUNITY-CONTENT/tai-nguyen-assets-va-bo-kieu-presets-do-cong-don.md) · 242 ký tự
 - [1. Hiện trạng và mục tiêu](COMMUNITY-CONTENT/1-hien-trang-va-muc-tieu.md) · 703 ký tự
-- [2. Cấu trúc](COMMUNITY-CONTENT/2-cau-truc.md) · 413 ký tự
-- [3. Định dạng preset kiểu nốt](COMMUNITY-CONTENT/3-dinh-dang-preset-kieu-not.md) · 1434 ký tự
-- [4. Quy tắc cho assets](COMMUNITY-CONTENT/4-quy-tac-cho-assets.md) · 531 ký tự
+- [2. Cấu trúc](COMMUNITY-CONTENT/2-cau-truc.md) · 635 ký tự
+- [3. Định dạng preset kiểu nốt](COMMUNITY-CONTENT/3-dinh-dang-preset-kieu-not.md) · 2060 ký tự
+- [4. Quy tắc cho assets](COMMUNITY-CONTENT/4-quy-tac-cho-assets.md) · 834 ký tự
 - [5. Cách đóng góp](COMMUNITY-CONTENT/5-cach-dong-gop.md) · 1179 ký tự
-- [6. Tách repo (T-16, xong 2026-12-02)](COMMUNITY-CONTENT/6-tach-repo-t-16-xong-2026-12-02.md) · 2800 ký tự
+- [6. Tách repo (T-16, xong 2026-12-02)](COMMUNITY-CONTENT/6-tach-repo-t-16-xong-2026-12-02.md) · 3978 ký tự
 
 ## COMMUNITY-MODERATION.md — Kiểm soát issue, bình luận và đóng góp (T-39)
 

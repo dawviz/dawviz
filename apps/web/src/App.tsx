@@ -473,6 +473,15 @@ export function App() {
     } catch { setFailure({ code: 'ERR_UNKNOWN', message: 'sample unavailable' }); }
   }, [onPick]);
 
+  // Thư viện (T-25): "Xem trên: Dự án mẫu" dựng ảnh trên chính dự án demo (phân tích một lần, giữ lại); phông/ảnh nền cài vào tài nguyên phiên.
+  const sampleAstRef = useRef<Promise<UnifiedProjectAST | null> | null>(null);
+  const loadSampleAst = useCallback(() => (sampleAstRef.current ??= (async () => {
+    const res = await fetch(`${import.meta.env.BASE_URL}samples/demo.rpp`);
+    if (!res.ok) return null;
+    return (await parseInWorker({ name: 'demo.rpp', buffer: await res.arrayBuffer(), files: {} })).ast;
+  })().catch(() => { sampleAstRef.current = null; return null; })), []);
+  const libraryAssets = useMemo(() => ({ ids: new Set(assets.map((a) => a.meta.id)), add: addAsset, remove: removeAsset }), [assets, addAsset, removeAsset]);
+
   const midiLevel = missingMidiLevel(midi, !!failure);
   const addMidi = useCallback((files: File[]) => { if (source) void load({ main: source.main, extras: mergeExtras(source.extras, files) }, { tempo: tempo?.override ?? null, schemas }); }, [source, load, tempo, schemas]);
 
@@ -1058,7 +1067,9 @@ export function App() {
         <div role="tabpanel" id="panel-library" aria-labelledby="tab-library" hidden={tab !== 'library'} className="h-full">
           <LibraryPanel active={tab === 'library'} ast={loaded?.ast} pkey={pkey} userPresets={userPresets} onUserPresets={setUserPresets}
             onApply={(id) => { onPickUserPreset(id); setTab('preview'); }}
-            onApplyNoteStyle={(st) => { run((d) => Cmds.patchNoteStyle(d, { ...DEFAULT_NOTE_STYLE, ...st })); setTab('preview'); }} />
+            onApplyNoteStyle={(st) => { run((d) => Cmds.patchNoteStyle(d, { ...DEFAULT_NOTE_STYLE, ...st })); setTab('preview'); }}
+            onApplyPayload={(payload, name) => { void applyPresetPack({ info: { name, author: '', license: '', description: '' }, payload, assets: [], warnings: [], missingAssets: [] }).catch(reportPackError); setTab('preview'); }}
+            assets={libraryAssets} onBackground={(f) => { void onBackground(f); setTab('preview'); }} loadSampleAst={loadSampleAst} />
         </div>
         <div role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" hidden={tab !== 'settings'} className="h-full overflow-y-auto bg-page">
           <div className="relative mx-auto max-w-3xl lg:my-8" data-testid="settings-sheet">

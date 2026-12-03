@@ -5,7 +5,7 @@ section: "0. Trạng thái cài đặt (2026-11-22)"
 path: "0. Trạng thái cài đặt (2026-11-22)"
 chunk: 0-trang-thai-cai-dat-2026-11-22.md
 source_lines: 5-11
-source_sha1: 15ecce5d35
+source_sha1: fc8f5d5a37
 ids: [ERR_EXPORT_STALLED, ERR_FRAME_TIMEOUT]
 ---
 ## 0. Trạng thái cài đặt (2026-11-22)

@@ -149,6 +149,8 @@ Quy tắc cài đặt (kiểm bằng test tĩnh và review):
 | **Cộng đồng đã duyệt** | Từ `index.json` của repo cộng đồng, đúng băm | Nhãn "Đã duyệt" + tác giả + giấy phép + người duyệt |
 | **Tự nạp** | Người dùng kéo tệp vào | Nhãn "Chưa kiểm duyệt" và ghi rõ nguồn. Vẫn an toàn nhờ §3–§5; nhãn chỉ báo chất lượng và giấy phép chưa được kiểm |
 
+Trong mức "Cộng đồng đã duyệt", Thư viện (T-25, 2026-12-03) chia tiếp theo trường `trust` của `index.json`: **Chính thức** (ví dụ của dự án), **Đã duyệt** (có tên người duyệt) và **Cộng đồng** (qua CI, chưa ghi tên người duyệt; cũng là giá trị mặc định khi index thiếu trường). Nguồn và định dạng: COMMUNITY-CONTENT §6.
+
 ### 6.2 Luồng đóng góp
 
 ```text

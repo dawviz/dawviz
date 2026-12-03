@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildIndex } from '../../../../scripts/community/build-index.mjs';
-import { pruneInstalled,
+import { pruneInstalled, libraryAssetId, libraryAssetName, libraryPayload, previewEntry,
   applyLibraryInstall, fetchLibraryEntry, installLibraryEntry, installedRevocations, isSafeLibraryPath, libraryEntryState, loadLibraryIndex, parseLibraryIndex,
   uninstallLibraryEntry, LibraryError, type InstalledItem, type LibraryCache, type LibraryDeps, type LibraryEntry, type LibraryStore,
 } from './library.ts';
@@ -168,4 +168,73 @@ test('pruneInstalled: scene đã cài mà preset bị xoá ở Phong cách video
   const out = pruneInstalled(items as never, new Set(['u1']));
   assert.deepEqual(out.map((x) => x.path), ['presets/scene/a.json', 'presets/note-style/c.json']);
   assert.equal(pruneInstalled(items as never, new Set(['u1', 'u2'])), items, 'không đổi thì trả cùng mảng');
+});
+
+// ───── T-25 phần thêm (2026-12-03) ─────
+const mk = (o: object, path: string, kind: LibraryEntry['kind']): { e: LibraryEntry; b: Uint8Array } => {
+  const b = enc(o); return { b, e: { path, kind, name: (o as { name: string }).name, author: 'A', license: 'CC0-1.0', credit: null, bytes: b.length, sha256: crypto.createHash('sha256').update(b).digest('hex'), trust: 'community', reviewedBy: null, aspect: null } };
+};
+
+test('parse: trust/aspect/preview; thiếu hoặc lạ thì mức "community" (thấp nhất), aspect null, preview hỏng bị bỏ', () => {
+  const g = index.entries[0], sha = 'c'.repeat(64);
+  const r = parseLibraryIndex({ ...goodIndex, entries: [
+    { ...g, path: 'presets/a.json', trust: 'official' },
+    { ...g, path: 'presets/b.json', trust: 'reviewed', reviewedBy: ['alice', 'có dấu', 5] },
+    { ...g, path: 'presets/c.json', trust: 'sieu-cap', aspect: '16:9', preview: { path: 'presets/c.preview.png', bytes: 10, sha256: sha } },
+    { ...g, path: 'presets/d.json', trust: undefined, aspect: '16/9', preview: { path: '../x.png', bytes: 10, sha256: sha } },
+    { ...g, path: 'presets/e.json', preview: { path: 'presets/e.png', bytes: 10_000_000, sha256: sha } },
+  ] });
+  assert.deepEqual(r.warnings, []);
+  assert.deepEqual(r.entries.map((e) => e.trust), ['official', 'reviewed', 'community', 'community', 'community']);
+  assert.deepEqual(r.entries[1].reviewedBy, ['alice']); assert.equal(r.entries[2].reviewedBy, null);
+  assert.deepEqual(r.entries.map((e) => e.aspect), [g.aspect ?? null, g.aspect ?? null, '16:9', null, g.aspect ?? null]);
+  assert.deepEqual(r.entries[2].preview, { path: 'presets/c.preview.png', bytes: 10, sha256: sha });
+  assert.equal(r.entries[3].preview, undefined); assert.equal(r.entries[4].preview, undefined);
+  const pe = previewEntry(r.entries[2])!;
+  assert.deepEqual([pe.path, pe.bytes, pe.sha256], ['presets/c.preview.png', 10, sha]);
+  assert.equal(previewEntry({ ...r.entries[2], revoked: { reason: 'x', date: '2026-12-03' } }), null);
+});
+
+test('libraryPayload: easing/hạt/chuyển động nốt qua đúng bộ đọc của gói; sai loại hoặc hỏng → ERR_LIBRARY_ENTRY_INVALID', () => {
+  const ea = mk({ kind: 'easing', name: 'Soft', bezier: [1.5, 0, 0.2, 1] }, 'presets/easing/soft.json', 'easing');
+  assert.deepEqual(libraryPayload(ea.e, ea.b), { kind: 'easing', bezier: [1, 0, 0.2, 1] });
+  const pa = mk({ kind: 'particle', name: 'Dust', properties: { count: 40 } }, 'presets/particle/dust.json', 'particle');
+  assert.equal(libraryPayload(pa.e, pa.b).kind, 'particle');
+  const nt = mk({ kind: 'note-transition', name: 'Pop', transition: { enter: { ms: 200, ease: 'linear' } } }, 'presets/note-transition/pop.json', 'note-transition');
+  const p = libraryPayload(nt.e, nt.b); assert.equal(p.kind, 'note-transition'); assert.equal((p as { transition: { name: string } }).transition.name, 'Pop');
+  for (const [o, kind] of [[{ kind: 'particle', name: 'X', properties: {} }, 'easing'], [{ kind: 'easing', name: 'X' }, 'easing'], [{ kind: 'note-transition', name: 'X' }, 'note-transition']] as const) {
+    const x = mk(o, 'presets/x/x.json', kind);
+    assert.throws(() => libraryPayload(x.e, x.b), (e: LibraryError) => e.code === 'ERR_LIBRARY_ENTRY_INVALID');
+  }
+  assert.throws(() => libraryPayload({ ...ea.e, kind: 'font' }, ea.b), (e: LibraryError) => e.code === 'ERR_LIBRARY_UNSUPPORTED_KIND');
+});
+
+test('easing: cài vào thư viện easing (thay đúng bản cũ khi cập nhật), gỡ chỉ xoá đường cong cùng tên cùng hình; xoá ở Graph Editor thì prune', async () => {
+  const ea = mk({ kind: 'easing', name: 'Soft', bezier: [0.2, 0, 0.2, 1] }, 'presets/easing/soft.json', 'easing');
+  const eases = { list: [{ name: 'Của tôi', bezier: [0, 0, 1, 1] as [number, number, number, number] }] };
+  const store = { ...memStore(), loadEases: () => eases.list, saveEases: (x: typeof eases.list) => void (eases.list = x) };
+  const r = await installLibraryEntry(ea.e, deps({ [BASE + ea.e.path]: ea.b }), store);
+  assert.deepEqual(eases.list.map((x) => x.name), ['Của tôi', 'Soft']); assert.deepEqual(r.item.bezier, [0.2, 0, 0.2, 1]);
+  assert.equal(libraryEntryState(ea.e, store.st.installed), 'installed');
+  assert.equal(pruneInstalled(store.st.installed, new Set(), new Set(['Soft'])), store.st.installed);
+  assert.equal(pruneInstalled(store.st.installed, new Set(), new Set(['Của tôi'])).length, 0);
+  // không có thư viện easing trong kho → không cài được
+  await assert.rejects(installLibraryEntry(ea.e, deps({ [BASE + ea.e.path]: ea.b }), memStore()), (e: LibraryError) => e.code === 'ERR_LIBRARY_UNSUPPORTED_KIND');
+  // người dùng sửa đường cong cùng tên: gỡ không xoá bản của họ
+  eases.list = eases.list.map((x) => (x.name === 'Soft' ? { ...x, bezier: [0.5, 0, 0.5, 1] } : x));
+  uninstallLibraryEntry(ea.e.path, store);
+  assert.deepEqual(eases.list.map((x) => x.name), ['Của tôi', 'Soft']); assert.deepEqual(store.st.installed, []);
+  await installLibraryEntry(ea.e, deps({ [BASE + ea.e.path]: ea.b }), store);
+  uninstallLibraryEntry(ea.e.path, store);
+  assert.deepEqual(eases.list.map((x) => x.name), ['Của tôi']);
+});
+
+test('phông/ảnh nền: trạng thái theo tài nguyên phiên (id sha256:…), tên tệp = tên mục + đuôi gốc', () => {
+  const f: LibraryEntry = { ...styleEntry, path: 'assets/fonts/inter/Inter-Var.woff2', kind: 'font', name: 'Inter: Var/1' };
+  assert.equal(libraryEntryState(f, []), 'available');
+  assert.equal(libraryEntryState(f, [], new Set([libraryAssetId(f)])), 'installed');
+  assert.equal(libraryEntryState({ ...f, revoked: { reason: 'x', date: '2026-12-03' } }, [], new Set([libraryAssetId(f)])), 'revoked');
+  assert.equal(libraryAssetId(f), 'sha256:' + f.sha256);
+  assert.equal(libraryAssetName(f), 'Inter Var 1.woff2');
+  assert.equal(libraryAssetName({ ...f, kind: 'background', path: 'assets/backgrounds/sky/sky.JPG', name: 'Sky' }), 'Sky.jpg');
 });
