@@ -28,7 +28,7 @@ const posix = (p) => p.split(path.sep).join('/');
 const exists = (p) => fs.existsSync(path.join(ROOT, p));
 
 // ── danh sách trang ────────────────────────────────────────────────────────────
-const SPECIAL_OUT = { 'README.md': 'index.html', 'docs/README.md': 'guide.html', 'packages/README.md': 'packages.html', 'locales/README.md': 'locales.html' };
+const SPECIAL_OUT = { 'README.md': 'index.html', 'README.vi.md': 'index.html', 'docs/README.md': 'guide.html', 'packages/README.md': 'packages.html', 'locales/README.md': 'locales.html' };
 const outOf = (src) => SPECIAL_OUT[src] ?? (src.startsWith('docs/') ? src.slice(5) : src).replace(/\.md$/, '.html');
 
 const navItems = cfg.nav.flatMap((g) => g.items.map((it) => ({ ...it, group: g.group })));
@@ -139,6 +139,8 @@ ${edit}
 // ── ghi ra đĩa ────────────────────────────────────────────────────────────────
 for (const n of [`Có ${pages.size} trang (${[...pages.values()].filter((p) => p.listed).length} trong menu)`]) notes.push(n);
 if (deadLinks) notes.push(`${deadLinks} liên kết tới mã nguồn hiển thị dạng chữ thường vì chưa đặt repoUrl (scripts/docs-site/config.json hoặc biến DOCS_REPO_URL)`);
+// Trang chủ phải có: GitHub Pages trả 404 ở gốc site khi thiếu index.html (2026-12-03: menu đổi sang README.vi.md làm mất trang chủ).
+if (![...pages.values()].some((pg) => pg.out === 'index.html')) errors.push('không có trang nào thành index.html (trang chủ): thêm tệp vào SPECIAL_OUT');
 if (!errors.length) {
   fs.rmSync(OUT, { recursive: true, force: true });
   for (const pg of pages.values()) { const f = path.join(OUT, pg.out); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, pageHtml(pg)); }
