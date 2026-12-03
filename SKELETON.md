@@ -82,6 +82,7 @@ dawviz/
 │     │  │  ├─ NoteTransitionEditor.tsx
 │     │  │  ├─ Notices.tsx
 │     │  │  ├─ NumberField.tsx
+│     │  │  ├─ OptionField.tsx
 │     │  │  ├─ PackPreviewDialog.tsx
 │     │  │  ├─ PalettePanel.tsx
 │     │  │  ├─ PanelChrome.tsx
@@ -222,6 +223,8 @@ dawviz/
 │     │  │  ├─ noteTransitionEdit.ts
 │     │  │  ├─ numberInput.test.ts
 │     │  │  ├─ numberInput.ts
+│     │  │  ├─ optionLayout.test.ts
+│     │  │  ├─ optionLayout.ts
 │     │  │  ├─ packPreview.ts
 │     │  │  ├─ paintDrag.ts
 │     │  │  ├─ palette.test.ts
@@ -340,6 +343,7 @@ dawviz/
 │     │  ├─ frameTimeout.test.tsx
 │     │  ├─ library.test.tsx
 │     │  ├─ noteTransitionEditor.test.tsx
+│     │  ├─ optionField.test.tsx
 │     │  ├─ packPreviewDialog.test.tsx
 │     │  ├─ pianoRollLook.test.tsx
 │     │  ├─ setup.ts
@@ -2778,6 +2782,16 @@ function Notices({ problems, basic = false }: { problems: Problem[]; basic?: boo
 function NumberField({ id, label, value, onChange, spec, className = '', disabled, describedBy, range, scrub = true, format, parse, syntaxErrorKey, testId }: { id?: string; label: string; value: number; onChange(v: number): void; spec: NumberSpec; className?: string; disabled?: boolean; describedBy?: string; range?: [number, number]; scrub?: boolean; format?(v: number): string; parse?(text: string): number | null; /** Khoá i18n thay câu lỗi cú pháp mặc định (câu mặc định nói về số và phép tính). */ syntaxErrorKey?: string; testId?: string })   // `disabled`: ô bị khoá (vd. vạch phát khi bật bàn phím, T-71); `describedBy`: id đoạn chú thích giải thích lý …
 ```
 
+#### `apps/web/src/components/OptionField.tsx`
+
+Một ô lựa chọn dùng chung (2026-12-03): nhóm nút chọn (`.seg`) hoặc ô thả xuống (`Select`), tự chọn cách bày theo `lib/optionLayout.ts`:
+
+```text
+interface OptionItem
+interface OptionFieldProps
+function OptionField({ kind, label, aria, value, options, onChange, disabled, testId, reset }: OptionFieldProps)
+```
+
 #### `apps/web/src/components/PackPreviewDialog.tsx`
 
 Hộp "xem trước khi áp" gói preset (T-31): mở gói bằng ô dấu cộng thì chưa đổi gì trong dự án; hộp tóm tắt gói (tên, tác giả, giấy phép, loại,
@@ -2853,7 +2867,7 @@ function SchemaPanel({ schemas, busy, onAdd, onRemove }: { schemas: { name: stri
 Ô chọn dùng chung: <select> gốc của trình duyệt (bàn phím, trình đọc màn hình giữ nguyên) bọc trong khung vẽ mũi tên
 
 ```text
-function Select({ wrapClassName = '', className = '', ...props }: SelectHTMLAttributes<HTMLSelectElement> & { wrapClassName?: string })
+const Select
 ```
 
 #### `apps/web/src/components/SessionSettings.tsx`
@@ -4203,6 +4217,20 @@ function scrubValue(start: number, px: number, spec: NumberSpec = {}, range?: [n
 function formatNumber(value: number, step = 1): string   // Hiển thị giá trị trong ô: số chữ số thập phân theo bước.
 ```
 
+#### `apps/web/src/lib/optionLayout.ts`
+
+Quy tắc bày một nhóm lựa chọn (2026-12-03, sửa chữ bị tràn ở ô lựa chọn): hàm thuần, không DOM; `OptionField` đo rồi gọi các hàm này.
+
+```text
+const SEG_MAX   // Nhóm nút chọn tối đa bấy nhiêu lựa chọn; nhiều hơn thì luôn là ô thả xuống.
+const SELECT_INLINE_REM   // Bề rộng tối đa của ô thả xuống đứng cạnh nhãn (9,5 rem, như lưới dòng thông số).
+type OptionMode
+function optionMode(count: number, natural: number, avail: number): OptionMode   // Kiểu bày nhóm lựa chọn. `natural`: bề rộng nhóm nút khi mọi nhãn nằm trên một dòng và các ô rộng bằng nhau (s…
+function inlineSelectWidth(rowWidth: number, rem = 16): number   // Bề rộng ô thả xuống khi đứng cạnh nhãn: lưới `1fr · 1.5rem · minmax(0, 9.5rem)`, khoảng cách 0,5 rem, nhãn gi…
+function selectStacked(longestText: number, chrome: number, rowWidth: number, rem = 16): boolean   // Ô thả xuống có phải xếp nhãn lên trên không: nhãn lựa chọn dài nhất cộng phần đệm và mũi tên (`chrome`) không…
+function optionHintKey(prefix: string, value: string | number): string   // Khoá i18n của dòng giải thích một lựa chọn: `web.ws.ptShape.` + `BOKEH` → `web.ws.hint.ptShape.BOKEH`; tiền t…
+```
+
 #### `apps/web/src/lib/packPreview.ts`
 
 Ảnh xem trước của gói preset (T-31) ở phía ứng dụng web: Render Core vẽ (renderPackPreview) lên canvas rồi mã hoá PNG.
@@ -5193,6 +5221,7 @@ type SpectrumOut
 - `apps/web/src/lib/notation.test.ts`
 - `apps/web/src/lib/noteTransitionEdit.test.ts`
 - `apps/web/src/lib/numberInput.test.ts`
+- `apps/web/src/lib/optionLayout.test.ts`
 - `apps/web/src/lib/palette.test.ts`
 - `apps/web/src/lib/panelLayout.test.ts`
 - `apps/web/src/lib/parserClient.test.ts`
@@ -5242,6 +5271,7 @@ type SpectrumOut
 - `apps/web/test/frameTimeout.test.tsx`
 - `apps/web/test/library.test.tsx`
 - `apps/web/test/noteTransitionEditor.test.tsx`
+- `apps/web/test/optionField.test.tsx`
 - `apps/web/test/packPreviewDialog.test.tsx`
 - `apps/web/test/pianoRollLook.test.tsx`
 - `apps/web/test/sharePreset.test.tsx`
@@ -5313,4 +5343,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2461 ký hiệu công khai -->
+<!-- 11 thư mục src, 2471 ký hiệu công khai -->
