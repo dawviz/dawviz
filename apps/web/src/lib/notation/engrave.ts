@@ -22,6 +22,8 @@ export interface EngraveOptions {
   /** Chỉ khi scroll: cuộn đều: bề rộng ô tỉ lệ với thời lượng thật (giây) của ô, nên vị trí trên hàng tuyến tính theo thời gian; nốt trong ô dàn gần tỉ lệ thời gian. */
   steady?: boolean;
   musicFont?: MusicFont;
+  /** Họ phông SMuFL người dùng đã đăng ký vào bảng glyph (userFont.ts, T-94); có thì thay `musicFont`, glyph thiếu lấy từ Bravura. */
+  userFamily?: string;
   measureNumbers?: boolean;
   /** Cỡ số ô nhịp so với mặc định của VexFlow (1 = mặc định). */
   measureNumberScale?: number;
@@ -54,7 +56,7 @@ export function engrave(model: ScoreModel, o: EngraveOptions): NotationLayout {
   setup();
   const t0 = performance.now();
   const width = o.width ?? 1200, perPage = Math.max(1, o.systemsPerPage ?? 1);
-  VexFlow.setFonts(...MUSIC_FONTS[o.musicFont ?? 'BRAVURA']);
+  VexFlow.setFonts(...(o.userFamily ? [o.userFamily, 'Bravura', 'Academico'] : MUSIC_FONTS[o.musicFont ?? 'BRAVURA']));
   const table = spellingTable(model.key.fifths, model.key.mode);
   const keySpec = keyName(model.key.fifths, model.key.mode);
   const owners: NotationOwner[] = [], ownerIdx = new Map<string, number>();

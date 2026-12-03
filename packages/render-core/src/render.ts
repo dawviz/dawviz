@@ -32,6 +32,7 @@ import { deltaMatrix, mul, resolveParents, widgetMatrix, type Mat } from './pare
 import { cameraAt, cameraMatrix } from './camera.ts';
 import { cssFilter, effectsAt, hasFilter, type EffectReflect, type EffectValues } from './effects.ts';
 import { activeRange, hasMotion, NEUTRAL_WFX, widgetFxAt, type WidgetFx, type WidgetReveal } from './widgetMotion.ts';
+import { rectPoints, roughAt, roughItem, roughPoints } from './rough.ts';
 import { spectrumRenderer } from './spectrum.ts';
 import { vectorscopeRenderer } from './vectorscope.ts';
 import { particleRenderer, particlesInCanvasSpace } from './particles.ts';
@@ -253,12 +254,14 @@ export const pianoRollRenderer: WidgetRenderer<PianoRollProps> = {
       out.push(...playheadPrims(p, playU, Lh, f.pitchSpan, hit, chord), ...playheadArrowPrims(p, playU, Lh, f.pitchSpan, arrowChord));
     };
     if (p.playheadBehind) drawPlayhead(); // vạch nằm dưới nốt (T-58)
+    const rough = roughAt(p, t, spec.id); // nét tay cho khung nốt (T-94)
+    let ri = 0;
     for (const r of rects) {
       const alpha = a01(r.brightness * r.opacity);
       if (alpha <= 0.004) continue;
       out.push({ kind: 'rect', x: r.x, y: r.y, w: r.w, h: r.h, fill: r.color, alpha: Math.max(0.05, alpha), radius: r.radius > 0.5 ? r.radius : 0,
         glowColor: r.color, glowBlur: r.glow > 0 && r.glowRadius > 0 ? r.glowRadius * r.glow * (0.4 + 0.6 * r.brightness) : 0,
-        stroke: r.borderColor, strokeWidth: r.borderWidth, ...(r.rotation ? { rotation: r.rotation } : {}) });
+        stroke: r.borderColor, strokeWidth: r.borderWidth, ...(r.rotation ? { rotation: r.rotation } : {}), ...(rough ? { rough: roughItem(rough, ri++) } : {}) });
     }
     // Vòng gợn (template ripple, T-18): viền tròn toả từ đầu nốt, không tô; vẽ trên nốt, dưới vạch phát.
     const tr = resolveNoteTransition(p.transition, p.transitionCustom);
@@ -762,14 +765,24 @@ export function drawPrimitives(g: RenderCtx, prims: Primitive[], env0: DrawEnv =
     if (rot) { g.save(); g.translate(p.x + p.w / 2, p.y + p.h / 2); g.rotate(rot); } // xoay quanh tâm hình; vẽ như hộp đặt tại gốc
     const x = rot ? -p.w / 2 : p.x, y = rot ? -p.h / 2 : p.y;
     if (p.glowBlur > 0) { g.shadowColor = p.glowColor; g.shadowBlur = p.glowBlur; }
-    if (p.radius > 0) { roundedPath(g, x, y, p.w, p.h, p.radius); g.fill(); } else g.fillRect(x, y, p.w, p.h);
+    const rp = p.rough ? roughPoints(rectPoints(x, y, p.w, p.h, p.radius), true, p.rough) : null; // nét tay (T-94): tô và viền theo cùng đường rung
+    if (rp) { polyPath(g, rp); g.fill(); }
+    else if (p.radius > 0) { roundedPath(g, x, y, p.w, p.h, p.radius); g.fill(); } else g.fillRect(x, y, p.w, p.h);
     g.shadowBlur = 0;
-    if (p.strokeWidth > 0) { g.strokeStyle = p.stroke; g.lineWidth = p.strokeWidth; roundedPath(g, x, y, p.w, p.h, p.radius); g.stroke(); }
+    if (p.strokeWidth > 0) {
+      g.strokeStyle = p.stroke; g.lineWidth = p.strokeWidth;
+      if (rp) { g.lineJoin = 'round'; polyPath(g, rp); g.stroke(); g.lineJoin = 'miter'; } else { roundedPath(g, x, y, p.w, p.h, p.radius); g.stroke(); }
+    }
     if (rot) g.restore();
   }
   g.globalAlpha = 1;
 }
 
+function polyPath(g: Ctx2D & { lineTo(x: number, y: number): void }, pts: readonly number[]) {
+  g.beginPath(); g.moveTo(pts[0], pts[1]);
+  for (let i = 2; i + 1 < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]);
+  g.closePath();
+}
 /** Đa giác/đường gấp khúc: tô (nếu có) rồi viền (nếu có). Độ đục tô = alpha × fillAlpha. */
 function drawPoly(g: RenderCtx, p: PolyPrim, scale = 1): void {
   const n = p.pts.length >> 1; if (n < 2 || !(p.alpha > 0)) return;

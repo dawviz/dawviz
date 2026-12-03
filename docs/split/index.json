@@ -4,7 +4,7 @@
  "docs": {
   "BRD.md": {
    "title": "TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)",
-   "sha1": "f3867433cb",
+   "sha1": "ebc1190ac3",
    "chunks": [
     {
      "n": 0,
@@ -31,10 +31,10 @@
       "DỰ ÁN: TRÌNH TRỰC QUAN HÓA DỮ LIỆU DỰ ÁN ÂM NHẠC & XUẤT VIDEO TRÊN TRÌNH DUYỆT (BROWSER-BASED DAW VISUALIZER STUDIO)",
       "Lịch sử phiên bản"
      ],
-     "chars": 6071,
+     "chars": 6214,
      "lines": [
       6,
-      28
+      29
      ],
      "ids": [
       "BR-09",
@@ -76,6 +76,7 @@
       "D-80",
       "D-82",
       "D-83",
+      "D-85",
       "OI-09",
       "OI-10",
       "OI-11",
@@ -103,8 +104,8 @@
      ],
      "chars": 426,
      "lines": [
-      29,
-      37
+      30,
+      38
      ],
      "ids": []
     },
@@ -117,8 +118,8 @@
      ],
      "chars": 1753,
      "lines": [
-      38,
-      52
+      39,
+      53
      ],
      "ids": [
       "D-54"
@@ -133,8 +134,8 @@
      ],
      "chars": 4778,
      "lines": [
-      53,
-      91
+      54,
+      92
      ],
      "ids": [
       "BR-01",
@@ -169,8 +170,8 @@
      ],
      "chars": 1453,
      "lines": [
-      92,
-      111
+      93,
+      112
      ],
      "ids": [
       "D-62"
@@ -186,8 +187,8 @@
      ],
      "chars": 3226,
      "lines": [
-      114,
-      140
+      115,
+      141
      ],
      "ids": [
       "BR-09",
@@ -216,8 +217,8 @@
      ],
      "chars": 892,
      "lines": [
-      141,
-      150
+      142,
+      151
      ],
      "ids": [
       "AT-05",
@@ -234,8 +235,8 @@
      ],
      "chars": 3068,
      "lines": [
-      151,
-      162
+      152,
+      163
      ],
      "ids": [
       "D-14",
@@ -272,8 +273,8 @@
      ],
      "chars": 1202,
      "lines": [
-      163,
-      177
+      164,
+      178
      ],
      "ids": [
       "D-12",
@@ -297,8 +298,8 @@
      ],
      "chars": 4347,
      "lines": [
-      178,
-      198
+      179,
+      199
      ],
      "ids": [
       "D-01",
@@ -323,8 +324,8 @@
      ],
      "chars": 554,
      "lines": [
-      199,
-      207
+      200,
+      208
      ],
      "ids": [
       "D-01"
@@ -337,10 +338,10 @@
      "path": [
       "7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)"
      ],
-     "chars": 52016,
+     "chars": 52628,
      "lines": [
-      208,
-      301
+      209,
+      303
      ],
      "ids": [
       "AD-07",
@@ -435,6 +436,7 @@
       "D-82",
       "D-83",
       "D-84",
+      "D-85",
       "KPI-04",
       "NFR-ACC-02",
       "NFR-SEC-01",
@@ -484,8 +486,8 @@
      ],
      "chars": 8146,
      "lines": [
-      302,
-      326
+      304,
+      328
      ],
      "ids": [
       "D-01",
@@ -534,7 +536,7 @@
   },
   "SRS.md": {
    "title": "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)",
-   "sha1": "e6695e0b3b",
+   "sha1": "7226991ac1",
    "chunks": [
     {
      "n": 0,
@@ -1770,16 +1772,16 @@
     {
      "n": 48,
      "file": "SRS/req-graphics-20-net-tay-tat-dinh-cho-duong-ve-d.md",
-     "title": "REQ-GRAPHICS-20: Nét tay tất định cho đường vẽ (D-63; đã làm 2026-11-21 cho bản nhạc)",
+     "title": "REQ-GRAPHICS-20: Nét tay tất định cho đường vẽ (D-63; đã làm 2026-11-21 cho bản nhạc, 2026-12-03 cho Piano Roll, Hình, Phổ tần dạng đường, Khung ô)",
      "path": [
       "3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS)",
       "3.4. Đặc tả 8 widget HUD (BR-02, BR-03, BR-04)",
-      "REQ-GRAPHICS-20: Nét tay tất định cho đường vẽ (D-63; đã làm 2026-11-21 cho bản nhạc)"
+      "REQ-GRAPHICS-20: Nét tay tất định cho đường vẽ (D-63; đã làm 2026-11-21 cho bản nhạc, 2026-12-03 cho Piano Roll, Hình, Phổ tần dạng đường, Khung ô)"
      ],
-     "chars": 602,
+     "chars": 1145,
      "lines": [
       695,
-      699
+      700
      ],
      "ids": [
       "D-63",
@@ -1796,8 +1798,8 @@
      ],
      "chars": 5339,
      "lines": [
-      700,
-      729
+      701,
+      730
      ],
      "ids": [
       "D-32",
@@ -1835,8 +1837,8 @@
      ],
      "chars": 4696,
      "lines": [
-      730,
-      802
+      731,
+      803
      ],
      "ids": [
       "BR-05",
@@ -1865,8 +1867,8 @@
      ],
      "chars": 413,
      "lines": [
-      805,
-      807
+      806,
+      808
      ],
      "ids": [
       "D-05",
@@ -1885,8 +1887,8 @@
      ],
      "chars": 2606,
      "lines": [
-      808,
-      830
+      809,
+      831
      ],
      "ids": [
       "D-17",
@@ -1908,8 +1910,8 @@
      ],
      "chars": 502,
      "lines": [
-      831,
-      836
+      832,
+      837
      ],
      "ids": [
       "REQ-EXPORT-01",
@@ -1927,8 +1929,8 @@
      ],
      "chars": 192,
      "lines": [
-      837,
-      839
+      838,
+      840
      ],
      "ids": [
       "REQ-EXPORT-02"
@@ -1945,8 +1947,8 @@
      ],
      "chars": 1276,
      "lines": [
-      840,
-      845
+      841,
+      846
      ],
      "ids": [
       "AT-03",
@@ -1967,8 +1969,8 @@
      ],
      "chars": 845,
      "lines": [
-      846,
-      850
+      847,
+      851
      ],
      "ids": [
       "D-04",
@@ -1987,8 +1989,8 @@
      ],
      "chars": 466,
      "lines": [
-      851,
-      853
+      852,
+      854
      ],
      "ids": [
       "REQ-EXPORT-05"
@@ -2005,8 +2007,8 @@
      ],
      "chars": 1793,
      "lines": [
-      854,
-      880
+      855,
+      881
      ],
      "ids": [
       "D-05",
@@ -2027,8 +2029,8 @@
      ],
      "chars": 2121,
      "lines": [
-      881,
-      892
+      882,
+      893
      ],
      "ids": [
       "D-47",
@@ -2046,8 +2048,8 @@
      ],
      "chars": 946,
      "lines": [
-      893,
-      902
+      894,
+      903
      ],
      "ids": [
       "ARC-02",
@@ -2067,8 +2069,8 @@
      ],
      "chars": 2714,
      "lines": [
-      903,
-      917
+      904,
+      918
      ],
      "ids": [
       "BR-09",
@@ -2087,8 +2089,8 @@
      ],
      "chars": 328,
      "lines": [
-      918,
-      921
+      919,
+      922
      ],
      "ids": [
       "AD-08",
@@ -2113,8 +2115,8 @@
      ],
      "chars": 844,
      "lines": [
-      922,
-      925
+      923,
+      926
      ],
      "ids": [
       "REQ-GRAPHICS-09"
@@ -2131,8 +2133,8 @@
      ],
      "chars": 467,
      "lines": [
-      926,
-      928
+      927,
+      929
      ],
      "ids": [
       "AD-11",
@@ -2152,8 +2154,8 @@
      ],
      "chars": 1821,
      "lines": [
-      929,
-      932
+      930,
+      933
      ],
      "ids": [
       "REQ-GRAPHICS-11"
@@ -2170,8 +2172,8 @@
      ],
      "chars": 529,
      "lines": [
-      933,
-      935
+      934,
+      936
      ],
      "ids": [
       "REQ-GRAPHICS-12"
@@ -2188,8 +2190,8 @@
      ],
      "chars": 339,
      "lines": [
-      936,
-      938
+      937,
+      939
      ],
      "ids": [
       "REQ-GRAPHICS-13"
@@ -2206,8 +2208,8 @@
      ],
      "chars": 1953,
      "lines": [
-      939,
-      945
+      940,
+      946
      ],
      "ids": [
       "P-04",
@@ -2230,8 +2232,8 @@
      ],
      "chars": 1874,
      "lines": [
-      946,
-      954
+      947,
+      955
      ],
      "ids": [
       "D-47",
@@ -2251,8 +2253,8 @@
      ],
      "chars": 1476,
      "lines": [
-      955,
-      959
+      956,
+      960
      ],
      "ids": [
       "ERR_ASSET_DECODE",
@@ -2275,8 +2277,8 @@
      ],
      "chars": 1045,
      "lines": [
-      960,
-      963
+      961,
+      964
      ],
      "ids": [
       "D-14",
@@ -2294,8 +2296,8 @@
      ],
      "chars": 5167,
      "lines": [
-      964,
-      1010
+      965,
+      1011
      ],
      "ids": [
       "ARC-07",
@@ -2346,8 +2348,8 @@
      ],
      "chars": 4893,
      "lines": [
-      1013,
-      1050
+      1014,
+      1051
      ],
      "ids": [
       "D-57",
@@ -2364,8 +2366,8 @@
      ],
      "chars": 364,
      "lines": [
-      1051,
-      1055
+      1052,
+      1056
      ],
      "ids": [
       "REQ-GRAPHICS-05"
@@ -2381,8 +2383,8 @@
      ],
      "chars": 18661,
      "lines": [
-      1056,
-      1129
+      1057,
+      1130
      ],
      "ids": [
       "ARC-05",
@@ -2445,8 +2447,8 @@
      ],
      "chars": 1468,
      "lines": [
-      1130,
-      1145
+      1131,
+      1146
      ],
      "ids": [
       "BR-01",
@@ -2509,8 +2511,8 @@
      ],
      "chars": 8446,
      "lines": [
-      1146,
-      1183
+      1147,
+      1184
      ],
      "ids": [
       "ARC-01",
@@ -2582,8 +2584,8 @@
      ],
      "chars": 4118,
      "lines": [
-      1184,
-      1210
+      1185,
+      1211
      ],
      "ids": [
       "D-20",
@@ -2638,8 +2640,8 @@
      ],
      "chars": 5065,
      "lines": [
-      1213,
-      1254
+      1214,
+      1255
      ],
      "ids": [
       "D-79",
@@ -2694,8 +2696,8 @@
      ],
      "chars": 3414,
      "lines": [
-      1255,
-      1283
+      1256,
+      1284
      ],
      "ids": [
       "D-75",
@@ -2735,8 +2737,8 @@
      ],
      "chars": 920,
      "lines": [
-      1284,
-      1294
+      1285,
+      1295
      ],
      "ids": [
       "D-79",
@@ -2758,8 +2760,8 @@
      ],
      "chars": 1759,
      "lines": [
-      1295,
-      1300
+      1296,
+      1301
      ],
      "ids": [
       "REQ-AUDIO-01",
@@ -2821,8 +2823,8 @@
      ],
      "chars": 2904,
      "lines": [
-      1301,
-      1332
+      1302,
+      1333
      ],
      "ids": [
       "D-20",
@@ -3008,7 +3010,7 @@
   },
   "TECHNICAL-DESIGN.md": {
    "title": "THIẾT KẾ KỸ THUẬT CHI TIẾT (TECHNICAL DESIGN) — DAW VISUALIZER",
-   "sha1": "3fe962c2a5",
+   "sha1": "86bb4726f2",
    "chunks": [
     {
      "n": 0,
@@ -3304,16 +3306,22 @@
       "5. Render Core (chi tiết) 🟢 Scene, Piano Roll; ⚪ widget còn lại",
       "5.11 Bản nhạc (Notation) 🟢 (T-90…T-95, D-63; SRS REQ-WIDGET-09, REQ-NOTATION-01, REQ-GRAPHICS-20; báo cáo Spike 4)"
      ],
-     "chars": 6749,
+     "chars": 7814,
      "lines": [
       229,
       244
      ],
      "ids": [
       "D-63",
+      "D-85",
+      "ERR_NOTATION_FONT_DECODE",
+      "ERR_NOTATION_FONT_NOT_SMUFL",
       "REQ-GRAPHICS-20",
       "REQ-NOTATION-01",
       "REQ-WIDGET-09",
+      "WARN_NOTATION_FONT_METRICS",
+      "WARN_NOTATION_FONT_MISSING",
+      "WARN_NOTATION_FONT_PARTIAL",
       "WARN_NOTATION_GLYPH"
      ]
     },
@@ -7946,7 +7954,7 @@
   },
   "SPIKE-4-NOTATION.md": {
    "title": "Spike 4: bản nhạc (notation) bằng VexFlow, phát sáng từng nốt, nét tay",
-   "sha1": "c33d54141a",
+   "sha1": "f0397549b7",
    "chunks": [
     {
      "n": 0,
@@ -8077,7 +8085,7 @@
      "path": [
       "8. Còn lại"
      ],
-     "chars": 1226,
+     "chars": 1323,
      "lines": [
       131,
       135
@@ -8587,6 +8595,11 @@
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
    "UI-DIRECTION/dinh-huong-hinh-anh-khung-preview-va-giao-dien-w.md",
    "UI-DIRECTION/8-6-giao-dien-1-0-d-83.md"
+  ],
+  "D-85": [
+   "BRD/lich-su-phien-ban.md",
+   "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
+   "TECHNICAL-DESIGN/5-11-ban-nhac-notation-t-90-t-95-d-63-srs-req-wi.md"
   ],
   "OI-09": [
    "BRD/lich-su-phien-ban.md",
@@ -10929,6 +10942,21 @@
   ],
   "ERR_FONT_LOAD": [
    "TECHNICAL-DESIGN/5-7-primitive-chu-va-nap-phong-t-69-srs-req-widg.md"
+  ],
+  "ERR_NOTATION_FONT_DECODE": [
+   "TECHNICAL-DESIGN/5-11-ban-nhac-notation-t-90-t-95-d-63-srs-req-wi.md"
+  ],
+  "ERR_NOTATION_FONT_NOT_SMUFL": [
+   "TECHNICAL-DESIGN/5-11-ban-nhac-notation-t-90-t-95-d-63-srs-req-wi.md"
+  ],
+  "WARN_NOTATION_FONT_METRICS": [
+   "TECHNICAL-DESIGN/5-11-ban-nhac-notation-t-90-t-95-d-63-srs-req-wi.md"
+  ],
+  "WARN_NOTATION_FONT_MISSING": [
+   "TECHNICAL-DESIGN/5-11-ban-nhac-notation-t-90-t-95-d-63-srs-req-wi.md"
+  ],
+  "WARN_NOTATION_FONT_PARTIAL": [
+   "TECHNICAL-DESIGN/5-11-ban-nhac-notation-t-90-t-95-d-63-srs-req-wi.md"
   ],
   "ERR_PRESET_": [
    "TECHNICAL-DESIGN/6-4-store-lenh-hoan-tac-va-che-do-chinh-sua-t-07.md"

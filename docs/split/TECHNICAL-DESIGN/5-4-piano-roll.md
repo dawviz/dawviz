@@ -5,7 +5,7 @@ section: "5.4 Piano Roll 🟢"
 path: "5. Render Core (chi tiết) 🟢 Scene, Piano Roll; ⚪ widget còn lại > 5.4 Piano Roll 🟢"
 chunk: 5-4-piano-roll.md
 source_lines: 146-154
-source_sha1: 3fe962c2a5
+source_sha1: 86bb4726f2
 ids: [D-50]
 ---
 ### 5.4 Piano Roll 🟢

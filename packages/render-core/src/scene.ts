@@ -20,7 +20,8 @@ import {
   DEFAULT_AUTOMATION, DEFAULT_BAR_BEAT, DEFAULT_DRUM_PAD, DEFAULT_KEY_SCALE, DEFAULT_LYRICS, DEFAULT_PITCH_WHEEL, DEFAULT_SECTION, DEFAULT_TEMPO_INFO, DEFAULT_VELOCITY,
   INSIGHT_TEMPLATE_KEYS, INSIGHT_TYPES, type AutomationProps, type BarBeatProps, type DrumPadProps, type KeyScaleProps, type LyricsProps, type PitchWheelProps, type SectionProps, type TempoInfoProps, type VelocityProps,
 } from './insight.ts';
-import { DEFAULT_NOTATION, notationInkFor, type NotationProps } from './notation/widget.ts';
+import { DEFAULT_NOTATION, NOTATION_MUSIC_FONTS, notationInkFor, type NotationProps } from './notation/widget.ts';
+import { ROUGH_DEFAULTS, type RoughProps } from './rough.ts';
 import { DEFAULT_STEMS, STEM_COLOR_MODES, STEM_LABELS, type StemsProps } from './stems.ts';
 import { DEFAULT_NOTE_GRID, GRID_LIGHTS, GRID_MARKS, GRID_ROWS, GRID_SHAPES, GRID_SPANS, GRID_STEPS, isLegacyGridType, legacyGridProps, type NoteGridProps } from './noteGrid.ts';
 import { CHORD_RESOLUTIONS, DASHBOARD_TYPES, DEFAULT_DEGREE, DEGREE_LABEL_ALIGNS, DEFAULT_PANEL, MAX_PANEL_STATS, type DegreeProps, type PanelProps } from './dashboard.ts';
@@ -120,6 +121,8 @@ export interface PianoRollProps {
   playheadWidth: number;              // pt
   /** Hiện vạch phát (REQ-GRAPHICS-16). Ẩn thì nốt vẫn phát tại vị trí vạch, chỉ không vẽ vạch. */
   playheadVisible: boolean;
+  /** Nét tay cho khung nốt (T-94, REQ-GRAPHICS-20): độ rung 0–6 (0 = tắt), số lần đổi nét mỗi giây, hạt giống. Vắng = tắt. */
+  rough?: number; boilFps?: number; roughSeed?: number;
   // ---- Các trường dưới đây tuỳ chọn trong preset (vắng = mặc định, vẽ như trước).
   /** Góc chảy nốt 0–360° (T-59, REQ-WIDGET-01): 0 = nốt chạy từ phải sang trái, 90 = nốt rơi từ trên xuống. Làn nốt, vạch phát, bàn phím, lưới
    *  xoay bên trong khung widget; làn tự kéo dài phủ kín khung. Khác `layout.rotation` (xoay cả khung widget). */
@@ -185,7 +188,7 @@ export const DEFAULT_PIANO_ROLL: Readonly<PianoRollProps> = Object.freeze({
   orientation: 'HORIZONTAL', pitchRangeMode: 'CUSTOM', pitchMin: 21, pitchMax: 108, // mặc định hiện đủ 88 phím (A0–C8); FIT_CONTENT là lựa chọn
   lookaheadSeconds: 3, playheadPositionRatio: 0.3, visibleSeconds: 3 / 0.7, scrollMode: 'SCROLL', pageUnit: 'SECONDS', pageBars: 4, revealAhead: 0, revealFade: false, transition: 'none',
   noteStyle: { base: { ...DEFAULT_NOTE_STYLE }, tracks: {} }, keyboard: { ...DEFAULT_KEYBOARD_STYLE, width: 96 }, // 96 pt ≈ 5% bề rộng 1920
-  playheadColor: '#ffffff', playheadWidth: 2, playheadVisible: true,
+  playheadColor: '#ffffff', playheadWidth: 2, playheadVisible: true, rough: 0, boilFps: 0, roughSeed: 1,
   flowAngle: 0, flowMirror: false, labelsUpright: true,
   playheadStyle: 'LINE', playheadArrows: false, playheadRound: false, playheadBehind: false, playheadLength: 1, playheadGlow: 0, playheadHit: 'OFF', playheadHitMs: 250,
   grid: { ...DEFAULT_ROLL_GRID },
@@ -559,6 +562,7 @@ export function sanitizeScene(input: unknown, opts: { fonts?: readonly string[] 
         playheadColor: str(P.playheadColor, d.playheadColor, `${p}.properties.playheadColor`, (s) => HEX.test(s)),
         playheadWidth: num(P.playheadWidth, d.playheadWidth, 0, 40, `${p}.properties.playheadWidth`),
         playheadVisible: bool(P.playheadVisible, d.playheadVisible, `${p}.properties.playheadVisible`),
+        rough: num(P.rough, 0, 0, 6, `${p}.properties.rough`), boilFps: num(P.boilFps, 0, 0, 24, `${p}.properties.boilFps`), roughSeed: Math.round(num(P.roughSeed, 1, 0, 999999, `${p}.properties.roughSeed`)),
         flowAngle: flowAngleOf(num(P.flowAngle, P.orientation === 'VERTICAL' ? 90 : d.flowAngle, -360, 720, `${p}.properties.flowAngle`)),
         flowMirror: bool(P.flowMirror, d.flowMirror, `${p}.properties.flowMirror`),
         labelsUpright: bool(P.labelsUpright, d.labelsUpright, `${p}.properties.labelsUpright`),
@@ -903,6 +907,9 @@ function sanitizeMotion(S: Sanitizer, v: unknown, path: string): WidgetMotion | 
 }
 const hexp = (S: Sanitizer, v: unknown, d: string, path: string): string => S.str(v, d, path, (s) => HEX.test(s));
 const hexOpt = (S: Sanitizer, v: unknown, d: string, path: string): string => S.str(v, d, path, (s) => s === '' || HEX.test(s));
+/** Nét tay chung (T-94, REQ-GRAPHICS-20) cho Hình, Phổ tần, Khung ô: trường tuỳ chọn, vắng = tắt; bản cũ không biết thì bỏ qua (vẽ nét thẳng). */
+const roughOf = (P: Obj, p: string, S: Sanitizer): RoughProps => ({ rough: S.num(P.rough, ROUGH_DEFAULTS.rough, 0, 6, `${p}.rough`), boilFps: S.num(P.boilFps, ROUGH_DEFAULTS.boilFps, 0, 24, `${p}.boilFps`),
+  roughSeed: Math.round(S.num(P.roughSeed, ROUGH_DEFAULTS.roughSeed, 0, 999999, `${p}.roughSeed`)) });
 const HUD_SANITIZERS = {
   TRACK_INFO(P: Obj, p: string, S: Sanitizer): TrackInfoProps {
     const d = DEFAULT_TRACK_INFO;
@@ -973,7 +980,7 @@ const HUD_SANITIZERS = {
       trim: { start: S.num(T.start, d.trim.start, 0, 1, `${p}.trim.start`), end: S.num(T.end, d.trim.end, 0, 1, `${p}.trim.end`), offset: S.num(T.offset, d.trim.offset, -1, 1, `${p}.trim.offset`) },
       glow: S.num(P.glow, d.glow, 0, 1, `${p}.glow`), glowColor: col(P.glowColor, d.glowColor, `${p}.glowColor`), glowRadius: S.num(P.glowRadius, d.glowRadius, 0, 200, `${p}.glowRadius`),
       repeat: S.oneOf(P.repeat, SHAPE_REPEATS, d.repeat, `${p}.repeat`), cols: int(P.cols, d.cols, 1, 32, `${p}.cols`), rows: int(P.rows, d.rows, 1, 32, `${p}.rows`), count: int(P.count, d.count, 1, 64, `${p}.count`),
-      falloff: S.num(P.falloff, d.falloff, 0.5, 1, `${p}.falloff`),
+      falloff: S.num(P.falloff, d.falloff, 0.5, 1, `${p}.falloff`), ...roughOf(P, p, S),
     };
   },
   IMAGE(P: Obj, p: string, S: Sanitizer): ImageProps {
@@ -1000,7 +1007,7 @@ const HUD_SANITIZERS = {
       thickness: S.num(P.thickness, d.thickness, 1, 4096, `${p}.thickness`), minLen: S.num(P.minLen, d.minLen, 0, 100, `${p}.minLen`), barWidth: S.num(P.barWidth, d.barWidth, 0.1, 1, `${p}.barWidth`),
       roundness: S.num(P.roundness, d.roundness, 0, 1, `${p}.roundness`), attackMs: S.num(P.attackMs, d.attackMs, 0, 1000, `${p}.attackMs`), releaseMs: S.num(P.releaseMs, d.releaseMs, 0, 3000, `${p}.releaseMs`),
       floorDb: fl, ceilDb: ce, colorMode: S.oneOf(P.colorMode, ['SOLID', 'GRADIENT'] as const, d.colorMode, `${p}.colorMode`), color: col(P.color, d.color, `${p}.color`), colorB: col(P.colorB, d.colorB, `${p}.colorB`),
-      opacity: S.num(P.opacity, d.opacity, 0, 1, `${p}.opacity`), glow: S.num(P.glow, d.glow, 0, 1, `${p}.glow`) };
+      opacity: S.num(P.opacity, d.opacity, 0, 1, `${p}.opacity`), glow: S.num(P.glow, d.glow, 0, 1, `${p}.glow`), ...roughOf(P, p, S) };
   },
   VECTORSCOPE(P: Obj, p: string, S: Sanitizer): VectorscopeProps {
     const d = DEFAULT_VECTORSCOPE;
@@ -1034,7 +1041,7 @@ const HUD_SANITIZERS = {
       keyMode: S.oneOf(P.keyMode, ['AUTO', 'MANUAL'] as const, d.keyMode, `${p}.keyMode`), keyFifths: int(P.keyFifths, d.keyFifths, -7, 7, `${p}.keyFifths`), keyMinor: S.bool(P.keyMinor, d.keyMinor, `${p}.keyMinor`),
       layoutMode: S.oneOf(P.layoutMode, ['PAGES', 'SCROLL'] as const, d.layoutMode, `${p}.layoutMode`), staffView: S.oneOf(P.staffView, ['BOTH', 'GRAND', 'TREBLE', 'BASS'] as const, d.staffView, `${p}.staffView`), scrollSpeed: S.oneOf(P.scrollSpeed, ['FOLLOW', 'STEADY'] as const, d.scrollSpeed, `${p}.scrollSpeed`), scrollStretch: S.num(P.scrollStretch, d.scrollStretch, 1, 6, `${p}.scrollStretch`), scrollAnchor: S.num(P.scrollAnchor, d.scrollAnchor, 0.05, 0.95, `${p}.scrollAnchor`),
       barsPerSystem: int(P.barsPerSystem, d.barsPerSystem, 0, 8, `${p}.barsPerSystem`), systemsPerPage: int(P.systemsPerPage, d.systemsPerPage, 1, 4, `${p}.systemsPerPage`),
-      musicFont: S.oneOf(P.musicFont, ['BRAVURA', 'PETALUMA', 'GONVILLE'] as const, d.musicFont, `${p}.musicFont`), measureNumbers: S.bool(P.measureNumbers, d.measureNumbers, `${p}.measureNumbers`), tempoMark: S.bool(P.tempoMark, d.tempoMark, `${p}.tempoMark`),
+      musicFont: S.oneOf(P.musicFont, NOTATION_MUSIC_FONTS, d.musicFont, `${p}.musicFont`), musicFontAsset: S.str(P.musicFontAsset, d.musicFontAsset, `${p}.musicFontAsset`, (x) => x === '' || ASSET_REF.test(x)), measureNumbers: S.bool(P.measureNumbers, d.measureNumbers, `${p}.measureNumbers`), tempoMark: S.bool(P.tempoMark, d.tempoMark, `${p}.tempoMark`),
       measureNumberSize: S.num(P.measureNumberSize, d.measureNumberSize, 0.5, 4, `${p}.measureNumberSize`),
       inkColor: col(P.inkColor, d.inkColor, `${p}.inkColor`), inkColorLower: S.str(P.inkColorLower, d.inkColorLower, `${p}.inkColorLower`, (s) => s === '' || HEX.test(s)), playedColorLower: S.str(P.playedColorLower, d.playedColorLower, `${p}.playedColorLower`, (s) => s === '' || HEX.test(s)), playedColor: col(P.playedColor, d.playedColor, `${p}.playedColor`), activeColor: col(P.activeColor, d.activeColor, `${p}.activeColor`),
       colorMode: S.oneOf(P.colorMode, ['SOLID', 'TRACK'] as const, d.colorMode, `${p}.colorMode`), upcomingOpacity: S.num(P.upcomingOpacity, d.upcomingOpacity, 0, 1, `${p}.upcomingOpacity`), playedOpacity: S.num(P.playedOpacity, d.playedOpacity, 0, 1, `${p}.playedOpacity`),
@@ -1107,7 +1114,7 @@ const HUD_SANITIZERS = {
       numberColor: hexOpt(S, P.numberColor, d.numberColor, `${p}.numberColor`), titleStyle: textRef(S, P.titleStyle, d.titleStyle, `${p}.titleStyle`),
       frame: S.bool(P.frame, d.frame, `${p}.frame`), frameColor: hexp(S, P.frameColor, d.frameColor, `${p}.frameColor`), frameWidth: S.num(P.frameWidth, d.frameWidth, 0, 20, `${p}.frameWidth`),
       fillColor: hexOpt(S, P.fillColor, d.fillColor, `${p}.fillColor`), fillAlpha: S.num(P.fillAlpha, d.fillAlpha, 0, 1, `${p}.fillAlpha`),
-      stats, labelStyle: textRef(S, P.labelStyle, d.labelStyle, `${p}.labelStyle`), valueStyle: textRef(S, P.valueStyle, d.valueStyle, `${p}.valueStyle`) };
+      stats, labelStyle: textRef(S, P.labelStyle, d.labelStyle, `${p}.labelStyle`), valueStyle: textRef(S, P.valueStyle, d.valueStyle, `${p}.valueStyle`), ...roughOf(P, p, S) };
   },
   DEGREE(P: Obj, p: string, S: Sanitizer): DegreeProps {
     const d = DEFAULT_DEGREE, c = (k: keyof DegreeProps) => hexp(S, P[k], d[k] as string, `${p}.${k}`);

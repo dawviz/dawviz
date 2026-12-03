@@ -37,6 +37,7 @@ Dự án không liên kết với các kênh này.
 ## Bản nhạc (D-63)
 
 - **VexFlow 5.6** (https://github.com/vexflow/vexflow), giấy phép MIT: dàn trang bản nhạc trong Worker của widget Bản nhạc.
+- **fontkit 3** (https://github.com/foliojs/fontkit), giấy phép MIT: đọc đường viền phông SMuFL người dùng tự nạp (T-94, D-85), chỉ nạp trong Worker Bản nhạc khi cần; cũng dùng lúc phát triển để sinh bảng glyph.
 - **Đường viền và số đo glyph** của một tập nhỏ ký hiệu, chuyển từ các phông nhúng trong VexFlow (`apps/web/src/lib/notation/notationFonts.generated.ts`):
   - Bravura, Petaluma, Petaluma Script, Academico © Steinberg Media Technologies GmbH, SIL Open Font License 1.1 (có Reserved Font Name). Văn bản giấy phép: `apps/web/public/fonts/OFL-SMuFL-Steinberg.txt`. Ứng dụng không phân phối tệp phông, và gọi các kiểu là "In", "Viết tay", "Cổ điển". Bản build có `fonts/OFL-SMuFL-Steinberg.txt`.
   - Gonville (Simon Tatham): không giữ bản quyền.
@@ -80,6 +81,7 @@ This project is not affiliated with the channel. Usagin_P's music is not include
 ## Sheet music (D-63)
 
 - **VexFlow 5.6** (https://github.com/vexflow/vexflow), MIT licence: lays out the score in the sheet music widget's Worker.
+- **fontkit 3** (https://github.com/foliojs/fontkit), MIT licence: reads the outlines of a SMuFL font the user loads (T-94, D-85), loaded in the sheet music Worker only when needed; also used at development time to generate the glyph table.
 - **Glyph outlines and metrics** for a small set of symbols, converted from the fonts embedded in VexFlow (`apps/web/src/lib/notation/notationFonts.generated.ts`):
   - Bravura, Petaluma, Petaluma Script, Academico © Steinberg Media Technologies GmbH, SIL Open Font License 1.1 (with Reserved Font Names). Licence text: `apps/web/public/fonts/OFL-SMuFL-Steinberg.txt`, shipped as `fonts/OFL-SMuFL-Steinberg.txt` in the build. The app does not ship the font files and names the styles "Engraved", "Handwritten" and "Old style".
   - Gonville (Simon Tatham): no copyright claimed.

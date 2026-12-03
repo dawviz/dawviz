@@ -692,10 +692,11 @@ Tệp dự án DAW chỉ chứa nốt, tempo, automation và **đường dẫn**
 * **Cảnh báo** (dịch theo mã, hiện ở mục Thiết lập của widget): `WARN_NOTATION_EMPTY` (không có nốt), `WARN_NOTATION_OFFGRID` (dưới 30% nốt đúng lưới, từ 50 nốt: có lẽ chơi tự do, `details.onGridPct`), `WARN_NOTATION_KEY_GUESS` (độ tin cậy < 0,05), `WARN_NOTATION_GLYPH` (thiếu glyph trong bảng phông; test bảo đảm không xảy ra với các tính năng hiện có).
 * Hàm thuần, tất định (không phụ thuộc thứ tự nốt), ở `packages/render-core/src/notation/quantize.ts`; test `node --test`.
 
-#### REQ-GRAPHICS-20: Nét tay tất định cho đường vẽ (D-63; đã làm 2026-11-21 cho bản nhạc)
+#### REQ-GRAPHICS-20: Nét tay tất định cho đường vẽ (D-63; đã làm 2026-11-21 cho bản nhạc, 2026-12-03 cho Piano Roll, Hình, Phổ tần dạng đường, Khung ô)
 * Áp lên `PathPrim`: đường được dời đỉnh và điểm điều khiển, đoạn thẳng dài (≥ 4 khoảng dòng kẻ) thành đường cong lượn nhẹ vuông góc; glyph lệch, xoay, co nhỏ; nét dày hơn 15% và đầu tròn. Hai kiểu: *rung tĩnh* (`boilFps = 0`) và *boil* (đổi theo bước `floor(t·boilFps)`, 0–24).
 * Nhiễu là hàm băm số nguyên của `(id phần tử, chỉ số đỉnh, bước, seed)`; **cấm** `Math.random`/`Date`. Cùng `t` và `seed` ra cùng ảnh ở Preview và Export.
 * Cường độ 0–6 (0 = tắt, mặc định). Mức 3 vẫn đọc rõ ở 1080p (Spike 4, S4).
+* Widget khác (T-94, `packages/render-core/src/rough.ts`): Piano Roll (khung nốt), Hình, Phổ tần kiểu Đường/Dao động ký, Khung ô (khung + nền) có ba trường tuỳ chọn `rough` (0–6), `boilFps` (0–24), `roughSeed`; vắng = tắt, bản cũ bỏ qua. Đường gấp khúc được chia bước ≤ 8 pt rồi dời theo nhiễu băm nội suy mượt theo quãng đường (ô 48 pt, biên độ 0,8 pt mỗi đơn vị), nên cạnh thẳng lượn nhẹ mà không răng cưa; hộp chữ nhật rung ở bước vẽ (sau khi xoay), tô và viền theo cùng đường.
 
 ### 3.4b. Đề xuất widget và dữ liệu hiển thị bổ sung (D-32, OI-11) **[ĐỀ XUẤT, chưa cam kết v1.0]**
 

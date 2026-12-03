@@ -9,6 +9,7 @@ import { flattenPath, type ShapePath } from './shape.ts';
 import type { WidgetSpec } from './scene.ts';
 import { frameAt, u8ToDb, type AudioFeatures } from './audioFeatures.ts';
 import { mixHexRgb } from './color.ts';
+import { applyRough, roughAt, type RoughProps } from './rough.ts';
 
 /** Kiểu hiển thị (REQ-WIDGET-07, T-53): cột, vùng, đường, chấm (phổ tại t); dao động ký (sóng tức thời); sóng âm cả bài; đồng hồ đỉnh/RMS. */
 export type SpectrumStyle = 'BARS' | 'AREA' | 'LINE' | 'DOTS' | 'OSCILLOSCOPE' | 'WAVEFORM' | 'METER';
@@ -26,7 +27,8 @@ export type SpriteFit = typeof SPRITE_FITS[number];
 export const DEFAULT_SPECTRUM_PATH: Readonly<ShapePath> = Object.freeze({ d: [0.05, 0.75, 0.05, 0.75, 0.35, 0.15, 0.95, 0.45, 0.65, 1.05, 0.95, 0.45], closed: false });
 /** Thang tần số của trục cột. */
 export type FreqScale = 'LOG' | 'LINEAR' | 'MEL';
-export interface SpectrumProps {
+/** Nét tay (T-94): `rough`/`boilFps`/`roughSeed` tuỳ chọn, chỉ áp cho kiểu Đường và Dao động ký. */
+export interface SpectrumProps extends Partial<RoughProps> {
   style: SpectrumStyle;
   scale: FreqScale;
   /** Chấm đỉnh rơi chậm trên mỗi cột (BARS/DOTS). */
@@ -88,7 +90,7 @@ export const DEFAULT_SPECTRUM: Readonly<SpectrumProps> = Object.freeze<SpectrumP
   style: 'BARS', scale: 'LOG', peakCap: false, capFall: 0.6, peakStyle: 'LINE', peakHold: 0, peakGravity: 0, peakColor: '', scopeMs: 30, playedColor: '#7aa2ff',
   shape: 'LINE', outerRadius: 300, turns: 3, path: DEFAULT_SPECTRUM_PATH, sprite: '', spriteFit: 'STRETCH', bars: 48, minHz: 40, maxHz: 14000, reverse: false, mirror: false, angle: 0, length: 800, radius: 120, startAngle: 0,
   thickness: 160, minLen: 2, barWidth: 0.6, roundness: 0, attackMs: 15, releaseMs: 180, floorDb: -70, ceilDb: -25,
-  colorMode: 'SOLID', color: '#e6e6e6', colorB: '#7aa2ff', opacity: 1, glow: 0,
+  colorMode: 'SOLID', color: '#e6e6e6', colorB: '#7aa2ff', opacity: 1, glow: 0, rough: 0, boilFps: 0, roughSeed: 1,
 });
 
 /** Bảng đặc trưng trong `Derived` + offset (giây; dương = âm thanh trễ so với dự án, như audioOffsetMs). */
@@ -424,6 +426,7 @@ export function styledPrims(p: SpectrumProps, W: number, H: number, audio: Deriv
 export const spectrumRenderer: WidgetRenderer<SpectrumProps> = {
   type: 'AUDIO_SPECTRUM',
   layout({ derived }: LayoutCtx, spec: WidgetSpec<SpectrumProps>, t: number) {
-    return styledPrims({ ...DEFAULT_SPECTRUM, ...spec.properties }, spec.layout.width, spec.layout.height, derived.audio, t, derived.images);
+    const p = { ...DEFAULT_SPECTRUM, ...spec.properties }, out = styledPrims(p, spec.layout.width, spec.layout.height, derived.audio, t, derived.images);
+    return p.style === 'LINE' || p.style === 'OSCILLOSCOPE' ? applyRough(out, roughAt(p, t, spec.id), (q) => q.kind === 'path') : out;
   },
 };

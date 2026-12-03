@@ -5,7 +5,7 @@ section: "14. Việc cần làm theo mốc (từ thiết kế này)"
 path: "14. Việc cần làm theo mốc (từ thiết kế này)"
 chunk: 14-viec-can-lam-theo-moc-tu-thiet-ke-nay.md
 source_lines: 510-517
-source_sha1: 3fe962c2a5
+source_sha1: 86bb4726f2
 ids: []
 ---
 ## 14. Việc cần làm theo mốc (từ thiết kế này)

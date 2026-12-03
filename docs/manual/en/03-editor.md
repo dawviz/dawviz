@@ -178,6 +178,15 @@ For every shape: **Bars** (8 to 256) and **Colour**. In Advanced there is also:
 
 To get a shape at some other angle you can also drag the rotate handle of the whole widget; **Angle** here turns the line without turning the frame.
 
+## Hand-drawn
+
+**Piano Roll**, **Shape**, **Spectrum** (the **Line** and **Oscilloscope** styles) and **Panel frame** have a **Hand-drawn** group in **Settings**, like [Sheet music](09-sheet-music.md):
+
+- **Hand-drawn wobble**: note boxes, shape outlines, the spectrum line and the panel frame wave slightly as if drawn by hand; 0 turns it off. Fill and outline wobble together.
+- In Advanced mode: **Wobble changes per second (0 = still)** (8 to 12 makes the drawing feel alive) and **Wobble seed** (change it for a different wobble).
+
+With the same seed the preview and the exported video look exactly the same.
+
 ## Vectorscope (0.15.0)
 
 The **Vectorscope** widget draws the **left/right stereo picture** of the sound: each sample is one point, so mono music shows as an upright line, sound only in the left ear leans to the left, only in the right ear leans to the right, and the wider the sound the more the picture spreads sideways. You need to load stereo audio in the Preview tab (a mono file gives the upright line). With no audio the widget draws nothing except the **Square frame** and **Crosshair** if you turn them on. The picture follows the project's **Audio offset** and always sits in a square in the middle of the widget.

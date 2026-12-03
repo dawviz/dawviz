@@ -37,8 +37,10 @@ export interface NotationProps {
   scrollAnchor: number;
   /** Số ô mỗi hàng (0 = tự dàn theo bề rộng) và số hàng mỗi trang (chỉ PAGES). */
   barsPerSystem: number; systemsPerPage: number;
-  /** Phông nhạc: chuẩn in (Bravura), viết tay (Petaluma), nét mảnh cổ (Gonville). */
-  musicFont: 'BRAVURA' | 'PETALUMA' | 'GONVILLE';
+  /** Phông nhạc: chuẩn in (Bravura), viết tay (Petaluma), nét mảnh cổ (Gonville), hoặc USER = phông SMuFL người dùng nạp vào tài nguyên phiên (T-94). */
+  musicFont: (typeof NOTATION_MUSIC_FONTS)[number];
+  /** Khi `musicFont` = USER: id tài nguyên phông (`sha256:<hex>`). Rỗng hoặc chưa nạp = vẽ bằng Bravura kèm cảnh báo. Trường tuỳ chọn (vắng = ''). */
+  musicFontAsset: string;
   measureNumbers: boolean; tempoMark: boolean;
   /** Cỡ số ô nhịp (1 = mặc định, nhỏ). */
   measureNumberSize: number;
@@ -87,7 +89,7 @@ export interface NotationProps {
 
 export const DEFAULT_NOTATION: Readonly<NotationProps> = Object.freeze({
   division: 16, triplets: true, simplify: 1, splitPitch: 60, voices: 2, keyMode: 'AUTO', keyFifths: 0, keyMinor: false,
-  layoutMode: 'PAGES', scrollSpeed: 'FOLLOW', scrollStretch: 1, staffView: 'BOTH', scrollAnchor: 0.3, barsPerSystem: 2, systemsPerPage: 1, musicFont: 'BRAVURA', measureNumbers: true, tempoMark: true, measureNumberSize: 1,
+  layoutMode: 'PAGES', scrollSpeed: 'FOLLOW', scrollStretch: 1, staffView: 'BOTH', scrollAnchor: 0.3, barsPerSystem: 2, systemsPerPage: 1, musicFont: 'BRAVURA', musicFontAsset: '', measureNumbers: true, tempoMark: true, measureNumberSize: 1,
   inkColor: '#e8ecf4', playedColor: '#8a93a8', inkColorLower: '', playedColorLower: '', activeColor: '#ffb347', colorMode: 'SOLID', upcomingOpacity: 1, playedOpacity: 0.7, staticOpacity: 1, opacity: 1,
   zoom: 1.35, zoomMode: 'PULSE', zoomMs: 350, glow: 0.6, glowSize: 2.5, glowMode: 'HALO',
   ring: false, ringColor: '', ringSize: 2.4, ringMs: 600, ringWidth: 1.2, ringAlpha: 0.8,
@@ -108,8 +110,11 @@ export function notationInkFor(background: string): Pick<NotationProps, 'inkColo
     : { inkColor: DEFAULT_NOTATION.inkColor, playedColor: DEFAULT_NOTATION.playedColor, auraColor: DEFAULT_NOTATION.auraColor };
 }
 
+/** Phông nhạc chọn được; bản cũ đọc USER thì về BRAVURA kèm cảnh báo (WARN_PRESET_VALUE). */
+export const NOTATION_MUSIC_FONTS = ['BRAVURA', 'PETALUMA', 'GONVILLE', 'USER'] as const;
+
 /** Thuộc tính ảnh hưởng bản dựng: đổi một trong số này thì phải engrave lại (khoá đệm). */
-export const NOTATION_ENGRAVE_KEYS = ['division', 'triplets', 'simplify', 'splitPitch', 'voices', 'keyMode', 'keyFifths', 'keyMinor', 'layoutMode', 'scrollSpeed', 'scrollStretch', 'barsPerSystem', 'systemsPerPage', 'musicFont', 'measureNumbers', 'measureNumberSize', 'tempoMark'] as const;
+export const NOTATION_ENGRAVE_KEYS = ['division', 'triplets', 'simplify', 'splitPitch', 'voices', 'keyMode', 'keyFifths', 'keyMinor', 'layoutMode', 'scrollSpeed', 'scrollStretch', 'barsPerSystem', 'systemsPerPage', 'musicFont', 'musicFontAsset', 'measureNumbers', 'measureNumberSize', 'tempoMark'] as const;
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 const smooth = (x: number) => { const k = clamp01(x); return k * k * (3 - 2 * k); };

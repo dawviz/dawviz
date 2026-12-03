@@ -24,7 +24,7 @@ import { OptionField } from './OptionField.tsx';
 import { optionHintKey } from '../lib/optionLayout.ts';
 import { NotationStatusContext } from '../lib/notation/useNotation.ts';
 import { useAssets } from '../lib/assetsRuntime.ts';
-import { IMAGE_ACCEPT } from '../lib/sessionAssets.ts';
+import { FONT_ACCEPT, IMAGE_ACCEPT } from '../lib/sessionAssets.ts';
 import { matchesQuery, queryTerms } from '../lib/settingsSearch.ts';
 import { useSettingsSearch } from './SettingsSearch.tsx';
 
@@ -132,6 +132,7 @@ export function WidgetSettings({ widget, advanced, disabled, reference, onProps,
       }
       case 'font': return <FontField key={f.path.join('.')} label={label} text={T(f.label)} value={String(v ?? '')} disabled={disabled} onChange={set(f)} testId={f.testId} reset={resetBtn(f)} />;
       case 'asset': return <AssetField key={f.path.join('.')} label={label} value={String(v ?? '')} disabled={disabled} onChange={set(f)} testId={f.testId} reset={resetBtn(f)} />;
+      case 'fontAsset': return <AssetField fonts key={f.path.join('.')} label={label} value={String(v ?? '')} disabled={disabled} onChange={set(f)} testId={f.testId} reset={resetBtn(f)} />;
       case 'text': return (
         <TextInput key={f.path.join('.')} label={T(f.label)} aria={label} value={String(v ?? '')} onCommit={set(f)} disabled={disabled}
           placeholder={f.text?.placeholder ? T(f.text.placeholder) : undefined} title={hint} max={f.text?.max ?? 200} names={names} multiline={f.text?.multiline}
@@ -200,7 +201,7 @@ function NotationStatus({ id }: { id: string }) {
   return (
     <div className="space-y-1 text-xs" data-testid="notation-status" role="status">
       {busy && <p className="text-muted">{i18n.t('web.ws.ntBusy')}</p>}
-      {err && <p className="text-danger">{i18n.t('web.ws.ntFailed', { message: err })}</p>}
+      {err && <p className="text-danger">{/^ERR_[A-Z_]+$/.test(err) ? i18n.t(`errors.${err}`) : i18n.t('web.ws.ntFailed', { message: err })}</p>}
       {lay && !busy && <p className="text-muted">{i18n.t('web.ws.ntPages', { pages: lay.pages.length, measures: lay.stats.measures, key })}</p>}
       {lay && lay.warnings.map((w) => <p key={w.code} className="text-warning">{i18n.t(`warn.${w.code}`, (w.details ?? {}) as Record<string, string | number>)}</p>)}
     </div>
@@ -380,17 +381,18 @@ function FontField({ label, text, value, disabled, onChange, testId, reset }: { 
   );
 }
 
-/** Ô chọn ảnh của phiên (T-21): danh sách ảnh/SVG đã nạp + nút chọn tệp mới. Tệp bị từ chối thì báo theo mã lỗi ngay dưới ô. */
-function AssetField({ label, value, disabled, onChange, testId, reset }: { label: string; value: string; disabled?: boolean; onChange(v: string): void; testId?: string; reset: React.ReactNode }) {
+/** Ô chọn ảnh của phiên (T-21): danh sách ảnh/SVG đã nạp + nút chọn tệp mới. Tệp bị từ chối thì báo theo mã lỗi ngay dưới ô.
+ *  `fonts`: chọn phông của phiên thay vì ảnh (phông nhạc SMuFL của Bản nhạc, T-94); phông có phải SMuFL không do Worker dựng kiểm và báo ở trạng thái. */
+function AssetField({ label, value, disabled, onChange, testId, reset, fonts }: { label: string; value: string; disabled?: boolean; onChange(v: string): void; testId?: string; reset: React.ReactNode; fonts?: boolean }) {
   const { i18n } = useI18n();
-  const assets = useAssets(), images = assets.list.filter((a) => a.kind === 'image' || a.kind === 'svg');
+  const assets = useAssets(), images = assets.list.filter((a) => (fonts ? a.kind === 'font' : a.kind === 'image' || a.kind === 'svg'));
   const input = useRef<HTMLInputElement>(null);
   const [err, setErr] = useState<string | null>(null), [busy, setBusy] = useState(false);
   const known = !value || images.some((a) => a.id === value);
   const pick = async (file: File | undefined) => {
     if (!file) return;
     setErr(null); setBusy(true);
-    try { const m = await assets.add(file); if (m.kind === 'font') setErr('ERR_ASSET_UNSUPPORTED'); else onChange(m.id); }
+    try { const m = await assets.add(file); if ((m.kind === 'font') !== !!fonts) setErr('ERR_ASSET_UNSUPPORTED'); else onChange(m.id); }
     catch (e) { setErr((e as { code?: string }).code ?? 'ERR_ASSET_DECODE'); }
     finally { setBusy(false); if (input.current) input.current.value = ''; }
   };
@@ -399,16 +401,16 @@ function AssetField({ label, value, disabled, onChange, testId, reset }: { label
       <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)_auto] items-center gap-2 text-xs text-muted">
         <span className="min-w-0 break-words leading-tight">{label}</span>
         <Select value={value} disabled={disabled} aria-label={label} onChange={(e) => onChange(e.target.value)} className="py-1 pl-2" wrapClassName="min-w-0" data-testid="ws-asset-select">
-          <option value="">{i18n.t('web.asset.none')}</option>
-          {!known && <option value={value}>{i18n.t('web.asset.missing')}</option>}
+          <option value="">{i18n.t(fonts ? 'web.asset.noneFont' : 'web.asset.none')}</option>
+          {!known && <option value={value}>{i18n.t(fonts ? 'web.asset.missingFont' : 'web.asset.missing')}</option>}
           {images.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
         </Select>
         {reset}
       </div>
-      <input ref={input} type="file" accept={IMAGE_ACCEPT} className="sr-only" tabIndex={-1} aria-label={i18n.t('web.asset.pick')} onChange={(e) => void pick(e.target.files?.[0])} data-testid="ws-asset-file" />
-      <button type="button" className="btn-ghost border border-control" disabled={disabled || busy} onClick={() => input.current?.click()} data-testid="ws-asset-pick">{busy ? i18n.t('web.asset.loading') : i18n.t('web.asset.pick')}</button>
+      <input ref={input} type="file" accept={fonts ? FONT_ACCEPT : IMAGE_ACCEPT} className="sr-only" tabIndex={-1} aria-label={i18n.t(fonts ? 'web.asset.pickFont' : 'web.asset.pick')} onChange={(e) => void pick(e.target.files?.[0])} data-testid="ws-asset-file" />
+      <button type="button" className="btn-ghost border border-control" disabled={disabled || busy} onClick={() => input.current?.click()} data-testid="ws-asset-pick">{busy ? i18n.t('web.asset.loading') : i18n.t(fonts ? 'web.asset.pickFont' : 'web.asset.pick')}</button>
       {err && <p role="alert" className="text-xs leading-snug text-danger" data-testid="ws-asset-error">{i18n.t(`errors.${err}`)}</p>}
-      {!known && <p className="text-xs leading-snug text-warning">{i18n.t('web.asset.missingHint')}</p>}
+      {!known && <p className="text-xs leading-snug text-warning">{i18n.t(fonts ? 'web.asset.missingFontHint' : 'web.asset.missingHint')}</p>}
     </div>
   );
 }

@@ -10,6 +10,7 @@ import { chordNameFor } from './naming.ts';
 import { noteGridRenderer } from './noteGrid.ts';
 import { stemsRenderer } from './stems.ts';
 import { poly, type Derived, type Primitive, type RectPrim, type WidgetRenderer } from './prims.ts';
+import { roughAt, roughPoints, type RoughProps } from './rough.ts';
 
 const ts = (styleId: string): TextRef => ({ styleId });
 const clamp01 = (v: number) => Math.min(1, Math.max(0, Number.isFinite(v) ? v : 0));
@@ -21,7 +22,7 @@ const outline = (x: number, y: number, w: number, h: number, color: string, widt
 
 // ───────────────────────────── thuộc tính ─────────────────────────────
 export interface PanelStat { label: string; value: string }
-export interface PanelProps {
+export interface PanelProps extends Partial<RoughProps> {
   /** Số thứ tự (chữ tự do, vd. "03") và tiêu đề của ô. Rỗng cả hai = không có dòng tiêu đề. */
   number: string; title: string; numberColor: string; titleStyle: TextRef;
   /** Khung quanh vùng nội dung (giữa tiêu đề và hàng số liệu). */
@@ -57,7 +58,7 @@ export type ChordResolution = 'BAR' | 'HALF' | 'BEAT' | 'CHANGE';
 export const CHORD_RESOLUTIONS: readonly ChordResolution[] = ['BAR', 'HALF', 'BEAT', 'CHANGE'];
 export const DEFAULT_PANEL: Readonly<PanelProps> = Object.freeze({
   number: '01', title: 'PANEL', numberColor: '#ff3d8b', titleStyle: { styleId: 'label', weight: 700, tracking: 120, color: '#222222', size: 13 },
-  frame: true, frameColor: '#d8c6d1', frameWidth: 1, fillColor: '', fillAlpha: 1,
+  frame: true, frameColor: '#d8c6d1', frameWidth: 1, fillColor: '', fillAlpha: 1, rough: 0, boilFps: 0, roughSeed: 1,
   stats: [{ label: 'BAR', value: '{bar}.{beat}' }, { label: 'TEMPO', value: '{bpm:0.0}' }, { label: '', value: '' }, { label: '', value: '' }, { label: '', value: '' }, { label: '', value: '' }],
   labelStyle: ts('label'), valueStyle: ts('body'),
 });
@@ -89,8 +90,12 @@ export const panelRenderer: WidgetRenderer<PanelProps> = {
     const stats = (p.stats ?? []).slice(0, MAX_PANEL_STATS).filter((s) => s.label || s.value);
     const statsH = stats.length ? lst.size * 1.5 + vst.size * 1.3 : 0, bottom = H - statsH - (stats.length ? lst.size * 0.8 : 0);
     if (p.frame && bottom - top > 2) {
-      if (p.fillColor) out.push(rect(0, top, W, bottom - top, p.fillColor, p.fillAlpha));
-      if (p.frameWidth > 0) { const hw = p.frameWidth / 2; out.push(outline(hw, top + hw, W - p.frameWidth, bottom - top - p.frameWidth, p.frameColor, p.frameWidth)); }
+      const rk = roughAt(p, t, spec.id); // nét tay (T-94): nền và khung rung theo cùng một nhiễu
+      if (p.fillColor) out.push({ ...rect(0, top, W, bottom - top, p.fillColor, p.fillAlpha), ...(rk ? { rough: rk } : {}) });
+      if (p.frameWidth > 0) {
+        const hw = p.frameWidth / 2, o = outline(hw, top + hw, W - p.frameWidth, bottom - top - p.frameWidth, p.frameColor, p.frameWidth);
+        out.push(rk ? { ...o, pts: roughPoints(o.pts, true, rk), join: 'round' } : o);
+      }
     }
     if (stats.length) {
       const G = globalValues({ ast, derived, tracks }, t), cw = W / stats.length, y0 = H - statsH;

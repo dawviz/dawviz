@@ -4,6 +4,7 @@
 import type { LayoutCtx, PolyPrim, Primitive, WidgetRenderer } from './prims.ts';
 import type { WidgetSpec } from './scene.ts';
 import type { TextGradient } from './typography.ts';
+import { applyRough, roughAt, type RoughProps } from './rough.ts';
 
 export const SHAPE_KINDS = ['RECT', 'ELLIPSE', 'POLYGON', 'STAR', 'LINE', 'PATH'] as const;
 export type ShapeKind = typeof SHAPE_KINDS[number];
@@ -12,7 +13,7 @@ export const STROKE_CAPS = ['butt', 'round', 'square'] as const;
 export const STROKE_JOINS = ['miter', 'round', 'bevel'] as const;
 /** Một đường của PATH: điểm neo kèm tay nắm, toạ độ chuẩn hoá 0..1 theo khung widget: [x, y, inX, inY, outX, outY]… (tay nắm tuyệt đối). */
 export interface ShapePath { d: number[]; closed: boolean }
-export interface ShapeProps {
+export interface ShapeProps extends Partial<RoughProps> {
   kind: ShapeKind;
   /** RECT: bo góc (pt). POLYGON/STAR: số cạnh/cánh (3–24); STAR: bán kính trong / ngoài. */
   radius: number; sides: number; innerRatio: number;
@@ -32,7 +33,7 @@ export const DEFAULT_SHAPE: Readonly<ShapeProps> = Object.freeze({
   kind: 'ELLIPSE', radius: 12, sides: 6, innerRatio: 0.45, paths: [],
   fill: { color: '#4f7cff', gradient: null }, stroke: { width: 0, color: '#ffffff', cap: 'round', join: 'round', dash: [] },
   trim: { start: 0, end: 1, offset: 0 }, glow: 0, glowColor: '', glowRadius: 24,
-  repeat: 'NONE', cols: 3, rows: 3, count: 8, falloff: 1,
+  repeat: 'NONE', cols: 3, rows: 3, count: 8, falloff: 1, rough: 0, boilFps: 0, roughSeed: 1,
 } as ShapeProps);
 
 type Contour = { pts: number[]; closed: boolean };
@@ -137,5 +138,5 @@ export function shapePrims(p: ShapeProps, W0: number, H0: number): Primitive[] {
 
 export const shapeRenderer: WidgetRenderer<ShapeProps> = {
   type: 'SHAPE',
-  layout(_ctx: LayoutCtx, spec: WidgetSpec<ShapeProps>) { return shapePrims(spec.properties, spec.layout.width, spec.layout.height); },
+  layout(_ctx: LayoutCtx, spec: WidgetSpec<ShapeProps>, t: number) { return applyRough(shapePrims(spec.properties, spec.layout.width, spec.layout.height), roughAt(spec.properties, t, spec.id)); },
 };

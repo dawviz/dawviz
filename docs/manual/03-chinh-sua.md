@@ -176,6 +176,15 @@ Chung cho mọi hình: **Số cột** (8 đến 256), **Màu**. Ở Nâng cao c�
 
 Muốn một hình khác góc, kéo tay nắm xoay cả widget cũng được; **Góc** ở đây xoay đường mà không xoay khung.
 
+## Nét tay
+
+**Piano Roll**, **Hình**, **Phổ tần** (kiểu **Đường** và **Dao động ký**) và **Khung ô** có nhóm **Nét tay** ở **Thiết lập**, giống [Bản nhạc](09-ban-nhac.md):
+
+- **Nét run tay**: khung nốt, đường viền của hình, đường phổ và khung ô lượn nhẹ như vẽ tay; 0 là tắt. Nền và viền rung cùng nhau.
+- Ở Nâng cao: **Số lần nét đổi mỗi giây** (0 là đứng yên; 8 đến 12 cho cảm giác hình vẽ đang "sống") và **Hạt giống nét run** (đổi để có kiểu run khác).
+
+Cùng hạt giống thì Xem trước và video xuất giống hệt nhau.
+
 ## Vectorscope (0.15.0)
 
 Widget **Vectorscope** vẽ hình **lập thể trái/phải** của âm thanh: mỗi mẫu là một điểm, nên nhạc mono hiện thành một đường thẳng đứng, tiếng chỉ ở tai trái nghiêng về trái, chỉ ở tai phải nghiêng về phải, và tiếng càng rộng thì hình càng toả ra hai bên. Cần nạp âm thanh stereo ở thẻ Xem trước (tệp mono cho đường thẳng đứng). Chưa có âm thanh thì widget không vẽ gì ngoài **Khung vuông** và **Trục chữ thập** nếu bạn bật. Hình đi theo **Offset âm thanh** của dự án và luôn nằm trong khung vuông ở giữa widget.
