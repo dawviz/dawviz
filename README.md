@@ -1,4 +1,4 @@
-**English** | [Tiếng Việt](README.vi.md)
+**English** | [Tiếng Việt](https://github.com/dawviz/dawviz/blob/main/README.vi.md)
 
 <div align="center">
   <picture>
