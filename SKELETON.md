@@ -126,7 +126,8 @@ dawviz/
 │     │  │  │  ├─ notationWorker.ts
 │     │  │  │  ├─ recordingContext.ts
 │     │  │  │  ├─ sceneNotation.ts
-│     │  │  │  └─ useNotation.ts
+│     │  │  │  ├─ useNotation.ts
+│     │  │  │  └─ userFont.ts
 │     │  │  ├─ a11y.ts
 │     │  │  ├─ agentApi.test.ts
 │     │  │  ├─ agentApi.ts
@@ -221,6 +222,7 @@ dawviz/
 │     │  │  ├─ masterClock.ts
 │     │  │  ├─ menuPlacement.test.ts
 │     │  │  ├─ notation.test.ts
+│     │  │  ├─ notationFont.test.ts
 │     │  │  ├─ noteTransitionEdit.test.ts
 │     │  │  ├─ noteTransitionEdit.ts
 │     │  │  ├─ numberInput.test.ts
@@ -331,6 +333,7 @@ dawviz/
 │     │  │  ├─ psd.worker.ts
 │     │  │  └─ spectrum.worker.ts
 │     │  ├─ App.tsx
+│     │  ├─ fontkit.d.ts
 │     │  ├─ index.css
 │     │  └─ main.tsx
 │     ├─ test/
@@ -474,6 +477,7 @@ dawviz/
 │  │  │  ├─ placeholders.ts
 │  │  │  ├─ prims.ts
 │  │  │  ├─ render.ts
+│  │  │  ├─ rough.ts
 │  │  │  ├─ scene.ts
 │  │  │  ├─ shape.ts
 │  │  │  ├─ snap.ts
@@ -532,6 +536,7 @@ dawviz/
 │  │  │  ├─ presets.test.ts
 │  │  │  ├─ render-core.test.ts
 │  │  │  ├─ rotate.test.ts
+│  │  │  ├─ rough.test.ts
 │  │  │  ├─ scene.test.ts
 │  │  │  ├─ shape.test.ts
 │  │  │  ├─ snap.test.ts
@@ -634,6 +639,10 @@ dawviz/
 │  ├─ references/
 │  │  ├─ fetch.sh
 │  │  └─ shot.mjs
+│  ├─ third-party-licenses/
+│  │  ├─ brotli.txt
+│  │  ├─ dfa.txt
+│  │  └─ README.md
 │  ├─ bundle.mjs
 │  ├─ check-i18n.mjs
 │  ├─ gen-builtin-schemas.mjs
@@ -1463,6 +1472,7 @@ re-export * from './notation/quantize.ts'
 re-export * from './notation/spelling.ts'
 re-export * from './notation/widget.ts'
 re-export { roughPathData, roughGlyph, hashSigned } from './notation/draw.ts'
+re-export * from './rough.ts'
 re-export { ExprError, FRAME_BUDGET, LIMITS as EXPR_LIMITS, BUILTIN_NAMES as EXPR_FUNCTIONS, type ExprErrorCode, type Budget } from '@dawviz/expr'
 re-export { lex as exprLex, SIGNATURES as EXPR_SIGNATURES, CONST_NAMES as EXPR_CONSTS, type LexSpan as ExprLexSpan, type LexKind as ExprLexKind } from '@dawviz/expr'
 re-export * from './comp.ts'
@@ -1711,6 +1721,7 @@ Widget Bản nhạc (REQ-WIDGET-09, D-63): vẽ NotationLayout đã dựng sẵn
 interface NotationProps
 const DEFAULT_NOTATION
 function notationInkFor(background: string): Pick<NotationProps, 'inkColor' | 'playedColor' | 'auraColor'>   // Màu mực hợp với nền khung: nền sáng (độ sáng tương đối > 0,5) dùng mực tối, nền tối dùng mực sáng. Dùng khi t…
+const NOTATION_MUSIC_FONTS   // Phông nhạc chọn được; bản cũ đọc USER thì về BRAVURA kèm cảnh báo (WARN_PRESET_VALUE).
 const NOTATION_ENGRAVE_KEYS   // Thuộc tính ảnh hưởng bản dựng: đổi một trong số này thì phải engrave lại (khoá đệm).
 function zoomAt(p: Pick<NotationProps, 'zoom' | 'zoomMode' | 'zoomMs'>, head: boolean, on: number, off: number, t: number): number   // Hệ số phóng to của một chủ tại t (1 = bình thường).
 const RING_HEAD_RADIUS   // Bán kính đầu nốt (đơn vị trang của engraver: khoảng cách hai dòng kẻ = 10, đầu nốt rộng ~12): gốc để nhân với…
@@ -1963,6 +1974,21 @@ function clipReveal(c: RenderCtx, r: WidgetReveal, W: number, H: number): void  
 function drawPrimitives(g: RenderCtx, prims: Primitive[], env0: DrawEnv = { scale: 1, rotation: 0 }): void   // Chỉ vẽ, không tính nghiệp vụ. Mọi trạng thái ctx bị đổi (alpha, shadow) được trả về mặc định sau mỗi hình.
 ```
 
+#### `packages/render-core/src/rough.ts`
+
+Nét tay tất định cho widget ngoài Bản nhạc (REQ-GRAPHICS-20, T-94): Piano Roll (khung nốt), Hình, Phổ tần dạng đường, Khung ô.
+
+```text
+interface Rough   // Thông số rung của một phần tử: amp = độ rung (0–6), step = bước boil, id = băm của widget + chỉ số phần tử.
+interface RoughProps   // Ba thuộc tính tuỳ chọn chung (vắng = tắt): độ rung 0–6, số lần đổi nét mỗi giây 0–24 (0 = rung cố định), hạt …
+const ROUGH_DEFAULTS
+function roughAt(p: Partial<RoughProps>, t: number, key = ''): Rough | undefined   // Rung tại t của widget (vắng/0 = tắt). `key` thường là id widget.
+const roughItem = (r: Rough, k: number) =>   // Bản rung riêng cho phần tử thứ k của widget (mỗi nốt, mỗi đường một nét khác nhau).
+function roughPoints(pts: readonly number[], closed: boolean, r: Rough): number[]   // Làm rung một đường gấp khúc [x0, y0, x1, y1, …]: chia đoạn dài thành bước ≤ 8 pt rồi dời mỗi điểm theo nhiễu …
+function rectPoints(x: number, y: number, w: number, h: number, radius: number): number[]   // Đường bao (đa giác) của hộp bo góc; góc bo xấp xỉ bằng 4 đoạn.
+function applyRough(prims: Primitive[], r: Rough | undefined, only: (p: Primitive) => boolean = () => true): Primitive[]   // Áp nét tay lên danh sách primitive (toạ độ widget, lúc layout): đa giác và đường PathPrim (chỉ đoạn thẳng) đư…
+```
+
 #### `packages/render-core/src/scene.ts`
 
 T-05: SceneDocument (= Preset, SRS REQ-STORAGE-02) + kiểm/sửa lược đồ. Dữ liệu thuần, không DOM.
@@ -2069,7 +2095,7 @@ const SPRITE_FITS   // Cách đặt ảnh sprite vào thân cột: kéo giãn c�
 type SpriteFit
 const DEFAULT_SPECTRUM_PATH   // Đường nền mặc định của hình PATH: một đường cong chữ S qua khung (toạ độ 0..1 theo khung widget, như lớp Hình…
 type FreqScale   // Thang tần số của trục cột.
-interface SpectrumProps
+interface SpectrumProps   // Nét tay (T-94): `rough`/`boilFps`/`roughSeed` tuỳ chọn, chỉ áp cho kiểu Đường và Dao động ký.
 const DEFAULT_SPECTRUM
 interface DerivedAudio   // Bảng đặc trưng trong `Derived` + offset (giây; dương = âm thanh trễ so với dự án, như audioOffsetMs).
 function smoothedBands(ft: AudioFeatures, f: number, attackMs: number, releaseMs: number): Float64Array   // Giá trị mượt (0..255, kiểu số thực) của mọi dải tại khung `f`: bám lên theo attack, xuống theo release; đọc n…
@@ -4061,7 +4087,8 @@ re-export { notationKey, type NotationNote, type NotationEngraveProps, type Nota
 function tickToSecFn(tempoMap: readonly TempoPoint[], ppq = 960): (tick: number) => number   // Giây của một tick theo tempoMap (đoạn tempo hằng, như parser).
 const OFFGRID_RATIO   // Ngưỡng cảnh báo: dưới 30% nốt đúng lưới = có lẽ chơi tự do không theo nhịp (cần bản nhạc có tempo map).
 const KEY_CONFIDENCE_MIN
-function buildNotation(req: NotationRequest): NotationLayout
+interface UserMusicFont   // Phông SMuFL người dùng đã đọc và đăng ký trong Worker (userFont.ts): họ phông và số glyph phải lấy từ Bravura.
+function buildNotation(req: NotationRequest, user?: UserMusicFont): NotationLayout   // `user`: phông người dùng (chỉ dùng khi `props.musicFont` = USER). USER mà không có phông (tài nguyên chưa nạp…
 ```
 
 #### `apps/web/src/lib/notation/engrave.ts`
@@ -4097,7 +4124,8 @@ Khoá đệm và kiểu yêu cầu dựng bản nhạc: module NHẸ (không imp
 ```text
 interface NotationNote
 type NotationEngraveProps
-interface NotationRequest
+interface NotationRequest   // `font`: byte của phông SMuFL người dùng (khi `props.musicFont` = USER và tài nguyên đã nạp); Worker đọc một l…
+function notationFontId(p: Pick<NotationProps, 'musicFont' | 'musicFontAsset'>, ids: ReadonlySet<string> | undefined): string   // Id phông người dùng sẽ gửi cho Worker (T-94): chỉ khi widget chọn USER và tài nguyên đã có trong phiên; '' = …
 function notationKey(projectKey: string, trackIdx: readonly number[], props: NotationProps): string   // Khoá đệm của một bản dựng: thuộc tính ảnh hưởng bản dựng + tập track + định danh dự án.
 ```
 
@@ -4187,10 +4215,12 @@ Yêu cầu dựng bản nhạc cho mọi widget Bản nhạc của một scene (
 ```text
 function notationRequestFor(w: WidgetSpec<NotationProps>, ast: UnifiedProjectAST, index: TimelineIndex):    // Yêu cầu dựng cho một widget (thuần: test được).
 interface NotationJob
-function notationJobs(flat: SceneDocument, ast: UnifiedProjectAST, index: TimelineIndex, projectId: string): NotationJob[]   // Việc dựng của mọi widget Bản nhạc trong scene `flat` (đã trải precomp). Khoá = (dự án + tempo, tập track, thu…
+interface NotationFonts   // Phông người dùng của phiên (T-94): id tài nguyên phông đã nạp và cách lấy byte (gửi cho Worker khi widget chọ…
+function notationJobs(flat: SceneDocument, ast: UnifiedProjectAST, index: TimelineIndex, projectId: string, fontIds?: ReadonlySet<string>): NotationJob[]   // Việc dựng của mọi widget Bản nhạc trong scene `flat` (đã trải precomp). Khoá = (dự án + tempo, tập track, thu…
 const sceneHasNotation = (scene: SceneDocument) =>   // Scene (kể cả precomp) có widget Bản nhạc đang hiện không: có thì ảnh xem trước cần bản dựng mới thấy bản nhạc.
 type NotationGetter   // Hàm lấy bản dựng theo khoá (notationClient.get: Worker, bộ đệm theo khoá). Tiêm vào để test.
-async function loadSceneNotation(scene: SceneDocument, ast: UnifiedProjectAST, index: TimelineIndex, projectId: string, get: NotationGetter): Promise<Map<string, NotationLayout>>   // Dựng (hoặc lấy từ bộ đệm của getter) bản nhạc cho mọi widget Bản nhạc của scene; widget dựng lỗi thì bỏ qua (…
+const runNotationJob = (j: NotationJob, get: NotationGetter, fonts?: NotationFonts) =>   // Gửi một việc cho getter, kèm byte phông người dùng nếu việc cần (T-94).
+async function loadSceneNotation(scene: SceneDocument, ast: UnifiedProjectAST, index: TimelineIndex, projectId: string, get: NotationGetter, fonts?: NotationFonts): Promise<Map<string, NotationLayout>>   // Dựng (hoặc lấy từ bộ đệm của getter) bản nhạc cho mọi widget Bản nhạc của scene; widget dựng lỗi thì bỏ qua (…
 ```
 
 #### `apps/web/src/lib/notation/useNotation.ts`
@@ -4198,10 +4228,27 @@ async function loadSceneNotation(scene: SceneDocument, ast: UnifiedProjectAST, i
 Hook dựng bản nhạc cho mọi widget Bản nhạc của scene (D-63). Dựng lại chỉ khi đổi thứ ảnh hưởng bản dựng
 
 ```text
-re-export { notationRequestFor } from './sceneNotation.ts'
+re-export { notationRequestFor, type NotationFonts } from './sceneNotation.ts'
 interface NotationState
 const NotationStatusContext   // Trạng thái dựng cho mục Thiết lập của widget Bản nhạc (đang viết, lỗi, số trang, cảnh báo).
-function useNotation(scene: SceneDocument, ast: UnifiedProjectAST | null, index: TimelineIndex | null, projectId: string): NotationState
+function useNotation(scene: SceneDocument, ast: UnifiedProjectAST | null, index: TimelineIndex | null, projectId: string, fonts?: NotationFonts): NotationState
+```
+
+#### `apps/web/src/lib/notation/userFont.ts`
+
+Phông SMuFL của người dùng cho widget Bản nhạc (T-94, SPIKE-4 §8): đọc đường viền glyph từ tệp phông trong tài nguyên phiên (T-21)
+
+```text
+type UserFontErrorCode
+class UserFontError extends Error
+  constructor(code: UserFontErrorCode, message: string, details?: Record<string, unknown>)
+const SMUFL_REQUIRED   // Glyph SMuFL tối thiểu để vẽ một bản nhạc: đầu nốt đen/trắng/tròn, khoá Sol/Fa, lặng đen, thăng, giáng, cờ móc…
+const smuflCodepoints = () =>   // Mã glyph nhạc mà engraver có thể vẽ: đúng tập con của Bravura trong bảng sinh sẵn.
+const userFontFamily = (assetId: string) =>   // Họ phông nội bộ của một tài nguyên (`sha256:<hex>` → `User-<16 hex>`).
+interface FontkitLike   // Phần của fontkit mà hàm cần (tiêm vào để test không phụ thuộc cách nạp).
+interface UserFontResult
+function readUserFont(fk: FontkitLike, assetId: string, bytes: Uint8Array): UserFontResult   // Đọc tệp phông và đổi sang bảng glyph (nghìn em, y xuống dưới, như scripts/gen-notation-fonts.mjs). Ném UserFo…
+function registerUserFont(r: UserFontResult): void   // Đăng ký phông vào bảng glyph (engraver đo và vẽ bằng bảng này). Gọi lại với cùng họ thì ghi đè.
 ```
 
 #### `apps/web/src/lib/noteTransitionEdit.ts`
@@ -4613,7 +4660,7 @@ async function acceptAsset(list: readonly AssetMeta[], name: string, bytes: Uint
 function checkImageSize(name: string, w: number, h: number): void   // Cạnh ảnh sau giải mã: quá 8192 px thì từ chối.
 const packAssetName = (m: Pick<AssetMeta, 'id' | 'name'>) =>   // Tên tệp tài nguyên trong Project Pack: `asset-<16 hex đầu>-<tên gốc an toàn>`; đọc lại bằng parsePackAssetNam…
 const parsePackAssetName = (n: string) =>
-function referencedAssets(scene: WidgetsLike): string[]   // Ảnh mà scene dùng (widget Ảnh, sprite cột Phổ tần), kể cả ảnh trong precomp (D-69).
+function referencedAssets(scene: WidgetsLike): string[]   // Tài nguyên mà scene dùng, kể cả trong precomp (D-69): ảnh của widget Ảnh, sprite cột Phổ tần (T-53) và phông …
 function missingAssets(scene: WidgetsLike, have: ReadonlySet<string>): string[]
 function missingFonts(scene: SceneDocument, sessionFamilies: Iterable<string>): string[]   // Họ phông mà scene dùng (kể cả trong precomp) nhưng chưa nạp vào phiên: không phải phông đóng gói và không có …
 ```
@@ -4780,7 +4827,7 @@ const THUMB_ASPECT   // Mọi ảnh thu nhỏ cùng một hình chữ nhật 16:
 function playheadCenter(scene: SceneDocument): Pt   // Tâm cắt (đơn vị thiết kế) = vạch phát của Piano Roll đầu tiên; không có Piano Roll thì giữa khung.
 function styleThumbnail(styleId: string, scene: SceneDocument, ast: UnifiedProjectAST, pkey: string, width: number, notation?: ReadonlyMap<string, NotationLayout>): string | undefined   // Ảnh thu nhỏ một phong cách (đồng bộ, có bộ đệm). `notation` = bản dựng của các widget Bản nhạc (theo id widge…
 const cachedNotationThumbnail = (styleId: string, pkey: string, width: number) =>   // Ảnh có bản nhạc đã có trong bộ đệm chưa (không dựng).
-async function styleThumbnailWithNotation(styleId: string, scene: SceneDocument, ast: UnifiedProjectAST, pkey: string, width: number, get: NotationGetter, projectId = pkey): Promise<string | undefined>   // Ảnh thu nhỏ có cả bản nhạc (bất đồng bộ). Scene không có widget Bản nhạc thì như styleThumbnail. Có thì dựng …
+async function styleThumbnailWithNotation(styleId: string, scene: SceneDocument, ast: UnifiedProjectAST, pkey: string, width: number, get: NotationGetter, projectId = pkey, fonts?: NotationFonts): Promise<string | undefined>   // Ảnh thu nhỏ có cả bản nhạc (bất đồng bộ). Scene không có widget Bản nhạc thì như styleThumbnail. Có thì dựng …
 ```
 
 #### `apps/web/src/lib/timeFormat.ts`
@@ -5233,6 +5280,7 @@ type SpectrumOut
 - `apps/web/src/lib/masterClock.test.ts`
 - `apps/web/src/lib/menuPlacement.test.ts`
 - `apps/web/src/lib/notation.test.ts`
+- `apps/web/src/lib/notationFont.test.ts`
 - `apps/web/src/lib/noteTransitionEdit.test.ts`
 - `apps/web/src/lib/numberInput.test.ts`
 - `apps/web/src/lib/optionLayout.test.ts`
@@ -5331,6 +5379,7 @@ type SpectrumOut
 - `packages/render-core/test/presets.test.ts`
 - `packages/render-core/test/render-core.test.ts`
 - `packages/render-core/test/rotate.test.ts`
+- `packages/render-core/test/rough.test.ts`
 - `packages/render-core/test/scene.test.ts`
 - `packages/render-core/test/shape.test.ts`
 - `packages/render-core/test/snap.test.ts`
@@ -5357,4 +5406,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2475 ký hiệu công khai -->
+<!-- 11 thư mục src, 2499 ký hiệu công khai -->
