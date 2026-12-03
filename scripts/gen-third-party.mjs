@@ -40,8 +40,11 @@ const missing = [];
     const key = `${name}@${pkg.version}`;
     if (seen.has(key)) continue;
     const files = fs.readdirSync(dir).filter((f) => /^(licen[cs]e|copying|notice)(\.(md|txt))?$/i.test(f)).sort();
-    if (!files.some((f) => !/^notice/i.test(f))) missing.push(key);
-    seen.set(key, { name, version: pkg.version, license: pkg.license ?? '?', homepage: pkg.homepage ?? pkg.repository?.url ?? pkg.repository ?? '', texts: files.map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8').trim()]) });
+    const texts = files.map((f) => [f, fs.readFileSync(path.join(dir, f), 'utf8').trim()]);
+    // Gói không kèm tệp giấy phép (vd. brotli, dfa của fontkit, D-85): dùng văn bản thay thế ở scripts/third-party-licenses/<tên>.txt nếu có.
+    const alt = path.join(root, 'scripts/third-party-licenses', `${name.replace('/', '__')}.txt`);
+    if (!files.some((f) => !/^notice/i.test(f))) { if (fs.existsSync(alt)) texts.push([`LICENSE (${pkg.license ?? '?'}, from package.json; text in scripts/third-party-licenses)`, fs.readFileSync(alt, 'utf8').trim()]); else missing.push(key); }
+    seen.set(key, { name, version: pkg.version, license: pkg.license ?? '?', homepage: pkg.homepage ?? pkg.repository?.url ?? pkg.repository ?? '', texts });
     walk(pkg.dependencies, dir);
   }
 })(JSON.parse(fs.readFileSync(path.join(web, 'package.json'), 'utf8')).dependencies, web);

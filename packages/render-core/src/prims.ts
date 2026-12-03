@@ -11,6 +11,7 @@ import type { BackgroundImage } from './background.ts';
 import type { RichText, TextStyleSet } from './typography.ts';
 import type { NoteNaming } from './naming.ts';
 import type { NotationItem, NotationLayout, PathData } from './notation/types.ts';
+import type { Rough } from './rough.ts';
 
 /** Dữ liệu dẫn xuất: tính một lần ngoài vòng vẽ (Technical Design §4). */
 export interface Derived {
@@ -50,6 +51,8 @@ export interface RectPrim {
   stroke: string; strokeWidth: number; // strokeWidth 0 = không viền
   /** Độ, theo chiều kim đồng hồ quanh TÂM hình chữ nhật (x, y, w, h vẫn là hộp chưa xoay). Vắng/0 = không xoay. */
   rotation?: number;
+  /** Nét tay (REQ-GRAPHICS-20, T-94): bước vẽ rung đường bao (tô và viền theo cùng đường). Vắng = hộp thẳng. */
+  rough?: Rough;
 }
 /** Chữ một dòng. `y` là đường baseline; `x` là điểm neo theo `align`. */
 export interface TextPrim {

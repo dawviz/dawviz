@@ -308,7 +308,10 @@ export function App() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const hud = useMemo(() => (renderAst && index ? buildSceneHud(scene, renderAst, index) : undefined), [renderAst, index, chordSig]);
   // Bản nhạc (D-63): dựng trong Worker, theo widget; đổi màu/phóng to không dựng lại.
-  const notation = useNotation(flat, renderAst, index, loaded ? projectKey(loaded.name, loaded.ast) : '');
+  // Phông SMuFL người dùng cho Bản nhạc (T-94): Worker dựng nhận byte phông của tài nguyên phiên
+  const notationFonts = useMemo(() => ({ ids: new Set(assets.filter((a) => a.meta.kind === 'font').map((a) => a.meta.id)),
+    bytes: async (id: string) => { const a = assets.find((x) => x.meta.id === id); return new Uint8Array(a ? await a.file.arrayBuffer() : new ArrayBuffer(0)); } }), [assets]);
+  const notation = useNotation(flat, renderAst, index, loaded ? projectKey(loaded.name, loaded.ast) : '', notationFonts);
   const derived: Derived | null = useMemo(() => (index ? { index, brightness, hud, fontsReady: fonts === 'ready', onExprIssue, ...(notation.layouts.size ? { notation: notation.layouts } : {}), ...(features ? { audio: { features, offsetSec: offsetMs / 1000 } } : {}), ...(bgBitmap ? { background: { image: bgBitmap, width: bgBitmap.width, height: bgBitmap.height } } : {}), ...(images.size ? { images } : {}), ...(fontSet ? { fonts: fontSet } : {}) } : null), [index, brightness, hud, fonts, features, offsetMs, bgBitmap, notation.layouts, images, fontSet, onExprIssue]);
 
   // Preset của người dùng (cột Video styles): lưu theo trình duyệt. `activeUser` = ô đang áp khi scene đã bị chỉnh nên không còn khớp từng chữ.
@@ -343,12 +346,12 @@ export function App() {
     const scenes: [string, SceneDocument][] = [...VIDEO_STYLES.map((id): [string, SceneDocument] => [id, sceneForStyle(id, { base: videoStyleBase(id), tracks: {} }, { enabled: videoStyleKeyboard(id) })]), ...userPresets.map((u): [string, SceneDocument] => [u.id, u.scene])];
     for (const [id, sc] of scenes) {
       if (!sceneHasNotation(sc)) continue;
-      void styleThumbnailWithNotation(id, sc, loaded.ast, pkey, 240, notationClient.get).then((url) => {
+      void styleThumbnailWithNotation(id, sc, loaded.ast, pkey, 240, notationClient.get, pkey, notationFonts).then((url) => {
         if (live && url) setScoreThumbs((s) => (s.pkey === pkey && s.urls[id] === url ? s : { pkey, urls: { ...(s.pkey === pkey ? s.urls : {}), [id]: url } }));
       });
     }
     return () => { live = false; };
-  }, [loaded, pkey, fonts, userPresets]);
+  }, [loaded, pkey, fonts, userPresets, notationFonts]);
   const allThumbs = useMemo(() => (scoreThumbs.pkey === pkey ? { ...thumbs, ...scoreThumbs.urls } : thumbs), [thumbs, scoreThumbs, pkey]);
 
   // T-02: chọn tệp mới khi tệp cũ đang parse -> chỉ kết quả của lần chọn mới nhất được áp dụng; busy chỉ tắt khi lần mới nhất xong.

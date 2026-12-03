@@ -22,7 +22,7 @@ Besides the Piano roll and the text widgets, the Editor has twelve widgets that 
 
 These two, with the Note grid, build an analysis board. A ready example: the `analysis-dashboard-16x9` preset.
 
-**Panel frame.** In **Settings**: **Number**, **Title**, **Number colour**; turn on the tick box in the **Frame** group title, then set **Frame colour**, **Frame width**, **Fill colour** and **Fill opacity**. The bottom row has up to six columns (**Column 1** to **Column 6**), each with a **Label** and a **Value**; **Value** accepts [placeholders](08-placeholders.md), for example `{bpm}`. A column with both boxes empty is not shown.
+**Panel frame.** In **Settings**: **Number**, **Title**, **Number colour**; turn on the tick box in the **Frame** group title, then set **Frame colour**, **Frame width**, **Fill colour** and **Fill opacity**. The bottom row has up to six columns (**Column 1** to **Column 6**), each with a **Label** and a **Value**; **Value** accepts [placeholders](08-placeholders.md), for example `{bpm}`. A column with both boxes empty is not shown. The **Hand-drawn** group makes the frame and fill wave slightly as if drawn by hand (see [Hand-drawn](03-editor.md#hand-drawn)).
 
 **Chord degrees.** The key comes from the tonic you set in the Editor; if none is set, the widget finds the key in **Look-back window (s)**. Settings:
 

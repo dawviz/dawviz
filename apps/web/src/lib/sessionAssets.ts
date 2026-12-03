@@ -118,13 +118,15 @@ export const parsePackAssetName = (n: string): { short: string; name: string } |
 
 /** Tài nguyên mà scene dùng: ảnh (widget Ảnh) và họ phông (kiểu chữ, ghi đè chữ) — để pre-flight báo thiếu trước khi xuất. */
 type WidgetsLike = { widgets: readonly { type: string; properties: unknown }[]; comps?: Readonly<Record<string, { widgets: readonly { type: string; properties: unknown }[] }>> };
-/** Ảnh mà scene dùng (widget Ảnh, sprite cột Phổ tần), kể cả ảnh trong precomp (D-69). */
+/** Tài nguyên mà scene dùng, kể cả trong precomp (D-69): ảnh của widget Ảnh, sprite cột Phổ tần (T-53) và phông SMuFL của widget Bản nhạc chọn phông USER (T-94),
+ *  để Project Pack / gói preset mang theo và pre-flight báo thiếu. */
 export function referencedAssets(scene: WidgetsLike): string[] {
   const out = new Set<string>();
   for (const list of [scene.widgets, ...Object.values(scene.comps ?? {}).map((c) => c.widgets)])
     for (const w of list) {
       const a = w.type === 'IMAGE' ? (w.properties as { asset?: unknown }).asset : w.type === 'AUDIO_SPECTRUM' ? (w.properties as { sprite?: unknown }).sprite : undefined; // sprite cột Phổ tần (T-53)
       if (typeof a === 'string' && a) out.add(a);
+      if (w.type === 'NOTATION') { const q = w.properties as { musicFont?: unknown; musicFontAsset?: unknown }; if (q.musicFont === 'USER' && typeof q.musicFontAsset === 'string' && q.musicFontAsset) out.add(q.musicFontAsset); }
     }
   return [...out];
 }

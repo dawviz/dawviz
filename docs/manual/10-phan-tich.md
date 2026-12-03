@@ -22,7 +22,7 @@ Ngoài Piano Roll và các widget chữ, Editor có mười hai widget cho biế
 
 Hai widget này cùng Lưới nốt dùng để dựng bảng phân tích. Mẫu có sẵn: preset `analysis-dashboard-16x9`.
 
-**Khung ô.** Chỉnh ở **Thiết lập**: **Số thứ tự**, **Tiêu đề**, **Màu số thứ tự**; bật ô tick ở tiêu đề nhóm **Khung** rồi chỉnh **Màu khung**, **Độ dày khung**, **Màu nền**, **Độ đục nền**. Hàng ở đáy có tới sáu cột (**Cột 1** đến **Cột 6**), mỗi cột có **Nhãn** và **Giá trị**; **Giá trị** dùng được [chỗ giữ](08-cho-giu.md), ví dụ `{bpm}`. Cột để trống cả hai ô thì không hiện.
+**Khung ô.** Chỉnh ở **Thiết lập**: **Số thứ tự**, **Tiêu đề**, **Màu số thứ tự**; bật ô tick ở tiêu đề nhóm **Khung** rồi chỉnh **Màu khung**, **Độ dày khung**, **Màu nền**, **Độ đục nền**. Hàng ở đáy có tới sáu cột (**Cột 1** đến **Cột 6**), mỗi cột có **Nhãn** và **Giá trị**; **Giá trị** dùng được [chỗ giữ](08-cho-giu.md), ví dụ `{bpm}`. Cột để trống cả hai ô thì không hiện. Nhóm **Nét tay** làm khung và nền lượn nhẹ như vẽ tay (xem [Nét tay](03-chinh-sua.md#nét-tay)).
 
 **Bậc hợp âm.** Giọng lấy từ nốt chủ bạn đặt ở Editor; chưa đặt thì widget tự nhận giọng trong **Cửa sổ nhìn lại (giây)**. Chỉnh:
 

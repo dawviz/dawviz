@@ -3,7 +3,7 @@
 import { buildSceneHud, buildIndex, pianoRollGeometry, createThumbnailCache, DEFAULT_BRIGHTNESS, renderThumbnail, thumbnailKey, type Derived, type NotationLayout, type PianoRollProps, type RenderCtx, type SceneDocument, type TimelineIndex, type UnifiedProjectAST } from '@dawviz/render-core';
 
 import { createScratch } from './scratchCanvas.ts';
-import { loadSceneNotation, sceneHasNotation, type NotationGetter } from './notation/sceneNotation.ts';
+import { loadSceneNotation, sceneHasNotation, type NotationFonts, type NotationGetter } from './notation/sceneNotation.ts';
 
 const cache = createThumbnailCache<string>();
 /** Khoá dự án cho bộ đệm: đổi tệp hoặc nội dung thì ảnh vẽ lại. */
@@ -62,10 +62,10 @@ export const cachedNotationThumbnail = (styleId: string, pkey: string, width: nu
  * (Worker của ứng dụng, đệm theo khoá: thuộc tính khắc + dự án + tập track) rồi mới vẽ; dựng lỗi thì trả ảnh không có bản nhạc.
  * `projectId` là khoá dự án cho bản dựng (cùng khoá với khung xem trước thì dùng chung bản đã dựng).
  */
-export async function styleThumbnailWithNotation(styleId: string, scene: SceneDocument, ast: UnifiedProjectAST, pkey: string, width: number, get: NotationGetter, projectId = pkey): Promise<string | undefined> {
+export async function styleThumbnailWithNotation(styleId: string, scene: SceneDocument, ast: UnifiedProjectAST, pkey: string, width: number, get: NotationGetter, projectId = pkey, fonts?: NotationFonts): Promise<string | undefined> {
   if (!sceneHasNotation(scene)) return styleThumbnail(styleId, scene, ast, pkey, width);
   const hit = cachedNotationThumbnail(styleId, pkey, width); if (hit) return hit;
   let notation: Map<string, NotationLayout>;
-  try { notation = await loadSceneNotation(scene, ast, indexOf(ast), projectId, get); } catch { return styleThumbnail(styleId, scene, ast, pkey, width); }
+  try { notation = await loadSceneNotation(scene, ast, indexOf(ast), projectId, get, fonts); } catch { return styleThumbnail(styleId, scene, ast, pkey, width); }
   return styleThumbnail(styleId, scene, ast, pkey, width, notation.size ? notation : undefined);
 }

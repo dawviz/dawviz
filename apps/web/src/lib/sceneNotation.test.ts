@@ -64,3 +64,18 @@ test('packPreviewDataUrlWithNotation: chỉ gói scene có Bản nhạc mới d�
   assert.equal(s.keys.length, 1);
   assert.match(s.keys[0], /pack-sample/);
 });
+
+test('loadSceneNotation: widget chọn phông USER đã nạp gửi byte phông cho Worker (T-94); chưa nạp hoặc không có phiên thì không gửi (Bravura)', async () => {
+  const ast = previewSampleAst(), index = buildIndex(ast.tracks, ast.meta.totalDurationSeconds), base = withNotation();
+  const FONT = 'sha256:' + 'ab'.repeat(32);
+  const sc = { ...base, widgets: base.widgets.map((w) => (w.type === 'NOTATION' ? { ...w, properties: { ...w.properties, musicFont: 'USER', musicFontAsset: FONT } } : w)) } as SceneDocument;
+  const sent: { key: string; font?: string; n?: number }[] = [];
+  const get: NotationGetter = async (key, req) => { sent.push({ key, font: req.font?.id, n: req.font?.bytes.length }); return fakeLayout; };
+  const fonts = { ids: new Set([FONT]), bytes: async () => new Uint8Array([1, 2, 3]) };
+  await loadSceneNotation(sc, ast, index, 'p', get, fonts);
+  await loadSceneNotation(sc, ast, index, 'p', get, { ids: new Set<string>(), bytes: fonts.bytes });
+  await loadSceneNotation(sc, ast, index, 'p', get);
+  assert.deepEqual(sent.map((s) => [s.font, s.n]), [[FONT, 3], [undefined, undefined], [undefined, undefined]]);
+  assert.ok(sent[0].key.endsWith('|font') && sent[1].key === sent[2].key && sent[0].key !== sent[1].key, 'khoá đệm tách bản dựng có phông');
+  assert.equal(notationJobs(sc, ast, index, 'p', fonts.ids)[0].req.props.musicFontAsset, FONT);
+});

@@ -55,6 +55,7 @@ export * from './notation/quantize.ts';
 export * from './notation/spelling.ts';
 export * from './notation/widget.ts';
 export { roughPathData, roughGlyph, hashSigned } from './notation/draw.ts';
+export * from './rough.ts';
 export { ExprError, FRAME_BUDGET, LIMITS as EXPR_LIMITS, BUILTIN_NAMES as EXPR_FUNCTIONS, type ExprErrorCode, type Budget } from '@dawviz/expr';
 export { lex as exprLex, SIGNATURES as EXPR_SIGNATURES, CONST_NAMES as EXPR_CONSTS, type LexSpan as ExprLexSpan, type LexKind as ExprLexKind } from '@dawviz/expr';
 export * from './comp.ts';

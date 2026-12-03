@@ -6,7 +6,7 @@ import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, KARAOKE_S
 import { DEFAULT_KEYBOARD_STYLE, DEFAULT_ROLL_GRID, KEYBOARD_SCALES, KEYBOARD_SHAPES, KEY_LABEL_MODES, PLAYHEAD_HITS, PLAYHEAD_STYLES, widgetDefaults } from '@dawviz/render-core';
 
 type Obj = Record<string, unknown>;
-export type FieldKind = 'check' | 'num' | 'choice' | 'select' | 'color' | 'colorOpt' | 'text' | 'asset' | 'font';
+export type FieldKind = 'check' | 'num' | 'choice' | 'select' | 'color' | 'colorOpt' | 'text' | 'asset' | 'font' | 'fontAsset';
 
 export interface FieldDef {
   /** Đường dẫn tới giá trị trong `properties` (có thể lồng: ['lines', 'played', 'enabled']). */
@@ -46,6 +46,13 @@ export interface SectionDef { id: string; fields: readonly string[]; head?: stri
 const SEC = (id: string, fields: readonly string[], rest: Omit<SectionDef, 'id' | 'fields'> = {}): SectionDef => ({ id, fields, ...rest });
 
 const L = (path: string[], kind: FieldKind, label: string, rest: Partial<FieldDef> = {}): FieldDef => ({ path, kind, label, ...rest });
+/** Nét tay (T-94, REQ-GRAPHICS-20) cho widget ngoài Bản nhạc: độ rung; đổi nét mỗi giây và hạt giống ở Nâng cao. `on`: khi nào hiện. */
+const roughFields = (on: (P: Obj) => boolean = () => true): FieldDef[] => [
+  L(['rough'], 'num', 'ntRough', { when: on, num: { min: 0, max: 6, step: 0.1, range: [0, 4] } }),
+  L(['boilFps'], 'num', 'ntBoil', { adv: true, when: (P) => on(P) && Number(P.rough) > 0, num: { min: 0, max: 24, step: 1 } }),
+  L(['roughSeed'], 'num', 'ntSeed', { adv: true, when: (P) => on(P) && Number(P.rough) > 0, num: { min: 0, max: 999999, step: 1 } }),
+];
+const ROUGH_SEC = ['rough', 'boilFps', 'roughSeed'];
 /** Kiểu của Phổ tần (vắng = Cột). */
 const spStyle = (P: Obj) => String(P.style ?? 'BARS');
 /** Lưới nốt: quanh vạch phát, hàng theo cao độ, hình chấm (vuông/tròn). */
@@ -185,6 +192,7 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
     L(['ceilDb'], 'num', 'spCeilDb', { adv: true, when: spLevels, num: { min: -60, max: 0, step: 1 } }),
     L(['minHz'], 'num', 'spMinHz', { adv: true, when: spectral, num: { min: 20, max: 20000, step: 10, range: [20, 2000] } }),
     L(['maxHz'], 'num', 'spMaxHz', { adv: true, when: spectral, num: { min: 20, max: 20000, step: 100, range: [1000, 20000] } }),
+    ...roughFields((P) => spStyle(P) === 'LINE' || spStyle(P) === 'OSCILLOSCOPE'),
   ],
   // Vectorscope (T-105): kiểu, độ dài vệt, độ khuếch đại, màu; khung và trục ở Nâng cao. Mọi ô đều có tác dụng với cả hai kiểu (trừ độ dày: chấm = đường kính).
   VECTORSCOPE: [
@@ -322,6 +330,7 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
     L(['frameWidth'], 'num', 'pnFrameWidth', { adv: true, when: (P) => !!P.frame, num: { min: 0, max: 20, step: 0.5, range: [0, 4] } }),
     L(['fillColor'], 'colorOpt', 'pnFillColor', { adv: true, when: (P) => !!P.frame }),
     L(['fillAlpha'], 'num', 'pnFillAlpha', { adv: true, when: (P) => !!P.frame && !!P.fillColor, num: { min: 0, max: 1, step: 0.05 } }),
+    ...roughFields((P) => !!P.frame),
   ],
   DEGREE: [
     L(['windowBars'], 'num', 'dgWindowBars', { num: { min: 1, max: 64, step: 1, range: [2, 16] } }),
@@ -483,6 +492,7 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
     L(['grid', 'numbers'], 'check', 'prGridNumbers'),
     L(['grid', 'color'], 'color', 'prGridColor', { when: gridOn }),
     L(['grid', 'opacity'], 'num', 'prGridOpacity', { when: gridOn, num: { min: 0, max: 1, step: 0.05 } }),
+    ...roughFields(),
   ],
   // Hình (VISUAL-LAYERS §2): loại hình, tô/viền/phát sáng; lặp lưới hoặc toả tròn. Theo nhạc: mọi ô số/màu gắn binding được.
   SHAPE: [
@@ -506,6 +516,7 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
     L(['rows'], 'num', 'shRows', { when: (P) => P.repeat === 'GRID', num: { min: 1, max: 32, step: 1 } }),
     L(['count'], 'num', 'shCount', { when: (P) => P.repeat === 'RADIAL', num: { min: 1, max: 64, step: 1 } }),
     L(['falloff'], 'num', 'shFalloff', { adv: true, when: (P) => P.repeat === 'RADIAL', num: { min: 0.5, max: 1, step: 0.01 } }),
+    ...roughFields(),
   ],
   // Ảnh của phiên (T-21): chọn ảnh/SVG, cách khớp; sprite sheet (lưới, số khung, tốc độ) ở Nâng cao.
   IMAGE: [
@@ -552,7 +563,8 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
   ],
   // Bản nhạc (D-63): nhóm "bản nhạc" (đổi thì dựng lại, vài trăm ms) rồi nhóm "hình vẽ" (đổi ngay).
   NOTATION: [
-    L(['musicFont'], 'select', 'ntFont', { options: ['BRAVURA', 'PETALUMA', 'GONVILLE'], prefix: 'web.ws.ntFont.' }),
+    L(['musicFont'], 'select', 'ntFont', { options: ['BRAVURA', 'PETALUMA', 'GONVILLE', 'USER'], prefix: 'web.ws.ntFont.', testId: 'ws-nt-font' }),
+    L(['musicFontAsset'], 'fontAsset', 'ntFontAsset', { when: (P) => P.musicFont === 'USER', testId: 'ws-nt-font-asset' }),
     L(['layoutMode'], 'choice', 'ntMode', { options: ['PAGES', 'SCROLL'], prefix: 'web.ws.ntMode.', testId: 'ws-nt-mode' }),
     L(['scrollSpeed'], 'choice', 'ntSpeed', { options: ['FOLLOW', 'STEADY'], prefix: 'web.ws.ntSpeed.', when: (P) => P.layoutMode === 'SCROLL', testId: 'ws-nt-speed' }),
     L(['scrollStretch'], 'num', 'ntStretch', { when: (P) => P.layoutMode === 'SCROLL' && P.scrollSpeed === 'STEADY', num: { min: 1, max: 6, step: 0.1 } }),
@@ -652,6 +664,7 @@ export const WIDGET_SECTIONS: Readonly<Partial<Record<WidgetType, readonly Secti
     SEC('peaks', ['peakCap', 'capFall', 'peakStyle', 'peakHold', 'peakGravity', 'peakColor'], { head: 'peakCap' }),
     SEC('colour', ['color', 'colorMode', 'colorB', 'playedColor', 'opacity', 'glow']),
     SEC('response', ['attackMs', 'releaseMs', 'floorDb', 'ceilDb', 'minHz', 'maxHz']),
+    SEC('rough', ROUGH_SEC),
   ],
   PIANO_ROLL: [
     SEC('flow', ['flowAngle', 'flowMirror', 'labelsUpright']),
@@ -659,6 +672,7 @@ export const WIDGET_SECTIONS: Readonly<Partial<Record<WidgetType, readonly Secti
     SEC('keyboard', ['keyboard.enabled', 'keyboard.shape', 'keyboard.labels', 'keyboard.labelOctave', 'keyboard.labelFont', 'keyboard.labelColor', 'keyboard.scale', 'keyboard.scaleColor', 'keyboard.scaleOpacity',
       'keyboard.useTrackColor', 'keyboard.pressedColor', 'keyboard.blackLength', 'keyboard.pressDepth', 'keyboard.whiteColor', 'keyboard.blackColor'], { head: 'keyboard.enabled' }),
     SEC('grid', ['grid.bars', 'grid.beats', 'grid.numbers', 'grid.color', 'grid.opacity']),
+    SEC('rough', ROUGH_SEC),
   ],
   DEGREE: [
     SEC('labels', ['labelAlign', 'labelSticky', 'showChordName']),
@@ -671,6 +685,7 @@ export const WIDGET_SECTIONS: Readonly<Partial<Record<WidgetType, readonly Secti
   PANEL: [
     SEC('frame', ['frame', 'frameColor', 'frameWidth', 'fillColor', 'fillAlpha'], { head: 'frame' }),
     SEC('stats', [0, 1, 2, 3, 4, 5].flatMap((i) => [`stats.${i}.label`, `stats.${i}.value`])),
+    SEC('rough', ROUGH_SEC),
   ],
   VELOCITY: [
     SEC('colour', ['colorMode', 'color', 'trackColor']),
@@ -714,6 +729,7 @@ export const WIDGET_SECTIONS: Readonly<Partial<Record<WidgetType, readonly Secti
     SEC('trim', ['trim.start', 'trim.end', 'trim.offset']),
     SEC('glow', ['glow', 'glowColor', 'glowRadius']),
     SEC('repeat', ['repeat', 'cols', 'rows', 'count', 'falloff']),
+    SEC('rough', ROUGH_SEC),
   ],
   IMAGE: [
     SEC('sprite', ['cols', 'rows', 'frames', 'fps', 'loop']),
@@ -737,7 +753,7 @@ export const WIDGET_SECTIONS: Readonly<Partial<Record<WidgetType, readonly Secti
       'animator.path', 'animator.pathLayer', 'animator.pathOffset', 'animator.pathSpeed'], { head: 'animator.enabled' }),
   ],
   NOTATION: [
-    SEC('score', ['musicFont', 'layoutMode', 'scrollSpeed', 'scrollStretch', 'staffView', 'scrollAnchor', 'barsPerSystem', 'systemsPerPage', 'division', 'triplets', 'simplify', 'voices', 'splitPitch', 'keyMode', 'keyFifths', 'keyMinor',
+    SEC('score', ['musicFont', 'musicFontAsset', 'layoutMode', 'scrollSpeed', 'scrollStretch', 'staffView', 'scrollAnchor', 'barsPerSystem', 'systemsPerPage', 'division', 'triplets', 'simplify', 'voices', 'splitPitch', 'keyMode', 'keyFifths', 'keyMinor',
       'measureNumbers', 'measureNumberSize', 'tempoMark', 'align', 'pageFadeMs']),
     SEC('colour', ['colorMode', 'inkColor', 'inkColorLower', 'playedColorLower', 'activeColor', 'playedColor', 'opacity', 'playedOpacity', 'staticOpacity', 'upcomingOpacity']),
     SEC('zoom', ['zoom', 'zoomMode', 'zoomMs']),

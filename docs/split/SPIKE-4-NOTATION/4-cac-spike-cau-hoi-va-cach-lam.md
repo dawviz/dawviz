@@ -5,7 +5,7 @@ section: "4. Các spike (câu hỏi và cách làm)"
 path: "4. Các spike (câu hỏi và cách làm)"
 chunk: 4-cac-spike-cau-hoi-va-cach-lam.md
 source_lines: 50-59
-source_sha1: c33d54141a
+source_sha1: f0397549b7
 ids: []
 ---
 ## 4. Các spike (câu hỏi và cách làm)
