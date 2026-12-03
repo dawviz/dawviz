@@ -94,7 +94,7 @@ Mới dùng? Đọc [hướng dẫn sử dụng](https://dawviz.github.io/dawviz
   </tr>
 </table>
 
-<sub>Ảnh chụp đổi theo giao diện sáng/tối của GitHub: chuyển giao diện để xem cả hai.</sub>
+<sub>Ảnh chụp đổi theo giao diện sáng/tối bạn đang dùng: đổi giao diện để xem cả hai.</sub>
 
 ## Riêng tư
 
