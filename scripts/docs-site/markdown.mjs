@@ -1,9 +1,83 @@
 // Bộ chuyển Markdown → HTML tối giản, không phụ thuộc thư viện. Hỗ trợ đúng phần tài liệu của dự án dùng:
-// tiêu đề (có id), đoạn, danh sách lồng nhau, bảng, khối code, trích dẫn, đường kẻ, in đậm/nghiêng/gạch ngang, code inline, liên kết. HTML thô bị escape (trừ <br>).
+// tiêu đề (có id), đoạn, danh sách lồng nhau, bảng, khối code, trích dẫn, đường kẻ, in đậm/nghiêng/gạch ngang, code inline, liên kết.
+// HTML thô: thẻ trong danh sách cho phép (ALLOWED_TAGS) được giữ sau khi làm sạch (chỉ thuộc tính an toàn, URL qua linker);
+// khối HTML kiểu CommonMark/GitHub kéo tới dòng trống. Thẻ khác bị escape thành chữ.
 import { uniqueSlugger } from './slug.mjs';
 
 export const escapeHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const ESC = /\\([\\`*_{}[\]()#+\-.!|~<>])/g;
+
+// ── HTML thô được phép ───────────────────────────────────────────────────────
+export const ALLOWED_TAGS = new Set(['div', 'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'picture', 'source', 'img', 'a', 'strong', 'b', 'em', 'i', 'sub', 'sup', 'br',
+  'table', 'thead', 'tbody', 'tr', 'td', 'th', 'details', 'summary', 'span', 'code']);
+const BLOCK_TAGS = new Set(['div', 'p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'picture', 'source', 'table', 'thead', 'tbody', 'tr', 'td', 'th', 'details', 'summary']);
+const VOID_TAGS = new Set(['img', 'source', 'br']);
+const ALLOWED_ATTRS = new Set(['href', 'src', 'srcset', 'alt', 'title', 'width', 'height', 'align', 'media', 'id', 'open', 'colspan', 'rowspan']);
+const URL_ATTRS = new Set(['href', 'src', 'srcset']);
+const TAG_RE = /<(\/?)([a-zA-Z][a-zA-Z0-9-]*)((?:\s+[^\s"'>/=]+(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*)\s*(\/?)>/g;
+const ATTR_RE = /([^\s"'>/=]+)(?:\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+)))?/g;
+const decodeEntities = (s) => s.replace(/&(amp|lt|gt|quot|#39|apos);/g, (_, e) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'", apos: "'" })[e]);
+const SAFE_SCHEME = /^(https?:|mailto:|tel:)/i;
+const HAS_SCHEME = /^[a-z][a-z0-9+.-]*:/i;
+
+/** Một URL trong thuộc tính HTML → URL đã qua linker, hoặc null nếu bỏ (scheme lạ như javascript:/data:, liên kết hỏng). */
+function safeUrl(raw, link, isImage) {
+  const u = decodeEntities(raw).trim();
+  if (!u) return null;
+  if (HAS_SCHEME.test(u.replace(/[\s\x00-\x1f]/g, '')) && !SAFE_SCHEME.test(u)) return null;
+  return link(u, isImage) ?? null;
+}
+
+/** Làm sạch một thẻ HTML: thẻ ngoài danh sách → null (người gọi escape nguyên văn). */
+export function sanitizeTag(tag, link = (h) => h) {
+  const m = /^<(\/?)([a-zA-Z][a-zA-Z0-9-]*)([\s\S]*?)(\/?)>$/.exec(tag);
+  if (!m) return null;
+  const name = m[2].toLowerCase();
+  if (!ALLOWED_TAGS.has(name)) return null;
+  if (m[1]) return VOID_TAGS.has(name) ? '' : `</${name}>`;
+  const attrs = [];
+  for (const a of m[3].matchAll(ATTR_RE)) {
+    const key = a[1].toLowerCase();
+    if (!ALLOWED_ATTRS.has(key)) continue; // on*, style, class… bị bỏ
+    const raw = a[2] ?? a[3] ?? a[4];
+    if (raw == null) { if (key === 'open') attrs.push('open'); continue; }
+    let val;
+    if (key === 'srcset') {
+      const parts = decodeEntities(raw).split(',').map((p) => p.trim()).filter(Boolean).map((p) => {
+        const [u, ...desc] = p.split(/\s+/); const h = safeUrl(u, link, true);
+        return h == null ? null : [h, ...desc].join(' ');
+      });
+      if (!parts.length || parts.includes(null)) continue;
+      val = parts.join(', ');
+    } else if (URL_ATTRS.has(key)) {
+      val = safeUrl(raw, link, key === 'src');
+      if (val == null) continue;
+    } else val = decodeEntities(raw);
+    attrs.push(`${key}="${escapeHtml(val)}"`);
+  }
+  if ((name === 'img' && !/(^|\s)src\s*=/i.test(m[3])) || (name === 'source' && !/(^|\s)srcset\s*=/i.test(m[3]))) return null; // "<img>" nhắc trong câu chữ: giữ dạng chữ
+  return `<${name}${attrs.map((a) => ' ' + a).join('')}>`;
+}
+
+/** Làm sạch một đoạn HTML thô: giữ thẻ cho phép, escape phần còn lại (thẻ lạ, < > lẻ); giữ thực thể &…; có sẵn. */
+export function sanitizeHtml(src, link = (h) => h) {
+  let out = '', last = 0;
+  const text = (s) => s.replace(/&(?!#?\w+;)/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  for (const m of src.matchAll(TAG_RE)) {
+    out += text(src.slice(last, m.index)); last = m.index + m[0].length;
+    const t = sanitizeTag(m[0], link);
+    out += t == null ? escapeHtml(m[0]) : t;
+  }
+  return out + text(src.slice(last));
+}
+/** Dòng mở khối HTML: bắt đầu bằng thẻ khối cho phép, hoặc cả dòng chỉ gồm thẻ cho phép. */
+function isHtmlBlockStart(line) {
+  const m = /^\s{0,3}<\/?([a-zA-Z][a-zA-Z0-9-]*)(?=[\s/>])/.exec(line);
+  if (!m || !ALLOWED_TAGS.has(m[1].toLowerCase())) return false;
+  if (BLOCK_TAGS.has(m[1].toLowerCase())) return true;
+  const rest = line.replace(TAG_RE, (t) => (sanitizeTag(t) == null ? 'x' : '')).trim();
+  return rest === '';
+}
 
 /** Inline: code, escape, liên kết, đậm, nghiêng. `link(href)` có thể đổi href (hoặc trả null để chỉ hiện chữ). */
 export function renderInline(src, link = (h) => h) {
@@ -11,7 +85,7 @@ export function renderInline(src, link = (h) => h) {
   const keep = (html) => `\u0000${stash.push(html) - 1}\u0000`;
   let s = src.replace(/(`+)([\s\S]*?[^`])\1(?!`)/g, (_, __, code) => keep(`<code>${escapeHtml(code.replace(/^ (.*) $/, '$1'))}</code>`));
   s = s.replace(ESC, (_, ch) => keep(escapeHtml(ch)));
-  s = s.replace(/<br\s*\/?>/gi, () => keep('<br>'));
+  s = s.replace(TAG_RE, (t) => { const h = sanitizeTag(t, link); return h == null ? t : keep(h); }); // thẻ HTML cho phép
   s = escapeHtml(s);
   s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g, (_, alt, href) => keep(`<img alt="${alt}" src="${escapeHtml(link(href, true) ?? href)}">`));
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+&quot;[^&]*&quot;)?\)/g, (_, text, href) => {
@@ -51,7 +125,7 @@ function splitRow(line) {
   cells.push(cur.trim());
   return cells.map((c) => c.replace(/\\\|/g, '|'));
 }
-const startsBlock = (l) => FENCE.test(l) || HEADING.test(l) || HR.test(l) || /^\s{0,3}>/.test(l) || BULLET.test(l) || ORDERED.test(l);
+const startsBlock = (l) => isHtmlBlockStart(l) || FENCE.test(l) || HEADING.test(l) || HR.test(l) || /^\s{0,3}>/.test(l) || BULLET.test(l) || ORDERED.test(l);
 
 /**
  * Render markdown → { html, headings:[{level,text,id}], text }.
@@ -84,6 +158,10 @@ export function renderMarkdown(src, options = {}) {
         out.push(`<h${level} id="${escapeHtml(id)}">${inline(raw)}<a class="anchor" href="#${escapeHtml(id)}" aria-label="Liên kết tới mục này">#</a></h${level}>`); i++; continue;
       }
       if (HR.test(line)) { out.push('<hr>'); i++; continue; }
+      if (isHtmlBlockStart(line)) { // khối HTML: tới dòng trống; markdown sau dòng trống dựng bình thường
+        const buf = []; while (i < lines.length && !isBlank(lines[i])) buf.push(lines[i++]);
+        out.push(sanitizeHtml(buf.join('\n'), link)); continue;
+      }
       if (/^\s{0,3}>/.test(line)) {
         const buf = []; while (i < lines.length && /^\s{0,3}>/.test(lines[i])) buf.push(lines[i++].replace(/^\s{0,3}> ?/, ''));
         out.push(`<blockquote>${blocks(buf)}</blockquote>`); continue;

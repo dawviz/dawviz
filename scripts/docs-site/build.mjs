@@ -5,7 +5,7 @@
 //   node scripts/docs-site/build.mjs --serve [--port 4173]   dựng rồi mở máy chủ tĩnh để xem thử
 //
 // Cấu hình: scripts/docs-site/config.json (tiêu đề, menu, repoUrl để có liên kết "Chỉnh sửa trang này" và liên kết tới mã nguồn).
-// Quy ước: liên kết .md → .html (kiểm tra cả #heading); tệp/thư mục không phải .md → repoUrl/blob|tree/… nếu có repoUrl, không thì hiện chữ thường.
+// Quy ước: liên kết .md → .html (kiểm tra cả #heading); ảnh nội bộ (markdown ![](), <img src>, <source srcset>) được chép vào site theo đường dẫn trong repo; tệp/thư mục không phải .md → repoUrl/blob|tree/… nếu có repoUrl, không thì hiện chữ thường.
 // Thoát với mã 1 nếu có liên kết hỏng hoặc có tài liệu trong docs/ không nằm trong menu (bị bỏ quên).
 import fs from 'node:fs';
 import path from 'node:path';
@@ -48,6 +48,8 @@ for (const src of fs.existsSync(path.join(ROOT, 'docs')) ? walk('docs') : []) {
 const idsByPage = new Map(); // src → Set(id)
 const pendingAnchors = [];   // { from, to, id }
 let deadLinks = 0;
+const IMAGE_EXT = /\.(png|jpe?g|gif|webp|svg|avif)$/i;
+const images = new Set(); // ảnh nội bộ được tham chiếu → chép vào OUT theo đúng đường dẫn trong repo
 const rel = (fromOut, toOut) => { const r = path.posix.relative(path.posix.dirname(fromOut), toOut); return r || path.posix.basename(toOut); };
 function makeLinker(srcFile) {
   const from = pages.get(srcFile);
@@ -64,7 +66,11 @@ function makeLinker(srcFile) {
       if (frag) pendingAnchors.push({ from: srcFile, to: target, id: decodeURIComponent(frag), href });
       return rel(from.out, to.out) + (frag ? `#${frag}` : '');
     }
-    if (isImage) return null;
+    if (isImage) {
+      if (!IMAGE_EXT.test(target) || fs.statSync(path.join(ROOT, target)).isDirectory()) { errors.push(`${srcFile}: ảnh không phải tệp ảnh được hỗ trợ → ${href}`); return null; }
+      images.add(target);
+      return rel(from.out, target);
+    }
     if (!repoUrl) { deadLinks++; return null; }
     const isDir = fs.statSync(path.join(ROOT, target)).isDirectory();
     return `${repoUrl}/${isDir ? 'tree' : 'blob'}/${branch}/${target}`;
@@ -145,6 +151,8 @@ if (!errors.length) {
   fs.rmSync(OUT, { recursive: true, force: true });
   for (const pg of pages.values()) { const f = path.join(OUT, pg.out); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, pageHtml(pg)); }
   fs.mkdirSync(path.join(OUT, 'assets'), { recursive: true });
+  for (const img of images) { const f = path.join(OUT, img); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.copyFileSync(path.join(ROOT, img), f); }
+  if (images.size) notes.push(`đã chép ${images.size} ảnh được tham chiếu (${(([...images].reduce((n, i) => n + fs.statSync(path.join(ROOT, i)).size, 0)) / 1048576).toFixed(1)} MB)`);
   for (const a of ['style.css', 'app.js']) fs.copyFileSync(path.join(HERE, 'assets', a), path.join(OUT, 'assets', a));
   fs.writeFileSync(path.join(OUT, 'assets', 'search-index.js'), `window.__DOCS_INDEX=${JSON.stringify(searchIndex).replace(/</g, '\\u003c')};\n`);
   fs.writeFileSync(path.join(OUT, '.nojekyll'), '');
@@ -158,7 +166,7 @@ console.log('\nKẾT QUẢ: đạt.');
 // ── máy chủ xem thử ───────────────────────────────────────────────────────────
 if (argv.includes('--serve')) {
   const port = Number(argVal('--port', '4173'));
-  const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json' };
+  const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.avif': 'image/avif' };
   http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html';
     const f = path.join(OUT, path.normalize(p).replace(/^(\.\.[/\\])+/, ''));
