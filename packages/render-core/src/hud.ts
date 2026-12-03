@@ -247,19 +247,25 @@ function sustainedSegments(notes: ASTNote[]): ChordSeg[] {
  * Strike: nốt bắt đầu cách nốt đầu nhóm ≤ STRIKE_WINDOW_SEC gom thành một lần dập; tên giữ đến lần dập kế.
  * Nhóm chỉ có một pitch class (nốt giai điệu đơn, quãng tám) không phải lần dập hợp âm: không cắt tên đang giữ.
  * Tên giữ qua cả chỗ nhả nốt (staccato) đúng như SRS; lần dập cuối giữ đến khi nốt cuối cùng tắt.
+ * Tên của lần dập tính trên nốt vừa dập cộng nốt còn ngân qua hết khung gom (vd. bass giữ dưới hợp âm dập lại).
  */
 function strikeSegments(notes: ASTNote[]): ChordSeg[] {
   const sorted = [...notes].sort((a, b) => a.startTimeSeconds - b.startTimeSeconds || a.pitch - b.pitch);
   const raw: ChordSeg[] = [];
   let soundEnd = -Infinity; // thời điểm nốt cuối cùng tắt
+  let active: ASTNote[] = []; // nốt đã bắt đầu trước lần dập đang xét
   for (let i = 0; i < sorted.length;) {
-    const t0 = sorted[i].startTimeSeconds, group = new Set<number>();
+    const t0 = sorted[i].startTimeSeconds, group = new Set<number>(), first = i;
     let groupEnd = -Infinity;
     for (; i < sorted.length && sorted[i].startTimeSeconds - t0 <= STRIKE_WINDOW_SEC; i++) { group.add(sorted[i].pitch); groupEnd = Math.max(groupEnd, sorted[i].endTimeSeconds); }
     const prev = raw[raw.length - 1];
     soundEnd = Math.max(soundEnd, groupEnd);
-    if (new Set([...group].map((p) => p % 12)).size < 2) continue;
-    const pitches = [...group].sort((a, b) => a - b);
+    // nốt còn ngân qua hết khung gom (bass giữ, tay trái giữ khi tay phải dập lại) góp vào tên; nốt chồng legato ngắn hơn khung thì không (KPI-06)
+    active = active.filter((n) => n.endTimeSeconds > t0 + STRIKE_WINDOW_SEC);
+    const held = active.map((n) => n.pitch);
+    for (let k = first; k < i; k++) active.push(sorted[k]);
+    if (new Set([...group].map((p) => p % 12)).size < 2) continue;   // xét trên nốt vừa dập: nốt giai điệu đơn không cắt tên
+    const pitches = [...new Set([...group, ...held])].sort((a, b) => a - b);
     if (prev) prev.end = t0;
     raw.push({ start: t0, end: Infinity, pitches, name: chordName(pitches) });
   }
@@ -272,9 +278,19 @@ export function chordName(pitches: number[]): string | null {
   const pcs: string[] = []; // nốt thấp nhất đứng đầu: hợp âm đảo ra dạng "E7/G#"
   for (const p of pitches) { const n = PC[p % 12]; if (!pcs.includes(n)) pcs.push(n); }
   if (pcs.length < 2) return null;
-  const d = detect(pcs)[0]; if (!d) return null;
+  // Thế bấm lược quãng 5 (shell C-E-B, C-Eb-Bb) tonal không ra tên: khi đó thử lại với assumePerfectFifth nhưng chỉ nhận
+  // tên ở thế gốc (gốc nằm dưới cùng, như shell thật), để ba nốt rời rạc như C-G-A không thành "Am7/C" (KPI-06).
+  let cands = detect(pcs);
+  if (!cands.length) cands = detect(pcs, { assumePerfectFifth: true }).filter((n) => !/\/[A-G][#b]*$/.test(n));
+  // tonal xếp mọi tên ở thế gốc trước tên gạch chéo, nên tam hợp đảo 1 "E-G-C" ra "Em#5" trước "CM/E". Lấy tên đầu tiên
+  // có tính chất thông dụng (COMMON_TYPES; thế gốc vẫn trước), không có thì giữ tên đầu của tonal. Tất định: chỉ phụ thuộc thứ tự của tonal.
+  const d = cands.find((n) => COMMON_TYPES.has(chordSuffix(n))) ?? cands[0]; if (!d) return null;
   return d.replace(/^([A-G][#b]?)M(?=\/|$)/, '$1');   // tonal gọi tam hợp trưởng là "CM"; ký hiệu thường dùng là "C" (CM7 giữ nguyên)
 }
+/** Tính chất hợp âm thông dụng (tên alias đầu của tonal) được ưu tiên khi tonal trả nhiều cách đọc (KPI-06). */
+const COMMON_TYPES = new Set(['M', 'm', 'dim', 'aug', '7', 'maj7', 'm7', 'm7b5', 'dim7', 'm/ma7', '6', 'm6', 'sus2', 'sus4', '7sus4', 'Madd9', 'madd9',
+  '9', 'maj9', 'm9', '11', 'm11', '13', 'maj13', 'm13', '6add9', 'm69', '7b9', '7#9', '9sus4', 'maj#4', '7#11', '9#11', '7b5', '7#5']);
+const chordSuffix = (name: string) => name.replace(/^[A-G][#b]*/, '').replace(/\/[A-G][#b]*$/, '');
 export function chordAt(segs: ChordSeg[], t: number): ChordSeg | null {
   let lo = 0, hi = segs.length - 1, r = -1;
   while (lo <= hi) { const m = (lo + hi) >> 1; if (segs[m].start <= t) { r = m; lo = m + 1; } else hi = m - 1; }

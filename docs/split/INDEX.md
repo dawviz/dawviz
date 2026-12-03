@@ -124,7 +124,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [1. Bức tranh tổng thể](TECHNICAL-DESIGN/1-buc-tranh-tong-the.md) · 2420 ký tự
 - [2. Mô hình dữ liệu và thời gian 🟢](TECHNICAL-DESIGN/2-mo-hinh-du-lieu-va-thoi-gian.md) · 2922 ký tự
 - [3. Đường ống phân tích (parser) 🟢](TECHNICAL-DESIGN/3-duong-ong-phan-tich-parser.md) · 1897 ký tự
-- [4. Dữ liệu dẫn xuất (derived) 🟢/⚪](TECHNICAL-DESIGN/4-du-lieu-dan-xuat-derived.md) · 1495 ký tự
+- [4. Dữ liệu dẫn xuất (derived) 🟢/⚪](TECHNICAL-DESIGN/4-du-lieu-dan-xuat-derived.md) · 1944 ký tự
 - [5.0 Kiểu dáng nốt và bàn phím 🟢 (REQ-GRAPHICS-07)](TECHNICAL-DESIGN/5-0-kieu-dang-not-va-ban-phim-req-graphics-07.md) · 624 ký tự
 - [5.1 Giao diện chính 🟢](TECHNICAL-DESIGN/5-1-giao-dien-chinh.md) · 7271 ký tự
 - [5.2 Hợp đồng widget 🟢](TECHNICAL-DESIGN/5-2-hop-dong-widget.md) · 459 ký tự
@@ -486,4 +486,15 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [6. Từng mục của đề xuất](SPIKE-5-PERF-WASM/6-tung-muc-cua-de-xuat.md) · 1164 ký tự
 - [6b. Xuất thật (bổ sung 2026-11-22, G8)](SPIKE-5-PERF-WASM/6b-xuat-that-bo-sung-2026-11-22-g8.md) · 318 ký tự
 - [7. Bước tiếp theo đề xuất (chưa làm)](SPIKE-5-PERF-WASM/7-buoc-tiep-theo-de-xuat-chua-lam.md) · 547 ký tự
+
+## SPIKE-6-CHORD-KPI.md — Spike 6: đo KPI-06 (độ chính xác hợp âm) trên bộ mẫu MIDI tự tạo
+
+- [Spike 6: đo KPI-06 (độ chính xác hợp âm) trên bộ mẫu MIDI tự tạo (mở đầu)](SPIKE-6-CHORD-KPI/spike-6-do-kpi-06-do-chinh-xac-hop-am-tren-bo-ma.md) · 430 ký tự
+- [1. Kết luận](SPIKE-6-CHORD-KPI/1-ket-luan.md) · 774 ký tự
+- [2. Bộ mẫu](SPIKE-6-CHORD-KPI/2-bo-mau.md) · 1837 ký tự
+- [3. Quy tắc so khớp](SPIKE-6-CHORD-KPI/3-quy-tac-so-khop.md) · 1219 ký tự
+- [4. Kết quả (sau khi sửa)](SPIKE-6-CHORD-KPI/4-ket-qua-sau-khi-sua.md) · 1227 ký tự
+- [5. Sửa thuật toán (`hud.ts`)](SPIKE-6-CHORD-KPI/5-sua-thuat-toan-hud-ts.md) · 1026 ký tự
+- [6. Giới hạn còn lại](SPIKE-6-CHORD-KPI/6-gioi-han-con-lai.md) · 468 ký tự
+- [7. Cách chạy](SPIKE-6-CHORD-KPI/7-cach-chay.md) · 269 ký tự
 

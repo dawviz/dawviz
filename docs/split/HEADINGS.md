@@ -954,3 +954,21 @@
 - [7. Bước tiếp theo đề xuất (chưa làm)](SPIKE-5-PERF-WASM/7-buoc-tiep-theo-de-xuat-chua-lam.md)
   - [7. Bước tiếp theo đề xuất (chưa làm)](SPIKE-5-PERF-WASM/7-buoc-tiep-theo-de-xuat-chua-lam.md#7-bước-tiếp-theo-đề-xuất-chưa-làm)
 
+## SPIKE-6-CHORD-KPI.md
+
+- [Spike 6: đo KPI-06 (độ chính xác hợp âm) trên bộ mẫu MIDI tự tạo (mở đầu)](SPIKE-6-CHORD-KPI/spike-6-do-kpi-06-do-chinh-xac-hop-am-tren-bo-ma.md)
+- [1. Kết luận](SPIKE-6-CHORD-KPI/1-ket-luan.md)
+  - [1. Kết luận](SPIKE-6-CHORD-KPI/1-ket-luan.md#1-kết-luận)
+- [2. Bộ mẫu](SPIKE-6-CHORD-KPI/2-bo-mau.md)
+  - [2. Bộ mẫu](SPIKE-6-CHORD-KPI/2-bo-mau.md#2-bộ-mẫu)
+- [3. Quy tắc so khớp](SPIKE-6-CHORD-KPI/3-quy-tac-so-khop.md)
+  - [3. Quy tắc so khớp](SPIKE-6-CHORD-KPI/3-quy-tac-so-khop.md#3-quy-tắc-so-khớp)
+- [4. Kết quả (sau khi sửa)](SPIKE-6-CHORD-KPI/4-ket-qua-sau-khi-sua.md)
+  - [4. Kết quả (sau khi sửa)](SPIKE-6-CHORD-KPI/4-ket-qua-sau-khi-sua.md#4-kết-quả-sau-khi-sửa)
+- [5. Sửa thuật toán (`hud.ts`)](SPIKE-6-CHORD-KPI/5-sua-thuat-toan-hud-ts.md)
+  - [5. Sửa thuật toán (hud.ts)](SPIKE-6-CHORD-KPI/5-sua-thuat-toan-hud-ts.md#5-sửa-thuật-toán-hudts)
+- [6. Giới hạn còn lại](SPIKE-6-CHORD-KPI/6-gioi-han-con-lai.md)
+  - [6. Giới hạn còn lại](SPIKE-6-CHORD-KPI/6-gioi-han-con-lai.md#6-giới-hạn-còn-lại)
+- [7. Cách chạy](SPIKE-6-CHORD-KPI/7-cach-chay.md)
+  - [7. Cách chạy](SPIKE-6-CHORD-KPI/7-cach-chay.md#7-cách-chạy)
+
