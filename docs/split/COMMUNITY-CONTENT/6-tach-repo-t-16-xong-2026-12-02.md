@@ -5,7 +5,7 @@ section: "6. Tách repo (T-16, xong 2026-12-02)"
 path: "6. Tách repo (T-16, xong 2026-12-02)"
 chunk: 6-tach-repo-t-16-xong-2026-12-02.md
 source_lines: 74-93
-source_sha1: 84d91b2366
+source_sha1: 8ec285cc23
 ids: [AD-15, ERR_LIBRARY_, WARN_LIBRARY_, WARN_LIBRARY_INSTALLED_REVOKED]
 ---
 ## 6. Tách repo (T-16, xong 2026-12-02)

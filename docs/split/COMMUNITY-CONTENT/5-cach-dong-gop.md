@@ -5,7 +5,7 @@ section: "5. Cách đóng góp"
 path: "5. Cách đóng góp"
 chunk: 5-cach-dong-gop.md
 source_lines: 66-73
-source_sha1: 84d91b2366
+source_sha1: 8ec285cc23
 ids: [D-42, D-43]
 ---
 ## 5. Cách đóng góp

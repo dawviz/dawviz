@@ -550,7 +550,7 @@ Nguồn: `docs/COMMUNITY-CONTENT.md` · [thứ tự đọc](docs/split/COMMUNITY
 - [1. Hiện trạng và mục tiêu](docs/split/COMMUNITY-CONTENT/1-hien-trang-va-muc-tieu.md) · 0.7k
 - [2. Cấu trúc](docs/split/COMMUNITY-CONTENT/2-cau-truc.md) · 0.6k
 - [3. Định dạng preset kiểu nốt](docs/split/COMMUNITY-CONTENT/3-dinh-dang-preset-kieu-not.md) · 2.1k
-- [4. Quy tắc cho assets](docs/split/COMMUNITY-CONTENT/4-quy-tac-cho-assets.md) · 0.8k
+- [4. Quy tắc cho assets](docs/split/COMMUNITY-CONTENT/4-quy-tac-cho-assets.md) · 0.9k
 - [5. Cách đóng góp](docs/split/COMMUNITY-CONTENT/5-cach-dong-gop.md) · 1.2k
 - [6. Tách repo (T-16, xong 2026-12-02)](docs/split/COMMUNITY-CONTENT/6-tach-repo-t-16-xong-2026-12-02.md) · 4.0k
 

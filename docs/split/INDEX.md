@@ -421,7 +421,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [1. Hiện trạng và mục tiêu](COMMUNITY-CONTENT/1-hien-trang-va-muc-tieu.md) · 703 ký tự
 - [2. Cấu trúc](COMMUNITY-CONTENT/2-cau-truc.md) · 635 ký tự
 - [3. Định dạng preset kiểu nốt](COMMUNITY-CONTENT/3-dinh-dang-preset-kieu-not.md) · 2060 ký tự
-- [4. Quy tắc cho assets](COMMUNITY-CONTENT/4-quy-tac-cho-assets.md) · 834 ký tự
+- [4. Quy tắc cho assets](COMMUNITY-CONTENT/4-quy-tac-cho-assets.md) · 939 ký tự
 - [5. Cách đóng góp](COMMUNITY-CONTENT/5-cach-dong-gop.md) · 1179 ký tự
 - [6. Tách repo (T-16, xong 2026-12-02)](COMMUNITY-CONTENT/6-tach-repo-t-16-xong-2026-12-02.md) · 3978 ký tự
 

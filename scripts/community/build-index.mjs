@@ -12,6 +12,8 @@ import { checkPreset, ALLOWED_LICENSES } from '../preset-check/check.mjs';
 import { imageDimensions, sniff } from '../../apps/web/src/lib/sessionAssets.ts';
 
 const MAX_ASSET_BYTES = 2 * 1024 * 1024;
+/** Phông được nặng hơn ảnh nền: phông CJK (Noto Sans SC ~8 MB) không cắt nhỏ được mà không mất chữ (OI-13). Ứng dụng vẫn chặn mỗi mục ở 20 MB (library.ts). */
+const MAX_FONT_BYTES = 10 * 1024 * 1024;
 const ASSET_EXT = /\.(woff2|woff|ttf|otf|png|jpe?g|webp|svg)$/i;
 /** Phông chỉ nhận giấy phép phông mở (COMMUNITY-CONTENT §4): OFL và các giấy phép rộng tương đương; CC-BY/CC-BY-SA không dùng cho phông. */
 export const FONT_LICENSES = Object.freeze(['OFL-1.1', 'Apache-2.0', 'MIT', 'CC0-1.0']);
@@ -165,7 +167,8 @@ export function buildIndex(root) {
       if (!files.length) errors.push(rel(base) + ': không có tệp dữ liệu');
       for (const f of files.sort()) {
         const bytes = fs.readFileSync(f);
-        if (bytes.length > MAX_ASSET_BYTES) errors.push(rel(f) + ': vượt ' + MAX_ASSET_BYTES + ' byte');
+        const maxBytes = group === 'fonts' ? MAX_FONT_BYTES : MAX_ASSET_BYTES;
+        if (bytes.length > maxBytes) errors.push(rel(f) + ': vượt ' + maxBytes + ' byte');
         const p = assetProblem(group, bytes);
         if (p) errors.push(rel(f) + ': ' + p);
         // Nhiều tệp trong một thư mục (vd. Regular + Bold): tên mục kèm tên tệp để phân biệt (và họ phông khi cài không trùng nhau).
