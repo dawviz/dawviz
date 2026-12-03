@@ -90,7 +90,7 @@ test('CIRCLE mirror: hai nửa vòng đối xứng nhau theo trục dọc', () =
 test('sanitizeScene: mặc định, kẹp số, minHz ≥ maxHz và ceilDb ≤ floorDb quay về mặc định kèm cảnh báo; góc chuẩn hoá', () => {
   const mk = (properties: object) => sanitizeScene({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [{ id: 's', type: 'AUDIO_SPECTRUM', layout: {}, properties }] });
   const ok = mk({}); assert.deepEqual(ok.warnings, []); assert.deepEqual(ok.scene.widgets[0].properties, DEFAULT_SPECTRUM);
-  const bad = mk({ bars: 9999, shape: 'SPIRAL', minHz: 9000, maxHz: 100, floorDb: -20, ceilDb: -30, angle: 540, color: 'red' });
+  const bad = mk({ bars: 9999, shape: 'HELIX', minHz: 9000, maxHz: 100, floorDb: -20, ceilDb: -30, angle: 540, color: 'red' });
   const p = bad.scene.widgets[0].properties as SpectrumProps;
   assert.equal(p.bars, 256); // REQ-WIDGET-07: 8–256 cột assert.equal(p.shape, 'LINE'); assert.equal(p.minHz, DEFAULT_SPECTRUM.minHz); assert.equal(p.ceilDb, DEFAULT_SPECTRUM.ceilDb); assert.equal(p.color, DEFAULT_SPECTRUM.color);
   assert.ok(p.angle > -180 && p.angle <= 180); assert.ok(bad.warnings.length >= 4);
@@ -211,4 +211,110 @@ test('T-130 sanitize: hình đỉnh, giữ, gia tốc, màu đỉnh (rỗng = th
   const bad = mk({ peakStyle: 'STAR', peakHold: 99, peakGravity: -1, peakColor: 'red' }), p = bad.scene.widgets[0].properties as SpectrumProps;
   assert.equal(p.peakStyle, 'LINE'); assert.equal(p.peakHold, 5); assert.equal(p.peakGravity, 0); assert.equal(p.peakColor, '');
   assert.ok(bad.warnings.length >= 4);
+});
+
+
+// ───────────── 1.1: xoắn ốc, đường vẽ, sprite cột (T-53) ─────────────
+const ctr = (x: { x: number; y: number; w: number; h: number }) => [x.x + x.w / 2, x.y + x.h / 2];
+
+test('SPIRAL: cột rải trên xoắn Archimedes từ bán kính trong ra ngoài, mọc gần theo hướng toả ra; số vòng đổi vị trí; tất định', async () => {
+  const { spectrumCurve } = await import('../src/index.ts');
+  const p = P({ shape: 'SPIRAL', radius: 40, outerRadius: 180, turns: 3, thickness: 30, minLen: 0, barWidth: 0.5 });
+  const lv = new Float64Array(32).fill(0); // cột cao 0 → tâm cột nằm đúng trên đường nền
+  const r = spectrumPrims(p, W, H, lv) as RectPrim[];
+  assert.equal(r.length, 32);
+  const dist = r.map((x) => { const [a, b] = ctr(x); return Math.hypot(a - W / 2, b - H / 2); });
+  for (let j = 1; j < 32; j++) assert.ok(dist[j] > dist[j - 1], 'bán kính tăng dần theo tần số');
+  assert.ok(dist[0] >= 40 && dist[0] < 60 && dist[31] <= 180 && dist[31] > 165, `${dist[0]} … ${dist[31]}`);
+  // hướng mọc ≈ hướng toả ra (xoắn Archimedes lệch vài độ so với bán kính)
+  const full = spectrumPrims(p, W, H, new Float64Array(32).fill(1)) as RectPrim[];
+  full.forEach((x, j) => { const [a, b] = ctr(r[j]), [c2, d2] = ctr(x); const out = (c2 - a) * (a - W / 2) + (d2 - b) * (b - H / 2); assert.ok(out > 0, `cột ${j} mọc ra ngoài`); });
+  // độ dài cung chia đều: bước giữa hai cột gần bằng nhau
+  const step = r.slice(1).map((x, j) => Math.hypot(ctr(x)[0] - ctr(r[j])[0], ctr(x)[1] - ctr(r[j])[1]));
+  assert.ok(Math.max(...step) / Math.min(...step) < 1.15, 'cột cách đều theo cung');
+  const c = spectrumCurve(p, W, H); assert.ok(Math.abs(c.total - step.reduce((a, b) => a + b, 0) * 32 / 31) / c.total < 0.05);
+  assert.notDeepEqual(spectrumPrims({ ...p, turns: 1.5 }, W, H, lv), r);
+  assert.deepEqual(spectrumPrims(p, W, H, lv), r);
+});
+
+test('PATH: đường thẳng ngang qua giữa khung + đối xứng cho đúng cột như hình Thẳng; đường cong thì cột mọc theo pháp tuyến', () => {
+  const lv = Float64Array.from({ length: 32 }, (_, i) => 0.2 + 0.6 * ((i * 7) % 11) / 10);
+  const straight = { d: [0, 0.5, 0, 0.5, 0, 0.5, 1, 0.5, 1, 0.5, 1, 0.5], closed: false };
+  const a = spectrumPrims(P({ shape: 'PATH', path: straight, mirror: true }), W, H, lv) as RectPrim[];
+  const b = spectrumPrims(P({ shape: 'LINE', length: W, mirror: true }), W, H, lv) as RectPrim[];
+  assert.equal(a.length, b.length);
+  a.forEach((x, j) => { for (const k of ['x', 'y', 'w', 'h'] as const) assert.ok(Math.abs(x[k] - b[j][k]) < 1e-6, `${k} cột ${j}`); assert.ok(!x.rotation, 'không xoay'); });
+  // đi từ phải sang trái thì cột mọc xuống (phía "trên" của chiều đi)
+  const back = spectrumPrims(P({ shape: 'PATH', path: { d: [1, 0.5, 1, 0.5, 1, 0.5, 0, 0.5, 0, 0.5, 0, 0.5], closed: false }, thickness: 100 }), W, H, new Float64Array(32).fill(1)) as RectPrim[];
+  assert.ok(back.every((x) => Math.abs(ctr(x)[1] - (H / 2 + 50)) < 1e-6));
+  // đường mặc định (chữ S): mọi số hữu hạn, cột xoay theo đường
+  const s = spectrumPrims(P({ shape: 'PATH' }), W, H, lv) as RectPrim[];
+  assert.ok(s.every((x) => [x.x, x.y, x.w, x.h, x.rotation ?? 0].every(Number.isFinite)));
+  assert.ok(new Set(s.map((x) => Math.round(x.rotation ?? 0))).size > 5, 'góc đổi dọc đường cong');
+  // đường suy biến (mọi điểm trùng nhau) vẫn vẽ được: về đoạn ngang qua tâm
+  const deg = spectrumPrims(P({ shape: 'PATH', path: { d: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5], closed: false } }), W, H, lv) as RectPrim[];
+  assert.equal(deg.length, 32); assert.ok(deg.every((x) => [x.x, x.y].every(Number.isFinite)));
+});
+
+test('SPIRAL/PATH: mọi kiểu vẽ được, số hữu hạn, tất định; Đồng hồ vẫn nằm theo đường thẳng; đường kín nối vùng', async () => {
+  const { styledPrims, SPECTRUM_STYLES } = await import('../src/index.ts');
+  const nums = (v: unknown): number[] => (typeof v === 'number' ? [v] : Array.isArray(v) ? v.flatMap(nums) : v && typeof v === 'object' ? Object.values(v).flatMap(nums) : []);
+  for (const shape of ['SPIRAL', 'PATH'] as const) for (const style of SPECTRUM_STYLES) for (const mirror of [false, true]) {
+    const p = P({ shape, style, mirror, peakCap: true });
+    for (const t of [0.2, 0.5, 1.4]) {
+      const a = styledPrims(p, W, H, audio, t);
+      assert.ok(nums(a).every(Number.isFinite), `${shape} ${style} ${mirror} t=${t}`);
+      assert.deepEqual(styledPrims(p, W, H, audio, t), a);
+      if (style !== 'WAVEFORM' || t > 0) assert.ok(a.length > 0, `${shape} ${style} vẽ gì đó`);
+    }
+  }
+  assert.deepEqual(styledPrims(P({ shape: 'SPIRAL', style: 'METER' }), W, H, audio, 0.5), styledPrims(P({ shape: 'LINE', style: 'METER' }), W, H, audio, 0.5));
+  const ring = { d: [0.2, 0.2, 0.2, 0.2, 0.2, 0.2, 0.8, 0.2, 0.8, 0.2, 0.8, 0.2, 0.8, 0.8, 0.8, 0.8, 0.8, 0.8, 0.2, 0.8, 0.2, 0.8, 0.2, 0.8], closed: true };
+  const line = styledPrims(P({ shape: 'PATH', path: ring, style: 'LINE' }), W, H, audio, 0.5) as { item: { d: number[] } }[];
+  assert.equal(line[0].item.d.at(-1), 4, 'đường kín: nét khép lại');
+});
+
+test('sprite cột: kéo giãn = một ảnh mỗi cột cùng hộp/góc như cột màu; lặp = nhiều ô phủ đúng chiều cao; thiếu ảnh thì vẽ cột màu', async () => {
+  const { styledPrims } = await import('../src/index.ts');
+  const id = 'sha256:' + 'a'.repeat(64), images = new Map([[id, { image: {}, width: 40, height: 20 }]]); // ảnh dẹt: ô lặp thấp hơn cột
+  type Img = { kind: string; x: number; y: number; w: number; h: number; sx: number; sy: number; sw: number; sh: number; rotation?: number; alpha: number };
+  for (const shape of ['LINE', 'CIRCLE', 'SPIRAL', 'PATH'] as const) {
+    const base = P({ shape, angle: 30, thickness: 120, minLen: 10 });
+    const rects = styledPrims(base, W, H, audio, 0.5) as RectPrim[];
+    const st = styledPrims({ ...base, sprite: id }, W, H, audio, 0.5, images) as unknown as Img[];
+    assert.equal(st.length, rects.length); assert.ok(st.every((x) => x.kind === 'image'));
+    st.forEach((x, j) => { for (const k of ['x', 'y', 'w', 'h'] as const) assert.ok(Math.abs(x[k] - rects[j][k]) < 1e-9); assert.equal(x.rotation, rects[j].rotation); assert.equal(x.sh, 20); });
+    const tl = styledPrims({ ...base, sprite: id, spriteFit: 'TILE' }, W, H, audio, 0.5, images) as unknown as Img[];
+    assert.ok(tl.length > rects.length, 'lặp: nhiều ô hơn số cột');
+    const sumH = tl.reduce((a, x) => a + x.h, 0), want = rects.reduce((a, x) => a + x.h, 0);
+    assert.ok(Math.abs(sumH - want) < 1e-6, 'các ô phủ đúng tổng chiều cao');
+    assert.ok(tl.every((x) => x.sh <= 20 + 1e-9 && Math.abs(x.sy + x.sh - 20) < 1e-9), 'ô dở dang lấy phần dưới của ảnh');
+    assert.deepEqual(styledPrims({ ...base, sprite: id }, W, H, audio, 0.5, new Map()), rects, 'thiếu ảnh: cột màu');
+  }
+  const wf = styledPrims(P({ style: 'WAVEFORM', sprite: id }), W, H, audio, 1.5, images) as unknown as Img[];
+  const imgs = wf.filter((x) => x.kind === 'image'); assert.equal(imgs.length, 32);
+  assert.ok(imgs.some((x) => x.alpha === 0.5) && imgs.some((x) => x.alpha === 1), 'phần chưa phát mờ một nửa');
+});
+
+test('vẽ sprite xoay: translate/rotate quanh tâm rồi drawImage, save/restore cân', () => {
+  const ast = synthAst({ duration: 3 }), id = 'sha256:' + 'b'.repeat(64);
+  const d = { ...derivedOf(ast, { audio }), images: new Map([[id, { image: { tag: 'img' }, width: 8, height: 8 }]]) };
+  const a = recCtx(); renderFrame(sceneOf({ bars: 8, angle: 30, sprite: id }), d, ast, 0.5, { ctx: a.ctx, width: 800, height: 400 }, 1);
+  assert.equal(a.log.filter((l) => l.startsWith('drawImage(')).length, 8);
+  assert.equal(a.log.filter((l) => l.startsWith('rotate(')).length, 8);
+  assert.equal(a.log.filter((l) => l === 'save()').length, a.log.filter((l) => l === 'restore()').length);
+});
+
+test('sanitizeScene 1.1: SPIRAL/PATH nhận; đường nền sai và sprite sai về mặc định kèm cảnh báo; kẹp số vòng', () => {
+  const mk = (properties: object) => sanitizeScene({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [{ id: 's', type: 'AUDIO_SPECTRUM', layout: {}, properties }] });
+  const path = { d: [0, 0, 0, 0, 0.3, 0, 1, 1, 0.7, 1, 1, 1], closed: true };
+  const ok = mk({ shape: 'PATH', path, turns: 99, outerRadius: 500, sprite: 'sha256:' + 'c'.repeat(64), spriteFit: 'TILE' });
+  const p = ok.scene.widgets[0].properties as SpectrumProps;
+  assert.equal(p.shape, 'PATH'); assert.deepEqual(p.path, path); assert.equal(p.turns, 20); assert.equal(p.outerRadius, 500); assert.equal(p.spriteFit, 'TILE');
+  assert.equal(ok.warnings.length, 1, 'chỉ cảnh báo kẹp số vòng');
+  for (const bad of [{ path: { d: [0, 0, 0, 0, 0, 0] } }, { path: { d: [0, 0, 0, 0, 0, 0, 9, 9, 9, 9, 9, 9] } }, { path: 'x' }, { sprite: 'http://x/y.png' }, { spriteFit: 'REPEAT' }, { shape: 'HELIX' }]) {
+    const r = mk(bad), q = r.scene.widgets[0].properties as SpectrumProps;
+    assert.equal(r.warnings.length, 1, JSON.stringify(bad));
+    assert.deepEqual({ path: q.path, sprite: q.sprite, spriteFit: q.spriteFit, shape: q.shape }, { path: DEFAULT_SPECTRUM.path, sprite: '', spriteFit: 'STRETCH', shape: 'LINE' });
+  }
 });

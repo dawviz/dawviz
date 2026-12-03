@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BUNDLED_FONTS, defaultScene, type SceneDocument } from '@dawviz/render-core';
-import { ASSET_LIMITS, AssetError, acceptAsset, checkImageSize, fontFamilyFor, imageDimensions, missingAssets, missingFonts, packAssetName, parsePackAssetName, sha256Id, sniff, svgProblems } from './sessionAssets.ts';
+import { ASSET_LIMITS, AssetError, acceptAsset, checkImageSize, fontFamilyFor, imageDimensions, missingAssets, missingFonts, packAssetName, parsePackAssetName, referencedAssets, sha256Id, sniff, svgProblems } from './sessionAssets.ts';
 
 const enc = (s: string) => new TextEncoder().encode(s);
 const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2, 3]);
@@ -71,4 +71,11 @@ test('imageDimensions: đọc cạnh PNG, GIF, JPEG, WebP (VP8X, VP8L, VP8) từ
   assert.deepEqual(imageDimensions(riff('VP8L', (b) => { b[20] = 0x2f; const v = (799) | (599 << 14); b[21] = v & 255; b[22] = (v >> 8) & 255; b[23] = (v >> 16) & 255; b[24] = (v >>> 24) & 255; })), { width: 800, height: 600 });
   assert.deepEqual(imageDimensions(riff('VP8 ', (b) => { b[23] = 0x9d; b[24] = 0x01; b[25] = 0x2a; b[26] = 0x20; b[27] = 0x03; b[28] = 0x58; b[29] = 0x02; })), { width: 800, height: 600 });
   assert.equal(imageDimensions(new Uint8Array([1, 2, 3])), null);
+});
+
+test('T-53: sprite cột của Phổ tần là tài nguyên scene dùng (pre-flight báo thiếu, gói mang theo); trong precomp cũng tính', () => {
+  const a = 'sha256:' + '1'.repeat(64), b = 'sha256:' + '2'.repeat(64);
+  const scene = { widgets: [{ type: 'AUDIO_SPECTRUM', properties: { sprite: a } }, { type: 'AUDIO_SPECTRUM', properties: { sprite: '' } }], comps: { c: { widgets: [{ type: 'AUDIO_SPECTRUM', properties: { sprite: b } }] } } };
+  assert.deepEqual(referencedAssets(scene), [a, b]);
+  assert.deepEqual(missingAssets(scene, new Set([a])), [b]);
 });

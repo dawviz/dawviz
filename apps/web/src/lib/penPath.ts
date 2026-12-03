@@ -129,3 +129,18 @@ export function moveAnchor(a: Anchor, part: 'anchor' | 'in' | 'out', p: Pt, free
   if (part === 'out') return free ? { ...a, outX: p.x, outY: p.y } : dragHandles(a, p);
   return free ? { ...a, inX: p.x, inY: p.y } : { ...a, inX: p.x, inY: p.y, outX: 2 * a.x - p.x, outY: 2 * a.y - p.y };
 }
+
+/**
+ * Đường nền cho Phổ tần hình Đường vẽ (T-53, 1.1): đường đầu tiên có ít nhất 2 điểm neo của một lớp Hình PATH, chuẩn hoá 0..1 theo CẢ khung lớp
+ * (Phổ tần không thu vào như lớp Hình), kèm bố cục của lớp để Phổ tần đặt trùng chỗ (kể cả góc xoay). Không có đường dùng được thì null.
+ */
+export function spectrumPathOf(w: { type: string; layout: WidgetLayout; properties: unknown }): { layout: WidgetLayout; path: ShapePath } | null {
+  if (w.type !== 'SHAPE') return null;
+  const props = w.properties as ShapeProps;
+  if (props?.kind !== 'PATH' || !Array.isArray(props.paths)) return null;
+  const drawn = layerPaths(w.layout, props).find((p) => p.anchors.length >= 2);
+  if (!drawn) return null;
+  const L = w.layout, cl = (v: number) => r6(Math.min(5, Math.max(-4, v)));
+  const U = (x: number) => cl((x - L.x) / Math.max(1, L.width)), V = (y: number) => cl((y - L.y) / Math.max(1, L.height));
+  return { layout: { ...L, anchor: { ...L.anchor } }, path: { closed: drawn.closed, d: drawn.anchors.flatMap((a) => [U(a.x), V(a.y), U(a.inX), V(a.inY), U(a.outX), V(a.outY)]) } };
+}

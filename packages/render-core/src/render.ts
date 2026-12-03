@@ -705,7 +705,8 @@ export function drawPrimitives(g: RenderCtx, prims: Primitive[], env0: DrawEnv =
       if (img && p.alpha > 0 && p.w > 0 && p.h > 0 && p.sw > 0 && p.sh > 0) {
         const c = g as unknown as { imageSmoothingEnabled: boolean; drawImage(...a: unknown[]): void };
         g.globalAlpha = p.alpha; c.imageSmoothingEnabled = p.smooth;
-        c.drawImage(img.image, p.sx, p.sy, p.sw, p.sh, p.x, p.y, p.w, p.h);
+        if (p.rotation) { g.save(); g.translate(p.x + p.w / 2, p.y + p.h / 2); g.rotate(p.rotation * Math.PI / 180); c.drawImage(img.image, p.sx, p.sy, p.sw, p.sh, -p.w / 2, -p.h / 2, p.w, p.h); g.restore(); }
+        else c.drawImage(img.image, p.sx, p.sy, p.sw, p.sh, p.x, p.y, p.w, p.h);
         c.imageSmoothingEnabled = true;
       }
       continue;

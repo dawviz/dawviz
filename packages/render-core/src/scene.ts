@@ -25,7 +25,7 @@ import { DEFAULT_STEMS, STEM_COLOR_MODES, STEM_LABELS, type StemsProps } from '.
 import { DEFAULT_NOTE_GRID, GRID_LIGHTS, GRID_MARKS, GRID_ROWS, GRID_SHAPES, GRID_SPANS, GRID_STEPS, isLegacyGridType, legacyGridProps, type NoteGridProps } from './noteGrid.ts';
 import { CHORD_RESOLUTIONS, DASHBOARD_TYPES, DEFAULT_DEGREE, DEGREE_LABEL_ALIGNS, DEFAULT_PANEL, MAX_PANEL_STATS, type DegreeProps, type PanelProps } from './dashboard.ts';
 import { ROMAN_STYLES } from './degree.ts';
-import { DEFAULT_SPECTRUM, PEAK_STYLES, SPECTRUM_STYLES, type SpectrumProps } from './spectrum.ts';
+import { DEFAULT_SPECTRUM, PEAK_STYLES, SPECTRUM_SHAPES, SPECTRUM_STYLES, SPRITE_FITS, type SpectrumProps } from './spectrum.ts';
 import { DEFAULT_VECTORSCOPE, VECTORSCOPE_STYLES, type VectorscopeProps } from './vectorscope.ts';
 import { sanitizeAnimate, type Animation } from './animation.ts';
 import { DEFAULT_LOOP, DEFAULT_PHASE, LOOP_EFFECT_NAMES, WIDGET_EFFECT_NAMES, hasMotion, type MotionLoop, type MotionPhase, type WidgetMotion } from './widgetMotion.ts';
@@ -303,6 +303,17 @@ type Obj = Record<string, unknown>;
 const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null && !Array.isArray(v);
 /** Màu của widget/chữ/kiểu nốt: `#rrggbb` hoặc `#rrggbbaa` (T-49). Nền khung hình chỉ nhận `#rrggbb` (HEX_OPAQUE). */
 const HEX = HEX_COLOR;
+/** Đường nền của Phổ tần hình PATH (T-53): như một đường của lớp Hình (bội số 6 số trong −4…5, 2–2000 điểm neo); sai thì về đường mặc định kèm cảnh báo. */
+function spectrumPath(v: unknown, path: string, S: Sanitizer): ShapePath {
+  const d0 = DEFAULT_SPECTRUM.path;
+  if (v === undefined) return { d: [...d0.d], closed: d0.closed };
+  const dd = isObj(v) && Array.isArray(v.d) ? v.d : null;
+  if (!dd || dd.length < 12 || dd.length % 6 || dd.length > 6 * 2000 || !dd.every((x) => typeof x === 'number' && Number.isFinite(x) && x >= -4 && x <= 5)) {
+    S.warn(path, v, 'đường nền không hợp lệ (cần ít nhất 2 điểm neo, bội số 6 số trong khoảng −4…5); dùng mặc định');
+    return { d: [...d0.d], closed: d0.closed };
+  }
+  return { d: dd as number[], closed: !!(v as Obj).closed };
+}
 
 /** Sao chép JSON thô thành cây an toàn: bỏ khoá nguy hiểm (kèm cảnh báo), kiểm giới hạn độ sâu/số nút/độ dài (NFR-SEC-04).
  *  Đối tượng mới luôn dựng bằng `{}` + gán khoá đã lọc, nên `__proto__` không bao giờ thành nguyên mẫu. */
@@ -964,7 +975,8 @@ const HUD_SANITIZERS = {
       peakStyle: S.oneOf(P.peakStyle, PEAK_STYLES, d.peakStyle, `${p}.peakStyle`), peakHold: S.num(P.peakHold, d.peakHold, 0, 5, `${p}.peakHold`),
       peakGravity: S.num(P.peakGravity, d.peakGravity, 0, 20, `${p}.peakGravity`), peakColor: S.str(P.peakColor, d.peakColor, `${p}.peakColor`, (s) => s === '' || HEX.test(s)), scopeMs: S.num(P.scopeMs, d.scopeMs, 5, 500, `${p}.scopeMs`),
       playedColor: col(P.playedColor, d.playedColor, `${p}.playedColor`),
-      shape: S.oneOf(P.shape, ['LINE', 'CIRCLE'] as const, d.shape, `${p}.shape`), bars: Math.round(S.num(P.bars, d.bars, 8, 256, `${p}.bars`)), minHz: lo, maxHz: hi,
+      shape: S.oneOf(P.shape, SPECTRUM_SHAPES, d.shape, `${p}.shape`), outerRadius: S.num(P.outerRadius, d.outerRadius, 0, 4096, `${p}.outerRadius`), turns: S.num(P.turns, d.turns, 0.25, 20, `${p}.turns`),
+      path: spectrumPath(P.path, `${p}.path`, S), sprite: S.str(P.sprite, d.sprite, `${p}.sprite`, (x) => x === '' || ASSET_REF.test(x)), spriteFit: S.oneOf(P.spriteFit, SPRITE_FITS, d.spriteFit, `${p}.spriteFit`), bars: Math.round(S.num(P.bars, d.bars, 8, 256, `${p}.bars`)), minHz: lo, maxHz: hi,
       reverse: S.bool(P.reverse, d.reverse, `${p}.reverse`), mirror: S.bool(P.mirror, d.mirror, `${p}.mirror`), angle: normalizeAngle(S.num(P.angle, d.angle, -360, 360, `${p}.angle`)),
       length: S.num(P.length, d.length, 16, 8192, `${p}.length`), radius: S.num(P.radius, d.radius, 0, 4096, `${p}.radius`), startAngle: S.num(P.startAngle, d.startAngle, -360, 360, `${p}.startAngle`),
       thickness: S.num(P.thickness, d.thickness, 1, 4096, `${p}.thickness`), minLen: S.num(P.minLen, d.minLen, 0, 100, `${p}.minLen`), barWidth: S.num(P.barWidth, d.barWidth, 0.1, 1, `${p}.barWidth`),

@@ -95,6 +95,7 @@ dawviz/
 │     │  │  ├─ SharePreset.tsx
 │     │  │  ├─ SliderField.tsx
 │     │  │  ├─ SongFold.tsx
+│     │  │  ├─ SpectrumPathPicker.tsx
 │     │  │  ├─ Splitter.tsx
 │     │  │  ├─ Stage.tsx
 │     │  │  ├─ StatusIcon.tsx
@@ -335,6 +336,7 @@ dawviz/
 │     │  ├─ pianoRollLook.test.tsx
 │     │  ├─ setup.ts
 │     │  ├─ sharePreset.test.tsx
+│     │  ├─ spectrumPathPicker.test.tsx
 │     │  ├─ textStyles.test.tsx
 │     │  └─ uiPolish.test.tsx
 │     ├─ DESIGN.md
@@ -2000,6 +2002,11 @@ type SpectrumStyle   // Kiểu hiển thị (REQ-WIDGET-07, T-53): cột, vùng,
 const SPECTRUM_STYLES
 type PeakStyle   // Hình chấm đỉnh (T-130).
 const PEAK_STYLES
+const SPECTRUM_SHAPES   // Hình đặt cột (T-53): đường thẳng, vòng tròn, xoắn ốc Archimedes, đường tự vẽ (Bézier trong `path`).
+type SpectrumShape
+const SPRITE_FITS   // Cách đặt ảnh sprite vào thân cột: kéo giãn cả ảnh theo chiều cao cột, hoặc lặp ảnh (giữ tỉ lệ theo bề rộng cộ…
+type SpriteFit
+const DEFAULT_SPECTRUM_PATH   // Đường nền mặc định của hình PATH: một đường cong chữ S qua khung (toạ độ 0..1 theo khung widget, như lớp Hình…
 type FreqScale   // Thang tần số của trục cột.
 interface SpectrumProps
 const DEFAULT_SPECTRUM
@@ -2008,13 +2015,15 @@ function smoothedBands(ft: AudioFeatures, f: number, attackMs: number, releaseMs
 function scaleEdge(scale: FreqScale, minHz: number, maxHz: number, k: number, n: number): number   // Biên tần số (Hz) thứ `k`/`n` giữa minHz và maxHz theo thang.
 function poolBands(bands: Float64Array, ft: Pick<AudioFeatures, 'minHz' | 'maxHz' | 'bands'>, n: number, minHz: number, maxHz: number, scale: FreqScale = 'LOG'): Float64Array
 function spectrumLevels(p: SpectrumProps, audio: Derived['audio'], t: number): Float64Array   // Mức 0..1 của từng cột tại `t` (trục thời gian dự án). Không có âm thanh → toàn 0.
-function spectrumPrims(p: SpectrumProps, W: number, H: number, levels: ArrayLike<number>): Primitive[]
+interface SpriteInfo   // Ảnh sprite đã nạp (kích thước bitmap); thiếu = vẽ cột màu.
+function spectrumCurve(p: SpectrumProps, W: number, H: number):    // Đường nền của SPIRAL/PATH: điểm (pt, toạ độ widget) và độ dài cộng dồn. Đường suy biến (độ dài ~0) thì về đoạ…
+function spectrumPrims(p: SpectrumProps, W: number, H: number, levels: ArrayLike<number>, sprite?: SpriteInfo): Primitive[]
 function peakDrop(p: Pick<SpectrumProps, 'capFall' | 'peakHold' | 'peakGravity'>, dt: number): number   // Quãng đỉnh đã rơi (phần thang) sau `dt` giây kể từ khi đạt: đứng yên `peakHold` giây, rồi rơi với vận tốc đầu…
 function peakCaps(p: SpectrumProps, audio: Derived['audio'], t: number): Float64Array   // Chấm đỉnh rơi chậm (tất định, không giữ trạng thái giữa các khung): đỉnh của từng cột là lớn nhất của (mức th…
 function scopeSamples(p: SpectrumProps, audio: Derived['audio'], t: number): Float64Array   // Mẫu dạng sóng (−1…1) trong cửa sổ `scopeMs` kết thúc tại t; bảng cũ không có `scope` → rỗng.
 function waveformColumns(ft: AudioFeatures, n: number): Float64Array   // Bao sóng cả bài chia `n` cột (biên độ tuyến tính 0..1 từ đỉnh mỗi khung), đệm theo bảng đặc trưng.
 function meterLevels(p: SpectrumProps, audio: Derived['audio'], t: number):    // Đồng hồ: đỉnh, RMS (0..1 theo sàn/trần dB) tại t và đỉnh giữ trong ~1,5 s.
-function styledPrims(p: SpectrumProps, W: number, H: number, audio: Derived['audio'], t: number): Primitive[]
+function styledPrims(p: SpectrumProps, W: number, H: number, audio: Derived['audio'], t: number, images?: Derived['images']): Primitive[]
 const spectrumRenderer
 ```
 
@@ -2815,6 +2824,14 @@ function songSummary(t: (k: string, v?: Record<string, string | number>) => stri
 function SongFold({ audioName, offsetMs, children }: { audioName: string | null; offsetMs: number; children: ReactNode })
 ```
 
+#### `apps/web/src/components/SpectrumPathPicker.tsx`
+
+Phổ tần hình Đường vẽ (T-53, 1.1): chọn một lớp Hình vẽ bằng Bút/Cọ để lấy đường nền. Đường được chép vào Phổ tần (không liên kết)
+
+```text
+function SpectrumPathPicker({ widgets, disabled, onPick }: { widgets: readonly WidgetSpec[]; disabled?: boolean; onPick(shapeId: string): void })
+```
+
 #### `apps/web/src/components/Splitter.tsx`
 
 Thanh chia panel (DESIGN.md "Panel đổi cỡ", mẫu WAI-ARIA Window Splitter): kéo để đổi cỡ, nhấp đúp về cỡ mặc định,
@@ -3316,6 +3333,7 @@ const renameWidget = (d: Doc, widgetId: string, name: string | null) =>   // Đ�
 const setWidgetTracks = (d: Doc, widgetId: string, mode: 'ALL' | 'MANUAL', indices: number[]) =>   // Chọn track cho một widget (T-73): `ALL` = mọi track đang hiện, `MANUAL` = chỉ các track có chỉ số trong `indi…
 const setWidgetTrackRanges = (d: Doc, widgetId: string, ranges: readonly TrackRange[]) =>   // Đổi tập track theo đoạn của widget (T-52, `WidgetSpec.trackRanges`). Rỗng = bỏ hẳn trường (widget theo `track…
 const patchWidgetProps = (d: Doc, widgetId: string, patch: Record<string, unknown>) =>   // Đổi một số thuộc tính (`properties`) của widget.
+const spectrumPathFromShape = (d: Doc, spectrumId: string, shapeId: string) =>   // Phổ tần hình Đường vẽ (T-53): lấy đường nền từ một lớp Hình PATH (bản sao, không liên kết) và đặt khung Phổ t…
 const widgetResetProps = (scene: SceneDocument, w: WidgetSpec) =>   // Thuộc tính mặc định của loại widget này trong scene hiện tại (Bản nhạc: mực theo màu nền khung, như lúc thêm …
 const widgetAtDefaults = (scene: SceneDocument, w: WidgetSpec) =>   // Widget đã ở mặc định của loại (thuộc tính bằng mặc định và không còn hoạt hình thuộc tính): nút "Đặt lại cả w…
 const resetWidgetProps = (d: Doc, widgetId: string) =>   // "Đặt lại cả widget" (1.0): đưa MỌI thuộc tính riêng của widget về mặc định của loại, bỏ hoạt hình của các thu…
@@ -4183,6 +4201,7 @@ function refit(layout: WidgetLayout, props: ShapeProps, paths: readonly DrawnPat
 function svgPath(p: DrawnPath): string   // Bút: đường đang vẽ → chuỗi SVG `d` để xem trước (toạ độ thiết kế).
 const dragHandles = (a: Anchor, p: Pt) =>   // Bút: kéo khi đặt điểm → tay nắm ra theo con trỏ, tay nắm vào đối xứng.
 function moveAnchor(a: Anchor, part: 'anchor' | 'in' | 'out', p: Pt, free = false): Anchor   // Kéo một điểm neo: tay nắm đi theo. Kéo một tay nắm: tay kia đối xứng (giữ góc trơn), trừ khi `free` (Alt).
+function spectrumPathOf(w: { type: string; layout: WidgetLayout; properties: unknown }):    // Đường nền cho Phổ tần hình Đường vẽ (T-53, 1.1): đường đầu tiên có ít nhất 2 điểm neo của một lớp Hình PATH, …
 ```
 
 #### `apps/web/src/lib/pitchText.ts`
@@ -4430,7 +4449,7 @@ async function acceptAsset(list: readonly AssetMeta[], name: string, bytes: Uint
 function checkImageSize(name: string, w: number, h: number): void   // Cạnh ảnh sau giải mã: quá 8192 px thì từ chối.
 const packAssetName = (m: Pick<AssetMeta, 'id' | 'name'>) =>   // Tên tệp tài nguyên trong Project Pack: `asset-<16 hex đầu>-<tên gốc an toàn>`; đọc lại bằng parsePackAssetNam…
 const parsePackAssetName = (n: string) =>
-function referencedAssets(scene: WidgetsLike): string[]   // Ảnh mà scene dùng, kể cả ảnh trong precomp (D-69).
+function referencedAssets(scene: WidgetsLike): string[]   // Ảnh mà scene dùng (widget Ảnh, sprite cột Phổ tần), kể cả ảnh trong precomp (D-69).
 function missingAssets(scene: WidgetsLike, have: ReadonlySet<string>): string[]
 function missingFonts(scene: SceneDocument, sessionFamilies: Iterable<string>): string[]   // Họ phông mà scene dùng (kể cả trong precomp) nhưng chưa nạp vào phiên: không phải phông đóng gói và không có …
 ```
@@ -5083,6 +5102,7 @@ type SpectrumOut
 - `apps/web/test/packPreviewDialog.test.tsx`
 - `apps/web/test/pianoRollLook.test.tsx`
 - `apps/web/test/sharePreset.test.tsx`
+- `apps/web/test/spectrumPathPicker.test.tsx`
 - `apps/web/test/textStyles.test.tsx`
 - `apps/web/test/uiPolish.test.tsx`
 - `packages/expr/test/expr.test.ts`
@@ -5148,4 +5168,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2366 ký hiệu công khai -->
+<!-- 11 thư mục src, 2376 ký hiệu công khai -->

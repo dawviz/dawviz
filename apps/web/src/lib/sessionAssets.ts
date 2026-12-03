@@ -118,11 +118,14 @@ export const parsePackAssetName = (n: string): { short: string; name: string } |
 
 /** Tài nguyên mà scene dùng: ảnh (widget Ảnh) và họ phông (kiểu chữ, ghi đè chữ) — để pre-flight báo thiếu trước khi xuất. */
 type WidgetsLike = { widgets: readonly { type: string; properties: unknown }[]; comps?: Readonly<Record<string, { widgets: readonly { type: string; properties: unknown }[] }>> };
-/** Ảnh mà scene dùng, kể cả ảnh trong precomp (D-69). */
+/** Ảnh mà scene dùng (widget Ảnh, sprite cột Phổ tần), kể cả ảnh trong precomp (D-69). */
 export function referencedAssets(scene: WidgetsLike): string[] {
   const out = new Set<string>();
   for (const list of [scene.widgets, ...Object.values(scene.comps ?? {}).map((c) => c.widgets)])
-    for (const w of list) if (w.type === 'IMAGE') { const a = (w.properties as { asset?: unknown }).asset; if (typeof a === 'string' && a) out.add(a); }
+    for (const w of list) {
+      const a = w.type === 'IMAGE' ? (w.properties as { asset?: unknown }).asset : w.type === 'AUDIO_SPECTRUM' ? (w.properties as { sprite?: unknown }).sprite : undefined; // sprite cột Phổ tần (T-53)
+      if (typeof a === 'string' && a) out.add(a);
+    }
   return [...out];
 }
 export function missingAssets(scene: WidgetsLike, have: ReadonlySet<string>): string[] {

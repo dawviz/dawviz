@@ -1,7 +1,11 @@
 // Widget Audio Spectrum (T-53, REQ-WIDGET-07): MỘT widget, hai hình dạng — LINE (cột xếp thẳng theo một đường, xoay mọi góc 0–360°)
 // và CIRCLE (cột toả quanh tâm). Mỗi hình có kích thước riêng (LINE: chiều dài đường + độ cao cột; CIRCLE: bán kính trong + độ dài cột).
+// 1.1 (T-53): thêm XOẮN ỐC (SPIRAL, xoắn Archimedes từ bán kính trong ra ngoài, số vòng tuỳ chọn) và ĐƯỜNG VẼ (PATH, cột mọc dọc một đường Bézier
+// lưu trong props, cùng định dạng với lớp Hình PATH); cột rải đều theo độ dài cung, mọc theo pháp tuyến của đường. Sprite cột: thân cột vẽ bằng ảnh
+// của phiên (T-21), kéo giãn hoặc lặp theo chiều cao.
 // Layout là hàm thuần của (props, t, bảng đặc trưng): không FFT lúc vẽ. Chưa có âm thanh thì vẽ cột thấp nhất, để thấy chỗ đặt widget.
-import type { Derived, LayoutCtx, PathPrim, Primitive, RectPrim, WidgetRenderer } from './prims.ts';
+import type { Derived, ImagePrim, LayoutCtx, PathPrim, Primitive, RectPrim, WidgetRenderer } from './prims.ts';
+import { flattenPath, type ShapePath } from './shape.ts';
 import type { WidgetSpec } from './scene.ts';
 import { frameAt, u8ToDb, type AudioFeatures } from './audioFeatures.ts';
 import { mixHexRgb } from './color.ts';
@@ -12,6 +16,14 @@ export const SPECTRUM_STYLES: readonly SpectrumStyle[] = ['BARS', 'AREA', 'LINE'
 /** Hình chấm đỉnh (T-130). */
 export type PeakStyle = 'LINE' | 'DOT';
 export const PEAK_STYLES: readonly PeakStyle[] = ['LINE', 'DOT'];
+/** Hình đặt cột (T-53): đường thẳng, vòng tròn, xoắn ốc Archimedes, đường tự vẽ (Bézier trong `path`). */
+export const SPECTRUM_SHAPES = ['LINE', 'CIRCLE', 'SPIRAL', 'PATH'] as const;
+export type SpectrumShape = typeof SPECTRUM_SHAPES[number];
+/** Cách đặt ảnh sprite vào thân cột: kéo giãn cả ảnh theo chiều cao cột, hoặc lặp ảnh (giữ tỉ lệ theo bề rộng cột) từ chân lên đỉnh. */
+export const SPRITE_FITS = ['STRETCH', 'TILE'] as const;
+export type SpriteFit = typeof SPRITE_FITS[number];
+/** Đường nền mặc định của hình PATH: một đường cong chữ S qua khung (toạ độ 0..1 theo khung widget, như lớp Hình). */
+export const DEFAULT_SPECTRUM_PATH: Readonly<ShapePath> = Object.freeze({ d: [0.05, 0.75, 0.05, 0.75, 0.35, 0.15, 0.95, 0.45, 0.65, 1.05, 0.95, 0.45], closed: false });
 /** Thang tần số của trục cột. */
 export type FreqScale = 'LOG' | 'LINEAR' | 'MEL';
 export interface SpectrumProps {
@@ -33,7 +45,14 @@ export interface SpectrumProps {
   scopeMs: number;
   /** Waveform: màu phần đã phát. */
   playedColor: string;
-  shape: 'LINE' | 'CIRCLE';
+  shape: SpectrumShape;
+  /** SPIRAL: bán kính vòng ngoài (pt; vòng trong là `radius`) và số vòng xoắn. */
+  outerRadius: number; turns: number;
+  /** PATH: đường nền (một đường Bézier, toạ độ 0..1 theo khung widget, cùng định dạng `ShapePath` của lớp Hình). */
+  path: ShapePath;
+  /** Sprite cột: ảnh của phiên (`sha256:…`) vẽ thay thân cột ở kiểu Cột và Sóng âm cả bài; '' = cột màu. Thiếu ảnh trong phiên thì vẽ cột màu. */
+  sprite: string;
+  spriteFit: SpriteFit;
   /** Số cột 8–128 (nội suy/gộp từ bảng 128 dải log). */
   bars: number;
   /** Dải tần hiển thị (Hz), thang log; ngoài dải của bảng thì kẹp. */
@@ -46,7 +65,7 @@ export interface SpectrumProps {
   angle: number;
   /** LINE: chiều dài đường (pt). */
   length: number;
-  /** CIRCLE: bán kính vòng trong (pt) và góc đặt cột đầu tiên (độ, 0 = đỉnh, theo chiều kim đồng hồ). */
+  /** CIRCLE/SPIRAL: bán kính vòng trong (pt) và góc đặt cột đầu tiên (độ, 0 = đỉnh, theo chiều kim đồng hồ). */
   radius: number; startAngle: number;
   /** Độ cao tối đa của cột (LINE) / độ dài tối đa của cột (CIRCLE), pt. */
   thickness: number;
@@ -65,9 +84,9 @@ export interface SpectrumProps {
   /** 0 = không phát sáng. */
   glow: number;
 }
-export const DEFAULT_SPECTRUM: Readonly<SpectrumProps> = Object.freeze({
+export const DEFAULT_SPECTRUM: Readonly<SpectrumProps> = Object.freeze<SpectrumProps>({
   style: 'BARS', scale: 'LOG', peakCap: false, capFall: 0.6, peakStyle: 'LINE', peakHold: 0, peakGravity: 0, peakColor: '', scopeMs: 30, playedColor: '#7aa2ff',
-  shape: 'LINE', bars: 48, minHz: 40, maxHz: 14000, reverse: false, mirror: false, angle: 0, length: 800, radius: 120, startAngle: 0,
+  shape: 'LINE', outerRadius: 300, turns: 3, path: DEFAULT_SPECTRUM_PATH, sprite: '', spriteFit: 'STRETCH', bars: 48, minHz: 40, maxHz: 14000, reverse: false, mirror: false, angle: 0, length: 800, radius: 120, startAngle: 0,
   thickness: 160, minLen: 2, barWidth: 0.6, roundness: 0, attackMs: 15, releaseMs: 180, floorDb: -70, ceilDb: -25,
   colorMode: 'SOLID', color: '#e6e6e6', colorB: '#7aa2ff', opacity: 1, glow: 0,
 });
@@ -142,7 +161,73 @@ function bar(cx: number, cy: number, w: number, h: number, rot: number, fill: st
   return prim;
 }
 
-export function spectrumPrims(p: SpectrumProps, W: number, H: number, levels: ArrayLike<number>): Primitive[] {
+/** Ảnh sprite đã nạp (kích thước bitmap); thiếu = vẽ cột màu. */
+export interface SpriteInfo { asset: string; width: number; height: number }
+const curved = (p: Pick<SpectrumProps, 'shape'>) => p.shape === 'SPIRAL' || p.shape === 'PATH';
+/** Hình kín (đường nối điểm cuối về điểm đầu): vòng tròn, hoặc đường vẽ có `closed`. */
+const closedShape = (p: SpectrumProps) => p.shape === 'CIRCLE' || (p.shape === 'PATH' && p.path.closed);
+const MAX_SPIRAL_PTS = 4096;
+/** Đường nền của SPIRAL/PATH: điểm (pt, toạ độ widget) và độ dài cộng dồn. Đường suy biến (độ dài ~0) thì về đoạn ngang qua tâm khung. */
+export function spectrumCurve(p: SpectrumProps, W: number, H: number): { pts: number[]; cum: number[]; total: number } {
+  let pts: number[];
+  if (p.shape === 'SPIRAL') {
+    const n = Math.min(MAX_SPIRAL_PTS, Math.max(64, Math.ceil(p.turns * 128))), rad = Math.PI / 180, cx = W / 2, cy = H / 2;
+    pts = [];
+    for (let i = 0; i <= n; i++) { const u = i / n, a = (p.startAngle + u * p.turns * 360) * rad, r = p.radius + u * (p.outerRadius - p.radius); pts.push(cx + r * Math.sin(a), cy - r * Math.cos(a)); }
+  } else pts = flattenPath(p.path, 0, 0, W, H);
+  const cum = [0];
+  for (let i = 2; i + 1 < pts.length; i += 2) cum.push(cum[cum.length - 1] + Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]));
+  const total = cum[cum.length - 1];
+  if (!(total > 1e-6)) return { pts: [0, H / 2, W, H / 2], cum: [0, W], total: Math.max(W, 1e-6) };
+  return { pts, cum, total };
+}
+/** Điểm ở phần `frac` (0..1) độ dài đường và pháp tuyến đơn vị (nx, ny) = phía "trên" của chiều đi (như hình Thẳng: đi trái sang phải thì mọc lên). */
+function sampleCurve(c: ReturnType<typeof spectrumCurve>, frac: number): { x: number; y: number; nx: number; ny: number } {
+  const s = clamp01(frac) * c.total, n = c.cum.length;
+  let lo = 0, hi = n - 1;
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (c.cum[m] <= s) lo = m; else hi = m; }
+  let i = lo;
+  while (i + 1 < n - 1 && c.cum[i + 1] - c.cum[i] <= 1e-9) i++; // bỏ đoạn dài 0 (điểm trùng)
+  const x0 = c.pts[2 * i], y0 = c.pts[2 * i + 1], x1 = c.pts[2 * i + 2], y1 = c.pts[2 * i + 3], len = c.cum[i + 1] - c.cum[i];
+  const k = len > 1e-9 ? clamp01((s - c.cum[i]) / len) : 0, tx = len > 1e-9 ? (x1 - x0) / len : 1, ty = len > 1e-9 ? (y1 - y0) / len : 0;
+  return { x: lerp(x0, x1, k), y: lerp(y0, y1, k), nx: ty, ny: -tx };
+}
+/** Hình học chung của mọi hình: điểm `at(frac, out)` (lệch `out` pt về phía cột mọc), góc xoay cột `rot(frac)` (độ) và bước giữa hai cột. */
+function shapeGeom(p: SpectrumProps, W: number, H: number): { at: (frac: number, out: number) => [number, number]; rot: (frac: number) => number; pitch: number } {
+  const N = p.bars;
+  if (curved(p)) {
+    const c = spectrumCurve(p, W, H), deg = 180 / Math.PI;
+    return {
+      at: (frac, out) => { const q = sampleCurve(c, frac); return [q.x + q.nx * out, q.y + q.ny * out]; },
+      rot: (frac) => { const q = sampleCurve(c, frac); return Math.atan2(q.nx, -q.ny) * deg; },
+      pitch: c.total / N,
+    };
+  }
+  const at = placer(p, W, H);
+  if (p.shape === 'CIRCLE') return { at, rot: (frac) => p.startAngle + frac * 360, pitch: (2 * Math.PI * Math.max(1, p.radius)) / N };
+  return { at, rot: () => p.angle, pitch: p.length / N };
+}
+const MAX_TILES = 64;
+/** Thân một cột: hình chữ nhật màu, hoặc ảnh sprite (kéo giãn / lặp từ chân cột lên đỉnh) khi có `sprite`. Cùng hộp và góc xoay như `bar`. */
+function body(cx: number, cy: number, w: number, h: number, rot: number, fill: string, p: SpectrumProps, sprite: SpriteInfo | undefined, alpha = 1): Primitive[] {
+  if (!sprite || !(sprite.width > 0 && sprite.height > 0)) return [alpha === 1 ? bar(cx, cy, w, h, rot, fill, p) : bar(cx, cy, w, h, rot, fill, { ...p, opacity: p.opacity * alpha })];
+  if (!(h > 0 && w > 0)) return [];
+  const a = p.opacity * alpha, iw = sprite.width, ih = sprite.height, mk = (x: number, y: number, hh: number, sy: number, sh: number): ImagePrim => {
+    const prim: ImagePrim = { kind: 'image', asset: sprite.asset, sx: 0, sy, sw: iw, sh, x: x - w / 2, y: y - hh / 2, w, h: hh, alpha: a, smooth: true };
+    if (rot !== 0) prim.rotation = rot;
+    return prim;
+  };
+  if (p.spriteFit !== 'TILE') return [mk(cx, cy, h, 0, ih)];
+  const r = rot * Math.PI / 180, ux = Math.sin(r), uy = -Math.cos(r); // hướng mọc của cột
+  const th = Math.max(w * ih / iw, h / MAX_TILES), bx = cx - ux * h / 2, by = cy - uy * h / 2, out: Primitive[] = [];
+  for (let s0 = 0; s0 < h - 1e-6; s0 += th) {
+    const seg = Math.min(th, h - s0), sh = ih * seg / th, m = s0 + seg / 2;
+    out.push(mk(bx + ux * m, by + uy * m, seg, ih - sh, sh)); // ô dở dang ở đỉnh cột: lấy phần dưới của ảnh
+  }
+  return out;
+}
+
+export function spectrumPrims(p: SpectrumProps, W: number, H: number, levels: ArrayLike<number>, sprite?: SpriteInfo): Primitive[] {
   const out: Primitive[] = [], N = p.bars, cx = W / 2, cy = H / 2, rad = Math.PI / 180;
   const lenOf = (v: number) => p.minLen + v * Math.max(0, p.thickness - p.minLen);
   const colorOf = (j: number) => (p.colorMode === 'GRADIENT' ? mix(p.color, p.colorB, N > 1 ? j / (N - 1) : 0) : p.color);
@@ -153,7 +238,14 @@ export function spectrumPrims(p: SpectrumProps, W: number, H: number, levels: Ar
     for (let j = 0; j < N; j++) {
       const k = p.reverse ? N - 1 - j : j, s = -p.length / 2 + (j + 0.5) * pitch, L = lenOf(levels[k]);
       const along = p.mirror ? 0 : L / 2;
-      out.push(bar(cx + ux * s - gx * base + gx * along, cy + uy * s - gy * base + gy * along, w, L, p.angle, colorOf(k), p));
+      out.push(...body(cx + ux * s - gx * base + gx * along, cy + uy * s - gy * base + gy * along, w, L, p.angle, colorOf(k), p, sprite));
+    }
+  } else if (curved(p)) {
+    // Xoắn ốc / đường vẽ: cột rải đều theo độ dài cung, chân cột nằm trên đường, mọc theo pháp tuyến; đối xứng thì mọc về hai phía.
+    const g = shapeGeom(p, W, H), w = Math.max(0.5, g.pitch * p.barWidth);
+    for (let j = 0; j < N; j++) {
+      const k = p.reverse ? N - 1 - j : j, fr = (j + 0.5) / N, L = lenOf(levels[k]), [x, y] = g.at(fr, p.mirror ? 0 : L / 2);
+      out.push(...body(x, y, w, L, g.rot(fr), colorOf(k), p, sprite));
     }
   } else {
     const w = Math.max(0.5, 2 * Math.PI * Math.max(1, p.radius) / N * p.barWidth);
@@ -162,7 +254,7 @@ export function spectrumPrims(p: SpectrumProps, W: number, H: number, levels: Ar
       const idx = p.mirror ? Math.min(N - 1, Math.floor((frac < 0.5 ? frac * 2 : (1 - frac) * 2) * N)) : j;
       const k = p.reverse ? N - 1 - idx : idx, L = lenOf(levels[k]);
       const phi = p.startAngle + frac * 360, dx = Math.sin(phi * rad), dy = -Math.cos(phi * rad), mid = p.radius + L / 2;
-      out.push(bar(cx + dx * mid, cy + dy * mid, w, L, phi, colorOf(k), p));
+      out.push(...body(cx + dx * mid, cy + dy * mid, w, L, phi, colorOf(k), p, sprite));
     }
   }
   return out;
@@ -171,7 +263,8 @@ export function spectrumPrims(p: SpectrumProps, W: number, H: number, levels: Ar
 // ───────────── kiểu hiển thị khác (T-53) ─────────────
 const MAX_SCOPE_POINTS = 512, HOLD_SEC = 1.5;
 /** Điểm trên hình: LINE = vị trí `frac` dọc đường, lệch `out` (pt) về phía cột mọc; CIRCLE = góc `frac` quanh vòng, cách tâm radius + out. */
-function placer(p: SpectrumProps, W: number, H: number) {
+function placer(p: SpectrumProps, W: number, H: number): (frac: number, out: number) => [number, number] {
+  if (curved(p)) return shapeGeom(p, W, H).at;
   const cx = W / 2, cy = H / 2, rad = Math.PI / 180;
   if (p.shape === 'CIRCLE') return (frac: number, out: number): [number, number] => { const phi = (p.startAngle + frac * 360) * rad; return [cx + Math.sin(phi) * (p.radius + out), cy - Math.cos(phi) * (p.radius + out)]; };
   const th = p.angle * rad, ux = Math.cos(th), uy = Math.sin(th), gx = Math.sin(th), gy = -Math.cos(th), base = p.mirror ? 0 : p.thickness / 2;
@@ -245,66 +338,69 @@ export function meterLevels(p: SpectrumProps, audio: Derived['audio'], t: number
 
 /** Chấm đỉnh của kiểu Cột/Chấm (cả hình Thẳng lẫn Tròn): LINE = vạch dày 2 pt ngang bề rộng cột, nằm ngay trên đỉnh;
  *  DOT = chấm tròn đường kính bằng bề rộng cột, lơ lửng trên đỉnh. Màu `peakColor`, rỗng thì theo màu cột. */
-function capPrims(p: SpectrumProps, audio: Derived['audio'], t: number, at: ReturnType<typeof placer>, lenOf: (v: number) => number, colorOf: (j: number) => string): RectPrim[] {
-  const N = p.bars, caps = peakCaps(p, audio, t), out: RectPrim[] = [];
-  const pitch = p.shape === 'CIRCLE' ? (2 * Math.PI * Math.max(1, p.radius)) / N : p.length / N, w = Math.max(0.5, pitch * p.barWidth), dot = p.peakStyle === 'DOT';
+function capPrims(p: SpectrumProps, audio: Derived['audio'], t: number, g: ReturnType<typeof shapeGeom>, lenOf: (v: number) => number, colorOf: (j: number) => string): RectPrim[] {
+  const N = p.bars, caps = peakCaps(p, audio, t), out: RectPrim[] = [], at = g.at;
+  const w = Math.max(0.5, g.pitch * p.barWidth), dot = p.peakStyle === 'DOT';
   const ring = p.shape === 'CIRCLE' && p.mirror && p.style === 'BARS'; // khớp cách spectrumPrims soi gương cột quanh vòng
   for (let j = 0; j < N; j++) {
     const f0 = (j + 0.5) / N, idx = ring ? Math.min(N - 1, Math.floor((f0 < 0.5 ? f0 * 2 : (1 - f0) * 2) * N)) : j, k = p.reverse ? N - 1 - idx : idx;
     if (caps[k] <= 0) continue;
     const fr = f0, [x, y] = at(fr, lenOf(caps[k]) + (dot ? w / 2 + 2 : 2)), fill = p.peakColor || colorOf(k);
-    out.push(dot ? bar(x, y, w, w, 0, fill, { ...p, roundness: 1 }) : bar(x, y, w, 2, p.shape === 'CIRCLE' ? p.startAngle + fr * 360 : p.angle, fill, { ...p, roundness: 0 }));
+    out.push(dot ? bar(x, y, w, w, 0, fill, { ...p, roundness: 1 }) : bar(x, y, w, 2, g.rot(fr), fill, { ...p, roundness: 0 }));
   }
   return out;
 }
 
-export function styledPrims(p: SpectrumProps, W: number, H: number, audio: Derived['audio'], t: number): Primitive[] {
-  const N = p.bars, at = placer(p, W, H), lenOf = (v: number) => p.minLen + v * Math.max(0, p.thickness - p.minLen);
+export function styledPrims(p: SpectrumProps, W: number, H: number, audio: Derived['audio'], t: number, images?: Derived['images']): Primitive[] {
+  const N = p.bars, g = shapeGeom(p, W, H), at = g.at, lenOf = (v: number) => p.minLen + v * Math.max(0, p.thickness - p.minLen);
   const colorOf = (j: number) => (p.colorMode === 'GRADIENT' ? mix(p.color, p.colorB, N > 1 ? j / (N - 1) : 0) : p.color);
   const frac = (j: number) => (p.reverse ? 1 - (j + 0.5) / N : (j + 0.5) / N);
-  const lw = Math.max(1, p.barWidth * 4);
+  const lw = Math.max(1, p.barWidth * 4), closed = closedShape(p), lineLike = p.shape !== 'CIRCLE';
+  const img = p.sprite ? images?.get(p.sprite) : undefined, sprite: SpriteInfo | undefined = img ? { asset: p.sprite, width: img.width, height: img.height } : undefined;
   switch (p.style) {
     case 'AREA': case 'LINE': case 'DOTS': {
       const lv = spectrumLevels(p, audio, t), out: Primitive[] = [];
       const pts: [number, number][] = Array.from({ length: N }, (_, j) => at(frac(j), lenOf(lv[j])));
       if (p.style === 'DOTS') {
-        const pitch = p.shape === 'CIRCLE' ? (2 * Math.PI * Math.max(1, p.radius)) / N : p.length / N, d = Math.max(1, pitch * p.barWidth);
+        const d = Math.max(1, g.pitch * p.barWidth);
         pts.forEach(([x, y], j) => out.push(bar(x, y, d, d, 0, colorOf(j), { ...p, roundness: 1 })));
-        if (p.mirror && p.shape === 'LINE') lv.forEach((v, j) => { const [x, y] = at(frac(j), -lenOf(v)); out.push(bar(x, y, d, d, 0, colorOf(j), { ...p, roundness: 1 })); });
-        if (p.peakCap) out.push(...capPrims(p, audio, t, at, lenOf, colorOf));
+        if (p.mirror && lineLike) lv.forEach((v, j) => { const [x, y] = at(frac(j), -lenOf(v)); out.push(bar(x, y, d, d, 0, colorOf(j), { ...p, roundness: 1 })); });
+        if (p.peakCap) out.push(...capPrims(p, audio, t, g, lenOf, colorOf));
       } else if (p.style === 'LINE') {
-        out.push(poly(pts, p.shape === 'CIRCLE', false, p.color, p, lw));
-        if (p.mirror && p.shape === 'LINE') out.push(poly(Array.from(lv, (v, j) => at(frac(j), -lenOf(v))), false, false, p.color, p, lw));
-      } else if (p.shape === 'CIRCLE') {
+        out.push(poly(pts, closed, false, p.color, p, lw));
+        if (p.mirror && lineLike) out.push(poly(Array.from(lv, (v, j) => at(frac(j), -lenOf(v))), false, false, p.color, p, lw));
+      } else if (closed) {
         const inner = Array.from({ length: N }, (_, j) => at(frac(N - 1 - j), 0));
         out.push(poly([...pts, pts[0], inner[0], ...inner], true, true, p.color, p));
       } else {
         // đường nền: từ đầu tới cuối theo thứ tự các điểm (đảo chiều thì từ phải sang trái); đối xứng thì đáy là các điểm soi gương
         const start = at(p.reverse ? 1 : 0, 0), end = at(p.reverse ? 0 : 1, 0);
-        const low: [number, number][] = p.mirror ? Array.from(lv, (v, j) => at(frac(j), -lenOf(v))).reverse() : [end];
+        // đường nền cong (xoắn ốc, đường vẽ): đáy vùng đi ngược theo chính đường nền
+        const low: [number, number][] = p.mirror ? Array.from(lv, (v, j) => at(frac(j), -lenOf(v))).reverse()
+          : curved(p) ? [end, ...Array.from({ length: N }, (_, j) => at(frac(N - 1 - j), 0))] : [end];
         out.push(poly(p.mirror ? [...pts, ...low] : [start, ...pts, ...low], true, true, p.color, p));
       }
       return out;
     }
     case 'OSCILLOSCOPE': {
       const sm = scopeSamples(p, audio, t), half = p.thickness / 2;
-      if (!sm.length) return [poly([at(0, 0), at(1, 0)], p.shape === 'CIRCLE', false, p.color, p, lw)];
-      const pts = Array.from(sm, (v, i) => at(sm.length > 1 ? i / (sm.length - 1) : 0, (p.shape === 'CIRCLE' || p.mirror ? 0 : half) + v * half));
-      return [poly(pts, p.shape === 'CIRCLE', false, p.color, p, lw)];
+      if (!sm.length) return [poly(curved(p) ? Array.from({ length: 65 }, (_, i) => at(i / 64, 0)) : [at(0, 0), at(1, 0)], closed, false, p.color, p, lw)];
+      const pts = Array.from(sm, (v, i) => at(sm.length > 1 ? i / (sm.length - 1) : 0, (p.shape !== 'LINE' || p.mirror ? 0 : half) + v * half));
+      return [poly(pts, closed, false, p.color, p, lw)];
     }
     case 'WAVEFORM': {
       const ft = audio?.features, out: Primitive[] = [];
       if (!ft || !ft.frames) return out;
       const cols = waveformColumns(ft, N), audioDur = ft.frames * ft.hop, playedFrac = clamp01((t - audio!.offsetSec) / Math.max(audioDur, 1e-6));
-      const pitch = p.shape === 'CIRCLE' ? (2 * Math.PI * Math.max(1, p.radius)) / N : p.length / N, w = Math.max(0.5, pitch * p.barWidth);
+      const w = Math.max(0.5, g.pitch * p.barWidth);
       for (let j = 0; j < N; j++) {
         const fr = (j + 0.5) / N, L = lenOf(cols[j]), played = fr <= playedFrac;
         const [x, y] = at(fr, p.mirror || p.shape === 'CIRCLE' ? 0 : L / 2);
-        const rot = p.shape === 'CIRCLE' ? p.startAngle + fr * 360 : p.angle;
         const [cx2, cy2] = p.shape === 'CIRCLE' ? at(fr, L / 2) : [x, y];
-        out.push(bar(cx2, cy2, w, p.mirror && p.shape === 'LINE' ? L * 2 : L, rot, played ? p.playedColor : p.color, p));
+        // sprite: phần chưa phát mờ đi một nửa (ảnh không đổi màu theo Màu phần đã phát)
+        out.push(...body(cx2, cy2, w, p.mirror && lineLike ? L * 2 : L, g.rot(fr), played ? p.playedColor : p.color, p, sprite, sprite && !played ? 0.5 : 1));
       }
-      if (p.shape === 'LINE') { const [x, y] = at(playedFrac, p.mirror ? 0 : p.thickness / 2); out.push(bar(x, y, 2, p.mirror ? p.thickness * 2 : p.thickness, p.angle, p.playedColor, { ...p, glow: 0, roundness: 0 })); }
+      if (lineLike) { const [x, y] = at(playedFrac, p.mirror ? 0 : p.thickness / 2); out.push(bar(x, y, 2, p.mirror ? p.thickness * 2 : p.thickness, g.rot(playedFrac), p.playedColor, { ...p, glow: 0, roundness: 0 })); }
       return out;
     }
     case 'METER': {
@@ -318,8 +414,8 @@ export function styledPrims(p: SpectrumProps, W: number, H: number, audio: Deriv
       return out;
     }
     default: {
-      const lv = spectrumLevels(p, audio, t), out = spectrumPrims(p, W, H, lv);
-      if (p.peakCap) out.push(...capPrims(p, audio, t, at, lenOf, colorOf));
+      const lv = spectrumLevels(p, audio, t), out = spectrumPrims(p, W, H, lv, sprite);
+      if (p.peakCap) out.push(...capPrims(p, audio, t, g, lenOf, colorOf));
       return out;
     }
   }
@@ -328,6 +424,6 @@ export function styledPrims(p: SpectrumProps, W: number, H: number, audio: Deriv
 export const spectrumRenderer: WidgetRenderer<SpectrumProps> = {
   type: 'AUDIO_SPECTRUM',
   layout({ derived }: LayoutCtx, spec: WidgetSpec<SpectrumProps>, t: number) {
-    return styledPrims({ ...DEFAULT_SPECTRUM, ...spec.properties }, spec.layout.width, spec.layout.height, derived.audio, t);
+    return styledPrims({ ...DEFAULT_SPECTRUM, ...spec.properties }, spec.layout.width, spec.layout.height, derived.audio, t, derived.images);
   },
 };
