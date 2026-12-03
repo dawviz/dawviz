@@ -19,9 +19,7 @@ test('màu nhấn đặc (không tô nhạt) chỉ ở các tệp có một tron
 });
 
 test('đổi trạng thái tức thì hoặc ≤ 90 ms: không duration-100+ và transition mặc định của Tailwind là 80 ms', () => {
-  // KeyframeTimeline: mũi tên nhóm còn duration-150, để lại vì phần cuộn/thu phóng của tệp đang có người khác sửa (T-160, 2026-12-03).
-  const skip = new Set(['KeyframeTimeline.tsx']);
-  const slow = files.filter((f) => !skip.has(name(f).split('/').pop()!) && (/\bduration-(?:[1-9]\d{2,})\b/.test(src(f)) || /transition:[^;]*\b(?:9[1-9]|[1-9]\d{2,})ms/.test(src(f))));
+  const slow = files.filter((f) => (/\bduration-(?:[1-9]\d{2,})\b/.test(src(f)) || /transition:[^;]*\b(?:9[1-9]|[1-9]\d{2,})ms/.test(src(f))));
   assert.deepEqual(slow, []);
   const tw = readFileSync(new URL('../../tailwind.config.js', import.meta.url), 'utf8');
   const m = tw.match(/transitionDuration:\s*\{\s*DEFAULT:\s*'(\d+)ms'/);

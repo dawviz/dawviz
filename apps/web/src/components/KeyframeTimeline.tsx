@@ -425,7 +425,7 @@ export function KeyframeTimeline({ widget, tempoMap, duration, playback, locked,
                 <div key={it.id} className="flex items-center border-b border-r border-line bg-page/40" style={{ height: ROW_H }}>
                   <button type="button" aria-expanded={it.open} className="flex h-full min-w-0 flex-1 items-center gap-1.5 px-1.5 text-left text-xs font-semibold text-fg hover:bg-raised" data-testid={`timeline-group-${it.id}`}
                     onClick={() => setFlipped((s) => { const n = new Set(s); if (n.has(it.id)) n.delete(it.id); else n.add(it.id); return n; })}>
-                    <ChevronRight className={`h-3 w-3 shrink-0 text-faint transition-transform duration-150 ${it.open ? 'rotate-90' : ''}`} />
+                    <ChevronRight className={`h-3 w-3 shrink-0 text-faint transition-transform duration-75 ${it.open ? 'rotate-90' : ''}`} />
                     <span className="min-w-0 truncate">{i18n.t(groupLabelKey(it.id, (k) => i18n.has(k)))}</span>
                     {it.count > 0 && <span className="ml-auto pr-1 font-normal tabular-nums text-muted">{i18n.t('web.timeline.animatedCount', { n: it.count })}</span>}
                   </button>
@@ -517,7 +517,7 @@ const Keys = memo(function Keys({ it, pps, sel, name, locked, widget, onDown, on
           <button key={v.refs[0]} type="button" data-key={v.refs[0]} data-refs={v.refs.join(' ')} aria-pressed={on} aria-label={text} title={music ? `${text} · ${i18n.t('web.timeline.musicAnchored')}` : text}
             tabIndex={k === stop ? 0 : -1} onPointerDown={(e) => onDown(e, v)} onKeyDown={(e) => onKey(e, k)} onDoubleClick={(e) => e.stopPropagation()}
             className={`group absolute top-0 grid h-6 w-6 -translate-x-1/2 place-items-center outline-none ${locked ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'}`} style={{ left: v.t * pps }}>
-            <span aria-hidden className={`block h-2.5 w-2.5 border-[1.5px] transition-colors duration-100 ${shape} ${on ? 'border-accent bg-accent' : 'border-muted bg-surface group-hover:border-fg'} group-focus-visible:ring-2 group-focus-visible:ring-focus group-focus-visible:ring-offset-1 group-focus-visible:ring-offset-surface`} />
+            <span aria-hidden className={`block h-2.5 w-2.5 border-[1.5px] transition-colors duration-75 ${shape} ${on ? 'border-accent bg-accent' : 'border-muted bg-surface group-hover:border-fg'} group-focus-visible:ring-2 group-focus-visible:ring-focus group-focus-visible:ring-offset-1 group-focus-visible:ring-offset-surface`} />
             {music && <span aria-hidden className="absolute bottom-0.5 h-0.5 w-0.5 rounded-full bg-muted" />}
           </button>
         );
