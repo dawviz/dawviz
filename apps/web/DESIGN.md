@@ -360,6 +360,10 @@ Tiêu đề là một nút gấp/mở: mũi tên 12 px `text-faint` (xoay 90° k
 
 Nâng cao: mục **Bài** gập phần thân thành một `details` + `.disclosure` (`SongFold.tsx`), dòng tóm tắt `text-xs` cắt bằng `truncate` (tên tệp âm thanh, độ lệch khi khác 0); đang tìm thiết lập thì tự mở. Cơ bản không gập. **Đặt lại cả widget** là `btn-ghost` có `RotateReset` ở cuối mục Thiết lập (không hộp thoại xác nhận vì hoàn tác được: Ctrl+Z một bước); tắt khi widget đã ở mặc định hoặc lớp khoá, ẩn khi đang tìm thiết lập.
 
+### Chuyển thành Ô chữ (mục Sắp xếp, `Editor.tsx`, T-138 phần 2)
+
+Chỉ hiện với lớp chữ cũ (`canOfferToTextBox`): một `.btn` (`btn-ghost` có viền `line`) rộng hết cột, dưới hàng bốn nút sắp xếp. Chuyển được: chú thích khi rê kể phần không giữ được. Không chuyển được: nút tắt và một dòng lý do `text-xs text-muted` ngay dưới (nối bằng `aria-describedby`), vì nút tắt không hiện chú thích khi rê ở mọi trình duyệt. Kiểu theo dòng của Ô chữ không có component riêng: các dòng là mục **Dòng n** trong ô chọn chỗ chữ của mục Chữ (`TextPanel`).
+
 ### Nhóm thiết lập (`FieldSection` trong `WidgetSettings.tsx`, D-71)
 
 Tiêu đề con trong mục Thiết lập: kẻ `line` 1 px phía trên, chữ 12 px `font-medium` `fg`, mũi tên gấp như `InspectorSection` (nhớ theo `<loại widget>.<nhóm>` bằng `sectionState`). Điều khiển của cả nhóm đứng bên phải tiêu đề: ô tick (bool) hoặc `Select` gọn tối đa 8.5rem (danh sách có giá trị Tắt), kèm ↺. Nhóm tắt hoặc không còn ô hiện: chỉ còn dòng tiêu đề, không mũi tên. Khai báo ở `WIDGET_SECTIONS` (`lib/widgetFields.ts`); Timeline keyframe dùng cùng nhóm.

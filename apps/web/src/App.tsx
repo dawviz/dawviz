@@ -34,7 +34,8 @@ import { ADVANCED_STYLE_KEYS, StylePanel } from './components/StylePanel.tsx';
 import { TextPanel } from './components/TextPanel.tsx';
 import { WidgetSettings, hasWidgetSettings } from './components/WidgetSettings.tsx';
 import { advancedEdited } from './lib/widgetFields.ts';
-import { textSlots } from './lib/textRef.ts';
+import { getField, textSlots } from './lib/textRef.ts';
+import { toTextBox } from './lib/toTextBox.ts';
 import { VideoStyles, isEdited } from './components/VideoStyles.tsx';
 import { NOTE_PRESETS, VIDEO_STYLES, noteStylePreset, pristineScene, sceneForStyle, videoStyleBase, videoStyleKeyboard, withoutTrackOverrides } from './lib/videoScenes.ts';
 import { createStore, type History } from './lib/store.ts';
@@ -780,6 +781,7 @@ export function App() {
       erun((d) => Cmds.addWidgets(d, out, refs, comps)); return out.map((w) => w.id);
     },
     remove: (ids) => erun((d) => Cmds.removeWidgets(d, ids)),
+    toTextBox: (id) => erun((d) => { const w = d.scene.widgets.find((x) => x.id === id), r = w && toTextBox(w, d.scene); return r && r.ok ? Cmds.replaceWidget(d, r.widget) : null; }),
     // Timeline lớp và precomp (D-69): khung nhìn đang mở; cỡ khung, phase, bắt dính... luôn là của scene gốc (run).
     layers: (kind, next, key) => erun((d) => Cmds.setLayers(d, kind, next, key)),
     renameComp: (comp, name) => run((d) => Cmds.renameComp(d, comp, name)),
@@ -855,10 +857,10 @@ export function App() {
   // Mục "Chữ" (T-72): widget có chữ. Cơ bản/Nâng cao như mục Hình thức; "đã chỉnh nâng cao" = có ghi đè ngoài phần Cơ bản.
   const BASIC_TEXT = new Set(['styleId', 'font', 'size', 'color', 'weight', 'italic']);
   const textSection = (w: WidgetSpec, n: number, locked = false) => {
-    const slots = textSlots(w.type);
+    const slots = textSlots(w.type, w.properties as Record<string, unknown>);
     if (!slots.length) return null;
     const P = w.properties as Record<string, Record<string, unknown> | undefined>;
-    const advEdited = slots.some((s) => Object.keys(P[s.field] ?? {}).some((k) => !BASIC_TEXT.has(k)));
+    const advEdited = slots.some((s) => Object.keys((getField(P, s.field) as object | undefined) ?? {}).some((k) => !BASIC_TEXT.has(k)));
     return (
       <InspectorSection key="text" n={n} id="text" title={i18n.t('web.section.text')} more={more('text', advEdited)}>
         <TextPanel widget={w} styles={scene.textStyles ?? DEFAULT_TEXT_STYLES} advanced={showAdv('text')} disabled={locked}

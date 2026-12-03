@@ -5,7 +5,7 @@
 import { BLEND_MODES, type BlendMode } from './blend.ts';
 import { MATTE_MODES, MAX_MATTES, resolveMattes, type WidgetMatte } from './matte.ts';
 import {
-  DEFAULT_CHORD, DEFAULT_EVENT_COUNTER, DEFAULT_LIVE_TRIGGER, DEFAULT_PROGRESS_BAR, DEFAULT_TEXT_BOX, DEFAULT_TIME_BAR, DEFAULT_TRACK_INFO, TEMPLATE_KEYS, TEXT_FIELDS,
+  DEFAULT_CHORD, DEFAULT_EVENT_COUNTER, DEFAULT_LIVE_TRIGGER, DEFAULT_PROGRESS_BAR, DEFAULT_TEXT_BOX, DEFAULT_TIME_BAR, DEFAULT_TRACK_INFO, MAX_LINE_STYLES, TEMPLATE_KEYS, TEXT_FIELDS,
   type Align, type ChordProps, type EventCounterProps, type LineCfg, type LiveTriggerProps, type ProgressBarProps, type TextBoxProps, type TimeBarProps, type TrackInfoProps,
 } from './hud.ts';
 import { BASE_TEXT_STYLE, BUNDLED_TEXT_FAMILIES, DEFAULT_TEXT_STYLES, TEXT_DEFAULT_FONT, applyOverride, cloneStyle, type NamedTextStyle, type TextRef, type TextStyle, type TextStyleSet } from './typography.ts';
@@ -650,6 +650,7 @@ export function sanitizeScene(input: unknown, opts: { fonts?: readonly string[] 
   const fontsOf = (list: WidgetSpec[], at: string) => list.forEach((wd, i) => {
     const P = wd.properties as Record<string, unknown>;
     for (const f of Object.keys((TEXT_FIELDS as Record<string, object>)[wd.type] ?? {})) missing((P[f] as TextRef | undefined)?.font, `${at}[${i}].properties.${f}.font`);
+    if (wd.type === 'TEXT' && Array.isArray(P.lineStyles)) (P.lineStyles as (TextRef | undefined)[]).forEach((r, j) => missing(r?.font, `${at}[${i}].properties.lineStyles[${j}].font`));
     if (wd.type === 'PIANO_ROLL') { const lf = (P.keyboard as { labelFont?: unknown } | undefined)?.labelFont; if (lf) missing(lf, `${at}[${i}].properties.keyboard.labelFont`); } // T-51
   });
   fontsOf(widgets, '$.widgets');
@@ -837,6 +838,15 @@ const textRef = (S: Sanitizer, v: unknown, d: TextRef, path: string): TextRef =>
   }
   return out;
 };
+/** Kiểu chữ theo dòng của Ô chữ (T-138 phần 2): trường tuỳ chọn; vắng = không có trường; không phải mảng = bỏ kèm cảnh báo; ô null = như cả ô. */
+const textLineStyles = (S: Sanitizer, v: unknown, path: string): { lineStyles?: TextRef[] } => {
+  if (v === undefined) return {};
+  if (!Array.isArray(v)) { S.warn(path, v, 'không phải mảng; bỏ'); return {}; }
+  if (v.length > MAX_LINE_STYLES) S.warn(path, v.length, `quá ${MAX_LINE_STYLES} dòng; bỏ phần sau`);
+  const out = v.slice(0, MAX_LINE_STYLES).map((x, i) => (x === null ? {} : textRef(S, x, {}, `${path}[${i}]`)));
+  while (out.length && !Object.keys(out[out.length - 1]).length) out.pop();
+  return out.length ? { lineStyles: out } : {};
+};
 const ALIGNS = ['left', 'center', 'right'] as const;
 const lineCfg = (S: Sanitizer, v: unknown, d: LineCfg, path: string, keys: readonly string[]): LineCfg => {
   const o = isObj(v) ? v : {};
@@ -934,7 +944,8 @@ const HUD_SANITIZERS = {
     const d = DEFAULT_TEXT_BOX;
     return { align: S.oneOf(P.align, ALIGNS, d.align, `${p}.align`), text: tpl(S, P.text, d.text, `${p}.text`, TEMPLATE_KEYS.TEXT, 2000),
       style: textRef(S, P.style, d.style, `${p}.style`), valueStyle: textRef(S, P.valueStyle, d.valueStyle, `${p}.valueStyle`),
-      animator: P.animator === undefined ? { ...DEFAULT_TEXT_ANIMATOR } : sanitizeTextAnimator(S, P.animator, `${p}.animator`) };
+      animator: P.animator === undefined ? { ...DEFAULT_TEXT_ANIMATOR } : sanitizeTextAnimator(S, P.animator, `${p}.animator`),
+      ...textLineStyles(S, P.lineStyles, `${p}.lineStyles`) };
   },
   SHAPE(P: Obj, p: string, S: Sanitizer): ShapeProps {
     const d = DEFAULT_SHAPE, col = (v: unknown, dv: string, path: string) => S.str(v, dv, path, (x) => x === '' || HEX.test(x)), int = (v: unknown, dv: number, lo: number, hi: number, path: string) => Math.round(S.num(v, dv, lo, hi, path));

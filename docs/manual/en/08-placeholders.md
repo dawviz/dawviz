@@ -43,6 +43,10 @@ Built-in widgets look the same as before. In **Advanced** mode, the text of ever
 | `{events}`, `{events_total}` | events so far, all events; each note has two events (start and end), so the total is twice the note count |
 | `{pct}` | share of notes played, whole number |
 | `{key}` | the name of the key's tonic note (without major/minor); empty if unknown |
+| `{scale}`, `{key_confidence}` | whether the key detected over the last 16 seconds is `major` or `minor`, and how confident that detection is (with `%`) |
+| `{section}`, `{next_section}` | the current section name and the next one (from the project markers; without markers, from the phases) |
+| `{next_section_in}`, `{section_elapsed}` | time until the next section and time since the current one started (a time, e.g. `{next_section_in:m:ss}`) |
+| `{section_no}` | the number of the current section (1, 2, …) |
 | `{degree}` | the degree of the sounding chord in the key, for example `VIm7`; if the key is unknown, the chord name |
 | `{next_chord}`, `{next_degree}` | the next chord (a name different from the sounding chord) and its degree |
 | `{chord_count}` | how many times the chord has changed up to now |
@@ -57,7 +61,7 @@ Built-in widgets look the same as before. In **Advanced** mode, the text of ever
 
 Values follow the tracks that are showing (see the [Preview tab](02-preview.md) to hide or solo tracks). To make one widget read only some tracks, use **Tracks** in its **Settings**: **Choose** and click the tracks you want. Press and hold, then drag over several rows to select or clear them quickly (the whole drag is one undo step); **Select all** and **Clear all** sit above the list. The ↺ button beside **Tracks** (or Alt+click on that word) goes back to **All showing**. The text box has it in Basic mode; the note counter, live notes and chord have it in Advanced.
 
-Note and chord names in the placeholders (`{notes}`, `{chord}`, `{bass}`, `{pitch_classes}`, `{name}`) follow the project-wide **Note names** setting. The [analysis widgets](10-analysis-widgets.md) have names of their own: Key (`{key}`, `{scale}`, `{confidence}`), Section name (`{section}`, `{next}`, `{next_in}`, `{section_no}`, `{section_elapsed}`), the Note grid's notes-sounding line (`{poly}`).
+Note and chord names in the placeholders (`{notes}`, `{chord}`, `{bass}`, `{pitch_classes}`, `{name}`) follow the project-wide **Note names** setting. The [analysis widgets](10-analysis-widgets.md) have names of their own: Key (`{key}`, `{scale}`, `{confidence}`), Section name (`{section}`, `{next}`, `{next_in}`, `{section_no}`, `{section_elapsed}`), the Note grid's notes-sounding line (`{poly}`). Sections and key also have general names in the table above, so a text box can show the same as those two widgets.
 
 Some widgets have names of their own, and those win over the general ones: live notes has `{name}`, `{velocity}`, `{track}`, `{pitch}`; the progress bar has `{elapsed}`, `{total}`, `{remaining}`, `{pct}` for the song's time (there `{total}` is the song length, not the note count).
 

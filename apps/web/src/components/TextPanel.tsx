@@ -9,7 +9,7 @@ import { ColorField } from './ColorField.tsx';
 import { BUNDLED_FONTS, saveAsTextStyle, updateTextStyleFromRef, type SceneDocument, type TextRef, type TextStyle, type TextStyleSet, type WidgetSpec } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { radioKeys, radioTab } from '../lib/a11y.ts';
-import { clearOverride, isOverridden, newStyleId, overrideCount, setOverride, slotStyles, textSlots, valueAt, type TextPath } from '../lib/textRef.ts';
+import { clearOverride, getField, isOverridden, newStyleId, overrideCount, setOverride, slotStyles, textSlots, valueAt, type TextPath, type TextSlot } from '../lib/textRef.ts';
 import { NumberField } from './NumberField.tsx';
 import { ResetButton } from './Inspector.tsx';
 import { Select } from './Select.tsx';
@@ -56,16 +56,18 @@ export function TextPanel({ widget, styles, advanced, disabled, onRef, onStyles,
   // Phông người dùng nạp (T-21) đứng sau phông đóng gói; lựa chọn cuối mở hộp chọn tệp phông.
   const assets = useAssets(), fontInput = useRef<HTMLInputElement>(null), [fontErr, setFontErr] = useState<string | null>(null);
   const families = [...FAMILIES, ...assets.list.filter((a) => a.family).map((a) => a.family!)];
-  const slots = textSlots(widget.type);
+  const slots = textSlots(widget.type, widget.properties as Record<string, unknown>);
   const [pick, setPick] = useState(slots[0]?.field ?? '');
-  useEffect(() => { if (!slots.some((s) => s.field === pick)) setPick(slots[0]?.field ?? ''); }, [widget.type]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!slots.some((s) => s.field === pick)) setPick(slots[0]?.field ?? ''); }, [widget.type, slots.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const slot = slots.find((s) => s.field === pick) ?? slots[0];
   if (!slot) return null;
   const props = widget.properties as Record<string, unknown>;
   const { resolved, ref } = slotStyles(props, slot, styles);
   const set = (path: TextPath, v: unknown) => onRef(slot.field, setOverride(ref, path, v), path);
   const reset = (path: TextPath) => onRef(slot.field, clearOverride(ref, path), path);
-  const label = (f: string) => (i18n.has(`web.text.field.${widget.type}.${f}`) ? i18n.t(`web.text.field.${widget.type}.${f}`) : f);
+  const lines = String(props.text ?? '').split('\n');
+  const label = (f: string, s?: TextSlot) => (s?.line !== undefined ? i18n.t('web.text.field.TEXT.line', { n: s.line + 1, text: lines[s.line]?.trim().slice(0, 24) || '…' })
+    : i18n.has(`web.text.field.${widget.type}.${f}`) ? i18n.t(`web.text.field.${widget.type}.${f}`) : f);
   const styleName = (id: string) => (i18n.has(`web.text.style.${id}`) && styles[id]?.name === defaultName(id) ? i18n.t(`web.text.style.${id}`) : styles[id]?.name ?? id);
   const alignKey = 'align' in props ? 'align' : 'timeAlign' in props ? 'timeAlign' : null;
   const v = (p: TextPath) => valueAt(resolved, p);
@@ -110,19 +112,19 @@ export function TextPanel({ widget, styles, advanced, disabled, onRef, onStyles,
         <label className={row}>
           <span>{i18n.t('web.text.slot')}</span>
           <Select value={slot.field} onChange={(e) => setPick(e.target.value)} className="py-1 pl-2" wrapClassName="min-w-0" data-testid="text-slot">
-            {slots.map((s) => <option key={s.field} value={s.field}>{label(s.field)}{overrideCount(props[s.field] as TextRef) ? ' •' : ''}</option>)}
+            {slots.map((s) => <option key={s.field} value={s.field}>{label(s.field, s)}{overrideCount(getField(props, s.field) as TextRef) || (s.line !== undefined && (getField(props, s.field) as TextRef | undefined)?.styleId) ? ' •' : ''}</option>)}
           </Select>
           <span aria-hidden className="reset-slot" />
         </label>
       )}
       {!slot.parent && (
-        <StyleBar styles={styles} styleRef={ref} fallbackId={slot.fallbackId} disabled={disabled} styleName={styleName} resolved={resolved}
+        <StyleBar styles={styles} styleRef={ref} fallbackId={slot.line !== undefined ? (props.style as TextRef | undefined)?.styleId ?? slot.fallbackId : slot.fallbackId} disabled={disabled} styleName={styleName} resolved={resolved}
           uses={uses ?? styleUseCounts({ widgets: [widget], textStyles: styles } as unknown as SceneDocument)}
           onPick={(id) => onRef(slot.field, { ...ref, styleId: id }, 'styleId')}
           onPickLibrary={(item) => { const r = copyFromLibrary(styles, item); if (r) onStyles(r.set, slot.field, { ...ref, styleId: r.id }, 'library'); return !!r; }}
           onSave={(name) => { const id = newStyleId(styles, name); const r = saveAsTextStyle(styles, ref, slot.fallbackId, id, name); onStyles(r.set, slot.field, r.ref, 'save'); }}
           onUpdate={() => { const r = updateTextStyleFromRef(styles, ref, slot.fallbackId); onStyles(r.set, slot.field, r.ref, 'update'); }}
-          onClear={() => onRef(slot.field, ref.styleId ? { styleId: ref.styleId } : {}, 'all')}
+          onClear={() => onRef(slot.field, ref.styleId && slot.line === undefined ? { styleId: ref.styleId } : {}, 'all')} clearStyle={slot.line !== undefined && !!ref.styleId}
           onRename={onRenameStyle} onDelete={onDeleteStyle} />
       )}
       <label className={row} data-testid="text-font">
@@ -270,6 +272,8 @@ function useLibrary(): [LibraryStyle[], (next: LibraryStyle[]) => void] {
 
 interface StyleBarProps {
   styles: TextStyleSet; styleRef: TextRef; fallbackId: string; disabled?: boolean;
+  /** Dòng của Ô chữ đã chọn kiểu riêng: "Bỏ thay đổi" bấm được cả khi không có ghi đè (bỏ luôn kiểu riêng, về như cả ô). */
+  clearStyle?: boolean;
   /** Kiểu thật đang vẽ (kiểu + ghi đè): thứ được lưu vào Thư viện của tôi. */
   resolved: TextStyle;
   styleName(id: string): string;
@@ -375,7 +379,7 @@ function StyleBar(p: StyleBarProps) {
           {view === 'main' ? <>
             {item('text-save-style', i18n.t('web.text.saveStyle'), () => startNaming('save'), stylesFull, i18n.t('web.text.stylesFull'))}
             {item('text-update-style', i18n.t('web.text.updateStyleN', { name: label, n: count }), () => { close(); p.onUpdate(); }, !n, i18n.t('web.text.noChanges'))}
-            {item('text-clear', i18n.t('web.text.clearAll'), () => { close(); p.onClear(); }, !n, i18n.t('web.text.noChanges'))}
+            {item('text-clear', i18n.t('web.text.clearAll'), () => { close(); p.onClear(); }, !n && !p.clearStyle, i18n.t('web.text.noChanges'))}
             {item('text-rename-style', i18n.t('web.text.renameStyle'), () => startNaming('rename'), !p.onRename)}
             {item('text-delete-style', i18n.t('web.text.deleteStyle'), () => { close(); if (count > 0) setConfirm({ kind: 'delete' }); else p.onDelete?.(id); },
               isBuiltinStyle(id) || !p.onDelete, i18n.t('web.text.deleteBuiltin'))}

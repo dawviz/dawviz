@@ -29,6 +29,8 @@ export function fontFamiliesOf(scene: SceneDocument): string[] {
       const ref = P[k], id = ref?.styleId && set[ref.styleId] ? ref.styleId : fallback;
       if (id && !ref?.font && set[id]) out.add(set[id].font);
     }
+    // Kiểu theo dòng của Ô chữ (T-138): dòng chọn kiểu riêng mà không ghi đè phông thì cần phông của kiểu đó.
+    if (w.type === 'TEXT') for (const ref of ((w.properties as { lineStyles?: TextRef[] }).lineStyles ?? [])) if (ref?.styleId && !ref.font && set[ref.styleId]) out.add(set[ref.styleId].font);
   }
   return [...out].sort();
 }

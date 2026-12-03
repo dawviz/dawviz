@@ -87,10 +87,12 @@ export const PLACEHOLDER_KINDS: Readonly<Record<string, readonly PlaceholderKind
   name: ['text'], velocity: ['num'], track: ['text'], pitch: ['num'],
   // widget phân tích (insight.ts)
   key: ['text'], scale: ['text'], confidence: ['num'], poly: ['num'], section: ['text'], next: ['text'], next_in: ['time'], section_no: ['num'], section_elapsed: ['time'],
+  // chung cho Ô chữ (T-138 phần 2): đoạn và giọng như widget Tên đoạn / Giọng
+  next_section: ['text'], next_section_in: ['time'], key_confidence: ['num'],
 });
 /** Tên chỗ giữ dùng chung, dùng được ở mọi chữ (D-60). Widget có thể che bằng giá trị riêng cùng tên. */
 export const GLOBAL_KEYS = ['time', 'elapsed', 'remaining', 'total_time', 'bpm', 'bar', 'beat', 'sig', 'title', 'artist', 'chord', 'notes', 'played', 'total', 'pct', 'events', 'events_total', 'events_pct', 'phase', 'next_phase', 'phase_elapsed', 'phase_remaining', 'phase_no', 'rhythm', 'bass', 'lengths', 'pitch_classes',
-  'degree', 'next_chord', 'next_degree', 'chord_count', 'key', 'lows', 'mids', 'highs', 'level', 'level_avg', 'peak_db', 'lufs_m', 'lufs_s', 'lufs_i', 'correlation', 'width'] as const;
+  'degree', 'next_chord', 'next_degree', 'chord_count', 'key', 'scale', 'key_confidence', 'section', 'next_section', 'next_section_in', 'section_no', 'section_elapsed', 'lows', 'mids', 'highs', 'level', 'level_avg', 'peak_db', 'lufs_m', 'lufs_s', 'lufs_i', 'correlation', 'width'] as const;
 
 /** Tên cũ còn đọc được nhưng không gợi ý: `{tempo}` = `{bpm}` (cùng giá trị, cùng cách hiện) để preset cũ không hỏng. */
 export const ALIAS_KEYS = ['tempo'] as const;
