@@ -73,11 +73,11 @@
         "locales/en.json#web.comp.styleApplied",
         "locales/en.json#web.preset.paste"
       ],
-      "uiHash": "b098430d981b",
-      "viHash": "4becb2d9859f",
-      "enHash": "7aeb8e0c9681",
+      "uiHash": "9c37fab5c048",
+      "viHash": "8c1c6fec739d",
+      "enHash": "11f21a3aed4a",
       "coverHashes": {
-        "apps/web/src/components/Transport.tsx": "fc3ad9d98a7c",
+        "apps/web/src/components/Transport.tsx": "3aebced3b756",
         "apps/web/src/components/VideoStyles.tsx": "2613a846a9d4",
         "apps/web/src/components/AudioPanel.tsx": "11547f9d52e7",
         "apps/web/src/components/TrackPanel.tsx": "417598d0f8bf",
@@ -243,8 +243,8 @@
         "apps/web/src/components/DrawLayer.tsx"
       ],
       "uiHash": "d196b21b8702",
-      "viHash": "ba1a8fc1db69",
-      "enHash": "4bbd99577c69",
+      "viHash": "ee947bc96ca8",
+      "enHash": "2049ba07608a",
       "coverHashes": {
         "apps/web/src/lib/transportKeys.ts": "3c74099d457e",
         "apps/web/src/lib/undoKeys.ts": "07c2c99f5cf4",

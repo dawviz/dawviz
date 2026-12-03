@@ -3318,7 +3318,7 @@ function sinePoints(envelope: ArrayLike<number>, width: number, height: number, 
 
 #### `apps/web/src/lib/barPosText.ts`
 
-Ô vị trí nhạc của thanh phát (`ô.phách.tick`): đọc chuỗi người dùng gõ thành giây theo lưới ô nhịp của dự án (tempo map + dấu nhịp,
+Ô vị trí nhạc của thanh phát (`ô.phách.phần tư phách`, cùng cách hiện `012.3.3`): đọc chuỗi người dùng gõ thành giây theo lưới ô nhịp của dự án (tempo map + dấu nhịp,
 
 ```text
 function gridSecToTick(g: BarGrid, sec: number): number   // Giây → tick theo tempo của lưới.
