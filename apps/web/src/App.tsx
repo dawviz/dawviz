@@ -1123,7 +1123,7 @@ function TopBar({ tab, onTab, fileName, onExport, mode, onMode, file, theme, his
   };
   return (
     <header className="flex min-h-12 shrink-0 flex-wrap items-stretch gap-x-4 border-b border-line bg-page px-4">
-      <h1 className="flex h-12 shrink-0 items-center text-[13px] font-bold uppercase leading-none tracking-[0.08em] text-fg">{i18n.t('web.title')}</h1>
+      <h1 className="flex h-12 shrink-0 items-center text-sm font-bold uppercase leading-none tracking-[0.08em] text-fg">{i18n.t('web.title')}</h1>
       {fileName && <span className="hidden min-w-0 max-w-[16rem] items-center self-center truncate border-l border-line pl-4 text-sm text-muted md:block" title={fileName}>{fileName}</span>}
       {/* Chỉ các thẻ nằm trong tablist (ARIA: tablist chỉ chứa tab). */}
       <div className="flex h-12 items-stretch" role="tablist" aria-label={i18n.t('web.tabs')}>

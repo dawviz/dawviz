@@ -55,7 +55,7 @@ typography:
     fontWeight: 700
   title:
     fontFamily: "JetBrains Mono, ui-monospace, monospace"
-    fontSize: "13px"
+    fontSize: "12px"
     fontWeight: 700
     letterSpacing: "0.08em"
   body:
@@ -176,7 +176,7 @@ Mỗi bảng màu dựng sẵn chỉ đổi màu nhấn (`data-palette` = `signa
 
 Lựa chọn đã lưu từ 1.0: "Bản in đỏ" (`print`) đổi thành Đỏ tín hiệu, ba bảng còn lại giữ nguyên (`LEGACY_PALETTES` trong `lib/theme.ts`, `public/theme-boot.js`).
 
-Vai trò của màu nhấn, và chỉ những vai trò này: **thẻ đang mở** (gạch dưới 2 px), **vạch chọn 4 px** (mục đang chọn của danh sách phong cách video, danh mục Thư viện, hàng lớp), **keyframe đang chọn**, **phần đã phát** (thanh tua và mã vạch, bên trái đầu phát), **`focus`** (vòng 2 px, `focus` = `accent`). Ngoài ra có hai kiểu tô nhạt đã có luật AA ở `STATE_RULES`: vùng thả tệp (`accent/10`, `accent/15`) và đoạn/hàng đang chọn trên Timeline (`accent/15`). Nút "Xuất video" là nền mực đặc, không phải nền nhấn.
+Vai trò của màu nhấn, và chỉ những vai trò này: **thẻ đang mở** (gạch dưới 2 px), **vạch chọn 4 px** (mục đang chọn của danh sách phong cách video, danh mục Thư viện, hàng lớp, dòng Timeline keyframe, bước hiện tại của menu Lịch sử; cùng vai trò: khung chọn nét đứt của widget đang chọn trên canvas Editor), **keyframe đang chọn**, **phần đã phát** (thanh tua và mã vạch, bên trái đầu phát), **`focus`** (vòng 2 px, `focus` = `accent`). Ngoài ra có hai kiểu tô nhạt đã có luật AA ở `STATE_RULES`: vùng thả tệp (`accent/10`, `accent/15`) và hàng đang được tô khi kéo qua nhiều dòng trên Timeline keyframe (`accent/15`). Mọi thứ khác đang bật hay đang chọn (ô tick và chip chọn track, nút ♪ đang gắn nhạc, `.tog`, `.btn-toggle`, đoạn track của lớp đang chọn) dùng đảo nền hoặc `selection`, thanh tiến trình và liên kết trong hộp Xuất là mực (T-160, 2026-12-03). Nút "Xuất video" là nền mực đặc, không phải nền nhấn.
 
 ### Neutral
 | Token | Sáng | Tối | Vai trò |
@@ -192,7 +192,7 @@ Vai trò của màu nhấn, và chỉ những vai trò này: **thẻ đang mở*
 | `text-faint` | `#666664` | `#858585` | Bậc chữ phụ thứ ba (vẫn đạt 4,5:1), sóng âm mờ |
 
 ### Trạng thái và thanh phát
-`danger` `#951A12` / `#FF8A80`, `warning` `#8A5A00` / `#E8B44A`, `success` `#2E6B34` / `#7FC48A` (sáng / tối), mỗi lỗi và cảnh báo luôn kèm biểu tượng; `selection` `#D0D0CC` / `#3A3A3A` (nền chữ được chọn và nền nút bật/tắt `.tog` đang bật); thanh tua: `scrub-played` = `accent` (phần đã phát), `scrub-rest` = `line-control`; `waveform` = `text-faint`. `guide` (đường gióng ở Edit Mode, REQ-GRAPHICS-02) là `#008C9E` ở cả hai nền, vẽ trên khung video nên không đổi theo theme (D-55).
+`danger` `#951A12` / `#FF8A80`, `warning` `#8A5A00` / `#E8B44A`, `success` `#2E6B34` / `#7FC48A` (sáng / tối), mỗi lỗi và cảnh báo luôn kèm biểu tượng; `selection` `#D0D0CC` / `#3A3A3A` (nền chữ được chọn, bước hiện tại của menu Lịch sử, đoạn track của lớp đang chọn); thanh tua: `scrub-played` = `accent` (phần đã phát), `scrub-rest` = `line-control`; `waveform` = `text-faint`. `guide` (đường gióng ở Edit Mode, REQ-GRAPHICS-02) là `#008C9E` ở cả hai nền, vẽ trên khung video nên không đổi theo theme (D-55).
 
 ### Named Rules
 **The One Red, Five Roles Rule.** Mỗi màn hình chỉ có một màu nhấn, dùng cho đúng năm vai trò kể trên. Không có màu nhấn thứ hai, không gradient, không phát sáng. Một thứ chỉ "đang chọn" thì dùng đảo nền hoặc vạch, không tô nhấn.
@@ -217,7 +217,7 @@ Vai trò của màu nhấn, và chỉ những vai trò này: **thẻ đang mở*
 Thang cố định (px, không co giãn theo khung), theo `tailwind.config.js` và các lớp đang dùng:
 - **Display** (700, 24 px, `text-2xl`, số đều): vị trí nhạc `036.2.1` ở thanh phát; chỉ có một chỗ.
 - **Headline** (700, 15 px): tên widget đang chọn ở Editor, câu mời thả tệp.
-- **Title** (700, 13 px, in hoa, giãn `0.08em`): tên ứng dụng, tiêu đề mục inspector và panel (`01 BÀI`, `TIMELINE VÀ KEYFRAME`, `PHONG CÁCH VIDEO`, `DANH MỤC`); tiêu đề hộp thoại cùng 13 px đậm nhưng không in hoa.
+- **Title** (700, 12 px `text-sm`, in hoa, giãn `0.08em`; D-84): tên ứng dụng, tiêu đề mục inspector và panel (`01 BÀI`, `TIMELINE VÀ KEYFRAME`, `PHONG CÁCH VIDEO`, `DANH MỤC`); tiêu đề hộp thoại, tên thẻ preset cùng 12 px đậm nhưng không in hoa. Không còn cỡ 13 px.
 - **Body** (400, 12 px, dòng 18 px, `text-sm`): chữ chính, tên lớp và track, giá trị, ô nhập, thẻ trên thanh trên (đang mở: đậm).
 - **Label** (400, 11 px, dòng 16 px, giãn `-0.02em`, `text-xs`): nhãn inspector, nút, ô số có đơn vị, chữ phụ trong hộp thoại; nhãn thước Timeline, chip khi kéo, tên thanh (`text-[11px]`) cùng cỡ.
 Các ràng buộc đã chốt:
@@ -293,9 +293,11 @@ Mọi dòng thông số là lưới `nhãn | ↺ 1,5rem | ô` (lớp `reset-left
 ### Nút
 - **Nút** (`.btn`): cao 28 px, viền `line-control` 1 px, nền trong suốt, chữ `text` 11 px, đệm ngang 10 px, **không bo góc**; hover viền `line-strong`; tắt mờ 40 %. Nút cả bề rộng trong cột hẹp (`.btn-block`, cột Phong cách video): xuống dòng được, căn giữa, `h-auto min-h-7`.
 - **Nút chính** (`.btn .btn-primary`: "Xuất video", "Cài", nút xác nhận hộp thoại, "Bắt đầu xuất"): **nền mực** (`bg-fg`, chữ `text-page`, đậm), viền cùng mực; hover là vòng `line-strong` 1 px cách nút 2 px, không làm nhạt nền. Tắt: chỉ viền `line-control`, nền trong suốt, chữ thường. Mỗi hộp thoại và mỗi cột chi tiết chỉ có **một** nút chính. Nút chính **không** dùng nền `accent`.
-- **Nút ghost** (`.btn-ghost`): chữ `text-muted` 11 px, hover nền `surface-raised` + chữ `text`; vùng bấm 24 px.
+- **Nút ghost** (`.btn-ghost`): chữ `text-muted` 11 px, hover nền `surface-raised` + chữ `text` (đổi tức thì); vùng bấm 24 px.
+- **Nút bật/tắt dạng biểu tượng** (`.btn-toggle`): bật = đảo nền + chấm 4 px màu chữ dưới biểu tượng.
+- **Nút ♪ Gắn nhạc nhanh** (`QuickMusic`): đang gắn nhạc = đảo nền.
 - **Nút chọn chia đoạn** (`.seg` / `.seg-btn`, vai trò radio): các ô liền viền `line-control` 1 px, ngăn bằng kẻ dọc; ô thường chữ `text-muted`; **ô đang chọn đảo nền** (nền `text`, chữ `bg`, đậm), hover không đổi diện mạo ô đang chọn. Dùng cho Cơ bản/Nâng cao, tỉ lệ khung, Danh sách/Lưới, lọc Thư viện, Sáng/Tối, bảng màu nhấn, Cả bài/Một đoạn. Màu trung tính, không màu nhấn.
-- **Nút bật/tắt nhỏ** (`.tog`, 24 px, `rounded-sm`): bật = nền `selection` + vòng `line-strong` 1 px + chữ đậm (mắt, S, lọc Timeline, "vừa cả bài"); tắt, hover nền `surface-raised`. **Ngoại lệ có chủ ý:** đồng hồ animate và ◆ tại vạch phát trên Timeline *không* dùng kiểu bật này (quá nặng khi lặp mỗi dòng): bật = biểu tượng `text` (tắt: `text-faint`), ◆ tô kín khi có keyframe tại vạch phát.
+- **Nút bật/tắt nhỏ** (`.tog`, 24 px, `rounded-sm`): bật = **đảo nền** (nền `text`, chữ/biểu tượng `bg`, đậm) (mắt, S, khoá, lọc Timeline, "vừa cả bài"); đừng thêm lớp màu chữ (`text-fg`) theo trạng thái bật vì nó đè chữ màu nền; tắt, hover nền `surface-raised`. **Ngoại lệ có chủ ý:** đồng hồ animate và ◆ tại vạch phát trên Timeline *không* dùng kiểu bật này (quá nặng khi lặp mỗi dòng): bật = biểu tượng `text` (tắt: `text-faint`), ◆ tô kín khi có keyframe tại vạch phát.
 - **Nút Phát / Lặp** (thanh phát): nút Phát nền mực, biểu tượng màu nền; Lặp bật = đảo nền + chấm `accent` 4 px ở góc trên phải (`.tp-loop`).
 - **Phản hồi hover của mọi điều khiển bấm được:** nút phụ trong hộp thoại và tên track có nền `surface-raised`; ô màu 14 px (`.color-swatch`) hiện vòng `line-strong`; ô tick/radio gốc (tô mực, `accent-color: text`) nằm trong `<label>` bấm được cả dòng hiện viền `line-strong` quanh ô khi rê vào dòng; `<select>` hover viền `line-strong`. Ngoại lệ có chủ ý: ô/nút đang chọn giữ nguyên diện mạo, mục menu đang có focus đã tô nền sẵn.
 
@@ -315,19 +317,19 @@ Một danh sách chọn một (phong cách video ở cột trái Xem trước, d
 Tiêu đề `PHONG CÁCH VIDEO` + nút thu gọn; danh sách `role="radio"` gồm preset dựng sẵn và preset của tôi, mỗi mục là ảnh nhỏ Render Core vẽ (cắt quanh vạch phát, phóng ~2 lần; khung viền `line-strong`) và tên 12 px; mục đang chọn đảo nền + vạch 4 px (xem trên). Dưới danh sách, kẻ `line`, lối "Xem thêm trong Thư viện →" (gạch chân), ô thả "Thêm preset từ tệp" (nét đứt, `+` và nhãn `text-muted`), rồi ba nút `.btn .btn-block`. Bộ kiểu nốt dựng sẵn là chọn ở mục Thiết lập của inspector, không ở cột này.
 
 ### Thư viện (`LibraryPanel.tsx`, T-25)
-Ba cột (xem Layout). **Danh mục**: tiêu đề in hoa 13 px, các mục cao 32 px `text-sm` có số đếm căn phải (đảo nền + vạch 4 px khi chọn), dòng chân "Danh mục đã kiểm · 13 mục" `text-muted` 11 px. **Thẻ preset**: viền `line` 1 px, không bo, không bóng; từ trên xuống dấu vân tay mã vạch (`Fingerprint`) · mã danh mục (`NS-001`, `VS-001`) `text-muted` và giấy phép căn phải · tên 13 px đậm · tác giả và loại · chân thẻ: cỡ tệp và nút `.btn` cao 24 px ("Áp vào dự án", "Cài"). Thẻ sai băm hoặc bị thu hồi mờ vân tay và báo trạng thái bằng chữ + biểu tượng. **Chi tiết**: tên 13 px đậm in hoa, ảnh xem trước (viền `line`), bảng `<dl>` kẻ `line` giữa các dòng (Mã, Tác giả, Giấy phép, Cỡ, SHA-256 rút gọn kèm "✓ đã kiểm"), hàng nút `.btn .btn-primary` cao 32 px (Cài / Áp dụng) và nút `.btn` (Gỡ).
+Ba cột (xem Layout). **Danh mục**: tiêu đề in hoa 12 px, các mục cao 32 px `text-sm` có số đếm căn phải (đảo nền + vạch 4 px khi chọn), dòng chân "Danh mục đã kiểm · 13 mục" `text-muted` 11 px. **Thẻ preset**: viền `line` 1 px, không bo, không bóng; từ trên xuống dấu vân tay mã vạch (`Fingerprint`) · mã danh mục (`NS-001`, `VS-001`) `text-muted` và giấy phép căn phải · tên 12 px đậm · tác giả và loại · chân thẻ: cỡ tệp và nút `.btn` cao 24 px ("Áp vào dự án", "Cài"). Thẻ sai băm hoặc bị thu hồi mờ vân tay và báo trạng thái bằng chữ + biểu tượng. **Chi tiết**: tên 12 px đậm in hoa, ảnh xem trước (viền `line`), bảng `<dl>` kẻ `line` giữa các dòng (Mã, Tác giả, Giấy phép, Cỡ, SHA-256 rút gọn kèm "✓ đã kiểm"), hàng nút `.btn .btn-primary` cao 32 px (Cài / Áp dụng) và nút `.btn` (Gỡ).
 
 ### Dòng track (`TrackPanel.tsx`)
 Mỗi track một dòng: tay nắm kéo 6 chấm · ô màu vuông 14 px (`ColorField` `swatch`; màu track là dữ liệu của người dùng, không phải màu nhấn) · mũi tên mở · tên 12 px · mắt · `S` · số nốt căn phải số đều ("3.147 nốt"); ngay dưới là **mã vạch của track** cao 8 px. Khi một track đang mở, mã vạch các track khác mờ 30 % (`dim`). Dòng "Tất cả track" ở đầu danh sách: mắt, S, tổng số nốt.
 
 ### Hộp thoại
-Mọi hộp thoại (Xuất, Chữ, Photoshop, xem trước gói preset, xác nhận, hộp "Bạn muốn bắt đầu thế nào?") và các biểu mẫu nội tuyến (Chia sẻ preset, chọn xung đột khi nhập bộ preset) theo mẫu `ConfirmDialog`. Lớp phủ `bg-page/60`; hộp `border border-line-strong bg-page`, **không bo góc, không bóng, không gradient**, đệm 20 px. Tiêu đề hộp `text-[13px] font-bold`; tiêu đề nhóm `text-xs font-bold uppercase tracking-[0.08em]`. Mỗi hộp có một nút chính duy nhất `btn btn-primary` (nền mực); nút khác `btn`; nút đóng dùng `.tog`. Ảnh thu nhỏ hoặc khung video trong hộp: viền `border-line-strong` 1 px trên nền khay `bg-tray`. Lỗi, cảnh báo luôn kèm biểu tượng trạng thái. Vùng bấm ≥ 24 px. Tiêu điểm vào nút an toàn (Huỷ); vòng focus 2 px là vai trò `focus` (đỏ ở bảng mặc định).
+Mọi hộp thoại (Xuất, Chữ, Photoshop, xem trước gói preset, xác nhận, hộp "Bạn muốn bắt đầu thế nào?") và các biểu mẫu nội tuyến (Chia sẻ preset, chọn xung đột khi nhập bộ preset) theo mẫu `ConfirmDialog`. Lớp phủ `bg-page/60`; hộp `border border-line-strong bg-page`, **không bo góc, không bóng, không gradient**, đệm 20 px. Tiêu đề hộp `text-sm font-bold` (12 px); tiêu đề nhóm `text-xs font-bold uppercase tracking-[0.08em]`. Mỗi hộp có một nút chính duy nhất `btn btn-primary` (nền mực); nút khác `btn`; nút đóng dùng `.tog`. Ảnh thu nhỏ hoặc khung video trong hộp: viền `border-line-strong` 1 px trên nền khay `bg-tray`. Lỗi, cảnh báo luôn kèm biểu tượng trạng thái. Vùng bấm ≥ 24 px. Tiêu điểm vào nút an toàn (Huỷ); vòng focus 2 px là vai trò `focus` (đỏ ở bảng mặc định).
 
 ### Menu và bảng nổi
 Menu Thêm, Lịch sử, menu ⋯ của kiểu chữ, `ColorField`, `CompactGroup`, thư viện easing: nền `surface`, viền `line-strong` (`line-control` ở thư viện easing), **không bóng**; mục menu hover/focus nền `surface-raised`. Menu Thêm: mỗi mục có ô ảnh xem trước 80×45 (`aspect-video`, viền `line`) bên trái tên; ảnh vẽ lười bằng Render Core, ô trống giữ chỗ trong lúc chờ (Bản nhạc vẽ vài ô nhịp mẫu bằng VexFlow nạp lười; Ảnh vẽ biểu tượng khung ảnh, `drawImageIconPreview`, không dùng ảnh của ai). Dựng bằng portal và `useMenuPlacement` để không bị vùng cuộn cắt và luôn nằm trong khung nhìn.
 
 ### Hộp tự dựng chuyển động nốt (`NoteTransitionEditor`)
-Hộp viền `line` bo 2 px trong mục Thiết lập của Piano Roll, chỉ hiện khi chọn Tuỳ chỉnh: khung xem trước (canvas 240×64, nền `surface-raised`, nốt tô theo màu `accent`), rồi bốn `fieldset` pha (tiêu đề 12 px đậm 500, đường kẻ `line` phân cách), mỗi pha lưới 2 cột gồm `NumberField` và `Select` dùng chung; không có màu hay cỡ riêng. Xem trước đứng yên khi hệ thống bật giảm chuyển động.
+Hộp viền `line` bo 2 px trong mục Thiết lập của Piano Roll, chỉ hiện khi chọn Tuỳ chỉnh: khung xem trước (canvas 240×64, nền `surface-raised`, nốt tô màu mực `text`), rồi bốn `fieldset` pha (tiêu đề 12 px đậm 500, đường kẻ `line` phân cách), mỗi pha lưới 2 cột gồm `NumberField` và `Select` dùng chung; không có màu hay cỡ riêng. Xem trước đứng yên khi hệ thống bật giảm chuyển động.
 
 ### Thanh công cụ vẽ và lớp vẽ (`DrawToolbar`, `DrawLayer`, T-135)
 - **Thanh công cụ** ở dòng thông số trên khung, trước bộ chọn tỉ lệ: một `.seg` vai trò radio gồm năm nút chỉ biểu tượng 14 px (Chọn, Bút, Cọ, Chữ nhật, Elip), tên và phím tắt ở `title`/`aria-label`; đang dùng công cụ vẽ thì thêm `ColorField` kiểu `compact` cho màu nét, màu tô, `NumberField` rộng 64 px cho độ dày, và nút ghost **Lớp mới** khi nét sẽ thêm vào lớp đang chọn. Không màu nhấn (One Signal).
@@ -349,7 +351,7 @@ Dải ngang ở mép trên khung video (bên trong khung `figure`, ngoài video 
 - **Bảng màu** (`PalettePanel`, đầu mục Track): dán danh sách, mở tệp `.gpl`/JSON/biến CSS, hoặc lấy màu track hiện tại; sửa từng ô bằng `ColorField`, lưu theo tên (localStorage), "Áp lần lượt cho track" là một bước hoàn tác.
 
 ### Mục inspector (`InspectorSection`)
-Tiêu đề là một nút gấp/mở: mũi tên 12 px `text-faint` (xoay 90° khi mở) · số mục `01` `text-muted` · tên **13 px đậm in hoa giãn 0,08 em**, xuống dòng được (`Inspector.tsx`). Gấp thì thân mục không vẽ; trạng thái nhớ theo id (`lib/sectionState.ts`), dùng chung Xem trước và Editor. Ngăn bằng kẻ `line` 1 px dưới mỗi mục. Nút "Thêm tuỳ chọn" `text-muted` ở mép phải tiêu đề mục (Cơ bản); chấm 6 px `line-strong` báo mục có chỉnh sửa khi đang gấp phần nâng cao.
+Tiêu đề là một nút gấp/mở: mũi tên 12 px `text-faint` (xoay 90° khi mở) · số mục `01` `text-muted` · tên **12 px đậm in hoa giãn 0,08 em**, xuống dòng được (`Inspector.tsx`). Gấp thì thân mục không vẽ; trạng thái nhớ theo id (`lib/sectionState.ts`), dùng chung Xem trước và Editor. Ngăn bằng kẻ `line` 1 px dưới mỗi mục. Nút "Thêm tuỳ chọn" `text-muted` ở mép phải tiêu đề mục (Cơ bản); chấm 6 px `line-strong` báo mục có chỉnh sửa khi đang gấp phần nâng cao.
 
 ### Gập chi tiết mục Bài và nút Đặt lại cả widget 
 
@@ -382,14 +384,14 @@ Dải 36 px nền `surface`, cả dải là một nút mở: biểu tượng pan
 ### Timeline lớp (`LayerTimeline`, tầng 1, D-69)
 - **Góc công cụ** (trên cột lớp, cao 28 px): nút **Thêm** (menu loại widget; cao 24 px như các nút biểu tượng cùng hàng), tách lớp (kéo cắt), gom precomp (hai khung chồng), rồi sau vạch chia: thu nhỏ, vừa cả bài, phóng to, hàng thấp hơn, hàng cao hơn (`.tog`).
 - **Làn Phase** (24 px, nền `page` 40%): cột trái có cờ + "Phase" + số phase + nút +; mốc phase là vạch trái 2 px màu `text` kèm tên 11 px, kéo được, nhấp đúp đổi tên tại chỗ.
-- **Dòng lớp** (24–64 px): tay nắm 6 chấm · biểu tượng precomp (lớp COMP) · tên 13 px (`text` khi chọn, `text-muted` khi không; gạch ngang khi ẩn) · ◆ mở keyframe (tô kín khi lớp có keyframe; lớp COMP: › mở precomp) · mắt · khoá. Dòng đang chọn: nền `surface-raised` + vạch `accent` 4 px bên trái (`w-1`). Cuối cột: hàng **Tất cả lớp** (mắt, khoá tổng).
-- **Dải đoạn track** (`RangeStrip`, T-52): lớp có `trackRanges` thêm dải cao 8 px sát đáy hàng (thanh co lên tương ứng); mỗi đoạn là một ô viền `line-control` nền `surface-raised` (lớp đang chọn: viền `accent` + nền `accent` 15%), hai mép là tay nắm rộng 8 px kéo được (cùng cỡ tay nắm hiện dần, ngoại lệ có chủ ý của 24-Pixel Hit vì nằm trong hàng thấp), có focus bàn phím và mũi tên nhích; đoạn tới hết bài không có tay nắm cuối. Không hiện trong precomp.
+- **Dòng lớp** (24–64 px): tay nắm 6 chấm · biểu tượng precomp (lớp COMP) · tên 12 px (`text` khi chọn, `text-muted` khi không; gạch ngang khi ẩn) · ◆ mở keyframe (tô kín khi lớp có keyframe; lớp COMP: › mở precomp) · mắt · khoá. Dòng đang chọn: nền `surface-raised` + vạch `accent` 4 px bên trái (`w-1`). Cuối cột: hàng **Tất cả lớp** (mắt, khoá tổng).
+- **Dải đoạn track** (`RangeStrip`, T-52): lớp có `trackRanges` thêm dải cao 8 px sát đáy hàng (thanh co lên tương ứng); mỗi đoạn là một ô viền `line-control` nền `surface-raised` (lớp đang chọn: viền `line-strong` + nền `selection`, không màu nhấn), hai mép là tay nắm rộng 8 px kéo được (cùng cỡ tay nắm hiện dần, ngoại lệ có chủ ý của 24-Pixel Hit vì nằm trong hàng thấp), có focus bàn phím và mũi tên nhích; đoạn tới hết bài không có tay nắm cuối. Không hiện trong precomp.
 - **Thanh** (clip): cao bằng hàng trừ 8 px, bo góc nhỏ, viền `line-control`, nền `surface-raised`, tên 11 px dính mép trái thanh (và dính mép trái **vùng nhìn** khi đầu thanh cuộn khỏi màn hình: `overflow-clip` + `position: sticky`, dịch thêm bề rộng cột lớp qua `--tl-tree`); đang chọn: viền `accent` + nền `accent` 15%. Hai mép 6 px là chỗ nắm cắt (hover hiện nền `line-control`). Keyframe của lớp hiện thành thoi 6 px `text-muted` ở đáy thanh. Lớp ẩn: thanh mờ 50%.
-- **Hiện dần / ẩn dần** (T-113): tay nắm vuông 8 px viền `text`, nền `surface`, ở góc trên đầu/cuối thanh (hiện khi rê hoặc khi lớp đang chọn, hoặc luôn hiện khi đã có fade); dốc = vùng `page` 80% nhạt dần về giữa thanh + đường chéo 1,5 px `text-muted` (như Premiere). Chip khi kéo: "Hiện dần 0,5 s".
+- **Hiện dần / ẩn dần** (T-113): tay nắm vuông 8 px viền `text`, nền `surface`, ở góc trên đầu/cuối thanh (hiện khi rê hoặc khi lớp đang chọn, hoặc luôn hiện khi đã có fade); dốc = vùng phủ phẳng `page` 40% (không gradient) + đường chéo 1,5 px `text-muted` (như Premiere). Chip khi kéo: "Hiện dần 0,5 s".
 - **Bắt dính độ dài**: khi cắt mép, ngoài mép thanh khác còn dính vào độ dài của thanh khác; chip hiện "= <lớp> (<độ dài>)" thay cho thời điểm.
 - **Làn Nhạc** (đóng sẵn): hàng tiêu đề 24 px có mũi tên gấp/mở như nhóm của tầng keyframe; mở ra là làn hợp âm rồi một làn mỗi track, cao 20 px, vẽ bằng một canvas đúng phần đang thấy: hợp âm là đoạn xen kẽ nền `surface-raised`, vạch trái `line`, tên 11 px `text-muted`; nốt là gạch cao 2 px màu đang dùng của track (kể cả màu riêng); track đang ẩn có làn trống. Làn không nhận chuột.
 - **Hàng track** (T-127, cột trái, cao 20 px): tay nắm 6 chấm (`.hit`, vẽ 16 px) · ô màu `ColorField` kiểu `swatch` · tên 11 px (gạch ngang khi không hiện) · mắt · S · khoá (`.tog` vẽ 18 px). Mọi nút có vùng bấm 24 px qua `::after` (24-Pixel Hit), nhô ra hàng bên cạnh 2 px mỗi phía. Cùng Doc và lệnh với danh sách Track của Xem trước (`trackEdit` từ App); track khoá thì tay nắm, màu, mắt, S bị vô hiệu. Vạch thả khi kéo: 2 px `focus` như hàng lớp.
-- **Trượt khi đổi thứ tự** (FLIP, `lib/useFlip.ts`): hàng lớp, làn của lớp và hàng track trượt từ chỗ cũ tới chỗ mới trong 150 ms (ease-out), chỉ khi thứ tự đổi; tắt khi `prefers-reduced-motion: reduce`. Danh sách Track của Xem trước trượt bằng framer-motion (`layout`, `MotionConfig reducedMotion="user"`).
+- **Trượt khi đổi thứ tự** (FLIP, `lib/useFlip.ts`): hàng lớp, làn của lớp và hàng track trượt từ chỗ cũ tới chỗ mới trong 90 ms (đều, không easing mềm), chỉ khi thứ tự đổi; tắt khi `prefers-reduced-motion: reduce`. Danh sách Track của Xem trước trượt bằng framer-motion (`layout`, tween 90 ms đều, `MotionConfig reducedMotion="user"`).
 - **Trong precomp**: phần thời gian lớp precomp không hiện được phủ nền `page` 70% (không nhận chuột). Dòng thông số trên sân khấu đổi thành "Trong precomp <tên>".
 - Vạch phát, thước, vạch dẫn bắt dính và chip thời gian dùng chung kiểu với tầng keyframe (dưới).
 
@@ -409,11 +411,11 @@ Nút ghost viền `line-control` cả bề rộng dưới ô dấu cộng; mở 
 Một dòng 12 px trên cùng, viền dưới `guide` 60%, nền `guide` 10% (màu của lớp chỉnh sửa, không phải màu nhấn): báo AI agent có thể điều khiển cửa sổ. Chỉ có khi URL có `?agent=1`.
 
 ### Timeline và keyframe (`TimelinePanel`, `KeyframeTimeline`)
-- **Thanh tiêu đề** cao 36 px: nút panel, tiêu đề 13 px đậm 600, rồi breadcrumb 12 px (Timeline chính › precomp › Keyframe · lớp): mục bấm được `text-muted` gạch chân khi hover, mục cuối `text`. Thông báo theo tình huống (vd. không có gì để tách) là một dải viền `warning` dưới thanh tiêu đề, có nút ×.
+- **Thanh tiêu đề** cao 36 px: nút panel, tiêu đề 12 px đậm in hoa, rồi breadcrumb 12 px (Timeline chính › precomp › Keyframe · lớp): mục bấm được `text-muted` gạch chân khi hover, mục cuối `text`. Thông báo theo tình huống (vd. không có gì để tách) là một dải viền `warning` dưới thanh tiêu đề, có nút ×.
 - **Góc công cụ** (trên cột cây, cao 28 px): lọc "chỉ thuộc tính đang animate", thu nhỏ, vừa cả bài, phóng to (`.tog`).
 - **Thước**: nền `surface`, vạch chính `line-control` + nhãn 11 px `text-muted` số đều, vạch phụ `line`. Đầu vạch phát là ngũ giác nhỏ màu `text`; vạch phát dọc 1 px màu `text` (không màu nhấn, không phát sáng).
 - **Dòng Biến đổi**: Vị trí (x + y chung một dòng, hai ô giá trị, một hình thoi cho keyframe cùng thời điểm), Tỉ lệ (%), Xoay, Độ đục; nhãn ngắn, không đơn vị dài. Rộng/Cao chỉ hiện khi đã animate.
-- **Dòng cây** (24 px): đồng hồ · tên 12 px (`text` khi đang animate, `text-muted` khi không; cắt bằng `…` kèm chú thích, cột cây đổi cỡ được) · giá trị tại vạch phát (ô số 60 px khi có keyframe, chữ `text-muted` khi đứng yên, "Theo nhạc" khi binding) · ◀ ◆ ▶ (tam giác đặc, 24 px). Dòng đang chọn: nền `surface-raised` + vạch `accent` 2 px bên trái (như Lớp).
+- **Dòng cây** (24 px): đồng hồ · tên 12 px (`text` khi đang animate, `text-muted` khi không; cắt bằng `…` kèm chú thích, cột cây đổi cỡ được) · giá trị tại vạch phát (ô số 60 px khi có keyframe, chữ `text-muted` khi đứng yên, "Theo nhạc" khi binding) · ◀ ◆ ▶ (tam giác đặc, 24 px). Dòng đang chọn: nền `surface-raised` + vạch `accent` 4 px bên trái (`w-1`, như Lớp).
 - **Keyframe**: ô 10 px viền 1,5 px. Hình dạng mang thông tin cách đi tiếp: thoi (xoay 45°) = đều, vuông = giữ rồi nhảy, tròn = cong mượt. Chưa chọn: viền `text-muted`, nền `surface`, hover viền `text`. Đang chọn: nền và viền `accent`. Chấm 2 px `text-muted` dưới keyframe = gắn theo nhạc. Vùng bấm 24 px.
 - **Đoạn nối** giữa keyframe: 1 px `line-control` 70%; sau keyframe "giữ rồi nhảy" là nét đứt.
 - **Binding**: thanh cao 12 px, viền `line-control`, nền `surface-raised`, chữ 11 px "Theo nhạc · nguồn".
@@ -456,7 +458,7 @@ Mục 01 của cột Thiết lập khi Timeline đang chọn keyframe hoặc hà
 - **Do** đặt khoá (lock) chỉ ở danh sách lớp của Editor; dòng track ở Xem trước có tay nắm kéo, ô màu, mắt, `S`, số nốt.
 - **Do** cho panel mới của Editor đổi cỡ bằng `Splitter` và thu gọn được; dùng `lib/panelLayout.ts` cho giới hạn, không tự đặt cỡ cố định.
 - **Do** để mục inspector mới đi qua `InspectorSection` (đánh số, gấp được); đừng tự vẽ tiêu đề mục.
-- **Do** vẽ lớp chỉnh sửa của Editor (khung chọn, tay nắm, đường gióng, dấu khoảng cách đều) bằng một màu `guide` trên nền trắng của tay nắm; chip số đo trên khung nền trắng, chữ `#1C1C1A`, viền `guide`. Đường gióng nét liền; khung chờ của widget là chấm mảnh nhạt. Lớp này nằm trong bàn đệm quanh khung và không bao giờ vào canvas (T-68).
+- **Do** vẽ lớp chỉnh sửa của Editor (tay nắm, đường gióng, dấu khoảng cách đều, khung chờ, khung kéo chọn) bằng màu `guide` trên nền trắng của tay nắm; riêng **khung chọn** của widget đang chọn và khung bao nhóm là nét đứt 4/3 màu `accent` (vai trò vạch chọn; T-160 finish review); chip số đo trên khung nền trắng, chữ `#1C1C1A`, viền `guide`. Đường gióng nét liền; khung chờ của widget là chấm mảnh nhạt. Lớp này nằm trong bàn đệm quanh khung và không bao giờ vào canvas (T-68).
 
 ### Don't:
 - **Don't** quay lại giao diện khung cũ: nền xanh đen với màu nhấn xanh dương điện tử, gradient, kính mờ, phát sáng, thẻ bo góc có bóng xếp lưới đều, nút viên thuốc ở mọi nơi (UI-DIRECTION mục 2). Bản 1.0 (Inter, nút chính màu nhấn) đã có ở `/app/1.0/`; không thêm công tắc giao diện cũ vào ứng dụng (D-83).
@@ -470,6 +472,6 @@ Mục 01 của cột Thiết lập khi Timeline đang chọn keyframe hoặc hà
 - **Don't** tô màu nhấn cho vạch phát (vạch phát là mực, chỉ phần đã phát bên trái nó được tô `accent`), đường cong easing hay keyframe chưa chọn; không phát sáng keyframe.
 - **Don't** để phím Delete/Ctrl+A trong Timeline lọt ra Editor (xoá hay chọn widget).
 - **Don't** làm nhạt nền nhấn khi hover (`accent/90`): chữ trắng trên Đồng sáng chỉ còn 4,39:1.
-- **Don't** thêm easing mềm hay chuyển động dài vào đổi trạng thái; đổi tức thì hoặc ≤ 90 ms (xem chỗ lệch ở phần báo cáo của lần viết lại này).
+- **Don't** thêm easing mềm hay chuyển động dài vào đổi trạng thái; đổi tức thì hoặc ≤ 90 ms: `transition` không ghi thời lượng là 80 ms (`transitionDuration.DEFAULT` trong `tailwind.config.js`), mũi tên gấp 75–80 ms, hàng trượt 90 ms; `lib/designRules.test.ts` kiểm bằng quét mã nguồn.
 - **Don't** dùng tên, bài hát hay nhận diện của kênh tham chiếu trong preset "Bản in".
 - **Don't** dùng ảnh thử AI trong UI-DIRECTION mục 4 hoặc ảnh phác thảo `docs/design/images/datamatics/` như ảnh chụp sản phẩm hay như bản vẽ chi tiết phải chép theo; ảnh phác thảo nền trắng còn dùng đỏ cũ `#D92B21`.

@@ -13,7 +13,7 @@ test('flipDeltas: không đổi gì thì không có hàng nào trượt', () => 
   assert.equal(flipDeltas(m, new Map(m)).size, 0);
 });
 
-test('flipFrames: từ chỗ cũ về 0 trong 150 ms', () => {
-  assert.equal(FLIP_MS, 150);
+test('flipFrames: từ chỗ cũ về 0 trong 90 ms', () => {
+  assert.equal(FLIP_MS, 90);
   assert.deepEqual(flipFrames(-20), [{ transform: 'translateY(-20px)' }, { transform: 'translateY(0)' }]);
 });

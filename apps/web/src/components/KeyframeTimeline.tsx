@@ -556,7 +556,7 @@ function TreeRow({ it, name, widget, tempoMap, playback, locked, selected, full,
   };
   return (
     <div className={`relative flex items-center gap-0.5 border-b border-r border-line/70 pl-0.5 pr-0.5 ${painted ? 'bg-accent/15' : selected ? 'bg-raised' : ''}`} style={{ height: ROW_H }} data-row={row.id}>
-      {selected && <span aria-hidden className="absolute inset-y-0 left-0 w-0.5 bg-accent" />}
+      {selected && <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-accent" />}
       <button type="button" className={`grid h-6 w-6 shrink-0 place-items-center rounded-sm transition hover:bg-raised hover:text-fg disabled:opacity-40 ${mode !== 'none' ? 'text-fg' : 'text-faint'}`} aria-pressed={mode !== 'none'} aria-label={watch} title={watch} disabled={locked || full} onClick={onToggle} data-testid={`tl-watch-${row.id}`}>
         <Stopwatch className="h-3.5 w-3.5" />
       </button>

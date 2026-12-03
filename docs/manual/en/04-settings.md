@@ -5,7 +5,7 @@
 ## App appearance
 
 - **Light or dark:** Light, Dark, or Match system (follows your computer's setting). The moon/sun button at the top switches quickly too.
-- **Accent colour:** the colour of the open tab, the playhead, the played part and the selected item. There are four: **Signal red** (the default), **Studio orange**, **Brass** and **Riso pink**. If you chose Print red before, the app switches it to Signal red.
+- **Accent colour:** the colour of the open tab, the played part, the bar beside the selected item and the outline of the selected widget in the Editor tab. Buttons that are on and ticked boxes use inverted text colours, not the accent colour. There are four: **Signal red** (the default), **Studio orange**, **Brass** and **Riso pink**. If you chose Print red before, the app switches it to Signal red.
 - **Open DAW Visualizer 1.0 (old interface):** opens version 1.0. The two versions keep separate sessions; to move a project between them, use **Save project pack**, then **Open project pack** in the other one.
 - **Basic or Advanced:** the first time you open the app a dialog asks you to pick one; later, switch with the **Basic · Advanced** control in the top bar. The **Search settings…** box at the top of the right panel finds a setting in either mode (see the [Contents](README.md)).
 

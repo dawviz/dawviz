@@ -37,7 +37,7 @@ function Preview({ value }: { value: CustomNoteTransition }) {
     if (still) draw(0.4); else raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, []);
-  return <canvas ref={ref} width={240} height={64} className="h-16 w-full rounded border border-line bg-raised text-accent" aria-hidden="true" data-testid="nt-preview" />;
+  return <canvas ref={ref} width={240} height={64} className="h-16 w-full rounded border border-line bg-raised text-fg" aria-hidden="true" data-testid="nt-preview" />;
 }
 
 export function NoteTransitionEditor({ value, onChange, disabled, share }: { value: CustomNoteTransition | undefined; onChange(v: CustomNoteTransition): void; disabled?: boolean; share?: ReactNode }) {

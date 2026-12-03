@@ -225,7 +225,7 @@ describe('danh sách lịch sử (T-07 bước 2b)', () => {
     expect(li[6].textContent).toMatch(/^(Open project|Mở dự án)/);
     expect(li.filter((e) => e.getAttribute('aria-current') === 'step')).toEqual([li[0]]);
     expect(li[0].className).toMatch(/bg-selection/); expect(li[0].className).not.toMatch(/bg-accent(?!\/)/);
-    expect(li[0].querySelector('span[aria-hidden].bg-accent')).not.toBeNull(); // vạch nhỏ màu nhấn
+    expect(li[0].querySelector('span[aria-hidden].bg-accent.w-1')).not.toBeNull(); // vạch chọn 4 px màu nhấn
     expect(li.slice(1).every((e) => e.getAttribute('aria-current') === null)).toBe(true);
   });
 
@@ -469,6 +469,7 @@ describe('khoảng hiển thị và phase (T-81)', () => {
     fireEvent.pointerMove(window, { clientX: 40, clientY: 2 });
     fireEvent.pointerUp(window, {});
     await waitFor(() => expect(bar.querySelector('[data-testid="fade-ramp-in"]')).toBeInTheDocument());
+    expect(bar.querySelector('[data-testid="fade-ramp-in"]')!.className).not.toMatch(/gradient/); // Datamatics: không gradient
     expect(undoBtn().title).toMatch(/Fade|Hiện dần/);
     ctrlZ(); await waitFor(() => expect(bar.querySelector('[data-testid="fade-ramp-in"]')).toBeNull());
   });

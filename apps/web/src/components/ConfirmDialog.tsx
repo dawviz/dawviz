@@ -22,7 +22,7 @@ export function ConfirmDialog({ title, message, confirmLabel, cancelLabel, onCon
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-page/60 p-4" data-testid={testId} onKeyDown={keys}>
       <div ref={box} role="alertdialog" aria-modal="true" aria-labelledby={`${testId}-title`} aria-describedby={`${testId}-msg`} className="w-full max-w-sm space-y-3 border border-line-strong bg-page p-5 text-fg">
-        <h2 id={`${testId}-title`} className="text-[13px] font-bold">{title}</h2>
+        <h2 id={`${testId}-title`} className="text-sm font-bold">{title}</h2>
         <p id={`${testId}-msg`} className="text-sm leading-snug text-muted">{message}</p>
         <div className="flex justify-end gap-2 pt-1">
           <button ref={cancel} type="button" className="btn" onClick={onCancel} data-testid={`${testId}-cancel`}>{cancelLabel}</button>

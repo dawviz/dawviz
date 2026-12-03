@@ -1,10 +1,10 @@
 // Hàng trượt khi đổi thứ tự (FLIP: First, Last, Invert, Play), phần thuần. Hook React ở lib/useFlip.ts.
 // Đo vị trí dọc của từng hàng trước và sau khi đổi thứ tự; hàng nào dời chỗ thì dịch ngược về chỗ cũ (translateY) rồi trượt về 0.
 
-/** Thời gian trượt (ms), như các chuyển động nhỏ khác của giao diện (mũi tên gấp/mở 150 ms). */
-export const FLIP_MS = 150;
-/** Đường cong trượt: nhanh lúc đầu, êm lúc cuối (ease-out). */
-export const FLIP_EASING = 'cubic-bezier(0.2, 0, 0, 1)';
+/** Thời gian trượt (ms): hợp đồng Datamatics cho đổi trạng thái tức thì hoặc ≤ 90 ms (T-160), như mũi tên gấp/mở 75–80 ms. */
+export const FLIP_MS = 90;
+/** Đường trượt đều, không easing mềm (Datamatics). */
+export const FLIP_EASING = 'linear';
 
 /**
  * Độ dời cần bù cho từng hàng: vị trí cũ trừ vị trí mới (px). Bỏ hàng mới xuất hiện (không có vị trí cũ),

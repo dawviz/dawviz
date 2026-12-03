@@ -284,7 +284,7 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
   return (
     <div className="fixed inset-0 z-50 grid content-start justify-items-center overflow-y-auto bg-page/60 p-4 pt-[5vh]" data-testid="export-dialog">
       <div role="dialog" aria-modal="true" aria-labelledby="export-title" className="w-full max-w-md space-y-4 border border-line-strong bg-page p-5 text-fg">
-        <h2 id="export-title" className="text-[13px] font-bold">{i18n.t('web.export.title')}</h2>
+        <h2 id="export-title" className="text-sm font-bold">{i18n.t('web.export.title')}</h2>
 
         {phase !== 'running' && phase !== 'done' && (
           <div className="space-y-3">
@@ -413,7 +413,7 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
                   <textarea readOnly rows={7} value={report} aria-label={i18n.t('web.export.diagnose.report')} data-testid="export-report" className="field w-full font-mono text-[12px]" />
                   <div className="flex items-center gap-2">
                     <button type="button" className="btn" onClick={() => { void navigator.clipboard?.writeText(report).then(() => setCopied(true), () => {}); }}>{copied ? i18n.t('web.export.diagnose.copied') : i18n.t('web.export.diagnose.copy')}</button>
-                    <a className="text-sm text-accent underline" href="https://github.com/dawviz/dawviz/issues/new?template=test-result.yml" target="_blank" rel="noopener noreferrer">{i18n.t('web.export.diagnose.send')}</a>
+                    <a className="text-sm text-fg underline underline-offset-2 hover:decoration-2" href="https://github.com/dawviz/dawviz/issues/new?template=test-result.yml" target="_blank" rel="noopener noreferrer">{i18n.t('web.export.diagnose.send')}</a>
                   </div>
                 </div>
               )}
@@ -430,7 +430,7 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
             </div></div>
             <div className="space-y-2" aria-live="polite">
               <div role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round((progress?.fraction ?? 0) * 100)} aria-label={i18n.t('web.export.running')} className="h-2 w-full overflow-hidden border border-line-strong bg-raised">
-                <div className="h-full bg-accent" style={{ width: `${(progress?.fraction ?? 0) * 100}%` }} />
+                <div className="h-full bg-fg" style={{ width: `${(progress?.fraction ?? 0) * 100}%` }} />
               </div>
               <p className="text-sm tabular-nums text-muted">
                 {progress ? `${Math.round(progress.fraction * 100)}% · ${i18n.t('web.export.frame', { frame: i18n.number(progress.frame), total: i18n.number(progress.total) })}` : i18n.t('web.export.running')}

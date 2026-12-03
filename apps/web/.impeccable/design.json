@@ -773,7 +773,7 @@
       "refersTo": "dialog",
       "description": "Thẻ viền 1 px, không bo, không bóng; dấu vân tay mã vạch ở đầu, mã danh mục và giấy phép, tên, chân thẻ có nút.",
       "html": "<div class=\"ds-card\"><div class=\"ds-fp\" aria-hidden=\"true\"></div><div class=\"ds-meta\"><span>NS-001</span><span>Apache-2.0</span></div><b>Flat</b><div class=\"ds-foot\"><span>356 B</span><button class=\"ds-b\">Áp vào dự án</button></div></div>",
-      "css": ".ds-card{width:224px;border:1px solid #505050;color:#E0E0E0;font:11px/16px \"JetBrains Mono\",ui-monospace,monospace;display:flex;flex-direction:column;gap:6px;padding:8px 12px}.ds-card:hover{background:#1C1C1C}.ds-card b{font-size:13px}.ds-fp{height:18px;background:repeating-linear-gradient(90deg,#E0E0E0 0 1px,transparent 1px 4px)}.ds-meta,.ds-foot{display:flex;justify-content:space-between;align-items:center;color:#9A9A9A}.ds-b{height:24px;padding:0 8px;border:1px solid #8E8E8E;background:transparent;color:#E0E0E0;font:inherit;border-radius:0}.ds-b:hover{border-color:#E0E0E0}"
+      "css": ".ds-card{width:224px;border:1px solid #505050;color:#E0E0E0;font:11px/16px \"JetBrains Mono\",ui-monospace,monospace;display:flex;flex-direction:column;gap:6px;padding:8px 12px}.ds-card:hover{background:#1C1C1C}.ds-card b{font-size:12px}.ds-fp{height:18px;background:repeating-linear-gradient(90deg,#E0E0E0 0 1px,transparent 1px 4px)}.ds-meta,.ds-foot{display:flex;justify-content:space-between;align-items:center;color:#9A9A9A}.ds-b{height:24px;padding:0 8px;border:1px solid #8E8E8E;background:transparent;color:#E0E0E0;font:inherit;border-radius:0}.ds-b:hover{border-color:#E0E0E0}"
     },
     {
       "name": "Mã vạch nốt",
@@ -789,7 +789,7 @@
       "refersTo": "dialog",
       "description": "Hộp viền line-strong 1 px, không bo, không bóng; một nút chính nền mực.",
       "html": "<div class=\"ds-dlg\" role=\"alertdialog\"><h2>Bạn muốn bắt đầu thế nào?</h2><p>Cơ bản chỉ hiện những thiết lập hay dùng.</p><div class=\"ds-act\"><button class=\"ds-x\">Tôi mới dùng</button><button class=\"ds-x ds-p\">Tôi biết phần mềm dựng video</button></div></div>",
-      "css": ".ds-dlg{width:320px;box-sizing:border-box;padding:20px;background:#121212;border:1px solid #E0E0E0;color:#E0E0E0;font:12px/18px \"JetBrains Mono\",ui-monospace,monospace}.ds-dlg h2{margin:0 0 12px;font-size:13px;font-weight:700}.ds-dlg p{margin:0 0 12px;color:#9A9A9A}.ds-act{display:flex;gap:8px;justify-content:flex-end}.ds-x{height:28px;padding:0 10px;border:1px solid #8E8E8E;background:transparent;color:#E0E0E0;font:11px \"JetBrains Mono\",ui-monospace,monospace;border-radius:0}.ds-x:hover{border-color:#E0E0E0}.ds-x:focus-visible{outline:2px solid #FF3B30;outline-offset:2px}.ds-p{background:#E0E0E0;border-color:#E0E0E0;color:#121212;font-weight:700}"
+      "css": ".ds-dlg{width:320px;box-sizing:border-box;padding:20px;background:#121212;border:1px solid #E0E0E0;color:#E0E0E0;font:12px/18px \"JetBrains Mono\",ui-monospace,monospace}.ds-dlg h2{margin:0 0 12px;font-size:12px;font-weight:700}.ds-dlg p{margin:0 0 12px;color:#9A9A9A}.ds-act{display:flex;gap:8px;justify-content:flex-end}.ds-x{height:28px;padding:0 10px;border:1px solid #8E8E8E;background:transparent;color:#E0E0E0;font:11px \"JetBrains Mono\",ui-monospace,monospace;border-radius:0}.ds-x:hover{border-color:#E0E0E0}.ds-x:focus-visible{outline:2px solid #FF3B30;outline-offset:2px}.ds-p{background:#E0E0E0;border-color:#E0E0E0;color:#121212;font-weight:700}"
     }
   ],
   "narrative": {

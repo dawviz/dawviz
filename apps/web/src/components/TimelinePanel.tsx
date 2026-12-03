@@ -41,7 +41,7 @@ export function TimelinePanel({ open, onOpen, toggleHint, crumbs, keys, hasWidge
         <button type="button" className="tog" aria-expanded={open} aria-controls="timeline-body" aria-label={hint} title={hint} onClick={() => onOpen(!open)} data-testid="timeline-toggle">
           <PanelBottom className="h-3.5 w-3.5" />
         </button>
-        <h2 id="timeline-h" className="shrink-0 text-[13px] font-bold uppercase tracking-[0.08em] text-fg">{i18n.t('web.timeline.title')}</h2>
+        <h2 id="timeline-h" className="shrink-0 text-sm font-bold uppercase tracking-[0.08em] text-fg">{i18n.t('web.timeline.title')}</h2>
         <nav aria-label={i18n.t('web.comp.path')} className="min-w-0 flex-1" data-testid="timeline-crumbs">
           <ol className="flex min-w-0 items-center gap-1 text-xs">
             {crumbs.map((c, k) => (

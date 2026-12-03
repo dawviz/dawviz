@@ -161,6 +161,7 @@ dawviz/
 │     │  │  ├─ compLens.ts
 │     │  │  ├─ csp.test.ts
 │     │  │  ├─ csp.ts
+│     │  │  ├─ designRules.test.ts
 │     │  │  ├─ device.test.ts
 │     │  │  ├─ device.ts
 │     │  │  ├─ dexieBackend.ts
@@ -3657,8 +3658,8 @@ function missingMidiLevel(info: ExternalMidiInfo | undefined, failed: boolean): 
 Hàng trượt khi đổi thứ tự (FLIP: First, Last, Invert, Play), phần thuần. Hook React ở lib/useFlip.ts.
 
 ```text
-const FLIP_MS   // Thời gian trượt (ms), như các chuyển động nhỏ khác của giao diện (mũi tên gấp/mở 150 ms).
-const FLIP_EASING   // Đường cong trượt: nhanh lúc đầu, êm lúc cuối (ease-out).
+const FLIP_MS   // Thời gian trượt (ms): hợp đồng Datamatics cho đổi trạng thái tức thì hoặc ≤ 90 ms (T-160), như mũi tên gấp/mở…
+const FLIP_EASING   // Đường trượt đều, không easing mềm (Datamatics).
 function flipDeltas(before: ReadonlyMap<string, number>, after: ReadonlyMap<string, number>): Map<string, number>   // Độ dời cần bù cho từng hàng: vị trí cũ trừ vị trí mới (px). Bỏ hàng mới xuất hiện (không có vị trí cũ), hàng …
 const flipFrames = (dy: number) =>   // Khung hình của hoạt hình trượt một hàng: từ chỗ cũ (dịch `dy` px) về chỗ mới.
 ```
@@ -4989,6 +4990,7 @@ type SpectrumOut
 - `apps/web/src/lib/clock.test.ts`
 - `apps/web/src/lib/color.test.ts`
 - `apps/web/src/lib/csp.test.ts`
+- `apps/web/src/lib/designRules.test.ts`
 - `apps/web/src/lib/device.test.ts`
 - `apps/web/src/lib/docSnapshot.test.ts`
 - `apps/web/src/lib/easeCurve.test.ts`

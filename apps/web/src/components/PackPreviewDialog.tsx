@@ -34,7 +34,7 @@ export function PackPreviewDialog({ data, onApply, onCancel }: { data: PackPrevi
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-page/60 p-4" data-testid="pack-preview" onKeyDown={keys}>
       <div ref={box} role="dialog" aria-modal="true" aria-labelledby="pack-preview-title" className="max-h-full w-full max-w-md space-y-3 overflow-y-auto border border-line-strong bg-page p-5 text-fg">
-        <h2 id="pack-preview-title" className="text-[13px] font-bold">{i18n.t('web.pack.title')}</h2>
+        <h2 id="pack-preview-title" className="text-sm font-bold">{i18n.t('web.pack.title')}</h2>
         {data.previewUrl && (
           <figure className="space-y-1 bg-tray p-2">
             <img src={data.previewUrl} alt={i18n.t('web.pack.previewAlt', { name: info.name })} className="mx-auto block max-h-48 w-auto max-w-full border border-line-strong" data-testid="pack-preview-image" />

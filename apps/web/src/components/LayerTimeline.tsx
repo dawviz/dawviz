@@ -539,7 +539,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
                   <div className="flex items-center border-b border-r border-line bg-page/40" style={{ height: ROW_H }}>
                     <button type="button" aria-expanded={musicOpen} className="flex h-full min-w-0 flex-1 items-center gap-1.5 px-2 text-left text-xs font-semibold text-fg hover:bg-raised" onClick={() => setMusicOpen((o) => !o)} data-testid="music-toggle"
                       title={i18n.t('web.layers.musicHint')}>
-                      <ChevronRight className={`h-3 w-3 shrink-0 text-faint transition-transform duration-150 ${musicOpen ? 'rotate-90' : ''}`} />
+                      <ChevronRight className={`h-3 w-3 shrink-0 text-faint transition-transform duration-75 ${musicOpen ? 'rotate-90' : ''}`} />
                       <span className="min-w-0 truncate">{i18n.t('web.layers.music')}</span>
                       <span className="ml-auto pr-1 font-normal tabular-nums text-muted">{i18n.number(music.tracks.length)}</span>
                     </button>
@@ -555,7 +555,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
                         <span aria-hidden>{i18n.t('web.track.soloShort')}</span>
                       </button>
                       {props.onLockTrack && (
-                        <button type="button" className={`tog h-[18px] w-[18px] ${tAllLocked ? 'text-fg' : ''}`} aria-pressed={tAllLocked ? true : tLocked ? 'mixed' : false} aria-label={tLockLabel} title={tLockLabel} onClick={trackEdit.onLockAll} data-testid="music-all-lock">
+                        <button type="button" className="tog h-[18px] w-[18px]" aria-pressed={tAllLocked ? true : tLocked ? 'mixed' : false} aria-label={tLockLabel} title={tLockLabel} onClick={trackEdit.onLockAll} data-testid="music-all-lock">
                           {tAllLocked ? <Lock className="h-3 w-3" /> : <Unlock className={`h-3 w-3 ${tLocked ? 'opacity-50' : ''}`} />}
                         </button>
                       )}
@@ -596,14 +596,14 @@ export function LayerTimeline(props: LayerTimelineProps) {
                               aria-label={i18n.t('web.track.hide', { name: r.name })} title={i18n.t('web.track.hide', { name: r.name }) + lockTip}>
                               {hidden ? <EyeOff className="h-3 w-3" /> : <Eye className="h-3 w-3" />}
                             </button>
-                            <button type="button" className={`tog h-[18px] w-[18px] touch-none text-[11px] disabled:opacity-40 ${solo ? 'text-fg' : ''}`} disabled={lk} aria-pressed={solo} data-paint="solo" data-paint-id={r.id} onClick={(e) => { if (clickIsKeyboard(e)) trackEdit.onToggleSolo(r.id); }} data-testid={`music-solo-${r.id}`}
+                            <button type="button" className={`tog h-[18px] w-[18px] touch-none text-[11px] disabled:opacity-40`} disabled={lk} aria-pressed={solo} data-paint="solo" data-paint-id={r.id} onClick={(e) => { if (clickIsKeyboard(e)) trackEdit.onToggleSolo(r.id); }} data-testid={`music-solo-${r.id}`}
                               aria-label={i18n.t('web.track.solo', { name: r.name })} title={i18n.t('web.track.solo', { name: r.name }) + lockTip}>
                               <span aria-hidden>{i18n.t('web.track.soloShort')}</span>
                             </button>
                           </>
                         )}
                         {props.onLockTrack && (
-                          <button type="button" className={`tog h-[18px] w-[18px] touch-none ${lk ? 'text-fg' : ''}`} aria-pressed={lk} data-paint="tlock" data-paint-id={r.id} onClick={(e) => { if (clickIsKeyboard(e)) props.onLockTrack!(r.id); }} data-testid={`track-lock-${r.id}`}
+                          <button type="button" className={"tog h-[18px] w-[18px] touch-none"} aria-pressed={lk} data-paint="tlock" data-paint-id={r.id} onClick={(e) => { if (clickIsKeyboard(e)) props.onLockTrack!(r.id); }} data-testid={`track-lock-${r.id}`}
                             aria-label={i18n.t(lk ? 'web.track.unlock' : 'web.track.lock', { name: r.name })} title={i18n.t(lk ? 'web.track.unlock' : 'web.track.lock', { name: r.name })}>
                             {lk ? <Lock className="h-3 w-3" /> : <Unlock className="h-3 w-3" />}
                           </button>
@@ -803,7 +803,7 @@ const RangeStrip = memo(function RangeStrip({ w, pps, duration, on, locked, edit
         if (to <= from) return null;
         const label = i18n.t('web.layers.range', { n: i + 1, from: formatClock(r.from), to: r.to === null ? i18n.t('web.layers.toEnd') : formatClock(r.to), tracks: r.tracks.length });
         return (
-          <div key={i} className={`absolute inset-y-0 border ${on ? 'border-accent bg-accent/15' : 'border-control bg-raised'} ${w.visible ? '' : 'opacity-50'}`} style={{ left: PAD + from * pps, width: Math.max(4, (to - from) * pps) }} title={label} data-range={i} data-testid={`range-${w.id}-${i}`}>
+          <div key={i} className={`absolute inset-y-0 border ${on ? 'border-line-strong bg-selection' : 'border-control bg-raised'} ${w.visible ? '' : 'opacity-50'}`} style={{ left: PAD + from * pps, width: Math.max(4, (to - from) * pps) }} title={label} data-range={i} data-testid={`range-${w.id}-${i}`}>
             {(['from', 'to'] as const).map((edge) => (edge === 'to' && r.to === null ? null : (
               <button key={edge} type="button" disabled={!grab} aria-label={i18n.t(edge === 'from' ? 'web.layers.rangeFrom' : 'web.layers.rangeTo', { n: i + 1 })}
                 title={`${label} — ${i18n.t('web.layers.rangeHint')}`} data-range-edge={edge} data-testid={`range-${edge}-${w.id}-${i}`}
@@ -873,10 +873,10 @@ const MusicLanes = memo(function MusicLanes({ chords, rows, pps, left, width, to
   return <canvas ref={ref} aria-hidden className="pointer-events-none absolute" style={{ left, top, width, height: h }} data-testid="music-lanes" />;
 });
 
-/** Dốc hiện dần/ẩn dần trên thanh: vùng tối dần về mép kèm đường chéo (như Premiere), không nhận chuột. */
+/** Dốc hiện dần/ẩn dần trên thanh: vùng phủ phẳng (không gradient, Datamatics) kèm đường chéo (như Premiere), không nhận chuột. */
 function FadeRamp({ side, width }: { side: 'in' | 'out'; width: number }) {
   return (
-    <span aria-hidden className={`pointer-events-none absolute inset-y-0 ${side === 'in' ? 'left-0 bg-gradient-to-r' : 'right-0 bg-gradient-to-l'} from-page/80 to-transparent`} style={{ width }} data-testid={`fade-ramp-${side}`}>
+    <span aria-hidden className={`pointer-events-none absolute inset-y-0 ${side === 'in' ? 'left-0' : 'right-0'} bg-page/40`} style={{ width }} data-testid={`fade-ramp-${side}`}>
       <svg className="absolute inset-0 h-full w-full text-muted" preserveAspectRatio="none" viewBox="0 0 100 100">
         <line x1={side === 'in' ? 0 : 100} y1={100} x2={side === 'in' ? 100 : 0} y2={0} stroke="currentColor" strokeWidth={1.5} vectorEffect="non-scaling-stroke" />
       </svg>

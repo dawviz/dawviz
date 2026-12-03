@@ -26,7 +26,8 @@ const SOURCES: BrightnessSource[] = ['off', 'volume', 'static', 'pan', 'mute'];
 const EXPERIMENTAL = new Set<BrightnessSource>(['pan', 'mute']); // chiều pan / nghĩa mute chưa kiểm (SOI-19)
 /** Bề rộng tối thiểu của một thẻ (px) để nội dung không tràn. Không phải giới hạn số cột: số cột do người dùng chọn. */
 export const MIN_CARD_PX = 224;
-const SPRING = { type: 'spring', stiffness: 420, damping: 38, mass: 0.8 } as const;
+// Datamatics (T-160): hàng trượt khi đổi thứ tự ≤ 90 ms, đều, không lò xo (cùng FLIP_MS của lib/flip.ts).
+const SLIDE = { type: 'tween', duration: 0.09, ease: 'linear' } as const;
 
 export interface TrackLayout { mode: 'grid' | 'list'; columns: number | 'auto' }
 export const DEFAULT_TRACK_LAYOUT: TrackLayout = { mode: 'grid', columns: 'auto' };
@@ -283,7 +284,7 @@ function TrackGrid(p: Props & { columns: number | 'auto' }) {
       <ul ref={ref} role="list" onPointerDown={paint} className="grid gap-px border border-line bg-line" style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }} data-testid="track-grid" data-cols={cols}>
         <AnimatePresence initial={false}>
           {p.tracks.map((tr, i) => (
-            <motion.li key={tr.id} data-track-row={tr.id} layout layoutId={`track-${tr.id}`} transition={SPRING} {...drop(i)}
+            <motion.li key={tr.id} data-track-row={tr.id} layout layoutId={`track-${tr.id}`} transition={SLIDE} {...drop(i)}
               className={`relative min-w-0 bg-surface p-3 pt-3.5 ${drop.over === i ? 'outline outline-1 outline-focus' : ''}`}>
               {/* Dải màu track ở mép trên: nhận ra track bằng màu như trong DAW, không chỉ bằng chấm nhỏ. */}
               <span aria-hidden className="absolute inset-x-0 top-0 h-[3px]" style={{ background: p.overrides[tr.id]?.customColor ?? tr.color }} />
@@ -358,7 +359,7 @@ function TrackList(p: Props) {
         {p.tracks.map((tr, i) => {
           const isOpen = open.has(tr.id);
           return (
-            <motion.li key={tr.id} data-track-row={tr.id} layout layoutId={`track-${tr.id}`} transition={SPRING} {...drop(i)}
+            <motion.li key={tr.id} data-track-row={tr.id} layout layoutId={`track-${tr.id}`} transition={SLIDE} {...drop(i)}
               className={`min-w-0 ${isOpen ? 'bg-raised' : ''} ${drop.over === i ? 'outline outline-1 -outline-offset-1 outline-focus' : ''}`}>
               <div className={`flex items-center px-3 py-1 ${isOpen ? '' : 'hover:bg-raised'}`}>
                 <TrackHeader tr={tr} i={i} p={p} expanded={isOpen} onExpand={() => toggle(tr.id)} focusRef={ref} />
@@ -371,7 +372,7 @@ function TrackList(p: Props) {
               )}
               <AnimatePresence initial={false} onExitComplete={() => { if (revealAfterClose.current === tr.id) { revealAfterClose.current = null; reveal(tr.id); window.setTimeout(() => reveal(tr.id), 350); /* sau khi các dòng bên dưới xếp lại xong */ } }}>
                 {isOpen && (
-                  <motion.div key="body" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.18 }} onAnimationComplete={() => reveal(tr.id)}
+                  <motion.div key="body" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.08 }} onAnimationComplete={() => reveal(tr.id)}
                     className="overflow-hidden" data-testid={`track-details-${tr.id}`}>
                     <div className="px-4 pb-3 pt-1"><TrackBody tr={tr} p={p} /></div>
                   </motion.div>

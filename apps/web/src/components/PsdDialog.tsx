@@ -33,7 +33,7 @@ export function PsdDialog({ fileName, onImport, onClose }: Props) {
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-page/60 p-4" data-testid="psd-dialog" onKeyDown={keys}>
       <div ref={box} role="dialog" aria-modal="true" aria-labelledby="psd-title" aria-busy={state.k === 'busy'} className="w-full max-w-md space-y-3 border border-line-strong bg-page p-5 text-fg">
-        <h2 id="psd-title" className="text-[13px] font-bold">{i18n.t('web.psd.title')}</h2>
+        <h2 id="psd-title" className="text-sm font-bold">{i18n.t('web.psd.title')}</h2>
         <p className="break-words text-sm text-muted">{fileName}</p>
         {state.k === 'choose' && (
           <div className="flex justify-end gap-2 pt-1">
