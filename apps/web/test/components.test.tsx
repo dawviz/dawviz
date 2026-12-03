@@ -741,15 +741,52 @@ describe('ExportDialog (T-09)', () => {
     expect(screen.queryByTestId('export-layers')).toBeNull();
     fireEvent.click(screen.getByTestId('export-kind-png'));
     const box = screen.getByTestId('export-layers');
-    const ticks = [...box.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')];
+    const ticks = [...box.querySelectorAll<HTMLElement>('[role="checkbox"]')];
     expect(ticks.length).toBe(scene.widgets.length);
-    expect(ticks.every((t) => t.checked)).toBe(true);
+    expect(ticks.every((t) => t.getAttribute('aria-checked') === 'true')).toBe(true);
+    expect(screen.getByTestId('export-layers-all')).toBeDisabled(); // đã chọn hết: tắt nhưng không làm mờ bằng opacity (AA)
+    expect(screen.getByTestId('export-layers-all').className).not.toMatch(/opacity/);
     expect(box.textContent).toMatch(new RegExp(`L:${scene.widgets[0].id}`));
     ticks.forEach((t) => fireEvent.click(t));
     expect(screen.getByTestId('export-blockers').textContent).toMatch(/at least one layer|ít nhất một lớp/);
     expect(screen.getByTestId('export-start')).toBeDisabled();
     fireEvent.click(screen.getByTestId('export-layers-all'));
     expect(screen.queryByTestId('export-blockers')).toBeNull();
+  });
+
+  it('kéo qua các ô tick lớp: ô đầu đảo, mọi ô kéo qua nhận cùng giá trị; ở cả Video (Nâng cao) và Chuỗi PNG; bàn phím vẫn bật/tắt từng ô', async () => {
+    const { createWidget } = await import('@dawviz/render-core');
+    let scene = PAPER_SCENE;
+    for (let i = 0; i < 3; i++) scene = { ...scene, widgets: [...scene.widgets, createWidget(scene, 'TEXT')] };
+    wrap(<ExportDialog scene={scene} ast={ast} derived={derived} audio={null} offsetMs={0} projectSec={30} fileName="Song.rpp" advanced onClose={() => {}} />);
+    await act(async () => { await new Promise((res) => setTimeout(res, 0)); });
+    const ids = [...scene.widgets].sort((a, b) => b.zIndex - a.zIndex).map((w) => w.id);
+    const tick = (i: number) => screen.getByTestId(`export-layer-${ids[i]}`);
+    const on = () => ids.map((_, i) => tick(i).getAttribute('aria-checked') === 'true');
+    const orig = (document as { elementFromPoint?: unknown }).elementFromPoint;
+    (document as { elementFromPoint: (x: number, y: number) => Element | null }).elementFromPoint = (_x, y) => tick(Math.min(ids.length - 1, Math.floor(y / 24)));
+    try {
+      for (const kind of ['video', 'png'] as const) {
+        fireEvent.click(screen.getByTestId(`export-kind-${kind}`));
+        expect(on().every(Boolean)).toBe(true);
+        // Bỏ chọn ô 1..2 bằng một lần kéo (y 24 → 60).
+        fireEvent.pointerDown(tick(1), { button: 0, isPrimary: true, clientX: 0, clientY: 30 });
+        fireEvent.pointerMove(window, { clientX: 0, clientY: 60 });
+        fireEvent.pointerUp(window);
+        fireEvent.click(tick(1), { detail: 1 }); // chuột: pointerdown đã xử lý, click không đảo lần nữa
+        expect(on()).toEqual(ids.map((_, i) => i !== 1 && i !== 2));
+        // Kéo bắt đầu từ ô đang bỏ: đích = chọn, ô đã chọn kéo qua giữ nguyên.
+        fireEvent.pointerDown(tick(2), { button: 0, isPrimary: true, clientX: 0, clientY: 50 });
+        fireEvent.pointerMove(window, { clientX: 0, clientY: 0 });
+        fireEvent.pointerUp(window);
+        expect(on().every(Boolean)).toBe(true);
+        // Bàn phím (detail 0): đảo đúng một ô.
+        fireEvent.click(tick(0), { detail: 0 });
+        expect(on()).toEqual(ids.map((_, i) => i !== 0));
+        fireEvent.click(screen.getByTestId('export-layers-all'));
+        expect(on().every(Boolean)).toBe(true);
+      }
+    } finally { (document as { elementFromPoint?: unknown }).elementFromPoint = orig; }
   });
 
   it('Esc đóng hộp thoại khi chưa xuất', async () => {

@@ -18,7 +18,7 @@ The **File name** line shows the name the file will get: the project name, the s
 
 ## Choose layers
 
-**Layers (5/5)** lists the layers of the frame (top layer first), each with a tick box; all are ticked by default. Untick a layer to leave it out of this export; your project is unchanged. A precomp counts as one layer: ticking it includes the layers inside it. **Select all** ticks every layer again. At least one layer must stay ticked.
+**Layers (5/5)** lists the layers of the frame (top layer first), each with a tick box; all are ticked by default. Untick a layer to leave it out of this export; your project is unchanged. To change several layers at once, press a layer's box and drag up or down: every layer you pass gets the same state as the first box (like dragging over the eyes in the layer list). A precomp counts as one layer: ticking it includes the layers inside it. **Select all** ticks every layer again. At least one layer must stay ticked.
 
 This list is there when the frame has two or more layers, for **Transparent PNG sequence** (in both modes) and for video in Advanced mode. A common use: export twice with the same size, frame rate and section, first only the background layer, then the other layers as a transparent PNG sequence, and stack them in your editor.
 

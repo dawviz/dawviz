@@ -7,6 +7,7 @@ import type { AudioAsset } from '../lib/audioAsset.ts';
 import { ExportError, startExport, type ExportHandle } from '../lib/exportClient.ts';
 import { ZIP_WARN_BYTES, estimatePngBytes, safeBase, vp9AlphaUsable, type DirTarget } from '../lib/pngSequence.ts';
 import { radioKeys } from '../lib/a11y.ts';
+import { clickIsKeyboard, startPaintDrag } from '../lib/paintDrag.ts';
 import { useAssets, type ExportAssets } from '../lib/assetsRuntime.ts';
 import { missingAssets, missingFonts } from '../lib/sessionAssets.ts';
 import type { FileTarget } from '../lib/exportProtocol.ts';
@@ -76,6 +77,10 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
   // Chọn lớp cho lần xuất này (T-55): lớp gốc bị bỏ ra; mặc định không bỏ lớp nào.
   const roots = useMemo(() => [...scene.widgets].sort((a, b) => b.zIndex - a.zIndex), [scene]);
   const [excluded, setExcluded] = useState<ReadonlySet<string>>(() => new Set(auto?.layers ? scene.widgets.filter((w) => !auto.layers!.includes(w.id)).map((w) => w.id) : []));
+  // Kéo qua các ô tick để chọn/bỏ nhanh (lib/paintDrag.ts, như mắt/khoá ở danh sách lớp và track): ô đầu tiên đảo, mọi ô kéo qua nhận cùng giá trị.
+  const liveExcluded = useRef(excluded); liveExcluded.current = excluded;
+  const toggleLayer = (id: string, on: boolean) => { const n = new Set(liveExcluded.current); if (on) n.delete(id); else n.add(id); liveExcluded.current = n; setExcluded(n); };
+  const paintLayers = (e: React.PointerEvent<HTMLElement>) => startPaintDrag(e, { current: (_k, id) => !liveExcluded.current.has(id), apply: (_k, id, on) => toggleLayer(id, on) });
   const [fps, setFps] = useState<Fps>(auto?.fps ?? 30);
   const [quality, setQuality] = useState<Quality>(auto?.quality ?? 'medium');
   const [phase, setPhase] = useState<Phase>('setup');
@@ -358,15 +363,18 @@ export function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec,
               <details className="text-sm" data-testid="export-layers">
                 <summary className="disclosure cursor-pointer text-muted">{i18n.t('web.export.layers', { n: roots.length - excluded.size, total: roots.length })}</summary>
                 <div className="mt-1.5 space-y-0.5">
-                  <button type="button" className="hit text-xs text-muted underline-offset-2 hover:text-fg hover:underline disabled:opacity-40" disabled={!excluded.size} onClick={() => setExcluded(new Set())} data-testid="export-layers-all">{i18n.t('web.export.layers.all')}</button>
-                  <ul className="max-h-40 space-y-0.5 overflow-y-auto">
+                  {/* Không làm mờ bằng opacity (chữ mờ 40 % dưới AA): bật = chữ text gạch dưới, đã chọn hết = text-muted, không gạch. */}
+                  <button type="button" className="hit text-xs text-fg underline underline-offset-2 hover:decoration-2 disabled:cursor-default disabled:text-muted disabled:no-underline" disabled={!excluded.size} onClick={() => setExcluded(new Set())} data-testid="export-layers-all">{i18n.t('web.export.layers.all')}</button>
+                  <ul className="max-h-40 space-y-0.5 overflow-y-auto" onPointerDown={paintLayers} data-testid="export-layers-list">
                     {roots.map((w) => (
                       <li key={w.id}>
-                        <label className="flex min-h-[var(--hit)] items-center gap-2 text-xs text-muted">
-                          <input type="checkbox" checked={!excluded.has(w.id)} onChange={(e) => setExcluded((s) => { const n = new Set(s); if (e.target.checked) n.delete(w.id); else n.add(w.id); return n; })} data-testid={`export-layer-${w.id}`} />
+                        <button type="button" role="checkbox" aria-checked={!excluded.has(w.id)} data-paint="xlayer" data-paint-id={w.id} data-testid={`export-layer-${w.id}`}
+                          onClick={(e) => { if (clickIsKeyboard(e)) toggleLayer(w.id, excluded.has(w.id)); }}
+                          className="flex min-h-[var(--hit)] w-full touch-none select-none items-center gap-2 text-left text-xs">
+                          <span aria-hidden className={`grid h-3.5 w-3.5 shrink-0 place-items-center border border-control text-[10px] leading-none ${!excluded.has(w.id) ? 'border-fg bg-fg text-page' : 'bg-raised'}`}>{!excluded.has(w.id) ? '✓' : ''}</span>
                           <span className="min-w-0 truncate text-fg">{lname(w)}</span>
                           {!w.visible && <span className="text-faint">{i18n.t('web.export.layers.hidden')}</span>}
-                        </label>
+                        </button>
                       </li>
                     ))}
                   </ul>

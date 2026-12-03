@@ -137,6 +137,12 @@ When the Timeline has focus (click it first):
 | Hold Alt while dragging | 10× slower |
 | Type `+=10` or `-=10` | Add to or subtract from the current value |
 
+## Export video dialog
+
+| Keys | What it does |
+|---|---|
+| Press a layer's box under Layers and drag up/down | Tick (or untick) every layer you pass |
+
 ## Tracks (Preview tab)
 
 | Keys | What it does |

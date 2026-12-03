@@ -243,8 +243,8 @@
         "apps/web/src/components/DrawLayer.tsx"
       ],
       "uiHash": "d196b21b8702",
-      "viHash": "67526b3597a2",
-      "enHash": "eb000d5a155e",
+      "viHash": "ba1a8fc1db69",
+      "enHash": "4bbd99577c69",
       "coverHashes": {
         "apps/web/src/lib/transportKeys.ts": "3c74099d457e",
         "apps/web/src/lib/undoKeys.ts": "07c2c99f5cf4",
@@ -265,11 +265,11 @@
         "locales/en.json#web.export",
         "apps/web/src/lib/pngSequence.ts"
       ],
-      "uiHash": "d6ec2d333b16",
-      "viHash": "9e20a160df7e",
-      "enHash": "950cfe059bfa",
+      "uiHash": "5e458e19ee6e",
+      "viHash": "4a4ca665e5ea",
+      "enHash": "5d021797eb33",
       "coverHashes": {
-        "apps/web/src/components/ExportDialog.tsx": "7c6c8e2cb63d",
+        "apps/web/src/components/ExportDialog.tsx": "415f7bcd8a48",
         "locales/en.json#web.export": "f9c2e010fe45",
         "apps/web/src/lib/pngSequence.ts": "70c8f9553082"
       }

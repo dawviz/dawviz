@@ -137,6 +137,12 @@ Khi Timeline đang có focus (bấm vào nó trước):
 | Giữ Alt khi kéo | Chậm lại 10 lần |
 | Gõ `+=10` hoặc `-=10` | Cộng hoặc trừ vào giá trị hiện có |
 
+## Hộp Xuất video
+
+| Phím | Việc |
+|---|---|
+| Nhấn ô của một lớp ở mục Lớp rồi kéo lên/xuống | Đánh dấu (hoặc bỏ) mọi lớp kéo qua |
+
 ## Track (thẻ Xem trước)
 
 | Phím | Việc |
