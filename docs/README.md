@@ -35,4 +35,4 @@ Tài liệu parser nằm cùng một cây vì cùng vòng đời với mã: đ�
 - Tùy chọn: `--level N`, `--max-chars N`, `--out DIR`, `--list`, `--check`; danh sách tài liệu mặc định ở `DEFAULT_DOCS` trong `scripts/split_doc.py`. Chỉ cần Python >= 3.8.
 
 ## Công khai và đóng góp
-Toàn bộ `docs/` (kể cả `docs/split`) được commit và công khai. Trang web tài liệu: `npm run docs:site` (kết quả ở `dist-docs/`, mở `index.html`); workflow `.github/workflows/docs.yml` dựng và triển khai lên GitHub Pages. Cách đóng góp: [CONTRIBUTING.md](../CONTRIBUTING.md).
+Toàn bộ `docs/` (kể cả `docs/split`) được commit và công khai. Trang web tài liệu: `npm run docs:site` (kết quả ở `dist-docs/`, mở `index.html`); workflow `.github/workflows/docs.yml` dựng và triển khai lên GitHub Pages. Cách đóng góp: [CONTRIBUTING.vi.md](../CONTRIBUTING.vi.md).

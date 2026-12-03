@@ -122,7 +122,7 @@
       "group": "Bắt đầu",
       "items": [
         {
-          "src": "README.md",
+          "src": "README.vi.md",
           "title": "Giới thiệu"
         },
         {
@@ -130,7 +130,7 @@
           "title": "Hướng dẫn về tài liệu"
         },
         {
-          "src": "CONTRIBUTING.md",
+          "src": "CONTRIBUTING.vi.md",
           "title": "Đóng góp"
         },
         {

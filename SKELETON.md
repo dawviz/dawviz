@@ -679,6 +679,7 @@ dawviz/
 ├─ AI_CONTEXT.md
 ├─ ARCHITECTURE.md
 ├─ CONTRIBUTING.md
+├─ CONTRIBUTING.vi.md
 ├─ CREDITS.md
 ├─ LICENSE
 ├─ package.json

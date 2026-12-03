@@ -7,7 +7,7 @@
 | sonarx | Chủ dự án: ý tưởng, thiết kế sản phẩm, quyết định, kiểm thử |
 | Claude (Anthropic) | Trợ lý AI: viết mã, tài liệu và test cùng chủ dự án |
 
-Người đóng góp mới (mã, bản dịch, preset, tài nguyên) được thêm vào bảng này. Cách đóng góp: [CONTRIBUTING.md](CONTRIBUTING.md).
+Người đóng góp mới (mã, bản dịch, preset, tài nguyên) được thêm vào bảng này. Cách đóng góp: [CONTRIBUTING.vi.md](CONTRIBUTING.vi.md).
 
 ## Phong cách video
 
@@ -62,7 +62,7 @@ Dự án không liên kết với các kênh này.
 | sonarx | Project owner: idea, product design, decisions, testing |
 | Claude (Anthropic) | AI assistant: code, documentation and tests, together with the owner |
 
-New contributors (code, translations, presets, assets) are added to this table. See [CONTRIBUTING.md](CONTRIBUTING.md).
+New contributors (code, translations, presets, assets) are added to this table. See [CONTRIBUTING.md](https://github.com/dawviz/dawviz/blob/main/CONTRIBUTING.md).
 
 ## Video styles
 

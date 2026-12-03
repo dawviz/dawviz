@@ -29,7 +29,7 @@ DAW Visualizer: trình duyệt đọc tệp dự án DAW (Ableton `.als/.alp`, R
 8. **Không thêm phụ thuộc mới** vào `packages/*` (parser và i18n zero-dependency). Thư viện giao diện mới cần ghi quyết định (D-/AD-).
 9. **Test đi cùng thay đổi.** Hàm thuần → test bằng `node --test`; giao diện → Vitest. Báo rõ cái gì *chưa chạy được* thay vì khẳng định đã chạy.
 10. **Ngôn ngữ:** tài liệu và giao diện mặc định tiếng Việt (có bản en); mã, tên biến, mã lỗi bằng tiếng Anh.
-11. **Git và công khai:** toàn bộ tài liệu (`docs/**`, kể cả `docs/split`) và bốn tệp lõi đều được commit và **công khai**; đừng ghi bí mật, khoá, đường dẫn máy cá nhân hay dữ liệu riêng vào tài liệu/mã. Tệp dự án nhạc chỉ được thêm vào `test/fixtures` khi chắc chắn được phép công khai. Hướng dẫn đóng góp: [CONTRIBUTING.md](CONTRIBUTING.md); trang web tài liệu: `npm run docs:site`.
+11. **Git và công khai:** toàn bộ tài liệu (`docs/**`, kể cả `docs/split`) và bốn tệp lõi đều được commit và **công khai**; đừng ghi bí mật, khoá, đường dẫn máy cá nhân hay dữ liệu riêng vào tài liệu/mã. Tệp dự án nhạc chỉ được thêm vào `test/fixtures` khi chắc chắn được phép công khai. Hướng dẫn đóng góp: [CONTRIBUTING.vi.md](CONTRIBUTING.vi.md); trang web tài liệu: `npm run docs:site`.
 
 ## 4. Định tuyến theo tác vụ
 
