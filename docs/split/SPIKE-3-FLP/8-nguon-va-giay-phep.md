@@ -5,7 +5,7 @@ section: "8. Nguồn và giấy phép"
 path: "8. Nguồn và giấy phép"
 chunk: 8-nguon-va-giay-phep.md
 source_lines: 105-107
-source_sha1: 2763624485
+source_sha1: 1cbcf9a695
 ids: []
 ---
 ## 8. Nguồn và giấy phép
