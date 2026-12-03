@@ -4,7 +4,7 @@
 import { sampleLane, secToTick } from '@dawviz/parser-core';
 import { laneNorm } from './glow.ts';
 import { activeNotes, notesInRange, type TrackIndex } from './notes.ts';
-import { barPosAt, base, block, chordName, hudOf, pct, shown, typo, xFor, globalValues, withLocals, isDrumTrack, type Align } from './hud.ts';
+import { barPosAt, base, block, chordSegAt, hudOf, pct, shown, typo, xFor, globalValues, withLocals, isDrumTrack, type Align } from './hud.ts';
 import { chordNameFor, noteNameFor, pitchClassNameFor } from './naming.ts';
 import { pitchName } from './music.ts';
 import { pitchClassName } from './musicAnalysis.ts';
@@ -135,7 +135,7 @@ export const barBeatRenderer: WidgetRenderer<BarBeatProps> = {
 
 // ───────────────────────────── P-04 Giọng (Krumhansl–Schmuckler) ─────────────────────────────
 export { keyFromHistogram, keyAt, tonicAt } from './keyDetect.ts';
-import { keyAt, tonicAt } from './keyDetect.ts';
+import { chordTonic, keyAt, tonicAt } from './keyDetect.ts';
 export const keyScaleRenderer: WidgetRenderer<KeyScaleProps> = {
   type: 'KEY_SCALE',
   layout({ ast, derived, tracks, measure, textStyles, fonts }, spec, t) {
@@ -187,7 +187,10 @@ export const pitchWheelRenderer: WidgetRenderer<PitchWheelProps> = {
     const active = new Set<number>(), pitches: number[] = [];
     for (const ti of list) for (const n of activeNotes(ti, t)) { if (n.channel === 9) continue; active.add(n.pitch % 12); pitches.push(n.pitch); }
     pitches.sort((x, y) => x - y);
-    const degrees = p.labels === 'DEGREES' || p.chordAs === 'DEGREE', tonic = degrees ? tonicAt(derived, list, t, p.windowSec) : null;
+    // Tên ở giữa vòng lấy từ ChordTimeline (sustained) như {chord}, không dò lại trên nốt đang vang: cùng tập track thì cùng tên.
+    // Nút sáng vẫn theo nốt đang vang tức thời. Giọng đọc bậc là giọng của đoạn hợp âm hiện tại (như {degree}); không có hợp âm thì giọng tại t.
+    const seg = p.showChord || p.labels === 'DEGREES' ? chordSegAt(hudOf(derived, ast), tracks, t) : null;
+    const degrees = p.labels === 'DEGREES' || p.chordAs === 'DEGREE', tonic = !degrees ? null : seg ? chordTonic(derived, list, seg, p.windowSec) : tonicAt(derived, list, t, p.windowSec);
     const nst = T.style(p.nameStyle, 'label'), lit = p.litColor, accent = p.progressColor || lit, cx = W / 2, cy = H / 2;
     // Vành ngoài (cung tiến độ + số phách) chiếm phần mép; vòng nút nằm bên trong.
     const beatPad = p.beatMarks ? nst.size * 1.8 : 0, arcW = p.progress !== 'OFF' ? Math.max(0.5, p.progressWidth) : 0;
@@ -241,8 +244,8 @@ export const pitchWheelRenderer: WidgetRenderer<PitchWheelProps> = {
     const inner = circle ? r0 - nodeR * 1.6 : Rm - thick;
     let cyText = cy;
     const sub = p.subTemplate ? templateSpans(p.subTemplate, globalValues({ ast, derived, tracks }, t)) : null, sst = T.style(p.subStyle, 'label');
-    if (p.showChord && pitches.length >= 2) {
-      const nm = chordName(pitches), st = T.style(p.chordStyle, 'heading');
+    if (p.showChord && seg?.name) {
+      const nm = seg.name, st = T.style(p.chordStyle, 'heading');
       if (nm) {
         const label = p.chordAs === 'DEGREE' && tonic !== null ? asc(chordDegree(nm, tonic, p.romanStyle)) : chordLabel(nm, derived);
         if (sub) cyText = cy - sst.size * 0.7;

@@ -3,7 +3,7 @@
 // (spec, t, AST, derived), không trạng thái, không đồng hồ, nên Preview = Export. Chữ lấy từ mẫu/thuộc tính, không từ locales/ của app.
 import type { TrackIndex } from './notes.ts';
 import { barPosAt, barStartSec, base, chordTimeline, globalValues, hudOf, shown, typo, xFor, type Align, type ChordSeg } from './hud.ts';
-import { tonicAt } from './keyDetect.ts';
+import { chordTonic } from './keyDetect.ts';
 import { chordDegree, chordFunction, romanAscii, type HarmonicFunction, type RomanStyle } from './degree.ts';
 import { templateSpans, type TextRef } from './typography.ts';
 import { chordNameFor } from './naming.ts';
@@ -118,7 +118,7 @@ function segTonic(derived: Derived, tracks: readonly TrackIndex[], segs: readonl
   if (derived.tonic !== undefined) return derived.tonic;
   let m = segKeyMemo.get(segs); if (!m) segKeyMemo.set(segs, (m = new Map()));
   const k = `${i}|${windowSec}`; if (m.has(k)) return m.get(k)!;
-  const s = segs[i], v = tonicAt(derived, tracks, Math.min(s.end, s.start + 0.25), windowSec); // giọng tính tới ngay sau lúc hợp âm vào
+  const v = chordTonic(derived, tracks, segs[i], windowSec); // giọng tính tới ngay sau lúc hợp âm vào (như {degree}, Vòng cao độ)
   m.set(k, v); return v;
 }
 /** Đoạn hợp âm gom theo ô (ô nhịp/nửa ô/phách): mỗi ô lấy hợp âm có tên vang lâu nhất trong ô, ô liền nhau cùng tên nối lại. Đệm theo danh sách gốc. */

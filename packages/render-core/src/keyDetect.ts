@@ -29,6 +29,17 @@ export function keyAt(tracks: readonly TrackIndex[], t: number, windowSec: numbe
   }
   return keyFromHistogram(h);
 }
+/** Cửa sổ dò giọng mặc định (giây) khi đọc bậc: chỗ giữ {degree}/{next_degree}; widget Vòng cao độ, Bậc hợp âm có thuộc tính riêng cùng mặc định. */
+export const DEGREE_KEY_WINDOW_SEC = 16;
+/** Độ trễ (giây) sau lúc hợp âm vào mà giọng được dò tới: giọng đọc bậc cố định trong suốt một đoạn hợp âm. */
+export const CHORD_KEY_LAG_SEC = 0.25;
+/**
+ * Nốt chủ để đọc bậc của MỘT đoạn hợp âm: giọng tính tới ngay sau lúc hợp âm vào (không theo t), nên mọi nơi đọc bậc của cùng đoạn
+ * (chỗ giữ {degree}, Vòng cao độ, widget Bậc hợp âm) ra cùng bậc khi cùng tập track và cùng cửa sổ dò giọng.
+ */
+export function chordTonic(derived: Derived, tracks: readonly TrackIndex[], seg: { start: number; end: number }, windowSec: number): number | null {
+  return tonicAt(derived, tracks, Math.min(seg.end, seg.start + CHORD_KEY_LAG_SEC), windowSec);
+}
 /** Nốt chủ dùng để đọc bậc: scene.tonic nếu đã đặt, không thì giọng nhận diện trong cửa sổ; chưa đủ nốt thì null. */
 export function tonicAt(derived: Derived, tracks: readonly TrackIndex[], t: number, windowSec: number): number | null {
   if (derived.tonic !== undefined) return derived.tonic;

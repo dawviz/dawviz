@@ -65,7 +65,9 @@ Note and chord names in the placeholders (`{notes}`, `{chord}`, `{bass}`, `{pitc
 
 Some widgets have names of their own, and those win over the general ones: live notes has `{name}`, `{velocity}`, `{track}`, `{pitch}`; the progress bar has `{elapsed}`, `{total}`, `{remaining}`, `{pct}` for the song's time (there `{total}` is the song length, not the note count).
 
-The key behind `{key}`, `{degree}` and `{next_degree}` is the tonic you set in the Editor; if none is set, it is found from the last 16 seconds.
+The key behind `{key}`, `{degree}` and `{next_degree}` is the tonic you set in the Editor; if none is set, it is found from the last 16 seconds. For `{degree}` and `{next_degree}` the key is found when the chord starts and stays the same until the chord ends, so the degree matches the Pitch wheel and the Chord degrees widget.
+
+`{chord}` and `{degree}` give the same chord name as the Chord widget (Held mode) and the Pitch wheel when they read the same tracks; with different tracks the names can differ.
 
 `{lows}`, `{mids}`, `{highs}`, `{level}`, `{level_avg}`, `{peak_db}`, `{lufs_m}`, `{lufs_s}`, `{lufs_i}`, `{correlation}` and `{width}` need an audio file; with no audio they show "—" (the LUFS values also show "—" in silence below −70 LUFS, and `{lufs_i}` has no number during the first 0.4 seconds). `{level}`, `{level_avg}` and `{peak_db}` are dBFS from the average loudness (RMS), **not LUFS**; for standard loudness use `{lufs_m}`, `{lufs_s}` and `{lufs_i}`. A mono file counts as two identical channels.
 

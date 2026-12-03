@@ -65,7 +65,9 @@ Tên nốt và hợp âm trong các chỗ giữ (`{notes}`, `{chord}`, `{bass}`,
 
 Một số widget có thêm tên riêng và chúng được ưu tiên hơn tên chung: nốt đang phát có `{name}`, `{velocity}`, `{track}`, `{pitch}`; thanh tiến độ có `{elapsed}`, `{total}`, `{remaining}`, `{pct}` theo thời gian của bài (ở đó `{total}` là độ dài bài, không phải số nốt).
 
-Giọng của `{key}`, `{degree}`, `{next_degree}`: lấy nốt chủ đã đặt ở Editor; chưa đặt thì tự nhận trong 16 giây gần nhất.
+Giọng của `{key}`, `{degree}`, `{next_degree}`: lấy nốt chủ đã đặt ở Editor; chưa đặt thì tự nhận trong 16 giây gần nhất. Với `{degree}` và `{next_degree}`, giọng được nhận lúc hợp âm vào và giữ nguyên tới hết hợp âm, nên bậc trùng với Vòng cao độ và widget Bậc hợp âm.
+
+`{chord}`, `{degree}` cho cùng tên hợp âm với widget Hợp âm (chế độ Nốt giữ) và Vòng cao độ khi đọc cùng các track; chọn track khác nhau thì tên có thể khác.
 
 Các số `{lows}`, `{mids}`, `{highs}`, `{level}`, `{level_avg}`, `{peak_db}`, `{lufs_m}`, `{lufs_s}`, `{lufs_i}`, `{correlation}`, `{width}` cần tệp âm thanh; không có âm thanh thì hiện "—" (độ ồn LUFS cũng hiện "—" khi im lặng dưới −70 LUFS, và `{lufs_i}` chưa có số trong 0,4 giây đầu). `{level}`, `{level_avg}`, `{peak_db}` là dBFS tính từ độ to trung bình (RMS), **không phải LUFS**; cần độ ồn đúng chuẩn thì dùng `{lufs_m}`, `{lufs_s}`, `{lufs_i}`. Tệp mono tính như hai kênh giống nhau.
 

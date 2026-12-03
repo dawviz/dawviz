@@ -79,7 +79,7 @@ Trong **Thiết lập** của Vòng cao độ:
 - **Vòng tiến độ**: **Tắt**, **Ô nhịp** hoặc **Cả bài**; chỉnh **Màu tiến độ** và **Độ dày tiến độ**.
 - **Số phách quanh vòng**: hiện số phách, phách đang chơi tô màu tiến độ.
 - **Màu vòng nốt bass**: khoanh nốt thấp nhất đang vang; để trống thì không khoanh.
-- **Ở giữa hiện**: **Tên hợp âm** hoặc **Bậc hợp âm**.
+- **Ở giữa hiện**: **Tên hợp âm** hoặc **Bậc hợp âm**. Tên và bậc ở giữa luôn trùng với widget Hợp âm (chế độ Nốt giữ), `{chord}` và `{degree}` khi chúng đọc cùng các track. Ô sáng theo nốt đang vang ngay lúc đó, nên một nốt chen rất ngắn (dưới 80 ms) có thể làm sáng ô mà tên ở giữa không đổi. Bậc đọc theo giọng lúc hợp âm vào và giữ nguyên tới hết hợp âm.
 - **Dòng dưới hợp âm**: chữ nhỏ dưới hợp âm, dùng được chỗ giữ, ví dụ `BAR {bar}`.
 - **Phát sáng**: mục **Độ mạnh** làm các nút đang sáng toả sáng (0 là tắt); **Màu phát sáng** để trống thì dùng màu sáng. Hình nối và vòng tiến độ không phát sáng.
 
