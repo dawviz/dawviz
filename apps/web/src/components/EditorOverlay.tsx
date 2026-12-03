@@ -1,6 +1,7 @@
 // Lớp tương tác của Editor (T-68, SRS 5.3 Edit Mode, REQ-GRAPHICS-02/03): khung chọn, 8 tay nắm co giãn, tay nắm xoay,
 // điểm neo, đường gióng và dấu khoảng cách đều. Là SVG phủ lên canvas theo toạ độ thiết kế (pt); KHÔNG vẽ vào canvas của
-// Render Core nên không bao giờ vào video xuất. Một màu cho cả lớp chỉnh sửa: token `guide` (D-55), khác mọi màu nhấn.
+// Render Core nên không bao giờ vào video xuất. Lớp chỉnh sửa dùng token `guide` (D-55); riêng khung chọn của widget đang chọn
+// (và khung bao nhóm) là nét đứt màu nhấn (vai trò "vạch chọn", T-160 finish review).
 // Mọi thay đổi đi qua `onLayouts` (một lệnh hoàn tác cho cả cử chỉ, lib/commands.ts patchLayouts).
 import { useContext, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { oppositeCorner, rotateAbout, rotateGroup, rotatedBounds, snap, snapAngle, toWidgetLocal, type Guide, type SceneDocument, type Spacing, type WidgetLayout } from '@dawviz/render-core';
@@ -212,8 +213,8 @@ export function EditorOverlay({ scene, cssWidth, selected, locked, onSelect, onL
               strokeOpacity={hot ? 0.9 : lk ? 0.2 : 0.3} strokeWidth={hot ? 1.5 : 1} strokeDasharray={hot || lk ? undefined : '1 3'} strokeLinecap="round" vectorEffect="non-scaling-stroke" pointerEvents="none" />;
           })}
           {box && <rect x={box.x} y={box.y} width={box.width} height={box.height} fill="rgb(var(--guide))" fillOpacity={0.08} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" pointerEvents="none" data-testid="marquee" />}
-          {groupBox && <rect x={groupBox.x} y={groupBox.y} width={groupBox.width} height={groupBox.height} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" pointerEvents="none" />}
-          {sel.map((w) => <rect key={w.id} transform={transform(w.layout)} width={w.layout.width} height={w.layout.height} strokeWidth={1.5} vectorEffect="non-scaling-stroke" pointerEvents="none" />)}
+          {groupBox && <rect x={groupBox.x} y={groupBox.y} width={groupBox.width} height={groupBox.height} stroke="rgb(var(--accent))" strokeDasharray="4 3" vectorEffect="non-scaling-stroke" pointerEvents="none" data-testid="group-box" />}
+          {sel.map((w) => <rect key={w.id} transform={transform(w.layout)} width={w.layout.width} height={w.layout.height} stroke="rgb(var(--accent))" strokeWidth={1.5} strokeDasharray="4 3" vectorEffect="non-scaling-stroke" pointerEvents="none" data-testid="sel-frame" />)}
           {guides.g.map((g, i) => g.axis === 'x' // `rot`: đường dọc cạnh nghiêng của widget cùng góc (T-68), vẽ trong hệ xoay quanh gốc canvas
             ? <line key={`g${i}`} x1={g.pos} x2={g.pos} y1={g.from} y2={g.to} strokeWidth={1.5} vectorEffect="non-scaling-stroke" transform={g.rot ? `rotate(${g.rot})` : undefined} />
             : <line key={`g${i}`} y1={g.pos} y2={g.pos} x1={g.from} x2={g.to} strokeWidth={1.5} vectorEffect="non-scaling-stroke" transform={g.rot ? `rotate(${g.rot})` : undefined} />)}

@@ -1186,7 +1186,7 @@ describe('useFlip (T-127): hàng trượt khi đổi thứ tự', () => {
     window.matchMedia = ((q: string) => ({ matches: reduce && q.includes('reduce'), media: q })) as unknown as typeof window.matchMedia;
     return { calls, restore: () => { proto.getBoundingClientRect = old.rect; proto.animate = old.animate; window.matchMedia = old.mm; } };
   };
-  it('đổi thứ tự: hàng dời chỗ được dịch về chỗ cũ rồi trượt về 0 trong 150 ms; thứ tự giữ nguyên thì không trượt', () => {
+  it('đổi thứ tự: hàng dời chỗ được dịch về chỗ cũ rồi trượt về 0 trong 90 ms; thứ tự giữ nguyên thì không trượt', () => {
     const { calls, restore } = setup(false);
     try {
       const { rerender } = render(<List order={['a', 'b', 'c']} />);
@@ -1197,7 +1197,7 @@ describe('useFlip (T-127): hàng trượt khi đổi thứ tự', () => {
       expect(Object.keys(by).sort()).toEqual(['a', 'b', 'c']);
       expect(by.c.frames).toEqual([{ transform: 'translateY(40px)' }, { transform: 'translateY(0)' }]);
       expect(by.a.frames[0]).toEqual({ transform: 'translateY(-20px)' });
-      expect(by.a.ms).toBe(150);
+      expect(by.a.ms).toBe(90);
     } finally { restore(); }
   });
   it('người dùng bật giảm chuyển động: không trượt', () => {

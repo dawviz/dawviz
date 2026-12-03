@@ -34,7 +34,7 @@ export function QuickMusicButton({ widget, field, label, disabled, onAnimate }: 
       if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false); btn.current?.focus(); }
       if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && open) { e.preventDefault(); const l = items(), i = l.indexOf(document.activeElement as HTMLButtonElement); l[(i + (e.key === 'ArrowDown' ? 1 : -1) + l.length) % l.length]?.focus(); }
     }}>
-      <button ref={btn} type="button" className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-xs transition hover:bg-raised disabled:opacity-40 ${active ? 'text-accent' : 'text-muted'}`}
+      <button ref={btn} type="button" className={`inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-xs disabled:opacity-40 ${active ? 'bg-fg font-bold text-page' : 'text-muted hover:bg-raised hover:text-fg'}`}
         aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined} aria-label={title} title={active ? i18n.t('web.qm.active') : title} disabled={disabled}
         onClick={() => { setOpen((o) => !o); requestAnimationFrame(() => items()[0]?.focus()); }} data-testid={`qm-${field.path}`}>♪</button>
       {open && createPortal(

@@ -253,7 +253,7 @@ function TrackPicker({ widget, tracks, disabled, onTracks }: { widget: WidgetSpe
               <button type="button" role="checkbox" aria-checked={chosen.has(t.index)} disabled={disabled} data-paint="trk" data-paint-id={t.index}
                 onClick={(e) => { if (clickIsKeyboard(e)) { const n = new Set(chosen); if (n.has(t.index)) n.delete(t.index); else n.add(t.index); commit(n); } }}
                 className="flex min-h-[var(--hit)] w-full touch-none items-center gap-2 text-left text-xs text-muted hover:text-fg">
-                <span aria-hidden className={`grid h-3.5 w-3.5 shrink-0 place-items-center border border-control text-[10px] leading-none ${chosen.has(t.index) ? 'bg-accent text-on-accent' : 'bg-raised'}`}>{chosen.has(t.index) ? '✓' : ''}</span>
+                <span aria-hidden className={`grid h-3.5 w-3.5 shrink-0 place-items-center border border-control text-[10px] leading-none ${chosen.has(t.index) ? 'border-fg bg-fg text-page' : 'bg-raised'}`}>{chosen.has(t.index) ? '✓' : ''}</span>
                 <span className="min-w-0 truncate">{t.name}</span>
               </button>
             </li>
@@ -298,7 +298,7 @@ function TrackRangesEditor({ widget, tracks, disabled, onRanges }: { widget: Wid
                 const on = r.tracks.includes(t.index);
                 return (
                   <button key={t.index} type="button" aria-pressed={on} disabled={disabled} onClick={() => apply(toggleTrackRangeTrack(ranges, i, t.index))}
-                    className={`min-h-[var(--hit)] max-w-full truncate border px-2 text-xs ${on ? 'border-accent bg-accent text-on-accent' : 'border-control bg-raised text-muted hover:text-fg'}`}>{t.name}</button>
+                    className={`min-h-[var(--hit)] max-w-full truncate border px-2 text-xs ${on ? 'border-fg bg-fg font-bold text-page' : 'border-control bg-raised text-muted hover:text-fg'}`}>{t.name}</button>
                 );
               })}
             </div>
@@ -429,7 +429,7 @@ function FieldSection({ id, title, head, hasBody, forceOpen, children }: { id: s
           <button type="button" aria-expanded={open} aria-controls={bodyId} onClick={() => setOpen(!open0)}
             title={i18n.t(open ? 'web.section.collapse' : 'web.section.expand', { name: title })}
             className="group -mx-1 flex min-h-[var(--hit)] min-w-0 flex-1 items-center gap-1.5 rounded px-1 text-left text-xs font-medium text-fg transition hover:bg-raised">
-            <ChevronRight className={`h-3 w-3 shrink-0 text-faint transition-transform duration-150 group-hover:text-fg ${open ? 'rotate-90' : ''}`} />
+            <ChevronRight className={`h-3 w-3 shrink-0 text-faint transition-transform duration-75 group-hover:text-fg ${open ? 'rotate-90' : ''}`} />
             <span className="min-w-0 flex-1 break-words leading-tight">{title}</span>
           </button>
         ) : <span className="min-w-0 flex-1 break-words pl-[1.125rem] text-xs font-medium leading-tight text-fg">{title}</span>}

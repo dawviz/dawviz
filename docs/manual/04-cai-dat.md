@@ -5,7 +5,7 @@
 ## Giao diện ứng dụng
 
 - **Sáng hoặc tối:** Sáng, Tối, hoặc Theo hệ thống (đổi theo cài đặt của máy). Nút mặt trăng/mặt trời ở góc trên cũng đổi nhanh được.
-- **Màu nhấn:** màu của thẻ đang mở, vạch phát, phần đã phát và mục đang chọn. Có bốn màu: **Đỏ tín hiệu** (mặc định), **Cam studio**, **Đồng**, **Hồng riso**. Nếu trước đây bạn chọn Bản in đỏ, ứng dụng chuyển sang Đỏ tín hiệu.
+- **Màu nhấn:** màu của thẻ đang mở, phần đã phát, vạch bên trái mục đang chọn và khung của widget đang chọn ở thẻ Chỉnh sửa. Nút đang bật và ô đã tick được tô bằng màu chữ (đảo nền), không dùng màu nhấn. Có bốn màu: **Đỏ tín hiệu** (mặc định), **Cam studio**, **Đồng**, **Hồng riso**. Nếu trước đây bạn chọn Bản in đỏ, ứng dụng chuyển sang Đỏ tín hiệu.
 - **Mở DAW Visualizer 1.0 (giao diện cũ):** mở bản 1.0 ở một thẻ riêng. Hai bản lưu phiên riêng; muốn mang dự án qua lại, dùng **Lưu gói dự án** rồi **Mở gói dự án** ở bản kia.
 - **Cơ bản hoặc Nâng cao:** lần đầu mở ứng dụng có hộp hỏi bạn chọn một trong hai; về sau đổi bằng nút **Cơ bản · Nâng cao** ở thanh trên. Ô **Tìm thiết lập…** ở đầu bảng bên phải giúp tìm nhanh một thiết lập ở cả hai chế độ (xem [Mục lục](README.md)).
 

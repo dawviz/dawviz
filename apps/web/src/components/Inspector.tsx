@@ -28,11 +28,11 @@ export function InspectorSection({ n, id, title, more, children }: {
   return (
     <section aria-labelledby={`${id}-h`} className="border-b border-line" data-testid={`section-${id}`} data-collapsed={open ? undefined : true} hidden={!!q && !hit} data-search-hit={q && hit ? true : undefined}>
       <header className={`flex items-center gap-2 px-4 pt-2 ${open ? 'pb-1' : 'pb-2'}`}>
-        <h2 id={`${id}-h`} className="min-w-0 flex-1 text-[13px] font-bold uppercase tracking-[0.08em] text-fg">
+        <h2 id={`${id}-h`} className="min-w-0 flex-1 text-sm font-bold uppercase tracking-[0.08em] text-fg">
           <button type="button" aria-expanded={open} aria-controls={`${id}-body`} onClick={() => setOpen(!open0)} data-testid={`section-toggle-${id}`}
             title={i18n.t(open ? 'web.section.collapse' : 'web.section.expand', { name: title })}
             className="group -mx-1 flex min-h-[var(--hit)] w-[calc(100%+0.5rem)] items-center gap-2 rounded px-1 py-1 text-left transition hover:bg-raised">
-            <ChevronRight className={`h-3 w-3 shrink-0 text-faint transition-transform duration-150 group-hover:text-fg ${open ? 'rotate-90' : ''}`} />
+            <ChevronRight className={`h-3 w-3 shrink-0 text-faint transition-transform duration-75 group-hover:text-fg ${open ? 'rotate-90' : ''}`} />
             <span className="text-xs font-normal tabular-nums tracking-normal text-muted" aria-hidden>{String(n).padStart(2, '0')}</span>
             <span className="min-w-0 flex-1 break-words uppercase leading-tight">{title}</span>
           </button>

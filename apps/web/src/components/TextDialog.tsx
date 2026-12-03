@@ -56,7 +56,7 @@ export function TextDialog({ scene, fontsReady, onPick, onClose }: { scene: Scen
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div ref={box} role="dialog" aria-modal="true" aria-labelledby="text-dlg-title" className="flex max-h-full w-full max-w-2xl flex-col gap-3 border border-line-strong bg-page p-5 text-fg">
         <div className="flex items-center justify-between gap-2">
-          <h2 id="text-dlg-title" className="text-[13px] font-bold">{i18n.t('web.textDlg.title')}</h2>
+          <h2 id="text-dlg-title" className="text-sm font-bold">{i18n.t('web.textDlg.title')}</h2>
           <button type="button" className="tog" aria-label={i18n.t('web.textDlg.close')} title={i18n.t('web.textDlg.close')} onClick={onClose} data-testid="text-dialog-close"><Close className="h-3.5 w-3.5" /></button>
         </div>
         <div className="grid min-h-0 grid-cols-[minmax(0,13rem)_minmax(0,1fr)] gap-4">

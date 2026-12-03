@@ -155,7 +155,7 @@
   .hit::after, .btn-ghost::after, .tog::after {
     content: ''; position: absolute; left: 50%; top: 50%; width: 100%; height: 100%; min-width: var(--hit); min-height: var(--hit); transform: translate(-50%, -50%);
   }
-  .btn-ghost { @apply rounded px-1.5 py-0.5 text-xs text-muted transition hover:bg-raised hover:text-fg; }
+  .btn-ghost { @apply rounded px-1.5 py-0.5 text-xs text-muted transition-none hover:bg-raised hover:text-fg; }
   .field { @apply rounded border border-control bg-raised text-fg; }
   /* Nút chọn chia đoạn và nút bật/tắt: ô đang chọn dùng màu TRUNG TÍNH (nền nổi + vòng line-strong + chữ đậm).
      Màu nhấn đặc chỉ dành cho nút Xuất video (DESIGN.md, Colors); nút Phát dùng nền text + biểu tượng màu bg. */
@@ -163,10 +163,10 @@
   .seg { @apply flex border border-control; }
   .seg-btn { @apply min-w-0 px-2.5 py-1 text-xs text-muted transition-none hover:text-fg; }
   .seg-btn + .seg-btn { @apply border-l border-control; }
-  .tog { @apply grid h-6 w-6 shrink-0 place-items-center rounded-sm text-muted transition hover:bg-raised hover:text-fg; }
+  .tog { @apply grid h-6 w-6 shrink-0 place-items-center rounded-sm text-muted transition-none hover:bg-raised hover:text-fg; }
   .seg-btn[aria-checked='true'] { @apply bg-fg font-bold text-page; }
-  /* Nút bật/tắt nhỏ (S, mắt): đang bật dùng nền selection để khác hẳn trạng thái chỉ-hover (nền nổi). */
-  .tog[aria-pressed='true'] { @apply bg-selection font-semibold text-fg ring-1 ring-line-strong; }
+  /* Nút bật/tắt nhỏ (S, mắt): đang bật ĐẢO NỀN (nền mực, chữ màu nền) như .seg-btn đang chọn, khác hẳn trạng thái chỉ-hover (nền nổi). */
+  .tog[aria-pressed='true'] { @apply bg-fg font-semibold text-page; }
   /* Hover KHÔNG được ghi đè trạng thái đang chọn: ô đang chọn giữ nguyên diện mạo khi trỏ chuột vào (độ ưu tiên cao hơn :hover của tiện ích). */
   .seg-btn[aria-checked='true']:hover { @apply bg-fg font-bold text-page; }
   /* Nút thường (viền mực 60 %) và nút chính nền mực đặc (Xuất video, D-82). Hover: viền mực đậm; không làm nhạt. */
@@ -174,10 +174,10 @@
   /* Nút cả bề rộng trong cột hẹp (cột Phong cách video): được xuống dòng thay vì tràn (chuỗi tiếng Việt dài). */
   .btn-block { @apply h-auto min-h-7 w-full justify-center whitespace-normal py-1 text-center; }
   .btn-primary { @apply border-fg bg-fg font-bold text-page hover:ring-1 hover:ring-line-strong hover:ring-offset-2 hover:ring-offset-page disabled:border-control disabled:bg-transparent disabled:font-normal disabled:text-fg disabled:hover:ring-0; }
-  .tog[aria-pressed='true']:hover { @apply bg-selection font-semibold text-fg ring-1 ring-line-strong; }
-  /* Nút bật/tắt dạng biểu tượng: bật = biểu tượng màu nhấn + nền selection + chấm nhỏ dưới biểu tượng (không chỉ dựa vào màu). */
+  .tog[aria-pressed='true']:hover { @apply bg-fg font-semibold text-page; }
+  /* Nút bật/tắt dạng biểu tượng: bật = đảo nền + chấm nhỏ dưới biểu tượng (không chỉ dựa vào màu; không màu nhấn). */
   .btn-toggle { position: relative; }
-  .btn-toggle[aria-pressed='true'], .btn-toggle[aria-pressed='true']:hover { @apply bg-selection text-accent; }
+  .btn-toggle[aria-pressed='true'], .btn-toggle[aria-pressed='true']:hover { @apply bg-fg text-page; }
   .btn-toggle[aria-pressed='true']::before {
     content: ''; position: absolute; left: 50%; bottom: 3px; width: 4px; height: 4px; margin-left: -2px; background: currentColor;
   }
@@ -206,9 +206,9 @@
   .tp-head::before { content: ''; position: absolute; left: -5px; top: 0; border: 6px solid transparent; border-top-color: rgb(var(--text)); border-bottom: 0; }
   /* Ô trượt gốc phủ kín thanh tua: không vẽ rãnh/núm (các lớp bên dưới vẽ), vẫn nhận chuột, chạm và phím. */
   input[type='range'].tp-range { height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-  .disclosure { @apply flex min-h-[var(--hit)] cursor-pointer select-none items-center gap-1 text-muted transition hover:text-fg hover:underline hover:underline-offset-2; }
+  .disclosure { @apply flex min-h-[var(--hit)] cursor-pointer select-none items-center gap-1 text-muted transition-none hover:text-fg hover:underline hover:underline-offset-2; }
   .disclosure::before {
-    content: ''; width: 0.75rem; height: 0.75rem; flex-shrink: 0; transition: transform 150ms;
+    content: ''; width: 0.75rem; height: 0.75rem; flex-shrink: 0; transition: transform 80ms;
     background: currentColor;
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4l4 4-4 4'/%3E%3C/svg%3E") center / contain no-repeat;
             mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 4l4 4-4 4'/%3E%3C/svg%3E") center / contain no-repeat;

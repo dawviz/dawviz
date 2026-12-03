@@ -25,6 +25,8 @@ export default {
       },
       // Bo góc 0–2 px (Datamatics); `rounded-full` vẫn dùng cho chấm tròn.
       borderRadius: { none: '0', sm: '1px', DEFAULT: '2px', md: '2px', lg: '2px' },
+      // Đổi trạng thái tức thì hoặc ≤ 90 ms (hợp đồng Datamatics): `transition` không ghi thời lượng thì 80 ms thay vì 150 ms của Tailwind.
+      transitionDuration: { DEFAULT: '80ms' },
       fontFamily: { sans: ['"JetBrains Mono"', 'ui-monospace', 'monospace'], mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'] },
     },
   },

@@ -118,7 +118,7 @@ export function DeviceLatency({ prefs, onChange, makeCalibration = () => createC
 
       {running && (
         <div className="space-y-2 rounded border border-line p-3" data-testid="latency-run">
-          <button type="button" className="w-full rounded border border-accent bg-raised px-4 py-6 text-[15px] font-medium text-fg active:scale-[0.99]"
+          <button type="button" className="w-full rounded border border-line-strong bg-raised px-4 py-6 text-[15px] font-medium text-fg active:scale-[0.99]"
             onPointerDown={(e) => { e.preventDefault(); cal.current?.tap(e.timeStamp); }} onKeyDown={(e) => { if (e.code === 'Space' || e.key === 'Enter') e.preventDefault(); }} data-testid="latency-pad" autoFocus>
             {status?.phase === 'starting' ? i18n.t('web.latency.starting') : i18n.t('web.latency.pad')}
           </button>

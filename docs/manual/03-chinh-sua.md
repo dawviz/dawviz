@@ -19,7 +19,7 @@ Màn hình có ba phần: khung video ở giữa, **Thuộc tính widget** bên 
 
 ## Chọn widget
 
-- Bấm vào widget trên khung, bấm tên nó ở cột lớp của Timeline, hoặc bấm thanh của nó trên Timeline.
+- Bấm vào widget trên khung, bấm tên nó ở cột lớp của Timeline, hoặc bấm thanh của nó trên Timeline. Widget đang chọn có khung nét đứt màu nhấn trên khung video.
 - Giữ Shift (hoặc Ctrl/⌘) khi bấm để chọn thêm widget khác.
 - Bấm giữ trên tên một lớp rồi kéo lên hoặc xuống để chọn cả dãy lớp đi qua. Giữ Shift khi bắt đầu kéo để cộng thêm vào những lớp đang chọn.
 - Ctrl+A (⌘A trên Mac) chọn mọi lớp.

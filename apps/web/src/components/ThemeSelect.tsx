@@ -67,7 +67,7 @@ export function AppearanceSettings({ pref, onChange }: { pref: ThemePref; onChan
       </div>
       {/* Giao diện 1.0 dựng cố định ở /app/1.0/ (D-83, T-161): phiên riêng, chuyển dự án bằng Project Pack. Chỉ có ở bản build (dev server không có). */}
       {import.meta.env.PROD && (
-        <p className="text-sm"><a href={`${import.meta.env.BASE_URL}1.0/`} className="text-fg underline underline-offset-2 hover:text-accent" data-testid="open-1-0">{i18n.t('web.settings.open10')}</a></p>
+        <p className="text-sm"><a href={`${import.meta.env.BASE_URL}1.0/`} className="text-fg underline underline-offset-2 hover:decoration-2" data-testid="open-1-0">{i18n.t('web.settings.open10')}</a></p>
       )}
     </div>
   );

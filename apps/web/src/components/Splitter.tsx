@@ -60,7 +60,7 @@ export function Splitter({ axis, grow, label, value, min, max, controls, onResiz
       aria-valuenow={Math.round(value)} aria-valuemin={min} aria-valuemax={max} title={title} data-testid={testId} data-dragging={drag || undefined}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up} onDoubleClick={onReset} onKeyDown={key}
       className={`group absolute z-30 touch-none outline-none ${box} ${className}`} style={style}>
-      <span aria-hidden className={`pointer-events-none absolute ${bar} transition-colors duration-150 ${drag ? 'bg-line-strong' : 'bg-transparent group-hover:bg-line-strong group-focus-visible:bg-focus'}`} />
+      <span aria-hidden className={`pointer-events-none absolute ${bar} transition-colors duration-75 ${drag ? 'bg-line-strong' : 'bg-transparent group-hover:bg-line-strong group-focus-visible:bg-focus'}`} />
     </div>
   );
 }

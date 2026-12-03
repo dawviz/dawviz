@@ -142,7 +142,7 @@ export function LibraryPanel({ ast, pkey = '', userPresets, onUserPresets, onApp
 
   const rail = (
     <nav aria-label={i18n.t('web.library.categories')} className="flex min-h-0 flex-col border-line py-4 lg:border-r">
-      <h2 className="px-4 pb-3 text-[13px] font-bold uppercase tracking-[0.08em]">{i18n.t('web.library.categories')}</h2>
+      <h2 className="px-4 pb-3 text-sm font-bold uppercase tracking-[0.08em]">{i18n.t('web.library.categories')}</h2>
       <div role="radiogroup" aria-label={i18n.t('web.library.categories')} onKeyDown={radioKeys}>
         {(['all', ...kinds] as const).map((k, i) => {
           const on = kind === k, n = k === 'all' ? entries.length : entries.filter((e) => e.kind === k).length;
@@ -188,7 +188,7 @@ export function LibraryPanel({ ast, pkey = '', userPresets, onUserPresets, onApp
                 <button type="button" onClick={() => setSel(e.path)} aria-pressed={on} className="flex flex-col gap-1 p-3 text-left hover:bg-raised" data-testid={`library-card-${codes.get(e.path)}`}>
                   <Fingerprint sha={e.sha256} className={st === 'revoked' ? 'opacity-30' : ''} />
                   <span className="mt-1 flex justify-between text-xs text-muted"><span>{codes.get(e.path)}</span><span>{e.license ?? '—'}</span></span>
-                  <span className="truncate text-[13px] font-bold">{e.name}</span>
+                  <span className="truncate text-sm font-bold">{e.name}</span>
                   <span className="truncate text-xs text-muted">{e.author ?? '—'} · {kindName(e.kind)}</span>
                 </button>
                 <div className="mt-auto flex min-h-10 items-center justify-between gap-2 border-t border-line px-3 py-2 text-xs">
@@ -211,7 +211,7 @@ export function LibraryPanel({ ast, pkey = '', userPresets, onUserPresets, onApp
           const st = stateOf(current), it = installed.find((x) => x.path === current.path), err = problem?.path === current.path ? problem.p : null;
           return (
             <>
-              <h2 className="text-[13px] font-bold uppercase tracking-[0.08em]">{current.name}</h2>
+              <h2 className="text-sm font-bold uppercase tracking-[0.08em]">{current.name}</h2>
               <p className="mt-1 text-xs text-muted">{kindName(current.kind)}</p>
               {current.kind === 'scene' && (
                 <div className="my-3 bg-tray p-3">

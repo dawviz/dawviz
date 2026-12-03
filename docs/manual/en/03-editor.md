@@ -19,7 +19,7 @@ The screen has three parts: the frame in the middle, **Widget properties** on th
 
 ## Selecting
 
-- Click a widget on the frame, click its name in the Timeline's layer column, or click its bar in the Timeline.
+- Click a widget on the frame, click its name in the Timeline's layer column, or click its bar in the Timeline. A selected widget has a dashed outline in the accent colour on the frame.
 - Shift-click (or Ctrl/⌘-click) to add more widgets to the selection.
 - Press and hold on a layer's name and drag up or down to select the whole run of layers you pass over. Hold Shift when you start the drag to add to the layers already selected.
 - Ctrl+A (⌘A on Mac) selects every layer.
