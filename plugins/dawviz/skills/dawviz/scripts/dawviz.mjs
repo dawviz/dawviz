@@ -6,6 +6,7 @@
 //   node dawviz.mjs --project song.rpp [--audio mix.wav] [--preset video.json] [--style paper] \
 //                   [--frames 0,8,30] [--out-dir out] [--export out/video.mp4 --resolution 1080 --fps 30 --quality medium [--size 1080x1350] [--range 45-105]] \
 //                   [--url http://localhost:5173/ | --repo /path/to/dawviz]   (không có cả hai: dùng bản công khai) [--headed] [--channel chrome]
+//                   [--browser-args "--use-gl=angle --use-angle=gl-egl --ignore-gpu-blocklist"]   (cờ thêm cho trình duyệt, vd. dùng GPU thật khi headless)
 //   node dawviz.mjs --validate video.json [--url … | --repo …]     (chỉ kiểm preset, không cần dự án)
 //
 // Cần `playwright-core` (cd vào thư mục này rồi `npm install`, hoặc chạy trong repo dawviz đã `npm install`). Xuất MP4 (H.264) cần trình duyệt có bộ
@@ -59,9 +60,10 @@ const u = new URL(url); u.searchParams.set('agent', '1');
 
 // ── trình duyệt: Chrome thật trước (có H.264), không có thì Chromium của Playwright ──
 const headless = !flag('headed');
+const browserArgs = (args[args.indexOf('--browser-args') + 1] ?? '').split(/\s+/).filter((a) => args.includes('--browser-args') && a.startsWith('--')); // --browser-args "--use-gl=angle …": headless trên Linux mặc định vẽ bằng SwiftShader (chậm)
 let browser;
 for (const channel of [opt('channel', 'chrome'), undefined]) {
-  try { browser = await chromium.launch({ headless, ...(channel ? { channel } : {}) }); log(`browser: ${channel ?? 'chromium'}`); break; }
+  try { browser = await chromium.launch({ headless, args: browserArgs, ...(channel ? { channel } : {}) }); log(`browser: ${channel ?? 'chromium'}`); break; }
   catch (e) { if (!channel) fail(`cannot launch a browser: ${e.message}`); }
 }
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });

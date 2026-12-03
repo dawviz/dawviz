@@ -567,7 +567,8 @@ dawviz/
 │     │  └─ dawviz/
 │     │     ├─ examples/
 │     │     │  ├─ intro-precomp-16x9.json
-│     │     │  └─ section-cards-9x16.json
+│     │     │  ├─ section-cards-9x16.json
+│     │     │  └─ showcase-16x9.json
 │     │     ├─ references/
 │     │     │  ├─ api.md
 │     │     │  ├─ gui.md
@@ -683,6 +684,7 @@ dawviz/
 ├─ PRODUCT.md
 ├─ PROGRESS.md
 ├─ README.md
+├─ README.vi.md
 └─ SKELETON.md
 ```
 

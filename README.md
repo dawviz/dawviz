@@ -1,42 +1,149 @@
-# DAW Visualizer
+**English** | [Tiếng Việt](https://github.com/dawviz/dawviz/blob/main/README.vi.md)
 
-Trình trực quan hóa dự án âm nhạc (Ableton, Reaper, DAWproject, MIDI…) và xuất video ngay trong trình duyệt, không backend.
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/logo-dark.svg" />
+    <img alt="DAW Visualizer logo" src="apps/web/public/logo-light.svg" width="120" />
+  </picture>
 
-**Dùng thử:** [bản demo trên trình duyệt](https://dawviz.github.io/dawviz/app/) (đang phát triển; xin góp ý và [giúp thử xuất video](https://dawviz.github.io/dawviz/)).
+  <h1>DAW Visualizer</h1>
 
-| Thư mục | Nội dung |
-|---|---|
-| `apps/web` | Ứng dụng React + TypeScript + Vite + Tailwind + Framer Motion (Preview, Editor, Settings; timeline lớp; xuất video; en/vi) |
-| `apps/parser-lab` | Trang thử thư viện parser (HTML thuần) |
-| `packages/*` | `@dawviz/parser-*` (đọc file dự án → Unified AST), `@dawviz/i18n`, `@dawviz/render-core` (khung hình = hàm của `t`) — xem `packages/README.md` |
-| `locales/` | Danh mục ngôn ngữ dùng chung (en, vi; cộng đồng thêm: `docs/I18N.md`) |
-| `docs/` | Tài liệu: `product/` (BRD, SRS 1.0), `design/` (SDD, TDD), `parser/`, `I18N.md` — xem `docs/README.md` |
+  <p><strong>Turn your DAW project into a music video: piano roll, sheet music, chords and live analysis, frame-accurate and rendered entirely in your browser.</strong></p>
 
-**Đóng góp:** xem [CONTRIBUTING.md](CONTRIBUTING.md) (tài liệu, bản dịch, mẫu kiểm chứng, mã). Toàn bộ tài liệu công khai; trang web tài liệu dựng bằng `npm run docs:site`.
+  <p>
+    <a href="https://dawviz.github.io/dawviz/app/"><img src="https://img.shields.io/badge/Open_the_app-dawviz.github.io-FF3B30?style=flat-square&labelColor=121212" alt="Open the app" /></a>
+    <a href="https://github.com/dawviz/dawviz/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/dawviz/dawviz/ci.yml?branch=main&style=flat-square&label=CI&labelColor=121212" alt="CI" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-3A3A3A?style=flat-square&labelColor=121212" alt="Apache-2.0" /></a>
+    <a href="#privacy"><img src="https://img.shields.io/badge/100%25_in_your_browser-3A3A3A?style=flat-square&labelColor=121212" alt="100%25 in your browser" /></a>
+    <a href="https://ko-fi.com/sonarx"><img src="https://img.shields.io/badge/Ko--fi-support_the_project-FF3B30?style=flat-square&logo=ko-fi&logoColor=white&labelColor=121212" alt="Ko-fi" /></a>
+  </p>
+</div>
 
-**Dùng với AI:** bắt đầu từ [AI_CONTEXT.md](AI_CONTEXT.md) (quy tắc + định tuyến), rồi [ARCHITECTURE.md](ARCHITECTURE.md), [SKELETON.md](SKELETON.md), [PROGRESS.md](PROGRESS.md).
+<div align="center">
+  <a href="https://dawviz.github.io/dawviz/app/"><img src="docs/images/readme/showcase.webp" alt="A video made with DAW Visualizer from one of the project's own Reaper sessions" width="100%" /></a>
+  <sub>Made in DAW Visualizer from a Reaper project in this repo, with the bundled AI agent skill. No editing outside the app.</sub>
+  <br /><br />
+  <a href="https://dawviz.github.io/dawviz/app/"><img src="https://img.shields.io/badge/%E2%96%B6_Open_DAW_Visualizer-FF3B30?style=for-the-badge&labelColor=121212" alt="Open DAW Visualizer" height="40" /></a>
+</div>
 
-## Bắt đầu
+## What it does
+
+Drop in the project you already have. DAW Visualizer reads the notes, tempo, markers and automation straight from the file and turns them into a video you can style, animate and export, without exporting MIDI or rendering stems first.
+
+- **Opens your project as it is.** Ableton Live, Reaper, FL Studio, DAWproject (Bitwig, Studio One), MIDI and karaoke `.kar`; Logic Pro, Pro Tools and Cubase are experimental.
+- **Piano roll that feels alive.** Note styles, note motion, glow when a note hits, particles, and a hand-drawn look.
+- **Sheet music.** A grand staff written from your tracks; the playing notes light up and grow. Printed, handwritten or classic music fonts, or load your own SMuFL font.
+- **Harmony at a glance.** Chord names and degrees, key detection, and a pitch wheel in chromatic or circle-of-fifths order.
+- **Analysis widgets.** Tempo, bar and beat, velocity, note density, note grid, drum pads, arrangement overview, section names from your markers, lyrics, automation lanes.
+- **Reacts to your mix.** Load the audio and add a spectrum (bars, line or spiral) and meters.
+- **A real editor.** Layers and precomps, keyframes with easing curves, After Effects-style expressions, reveal masks, text with live values like `{bpm}` and `{chord}`, and Photoshop (PSD) import.
+- **Export up to 4K.** MP4, WebM, MOV or MKV in any aspect ratio, or a transparent PNG sequence to composite in your editor.
+- **Community library.** Browse video styles, preview them on your own song, install with one click, and share your own.
+- **Works with AI agents.** A skill lets an agent such as Claude Code write a style or drive the app and export the video for you.
+
+## Supported files
+
+| Software | File | Status |
+| :--- | :--- | :--- |
+| Ableton Live | `.als`, `.alp` | Supported |
+| Reaper | `.rpp` | Supported |
+| FL Studio 12+ | `.flp` | Supported (Pattern notes on the Playlist) |
+| Bitwig, Studio One and others | `.dawproject` | Supported |
+| Any DAW | `.mid`, `.midi`, `.kar` | Supported |
+| Logic Pro | `.logicx` (zipped) or `ProjectData` | Experimental |
+| Pro Tools | `.ptx`, `.ptf` | Experimental (MIDI tracks; set the tempo by hand) |
+| Cubase | `.cpr` | Experimental (no notes yet: export DAWproject or MIDI) |
+
+Details and limits: [Opening a project](docs/manual/en/01-open-a-project.md).
+
+## How it works
+
+1. **Open** your project file. No project at hand? Click **Try the sample project**.
+2. **Pick a style** in Preview, or arrange widgets yourself in the Editor. Add your mix to make audio widgets move.
+3. **Export video**, choosing size, aspect ratio (16:9, 9:16, 1:1…) and format.
+
+New here? Read the [user guide](https://dawviz.github.io/dawviz/).
+
+## Gallery
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/preview-dark.webp" />
+  <img alt="The Preview tab" src="docs/images/readme/preview-light.webp" width="100%" />
+</picture>
+
+<table>
+  <tr>
+    <td width="50%"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/editor-dark.webp" />
+  <img alt="The Editor tab: layers, timeline and keyframes" src="docs/images/readme/editor-light.webp" width="100%" />
+</picture><br /><sub><b>Editor:</b> layers, timeline and keyframes</sub></td>
+    <td width="50%"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/library-dark.webp" />
+  <img alt="The Library tab" src="docs/images/readme/library-light.webp" width="100%" />
+</picture><br /><sub><b>Library:</b> community styles, previewed on your song</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/start-dark.webp" />
+  <img alt="The start screen" src="docs/images/readme/start-light.webp" width="100%" />
+</picture><br /><sub><b>Start:</b> drop a project or try the sample</sub></td>
+    <td width="50%"><picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/settings-dark.webp" />
+  <img alt="The Settings tab" src="docs/images/readme/settings-light.webp" width="100%" />
+</picture><br /><sub><b>Settings:</b> theme, accent colour, presets</sub></td>
+  </tr>
+</table>
+
+<sub>Screenshots follow your GitHub theme: switch between light and dark to see both.</sub>
+
+## Privacy
+
+**No server. Your files never leave your computer.** Reading the project, analysing the notes, drawing the frames and encoding the video all happen in your browser. Nothing is uploaded and there is no tracking. Your session is saved in the browser, and a Project Pack lets you move a project, with its assets, to another computer.
+
+## Support the project
+
+DAW Visualizer is free, open source and built independently. If it saves you an evening of video editing or makes your track stand out, you can buy me a coffee. It keeps the project going.
+
+<a href="https://ko-fi.com/sonarx"><img src="https://ko-fi.com/img/githubbutton_sm.svg" alt="Support me on Ko-fi" /></a>
+
+## Contributing
+
+No coding needed for most of these:
+
+- **Send a sample project** so more DAW versions open correctly, especially Logic, Pro Tools, Cubase and FL Studio. Use the [sample file form](https://github.com/dawviz/dawviz/issues/new?template=sample-file.yml).
+- **Share a style** you made: the **Share as preset…** button, then [dawviz-community](https://github.com/dawviz/dawviz-community).
+- **Translate** the app into your language: [docs/I18N.md](docs/I18N.md).
+- **Ideas and bugs:** [Discussions](https://github.com/dawviz/dawviz/discussions) and [Issues](https://github.com/dawviz/dawviz/issues).
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Commits need a DCO sign-off (`git commit -s`).
+
+## For developers
+
+<details>
+<summary><strong>Run it locally, project layout, working with AI</strong></summary>
+
+<br />
+
 ```bash
-npm install            # cần mạng; Node >= 22.18
-npm test               # parser + Render Core + logic ứng dụng (không cần trình duyệt)
-npm run dev            # chạy ứng dụng web (Vite)
-npm run build          # kiểm kiểu + build
-npm run test:components  # Vitest (thành phần React)
-npm run i18n:check     # kiểm danh mục ngôn ngữ
-npm run docs:site      # dựng trang web tài liệu (dist-docs/); docs:serve để xem thử
-npm run docs:sync      # tách tài liệu, sinh SKELETON/mục lục AI_CONTEXT, kiểm liên kết
-npm run docs:check     # chỉ kiểm (exit 1 nếu cũ/hỏng)
+npm install            # Node >= 22.18
+npm run dev            # the web app (Vite)
+npm test               # parsers, Render Core and app logic (no browser needed)
+npm run build          # type-check + production build
+npm run docs:sync      # split docs, regenerate SKELETON and indexes, check links
 ```
 
-**Dùng với AI agent:** skill `dawviz` ở `plugins/dawviz/` cho AI viết preset hoặc điều khiển app (`?agent=1`) để làm video; trong Claude Code: `/plugin marketplace add dawviz/dawviz`. Hướng dẫn: [Dùng với AI agent](docs/manual/11-ai-agent.md).
+| Folder | What's inside |
+| :--- | :--- |
+| `apps/web` | The app: React, TypeScript, Vite, Tailwind |
+| `packages/*` | Parsers (project file → Unified AST), `render-core` (a frame is a pure function of time), i18n, expressions |
+| `plugins/dawviz` | The AI agent skill. In Claude Code: `/plugin marketplace add dawviz/dawviz` ([guide](docs/manual/en/11-ai-agent.md)) |
+| `locales/` | UI strings (en, vi) |
+| `docs/` | Product and design docs (Vietnamese), user guide in English and Vietnamese |
 
-## Tình trạng
-- Đã chạy và xanh (2026-12-02): 182 test parser (12 trong số đó cần tệp mẫu ở `test/fixtures/third-party/`, thiếu thì tự bỏ qua), 503 test Render Core, 8 test biểu thức, 579 test logic ứng dụng, 228 test thành phần (Vitest), 38 test công cụ, 6 test trang tài liệu, kiểm i18n, `typecheck`, `build` và `npm run a11y` (0 vi phạm) của `apps/web`. Số mới nhất luôn ở `PROGRESS.md` mục 3.
-- **Kiểm tay:** phần lớn đã kiểm trên Chrome, Firefox và Edge; việc còn mở ở `PROGRESS.md` mục 3a.
-- **Tài liệu v1.1 (đã chốt 2026-11-12):** phạm vi các bản phát hành 1.0 / 1.1 / 1.2 ở BRD §4.4; tùy biến, danh mục hiệu ứng, biểu thức và kiểm duyệt cộng đồng ở `docs/design/CUSTOMIZATION.md`, `ANIMATION-CATALOG.md`, `EXPRESSIONS.md`. Lịch: `PROGRESS.md` mục 5.1.
-- Đã có: nạp Ableton/Reaper/DAWproject/MIDI/FL Studio và các định dạng theo schema, 11 widget phân tích, Bản nhạc, timeline lớp và precomp, xuất video MP4/WebM, lưu phiên và Project Pack, skill cho AI agent. Còn lại của 1.0 và lộ trình: `PROGRESS.md`, BRD mục 4.3.
-- **Bản 1.1 (đang làm):** giao diện mới **Datamatics** (một phông mono, mực trên nền tối hoặc trắng, một màu nhấn, mã vạch nốt trên thanh tua, dòng track và Timeline) và thẻ **Thư viện** (preset cộng đồng từ repo [dawviz/dawviz-community](https://github.com/dawviz/dawviz-community), kiểm băm SHA-256). Giao diện 1.0 giữ cố định ở `/app/1.0/` của bản demo.
+Start with [AI_CONTEXT.md](AI_CONTEXT.md), then [ARCHITECTURE.md](ARCHITECTURE.md). What's done and what's next: [PROGRESS.md](PROGRESS.md).
 
-## Giấy phép
-Apache License 2.0 — xem [LICENSE](LICENSE). © 2026 các tác giả DAW Visualizer (DAW Visualizer contributors). Tác giả và ghi công (phong cách Paper theo kênh YouTube Usagin_P): [CREDITS.md](CREDITS.md). Tệp mẫu bên thứ ba không được commit (`test/fixtures/third-party/`), xem [test/fixtures/README.md](test/fixtures/README.md). Bộ kiểu và tài nguyên cộng đồng: [`presets/`](presets/README.md), [`assets/`](assets/README.md) ([hướng dẫn](docs/COMMUNITY-CONTENT.md)). Hướng dẫn đưa dự án lên GitHub lần đầu: [docs/PUBLISHING.md](docs/PUBLISHING.md).
+</details>
+
+## License
+
+[Apache License 2.0](LICENSE). © 2026 DAW Visualizer contributors. Credits: [CREDITS.md](CREDITS.md). Community styles and assets carry their own licences.
