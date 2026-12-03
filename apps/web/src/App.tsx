@@ -59,7 +59,9 @@ import { downloadPreset, presetFileName, readPresetFile } from './lib/presetFile
 import { loadWorkspaceStyles, saveWorkspaceStyles } from './lib/workspaceStyles.ts';
 import { addUserPreset, applyCollectionImport, planCollectionImport, loadUserPresets, matchUserPreset, removeUserPreset, saveUserPresets, type UserPreset } from './lib/userPresets.ts';
 import { useFontsStatus } from './lib/fonts.ts';
-import { projectKey, styleThumbnail } from './lib/thumbnails.ts';
+import { projectKey, styleThumbnail, styleThumbnailWithNotation } from './lib/thumbnails.ts';
+import { sceneHasNotation } from './lib/notation/sceneNotation.ts';
+import { notationClient } from './lib/notation/notationWorker.ts';
 import { NotationStatusContext, useNotation } from './lib/notation/useNotation.ts';
 import { Facts, InspectorSection } from './components/Inspector.tsx';
 import { PanelLeft, PanelRight } from './components/Icons.tsx';
@@ -92,7 +94,7 @@ import { SharePreset } from './components/SharePreset.tsx';
 import { NoteTransitionEditor } from './components/NoteTransitionEditor.tsx';
 import { SpectrumPathPicker } from './components/SpectrumPathPicker.tsx';
 import { planPackAssets, buildCollectionPack, buildPresetPack, presetFileName as packFileName, readCollectionPack, readPresetPack, PresetPackError, type PresetPayload, type ReadPreset } from './lib/presetPack.ts';
-import { dataUrlOfBytes, packPreviewDataUrl, packPreviewPng } from './lib/packPreview.ts';
+import { dataUrlOfBytes, packNeedsNotation, packPreviewDataUrl, packPreviewDataUrlWithNotation, packPreviewPng } from './lib/packPreview.ts';
 import { PackPreviewDialog, type PackPreviewData } from './components/PackPreviewDialog.tsx';
 import { EASE_LIBRARY_KEY, addSavedEase, parseEaseLibrary } from './lib/graphEditor.ts';
 import { referencedAssets } from './lib/sessionAssets.ts';
@@ -333,6 +335,21 @@ export function App() {
     for (const u of userPresets) { const url = styleThumbnail(u.id, u.scene, loaded.ast, pkey, 240); if (url) out[u.id] = url; }
     return out;
   }, [loaded, pkey, fonts, userPresets]);
+  // Phong cách có Bản nhạc: ảnh ở trên chưa có bản nhạc (dựng trong Worker, lười). Dựng xong thì thay bằng ảnh đầy đủ; khoá theo dự án.
+  const [scoreThumbs, setScoreThumbs] = useState<{ pkey: string; urls: Record<string, string> }>({ pkey: '', urls: {} });
+  useEffect(() => {
+    if (!loaded || fonts !== 'ready') return;
+    let live = true;
+    const scenes: [string, SceneDocument][] = [...VIDEO_STYLES.map((id): [string, SceneDocument] => [id, sceneForStyle(id, { base: videoStyleBase(id), tracks: {} }, { enabled: videoStyleKeyboard(id) })]), ...userPresets.map((u): [string, SceneDocument] => [u.id, u.scene])];
+    for (const [id, sc] of scenes) {
+      if (!sceneHasNotation(sc)) continue;
+      void styleThumbnailWithNotation(id, sc, loaded.ast, pkey, 240, notationClient.get).then((url) => {
+        if (live && url) setScoreThumbs((s) => (s.pkey === pkey && s.urls[id] === url ? s : { pkey, urls: { ...(s.pkey === pkey ? s.urls : {}), [id]: url } }));
+      });
+    }
+    return () => { live = false; };
+  }, [loaded, pkey, fonts, userPresets]);
+  const allThumbs = useMemo(() => (scoreThumbs.pkey === pkey ? { ...thumbs, ...scoreThumbs.urls } : thumbs), [thumbs, scoreThumbs, pkey]);
 
   // T-02: chọn tệp mới khi tệp cũ đang parse -> chỉ kết quả của lần chọn mới nhất được áp dụng; busy chỉ tắt khi lần mới nhất xong.
   const gate = useRef(createLatestGate()).current;
@@ -632,6 +649,8 @@ export function App() {
     const embedded = !!r.preview, previewUrl = r.preview ? dataUrlOfBytes(r.preview) : packPreviewDataUrl(r.payload);
     pendingRead.current = r;
     setPendingPack({ info: r.info, kind: r.payload.kind, assetCount: r.assets.length, reused: plan.reused.length, sameName: plan.sameName.length, missing: r.missingAssets.length, previewUrl, embedded });
+    // Gói scene có Bản nhạc: hộp mở ngay với ảnh chưa có bản nhạc, dựng xong (Worker) thì thay ảnh nếu hộp vẫn đang mở gói này.
+    if (!embedded && packNeedsNotation(r.payload)) void packPreviewDataUrlWithNotation(r.payload, notationClient.get).then((url) => { if (url && pendingRead.current === r) setPendingPack((p) => (p ? { ...p, previewUrl: url } : p)); });
   };
   const confirmPack = () => { const r = pendingRead.current; pendingRead.current = null; setPendingPack(null); if (r) void applyPresetPack(r).catch(reportPackError); };
   const cancelPack = () => { const r = pendingRead.current; pendingRead.current = null; setPendingPack(null); if (r) setPresetStatus(i18n.t('web.pack.cancelled', { name: r.info.name })); };
@@ -952,7 +971,7 @@ export function App() {
             <Rail side="left" label={i18n.t('web.styles.title')} title={pvHint(i18n.t('web.styles.title'), false, 'Ctrl+B')} onOpen={() => pv.setOpen('layers', true)} testId="rail-styles" />
           ) : <>
             <aside id="preview-styles" className="relative h-full min-h-0 border-b border-line bg-surface max-lg:max-h-60 max-lg:overflow-y-auto lg:overflow-hidden lg:border-b-0 lg:border-r">
-              <VideoStyles value={doc.videoStyle} edited={tileEdited} onPick={pickVideoStyle} thumb={(id) => thumbs[id]} onOpenLibrary={() => setTab('library')}
+              <VideoStyles value={doc.videoStyle} edited={tileEdited} onPick={pickVideoStyle} thumb={(id) => allThumbs[id]} onOpenLibrary={() => setTab('library')}
                 headerAction={<PanelCollapse label={pvHint(i18n.t('web.styles.title'), true, 'Ctrl+B')} icon={<PanelLeft className="h-3.5 w-3.5" />} onClick={() => pv.setOpen('layers', false)} testId="collapse-styles" />}
                 presets={{ items: userPresets.map(({ id, name }) => ({ id, name })), active: userActiveId, dirty: Object.keys(working).filter((k) => k !== tileId), onPick: onPickUserPreset, onAddFile: (f) => void onOpenPreset(f),
                   onDownload: onDownloadTile, onDuplicate, onRevert, onDelete: onDeleteUserPreset, problems: [], status: presetOpened ? i18n.t('web.preset.opened', { name: presetOpened }) : presetStatus ?? undefined,

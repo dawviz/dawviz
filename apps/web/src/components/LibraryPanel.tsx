@@ -17,7 +17,11 @@ import { parsePresetText } from '../lib/presetFile.ts';
 import type { PresetPayload } from '../lib/presetPack.ts';
 import { packPreviewDataUrl } from '../lib/packPreview.ts';
 import { sniff } from '../lib/sessionAssets.ts';
-import { styleThumbnail } from '../lib/thumbnails.ts';
+import { projectKey, styleThumbnailWithNotation } from '../lib/thumbnails.ts';
+import type { NotationGetter } from '../lib/notation/sceneNotation.ts';
+
+/** Bản dựng Bản nhạc cho ảnh xem trước: Worker của ứng dụng (nạp lười, cùng bộ đệm với khung xem trước). */
+const notationGet: NotationGetter = async (key, req) => (await import('../lib/notation/notationWorker.ts')).notationClient.get(key, req);
 import type { UserPreset } from '../lib/userPresets.ts';
 import { StatusIcon } from './StatusIcon.tsx';
 import { radioKeys, radioTab } from '../lib/a11y.ts';
@@ -76,7 +80,9 @@ export function loadThumb(e: LibraryEntry, deps: LibraryDeps, on: PreviewOn, ast
       const scene = parsePresetText(new TextDecoder().decode(bytes)).scene;
       onScene?.(scene);
       if (!ast) return null;
-      const img = styleThumbnail(`lib:${e.sha256}`, scene, ast, on === 'mine' ? pkey : 'sample', 320);
+      // Bản nhạc (nếu có) dựng trong Worker rồi mới vẽ: thẻ chờ ở trạng thái "đang dựng" thay vì hiện ảnh thiếu bản nhạc.
+      const tkey = on === 'mine' ? pkey : 'sample';
+      const img = await styleThumbnailWithNotation(`lib:${e.sha256}`, scene, ast, tkey, 320, notationGet, on === 'mine' ? pkey : `sample|${projectKey('sample', ast)}`);
       return img ? { img } : null;
     }
     if (e.kind === 'background') { const s = sniff(bytes); return s?.kind === 'image' ? { img: `data:${MIME[s.ext] ?? 'image/png'};base64,${b64(bytes)}` } : null; }

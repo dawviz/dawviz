@@ -1,8 +1,9 @@
 // Ảnh thu nhỏ cho cột "Video styles": Render Core vẽ một khung nhỏ của dự án đang mở tại mốc cố định (thumbnailTime), có bộ đệm.
 // Cùng renderFrame với khung xem trước, nên thấy gì ở ảnh thu nhỏ thì khung video ra thế đó. Không vẽ được (không có canvas) thì trả undefined.
-import { buildSceneHud, buildIndex, pianoRollGeometry, createThumbnailCache, DEFAULT_BRIGHTNESS, renderThumbnail, thumbnailKey, type Derived, type PianoRollProps, type RenderCtx, type SceneDocument, type UnifiedProjectAST } from '@dawviz/render-core';
+import { buildSceneHud, buildIndex, pianoRollGeometry, createThumbnailCache, DEFAULT_BRIGHTNESS, renderThumbnail, thumbnailKey, type Derived, type NotationLayout, type PianoRollProps, type RenderCtx, type SceneDocument, type TimelineIndex, type UnifiedProjectAST } from '@dawviz/render-core';
 
 import { createScratch } from './scratchCanvas.ts';
+import { loadSceneNotation, sceneHasNotation, type NotationGetter } from './notation/sceneNotation.ts';
 
 const cache = createThumbnailCache<string>();
 /** Khoá dự án cho bộ đệm: đổi tệp hoặc nội dung thì ảnh vẽ lại. */
@@ -21,8 +22,19 @@ export function playheadCenter(scene: SceneDocument): Pt {
   return { x: w.layout.x + playX, y: w.layout.y + w.layout.height / 2 };
 }
 
-export function styleThumbnail(styleId: string, scene: SceneDocument, ast: UnifiedProjectAST, pkey: string, width: number): string | undefined {
-  const key = thumbnailKey(styleId, pkey, width);
+/** Chỉ mục dòng thời gian theo dự án: dựng một lần cho mọi ảnh của cùng dự án (đổi dự án thì dựng lại). */
+const indexCache = new WeakMap<UnifiedProjectAST, TimelineIndex>();
+const indexOf = (ast: UnifiedProjectAST) => { let i = indexCache.get(ast); if (!i) indexCache.set(ast, (i = buildIndex(ast.tracks, ast.meta.totalDurationSeconds))); return i; };
+
+/** Khoá đệm của ảnh có bản nhạc: tách khỏi ảnh chưa có bản nhạc (ảnh tạm vẽ khi bản dựng chưa xong). */
+const withNotationKey = (styleId: string) => `${styleId}|notation`;
+
+/**
+ * Ảnh thu nhỏ một phong cách (đồng bộ, có bộ đệm). `notation` = bản dựng của các widget Bản nhạc (theo id widget); vắng thì widget Bản nhạc
+ * vẽ trống như khung xem trước khi chưa dựng xong. Bản có bản nhạc đệm riêng (khoá khác), nên ảnh tạm không che ảnh đầy đủ.
+ */
+export function styleThumbnail(styleId: string, scene: SceneDocument, ast: UnifiedProjectAST, pkey: string, width: number, notation?: ReadonlyMap<string, NotationLayout>): string | undefined {
+  const key = thumbnailKey(notation ? withNotationKey(styleId) : styleId, pkey, width);
   const hit = cache.get(key); if (hit) return hit;
   if (typeof document === 'undefined') return undefined;
   const H = scene.canvas.designHeight, W = scene.canvas.designWidth;
@@ -32,12 +44,28 @@ export function styleThumbnail(styleId: string, scene: SceneDocument, ast: Unifi
   const full = document.createElement('canvas'), fw = Math.round(width * THUMB_ZOOM);
   full.width = fw; full.height = Math.max(1, Math.round(fw * H / W));
   const ctx = full.getContext('2d'); if (!ctx) return undefined;
-  const index = buildIndex(ast.tracks, ast.meta.totalDurationSeconds);
-  const derived: Derived = { index, brightness: Object.fromEntries(ast.tracks.map((t) => [t.id, { ...DEFAULT_BRIGHTNESS }])), hud: buildSceneHud(scene, ast, index), fontsReady: true };
+  const index = indexOf(ast);
+  const derived: Derived = { index, brightness: Object.fromEntries(ast.tracks.map((t) => [t.id, { ...DEFAULT_BRIGHTNESS }])), hud: buildSceneHud(scene, ast, index), fontsReady: true, ...(notation?.size ? { notation } : {}) };
   renderThumbnail(scene, derived, ast, { ctx: ctx as unknown as RenderCtx, scratch: createScratch() }, fw);
   const k = full.width / W, c = playheadCenter(scene), cw = out.width, ch = out.height;
   const sx = Math.max(0, Math.min(Math.max(c.x * k - cw / 2, 0), full.width - cw)), sy = Math.max(0, Math.min(Math.max(c.y * k - ch / 2, 0), full.height - ch));
   octx.drawImage(full, sx, sy, Math.min(cw, full.width), Math.min(ch, full.height), 0, 0, Math.min(cw, full.width), Math.min(ch, full.height));
   const url = out.toDataURL('image/png'); cache.set(key, url);
   return url;
+}
+
+/** Ảnh có bản nhạc đã có trong bộ đệm chưa (không dựng). */
+export const cachedNotationThumbnail = (styleId: string, pkey: string, width: number): string | undefined => cache.get(thumbnailKey(withNotationKey(styleId), pkey, width));
+
+/**
+ * Ảnh thu nhỏ có cả bản nhạc (bất đồng bộ). Scene không có widget Bản nhạc thì như styleThumbnail. Có thì dựng bản nhạc qua `get`
+ * (Worker của ứng dụng, đệm theo khoá: thuộc tính khắc + dự án + tập track) rồi mới vẽ; dựng lỗi thì trả ảnh không có bản nhạc.
+ * `projectId` là khoá dự án cho bản dựng (cùng khoá với khung xem trước thì dùng chung bản đã dựng).
+ */
+export async function styleThumbnailWithNotation(styleId: string, scene: SceneDocument, ast: UnifiedProjectAST, pkey: string, width: number, get: NotationGetter, projectId = pkey): Promise<string | undefined> {
+  if (!sceneHasNotation(scene)) return styleThumbnail(styleId, scene, ast, pkey, width);
+  const hit = cachedNotationThumbnail(styleId, pkey, width); if (hit) return hit;
+  let notation: Map<string, NotationLayout>;
+  try { notation = await loadSceneNotation(scene, ast, indexOf(ast), projectId, get); } catch { return styleThumbnail(styleId, scene, ast, pkey, width); }
+  return styleThumbnail(styleId, scene, ast, pkey, width, notation.size ? notation : undefined);
 }

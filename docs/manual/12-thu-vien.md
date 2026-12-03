@@ -8,7 +8,7 @@ Thẻ **Thư viện** (cạnh Xem trước, Chỉnh sửa, Cài đặt) là nơi
 - Ô **Tìm preset** tìm theo tên, tác giả hoặc mã (ví dụ `VS-003`).
 - **Tất cả**, **Đã cài**, **Có bản mới** lọc theo trạng thái.
 - Khi danh mục có phong cách video nhiều tỉ lệ khung, hàng nút **Mọi tỉ lệ**, **16:9**, **1:1**, **9:16**… chỉ giữ phong cách có tỉ lệ đó.
-- Mỗi thẻ có ảnh xem trước, một dải vạch riêng (dấu vân tay của tệp: cùng tệp thì cùng hình), mã, nhãn mức tin cậy, giấy phép, tên, tác giả và cỡ tệp. Ảnh chỉ được vẽ khi thẻ cuộn tới, nên danh mục dài vẫn mở nhanh.
+- Mỗi thẻ có ảnh xem trước, một dải vạch riêng (dấu vân tay của tệp: cùng tệp thì cùng hình), mã, nhãn mức tin cậy, giấy phép, tên, tác giả và cỡ tệp. Ảnh chỉ được vẽ khi thẻ cuộn tới, nên danh mục dài vẫn mở nhanh. Phong cách có Bản nhạc cần viết bản nhạc trước, nên ảnh của nó hiện chậm hơn một chút.
 
 ### Nhãn mức tin cậy
 

@@ -1,7 +1,8 @@
 // Ảnh xem trước của gói preset (T-31) ở phía ứng dụng web: Render Core vẽ (renderPackPreview) lên canvas rồi mã hoá PNG.
 // Dùng ở ba nơi: "Chia sẻ thành preset…" (nhúng preview.png vào gói), hộp xem trước trước khi áp gói (gói thiếu ảnh thì dựng tại chỗ),
 // và thư viện easing. Không vẽ được (không có canvas: jsdom, trình duyệt cũ) thì trả undefined; gói vẫn đóng được, hộp vẫn hiện tóm tắt.
-import { PACK_PREVIEW_BOX, packPreviewScene, packPreviewSize, renderPackPreview, type Derived, type PackPreviewKind, type RenderCtx, type UnifiedProjectAST } from '@dawviz/render-core';
+import { PACK_PREVIEW_BOX, packPreviewScene, packPreviewSize, previewDerived, previewSampleAst, renderPackPreview, type Derived, type PackPreviewKind, type RenderCtx, type UnifiedProjectAST } from '@dawviz/render-core';
+import { loadSceneNotation, sceneHasNotation, type NotationGetter } from './notation/sceneNotation.ts';
 import { PRESET_PREVIEW_LIMITS, type PresetPayload } from './presetPack.ts';
 import { createScratch } from './scratchCanvas.ts';
 
@@ -29,6 +30,22 @@ export function packPreviewDataUrl(payload: PresetPayload, src: PackPreviewSourc
     renderPackPreview(kind, data, { ctx: ctx as unknown as RenderCtx, scratch: createScratch() }, { ast: src.ast ?? undefined, derived: src.derived ?? undefined });
     return c.toDataURL('image/png');
   } catch { return undefined; }
+}
+
+/** Gói scene có widget Bản nhạc đang hiện: ảnh dựng tại chỗ cần bản dựng bản nhạc (bất đồng bộ) mới thấy bản nhạc. */
+export const packNeedsNotation = (p: PresetPayload): boolean => p.kind === 'scene' && sceneHasNotation(p.scene);
+
+/**
+ * Như packPreviewDataUrl nhưng gói scene có Bản nhạc thì dựng bản nhạc trên bài mẫu qua `get` (Worker của ứng dụng) rồi mới vẽ.
+ * Dựng lỗi thì trả ảnh không có bản nhạc. Gói khác: như packPreviewDataUrl.
+ */
+export async function packPreviewDataUrlWithNotation(payload: PresetPayload, get: NotationGetter): Promise<string | undefined> {
+  if (payload.kind !== 'scene' || !packNeedsNotation(payload)) return packPreviewDataUrl(payload);
+  try {
+    const ast = previewSampleAst(), derived = previewDerived(payload.scene, ast);
+    const notation = await loadSceneNotation(payload.scene, ast, derived.index, 'pack-sample', get);
+    return packPreviewDataUrl(payload, { ast, derived: notation.size ? { ...derived, notation } : derived });
+  } catch { return packPreviewDataUrl(payload); }
 }
 
 /** Giải data URL PNG thành byte (undefined nếu không phải data URL base64). */

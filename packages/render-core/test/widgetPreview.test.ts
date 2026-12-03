@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ADDABLE_WIDGETS, LIGHT_PREVIEW_TYPES, PREVIEW_BACKGROUND, previewSampleAudio, widgetPreviewScene, widgetPreviewSize, renderWidgetPreview, previewSampleAst, WIDGET_PREVIEW_TIME, averageHash, hashDistance, widgetPreviewKey, type WidgetType } from '../src/index.ts';
+import { ADDABLE_WIDGETS, LIGHT_PREVIEW_TYPES, PREVIEW_LAYOUT, PREVIEW_BACKGROUND, previewSampleAudio, widgetPreviewScene, widgetPreviewSize, renderWidgetPreview, previewSampleAst, WIDGET_PREVIEW_TIME, averageHash, hashDistance, widgetPreviewKey, type WidgetType } from '../src/index.ts';
 import { recCtx } from './helpers.ts';
 
 test('widgetPreviewScene: mỗi loại thêm được cho đúng một widget nằm trọn trong khung 16:9 có lề', () => {
@@ -13,6 +13,15 @@ test('widgetPreviewScene: mỗi loại thêm được cho đúng một widget n�
     assert.ok(l.x > 0 && l.y > 0 && l.x + l.width < W && l.y + l.height < H, `${t}: widget có lề`);
     assert.equal(JSON.stringify(sc), JSON.stringify(widgetPreviewScene(t as WidgetType)), `${t}: tất định`);
   }
+});
+
+test('widgetPreviewScene: Bản nhạc dùng khung xem trước riêng (PREVIEW_LAYOUT) để khuông đủ lớn trong ảnh 160 px', () => {
+  const sc = widgetPreviewScene('NOTATION'), l = sc.widgets[0].layout;
+  assert.deepEqual([l.width, l.height], [...PREVIEW_LAYOUT.NOTATION!]);
+  // widget chiếm phần lớn chiều cao ảnh (trước đây ~0,4 khung 1843 px → khuông chỉ vài điểm ảnh)
+  assert.ok(l.height / sc.canvas.designHeight > 0.75, `${l.height}/${sc.canvas.designHeight}`);
+  // loại khác giữ cỡ mặc định khi thêm
+  assert.ok(!('PIANO_ROLL' in PREVIEW_LAYOUT));
 });
 
 test('renderWidgetPreview: tất định và vẽ được cho MỌI loại widget thêm được', () => {
