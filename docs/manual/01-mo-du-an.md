@@ -6,6 +6,8 @@
 
 Kéo tệp dự án thả vào giữa màn hình, hoặc bấm vào đó để chọn tệp. Khi đã có dự án đang mở, bấm **Mở tệp** ở góc trên để mở tệp khác. Nếu tệp mới không mở được, dự án cũ vẫn giữ nguyên.
 
+Khi chưa mở dự án, thanh trên ghi **Chưa có dự án** ở chỗ tên tệp; thẻ **Chỉnh sửa**, công tắc **Cơ bản · Nâng cao** và nút **Xuất video** hiện mờ. Thẻ và công tắc vẫn bấm được (Chỉnh sửa sẽ nhắc mở dự án trước); **Thư viện** và **Cài đặt** dùng bình thường.
+
 Ứng dụng đọc được:
 
 | Phần mềm | Tệp |

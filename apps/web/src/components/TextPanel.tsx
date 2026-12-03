@@ -25,6 +25,8 @@ const TEXT_WEIGHTS = [300, 400, 700] as const;
 
 const row = 'grid grid-cols-[minmax(0,1fr)_1.5rem_minmax(0,9.5rem)] reset-left items-center gap-2 text-xs text-muted';
 const numRow = 'grid grid-cols-[minmax(0,1fr)_1.5rem_4.5rem] reset-left items-center gap-2 text-xs text-muted';
+/** Dòng màu: cột ô rộng hơn để mã hex hiện đủ, không cắt. */
+const colorRow = 'grid grid-cols-[minmax(0,1fr)_1.5rem_7rem] reset-left items-center gap-2 text-xs text-muted';
 const btn = 'btn-ghost border border-line px-2 py-1 text-xs';
 const FAMILIES = [...new Set(BUNDLED_FONTS.map((f) => f.family))];
 const LOAD_FONT = '\u0000load-font';
@@ -78,7 +80,7 @@ export function TextPanel({ widget, styles, advanced, disabled, onRef, onStyles,
     </div>
   );
   const color = (p: TextPath, name: string) => (
-    <div className={numRow} key={p} data-testid={`text-${p}`}>
+    <div className={colorRow} key={p} data-testid={`text-${p}`}>
       <span className="min-w-0 break-words leading-tight">{name}</span>
       <ColorField label={name} value={String(v(p))} disabled={disabled} onChange={(c) => set(p, c)} />
       {R(p, name)}
@@ -246,11 +248,11 @@ function GradientRows({ g, disabled, color, onChange }: { g: NonNullable<TextSty
         <ResetButton label={i18n.t('web.text.gradientAngle')} changed={g.angle !== D.angle} disabled={disabled} onReset={() => onChange({ ...g, angle: D.angle })} />
       </div>
     )}
-    <div className={numRow}>
+    <div className={colorRow}>
       <span>{i18n.t('web.text.gradientStops')}</span>
-      <span className="flex gap-1">
-        <ColorField label={i18n.t('web.text.gradientFrom')} value={first.color} disabled={disabled} onChange={(c) => stop(0, c)} className="!w-1/2" />
-        <ColorField label={i18n.t('web.text.gradientTo')} value={last.color} disabled={disabled} onChange={(c) => stop(1, c)} className="!w-1/2" />
+      <span className="flex min-w-0 flex-col gap-1">
+        <ColorField label={i18n.t('web.text.gradientFrom')} value={first.color} disabled={disabled} onChange={(c) => stop(0, c)} />
+        <ColorField label={i18n.t('web.text.gradientTo')} value={last.color} disabled={disabled} onChange={(c) => stop(1, c)} />
       </span>
       <ResetButton label={i18n.t('web.text.gradientStops')} changed={first.color.toUpperCase() !== D.from.toUpperCase() || last.color.toUpperCase() !== D.to.toUpperCase()} disabled={disabled}
         onReset={() => onChange({ ...g, stops: g.stops.map((s, k) => (k === 0 ? { ...s, color: D.from } : k === g.stops.length - 1 ? { ...s, color: D.to } : s)) })} />

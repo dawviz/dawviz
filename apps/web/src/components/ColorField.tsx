@@ -59,7 +59,7 @@ export function ColorField({ label, value, onChange, alpha = true, disabled, var
         : variant === 'compact'
         ? <button {...common} className={`relative h-5 min-w-0 flex-1 cursor-pointer overflow-hidden rounded-sm border border-control disabled:cursor-default ${className}`}><ColorChip color={value} className="absolute inset-0 h-full w-full" /></button>
         : <button {...common} className={`field flex min-h-[var(--hit)] w-full min-w-0 items-center gap-1.5 px-1.5 text-left text-xs tabular-nums hover:border-line-strong disabled:cursor-not-allowed disabled:opacity-60 ${className}`}>
-            <ColorChip color={value} /><span className="min-w-0 truncate">{shown}</span>
+            <ColorChip color={value} /><span className="min-w-0 break-all leading-tight">{shown}</span>
           </button>}
       {open && createPortal(<ColorPopover anchor={btn} label={label} value={value} alpha={alpha} onChange={onChange} onClose={close} />, document.body)}
     </>

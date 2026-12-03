@@ -6,6 +6,8 @@
 
 Drop your project file in the middle of the screen, or click there to choose one. When a project is already open, use **Open file** at the top to open another. If the new file can't be opened, the current project stays open.
 
+Before a project is open, the top bar says **No project yet** where the file name goes; the **Editor** tab, the **Basic · Advanced** switch and **Export video** look faded. The tab and the switch still work (the Editor asks you to open a project first); **Library** and **Settings** work as usual.
+
 The app reads:
 
 | Software | File |

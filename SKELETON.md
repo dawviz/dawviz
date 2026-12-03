@@ -2523,6 +2523,7 @@ const Forward = (p: P) =>
 const Play = ({ className = 'h-4 w-4' }: P) =>
 const Pause = ({ className = 'h-4 w-4' }: P) =>
 const Repeat = (p: P) =>
+const MusicNote = (p: P) =>   // Nốt móc đơn (♪): nút Gắn nhạc nhanh.
 const Minus = (p: P) =>
 const Plus = (p: P) =>
 const Undo = (p: P) =>
@@ -2735,7 +2736,7 @@ function PsdDialog({ fileName, onImport, onClose }: Props)
 
 #### `apps/web/src/components/QuickMusic.tsx`
 
-Nút ♪ "Gắn nhạc nhanh" (T-137) cạnh một ô số/màu: mở danh sách công thức; chọn một công thức là gắn hoạt hình cho ô đó (một bước hoàn tác).
+Nút nốt nhạc (♪) "Gắn nhạc nhanh" (T-137) cạnh một ô số/màu: mở danh sách công thức; chọn một công thức là gắn hoạt hình cho ô đó (một bước hoàn tác).
 
 ```text
 function QuickMusicButton({ widget, field, label, disabled, onAnimate }: { widget: WidgetSpec; field: AnimField; label: string; disabled?: boolean; onAnimate(path: string, anim: Animation | null): void; })
@@ -5147,4 +5148,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2365 ký hiệu công khai -->
+<!-- 11 thư mục src, 2366 ký hiệu công khai -->

@@ -984,7 +984,7 @@ export function App() {
           ) : <>
             <aside id="preview-inspector" aria-label={i18n.t('web.inspector')} className="relative flex h-full min-h-0 flex-col border-t border-line bg-surface max-lg:h-auto max-lg:overflow-visible lg:border-l lg:border-t-0" data-testid="inspector">
               <div className="flex h-8 shrink-0 items-center justify-between gap-2 border-b border-line pl-4 pr-2">
-                <span className="truncate text-xs text-muted">{i18n.t('web.inspector')}</span>
+                <h2 className="truncate text-sm font-bold uppercase tracking-[0.08em] text-fg">{i18n.t('web.inspector')}</h2>
                 <PanelCollapse label={pvHint(i18n.t('web.inspector'), true, 'Ctrl+Alt+B')} icon={<PanelRight className="h-3.5 w-3.5" />} onClick={() => pv.setOpen('props', false)} testId="collapse-inspector" />
               </div>
               <SettingsSearchBox />
@@ -1132,16 +1132,21 @@ function TopBar({ tab, onTab, fileName, onExport, mode, onMode, file, theme, his
     const next = TABS[Math.max(0, Math.min(TABS.length - 1, Math.abs(d) === 99 ? (d > 0 ? TABS.length - 1 : 0) : TABS.indexOf(tab) + d))];
     onTab(next); document.getElementById(`tab-${next}`)?.focus();
   };
+  // Chưa có dự án (UI-DIRECTION 8.8): thẻ cần dự án (Chỉnh sửa) và công tắc Cơ bản/Nâng cao mờ 40 % nhưng VẪN BẤM ĐƯỢC (rõ lại khi trỏ chuột/focus);
+  // Thư viện và Cài đặt dùng được khi chưa có dự án nên không mờ.
+  const dimTab = (t: Tab) => !fileName && t === 'editor' && tab !== t;
   return (
     <header className="flex min-h-12 shrink-0 flex-wrap items-stretch gap-x-4 border-b border-line bg-page px-4">
       <h1 className="flex h-12 shrink-0 items-center text-sm font-bold uppercase leading-none tracking-[0.08em] text-fg">{i18n.t('web.title')}</h1>
-      {fileName && <span className="hidden min-w-0 max-w-[16rem] items-center self-center truncate border-l border-line pl-4 text-sm text-muted md:block" title={fileName}>{fileName}</span>}
+      {/* Ô tên tệp; chưa mở dự án thì ghi "Chưa có dự án" (UI-DIRECTION 8.8). */}
+      <span className="hidden min-w-0 max-w-[16rem] items-center self-center truncate border-l border-line pl-4 text-sm text-muted md:block" title={fileName} data-testid="topbar-file">{fileName ?? i18n.t('web.drop.empty')}</span>
       {/* Chỉ các thẻ nằm trong tablist (ARIA: tablist chỉ chứa tab). */}
       <div className="flex h-12 items-stretch" role="tablist" aria-label={i18n.t('web.tabs')}>
         {TABS.map((t) => (
           <button key={t} id={`tab-${t}`} type="button" role="tab" aria-selected={tab === t} aria-controls={`panel-${t}`} tabIndex={tab === t ? 0 : -1}
             onClick={() => onTab(t)} onKeyDown={onKey}
-            className={`-mb-px flex items-center border-b-2 px-3.5 text-sm ${tab === t ? 'border-accent font-bold text-fg' : 'border-transparent text-muted hover:text-fg'}`}>
+            title={dimTab(t) ? i18n.t('web.editor.empty') : undefined}
+            className={`-mb-px flex items-center border-b-2 px-3.5 text-sm ${tab === t ? 'border-accent font-bold text-fg' : 'border-transparent text-muted hover:text-fg'} ${dimTab(t) ? 'opacity-40 hover:opacity-100 focus-visible:opacity-100' : ''}`}>
             {i18n.t(`web.tab.${t}`)}
           </button>
         ))}
@@ -1152,7 +1157,7 @@ function TopBar({ tab, onTab, fileName, onExport, mode, onMode, file, theme, his
           redoName={i18n.t('web.redo.label', { shortcut: shortcuts.redo })} redoTitle={history.canRedo ? i18n.t('web.redo.labelWith', { action: stepLabel(history, history.position + 1), shortcut: shortcuts.redo }) : i18n.t('web.redo.label', { shortcut: shortcuts.redo })}
           onUndo={onUndo} onRedo={onRedo} onJump={onJump} />
         <span key={announce.n} role="status" aria-live="polite" className="sr-only" data-testid="history-announce">{announce.text}</span>
-        <div className="seg" role="radiogroup" aria-label={i18n.t('web.mode')} data-testid="mode-switch" onKeyDown={radioKeys}>
+        <div className={`seg ${fileName ? '' : 'opacity-40 hover:opacity-100 focus-within:opacity-100'}`} role="radiogroup" aria-label={i18n.t('web.mode')} data-testid="mode-switch" onKeyDown={radioKeys}>
           {(['basic', 'advanced'] as const).map((m) => (
             <button key={m} type="button" role="radio" aria-checked={mode === m} tabIndex={radioTab(mode === m)} onClick={() => onMode(m)}
               className="seg-btn">{i18n.t(`web.mode.${m}`)}</button>

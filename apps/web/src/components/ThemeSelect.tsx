@@ -45,7 +45,7 @@ export function ThemeToggle({ pref, onChange }: { pref: ThemePref; onChange(p: T
 
 function Segmented<T extends string>({ label, value, options, name, onChange }: { label: string; value: T; options: readonly T[]; name(v: T): string; onChange(v: T): void }) {
   return (
-    <div className="seg flex-wrap" role="radiogroup" aria-label={label} onKeyDown={radioKeys}>
+    <div className="seg w-fit max-w-full flex-wrap" role="radiogroup" aria-label={label} onKeyDown={radioKeys}>
       {options.map((o) => (
         <button key={o} type="button" role="radio" aria-checked={value === o} tabIndex={radioTab(value === o)} onClick={() => onChange(o)}
           className="seg-btn px-3 text-sm">{name(o)}</button>
