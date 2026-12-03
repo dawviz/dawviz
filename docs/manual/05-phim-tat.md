@@ -88,6 +88,8 @@ Khi Timeline đang có focus (bấm vào nó trước):
 | Delete (trên mốc phase) | Xoá phase |
 | Nhấp đúp trên làn Phase | Thêm phase tại chỗ nhấp |
 | Ctrl + cuộn chuột | Phóng to / thu nhỏ theo chiều ngang |
+| Cuộn chuột trên làn (khi đã phóng to) | Sang trái / phải theo thời gian; trên cột tên vẫn đi lên / xuống |
+| Shift + cuộn chuột trên làn | Lên / xuống |
 | Alt + cuộn chuột | Hàng cao hơn / thấp hơn |
 
 ## Timeline và keyframe
@@ -109,6 +111,8 @@ Khi Timeline đang có focus (bấm vào nó trước):
 | Nhấp đúp vào dòng | Thêm keyframe tại chỗ nhấp |
 | Nhấn nút ◆ của một dòng rồi kéo xuống/lên | Thêm (hoặc xoá) keyframe tại vạch phát cho mọi dòng đi qua |
 | Ctrl + cuộn chuột | Phóng to / thu nhỏ quanh con trỏ |
+| Cuộn chuột trên làn (khi đã phóng to) | Sang trái / phải theo thời gian; trên cột tên vẫn đi lên / xuống |
+| Shift + cuộn chuột trên làn | Lên / xuống |
 | U | Chỉ hiện thuộc tính đang animate |
 | Mũi tên (trên tay nắm đường cong) | Chỉnh tay nắm (Shift ×10, Alt ×0,1) |
 

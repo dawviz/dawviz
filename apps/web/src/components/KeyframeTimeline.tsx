@@ -26,6 +26,7 @@ import { PANEL_LIMITS } from '../lib/panelLayout.ts';
 import { NumberField } from './NumberField.tsx';
 import { DiscreteValue } from './DiscreteValue.tsx';
 import { Splitter } from './Splitter.tsx';
+import { LaneScrollbar, useLaneWheel } from './LaneScroll.tsx';
 import { ChevronRight, Diamond, FitWidth, Filter, KeyNext, KeyPrev, Stopwatch, ZoomIn, ZoomOut } from './Icons.tsx';
 
 /** Vùng chọn của Timeline: keyframe (`đường dẫn#chỉ số`) và dòng đang chọn (id của dòng, lib/timelineRows.ts; đích của Animation Inspector). */
@@ -120,6 +121,8 @@ export function KeyframeTimeline({ widget, tempoMap, duration, playback, locked,
     setZoom(z.pps <= L.fit * 1.0001 ? null : z.pps);
     requestAnimationFrame(() => { el.scrollLeft = z.scrollLeft; });
   };
+  // Cuộn thường trên làn: sang trái/phải khi đã phóng to (Shift: lên/xuống); thanh cuộn ngang bắt đầu ở vạch cột tên.
+  useLaneWheel(scroller, () => live.current.tree);
   // Ctrl/⌘ + cuộn: thu phóng quanh con trỏ (cần listener không passive để chặn thu phóng cả trang).
   useEffect(() => {
     const el = scroller.current; if (!el) return;
@@ -382,8 +385,8 @@ export function KeyframeTimeline({ widget, tempoMap, duration, playback, locked,
   const empty = onlyAnimated && keyRows.length === 0;
 
   return (
-    <div className="relative h-full min-h-0 outline-none" tabIndex={-1} onKeyDown={onKeys} data-testid="keyframe-timeline">
-      <div ref={scroller} id="timeline-scroller" className="tl-scroll relative h-full overflow-auto overscroll-contain" data-testid="timeline-scroller">
+    <div className="relative flex h-full min-h-0 flex-col outline-none" tabIndex={-1} onKeyDown={onKeys} data-testid="keyframe-timeline">
+      <div ref={scroller} id="timeline-scroller" className="tl-scroll relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain" data-testid="timeline-scroller">
         <div className="relative flex flex-col" style={{ width: tree + contentW, minHeight: '100%', height }}>
           {/* Hàng thước: góc trái chứa công cụ (lọc, thu phóng), bên phải là thước kéo để tua. */}
           <div className="sticky top-0 z-30 flex shrink-0" style={{ height: RULER_H }}>
@@ -481,6 +484,7 @@ export function KeyframeTimeline({ widget, tempoMap, duration, playback, locked,
           <PlayheadLine playback={playback} pps={pps} tree={tree} scroller={scroller} laneW={laneW} />
         </div>
       </div>
+      <LaneScrollbar scroller={scroller} tree={tree} contentW={contentW} viewW={view.w} testId="timeline-hscroll" />
       <Splitter axis="x" grow={1} label={i18n.t('web.panel.resize', { name: i18n.t('web.timeline.props') })} title={i18n.t('web.panel.resizeHint')} controls="timeline-scroller"
         value={tree} min={PANEL_LIMITS.tree[0]} max={PANEL_LIMITS.tree[1]} onResize={onTree} onReset={onTreeReset} testId="split-tree"
         style={{ left: tree }} /* đúng mép phải cột cây: cột này dính trái nên vạch chia không trôi theo cuộn ngang */ />

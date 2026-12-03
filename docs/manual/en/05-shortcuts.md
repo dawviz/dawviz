@@ -88,6 +88,8 @@ When the Timeline has focus (click it first):
 | Delete (on a phase marker) | Remove the phase |
 | Double-click the Phases lane | Add a phase there |
 | Ctrl + scroll | Zoom in / out horizontally |
+| Scroll over the lanes (when zoomed in) | Move left / right in time; over the name column it still moves up / down |
+| Shift + scroll over the lanes | Move up / down |
 | Alt + scroll | Taller / shorter rows |
 
 ## Timeline & keyframes
@@ -109,6 +111,8 @@ When the Timeline has focus (click it first):
 | Double-click a row | Add a keyframe there |
 | Press a row's ◆ button and drag down/up | Add (or remove) keyframes at the playhead on every row you pass |
 | Ctrl + scroll | Zoom in / out around the pointer |
+| Scroll over the lanes (when zoomed in) | Move left / right in time; over the name column it still moves up / down |
+| Shift + scroll over the lanes | Move up / down |
 | U | Show only animated properties |
 | Arrows (on a curve handle) | Move the handle (Shift ×10, Alt ×0.1) |
 

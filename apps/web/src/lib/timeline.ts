@@ -18,6 +18,22 @@ const r3 = (x: number) => Math.round(x * 1000) / 1000;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 export const timeToX = (t: number, pps: number): number => t * pps;
+
+/**
+ * Cuộn chuột trong timeline: trả độ dời (px) cần áp bằng tay, hoặc null để trình duyệt tự cuộn.
+ * Khi làn dài hơn khung (đã phóng to): cuộn trên làn/thước đi sang trái/phải, Shift + cuộn đi lên/xuống;
+ * trên cột tên thì vẫn cuộn dọc. Khung không cuộn ngang thì để trình duyệt cuộn dọc như thường.
+ * deltaMode: 0 = px, 1 = dòng (16 px), 2 = trang (pageW).
+ */
+export function laneWheel(e: { deltaX: number; deltaY: number; deltaMode: number; shiftKey: boolean }, overLanes: boolean, canScrollX: boolean, pageW: number): { dx: number; dy: number } | null {
+  if (!canScrollX) return null;
+  const k = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? Math.max(1, pageW) : 1;
+  const x = e.deltaX * k, y = e.deltaY * k;
+  if (!overLanes) return { dx: x, dy: y };
+  // Shift + bánh xe: Chrome/Firefox trên Windows/Linux đã đổi sẵn thành deltaX; lấy lại làm cuộn dọc.
+  if (e.shiftKey) return { dx: 0, dy: y || x };
+  return { dx: x + y, dy: 0 };
+}
 export const xToTime = (x: number, pps: number, duration: number): number => clamp(x / pps, 0, Math.max(0, duration));
 
 /** Thu phóng "vừa khung": cả bài nằm vừa bề rộng làn (thời lượng 0 → 100 px/s). */

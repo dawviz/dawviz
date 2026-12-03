@@ -24,6 +24,7 @@ import { useFlip } from '../lib/useFlip.ts';
 import { ColorField } from './ColorField.tsx';
 import { isShown, type TrackView } from './TrackPanel.tsx';
 import { Splitter } from './Splitter.tsx';
+import { LaneScrollbar, useLaneWheel } from './LaneScroll.tsx';
 import { PAD, PlayheadHead, PlayheadLine } from './KeyframeTimeline.tsx';
 import { ChevronRight, Diamond, Download, Eye, EyeOff, FitWidth, Flag, Grip, Lock, Plus, Precomp, RowsShorter, RowsTaller, Scissors, Unlock, ZoomIn, ZoomOut } from './Icons.tsx';
 
@@ -183,6 +184,8 @@ export function LayerTimeline(props: LayerTimelineProps) {
     requestAnimationFrame(() => { el.scrollLeft = z.scrollLeft; });
   };
   const rows = (d: number) => setRowH((h) => Math.min(ROW_MAX, Math.max(ROW_MIN, h + d * ROW_STEP)));
+  // Cuộn thường trên làn: sang trái/phải khi đã phóng to (Shift: lên/xuống); thanh cuộn ngang bắt đầu ở vạch cột tên.
+  useLaneWheel(scroller, () => live.current.tree);
   // Ctrl/⌘ + cuộn: thu phóng ngang quanh con trỏ; Alt + cuộn: đổi độ cao hàng (thu phóng dọc).
   useEffect(() => {
     const el = scroller.current; if (!el) return;
@@ -486,8 +489,8 @@ export function LayerTimeline(props: LayerTimelineProps) {
   const outside = props.bounds ? gaps(props.bounds, duration) : [];
 
   return (
-    <div className="relative h-full min-h-0 outline-none" tabIndex={-1} onKeyDown={onKeys} data-testid="layer-timeline">
-      <div ref={scroller} id="layer-scroller" className="tl-scroll relative h-full overflow-auto overscroll-contain" data-testid="layer-scroller">
+    <div className="relative flex h-full min-h-0 flex-col outline-none" tabIndex={-1} onKeyDown={onKeys} data-testid="layer-timeline">
+      <div ref={scroller} id="layer-scroller" className="tl-scroll relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain" data-testid="layer-scroller">
         <div className="relative flex flex-col" style={{ width: tree + contentW, minHeight: '100%', height }}>
           {/* Hàng thước: góc trái chứa Thêm, mắt/khoá tổng và thu phóng; bên phải là thước kéo để tua. */}
           <div className="sticky top-0 z-30 flex shrink-0" style={{ height: RULER_H }}>
@@ -719,6 +722,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
           <PlayheadLine playback={playback} pps={pps} tree={tree} scroller={scroller} laneW={laneW} />
         </div>
       </div>
+      <LaneScrollbar scroller={scroller} tree={tree} contentW={contentW} viewW={view.w} testId="layer-hscroll" />
       <Splitter axis="x" grow={1} label={i18n.t('web.panel.resize', { name: i18n.t('web.editor.layers') })} title={i18n.t('web.panel.resizeHint')} controls="layer-scroller"
         value={tree} min={PANEL_LIMITS.tree[0]} max={PANEL_LIMITS.tree[1]} onResize={props.onTree} onReset={props.onTreeReset} testId="split-layer-tree" style={{ left: tree }} />
     </div>

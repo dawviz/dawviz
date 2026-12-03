@@ -222,7 +222,7 @@ The layer column is on the left, the time ruler and the bars on the right. Each 
 - **Split a layer at the playhead:** put the playhead over the bar, select the layer and press Ctrl+K (or the scissors button at the top left). The layer becomes two layers that meet there: the original keeps the part before, the copy (just above it) keeps the part after. Each has its own keyframes and is edited on its own.
 - **Move a bar to the playhead:** `[` moves the bar so it starts at the playhead, `]` so it ends there. Alt+`[` and Alt+`]` trim the start or end at the playhead.
 - **Nudge:** Alt+← / Alt+→ moves by 1/30 second; add Shift for 1 second.
-- **Zoom:** Ctrl+scroll (or the magnifier buttons) zooms horizontally; Alt+scroll (or the two buttons with lines) makes rows taller or shorter. Plain scrolling moves up/down or sideways.
+- **Zoom:** Ctrl+scroll (or the magnifier buttons) zooms horizontally; Alt+scroll (or the two buttons with lines) makes rows taller or shorter. When zoomed in, scrolling over the lanes moves left/right in time and Shift+scroll moves up/down; over the layer name column, scrolling still moves up/down. The horizontal scroll bar sits under the lanes and starts at the line next to the name column. The keyframe panel works the same way.
 - **Drag the ruler** to scrub. The playhead sticks to bar edges and phases; hold Alt to turn it off.
 - **See a layer's keyframes:** double-click its bar, press the ◆ button on its row, select it and press Enter, or press **Keyframes** at the top of the right-hand panel. Press Esc to go back to the layer timeline.
 

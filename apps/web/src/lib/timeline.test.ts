@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import type { KeyAnimation, TempoPoint } from '@dawviz/render-core';
 import {
   MAX_PPS, beatTimes, clampPps, clampShift, fitPps, groupRefs, keyAt, keyRef, keySecs, keysInBox, moveKeys, nextKey, parseKeyRef, prevKey,
-  removeKeys, rulerLabel, rulerStep, rulerTicks, snapTime, timeToX, valueAt, xToTime, zoomAround,
+  laneWheel, removeKeys, rulerLabel, rulerStep, rulerTicks, snapTime, timeToX, valueAt, xToTime, zoomAround,
 } from './timeline.ts';
 
 const TEMPO: TempoPoint[] = [{ tick: 0, timeSeconds: 0, bpm: 120, timeSigNumerator: 4, timeSigDenominator: 4 }]; // 1 phách = 0,5 s
@@ -126,4 +126,15 @@ test('dán vào widget: bỏ đường dẫn loại widget không nhận, không
   assert.equal(r.skipped, 2);
   const full = Object.fromEntries(Array.from({ length: 24 }, (_, i) => [`k${i}`, { keys: [] }])) as never;
   assert.equal(Object.keys(pasteIntoWidget({ type: 'TEXT', animate: full }, clip, 2, 10).changes).length, 0);
+});
+
+test('cuộn trong timeline: đã phóng to thì làn cuộn ngang, Shift cuộn dọc, cột tên cuộn dọc', () => {
+  const w = (dy: number, o: Partial<{ deltaX: number; deltaMode: number; shiftKey: boolean }> = {}) => ({ deltaX: 0, deltaY: dy, deltaMode: 0, shiftKey: false, ...o });
+  assert.equal(laneWheel(w(100), true, false, 500), null, 'không cuộn ngang được: để trình duyệt cuộn dọc');
+  assert.deepEqual(laneWheel(w(100), true, true, 500), { dx: 100, dy: 0 });
+  assert.deepEqual(laneWheel(w(-3, { deltaMode: 1 }), true, true, 500), { dx: -48, dy: 0 }, 'đơn vị dòng = 16 px');
+  assert.deepEqual(laneWheel(w(1, { deltaMode: 2 }), true, true, 500), { dx: 500, dy: 0 }, 'đơn vị trang = bề rộng làn');
+  assert.deepEqual(laneWheel(w(0, { deltaX: 40 }), true, true, 500), { dx: 40, dy: 0 }, 'touchpad vuốt ngang');
+  assert.deepEqual(laneWheel(w(0, { deltaX: 100, shiftKey: true }), true, true, 500), { dx: 0, dy: 100 }, 'Shift: trình duyệt đã đổi sang deltaX, lấy lại làm dọc');
+  assert.deepEqual(laneWheel(w(100), false, true, 500), { dx: 0, dy: 100 }, 'cột tên: dọc');
 });

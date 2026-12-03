@@ -220,7 +220,7 @@ Bên trái là cột lớp, bên phải là thước thời gian và các thanh.
 - **Tách lớp tại vạch phát:** đặt vạch phát lên thanh, chọn lớp rồi bấm Ctrl+K (hoặc nút kéo cắt ở góc trên bên trái). Lớp thành hai lớp nối nhau: lớp gốc giữ phần trước, bản sao (nằm ngay trên) giữ phần sau. Mỗi lớp có keyframe riêng và chỉnh độc lập.
 - **Đưa thanh tới vạch phát:** `[` đưa đầu thanh tới vạch phát, `]` đưa cuối thanh tới vạch phát (cả thanh dời theo). Alt+`[` và Alt+`]` cắt đầu hoặc cuối thanh tại vạch phát.
 - **Dời từng chút:** Alt+← / Alt+→ dời 1/30 giây, thêm Shift để dời 1 giây.
-- **Thu phóng:** Ctrl+cuộn (hoặc các nút kính lúp) thu phóng theo chiều ngang; Alt+cuộn (hoặc hai nút có vạch ngang) cho hàng cao hơn hoặc thấp hơn. Cuộn thường để đi lên xuống hoặc sang ngang.
+- **Thu phóng:** Ctrl+cuộn (hoặc các nút kính lúp) thu phóng theo chiều ngang; Alt+cuộn (hoặc hai nút có vạch ngang) cho hàng cao hơn hoặc thấp hơn. Khi đã phóng to, cuộn chuột trên làn đi sang trái/phải theo thời gian, Shift+cuộn đi lên xuống; trên cột tên lớp thì cuộn vẫn đi lên xuống. Thanh cuộn ngang nằm dưới phần làn, bắt đầu ở vạch chia cột tên. Các điều này cũng đúng ở bảng keyframe.
 - **Kéo thước** để tua. Vạch phát bám vào mép thanh và phase; giữ Alt để tắt.
 - **Xem keyframe của một lớp:** nhấp đúp vào thanh, bấm nút ◆ ở dòng của lớp, chọn lớp rồi nhấn Enter, hoặc bấm **Keyframe** ở đầu bảng bên phải. Bấm Esc để quay về timeline lớp.
 
