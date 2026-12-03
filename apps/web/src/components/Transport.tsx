@@ -1,10 +1,11 @@
 // Thanh phát (Datamatics, UI-DIRECTION 8.7 mục 4): năm nút 32 px viền 1 px (về đầu, lùi một ô nhịp, phát, tới một ô nhịp, lặp);
 // nút Phát là nút duy nhất tô đặc (nền mực, biểu tượng màu nền); Lặp bật = đảo nền + chấm nhấn 4 px. Vị trí nhạc `036.2.1` 24 px đậm,
-// thời gian 12 px; thanh tua cao 56 px: lớp sóng âm (sau này là mã vạch nốt), phần đã phát tô màu nhấn, đầu phát 2 px màu mực có mũi tên;
+// thời gian 12 px; cả hai gõ được để tua (SeekField: `12.3`, `+=2`; `1:30`, `+=10`); thanh tua cao 56 px: lớp sóng âm (sau này là mã vạch nốt), phần đã phát tô màu nhấn, đầu phát 2 px màu mực có mũi tên;
 // hàng nhãn đoạn bài (marker của dự án) bên dưới. Theo dõi kho đồng hồ trực tiếp nên chỉ thanh này vẽ lại mỗi khung hình.
-import { useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { barPosAt, barStartSec, buildBarGrid, type UnifiedProjectAST } from '@dawviz/render-core';
 import { parseTimeInput } from '../lib/timeText.ts';
+import { parseBarPosInput } from '../lib/barPosText.ts';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { usePlayback, usePlaybackLoop, type Playback } from '../lib/playback.ts';
 import { peaksPath, placePeaks } from '../lib/audioPeaks.ts';
@@ -44,6 +45,16 @@ export function Transport({ playback, duration, wave, offsetMs = 0, ast, compact
     playback.seek(Math.max(0, Math.min(duration, target)));
   };
   const backLabel = grid ? i18n.t('web.backBar') : i18n.t('web.back'), fwdLabel = grid ? i18n.t('web.forwardBar') : i18n.t('web.forward');
+  // Ô thời gian và ô vị trí nhạc: gõ được, đồng hồ vẫn chạy khi chưa gõ (SeekField).
+  const clock = (
+    <SeekField shown={formatClock(t)} minChars={formatClock(duration).length} label={i18n.t('web.seekTo')} testId="transport-time" onSeek={(v) => playback.seek(v)}
+      parse={(s) => { const v = parseTimeInput(s, t); return v === null || v > duration + 1e-9 ? null : v; }}
+      className={`py-0.5 text-sm ${playing ? 'text-fg' : 'text-muted'}`} />
+  );
+  const posField = (cls: string) => grid && pos && (
+    <SeekField shown={musicPos(pos)} label={i18n.t('web.seekBar')} testId="transport-pos" onSeek={(v) => playback.seek(v)}
+      parse={(s) => parseBarPosInput(s, grid, t, duration)} className={cls} />
+  );
   const scrub = (h: string, barcodeH: number, pitch: number, sine: boolean) => (
     <div className={`tp-scrub relative ${h} border border-control has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus`}>
       {loop && duration > 0 && (
@@ -79,7 +90,8 @@ export function Transport({ playback, duration, wave, offsetMs = 0, ast, compact
         <button type="button" onClick={() => playback.toggle()} aria-label={label} aria-keyshortcuts="Space" title={hint(label, 'web.key.space')}
           className="grid h-7 w-8 shrink-0 place-items-center border border-fg bg-fg text-page" data-testid="play">{playing ? <Pause /> : <Play />}</button>
         <button type="button" className={ib} onClick={() => stepBar(1)} aria-label={fwdLabel} title={fwdLabel}><Forward /></button>
-        <ClockField t={t} duration={duration} playing={playing} label={i18n.t('web.seekTo')} onSeek={(v) => playback.seek(v)} />
+        {posField('py-0.5 text-sm font-bold text-fg')}
+        {clock}
         <div className="tpc-scrub min-w-[4rem] flex-1">{scrub('h-6', 20, 2, false)}</div>
         <span className="shrink-0 whitespace-nowrap text-sm tabular-nums text-muted" data-testid="transport-duration">{formatClock(duration)}</span>
         <button type="button" className={`${ib} tp-loop relative`} aria-pressed={looping} aria-label={i18n.t('web.loop')} title={loopLabel}
@@ -102,9 +114,9 @@ export function Transport({ playback, duration, wave, offsetMs = 0, ast, compact
           <button type="button" className={`${btn} tp-loop`} aria-pressed={looping} aria-label={i18n.t('web.loop')} title={loopLabel}
             onClick={() => playback.setLoop(looping ? null : 'all')} data-testid="loop"><Repeat /></button>
         </div>
-        {pos && <span className="tp-pos whitespace-nowrap text-2xl font-bold leading-none tabular-nums text-fg" aria-hidden data-testid="transport-pos">{musicPos(pos)}</span>}
+        {posField('tp-pos py-0.5 text-2xl font-bold leading-none text-fg')}
         <span className="tp-time flex items-center gap-1 whitespace-nowrap text-sm text-muted">
-          <ClockField t={t} duration={duration} playing={playing} label={i18n.t('web.seekTo')} onSeek={(v) => playback.seek(v)} />
+          {clock}
           <span aria-hidden>/</span>
           <span className="tabular-nums" data-testid="transport-duration">{formatClock(duration)}</span>
         </span>
@@ -121,39 +133,50 @@ export function Transport({ playback, duration, wave, offsetMs = 0, ast, compact
 }
 
 /**
- * Thời gian hiện tại, gõ được như ô thời gian của Editor: nhấp vào, gõ `1:30`, `90.5`, `1:02:03`… rồi Enter (hoặc rời ô) để tua tới đó;
- * Esc huỷ. Không sửa thì ô chạy theo đồng hồ như chữ thường. Gõ sai hoặc vượt độ dài bài: viền báo lỗi, giữ chỗ cũ.
+ * Ô tua gõ được (thời gian hoặc vị trí nhạc): nhấp vào, gõ rồi Enter (hoặc rời ô) để tua; Esc huỷ.
+ * Chưa gõ phím sửa thì ô vẫn chạy theo đồng hồ (kể cả khi đang phát) và rời ô không tua; chỉ khi nội dung đã sửa mới tua.
+ * `parse` trả giây hoặc null (sai: viền báo lỗi, giữ chỗ cũ).
  */
-function ClockField({ t, duration, playing, label, onSeek }: { t: number; duration: number; playing: boolean; label: string; onSeek(v: number): void }) {
-  const [text, setTextState] = useState<string | null>(null); // null = không sửa: hiện đồng hồ
+function SeekField({ shown, parse, onSeek, label, testId, className, minChars = 0 }: { /** Bề rộng tối thiểu (ký tự), vd. độ dài bài để ô không co giãn khi đồng hồ chạy. */ minChars?: number; shown: string; parse(s: string): number | null; onSeek(v: number): void; label: string; testId: string; className: string }) {
+  const [draft, setDraftState] = useState<string | null>(null); // null = chưa sửa: hiện đồng hồ đang chạy
   const [bad, setBad] = useState(false);
-  const cur = useRef<string | null>(null), fresh = useRef(false); // bản mới nhất cho onBlur (blur có thể chạy ngay trong cùng sự kiện, trước khi vẽ lại)
-  const setText = (v: string | null) => { cur.current = v; setTextState(v); };
-  /** Áp chuỗi đang sửa: hợp lệ thì tua và thôi sửa (true); sai thì báo lỗi, vẫn đang sửa (false). */
+  const ref = useRef<HTMLInputElement>(null);
+  // Bản mới nhất cho onBlur (blur có thể chạy ngay trong cùng sự kiện, trước khi vẽ lại); vùng chọn để giữ khi đồng hồ chạy.
+  const cur = useRef<string | null>(null), fresh = useRef(false), sel = useRef<{ a: number; b: number; all: boolean } | null>(null);
+  const setDraft = (v: string | null) => { cur.current = v; setDraftState(v); };
+  const remember = (el: HTMLInputElement) => { const a = el.selectionStart ?? 0, b = el.selectionEnd ?? 0; sel.current = { a, b, all: a === 0 && b === el.value.length }; };
+  // React đặt lại value mỗi khung thì trình duyệt đưa con trỏ về cuối: đặt lại vùng chọn cũ (đang chọn hết thì chọn hết chuỗi mới).
+  useLayoutEffect(() => {
+    const el = ref.current, s = sel.current;
+    if (!el || draft !== null || !s || el.ownerDocument.activeElement !== el) return;
+    const n = el.value.length;
+    if (s.all) el.setSelectionRange(0, n); else el.setSelectionRange(Math.min(s.a, n), Math.min(s.b, n));
+  }, [shown, draft]);
+  /** Áp chuỗi đã sửa: hợp lệ thì tua và thôi sửa (true); sai thì báo lỗi, vẫn đang sửa (false). Chưa sửa: không tua. */
   const commit = (): boolean => {
     const s = cur.current;
     if (s === null) return true;
-    const v = parseTimeInput(s, t);
-    if (v === null || v > duration + 1e-9) { setBad(true); return false; }
-    setText(null); setBad(false); onSeek(v); return true;
+    const v = parse(s);
+    if (v === null) { setBad(true); return false; }
+    setDraft(null); setBad(false); onSeek(v); return true;
   };
-  const cancel = () => { setText(null); setBad(false); };
-  // Ô rộng theo nội dung: số ký tự của độ dài bài (đồng hồ không dài hơn nó) × 1ch (chữ số đều bề rộng = ô chữ số "0"; ":" và "." hẹp hơn),
-  // cộng lề trong px-1 và viền. Không cố định rem, nên bài dài hơn 10 phút hay cỡ chữ khác vẫn không bị cắt (T-128).
-  const chars = Math.max(formatClock(duration).length, formatClock(t).length, text?.length ?? 0);
+  const cancel = () => { setDraft(null); setBad(false); };
+  const chars = Math.max(minChars, shown.length, draft?.length ?? 0);
   return (
-    <input type="text" inputMode="decimal" autoComplete="off" spellCheck={false} aria-label={label} title={label} aria-invalid={bad || undefined} data-testid="transport-time"
-      value={text ?? formatClock(t)}
+    <input ref={ref} type="text" inputMode="decimal" autoComplete="off" spellCheck={false} aria-label={label} title={label} aria-invalid={bad || undefined} data-testid={testId}
+      value={draft ?? shown}
       // Chọn sẵn cả chuỗi để gõ đè ngay; lần nhả chuột đầu sau khi nhấp vào không được bỏ vùng chọn đó.
-      onFocus={(e) => { setText(formatClock(t)); setBad(false); e.target.select(); fresh.current = true; }}
+      onFocus={(e) => { setBad(false); e.target.select(); remember(e.target); fresh.current = true; }}
       onMouseUp={(e) => { if (fresh.current) { e.preventDefault(); fresh.current = false; } }}
-      onChange={(e) => { setText(e.target.value); setBad(false); }}
-      onBlur={() => { if (cur.current !== null && !commit()) cancel(); }} // rời ô với chuỗi sai: bỏ, không tua
+      onSelect={(e) => { if (cur.current === null) remember(e.currentTarget); }}
+      onChange={(e) => { setDraft(e.target.value); setBad(false); }}
+      onBlur={() => { sel.current = null; if (cur.current !== null && !commit()) cancel(); }} // rời ô: chưa sửa thì thôi; chuỗi sai thì bỏ, không tua
       onKeyDown={(e) => {
         if (e.key === 'Enter') { e.preventDefault(); if (commit()) e.currentTarget.blur(); }
         else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancel(); e.currentTarget.blur(); }
       }}
+      // Ô rộng theo nội dung (chữ số đều bề rộng = 1ch) cộng lề trong px-1 và viền: không cắt chữ khi bài dài hay cỡ chữ khác (T-128).
       style={{ width: `calc(${chars}ch + 0.5rem + 2px)` }}
-      className={`shrink-0 border bg-transparent px-1 py-0.5 text-sm tabular-nums outline-none hover:border-control focus:border-focus focus:bg-raised ${bad ? 'border-danger' : 'border-transparent'} ${playing && text === null ? 'text-fg' : 'text-muted'}`} />
+      className={`shrink-0 border bg-transparent px-1 tabular-nums outline-none hover:border-control focus:border-focus focus:bg-raised ${bad ? 'border-danger' : 'border-transparent'} ${className}`} />
   );
 }

@@ -58,6 +58,64 @@ describe('Transport', () => {
     fireEvent.focus(box); fireEvent.change(box, { target: { value: '7' } }); fireEvent.blur(box);
     expect(pb.get().t).toBe(7);
   });
+  // Đồng hồ giả: t chỉ tiến khi test gọi khung hình.
+  const liveClock = () => {
+    let cb: ((now: number) => void) | null = null;
+    const pb = createPlayback({ request: (f) => { cb = f; return 1; }, cancel: () => { cb = null; }, now: () => 0 });
+    return { pb, frame: (ms: number) => act(() => { const f = cb; cb = null; f?.(ms); }) };
+  };
+  it('đang phát mà bấm vào ô thời gian: ô vẫn chạy theo đồng hồ; rời ô khi chưa gõ thì không tua về chỗ cũ', () => {
+    const { pb, frame } = liveClock(); pb.reset(100);
+    wrap(<Transport playback={pb} duration={100} />);
+    const box = screen.getByTestId('transport-time') as HTMLInputElement;
+    act(() => pb.toggle()); frame(2000);
+    expect(pb.get().t).toBe(2);
+    act(() => box.focus()); fireEvent.focus(box);
+    frame(5000);
+    expect(pb.get().t).toBe(5); expect(box.value).toBe('0:05.000');
+    fireEvent.keyDown(box, { key: 'Enter' }); // Enter khi chưa sửa: không tua
+    expect(pb.get().t).toBe(5);
+    act(() => box.focus()); fireEvent.focus(box); frame(7000);
+    act(() => box.blur()); fireEvent.blur(box);
+    expect(pb.get().t).toBe(7); expect(pb.get().playing).toBe(true);
+    // Đã gõ thì mới tua (blur theo quy ước của ô thời gian).
+    fireEvent.focus(box); fireEvent.change(box, { target: { value: '1:00' } }); frame(9000);
+    expect(box.value).toBe('1:00'); fireEvent.blur(box);
+    expect(pb.get().t).toBe(60);
+  });
+  it('ô vị trí nhạc: gõ ô.phách.phần tư phách hoặc +=/-= rồi Enter để tua theo nhịp; sai thì viền lỗi; Esc huỷ; đang phát vẫn chạy khi chưa gõ', () => {
+    const { pb, frame } = liveClock(); pb.reset(60);
+    // 120 BPM 4/4 (ô = 2 s) tới ô 5 (8 s), rồi 3/4 (ô = 1,5 s).
+    const ast = synthAst({ duration: 60, tempoMap: [{ tick: 0, timeSeconds: 0, bpm: 120, timeSigNumerator: 4, timeSigDenominator: 4 }, { tick: 15360, timeSeconds: 8, bpm: 120, timeSigNumerator: 3, timeSigDenominator: 4 }] as never });
+    wrap(<Transport playback={pb} duration={60} ast={ast} />);
+    const box = screen.getByTestId('transport-pos') as HTMLInputElement;
+    expect(box).toHaveAccessibleName(/bar\.beat\.quarter|ô\.phách\.phần tư phách/);
+    expect(box.value).toBe('001.1.1');
+    fireEvent.focus(box); fireEvent.change(box, { target: { value: '2.3' } }); fireEvent.keyDown(box, { key: 'Enter' });
+    expect(pb.get().t).toBe(3); expect(box.value).toBe('002.3.1');
+    fireEvent.focus(box); fireEvent.change(box, { target: { value: '+=3' } }); fireEvent.keyDown(box, { key: 'Enter' });
+    expect(pb.get().t).toBeCloseTo(9); // ô 2 + 1 s → ô 5 (3/4, bắt đầu 8 s) + 1 s
+    fireEvent.focus(box); fireEvent.change(box, { target: { value: '-=0.1.2' } }); fireEvent.keyDown(box, { key: 'Enter' });
+    expect(pb.get().t).toBeCloseTo(8.25); // lùi 1 phách (0,5 s) + 2 phần tư phách (0,25 s)
+    fireEvent.focus(box); fireEvent.change(box, { target: { value: '5.4' } }); fireEvent.keyDown(box, { key: 'Enter' });
+    expect(box).toHaveAttribute('aria-invalid', 'true'); expect(pb.get().t).toBeCloseTo(8.25);
+    fireEvent.change(box, { target: { value: '999' } }); fireEvent.keyDown(box, { key: 'Enter' });
+    expect(pb.get().t).toBe(60); // kẹp ở cuối bài
+    fireEvent.focus(box); fireEvent.change(box, { target: { value: '3' } }); fireEvent.keyDown(box, { key: 'Escape' });
+    expect(pb.get().t).toBe(60);
+    act(() => pb.seek(0)); act(() => pb.toggle()); frame(0);
+    act(() => box.focus()); fireEvent.focus(box); frame(2500);
+    expect(box.value).toBe('002.2.1'); // vẫn chạy (2,5 s = ô 2 phách 2)
+    act(() => box.blur()); fireEvent.blur(box);
+    expect(pb.get().t).toBe(2.5);
+  });
+  it('thanh phát gọn ở Editor cũng có ô vị trí nhạc gõ được', () => {
+    const pb = createPlayback({ request: () => 1, cancel: () => {}, now: () => 0 }); pb.reset(20);
+    wrap(<Transport playback={pb} duration={20} ast={synthAst({ duration: 20 })} compact />);
+    const box = screen.getByTestId('transport-pos') as HTMLInputElement;
+    fireEvent.focus(box); fireEvent.change(box, { target: { value: '4' } }); fireEvent.blur(box);
+    expect(pb.get().t).toBe(6);
+  });
   // T-128: jsdom không dàn trang nên chỉ kiểm cấu trúc (luật CSS kiểm ở lib/useStageWidth.test.ts); đo thật (không chữ số nào tràn khung ở 260–700 px) cần kiểm tay trên trình duyệt.
   it('thời gian rộng theo nội dung, không xuống dòng; thanh tua 56 px phủ kín bằng ô trượt (Datamatics, UI-DIRECTION 8.7)', () => {
     const pb = createPlayback({ request: () => 1, cancel: () => {}, now: () => 0 }); pb.reset(754.5);
