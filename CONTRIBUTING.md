@@ -1,39 +1,45 @@
-# Đóng góp cho DAW Visualizer
+**English** | [Tiếng Việt](https://github.com/dawviz/dawviz/blob/main/CONTRIBUTING.vi.md)
 
-Cảm ơn bạn đã quan tâm! Toàn bộ mã và tài liệu của dự án là **công khai**. Bạn có thể đóng góp theo nhiều cách, không nhất thiết phải viết mã.
+# Contributing to DAW Visualizer
 
-| Bạn muốn… | Làm gì |
-|---|---|
-| Sửa lỗi chính tả, làm rõ tài liệu | Sửa tệp `.md` trong [`docs/`](docs/README.md) (nút "Chỉnh sửa trang này" trên trang web tài liệu mở đúng tệp), mở pull request |
-| Dịch giao diện sang ngôn ngữ mới | Làm theo [docs/I18N.md](docs/I18N.md): thêm `locales/<mã>.json` và một dòng trong `locales/index.json`; chạy `npm run i18n:check` |
-| Báo lỗi đọc tệp dự án | Mở issue kèm **định dạng, phiên bản DAW** và, nếu được phép công khai, một tệp mẫu nhỏ; mô tả kết quả mong đợi (ví dụ BPM, số nốt) |
-| Cung cấp mẫu để kiểm chứng mục `[VERIFY]` | **Chương trình tệp mẫu** (BRD D-45): mở issue "Gửi tệp mẫu", ghi DAW và phiên bản, xác nhận bạn có quyền chia sẻ và có cho phép công khai hay không. Danh sách đang cần: OI-01, OI-05, OI-12, OI-14, SOI-18, SOI-19 trong [PROGRESS.md](PROGRESS.md) |
-| Đóng góp preset, hiệu ứng, tài nguyên | Xem [docs/COMMUNITY-CONTENT.md](docs/COMMUNITY-CONTENT.md); được duyệt bởi kiểm duyệt viên cộng đồng ([docs/design/EXPRESSIONS.md](docs/design/EXPRESSIONS.md) §6.4) |
-| Trở thành kiểm duyệt viên | Sau ít nhất 3 đóng góp được merge, nhờ một reviewer hoặc maintainer đề cử (BRD D-43) |
-| Sửa/thêm tính năng | Đọc [AI_CONTEXT.md](AI_CONTEXT.md) → [ARCHITECTURE.md](ARCHITECTURE.md) → đúng mảnh tài liệu liên quan, rồi mở issue/PR |
+Thanks for your interest! All code and docs in this project are **public**, and you don't have to write code to help.
 
-## Thiết lập
+| You want to… | What to do |
+| :--- | :--- |
+| Fix a typo or clarify a doc | Edit the `.md` file in [`docs/`](docs/README.md) (the "Edit this page" button on the docs site opens the right file) and open a pull request |
+| Translate the app into a new language | Follow [docs/I18N.md](docs/I18N.md): add `locales/<code>.json` and one line in `locales/index.json`, then run `npm run i18n:check` |
+| Report a project file that opens wrong | [Open an issue](https://github.com/dawviz/dawviz/issues/new/choose) with the **format and DAW version** and, if you may share it publicly, a small sample file; say what you expected (for example the BPM or the number of notes) |
+| Send a sample project | Use the [sample file form](https://github.com/dawviz/dawviz/issues/new?template=sample-file.yml): name the DAW and version, confirm you have the right to share the file and say whether it may be public. Most wanted: Logic Pro, Pro Tools, Cubase and FL Studio projects, Ableton or Bitwig projects in odd time signatures, and projects with volume/pan automation |
+| Share a preset, effect or asset | See [docs/COMMUNITY-CONTENT.md](docs/COMMUNITY-CONTENT.md) and the [dawviz-community](https://github.com/dawviz/dawviz-community) repo; community moderators review every submission |
+| Become a moderator | After at least 3 merged contributions, ask a reviewer or maintainer to nominate you ([nomination form](https://github.com/dawviz/dawviz/issues/new?template=nominate-moderator.yml)) |
+| Fix a bug or add a feature | Read [AI_CONTEXT.md](AI_CONTEXT.md), then [ARCHITECTURE.md](ARCHITECTURE.md) and the doc section for the area you touch; then [open an issue](https://github.com/dawviz/dawviz/issues/new/choose) or a pull request |
+
+Questions and ideas are welcome in [Discussions](https://github.com/dawviz/dawviz/discussions).
+
+## Setup
 
 ```bash
 npm install            # Node >= 22.18
-npm test               # parser + Render Core + logic ứng dụng
-npm run i18n:check
-npm run docs:sync      # sinh lại SKELETON, mục lục, kiểm liên kết
-npm run docs:site      # dựng trang web tài liệu vào dist-docs/
+npm run dev            # start the web app (Vite) and open the printed URL
+npm test               # parsers, Render Core and app logic (no browser needed)
+npm run test:components  # React component tests (Vitest)
+npm run i18n:check     # check the language files
+npm run docs:sync      # regenerate SKELETON and indexes, check links
+npm run docs:site      # build the docs website into dist-docs/
 ```
 
-## Quy tắc cho pull request
+## Pull request rules
 
-1. **Mã và tài liệu đổi cùng nhau.** Đổi hành vi → cập nhật tài liệu gốc trong `docs/` (không sửa `docs/split/**`, `SKELETON.md` hay khối mục lục trong `AI_CONTEXT.md` bằng tay) → chạy `npm run docs:sync`. CI chạy `npm run docs:check` và sẽ báo nếu bạn quên hoặc có liên kết hỏng.
-2. **Có test.** Hàm thuần: `node --test`; giao diện: Vitest. Nếu không chạy được, nói rõ trong PR.
-3. **Không đoán điều chưa kiểm.** Giữ nhãn `[VERIFY]`/`[PROVISIONAL]` cho đến khi có dữ liệu thật; giới hạn đã chốt nằm ở [ARCHITECTURE.md](ARCHITECTURE.md) mục 6 và [PROGRESS.md](PROGRESS.md) mục 2.
-4. **Mọi chuỗi giao diện qua i18n**; lỗi/cảnh báo của thư viện dịch theo mã.
-5. **Không thêm phụ thuộc** vào `packages/*` (parser và i18n không phụ thuộc thư viện ngoài).
-6. **Đừng đưa dữ liệu riêng tư vào repo**: khoá, đường dẫn máy cá nhân, tệp dự án nhạc không được phép công khai. Tệp mẫu chỉ thêm vào `test/fixtures` khi bạn có quyền công khai và ghi rõ nguồn trong PR.
-7. Tài liệu viết tiếng Việt (có thể kèm bản tiếng Anh cho phần dành cho người đóng góp); mã, tên biến, mã lỗi bằng tiếng Anh.
+1. **Code and docs change together.** When behaviour changes, update the source doc in `docs/` (never edit `docs/split/**`, `SKELETON.md` or the index block in `AI_CONTEXT.md` by hand), then run `npm run docs:sync`. If people see the change in the app (a button, a field, a shortcut), update the user guide in [`docs/manual/`](docs/manual/README.md) **in both languages**. CI runs `npm run docs:check` and tells you if you forgot something or broke a link.
+2. **Add tests.** Pure functions: `node --test`; UI: Vitest. If you couldn't run something, say so in the PR.
+3. **Don't guess what hasn't been checked.** Keep the `[VERIFY]` and `[PROVISIONAL]` labels until there is real data; agreed limits are in [ARCHITECTURE.md](ARCHITECTURE.md) section 6 and [PROGRESS.md](PROGRESS.md) section 2.
+4. **Every UI string goes through i18n**; library errors and warnings are translated by their code.
+5. **No new dependencies** in `packages/*` (the parsers and i18n have no outside dependencies).
+6. **Keep private data out of the repo**: keys, paths on your own machine, music project files you may not publish. Add sample files to `test/fixtures` only when you have the right to make them public, and name the source in the PR.
+7. **Languages.** Code, identifiers and error codes are in English. The user guide and the contributor files (README, CONTRIBUTING) come in English and Vietnamese. Product and design docs (`docs/product`, `docs/design`, `PROGRESS.md`…) are written in Vietnamese; you may open issues and PRs in English.
 
-## Giấy phép
+## Licence
 
-Dự án dùng **Apache License 2.0** (tệp [LICENSE](LICENSE)) cho mã, tài liệu và bản dịch. Khi gửi pull request, bạn đồng ý đóng góp của mình được cấp phép theo cùng giấy phép (Điều 5 của Apache-2.0; không cần ký CLA).
+The project uses the **Apache License 2.0** ([LICENSE](LICENSE)) for code, docs and translations. By sending a pull request you agree that your contribution is licensed the same way (section 5 of Apache-2.0; no CLA to sign).
 
-**DCO (Developer Certificate of Origin, BRD D-42):** mọi commit phải có dòng `Signed-off-by: Tên <email>`, thêm tự động bằng `git commit -s`. Dòng này xác nhận bạn có quyền gửi đóng góp theo [DCO 1.1](https://developercertificate.org/). CI (workflow `DCO`) từ chối PR có commit thiếu dòng này; sửa nhanh bằng `git rebase --signoff <base>`. Cách dự án chống spam: [docs/COMMUNITY-MODERATION.md](docs/COMMUNITY-MODERATION.md). Preset và tài nguyên mang giấy phép SPDX riêng ghi trong tệp. Tệp mẫu trong `test/fixtures` có nguồn riêng, xem [test/fixtures/README.md](test/fixtures/README.md).
+**DCO (Developer Certificate of Origin):** every commit needs a `Signed-off-by: Name <email>` line, added automatically by `git commit -s`. It confirms you have the right to submit the work under [DCO 1.1](https://developercertificate.org/). CI (the `DCO` workflow) rejects a PR with a commit missing this line; fix it quickly with `git rebase --signoff <base>`. How the project handles spam: [docs/COMMUNITY-MODERATION.md](docs/COMMUNITY-MODERATION.md). Presets and assets carry their own SPDX licence in the file. Sample files in `test/fixtures` have their own sources, see [test/fixtures/README.md](test/fixtures/README.md).

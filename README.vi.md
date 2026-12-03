@@ -1,4 +1,4 @@
-[English](README.md) | **Tiếng Việt**
+[English](https://github.com/dawviz/dawviz/blob/main/README.md) | **Tiếng Việt**
 
 <div align="center">
   <picture>
@@ -115,7 +115,7 @@ Phần lớn không cần viết mã:
 - **Dịch** app sang ngôn ngữ của bạn: [docs/I18N.md](docs/I18N.md).
 - **Ý tưởng và lỗi:** [Discussions](https://github.com/dawviz/dawviz/discussions) và [Issues](https://github.com/dawviz/dawviz/issues).
 
-Xem [CONTRIBUTING.md](CONTRIBUTING.md). Commit cần ký DCO (`git commit -s`).
+Xem [CONTRIBUTING.vi.md](CONTRIBUTING.vi.md). Commit cần ký DCO (`git commit -s`).
 
 ## Dành cho lập trình viên
 
