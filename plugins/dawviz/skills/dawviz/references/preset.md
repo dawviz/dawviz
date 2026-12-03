@@ -74,7 +74,7 @@ The preset is the whole video design. The app reads it with a forgiving checker:
 "visibility": { "ranges": [ { "from": 8, "to": 40 }, { "from": 60, "to": null } ], "fadeIn": 0.5, "fadeOut": 0.5 }
 ```
 
-- Seconds; `to: null` = until the end. Leave `visibility` out to show the layer for the whole song. Up to 32 ranges; `to` must be after `from`.
+- Seconds; `to: null` = until the end. Leave `visibility` out to show the layer for the whole song (inside a comp: from the comp's second 0 to the end). Up to 32 ranges; `to` must be after `from`.
 - `fadeIn`/`fadeOut` (0–30 s) apply at the edges of every range. These are the bars and fade handles on the Timeline.
 
 ## Colours
@@ -131,7 +131,7 @@ A precomp is a list of layers stored once in `comps` and placed on the timeline 
 
 - The COMP layer is always the size of the canvas (`layout.width/height` = canvas). Move, rotate, fade, `scale` (keyframes), `motion` and `visibility` on it apply to everything inside.
 - Inside the comp, times count from the comp's `start` (seconds on the parent timeline), multiplied by `speed` (0.1–10). Musical keyframes, notes and chords still follow the song.
-- Give each layer inside a comp its own `visibility` (`{ "ranges": [{ "from": 0, "to": null }] }` for "the whole comp"): a `TEXT` `animator` `start` and a `motion.enter` count from the start of the layer's own range, and a layer with no range counts from the start of the song, so its animation has already finished when the comp appears.
+- A layer inside a comp with no `visibility` of its own lives from second 0 of the comp to the end, so its `motion.enter`, reveal and text `animator` play when the comp starts. You do not need `"visibility": { "ranges": [ { "from": 0, "to": null } ] }` on every inner layer; add `visibility` only to show a layer for part of the comp.
 - Comps can contain COMP layers (up to 4 levels, no loops). One comp may be placed by several COMP layers.
 - Limits: 32 comps, 64 layers per list, 512 layers once everything is expanded.
 - Good uses: an intro card group, one look per section of the song (one precomp per section, each with its own range).

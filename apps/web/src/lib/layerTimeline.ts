@@ -1,7 +1,7 @@
 // Timeline lớp (tầng 1, D-69, T-112): mỗi lớp (widget) là một hàng, mỗi khoảng hiển thị là một thanh. Phép thuần trên danh sách widget của khung
 // nhìn đang mở (lib/compLens.ts): dời thanh (keyframe đi theo, như After Effects), cắt mép (keyframe đứng yên), tách lớp tại vạch phát (Ctrl+K: thành
 // hai lớp, mỗi lớp giữ keyframe riêng), gom các lớp đang chọn thành precomp. Không DOM; test ở layerTimeline.test.ts.
-import { COMP_SEP, DEFAULT_ANCHOR, MAX_FADE, MAX_PHASES, MAX_PHASE_NAME, MAX_RANGES, apply, compOf, compTimeMap, deltaMatrix, invertTime, isKeyAnim, mapWidgetTime, newWidgetId, normalizeAngle, shiftWidgetTime, widgetMatrix, widgetNameKey, type CompSpec, type Phase, type SceneDocument, type TimeMap, type TimeRange, type TempoPoint, type WidgetSpec, type WidgetVisibility } from '@dawviz/render-core';
+import { COMP_SEP, DEFAULT_ANCHOR, isCompLocalSpan, withCompSpan, MAX_FADE, MAX_PHASES, MAX_PHASE_NAME, MAX_RANGES, apply, compOf, compTimeMap, deltaMatrix, invertTime, isKeyAnim, mapWidgetTime, newWidgetId, normalizeAngle, shiftWidgetTime, widgetMatrix, widgetNameKey, type CompSpec, type Phase, type SceneDocument, type TimeMap, type TimeRange, type TempoPoint, type WidgetSpec, type WidgetVisibility } from '@dawviz/render-core';
 import { layerOrder } from './commands.ts';
 import { keySecs } from './timeline.ts';
 
@@ -224,7 +224,7 @@ export function uncompose(scene: SceneDocument, layerId: string, duration: numbe
   const inner = new Set(spec.widgets.map((w) => w.id));
   const range = L.visibility?.ranges;
   const kids = spec.widgets.map((w0): WidgetSpec => {
-    const w = mapWidgetTime(w0, m);
+    const w = mapWidgetTime(withCompSpan(w0), m); // lớp không có khoảng riêng sống từ giây 0 của comp (D-69): ra ngoài phải giữ đúng mốc đó
     const l = w.layout, rot = normalizeAngle(l.rotation);
     const [px, py] = apply(D, l.x + l.anchor.x * l.width, l.y + l.anchor.y * l.height);
     const rotD = Math.atan2(D[1], D[0]) * 180 / Math.PI;
@@ -234,6 +234,7 @@ export function uncompose(scene: SceneDocument, layerId: string, duration: numbe
     else if (L.parent) out.parent = L.parent; else delete out.parent;
     if (w.name && names.has(widgetNameKey(w.name))) delete out.name; else if (w.name) names.add(widgetNameKey(w.name));
     if (range) { const v = w.visibility ?? ALWAYS; out.visibility = { ...v, ranges: intersect(v.ranges, range, duration) }; }
+    if (!w0.visibility && isCompLocalSpan(out.visibility)) delete out.visibility; // comp bắt đầu ở 0, suốt bài: như cũ, không thêm khoảng
     return out;
   });
   // thứ tự lớp: các lớp con thế chỗ lớp COMP (trên cùng của comp ở trên), rồi đánh lại zIndex cho cả danh sách

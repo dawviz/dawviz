@@ -5,7 +5,7 @@
 //
 // Khoá mốc ↺ trong Doc thật: widget ở gốc dùng id; widget trong comp dùng `<id comp>/<id widget>` (COMP_SEP). Trong khung nhìn của comp X, khoá của X
 // không tiền tố; khoá của comp khác giữ nguyên dạng có tiền tố (lệnh gom precomp ghi khoá cho comp mới theo dạng này); khoá gốc bị ẩn.
-import { COMP_SEP, MAX_COMP_DEPTH, compOf, compTimeMap, compView, resolveCompPath, setCompView, type CompPath, type SceneDocument, type WidgetSpec } from '@dawviz/render-core';
+import { COMP_SEP, MAX_COMP_DEPTH, compOf, compTimeMap, compView, resolveCompPath, setCompView, withCompSpan, type CompPath, type SceneDocument, type WidgetSpec } from '@dawviz/render-core';
 import type { Cmd, Doc } from './commands.ts';
 
 type Refs<V> = Record<string, V>;
@@ -66,10 +66,11 @@ export function liftCmd(cmd: Cmd | null, path: CompPath): Cmd | null {
 export function pianoPathAt(scene: SceneDocument, t: number): string[] {
   const has = (ws: readonly WidgetSpec[]) => ws.some((w) => w.type === 'PIANO_ROLL');
   if (has(scene.widgets)) return [];
-  const on = (w: WidgetSpec, at: number) => w.visible && (!w.visibility || w.visibility.ranges.some((r) => at >= r.from && (r.to === null || at < r.to)));
+  // lớp trong comp không có khoảng riêng sống từ giây 0 của comp (withCompSpan); ở gốc vắng khoảng = suốt bài
+  const on = (w: WidgetSpec, at: number, depth: number) => { const v = depth > 1 ? withCompSpan(w).visibility : w.visibility; return w.visible && (!v || v.ranges.some((r) => at >= r.from && (r.to === null || at < r.to))); };
   const walk = (ws: readonly WidgetSpec[], at: number, depth: number, seen: readonly string[]): string[] | null => {
     if (depth > MAX_COMP_DEPTH) return null;
-    const layers = ws.map((w, i) => ({ w, i })).filter(({ w }) => compOf(w) && on(w, at)).sort((a, b) => b.w.zIndex - a.w.zIndex || b.i - a.i);
+    const layers = ws.map((w, i) => ({ w, i })).filter(({ w }) => compOf(w) && on(w, at, depth)).sort((a, b) => b.w.zIndex - a.w.zIndex || b.i - a.i);
     for (const { w } of layers) {
       const c = compOf(w)!, spec = scene.comps?.[c.comp]; if (!spec || seen.includes(c.comp)) continue;
       const m = compTimeMap(c), inner = (at - m.b) / m.a;

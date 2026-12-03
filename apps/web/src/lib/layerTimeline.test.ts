@@ -171,6 +171,14 @@ test('uncompose: lớp trong precomp ra lại đúng chỗ (vị trí, góc củ
   assert.equal(uncompose({ ...s0, widgets: s0.widgets.map((w) => (w.id === 'L' ? { ...w, animate: { opacity: op(1) } } : w)) }, 'L', 60)!.lost, true);
 });
 
+test('uncompose: lớp trong comp không có khoảng riêng ra ngoài vẫn bắt đầu ở điểm bắt đầu của comp; comp từ 0 suốt bài thì không thêm khoảng', () => {
+  const mk = (start: number, visibility?: ReturnType<typeof vis>): SceneDocument => sc([{ ...text('L'), type: 'COMP', properties: { comp: 'k', start }, ...(visibility ? { visibility } : {}),
+    layout: { x: 0, y: 0, width: 1920, height: 1080, rotation: 0, anchor: { x: 0.5, y: 0.5 } } }], { k: { name: 'K', widgets: [text('a')] } });
+  assert.deepEqual(uncompose(mk(30), 'L', 60)!.widgets[0].visibility, vis(30, null), 'không có khoảng: từ giây 30 (giây 0 của comp), như khi còn trong comp');
+  assert.deepEqual(uncompose(mk(30, vis(25, 40)), 'L', 60)!.widgets[0].visibility!.ranges, [{ from: 30, to: 40 }]);
+  assert.equal(uncompose(mk(0), 'L', 60)!.widgets[0].visibility, undefined, 'comp từ 0: như cũ, suốt bài');
+});
+
 test('pianoPathAt: Piano Roll ở gốc → []; không có thì precomp trên cùng đang hiện ở vạch phát có Piano Roll (đi sâu theo thời gian của comp)', async () => {
   const { pianoPathAt } = await import('./compLens.ts');
   const roll: WidgetSpec = { ...text('p'), type: 'PIANO_ROLL', properties: {} };
@@ -180,6 +188,11 @@ test('pianoPathAt: Piano Roll ở gốc → []; không có thì precomp trên c�
   assert.deepEqual(pianoPathAt(s1, 2), ['A']);
   assert.deepEqual(pianoPathAt(s1, 6), ['B', 'N'], 'B ở trên; giây 1 của B nằm trong N');
   assert.deepEqual(pianoPathAt(s1, 12), [], 'B không còn Piano Roll ở giây 7 của nó, A đã hết');
+  // lớp COMP lồng không có khoảng riêng: sống từ giây 0 của comp cha (trước đó chưa hiện)
+  const N2: WidgetSpec = { ...text('N'), type: 'COMP', properties: { comp: 'n', start: -2 } };
+  const s2 = sc([L('B', 'b', 0, 20, 5)], { b: { name: 'B', widgets: [N2] }, n: { name: 'N', widgets: [roll] } });
+  assert.deepEqual(pianoPathAt(s2, 3), [], 'giây −2 của B: lớp N chưa hiện');
+  assert.deepEqual(pianoPathAt(s2, 6), ['B', 'N']);
 });
 
 test('markersToPhases (T-52): marker thành phase cùng tên, sắp theo thời gian, bỏ trùng mốc/tên rỗng, kẹp trong bài, tối đa MAX_PHASES', () => {

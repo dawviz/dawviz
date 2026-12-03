@@ -539,7 +539,7 @@
   },
   "SRS.md": {
    "title": "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)",
-   "sha1": "b5163810cb",
+   "sha1": "48f5f312d5",
    "chunks": [
     {
      "n": 0,
@@ -2209,12 +2209,13 @@
       "3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40)",
       "REQ-GRAPHICS-14: Khoảng hiển thị theo thời gian và theo track"
      ],
-     "chars": 1953,
+     "chars": 2175,
      "lines": [
       940,
       946
      ],
      "ids": [
+      "D-69",
       "P-04",
       "P-09",
       "P-10",
@@ -9515,6 +9516,7 @@
   ],
   "D-69": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
+   "SRS/req-graphics-14-khoang-hien-thi-theo-thoi-gian-v.md",
    "SRS/7-dieu-kien-nghiem-thu-va-ban-giao.md",
    "TDD/5-danh-sach-kiem-thu-cong-cho-at-18-chrome.md",
    "REFERENCE-VIDEOS/quyet-dinh-chuoi-canh-va-chia-se-preset-d-66.md",

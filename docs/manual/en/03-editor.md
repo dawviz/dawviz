@@ -258,6 +258,7 @@ A precomp groups several layers into one layer, like a precomp in After Effects.
 - **Open it:** double-click the precomp's bar, press the › button on its row, or press **Open precomp** in the right-hand panel. The frame shows only what is inside; the time when the precomp is not shown is dimmed in the Timeline. Press Esc (with nothing selected) or click **Main timeline** in the title bar to come back out.
 - **Inside a precomp** you work as on the main timeline: add, drag, keyframe, split, and even precompose again. Precomps nest up to 4 levels deep.
 - **A precomp layer** has position, rotation, scale, opacity, motion, display ranges and keyframes like any layer, and everything inside follows. It is always the size of the frame: to make it bigger or smaller use **Scale** on the keyframe level.
+- **Layers inside a precomp** that have no display range of their own start together with the precomp (second 0 of the precomp) and stay to the end, so enter effects and text effects play when the precomp appears. On the precomp's Timeline, such a layer's bar starts where the precomp starts.
 - **Moving the precomp's bar** moves everything inside. Trimming it only trims when it is shown.
 - **Rename** a precomp layer like any layer: double-click its name.
 - **Duplicating** a precomp layer (Ctrl+D) makes an **independent** copy: the app copies the whole precomp (and any precomps inside it) and names it anew ("Precomp 1" → "Precomp 2"). Changing one does not change the other. A project holds at most 32 precomps; past that the app says so and does not copy.

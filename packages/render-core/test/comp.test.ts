@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   COMP_SEP, MAX_COMP_DEPTH, MAX_COMPS, cloneCompTree, SCENE_SCHEMA_VERSION, canPlaceComp, compDepth, compPathOffset, compView, flatCount, flattenScene, layoutFrame, resolveCompPath, sanitizeScene,
-  setCompView, shiftWidgetTime, unshiftWidgetTime, validCompPath, mapWidgetTime, unmapWidgetTime, type SceneDocument, type WidgetSpec,
+  setCompView, shiftWidgetTime, withCompSpan, unshiftWidgetTime, validCompPath, mapWidgetTime, unmapWidgetTime, type SceneDocument, type WidgetSpec,
 } from '../src/index.ts';
 import { synthAst, derivedOf } from './helpers.ts';
 
@@ -170,4 +170,49 @@ test('cloneCompTree (T-122): bản sao độc lập, id/tên mới, comp lồng 
   const many: Record<string, { name: string; widgets: WidgetSpec[] }> = {};
   for (let i = 0; i < MAX_COMPS; i++) many[`c${i}`] = { name: `C${i}`, widgets: [] };
   assert.equal(cloneCompTree(base([], many), 'c0'), null);
+});
+
+test('lớp trong precomp không có khoảng hiển thị riêng sống từ giây 0 của comp: hiệu ứng vào, text animator tính từ lúc comp bắt đầu, như có visibility {from: 0}', () => {
+  const animated = sanitizeScene({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [{ id: 'x', type: 'TEXT', properties: { text: 'Hello world',
+    animator: { enabled: true, effect: 'typewriter', unit: 'char', order: 'forward', direction: 'in', start: 0.5, duration: 0, stagger: 0.1, ease: 'linear' } } }] }).scene.widgets[0].properties;
+  const kids = (explicit: boolean): WidgetSpec[] => [
+    text('t', { properties: animated, ...(explicit ? { visibility: { ranges: [{ from: 0, to: null }], fadeIn: 0, fadeOut: 0 } } : {}) }),
+    text('m', { zIndex: 2, motion: { enter: { effect: 'fade', sec: 1, ease: 'linear' }, exit: null, loop: null }, ...(explicit ? { visibility: { ranges: [{ from: 0, to: null }], fadeIn: 0, fadeOut: 0 } } : {}) }),
+  ];
+  const START = 30, vis = { ranges: [{ from: START, to: 40 }], fadeIn: 0, fadeOut: 0 };
+  const implicit = base([compLayer('L', 'k', START, { visibility: vis })], { k: { name: 'K', widgets: kids(false) } });
+  const explicit = base([compLayer('L', 'k', START, { visibility: vis })], { k: { name: 'K', widgets: kids(true) } });
+  const f = flattenScene(implicit);
+  assert.deepEqual(f.widgets.find((w) => w.id === 'L/t')!.visibility, { ranges: [{ from: START, to: null }], fadeIn: 0, fadeOut: 0 });
+  const frame = (s: SceneDocument, t: number) => layoutFrame(s, derivedOf(ast), ast, t).map((o) => ({ id: o.widget.id, fx: o.fx, prims: JSON.stringify(o.prims) }));
+  for (const t of [START + 0.2, START + 0.55, START + 0.8, START + 3]) assert.deepEqual(frame(implicit, t), frame(explicit, t), `giống hệt preset có visibility {from: 0} tại ${t}`);
+  // hiệu ứng vào đang chạy ngay sau khi comp hiện (lỗi cũ: đã chạy xong từ giây 1 của bài)
+  const m = (t: number) => frame(implicit, t).find((o) => o.id === 'L/m')!;
+  assert.ok(m(START + 0.5).fx && m(START + 0.5).fx!.alpha > 0 && m(START + 0.5).fx!.alpha < 1, 'enter đang chạy giữa chừng');
+  assert.equal(m(START + 2).fx, undefined, 'enter xong: trung tính');
+  // text animator: chữ gõ dần sau khi comp hiện, chưa gõ xong ở giây 0,8 của comp
+  const tp = (t: number) => frame(implicit, t).find((o) => o.id === 'L/t')!.prims;
+  assert.notEqual(tp(START + 0.8), tp(START + 3), 'typewriter chưa xong ngay sau khi comp hiện');
+  // lồng nhau: lớp COMP con không có khoảng cũng bắt đầu ở giây 0 của comp cha, con của nó từ giây 0 của comp con
+  const nested = flattenScene(base([compLayer('L', 'k', START)], { k: { name: 'K', widgets: [compLayer('N', 'j', 2)] }, j: { name: 'J', widgets: [text('z')] } }));
+  const byId = new Map(nested.widgets.map((w) => [w.id, w]));
+  assert.deepEqual(byId.get('L/N')!.visibility!.ranges, [{ from: START, to: null }]);
+  assert.deepEqual(byId.get('L/N/z')!.visibility!.ranges, [{ from: START + 2, to: null }]);
+  // timeline gốc: vắng visibility vẫn là suốt bài
+  assert.equal(flattenScene(base([text('root')], { k: { name: 'K', widgets: [] } })).widgets[0].visibility, undefined);
+  const own = kids(true)[0]; assert.equal(withCompSpan(own), own, 'đã có khoảng riêng: giữ nguyên');
+});
+
+test('compView/setCompView: lớp không có khoảng riêng hiện từ điểm bắt đầu của comp trong Editor; ghi lại không thêm visibility nếu khoảng chưa bị sửa', () => {
+  const sc = base([compLayer('L', 'k', 30)], { k: { name: 'K', widgets: [text('a'), text('b')] } });
+  const v = compView(sc, ['L']);
+  assert.deepEqual(v.widgets[0].visibility, { ranges: [{ from: 30, to: null }], fadeIn: 0, fadeOut: 0 });
+  assert.equal(setCompView(sc, ['L'], v).comps!.k, sc.comps!.k, 'không sửa: comp giữ nguyên');
+  const moved = { ...v.widgets[0], layout: { ...v.widgets[0].layout, x: 7 } };
+  const back = setCompView(sc, ['L'], { ...v, widgets: [moved, v.widgets[1]] });
+  assert.equal(back.comps!.k.widgets[0].visibility, undefined, 'chỉ dời vị trí: không thêm khoảng');
+  assert.equal(back.comps!.k.widgets[0].layout.x, 7);
+  assert.equal(back.comps!.k.widgets[1], sc.comps!.k.widgets[1]);
+  const trimmed = setCompView(sc, ['L'], { ...v, widgets: [shiftWidgetTime(v.widgets[0], 2), v.widgets[1]] });
+  assert.deepEqual(trimmed.comps!.k.widgets[0].visibility!.ranges, [{ from: 2, to: null }], 'kéo thanh 2 s: khoảng theo thời gian của comp');
 });

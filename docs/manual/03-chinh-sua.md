@@ -256,6 +256,7 @@ Precomp gom nhiều lớp thành một lớp, như precomp của After Effects. 
 - **Mở:** nhấp đúp vào thanh precomp, bấm nút › ở dòng của nó, hoặc bấm **Mở precomp** ở bảng bên phải. Khung video chỉ hiện nội dung của precomp; phần thời gian precomp không hiện bị làm mờ trên Timeline. Bấm Esc (khi không chọn gì) hoặc bấm **Timeline chính** ở thanh tiêu đề để quay ra.
 - **Bên trong precomp** bạn làm mọi việc như ở timeline chính: thêm, kéo, keyframe, tách lớp, thậm chí gom tiếp thành precomp con. Precomp lồng nhau được tối đa 4 cấp.
 - **Lớp precomp** có vị trí, xoay, tỉ lệ, độ đục, chuyển động, khoảng hiển thị và keyframe như mọi lớp; mọi thứ bên trong làm theo. Lớp precomp luôn đúng cỡ khung: muốn phóng to hay thu nhỏ thì dùng **Tỉ lệ** ở tầng keyframe.
+- **Lớp bên trong precomp** chưa đặt khoảng hiển thị riêng thì bắt đầu cùng lúc với precomp (giây 0 của precomp) và hiện tới hết, nên hiệu ứng vào, hiệu ứng chữ chạy đúng lúc precomp hiện ra. Trên Timeline của precomp, thanh của lớp đó bắt đầu ở điểm bắt đầu của precomp.
 - **Dời thanh precomp** dời cả nội dung bên trong. Cắt mép thanh precomp chỉ cắt lúc nó hiện.
 - **Đổi tên:** nhấp đúp tên lớp precomp như mọi lớp.
 - **Nhân bản** một lớp precomp (Ctrl+D) tạo một bản **độc lập**: ứng dụng sao chép cả precomp (và các precomp bên trong), đặt tên mới ("Precomp 1" → "Precomp 2"). Sửa bản này không đổi bản kia. Một dự án có tối đa 32 precomp; vượt thì ứng dụng báo và không nhân bản.

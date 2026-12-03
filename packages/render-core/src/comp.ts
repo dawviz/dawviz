@@ -4,7 +4,8 @@
 //
 // Thời gian (D-69): mọi mốc của một widget (keyframe mốc giây, khoảng hiển thị) tính theo "thời gian của comp chứa nó". Lớp COMP có `start`:
 // thời điểm (theo comp cha) mà giây 0 của comp con bắt đầu. Mốc nhạc của keyframe (bar/beat/tick), dữ liệu nốt, biểu thức và binding vẫn theo
-// thời gian toàn bài (như D-66): chỉ phần dàn dựng dời theo lớp.
+// thời gian toàn bài (như D-66): chỉ phần dàn dựng dời theo lớp. Lớp trong comp không có `visibility` riêng sống từ giây 0 của comp tới hết
+// (withCompSpan, như After Effects), nên hiệu ứng vào, lộ dần, text animator… tính từ lúc comp bắt đầu.
 //
 // Vẽ: `flattenScene` trải cây comp thành một danh sách widget phẳng TRƯỚC khi dựng khung (đệm theo scene). Con của một lớp COMP có id
 // `<id lớp>/<id con>`, mốc giây cộng thêm độ lệch của comp, và lấy lớp COMP làm cha (parenting) nên dời/xoay/tỉ lệ/độ đục/chuyển động của lớp
@@ -88,6 +89,17 @@ export function mapWidgetTime(w: WidgetSpec, m: TimeMap): WidgetSpec {
 export const shiftWidgetTime = (w: WidgetSpec, dt: number): WidgetSpec => mapWidgetTime(w, { a: 1, b: dt });
 
 /**
+ * Khoảng hiển thị ngầm của lớp nằm trong comp mà không có `visibility` riêng: từ giây 0 của comp (thời gian cục bộ) tới hết, không hiện dần/ẩn dần.
+ * Như After Effects: lớp trong precomp bắt đầu ở giây 0 của comp, nên hiệu ứng vào (`motion.enter`, lộ T-34d), text animator, ảnh động… tính từ
+ * lúc comp bắt đầu chứ không từ đầu bài. Ở timeline gốc, vắng `visibility` vẫn là "suốt bài" như trước.
+ */
+/** Widget trong comp với khoảng hiển thị ngầm (`{ from: 0, to: null }`, không hiện dần/ẩn dần) khi nó không có `visibility` riêng; có rồi thì trả nguyên. */
+export const withCompSpan = (w: WidgetSpec): WidgetSpec => (w.visibility ? w : { ...w, visibility: { ranges: [{ from: 0, to: null }], fadeIn: 0, fadeOut: 0 } });
+/** Khoảng hiển thị `v` có đúng là khoảng ngầm của lớp trong comp không (để bỏ đi, giữ dữ liệu như người dùng viết). */
+export const isCompLocalSpan = (v: WidgetVisibility | undefined): boolean =>
+  !!v && v.ranges.length === 1 && v.ranges[0].from === 0 && v.ranges[0].to === null && v.fadeIn === 0 && v.fadeOut === 0;
+
+/**
  * Ngược của `mapWidgetTime` khi sửa trong khung nhìn của một comp (Editor hiện mốc theo thời gian toàn bài): phần nào không đổi so với bản đã đổi
  * của `orig` thì giữ đúng giá trị gốc (không trôi số do tính số thực), phần đã đổi thì đổi ngược.
  */
@@ -140,7 +152,7 @@ export const compPathOffset = (scene: SceneDocument, path: CompPath): number => 
 export function compView(scene: SceneDocument, path: CompPath): SceneDocument {
   const f = resolveCompPath(scene, path).at(-1);
   if (!f) return scene;
-  return { ...scene, widgets: f.spec.widgets.map((w) => mapWidgetTime(w, f.map)) };
+  return { ...scene, widgets: f.spec.widgets.map((w) => mapWidgetTime(withCompSpan(w), f.map)) }; // lớp không có khoảng riêng: hiện từ giây 0 của comp
 }
 /**
  * Ghi khung nhìn đã sửa (`edited`, cùng dạng `compView`) vào lại scene gốc `base`: widget của comp ở cuối `path` lấy từ `edited.widgets` (dời ngược
@@ -150,7 +162,13 @@ export function setCompView(base: SceneDocument, path: CompPath, edited: SceneDo
   const f = resolveCompPath(base, path).at(-1);
   if (!f) return edited;
   const prev = new Map(f.spec.widgets.map((w) => [w.id, w]));
-  const widgets = edited.widgets.map((w) => unmapWidgetTime(prev.get(w.id), w, f.map));
+  const widgets = edited.widgets.map((w) => {
+    const o = prev.get(w.id), oo = o && withCompSpan(o), out = unmapWidgetTime(oo, w, f.map);
+    if (o && out === oo) return o; // không đổi gì: giữ nguyên bản gốc
+    // khoảng ngầm (compView thêm vào) mà chưa ai sửa: bỏ đi, giữ dữ liệu như người dùng viết
+    if (!o?.visibility && isCompLocalSpan(out.visibility)) { const { visibility: _v, ...rest } = out; return rest as WidgetSpec; }
+    return out;
+  });
   const comps = { ...(edited.comps ?? base.comps ?? {}) };
   const cur = comps[f.comp] ?? f.spec;
   comps[f.comp] = same(cur.widgets, widgets) ? cur : { ...cur, widgets };
@@ -249,7 +267,7 @@ export function flattenScene(scene: SceneDocument): SceneDocument {
     for (const w0 of byZ(ws)) {
       if (out.length >= MAX_FLAT_WIDGETS) return;
       const id = prefix + w0.id;
-      const w = mapWidgetTime({ ...w0, id }, map);
+      const w = mapWidgetTime({ ...(prefix ? withCompSpan(w0) : w0), id }, map); // trong comp: lớp không có khoảng riêng sống từ giây 0 của comp
       if (blend && !w0.blend) w.blend = blend; // precomp hoà trộn: lớp con chưa đặt chế độ riêng thì theo precomp (gần đúng: không ghép nhóm trước)
       if (prefix) {
         if (w0.parent && ids.has(w0.parent)) w.parent = prefix + w0.parent;
