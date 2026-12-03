@@ -37,8 +37,8 @@
         "locales/en.json#web.schema."
       ],
       "uiHash": "fa274432a1e0",
-      "viHash": "195ec3a74f4e",
-      "enHash": "9ca7ebcee027",
+      "viHash": "8bfb48bccfe4",
+      "enHash": "c93a50395a67",
       "coverHashes": {
         "apps/web/src/components/FileDrop.tsx": "9df891640dbc",
         "apps/web/src/components/MissingMidiPanel.tsx": "6955b65c5cb1",

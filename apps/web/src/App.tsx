@@ -1132,8 +1132,8 @@ function TopBar({ tab, onTab, fileName, onExport, mode, onMode, file, theme, his
     const next = TABS[Math.max(0, Math.min(TABS.length - 1, Math.abs(d) === 99 ? (d > 0 ? TABS.length - 1 : 0) : TABS.indexOf(tab) + d))];
     onTab(next); document.getElementById(`tab-${next}`)?.focus();
   };
-  // Chưa có dự án (UI-DIRECTION 8.8): thẻ cần dự án (Chỉnh sửa) và công tắc Cơ bản/Nâng cao mờ 40 % nhưng VẪN BẤM ĐƯỢC (rõ lại khi trỏ chuột/focus);
-  // Thư viện và Cài đặt dùng được khi chưa có dự án nên không mờ.
+  // Chưa có dự án (UI-DIRECTION 8.8): thẻ Chỉnh sửa có chú thích "mở dự án trước". KHÔNG làm mờ thẻ/công tắc còn bấm được:
+  // chữ mờ 40 % dưới tương phản AA (WCAG 1.4.3 chỉ miễn cho điều khiển bị tắt); thẻ không chọn vốn đã là màu muted.
   const dimTab = (t: Tab) => !fileName && t === 'editor' && tab !== t;
   return (
     <header className="flex min-h-12 shrink-0 flex-wrap items-stretch gap-x-4 border-b border-line bg-page px-4">
@@ -1146,7 +1146,7 @@ function TopBar({ tab, onTab, fileName, onExport, mode, onMode, file, theme, his
           <button key={t} id={`tab-${t}`} type="button" role="tab" aria-selected={tab === t} aria-controls={`panel-${t}`} tabIndex={tab === t ? 0 : -1}
             onClick={() => onTab(t)} onKeyDown={onKey}
             title={dimTab(t) ? i18n.t('web.editor.empty') : undefined}
-            className={`-mb-px flex items-center border-b-2 px-3.5 text-sm ${tab === t ? 'border-accent font-bold text-fg' : 'border-transparent text-muted hover:text-fg'} ${dimTab(t) ? 'opacity-40 hover:opacity-100 focus-visible:opacity-100' : ''}`}>
+            className={`-mb-px flex items-center border-b-2 px-3.5 text-sm ${tab === t ? 'border-accent font-bold text-fg' : 'border-transparent text-muted hover:text-fg'}`}>
             {i18n.t(`web.tab.${t}`)}
           </button>
         ))}
@@ -1157,7 +1157,7 @@ function TopBar({ tab, onTab, fileName, onExport, mode, onMode, file, theme, his
           redoName={i18n.t('web.redo.label', { shortcut: shortcuts.redo })} redoTitle={history.canRedo ? i18n.t('web.redo.labelWith', { action: stepLabel(history, history.position + 1), shortcut: shortcuts.redo }) : i18n.t('web.redo.label', { shortcut: shortcuts.redo })}
           onUndo={onUndo} onRedo={onRedo} onJump={onJump} />
         <span key={announce.n} role="status" aria-live="polite" className="sr-only" data-testid="history-announce">{announce.text}</span>
-        <div className={`seg ${fileName ? '' : 'opacity-40 hover:opacity-100 focus-within:opacity-100'}`} role="radiogroup" aria-label={i18n.t('web.mode')} data-testid="mode-switch" onKeyDown={radioKeys}>
+        <div className="seg" role="radiogroup" aria-label={i18n.t('web.mode')} data-testid="mode-switch" onKeyDown={radioKeys}>
           {(['basic', 'advanced'] as const).map((m) => (
             <button key={m} type="button" role="radio" aria-checked={mode === m} tabIndex={radioTab(mode === m)} onClick={() => onMode(m)}
               className="seg-btn">{i18n.t(`web.mode.${m}`)}</button>
