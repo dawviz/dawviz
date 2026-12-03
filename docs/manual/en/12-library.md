@@ -8,7 +8,7 @@ The **Library** tab (next to Preview, Editor and Settings) is where you find vid
 - **Find a preset** searches names, authors and codes (for example `VS-003`).
 - **All**, **Installed** and **Updates** filter by state.
 - When the catalogue has video styles in more than one frame shape, the row **All shapes**, **16:9**, **1:1**, **9:16**… keeps only the styles with that shape.
-- Each card has a preview picture, its own strip of bars (the file's fingerprint: the same file always draws the same strip), a code, a trust label, licence, name, author and file size. Pictures are only drawn when a card scrolls into view, so a long catalogue still opens quickly.
+- Each card has a preview picture, its own strip of bars (the file's fingerprint: the same file always draws the same strip), a code, a trust label, licence, name, author and file size. Pictures are only drawn when a card scrolls into view, so a long catalogue still opens quickly. Styles with Sheet music need the score written first, so their picture shows up a little later.
 
 ### Trust labels
 

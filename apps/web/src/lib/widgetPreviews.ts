@@ -27,15 +27,28 @@ export function notationPreviewRequest(): { widgetId: string; req: NotationReque
 
 /** Bản nhạc giả đã dựng (undefined khi chưa dựng xong hoặc dựng lỗi). */
 let notationPreview: { widgetId: string; layout: NotationLayout } | undefined, notationJob: Promise<void> | undefined;
-/** Dựng bản nhạc giả MỘT lần, tải lười: VexFlow chỉ được nạp khi menu Thêm mở lần đầu (không vào gói chính). Không bao giờ ném lỗi. */
+/**
+ * Dựng bản nhạc giả MỘT lần, tải lười, trong Worker bản nhạc của ứng dụng (không nạp VexFlow lên luồng chính khi mở menu).
+ * Không có Worker (node --test, trình duyệt cũ) thì dựng tại chỗ. Không bao giờ ném lỗi.
+ */
 export function ensureNotationPreview(): Promise<void> {
   return (notationJob ??= (async () => {
+    const { widgetId, req } = notationPreviewRequest();
     try {
-      const { buildNotation } = await import('./notation/buildNotation.ts'), { widgetId, req } = notationPreviewRequest();
+      if (typeof Worker === 'undefined') throw new Error('no worker');
+      const { notationClient } = await import('./notation/notationWorker.ts');
+      notationPreview = { widgetId, layout: await notationClient.get(`widget-preview|${JSON.stringify(req.props)}|${req.width}`, req) };
+      return;
+    } catch { /* thử dựng tại chỗ */ }
+    try {
+      const { buildNotation } = await import('./notation/buildNotation.ts');
       notationPreview = { widgetId, layout: buildNotation(req) };
     } catch { /* không dựng được: ô Bản nhạc để trống như trước */ }
   })());
 }
+
+/** Chờ phông web nạp xong (chữ và khoá nhạc vẽ đúng phông); không có document.fonts thì xong ngay. */
+const fontsSettled = (): Promise<unknown> => (typeof document !== 'undefined' && document.fonts ? document.fonts.ready.catch(() => undefined) : Promise.resolve());
 
 /** Ảnh đã có trong bộ đệm (data URL), hoặc undefined. */
 export const cachedWidgetPreview = (type: WidgetType, width = WIDGET_PREVIEW_WIDTH): string | undefined => cache.get(widgetPreviewKey(type, width));
@@ -66,8 +79,11 @@ export function widgetPreview(type: WidgetType, width = WIDGET_PREVIEW_WIDTH): s
  */
 export function queueWidgetPreviews(types: readonly WidgetType[], onEach: (type: WidgetType, url: string) => void, opts: { width?: number; schedule?: (fn: () => void) => unknown; build?: (type: WidgetType, width: number) => string | undefined | Promise<string | undefined> } = {}): () => void {
   const schedule = opts.schedule ?? ((fn) => setTimeout(fn, 0)), width = opts.width ?? WIDGET_PREVIEW_WIDTH;
-  // Mặc định: Bản nhạc chờ bản dựng giả (bất đồng bộ, nạp VexFlow lười) rồi mới vẽ; các loại khác vẽ ngay.
-  const build = opts.build ?? ((t: WidgetType, w: number) => (t === 'NOTATION' && !notationPreview ? ensureNotationPreview().then(() => widgetPreview(t, w)) : widgetPreview(t, w)));
+  // Mặc định: Bản nhạc chờ bản dựng giả (bất đồng bộ, Worker) rồi mới vẽ; các loại khác vẽ ngay. Phông web đang nạp thì chờ nạp xong rồi vẽ
+  // (trước đây widgetPreview trả undefined và hàng đợi bỏ qua luôn loại đó: ô ảnh trống tới lần mở menu sau).
+  const fontsLoading = () => typeof document !== 'undefined' && document.fonts?.status === 'loading';
+  const build = opts.build ?? ((t: WidgetType, w: number) => (t === 'NOTATION' && !notationPreview ? ensureNotationPreview().then(fontsSettled).then(() => widgetPreview(t, w))
+    : fontsLoading() ? fontsSettled().then(() => widgetPreview(t, w)) : widgetPreview(t, w)));
   const todo = types.filter((t) => !cache.get(widgetPreviewKey(t, width)));
   let i = 0, stopped = false;
   const step = () => {

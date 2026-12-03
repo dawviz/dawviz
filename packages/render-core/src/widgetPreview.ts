@@ -61,11 +61,18 @@ export function previewSampleAudio(): DerivedAudio {
   return { offsetSec: 0, features: { sampleRate, hopSamples, hop, frames, bands, minHz: 30, maxHz: 16000, spectrum, peak, rms, scope, scopeRate, scopeL, scopeR, lufsM: lufs, lufsS: lufs, lufsI: lufs } };
 }
 
+/**
+ * Cỡ widget riêng cho ảnh xem trước (đơn vị thiết kế), thay cỡ mặc định khi thêm. Bản nhạc mặc định rất bẹt (80 % × 45 % khung):
+ * thu vào ảnh 160 px thì khuông chỉ còn vài điểm ảnh; khung 640 × 360 vừa hai ô nhịp khuông kép nên nốt đọc được (lỗi "Bản nhạc không xem trước được").
+ */
+export const PREVIEW_LAYOUT: Readonly<Partial<Record<WidgetType, readonly [number, number]>>> = Object.freeze({ NOTATION: [640, 360] as const });
+
 /** Scene chỉ có một widget `type` (thuộc tính mặc định), đặt giữa khung 16:9 vừa đủ chứa nó kèm lề; cỡ thiết kế giữ nguyên cỡ widget nên chữ đúng tỉ lệ. */
 export function widgetPreviewScene(type: WidgetType, tone: PreviewTone = previewTone(type)): SceneDocument {
   const base = defaultScene('16:9');
   const empty: SceneDocument = { ...base, widgets: [] };
-  const w0 = createWidget(empty, type);
+  const c0 = createWidget(empty, type), size = PREVIEW_LAYOUT[type];
+  const w0 = size ? { ...c0, layout: { ...c0.layout, width: size[0], height: size[1] } } : c0;
   const { width: w, height: h } = w0.layout;
   // Khung nhỏ nhất theo tỉ lệ 16:9 chứa widget cộng lề.
   const H = Math.max(h * (1 + 2 * PREVIEW_MARGIN), (w * (1 + 2 * PREVIEW_MARGIN)) * PREVIEW_ASPECT), W = H / PREVIEW_ASPECT;

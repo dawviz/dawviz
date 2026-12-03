@@ -320,11 +320,11 @@
         "locales/en.json#warn.WARN_NOTATION",
         "locales/en.json#web.export.notationPending"
       ],
-      "uiHash": "b572022e2a91",
+      "uiHash": "4e06a6a71f3c",
       "viHash": "964b0d178ccb",
       "enHash": "f8ef0be8a0f5",
       "coverHashes": {
-        "apps/web/src/lib/notation/useNotation.ts": "290dfa874581",
+        "apps/web/src/lib/notation/useNotation.ts": "e89f46307c75",
         "packages/render-core/src/notation/widget.ts": "27a13fea6bba",
         "locales/en.json#web.ws.nt": "cc022ce052d0",
         "locales/en.json#warn.WARN_NOTATION": "a54d2c6c5a70",
@@ -416,11 +416,11 @@
         "apps/web/src/components/LibraryPanel.tsx",
         "locales/en.json#web.library."
       ],
-      "uiHash": "ea88650853f1",
-      "viHash": "7f333cbdbf76",
-      "enHash": "3adc06c9fa39",
+      "uiHash": "893ced6bbeaf",
+      "viHash": "7057484eaee1",
+      "enHash": "32a554026286",
       "coverHashes": {
-        "apps/web/src/components/LibraryPanel.tsx": "e836757c0dd0",
+        "apps/web/src/components/LibraryPanel.tsx": "9b433e83d0df",
         "locales/en.json#web.library.": "0ec792d915ec"
       }
     }
