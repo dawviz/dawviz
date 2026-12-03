@@ -18,7 +18,7 @@ Dòng **Tên tệp** cho biết tên sẽ lưu, gồm tên dự án, kích thư�
 
 ## Chọn lớp
 
-Mục **Lớp (5/5)** là danh sách các lớp của khung (lớp trên cùng đứng đầu), mỗi lớp một ô đánh dấu, mặc định chọn tất cả. Bỏ đánh dấu một lớp thì lớp đó không có trong lần xuất này; dự án không đổi. Precomp tính là một lớp: chọn nó là chọn cả các lớp bên trong. **Chọn tất cả** đánh dấu lại mọi lớp. Phải chọn ít nhất một lớp.
+Mục **Lớp (5/5)** là danh sách các lớp của khung (lớp trên cùng đứng đầu), mỗi lớp một ô đánh dấu, mặc định chọn tất cả. Bỏ đánh dấu một lớp thì lớp đó không có trong lần xuất này; dự án không đổi. Muốn đổi nhiều lớp một lượt: nhấn vào ô của một lớp rồi kéo lên hoặc xuống, mọi lớp kéo qua nhận cùng trạng thái với ô đầu tiên (như kéo qua mắt ở danh sách lớp). Precomp tính là một lớp: chọn nó là chọn cả các lớp bên trong. **Chọn tất cả** đánh dấu lại mọi lớp. Phải chọn ít nhất một lớp.
 
 Mục này có khi khung có từ hai lớp trở lên, lúc xuất **Chuỗi PNG trong suốt** (ở cả hai chế độ) và lúc xuất video ở chế độ Nâng cao. Cách dùng hay gặp: xuất hai lần cùng kích thước, số khung hình/giây và đoạn: lần 1 chỉ lớp nền, lần 2 các lớp còn lại thành chuỗi PNG trong suốt, rồi đặt chồng lên nhau trong phần mềm dựng.
 

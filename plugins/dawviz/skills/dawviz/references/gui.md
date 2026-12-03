@@ -61,7 +61,7 @@ Community presets from `dawviz/dawviz-community` (served from the app's own addr
 
 ## Export dialog (`export-dialog`)
 
-Pick **Video / PNG**, the size (720p, 1080p, 4K, or **Custom… / Tuỳ chỉnh…** with **Width / Rộng** × **Height / Cao**, `export-custom`), the frame rate, **Whole song / Cả bài** or **A section / Một đoạn** (`export-range`, then the Start/End boxes `export-range-start`, `export-range-end`) and the quality; **Layers / Lớp** (`export-layers`, PNG or Advanced) ticks the layers to include. The **File name / Tên tệp** line (`export-filename`) shows the name. Then **Start export / Bắt đầu xuất** (`export-start`). When it is done, **Save file / Lưu tệp** (`export-download`). Chrome may first ask where to save. **Cancel** (`export-cancel`) stops it.
+Pick **Video / PNG**, the size (720p, 1080p, 4K, or **Custom… / Tuỳ chỉnh…** with **Width / Rộng** × **Height / Cao**, `export-custom`), the frame rate, **Whole song / Cả bài** or **A section / Một đoạn** (`export-range`, then the Start/End boxes `export-range-start`, `export-range-end`) and the quality; **Layers / Lớp** (`export-layers`, PNG or Advanced) ticks the layers to include (each `export-layer-<id>` is a `role="checkbox"` button; press and drag across rows to set many). The **File name / Tên tệp** line (`export-filename`) shows the name. Then **Start export / Bắt đầu xuất** (`export-start`). When it is done, **Save file / Lưu tệp** (`export-download`). Chrome may first ask where to save. **Cancel** (`export-cancel`) stops it.
 
 ## Steps to give a user (path A)
 
