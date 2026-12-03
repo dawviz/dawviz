@@ -20,6 +20,8 @@ import { addTrackRange, removeTrackRange, setTrackRangeTime, toggleTrackRangeTra
 import { NumberField } from './NumberField.tsx';
 import { ResetButton } from './Inspector.tsx';
 import { Select } from './Select.tsx';
+import { OptionField } from './OptionField.tsx';
+import { optionHintKey } from '../lib/optionLayout.ts';
 import { NotationStatusContext } from '../lib/notation/useNotation.ts';
 import { useAssets } from '../lib/assetsRuntime.ts';
 import { IMAGE_ACCEPT } from '../lib/sessionAssets.ts';
@@ -81,6 +83,8 @@ export function WidgetSettings({ widget, advanced, disabled, reference, onProps,
   // ♪ Gắn nhạc nhanh: chỉ ô số/màu animate được của loại widget này.
   const animByPath = new Map(onAnimate ? animFields(widget.type).map((a) => [a.path, a] as const) : []);
   const music = (f: FieldDef, label: string) => { const a = animByPath.get(f.path.join('.')); return a && onAnimate ? <QuickMusicButton widget={widget} field={a} label={label} disabled={disabled} onAnimate={onAnimate} /> : null; };
+  /** Giải thích một lựa chọn (khoá `web.ws.hint.*`): dòng chữ mờ dưới ô và chú thích khi rê chuột. Không có khoá thì không có dòng. */
+  const optHint = (f: FieldDef, o: string | number) => { if (f.raw || !f.prefix) return undefined; const k = optionHintKey(f.prefix, o); return i18n.has(k) ? i18n.t(k) : undefined; };
   const labelCell = (f: FieldDef, label: string) => <span className="flex min-w-0 items-center justify-between gap-1"><span className="min-w-0 break-words leading-tight">{T(f.label)}</span>{music(f, label)}</span>;
 
   const control = (f: FieldDef) => {
@@ -100,14 +104,8 @@ export function WidgetSettings({ widget, advanced, disabled, reference, onProps,
           <NumberField label={label} value={Number(v)} spec={f.num!} range={f.num!.range} disabled={disabled} onChange={set(f)} />
           {resetBtn(f)}
         </div>);
-      case 'choice': return (
-        <div key={f.path.join('.')} className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2 text-xs text-muted"><span>{T(f.label)}</span>{resetBtn(f)}</div>
-          <div className="seg w-full" role="radiogroup" aria-label={label} onKeyDown={radioKeys}>
-            {f.options!.map((o) => <button key={o} type="button" role="radio" aria-checked={v === o} tabIndex={radioTab(v === o)} className="seg-btn flex-1" disabled={disabled} onClick={() => set(f)(o)}>{i18n.t(`${f.prefix}${o}`)}</button>)}
-          </div>
-        </div>);
-      case 'select': {
+      case 'choice': case 'select': {
+        // Một ô dùng chung (OptionField): nhóm nút hơn 4 lựa chọn hoặc không vừa hàng thì thành ô thả xuống; lựa chọn dài thì nhãn lên trên.
         // Lane automation (T-66): lựa chọn cố định + lane của dự án + giá trị đang dùng (đánh dấu khi dự án không có lane đó).
         const opts = f.lanes ? [...new Set([...f.options!.map(String), ...lanes.map((l) => l.id), String(v)])]
           : f.shapes ? [...new Set([...f.options!.map(String), ...shapes.filter((s) => s.id !== widget.id).map((s) => s.id), String(v)])] : f.options!;
@@ -116,13 +114,9 @@ export function WidgetSettings({ widget, advanced, disabled, reference, onProps,
           : f.lanes && !i18n.has(`${f.prefix}${o}`) ? `${laneLabel(i18n, String(o), lanes)}${lanes.some((l) => l.id === o) ? '' : ` (${i18n.t('web.glow.lane.absent')})`}`
           : i18n.t(`${f.prefix}${o}`);
         return (
-        <div key={f.path.join('.')} className="grid grid-cols-[minmax(0,1fr)_1.5rem_minmax(0,9.5rem)] reset-left items-center gap-2 text-xs text-muted">
-          <label>{T(f.label)}</label>
-          <Select value={String(v)} disabled={disabled} aria-label={label} onChange={(e) => set(f)(f.options!.find((o) => String(o) === e.target.value) ?? e.target.value)} className="py-1 pl-2" wrapClassName="min-w-0" data-testid={f.testId}>
-            {opts.map((o) => <option key={o} value={o}>{optLabel(o)}</option>)}
-          </Select>
-          {resetBtn(f)}
-        </div>);
+          <OptionField key={f.path.join('.')} kind={f.kind === 'choice' ? 'seg' : 'select'} label={labelCell(f, label)} aria={label} value={String(v)}
+            options={opts.map((o) => ({ value: String(o), label: optLabel(o), hint: optHint(f, o) }))} disabled={disabled} testId={f.testId} reset={resetBtn(f)}
+            onChange={(s) => set(f)(f.options!.find((o) => String(o) === s) ?? s)} />);
       }
       case 'color': case 'colorOpt': {
         const opt = f.kind === 'colorOpt', s = String(v ?? '');
@@ -147,7 +141,7 @@ export function WidgetSettings({ widget, advanced, disabled, reference, onProps,
 
   /** Ô hiện được: khớp câu tìm (đang tìm) hoặc đúng chế độ Cơ bản/Nâng cao; điều kiện `when` đúng hoặc ô đang có hoạt hình. */
   const shown = (f: FieldDef, all = false) => (all || (q ? matchesQuery(name(f), q) : !f.adv || advanced)) && ((f.when?.(P) ?? true) || isAnim(f));
-  /** Ô đứng ở tiêu đề nhóm: ô tick gọn hoặc danh sách thả xuống, kèm ↺. */
+  /** Ô đứng ở tiêu đề nhóm: ô tick gọn hoặc danh sách thả xuống (rộng theo lựa chọn dài nhất, không cắt chữ; tên nhóm xuống dòng nếu chật), kèm ↺. */
   const headControl = (f: FieldDef, title: string) => {
     const v = getIn(P, f.path);
     if (f.kind === 'check') return (
@@ -157,8 +151,8 @@ export function WidgetSettings({ widget, advanced, disabled, reference, onProps,
       </span>);
     return (
       <span className="flex items-center gap-1">
-        <Select value={String(v)} disabled={disabled} aria-label={name(f)} onChange={(e) => set(f)(f.options!.find((o) => String(o) === e.target.value) ?? e.target.value)} className="py-0.5 pl-2 text-xs" wrapClassName="min-w-0 max-w-[8.5rem]" data-testid={f.testId ?? `ws-sec-head-${f.path.join('.')}`}>
-          {f.options!.map((o) => <option key={o} value={o}>{f.raw ? String(o) : i18n.t(`${f.prefix}${o}`)}</option>)}
+        <Select value={String(v)} disabled={disabled} aria-label={name(f)} onChange={(e) => set(f)(f.options!.find((o) => String(o) === e.target.value) ?? e.target.value)} className="py-0.5 pl-2 text-xs" wrapClassName="shrink-0" data-testid={f.testId ?? `ws-sec-head-${f.path.join('.')}`}>
+          {f.options!.map((o) => <option key={o} value={o} title={optHint(f, o)}>{f.raw ? String(o) : i18n.t(`${f.prefix}${o}`)}</option>)}
         </Select>
         {resetBtn(f)}
       </span>);

@@ -141,9 +141,9 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "483c0fc3bbd5",
-      "viHash": "d41fd1fc23d1",
-      "enHash": "154818f0563f",
+      "uiHash": "85b5d50bb320",
+      "viHash": "844cc2405e49",
+      "enHash": "8743d216bf92",
       "coverHashes": {
         "apps/web/src/components/Editor.tsx": "6e4cc635d0de",
         "apps/web/src/components/EditorOverlay.tsx": "eec8ac98bf1f",
@@ -153,10 +153,10 @@
         "locales/en.json#web.glow.": "a02382b4889a",
         "locales/en.json#web.keyboard.": "e1b6968f1e6b",
         "locales/en.json#web.playhead.": "a9aab88bc783",
-        "apps/web/src/components/TextPanel.tsx": "fa6124001239",
+        "apps/web/src/components/TextPanel.tsx": "b2baf27a70e9",
         "locales/en.json#web.text.": "905c29be7e98",
-        "apps/web/src/components/WidgetSettings.tsx": "b41a3bd08b35",
-        "locales/en.json#web.ws.": "07e0cdf97b05",
+        "apps/web/src/components/WidgetSettings.tsx": "a181083e7206",
+        "locales/en.json#web.ws.": "3a3957090ba1",
         "apps/web/src/components/TimeSections.tsx": "6f827c84b8f6",
         "apps/web/src/components/TimeField.tsx": "e2e8189ef901",
         "locales/en.json#web.vis.": "97d170e1550e",
@@ -300,12 +300,12 @@
         "locales/en.json#web.widget.",
         "locales/en.json#web.tonic."
       ],
-      "uiHash": "ff7670c86e69",
+      "uiHash": "09bbc7ea1eb4",
       "viHash": "afae9b5993e6",
       "enHash": "96519519ffc4",
       "coverHashes": {
-        "apps/web/src/components/WidgetSettings.tsx": "b41a3bd08b35",
-        "locales/en.json#web.ws.": "07e0cdf97b05",
+        "apps/web/src/components/WidgetSettings.tsx": "a181083e7206",
+        "locales/en.json#web.ws.": "3a3957090ba1",
         "locales/en.json#web.widget.": "331b9b16accd",
         "locales/en.json#web.tonic.": "2b1a6b41c82b"
       }
@@ -320,13 +320,13 @@
         "locales/en.json#warn.WARN_NOTATION",
         "locales/en.json#web.export.notationPending"
       ],
-      "uiHash": "4e06a6a71f3c",
-      "viHash": "964b0d178ccb",
-      "enHash": "f8ef0be8a0f5",
+      "uiHash": "5b3f11a5b88c",
+      "viHash": "1ada6211291e",
+      "enHash": "87a9145a16b5",
       "coverHashes": {
         "apps/web/src/lib/notation/useNotation.ts": "e89f46307c75",
         "packages/render-core/src/notation/widget.ts": "27a13fea6bba",
-        "locales/en.json#web.ws.nt": "cc022ce052d0",
+        "locales/en.json#web.ws.nt": "f7426f74569e",
         "locales/en.json#warn.WARN_NOTATION": "a54d2c6c5a70",
         "locales/en.json#web.export.notationPending": "8d3b9fd42ea6"
       }
@@ -361,19 +361,19 @@
         "apps/web/src/lib/animateFields.ts",
         "packages/render-core/src/parenting.ts"
       ],
-      "uiHash": "6b5f285dea3d",
-      "viHash": "5e77ac083b2f",
-      "enHash": "717985c956bd",
+      "uiHash": "25ed567770c8",
+      "viHash": "594d1cb5e2f0",
+      "enHash": "d2e34c949f78",
       "coverHashes": {
         "packages/render-core/src/insight.ts": "9e3bb7981cb1",
         "packages/render-core/src/naming.ts": "9a90045d7e7c",
         "apps/web/src/components/TimeSections.tsx": "6f827c84b8f6",
         "locales/en.json#web.naming.": "2386cbe2d200",
-        "locales/en.json#web.ws.in": "2f3c720cd774",
+        "locales/en.json#web.ws.in": "9a6b1a98abd6",
         "packages/render-core/src/widgetMotion.ts": "af5c6fb0654c",
         "packages/render-core/src/noteTransition.ts": "5861171c0629",
         "locales/en.json#web.motion.": "94c102d691fc",
-        "locales/en.json#web.ws.pianoTransition": "8aba5dc1455b",
+        "locales/en.json#web.ws.pianoTransition": "4881ec22dccb",
         "packages/render-core/src/animation.ts": "214d0c4960db",
         "locales/en.json#web.anim.": "77fabb513347",
         "apps/web/src/components/KeyframeTimeline.tsx": "47f0590a13ed",
@@ -417,8 +417,8 @@
         "locales/en.json#web.library."
       ],
       "uiHash": "893ced6bbeaf",
-      "viHash": "7057484eaee1",
-      "enHash": "32a554026286",
+      "viHash": "3d9a71349872",
+      "enHash": "df266d8cf123",
       "coverHashes": {
         "apps/web/src/components/LibraryPanel.tsx": "9b433e83d0df",
         "locales/en.json#web.library.": "0ec792d915ec"

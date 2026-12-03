@@ -33,7 +33,7 @@ The **Preview on** switch above the cards picks the song used for the pictures:
 - **Note style:** click **Use in project** to change how the Piano Roll draws notes in the open project. You can undo it like any other change.
 - **Easing curve:** click **Install**. The curve goes into the **Easing library** of the Timeline (Graph mode) and works on any keyframe. **Remove** takes out that curve only; if you changed a curve with the same name, your version is kept.
 - **Particles:** click **Use in project** to add a new Particles layer to the open project.
-- **Note motion:** click **Use in project** to make the Piano Roll use that motion (Settings › **Note animation**, set to **Custom (build your own)**).
+- **Note motion:** click **Use in project** to make the Piano Roll use that motion (Settings › **Note animation**, set to **Custom**).
 - **Font:** click **Install** (a project must be open). The font goes into the session's assets, can be picked in text styles, and travels with the session and the Project Pack. Only fonts with an open licence (such as OFL) are accepted.
 - **Background:** click **Install** to add the picture to the session's assets (usable in an Image layer), or **Use as background** in the details column to make it the frame's background.
 - When the catalogue has a newer version of a file, the button turns into **Update**.

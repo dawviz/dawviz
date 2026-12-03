@@ -17,7 +17,7 @@ Màu mực được chọn theo nền khung: nền sáng thì mực tối, nền
 ## Thiết lập hay dùng
 
 - **Kiểu chữ nhạc**: **In** (như bản nhạc in), **Viết tay** (nét bút, chữ viết tay) hoặc **Cổ điển** (nét mảnh).
-- **Cách bày**: **Lật trang** (mặc định) hiện từng trang rồi lật; **Cuộn** trải cả bài thành một hàng dài chạy ngang qua vạch phát đứng yên (chỉnh **Vị trí vạch phát** trên bề rộng widget; nên bật vạch phát ở nhóm hình vẽ). Bản nhạc trôi, không giật ở vạch nhịp, nên nốt có thể tới vạch phát sớm hoặc muộn một chút; nốt vẫn sáng đúng lúc vang. **Khuông hiển thị** (chỉ ở chế độ Cuộn, 0.15.0): **Cả hai (theo tầm nốt)** (mặc định), **Cả hai (cố định)** (cả hai khuông trong một cửa sổ dọc cố định; kết hợp với **Màu mực khuông dưới** để khuông trên và khuông dưới khác màu trong cùng một widget), **Khuông trên** hoặc **Khuông dưới** chỉ hiện một khuông trong cửa sổ dọc cố định (không phụ thuộc tầm nốt của dự án); chồng hai widget, một khuông trên và một khuông dưới, để có hai khuông tách rời như video tham chiếu 5. **Tốc độ cuộn** (chỉ ở chế độ Cuộn): **Theo nốt** (mặc định) trượt theo nốt, chậm nhanh đôi chút theo độ dày của nhạc; **Đều** cuộn đúng một tốc độ không đổi từ đầu đến cuối bài, giống video bản nhạc cuộn liên tục: bản nhạc được dàn lại sao cho bề rộng mỗi ô tỉ lệ với thời lượng thật của ô (ô thưa rộng bằng ô dày cùng thời lượng), nên nốt vẫn tới vạch phát đúng lúc (lệch dưới 0,1 giây trên bài thử). Đổi lại bản nhạc dài hơn nhiều, tốc độ do ô dày nhất quyết định, và lặng cả ô không còn tính là mốc. **Giãn bản nhạc (×)** (chỉ khi chọn Cuộn + Đều, 0.15.0; 1 đến 6, mặc định 1): nhân tốc độ chung lên nên bản nhạc cuộn chậm hơn và các nốt thưa hơn (2 là chậm một nửa); nốt vẫn tới vạch phát đúng lúc. Đổi ô này thì bản nhạc được dựng lại mất vài trăm mili giây. Ở chế độ Cuộn, các ô chỉ dành cho trang (**Số ô mỗi hàng**, **Số hàng mỗi trang**, thời gian mờ khi sang trang) được ẩn.
+- **Cách bày**: **Lật trang** (mặc định) hiện từng trang rồi lật; **Cuộn** trải cả bài thành một hàng dài chạy ngang qua vạch phát đứng yên (chỉnh **Vị trí vạch phát** trên bề rộng widget; nên bật vạch phát ở nhóm hình vẽ). Bản nhạc trôi, không giật ở vạch nhịp, nên nốt có thể tới vạch phát sớm hoặc muộn một chút; nốt vẫn sáng đúng lúc vang. **Khuông hiển thị** (chỉ ở chế độ Cuộn, 0.15.0): **Cả hai, theo tầm** (mặc định; cả hai khuông, khung theo tầm nốt), **Cả hai, cố định** (cả hai khuông trong một cửa sổ dọc cố định; kết hợp với **Màu mực khuông dưới** để khuông trên và khuông dưới khác màu trong cùng một widget), **Khuông trên** hoặc **Khuông dưới** chỉ hiện một khuông trong cửa sổ dọc cố định (không phụ thuộc tầm nốt của dự án); chồng hai widget, một khuông trên và một khuông dưới, để có hai khuông tách rời như video tham chiếu 5. **Tốc độ cuộn** (chỉ ở chế độ Cuộn): **Theo nốt** (mặc định) trượt theo nốt, chậm nhanh đôi chút theo độ dày của nhạc; **Đều** cuộn đúng một tốc độ không đổi từ đầu đến cuối bài, giống video bản nhạc cuộn liên tục: bản nhạc được dàn lại sao cho bề rộng mỗi ô tỉ lệ với thời lượng thật của ô (ô thưa rộng bằng ô dày cùng thời lượng), nên nốt vẫn tới vạch phát đúng lúc (lệch dưới 0,1 giây trên bài thử). Đổi lại bản nhạc dài hơn nhiều, tốc độ do ô dày nhất quyết định, và lặng cả ô không còn tính là mốc. **Giãn bản nhạc (×)** (chỉ khi chọn Cuộn + Đều, 0.15.0; 1 đến 6, mặc định 1): nhân tốc độ chung lên nên bản nhạc cuộn chậm hơn và các nốt thưa hơn (2 là chậm một nửa); nốt vẫn tới vạch phát đúng lúc. Đổi ô này thì bản nhạc được dựng lại mất vài trăm mili giây. Ở chế độ Cuộn, các ô chỉ dành cho trang (**Số ô mỗi hàng**, **Số hàng mỗi trang**, thời gian mờ khi sang trang) được ẩn.
 - **Số ô mỗi hàng**: số ô nhịp trên một hàng; 0 là tự xếp theo bề rộng. **Số hàng mỗi trang**: hết trang thì sang trang mới.
 - **Màu mực**, **Màu nốt đang phát**. Chọn **Màu của track** để nốt đang phát lấy màu của track.
 - **Cỡ nốt đang phát**: 1 là không phóng to; 1,35 là to hơn một phần ba.
@@ -29,16 +29,16 @@ Màu mực được chọn theo nền khung: nền sáng thì mực tối, nền
 - **Nét run tay**: làm dòng kẻ và ký hiệu lượn nhẹ như vẽ tay; 0 là tắt. Hợp với kiểu chữ **Viết tay**.
 - **Sáng cả bản nhạc**: thêm quầng sáng quanh mọi nét của trang, không chỉ nốt đang phát.
   - **Luôn sáng**: sáng suốt bài.
-  - **Nhấp theo phách**, **Nhấp theo ô nhịp**, **Nhấp theo giây**: sáng lên rồi tắt, lặp lại theo nhịp của bài hoặc theo giây.
-  - **Cứ mỗi … sáng tắt một lần** (hiện cùng chế độ nhấp): số phách, ô nhịp hoặc giây cho một chu kỳ. Ví dụ Nhấp theo giây với 4 là cứ 4 giây sáng rồi tắt một lần; Nhấp theo phách với 0,5 là mỗi nửa phách.
+  - **Theo phách**, **Theo ô nhịp**, **Theo giây**: sáng lên rồi tắt, lặp lại theo nhịp của bài hoặc theo giây.
+  - **Cứ mỗi … sáng tắt một lần** (hiện cùng chế độ nhấp): số phách, ô nhịp hoặc giây cho một chu kỳ. Ví dụ Theo giây với 4 là cứ 4 giây sáng rồi tắt một lần; Theo phách với 0,5 là mỗi nửa phách.
   - **Kiểu nhấp**: **Thở** (sáng dần rồi tối dần), **Loé** (sáng ngay ở đầu phách rồi tắt dần), **Bật tắt** (nửa đầu sáng, nửa sau tắt).
 - **Viết tay từng nốt**: ở tiêu đề nhóm, chọn **Cách nốt hiện**.
   - **Hiện sẵn**: mọi nốt của trang hiện ngay khi sang trang.
   - **Viết khi tới lượt**: mỗi nốt (đầu nốt, thân, cờ, dấu hoá, dấu lặng, gạch nối móc) chỉ hiện khi tới lượt, được viết dần từ trái sang phải trong **Thời gian viết một nốt**. Nốt bắt đầu được viết sớm hơn lúc vang nửa khoảng thời gian đó. Khuông, khoá, hoá biểu và vạch nhịp hiện sẵn. Dùng cùng **Nét run tay** và kiểu chữ **Viết tay** để trông như đang viết tay.
 - **Xoá nốt**: ở tiêu đề nhóm, chọn khi nào nốt bị xoá.
   - **Không xoá**: nốt ở lại tới khi sang trang.
-  - **Sau vài ô nhịp**: mọi nốt bị xoá sau **Xoá sau … ô nhịp** kể từ khi nốt hết vang; 0 là xoá ngay khi hết vang.
-  - **Ngẫu nhiên một phần**: như trên nhưng chỉ xoá một phần số nốt theo **Tỉ lệ nốt bị xoá** (0,3 là khoảng ba phần mười). Nốt nào bị xoá là cố định: phát lại, tua hay xuất video đều giống nhau.
+  - **Sau vài ô**: mọi nốt bị xoá sau **Xoá sau … ô nhịp** kể từ khi nốt hết vang; 0 là xoá ngay khi hết vang.
+  - **Ngẫu nhiên**: như trên nhưng chỉ xoá một phần số nốt theo **Tỉ lệ nốt bị xoá** (0,3 là khoảng ba phần mười). Nốt nào bị xoá là cố định: phát lại, tua hay xuất video đều giống nhau.
   - **Kiểu xoá**: **Mờ dần** hoặc **Lau đi** (nốt biến mất từ phải sang trái).
 
 ## Ở chế độ Nâng cao
@@ -49,7 +49,7 @@ Màu mực được chọn theo nền khung: nền sáng thì mực tối, nền
 - **Số ô nhịp**, **Cỡ số ô nhịp** (1 là mặc định, nhỏ; 2 là gấp đôi; chỉnh được từ 0,5 đến 4) và **Ghi tempo** ở đầu bài. Số ô nhịp hiện ở đầu mỗi hàng.
 - Màu và độ đục của nốt đã phát, độ đục của nốt sắp tới, **Độ đục khuông và ký hiệu tĩnh** (dòng kẻ, khoá, số ô nhịp, dấu nối): giảm để khuông mờ mà nốt vẫn rõ.
 - **Cách đổi cỡ**: **Nảy** (to lên rồi về cỡ cũ trong **Thời gian nảy**) hoặc **Giữ khi ngân** (to suốt lúc nốt còn vang).
-- **Độ rộng quầng sáng**, **Kiểu sáng**: **Quầng** hoặc **Mềm (chậm hơn)**. Kiểu Mềm làm xuất video chậm hơn, nhất là trên Firefox.
+- **Độ rộng quầng sáng**, **Kiểu sáng**: **Quầng** hoặc **Mềm** (chậm hơn). Kiểu Mềm làm xuất video chậm hơn, nhất là trên Firefox.
 - Màu và độ dày của vạch phát.
 - **Thời gian xoá (ms)** của nhóm Xoá nốt, và **Hạt giống xoá ngẫu nhiên**: đổi số này để chọn một nhóm nốt khác bị xoá.
 - **Số lần nét đổi mỗi giây**: 0 là nét run đứng yên; 8 đến 12 cho cảm giác hình vẽ tay đang "sống". **Hạt giống nét run**: đổi để có kiểu run khác.
