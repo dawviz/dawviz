@@ -21,7 +21,8 @@ const ast: UnifiedProjectAST = synthAst({
 // Âm thanh tổng hợp: 200 Hz và 3 kHz xen kẽ mỗi giây, biên độ lên xuống (đủ để cột, đỉnh, sóng âm và đồng hồ đều thay đổi).
 const SR = 16000;
 const sig = Float32Array.from({ length: SR * 8 }, (_, i) => { const s = i / SR; return (s % 2 < 1 ? Math.sin(2 * Math.PI * 200 * s) : Math.sin(2 * Math.PI * 3000 * s)) * 0.5 * (0.3 + 0.7 * Math.abs(Math.sin(s * 3))); });
-const derived = derivedOf(ast, { audio: { features: analyzeMono(sig, SR), offsetSec: 0 } });
+const SPRITE = 'sha256:' + 'e'.repeat(64);
+const derived = { ...derivedOf(ast, { audio: { features: analyzeMono(sig, SR), offsetSec: 0 } }), images: new Map([[SPRITE, { image: {}, width: 64, height: 8 }]]) }; // ảnh dẹt: sprite lặp nhiều ô
 const TIMES = [0.31, 1.13, 2.05, 3.52, 5.21, 7.73, 11.4, 15.3];
 
 /** Chuỗi hình của một widget ở các thời điểm (bỏ phần đặc tả widget, chỉ giữ primitive và hiệu ứng). */
@@ -41,6 +42,16 @@ const CASES: Case[] = [
   // soi gương: Tròn chỉ có tác dụng với kiểu Cột; Đồng hồ luôn đối xứng
   { type: 'AUDIO_SPECTRUM', prop: 'mirror', values: [false, true], shown: { shape: 'CIRCLE' },
     hidden: [{ style: 'METER' }, ...['DOTS', 'AREA', 'LINE', 'OSCILLOSCOPE', 'WAVEFORM'].map((style) => ({ style, shape: 'CIRCLE' })), { style: 'DOTS', shape: 'CIRCLE', peakCap: true }] },
+  // T-53 (1.1): xoắn ốc (bán kính ngoài, số vòng), đường vẽ (đường nền), sprite cột; góc/chiều dài chỉ của hình Thẳng; bán kính trong của Tròn/Xoắn ốc
+  ...(['outerRadius', 'turns'] as const).map((prop): Case => ({ type: 'AUDIO_SPECTRUM', prop, values: prop === 'turns' ? NUM(2, 4) : NUM(200, 350),
+    hidden: [{ shape: 'LINE' }, { shape: 'CIRCLE' }, { shape: 'PATH' }, { style: 'METER', shape: 'SPIRAL' }], shown: { shape: 'SPIRAL' } })),
+  ...(['radius', 'startAngle'] as const).map((prop): Case => ({ type: 'AUDIO_SPECTRUM', prop, values: NUM(40, 90), hidden: [{ shape: 'PATH' }, { style: 'METER', shape: 'SPIRAL' }], shown: { shape: 'SPIRAL' } })),
+  ...(['angle', 'length'] as const).map((prop): Case => ({ type: 'AUDIO_SPECTRUM', prop, values: prop === 'angle' ? NUM(0, 30) : NUM(400, 800), hidden: [{ shape: 'SPIRAL' }, { shape: 'PATH' }], shown: {} })),
+  { type: 'AUDIO_SPECTRUM', prop: 'path', values: [{ d: [0.05, 0.75, 0.05, 0.75, 0.35, 0.15, 0.95, 0.45, 0.65, 1.05, 0.95, 0.45], closed: false }, { d: [0, 0.5, 0, 0.5, 0, 0.5, 1, 0.5, 1, 0.5, 1, 0.5], closed: false }],
+    hidden: [{ shape: 'LINE' }, { shape: 'CIRCLE' }, { shape: 'SPIRAL' }, { style: 'METER', shape: 'PATH' }], shown: { shape: 'PATH' } },
+  { type: 'AUDIO_SPECTRUM', prop: 'sprite', values: ['', SPRITE], hidden: ['AREA', 'LINE', 'DOTS', 'OSCILLOSCOPE', 'METER'].map((style) => ({ style })), shown: {} },
+  { type: 'AUDIO_SPECTRUM', prop: 'spriteFit', values: ['STRETCH', 'TILE'], hidden: [{}, { style: 'AREA', sprite: SPRITE }], shown: { sprite: SPRITE } },
+  { type: 'AUDIO_SPECTRUM', prop: 'roundness', values: NUM(0, 0.5, 1), hidden: [{ sprite: SPRITE }, { style: 'WAVEFORM', sprite: SPRITE }], shown: { style: 'METER', sprite: SPRITE } },
   { type: 'AUDIO_SPECTRUM', prop: 'reverse', values: [false, true], hidden: ['OSCILLOSCOPE', 'WAVEFORM', 'METER'].map((style) => ({ style })), shown: {} },
   // dải màu hai đầu: Vùng, Đường, Dao động ký, Sóng âm chỉ tô một màu
   { type: 'AUDIO_SPECTRUM', prop: 'colorMode', values: ['SOLID', 'GRADIENT'], hidden: ['AREA', 'LINE', 'OSCILLOSCOPE', 'WAVEFORM'].map((style) => ({ style, colorB: '#ff0000' })), shown: { colorB: '#ff0000' } },

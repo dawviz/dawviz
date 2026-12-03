@@ -153,12 +153,18 @@ Thiết lập chia thành các nhóm **Kiểu**, **Hình học**, **Cột**, **�
 
 **Kiểu** chọn cách vẽ: **Cột** (mặc định), **Vùng** (tô phần dưới đường phổ), **Đường**, **Chấm**, **Dao động ký** (dạng sóng tức thời trong **Khoảng thời gian** vài chục mili giây), **Sóng âm cả bài** (toàn bài, phần đã phát đổi sang **Màu phần đã phát / giữ đỉnh**, có vạch phát) và **Đồng hồ đỉnh/RMS** (hai thanh mức âm, vạch giữ đỉnh khoảng 1,5 giây). Với Cột và Chấm, bật **Chấm đỉnh rơi chậm** (ô tick ở tiêu đề nhóm **Đỉnh**) để mỗi cột có một đỉnh ở mức cao nhất vừa qua rồi rơi dần. Khi bật, **Hình đỉnh** chọn **Vạch** (vạch mảnh ngang cột, mặc định) hoặc **Chấm** (chấm tròn lơ lửng trên đầu cột, như máy đo phổ cổ điển). Ở Nâng cao: **Tốc độ rơi**; **Giữ đỉnh (giây)** để đỉnh đứng yên một lúc rồi mới rơi; **Gia tốc rơi** để đỉnh rơi nhanh dần (0 là rơi đều); **Màu đỉnh** (bỏ chọn thì đỉnh cùng màu cột). Các ô này ẩn khi tắt Chấm đỉnh rơi chậm. Ở Nâng cao, **Thang tần số** chọn Log, Tuyến tính hoặc Mel.
 
-Có hai hình dạng, chọn ở **Hình dạng** trong mục **Thiết lập**:
+Có bốn hình dạng, chọn ở **Hình dạng** trong mục **Thiết lập**:
 
 - **Thẳng:** các cột xếp dọc theo một đường, tần số thấp ở đầu đường. **Góc** xoay đường theo mọi góc từ -360° đến 360° (0° là nằm ngang, tăng theo chiều kim đồng hồ; 90° là đứng, tần số thấp ở trên). **Chiều dài đường** và **Độ cao cột** là kích thước của hình; cả hình luôn nằm giữa khung widget.
 - **Tròn:** các cột toả ra quanh tâm khung. **Bán kính vòng** là bán kính vòng trong, **Độ cao cột** là độ dài tối đa của cột. **Góc bắt đầu** (Nâng cao) xoay vị trí cột đầu tiên, tính từ đỉnh theo chiều kim đồng hồ.
+- **Xoắn ốc:** các cột nằm trên một đường xoắn quanh tâm khung, tần số thấp ở trong, cao ở ngoài, cách đều nhau theo đường xoắn. **Bán kính vòng** là bán kính chỗ bắt đầu (trong), **Bán kính ngoài** là chỗ kết thúc, **Số vòng** là số vòng xoắn (0,25 đến 20). **Góc bắt đầu** (Nâng cao) xoay cả đường xoắn.
+- **Đường vẽ:** các cột mọc dọc theo một đường cong do bạn vẽ. Vẽ đường bằng **Bút** trong Editor (thành một lớp Hình), chọn lại widget Phổ tần rồi chọn lớp đó ở **Lấy đường từ lớp** (ngay dưới phần Thiết lập): Phổ tần chép đường ấy và đặt khung trùng khung lớp Hình, nên cột nằm đúng chỗ bạn vẽ; sau đó có thể ẩn hoặc xoá lớp Hình. Chép xong, sửa lớp Hình không đổi Phổ tần; muốn cập nhật thì chọn lại. Chưa chọn đường thì Phổ tần dùng một đường cong mẫu. Cột mọc về phía bên trái theo chiều vẽ (vẽ từ trái sang phải thì cột mọc lên).
 
-Chung cho cả hai: **Số cột** (8 đến 256), **Màu**. Ở Nâng cao còn có:
+Kiểu **Đồng hồ đỉnh/RMS** luôn vẽ theo đường thẳng. Các kiểu khác chạy được với cả bốn hình; ở Xoắn ốc và Đường vẽ, **Đối xứng** cho cột mọc về hai phía của đường.
+
+Với kiểu **Cột** và **Sóng âm cả bài**, **Ảnh cột** (nhóm **Cột**) vẽ mỗi cột bằng một ảnh của phiên thay cho màu: chọn ảnh đã nạp hoặc bấm nút để nạp ảnh mới. **Cách đặt ảnh**: **Kéo giãn** (cả ảnh giãn theo độ cao cột) hoặc **Lặp lại** (ảnh giữ tỉ lệ theo bề rộng cột, xếp chồng từ chân cột lên đỉnh). Khi có ảnh, **Độ bo tròn** ẩn đi; với Sóng âm cả bài, phần chưa phát mờ đi một nửa. Ảnh thiếu trong phiên thì cột vẽ bằng màu như thường.
+
+Chung cho mọi hình: **Số cột** (8 đến 256), **Màu**. Ở Nâng cao còn có:
 
 - **Đối xứng:** hình thẳng thì cột mọc về hai phía của đường; hình tròn thì hai nửa vòng đối xứng trái phải.
 - **Đảo chiều tần số**, **Chuyển màu theo tần số** (từ **Màu** sang **Màu tần số cao**), bề rộng cột, độ bo tròn, **Độ cao khi lặng**.

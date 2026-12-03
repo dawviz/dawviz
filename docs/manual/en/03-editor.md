@@ -155,12 +155,18 @@ Its settings are split into the groups **Style**, **Geometry**, **Bars**, **Peak
 
 **Style** picks how it is drawn: **Bars** (default), **Area** (filled under the spectrum line), **Line**, **Dots**, **Oscilloscope** (the instant waveform over a **Time window** of a few dozen milliseconds), **Whole-song waveform** (the whole song, the played part in **Played / hold colour**, with a playhead) and **Peak/RMS meter** (two level bars and a peak-hold mark of about 1.5 seconds). For Bars and Dots, turn on **Falling peak caps** (the tick box in the **Peaks** group title) so each bar has a cap at its recent highest level that then falls. When it is on, **Cap shape** picks **Line** (a thin line across the bar, the default) or **Dot** (a round dot floating above the bar, like a classic spectrum analyser). In Advanced: **Cap fall speed**; **Cap hold (seconds)** keeps the cap still for a moment before it falls; **Fall acceleration** makes it fall faster and faster (0 falls at a steady speed); **Cap colour** (unticked, the cap uses the bar colour). These boxes are hidden while Falling peak caps is off. In Advanced, **Frequency scale** picks Log, Linear or Mel.
 
-There are two shapes, chosen with **Shape** in the **Settings** section:
+There are four shapes, chosen with **Shape** in the **Settings** section:
 
 - **Line:** the bars sit along a line, low frequencies at its start. **Angle** turns the line to any angle from -360° to 360° (0° is horizontal, increasing clockwise; 90° is upright with low frequencies on top). **Line length** and **Bar height** are the size of the shape; the whole shape always sits in the middle of the widget's frame.
 - **Circle:** the bars radiate from the centre of the frame. **Circle radius** is the radius of the inner ring and **Bar height** is the longest a bar can be. **Start angle** (Advanced) turns the first bar's position, measured from the top, clockwise.
+- **Spiral:** the bars sit on a spiral around the centre of the frame, low frequencies inside, high outside, evenly spaced along the spiral. **Circle radius** is where it starts (inside), **Outer radius** where it ends, **Turns** the number of turns (0.25 to 20). **Start angle** (Advanced) turns the whole spiral.
+- **Path:** the bars grow along a curve you draw. Draw it with the **Pen** in the Editor (it becomes a Shape layer), select the Spectrum widget again and choose that layer in **Baseline from layer** (just below Settings): the Spectrum copies the curve and puts its frame on the Shape layer's frame, so the bars sit exactly where you drew; you can then hide or delete the Shape layer. Once copied, editing the Shape layer does not change the Spectrum; choose it again to update. Until you pick a curve the Spectrum uses a sample curve. Bars grow to the left of the drawing direction (drawn left to right, they grow upwards).
 
-For both: **Bars** (8 to 256) and **Colour**. In Advanced there is also:
+The **Peak/RMS meter** style always lies along a straight line. The other styles work with all four shapes; on the Spiral and the Path, **Mirror** makes bars grow on both sides of the curve.
+
+With the **Bars** and **Whole-song waveform** styles, **Bar image** (in the **Bars** group) draws each bar with an image from the session instead of a colour: pick a loaded image or press the button to load a new one. **Image fit**: **Stretch** (the whole image stretches to the bar height) or **Repeat** (the image keeps its proportions at the bar width and is stacked from the foot of the bar up). With an image, **Roundness** is hidden; on the whole-song waveform the unplayed part is drawn at half opacity. If the image is missing from the session, bars are drawn in colour as usual.
+
+For every shape: **Bars** (8 to 256) and **Colour**. In Advanced there is also:
 
 - **Mirror:** on the line, bars grow on both sides of it; on the circle, the left and right halves are mirror images.
 - **Reverse frequencies**, **Gradient by frequency** (from **Colour** to **High-frequency colour**), bar width, roundness, **Quiet height**.

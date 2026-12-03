@@ -2,7 +2,7 @@
 // `WidgetSettings` vẽ điều khiển, nút ↺ và dấu "đã chỉnh nâng cao" từ chính bảng này, nên thêm một thiết lập mới là tự có ↺
 // (test `widgetFields.test.ts` bắt thiết lập có trong mặc định mà thiếu trong bảng). Hàm thuần, không DOM.
 import { NOTE_TRANSITION_CHOICES, type WidgetSpec, type WidgetType } from '@dawviz/render-core';
-import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, EASING_NAMES, PEAK_STYLES, SPECTRUM_STYLES, VECTORSCOPE_STYLES } from '@dawviz/render-core';
+import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, EASING_NAMES, PEAK_STYLES, SPECTRUM_SHAPES, SPECTRUM_STYLES, SPRITE_FITS, VECTORSCOPE_STYLES } from '@dawviz/render-core';
 import { DEFAULT_KEYBOARD_STYLE, DEFAULT_ROLL_GRID, KEYBOARD_SCALES, KEYBOARD_SHAPES, KEY_LABEL_MODES, PLAYHEAD_HITS, PLAYHEAD_STYLES, widgetDefaults } from '@dawviz/render-core';
 
 type Obj = Record<string, unknown>;
@@ -56,7 +56,14 @@ const spectral = (P: Obj) => ['BARS', 'AREA', 'LINE', 'DOTS'].includes(spStyle(P
 const peakOn = (P: Obj) => (spStyle(P) === 'BARS' || spStyle(P) === 'DOTS') && !!P.peakCap;
 /** Đồng hồ luôn vẽ theo đường thẳng (bỏ qua hình dạng): góc và chiều dài dùng được, bán kính/góc bắt đầu thì không. */
 const spOnCircle = (P: Obj) => P.shape === 'CIRCLE' && spStyle(P) !== 'METER';
-const spOnLine = (P: Obj) => !spOnCircle(P);
+/** Góc và chiều dài đường: hình Thẳng (và Đồng hồ ở mọi hình); xoắn ốc và đường vẽ không dùng. */
+const spOnLine = (P: Obj) => spStyle(P) === 'METER' || (P.shape ?? 'LINE') === 'LINE';
+/** Xoắn ốc (T-53, 1.1): bán kính ngoài, số vòng; bán kính trong và góc bắt đầu dùng chung với hình Tròn. */
+const spOnSpiral = (P: Obj) => P.shape === 'SPIRAL' && spStyle(P) !== 'METER';
+const spRound = (P: Obj) => spOnCircle(P) || spOnSpiral(P);
+/** Sprite cột: chỉ thân cột của kiểu Cột và Sóng âm cả bài. */
+const spSpriteStyle = (P: Obj) => spStyle(P) === 'BARS' || spStyle(P) === 'WAVEFORM';
+const spSprite = (P: Obj) => spSpriteStyle(P) && !!P.sprite;
 /** Kiểu tô theo dải màu hai đầu (Vùng, Đường, Dao động ký, Sóng âm chỉ dùng một màu). */
 const spGradient = (P: Obj) => ['BARS', 'DOTS', 'METER'].includes(spStyle(P));
 /** Kiểu đọc mức theo sàn/trần dB. */
@@ -141,16 +148,20 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
     L(['bars'], 'num', 'spBars', { when: (P) => spStyle(P) !== 'OSCILLOSCOPE' && spStyle(P) !== 'METER', num: { min: 8, max: 256, step: 1 } }),
     L(['scale'], 'choice', 'spScale', { adv: true, when: spectral, options: ['LOG', 'LINEAR', 'MEL'], prefix: 'web.ws.spScale.' }),
     L(['scopeMs'], 'num', 'spScopeMs', { when: (P) => spStyle(P) === 'OSCILLOSCOPE', num: { min: 5, max: 500, step: 1, range: [5, 100] } }),
-    L(['shape'], 'choice', 'spShape', { when: (P) => spStyle(P) !== 'METER', options: ['LINE', 'CIRCLE'], prefix: 'web.ws.shape.', testId: 'ws-sp-shape' }),
+    L(['shape'], 'choice', 'spShape', { when: (P) => spStyle(P) !== 'METER', options: SPECTRUM_SHAPES, prefix: 'web.ws.shape.', testId: 'ws-sp-shape' }),
     L(['angle'], 'num', 'spAngle', { when: spOnLine, num: { min: -360, max: 360, step: 1, range: [-180, 180] } }),
     L(['length'], 'num', 'spLength', { when: spOnLine, num: { min: 16, max: 8192, step: 1, range: [100, 1920] } }),
-    L(['radius'], 'num', 'spRadius', { when: spOnCircle, num: { min: 0, max: 4096, step: 1, range: [20, 600] } }),
-    L(['startAngle'], 'num', 'spStartAngle', { adv: true, when: spOnCircle, num: { min: -360, max: 360, step: 1, range: [-180, 180] } }),
+    L(['radius'], 'num', 'spRadius', { when: spRound, num: { min: 0, max: 4096, step: 1, range: [20, 600] } }),
+    L(['outerRadius'], 'num', 'spOuterRadius', { when: spOnSpiral, num: { min: 0, max: 4096, step: 1, range: [40, 1000] } }),
+    L(['turns'], 'num', 'spTurns', { when: spOnSpiral, num: { min: 0.25, max: 20, step: 0.25, range: [0.5, 8] } }),
+    L(['startAngle'], 'num', 'spStartAngle', { adv: true, when: spRound, num: { min: -360, max: 360, step: 1, range: [-180, 180] } }),
     L(['thickness'], 'num', 'spThickness', { num: { min: 1, max: 4096, step: 1, range: [10, 600] } }),
     L(['mirror'], 'check', 'spMirror', { adv: true, when: (P) => spStyle(P) !== 'METER' && (!spOnCircle(P) || spStyle(P) === 'BARS') }),
     L(['reverse'], 'check', 'spReverse', { adv: true, when: spectral }),
     L(['barWidth'], 'num', 'spBarWidth', { adv: true, when: (P) => spStyle(P) !== 'AREA' && spStyle(P) !== 'METER', num: { min: 0.1, max: 1, step: 0.05 } }),
-    L(['roundness'], 'num', 'spRoundness', { adv: true, when: (P) => ['BARS', 'WAVEFORM', 'METER'].includes(spStyle(P)), num: { min: 0, max: 1, step: 0.05 } }),
+    L(['roundness'], 'num', 'spRoundness', { adv: true, when: (P) => ['BARS', 'WAVEFORM', 'METER'].includes(spStyle(P)) && !spSprite(P), num: { min: 0, max: 1, step: 0.05 } }),
+    L(['sprite'], 'asset', 'spSprite', { when: spSpriteStyle, testId: 'ws-sp-sprite' }),
+    L(['spriteFit'], 'choice', 'spSpriteFit', { when: spSprite, options: SPRITE_FITS, prefix: 'web.ws.spSpriteFit.', testId: 'ws-sp-sprite-fit' }),
     L(['minLen'], 'num', 'spMinLen', { adv: true, when: (P) => spStyle(P) !== 'OSCILLOSCOPE' && spStyle(P) !== 'METER', num: { min: 0, max: 100, step: 1, range: [0, 20] } }),
     L(['peakCap'], 'check', 'spPeakCap', { when: (P) => spStyle(P) === 'BARS' || spStyle(P) === 'DOTS' }),
     L(['capFall'], 'num', 'spCapFall', { adv: true, when: peakOn, num: { min: 0.05, max: 10, step: 0.05, range: [0.1, 3] } }),
@@ -621,8 +632,8 @@ export const WIDGET_SECTIONS: Readonly<Partial<Record<WidgetType, readonly Secti
   ],
   AUDIO_SPECTRUM: [
     SEC('style', ['style', 'bars', 'scale', 'scopeMs']),
-    SEC('geometry', ['shape', 'angle', 'length', 'radius', 'startAngle', 'thickness', 'mirror', 'reverse']),
-    SEC('columns', ['barWidth', 'roundness', 'minLen']),
+    SEC('geometry', ['shape', 'angle', 'length', 'radius', 'outerRadius', 'turns', 'startAngle', 'thickness', 'mirror', 'reverse']),
+    SEC('columns', ['barWidth', 'roundness', 'minLen', 'sprite', 'spriteFit']),
     SEC('peaks', ['peakCap', 'capFall', 'peakStyle', 'peakHold', 'peakGravity', 'peakColor'], { head: 'peakCap' }),
     SEC('colour', ['color', 'colorMode', 'colorB', 'playedColor', 'opacity', 'glow']),
     SEC('response', ['attackMs', 'releaseMs', 'floorDb', 'ceilDb', 'minHz', 'maxHz']),
@@ -751,6 +762,7 @@ export function sectionOn(s: SectionDef, P: Obj): boolean {
 /** Thuộc tính KHÔNG nằm ở mục Thiết lập (kiểu chữ, căn lề ở mục Chữ; vài thuộc tính chưa có giao diện). Test dùng để bắt thiết lập bị bỏ sót. */
 export const SETTINGS_EXEMPT: Readonly<Record<string, readonly string[]>> = {
   TRACK_INFO: ['align', 'titleStyle', 'artistStyle'],
+  AUDIO_SPECTRUM: ['path'], // đường nền của hình Đường vẽ: lấy từ một lớp Hình bằng ô riêng (SpectrumPathPicker), không sửa từng số
   SHAPE: ['paths'], // đường do Bút/Cọ vẽ (T-135); nét đứt và gradient tô hiện chỉ qua preset (khoá cấp trên stroke/fill đã có ô)
   EVENT_COUNTER: ['align', 'style', 'valueStyle'],
   LIVE_TRIGGER: ['align', 'style', 'valueStyle'],

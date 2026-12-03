@@ -534,7 +534,7 @@
   },
   "SRS.md": {
    "title": "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)",
-   "sha1": "9428bcfec0",
+   "sha1": "e6695e0b3b",
    "chunks": [
     {
      "n": 0,
@@ -1641,7 +1641,7 @@
       "3.4. Đặc tả 8 widget HUD (BR-02, BR-03, BR-04)",
       "REQ-WIDGET-07: Audio Spectrum & Meter (D-10, ARC-03, ARC-06)"
      ],
-     "chars": 3598,
+     "chars": 4310,
      "lines": [
       633,
       646

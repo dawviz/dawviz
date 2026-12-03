@@ -89,6 +89,7 @@ import { BUNDLED_FONTS, DEFAULT_CUSTOM_TRANSITION, DEFAULT_NOTE_STYLE, type Cust
 import { NO_DISABLED, exprKey, liveDisabled, recordExprIssues, withoutDisabledExprs, type DisabledExprs } from './lib/exprGuard.ts';
 import { SharePreset } from './components/SharePreset.tsx';
 import { NoteTransitionEditor } from './components/NoteTransitionEditor.tsx';
+import { SpectrumPathPicker } from './components/SpectrumPathPicker.tsx';
 import { planPackAssets, buildCollectionPack, buildPresetPack, presetFileName as packFileName, readCollectionPack, readPresetPack, PresetPackError, type PresetPayload, type ReadPreset } from './lib/presetPack.ts';
 import { dataUrlOfBytes, packPreviewDataUrl, packPreviewPng } from './lib/packPreview.ts';
 import { PackPreviewDialog, type PackPreviewData } from './components/PackPreviewDialog.tsx';
@@ -880,6 +881,8 @@ export function App() {
           tracks={loaded?.ast.tracks.map((t) => ({ index: t.index, name: t.name }))} onTracks={(mode, idx) => erun((d) => Cmds.setWidgetTracks(d, w.id, mode, idx))} onTrackRanges={(r) => erun((d) => Cmds.setWidgetTrackRanges(d, w.id, r))} lanes={laneChoices}
           onAnimate={(path, a) => erun((d) => Cmds.editWidgetAnimation(d, { [w.id]: { animate: { [path]: a } } }))}
           onResetAll={() => erun((d) => Cmds.resetWidgetProps(d, w.id))} atDefaults={Cmds.widgetAtDefaults(edoc.scene, w)} />
+        {w.type === 'AUDIO_SPECTRUM' && (w.properties as { shape?: string }).shape === 'PATH' && (w.properties as { style?: string }).style !== 'METER' && (
+          <SpectrumPathPicker widgets={edoc.scene.widgets} disabled={locked} onPick={(id) => erun((d) => Cmds.spectrumPathFromShape(d, w.id, id))} />)}
         {w.type === 'PIANO_ROLL' && (w.properties as { transition?: string }).transition === 'custom' && (() => {
           const tc = (w.properties as { transitionCustom?: CustomNoteTransition }).transitionCustom ?? (DEFAULT_CUSTOM_TRANSITION as CustomNoteTransition);
           return <NoteTransitionEditor value={tc} disabled={locked} onChange={(v) => erun((d) => Cmds.patchWidgetProps(d, w.id, { transitionCustom: v }))}

@@ -6,6 +6,7 @@ import type { Command } from './store.ts';
 import { clampOffsetMs } from './audioMap.ts';
 import { sceneForStyle, videoStyleBase, videoStyleKeyboard, withTrackOverrides } from './videoScenes.ts';
 import * as TextStyles from './textStyles.ts';
+import { spectrumPathOf } from './penPath.ts';
 
 export type TrackId = string;
 export interface Doc {
@@ -245,6 +246,24 @@ export const patchWidgetProps = (d: Doc, widgetId: string, patch: Record<string,
   if (!w) return null;
   const get = (x: Doc) => x.scene.widgets.find((q) => q.id === widgetId)!.properties;
   return slice(d, 'patchWidgetProps', 'web.cmd.widgetProps', get, (x, v) => withWidget(x, widgetId, (q) => ({ ...q, properties: v })), { ...(w.properties as object), ...patch }, `prop:${widgetId}:${Object.keys(patch).join(',')}`, { widget: widgetId });
+};
+/**
+ * Phổ tần hình Đường vẽ (T-53): lấy đường nền từ một lớp Hình PATH (bản sao, không liên kết) và đặt khung Phổ tần trùng khung lớp đó. Một bước hoàn tác.
+ * Chép thay vì tham chiếu: Render Core vẽ mỗi widget chỉ từ props của nó (tất định, không phụ thuộc lớp khác bị xoá/ẩn/hoạt hình).
+ */
+export const spectrumPathFromShape = (d: Doc, spectrumId: string, shapeId: string): Cmd | null => {
+  const s = d.scene.widgets.find((x) => x.id === spectrumId), sh = d.scene.widgets.find((x) => x.id === shapeId);
+  if (!s || s.type !== 'AUDIO_SPECTRUM' || !sh) return null;
+  const r = spectrumPathOf(sh);
+  if (!r) return null;
+  type V = { layout: WidgetLayout; path: unknown; shape: unknown };
+  const get = (x: Doc): V => { const q = x.scene.widgets.find((y) => y.id === spectrumId)!, P = q.properties as Record<string, unknown>; return { layout: q.layout, path: P.path, shape: P.shape }; };
+  const set = (x: Doc, v: V) => withWidget(x, spectrumId, (q) => {
+    const P: Record<string, unknown> = { ...(q.properties as object) };
+    for (const k of ['path', 'shape'] as const) if (v[k] === undefined) delete P[k]; else P[k] = v[k];
+    return { ...q, layout: v.layout, properties: P as WidgetSpec['properties'] };
+  });
+  return slice(d, 'spectrumPathFromShape', 'web.cmd.spectrumPath', get, set, { layout: r.layout, path: r.path, shape: 'PATH' }, undefined, { widget: spectrumId });
 };
 /** Thuộc tính mặc định của loại widget này trong scene hiện tại (Bản nhạc: mực theo màu nền khung, như lúc thêm mới). */
 export const widgetResetProps = (scene: SceneDocument, w: WidgetSpec): Record<string, unknown> => {

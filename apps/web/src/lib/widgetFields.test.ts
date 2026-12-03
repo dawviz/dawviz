@@ -195,6 +195,13 @@ test('T-125 (D-72): ô không có tác dụng với kiểu đang chọn thì ẩ
     ...(['attackMs', 'releaseMs', 'minHz', 'maxHz'] as const).map((p): [keyof typeof WIDGET_FIELDS, string, Obj[], Obj[]] => ['AUDIO_SPECTRUM', p, [{ style: 'OSCILLOSCOPE' }, { style: 'WAVEFORM' }, { style: 'METER' }], [{}]]),
     ['AUDIO_SPECTRUM', 'floorDb', [{ style: 'OSCILLOSCOPE' }, { style: 'WAVEFORM' }], [{}, { style: 'METER' }]],
     ['AUDIO_SPECTRUM', 'ceilDb', [{ style: 'OSCILLOSCOPE' }, { style: 'WAVEFORM' }], [{}, { style: 'METER' }]],
+    // T-53 (1.1): xoắn ốc, đường vẽ, sprite cột
+    ...(['outerRadius', 'turns'] as const).map((p): [keyof typeof WIDGET_FIELDS, string, Obj[], Obj[]] => ['AUDIO_SPECTRUM', p, [{}, { shape: 'CIRCLE' }, { shape: 'PATH' }, { style: 'METER', shape: 'SPIRAL' }], [{ shape: 'SPIRAL' }, { style: 'WAVEFORM', shape: 'SPIRAL' }]]),
+    ...(['radius', 'startAngle'] as const).map((p): [keyof typeof WIDGET_FIELDS, string, Obj[], Obj[]] => ['AUDIO_SPECTRUM', p, [{ shape: 'PATH' }, { style: 'METER', shape: 'SPIRAL' }], [{ shape: 'SPIRAL' }, { shape: 'CIRCLE' }]]),
+    ...(['angle', 'length'] as const).map((p): [keyof typeof WIDGET_FIELDS, string, Obj[], Obj[]] => ['AUDIO_SPECTRUM', p, [{ shape: 'SPIRAL' }, { shape: 'PATH' }], [{}, { style: 'METER', shape: 'PATH' }]]),
+    ['AUDIO_SPECTRUM', 'sprite', ['AREA', 'LINE', 'DOTS', 'OSCILLOSCOPE', 'METER'].map((style) => ({ style })), [{}, { style: 'WAVEFORM' }, { shape: 'SPIRAL' }]],
+    ['AUDIO_SPECTRUM', 'spriteFit', [{}, { style: 'AREA', sprite: 'sha256:' + 'd'.repeat(64) }], [{ sprite: 'sha256:' + 'd'.repeat(64) }, { style: 'WAVEFORM', sprite: 'sha256:' + 'd'.repeat(64) }]],
+    ['AUDIO_SPECTRUM', 'roundness', [{ sprite: 'sha256:' + 'd'.repeat(64) }, { style: 'WAVEFORM', sprite: 'sha256:' + 'd'.repeat(64) }], [{ style: 'METER', sprite: 'sha256:' + 'd'.repeat(64) }]],
     ['VELOCITY', 'colorMode', [{ mode: 'HISTOGRAM' }], [{ mode: 'LEVEL' }]],
     ['VELOCITY', 'gap', [{ mode: 'LEVEL', perTrack: false }], [{ mode: 'LEVEL', perTrack: true }, { mode: 'HISTOGRAM' }]],
     ['VELOCITY', 'color', [{ mode: 'LEVEL', perTrack: true, colorMode: 'TRACK' }], [{ mode: 'LEVEL', perTrack: false, colorMode: 'TRACK' }, { mode: 'HISTOGRAM' }]],

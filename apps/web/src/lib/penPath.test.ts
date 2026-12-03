@@ -2,7 +2,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT_SHAPE, flattenPath, shapeInset, type ShapeProps } from '@dawviz/render-core';
-import { brushPath, canAppendTo, corner, dragHandles, fitPaths, layerPaths, moveAnchor, rdp, refit, smoothAnchors, svgPath } from './penPath.ts';
+import { brushPath, canAppendTo, corner, dragHandles, fitPaths, layerPaths, moveAnchor, rdp, refit, smoothAnchors, spectrumPathOf, svgPath } from './penPath.ts';
+import { DEFAULT_BRIGHTNESS, widgetDefaults, type WidgetSpec } from '@dawviz/render-core';
+import * as C from './commands.ts';
+import { sceneForStyle, videoStyleBase } from './videoScenes.ts';
 
 const look = (width: number, glow = 0): ShapeProps => ({ ...DEFAULT_SHAPE, kind: 'PATH', stroke: { ...DEFAULT_SHAPE.stroke, width, color: '#fff' }, glow, glowRadius: 10 } as ShapeProps);
 
@@ -78,4 +81,33 @@ test('Bút: kéo tay nắm đối xứng; sửa điểm: kéo neo dời cả tay
   assert.deepEqual([moveAnchor(a, 'in', { x: 10, y: 0 }).outY], [20]);
   assert.deepEqual([moveAnchor(a, 'in', { x: 10, y: 0 }, true).outX], [20]);
   assert.match(svgPath({ anchors: [a, corner({ x: 50, y: 50 })], closed: true }), /^M10 10C20 10 50 50 50 50C50 50 0 10 10 10Z$/);
+});
+
+test('T-53 spectrumPathOf: đường của lớp Hình PATH → đường nền chuẩn hoá theo cả khung lớp, cùng vị trí trên khung hình; lớp không dùng được → null', () => {
+  const L = look(6, 1), p1 = { anchors: [corner({ x: 100, y: 300 }), { x: 300, y: 120, inX: 250, inY: 140, outX: 350, outY: 100 }, corner({ x: 500, y: 260 })], closed: false };
+  const f = fitPaths([p1], L)!, layout = { ...f.box, rotation: 15, anchor: { x: 0.5, y: 0.5 } };
+  const w = { type: 'SHAPE', layout, properties: { ...L, paths: [{ d: [0.5, 0.5, 0.5, 0.5, 0.5, 0.5], closed: false }, ...f.paths] } }; // đường một điểm bị bỏ qua
+  const r = spectrumPathOf(w)!;
+  assert.deepEqual(r.layout, layout); assert.notEqual(r.layout.anchor, layout.anchor);
+  assert.equal(r.path.d.length, 18); assert.equal(r.path.closed, false);
+  // điểm neo về lại đúng toạ độ thiết kế khi đặt vào cả khung (Phổ tần không thu vào)
+  const back = (i: number) => [layout.x + r.path.d[i] * layout.width, layout.y + r.path.d[i + 1] * layout.height];
+  for (const [i, a] of [[0, p1.anchors[0]], [6, p1.anchors[1]], [12, p1.anchors[2]]] as const) { const [x, y] = back(i); assert.ok(Math.abs(x - a.x) < 0.01 && Math.abs(y - a.y) < 0.01, `${x},${y}`); }
+  assert.equal(spectrumPathOf({ ...w, properties: { ...L, kind: 'ELLIPSE', paths: f.paths } }), null);
+  assert.equal(spectrumPathOf({ ...w, properties: { ...L, paths: [] } }), null);
+  assert.equal(spectrumPathOf({ ...w, type: 'TEXT' }), null);
+});
+
+test('T-53 lệnh spectrumPathFromShape: chép đường + khung, bật hình Đường vẽ, một bước hoàn tác; sai loại thì không làm gì', () => {
+  const L = look(0), f = fitPaths([{ anchors: [corner({ x: 100, y: 100 }), corner({ x: 400, y: 200 })], closed: false }], L)!;
+  const shape = { id: 'sh', type: 'SHAPE', zIndex: 1, visible: true, layout: { ...f.box, rotation: 0, anchor: { x: 0.5, y: 0.5 } }, trackMappingMode: 'ALL', assignedTrackIndices: [], properties: { ...L, paths: f.paths } } as unknown as WidgetSpec;
+  const sp = { id: 'sp', type: 'AUDIO_SPECTRUM', zIndex: 2, visible: true, layout: { x: 0, y: 0, width: 960, height: 240, rotation: 0, anchor: { x: 0.5, y: 0.5 } }, trackMappingMode: 'ALL', assignedTrackIndices: [], properties: widgetDefaults('AUDIO_SPECTRUM') } as unknown as WidgetSpec;
+  const base = sceneForStyle('paper', { base: videoStyleBase('paper'), tracks: {} }, {});
+  const d: C.Doc = { videoStyle: 'paper', scene: { ...base, widgets: [...base.widgets, shape, sp] }, brightness: { a: { ...DEFAULT_BRIGHTNESS } }, order: ['a'], hidden: [], solo: [] } as C.Doc;
+  const cmd = C.spectrumPathFromShape(d, 'sp', 'sh')!;
+  assert.ok(cmd); assert.equal(cmd.label, 'web.cmd.spectrumPath');
+  const after = cmd.redo(d), w = after.scene.widgets.find((x) => x.id === 'sp')!, P = w.properties as Record<string, unknown>;
+  assert.equal(P.shape, 'PATH'); assert.deepEqual(P.path, spectrumPathOf(shape)!.path); assert.deepEqual(w.layout, shape.layout);
+  assert.deepEqual(cmd.undo(after).scene.widgets.find((x) => x.id === 'sp'), sp);
+  assert.equal(C.spectrumPathFromShape(d, 'sh', 'sp'), null); assert.equal(C.spectrumPathFromShape(d, 'sp', 'nope'), null);
 });

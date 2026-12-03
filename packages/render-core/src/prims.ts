@@ -84,6 +84,8 @@ export interface ImagePrim {
   sx: number; sy: number; sw: number; sh: number;
   x: number; y: number; w: number; h: number;
   alpha: number; smooth: boolean;
+  /** Độ, theo chiều kim đồng hồ quanh TÂM hộp đích (x, y, w, h chưa xoay), như RectPrim. Vắng/0 = không xoay (sprite cột Phổ tần, T-53). */
+  rotation?: number;
 }
 /**
  * Đường gấp khúc / đa giác (vòng quãng năm, cung tiến độ, lưới…): `pts` là toạ độ phẳng [x0, y0, x1, y1, …] (pt, toạ độ widget).
