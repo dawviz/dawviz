@@ -34,7 +34,7 @@ import { MAX_FADE, MAX_PHASES, MAX_PHASE_NAME, MAX_RANGES, type Phase, type Time
 import { isLaneId } from './glow.ts';
 import { DEFAULT_KEYBOARD_STYLE, DEFAULT_NOTE_STYLE, DEFAULT_ROLL_GRID, KEYBOARD_SCALES, KEYBOARD_SHAPES, KEY_LABEL_MODES, PLAYHEAD_HITS, PLAYHEAD_STYLES, sanitizeStyle, type KeyboardStyle, type NoteStyle, type PlayheadHit, type PlayheadStyle, type RollGrid, type StyleConfig } from './style.ts';
 import { MAX_PARENT_DEPTH, resolveParents } from './parenting.ts';
-import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, type TextAnimator } from './textAnimator.ts';
+import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, KARAOKE_SOURCES, MAX_SCRAMBLE_CHARS, TEXT_PATHS, type TextAnimator } from './textAnimator.ts';
 import { EASING_NAMES } from './motion.ts';
 import { ASSET_REF, DEFAULT_IMAGE, IMAGE_FITS, type ImageProps } from './image.ts';
 import { DEFAULT_SHAPE, SHAPE_KINDS, SHAPE_REPEATS, STROKE_CAPS, STROKE_JOINS, type ShapePath, type ShapeProps } from './shape.ts';
@@ -279,6 +279,13 @@ function sanitizeTextAnimator(S: Sanitizer, v: unknown, p: string): TextAnimator
     fromOpacity: S.num(A.fromOpacity, d.fromOpacity, 0, 1, `${p}.fromOpacity`), fromX: S.num(A.fromX, d.fromX, -2000, 2000, `${p}.fromX`), fromY: S.num(A.fromY, d.fromY, -2000, 2000, `${p}.fromY`),
     fromScale: S.num(A.fromScale, d.fromScale, 0, 10, `${p}.fromScale`), fromColor: S.str(A.fromColor, d.fromColor, `${p}.fromColor`, (s) => s === '' || HEX.test(s)),
     fromRotate: S.num(A.fromRotate, d.fromRotate, -720, 720, `${p}.fromRotate`), countUp: S.bool(A.countUp, d.countUp, `${p}.countUp`), seed: Math.round(S.num(A.seed, d.seed, 0, 1e9, `${p}.seed`)),
+    // v1.1 (T-35 phần còn lại): trường tuỳ chọn, vắng = mặc định; giá trị lạ về mặc định kèm cảnh báo (không đổi schemaVersion).
+    scrambleChars: S.str(A.scrambleChars, d.scrambleChars, `${p}.scrambleChars`, (s) => s.trim().length > 0 && s.length <= MAX_SCRAMBLE_CHARS),
+    scrambleRate: S.num(A.scrambleRate, d.scrambleRate, 1, 120, `${p}.scrambleRate`),
+    karaokeSource: S.oneOf(A.karaokeSource, KARAOKE_SOURCES, d.karaokeSource, `${p}.karaokeSource`),
+    karaokeColor: S.str(A.karaokeColor, d.karaokeColor, `${p}.karaokeColor`, (s) => s === '' || HEX.test(s)), karaokeDim: S.num(A.karaokeDim, d.karaokeDim, 0, 1, `${p}.karaokeDim`),
+    path: S.oneOf(A.path, TEXT_PATHS, d.path, `${p}.path`), pathLayer: S.str(A.pathLayer, d.pathLayer, `${p}.pathLayer`, (s) => s.length <= 64),
+    pathOffset: S.num(A.pathOffset, d.pathOffset, -1, 1, `${p}.pathOffset`), pathSpeed: S.num(A.pathSpeed, d.pathSpeed, -10, 10, `${p}.pathSpeed`),
   };
 }
 

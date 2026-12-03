@@ -1,7 +1,7 @@
 // T-35: text animator cơ bản của Ô chữ — tách phần tử (cụm NFC), thứ tự lệch, tiến độ, gõ chữ, đếm số, đọc preset, tất định.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { countUpText, elementProgress, layoutFrame, ranks, sanitizeScene, splitLine, SCENE_SCHEMA_VERSION, DEFAULT_TEXT_ANIMATOR, type TextPrim } from '../src/index.ts';
+import { countUpText, elementProgress, karaokeTimes, layoutFrame, polylinePath, ranks, sanitizeScene, scrambleText, splitLine, textPathOf, SCENE_SCHEMA_VERSION, DEFAULT_TEXT_ANIMATOR, type TextPrim } from '../src/index.ts';
 import { synthAst, derivedOf } from './helpers.ts';
 
 const ast = synthAst({ duration: 20 });
@@ -83,4 +83,81 @@ test('xoay từng ký tự (T-35): fromRotate của Tuỳ chỉnh xoay quanh tâ
   assert.equal(box('A', { effect: 'custom' }).scene.widgets[0].properties.animator.fromRotate, 0, 'preset cũ thiếu trường = 0');
   assert.equal(DEFAULT_TEXT_ANIMATOR.fromRotate, 0);
   const fade = box('AB', { effect: 'fade', duration: 1, stagger: 0, fromRotate: 90 }).scene; assert.ok(texts(fade, 0.5).every((p) => !p.rotation), 'hiệu ứng dựng sẵn không xoay');
+});
+
+// ───────────── v1.1 (T-35 phần còn lại): Scramble, Karaoke, chữ theo đường, Không hiệu ứng ─────────────
+test('scramble: ký tự ngẫu nhiên tất định, giữ khoảng trắng, cụm tiếng Việt là một ký tự; chốt về chữ thật khi xong', () => {
+  assert.equal(scrambleText('a b', ['X'], 1, 0, 0), 'X X');
+  assert.equal(scrambleText('ệ', ['#', '%'], 3, 1, 2).length, 1);
+  assert.equal(scrambleText('Hello', ['A', 'B', 'C'], 5, 0, 1), scrambleText('Hello', ['A', 'B', 'C'], 5, 0, 1));
+  const sc = box('Việt', { effect: 'scramble', unit: 'char', duration: 1, stagger: 0, scrambleChars: 'X', scrambleRate: 10 }).scene;
+  assert.equal(texts(sc, 0.5).map((p) => p.text).join(''), 'XXXX');
+  assert.equal(texts(sc, 1.5).map((p) => p.text).join(''), 'Việt');
+  const late = box('ab', { effect: 'scramble', start: 2, duration: 1 }).scene;
+  assert.equal(texts(late, 1).length, 0, 'trước lúc bắt đầu: ẩn');
+  const out = box('ab', { effect: 'scramble', direction: 'out', duration: 1, stagger: 0, scrambleChars: 'Z' }).scene;
+  assert.equal(texts(out, 0).map((p) => p.text).join(''), 'ab'); assert.equal(texts(out, 0.5).map((p) => p.text).join(''), 'ZZ'); assert.equal(texts(out, 2).length, 0);
+  const many = box('abcdef', { effect: 'scramble', duration: 5, scrambleChars: 'ABCDEFGHIJ', scrambleRate: 20 }).scene;
+  assert.deepEqual(texts(many, 0.33), texts(many, 0.33));
+  assert.notEqual(texts(many, 0.33).map((p) => p.text).join(''), texts(many, 0.43).map((p) => p.text).join(''));
+});
+
+test('karaoke: lịch theo khoảng hiển thị chia đều, theo lời/marker (sự kiện thứ k từ lúc bắt đầu); phần chưa tô mờ và đổi màu', () => {
+  assert.deepEqual(karaokeTimes('range', 4, 2, 10, []), [2, 4, 6, 8]);
+  assert.deepEqual(karaokeTimes('lyrics', 3, 1, 10, [0.5, 3, 1, 9]), [1, 3, 9]);
+  assert.deepEqual(karaokeTimes('markers', 2, 0, 10, [4]), [4, Infinity]);
+  const sc = box('một hai', { effect: 'karaoke', unit: 'word', duration: 0, karaokeDim: 0.25, karaokeColor: '#ff0000' }, {}).scene;
+  // không có khoảng hiển thị: chia đều cả bài (20 s) → từ 1 lúc 0, từ 2 lúc 10
+  const at = (t: number) => texts(sc, t).map((p) => [p.text.trim(), Math.round(p.alpha * 100) / 100, p.color] as const);
+  assert.deepEqual(at(5).map((r) => r[1]), [1, 0.25]);
+  assert.equal(at(5)[1][2].toLowerCase(), '#ff0000');
+  assert.deepEqual(at(12).map((r) => r[1]), [1, 1]);
+  const lyr = { ...ast, meta: { ...ast.meta, lyrics: [{ tick: 0, timeSeconds: 3, text: 'a' }, { tick: 0, timeSeconds: 7, text: 'b' }] } };
+  const sl = box('a b', { effect: 'karaoke', unit: 'word', duration: 0, karaokeSource: 'lyrics' }).scene;
+  const al = (t: number) => (layoutFrame(sl, derivedOf(lyr), lyr, t)[0]?.prims ?? []).filter((p): p is TextPrim => p.kind === 'text').map((p) => Math.round(p.alpha * 100) / 100);
+  assert.deepEqual(al(2), [0.35, 0.35]); assert.deepEqual(al(4), [1, 0.35]); assert.deepEqual(al(8), [1, 1]);
+});
+
+test('chữ theo đường: đường gấp khúc (độ dài, điểm, góc, vòng lại); elip/cung trong khung; ký tự quay theo tiếp tuyến', () => {
+  const pl = polylinePath([0, 0, 10, 0, 10, 10], false)!;
+  assert.equal(pl.len, 20); assert.deepEqual(pl.at(5), { x: 5, y: 0, a: 0 }); assert.equal(pl.at(15).x, 10); assert.ok(Math.abs(pl.at(15).a - Math.PI / 2) < 1e-9);
+  const sq = polylinePath([0, 0, 10, 0, 10, 10, 0, 10], true)!; assert.equal(sq.len, 40); assert.deepEqual(sq.at(45), sq.at(5));
+  const circ = textPathOf('circle', 200, 200, 0)!; assert.ok(Math.abs(circ.len - 2 * Math.PI * 100) < 1);
+  assert.ok(Math.abs(circ.at(0).y) < 1e-6 && Math.abs(circ.at(0).x - 100) < 1e-6, 'bắt đầu ở đỉnh');
+  const arc = textPathOf('arc', 200, 100, 0)!; assert.equal(arc.closed, false); assert.ok(Math.abs(arc.at(0).x) < 1e-6 && Math.abs(arc.at(0).y - 100) < 1e-6);
+  assert.equal(textPathOf('layer', 100, 100, 0, null), null);
+  const sc = box('ABCD', { effect: 'none', path: 'circle' }).scene;
+  const ps = texts(sc, 1);
+  assert.equal(ps.map((p) => p.text).join(''), 'ABCD');
+  assert.ok(ps.every((p) => typeof p.rotation === 'number'));
+  assert.ok(ps[3].rotation! > ps[0].rotation!, 'ký tự sau quay thêm theo vòng');
+  assert.deepEqual(texts(sc, 1), texts(sc, 1));
+  const spin = box('AB', { effect: 'none', path: 'circle', pathSpeed: 0.25 }).scene;
+  assert.notDeepEqual(texts(spin, 0).map((p) => p.x), texts(spin, 1).map((p) => p.x), 'chạy theo thời gian');
+  const v = box('Việt', { effect: 'none', path: 'arc' }).scene;
+  assert.deepEqual(texts(v, 0).map((p) => p.text), ['V', 'i', 'ệ', 't']);
+});
+
+test('chữ theo đường của lớp Hình: lấy đường của lớp (toạ độ khung) đổi về toạ độ Ô chữ; lớp không phải Hình hoặc không có = chữ thẳng', () => {
+  const mk = (layer: string) => sanitizeScene({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [
+    { id: 'tx', type: 'TEXT', layout: { x: 100, y: 100, width: 400, height: 200 }, properties: { text: 'AB', animator: { enabled: true, effect: 'none', path: 'layer', pathLayer: layer } } },
+    { id: 'ln', type: 'SHAPE', zIndex: 1, layout: { x: 100, y: 300, width: 400, height: 0 }, properties: { kind: 'LINE' } },
+  ] }).scene;
+  const on = layoutFrame(mk('ln'), derivedOf(ast), ast, 1).find((e) => e.widget.id === 'tx')!.prims.filter((p): p is TextPrim => p.kind === 'text');
+  assert.ok(on.every((p) => Math.abs(p.y - 200) <= 1), on.map((p) => p.y).join(','));
+  const off = layoutFrame(mk('none'), derivedOf(ast), ast, 1).find((e) => e.widget.id === 'tx')!.prims.filter((p): p is TextPrim => p.kind === 'text');
+  assert.ok(off.every((p) => p.y < 100));
+});
+
+test('đọc preset: trường v1.1 vắng = mặc định, giá trị lạ về mặc định kèm cảnh báo, không đổi schemaVersion', () => {
+  const ok = box('x', { effect: 'karaoke', karaokeSource: 'markers', path: 'arc', scrambleChars: '01' });
+  const a = (ok.scene.widgets[0].properties as { animator: typeof DEFAULT_TEXT_ANIMATOR }).animator;
+  assert.equal(a.karaokeSource, 'markers'); assert.equal(a.path, 'arc'); assert.equal(a.scrambleChars, '01');
+  const bad = box('x', { effect: 'warp', karaokeSource: 'x', path: 'spiral', scrambleChars: '', scrambleRate: 999, karaokeColor: 'red' });
+  const b = (bad.scene.widgets[0].properties as { animator: typeof DEFAULT_TEXT_ANIMATOR }).animator;
+  assert.equal(b.effect, DEFAULT_TEXT_ANIMATOR.effect); assert.equal(b.karaokeSource, 'range'); assert.equal(b.path, 'none'); assert.equal(b.scrambleChars, DEFAULT_TEXT_ANIMATOR.scrambleChars);
+  assert.equal(b.karaokeColor, '');
+  assert.ok(bad.warnings.length >= 5, String(bad.warnings.length));
+  const old = box('x', { effect: 'fade' });
+  assert.equal((old.scene.widgets[0].properties as { animator: typeof DEFAULT_TEXT_ANIMATOR }).animator.path, 'none');
 });

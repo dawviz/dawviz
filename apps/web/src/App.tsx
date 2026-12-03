@@ -879,6 +879,7 @@ export function App() {
         {w.type === 'PARTICLES' && <div className="mb-2"><SharePreset kind="particle" defaultName={w.name ?? ''} onShare={shareKind({ kind: 'particle', properties: w.properties as Record<string, unknown> })} /></div>}
         <WidgetSettings widget={w} advanced={showAdv('settings')} disabled={locked} reference={reference} onProps={(patch) => erun((d) => Cmds.patchWidgetProps(d, w.id, patch))}
           tracks={loaded?.ast.tracks.map((t) => ({ index: t.index, name: t.name }))} onTracks={(mode, idx) => erun((d) => Cmds.setWidgetTracks(d, w.id, mode, idx))} onTrackRanges={(r) => erun((d) => Cmds.setWidgetTrackRanges(d, w.id, r))} lanes={laneChoices}
+          shapes={w.type === 'TEXT' ? edoc.scene.widgets.filter((x) => x.type === 'SHAPE').map((x) => ({ id: x.id, name: widgetName(x.id) })) : undefined}
           onAnimate={(path, a) => erun((d) => Cmds.editWidgetAnimation(d, { [w.id]: { animate: { [path]: a } } }))}
           onResetAll={() => erun((d) => Cmds.resetWidgetProps(d, w.id))} atDefaults={Cmds.widgetAtDefaults(edoc.scene, w)} />
         {w.type === 'AUDIO_SPECTRUM' && (w.properties as { shape?: string }).shape === 'PATH' && (w.properties as { style?: string }).style !== 'METER' && (
