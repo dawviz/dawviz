@@ -65,6 +65,7 @@ dawviz/
 │     │  │  ├─ EditorOverlay.tsx
 │     │  │  ├─ EffectsSection.tsx
 │     │  │  ├─ ExportDialog.tsx
+│     │  │  ├─ ExprEditor.tsx
 │     │  │  ├─ FileDrop.tsx
 │     │  │  ├─ FrameSizeFields.tsx
 │     │  │  ├─ GraphEditor.tsx
@@ -189,6 +190,8 @@ dawviz/
 │     │  │  ├─ exportStats.test.ts
 │     │  │  ├─ exportStats.ts
 │     │  │  ├─ exportWorker.ts
+│     │  │  ├─ exprAssist.test.ts
+│     │  │  ├─ exprAssist.ts
 │     │  │  ├─ exprGuard.test.ts
 │     │  │  ├─ exprGuard.ts
 │     │  │  ├─ externalMidi.test.ts
@@ -332,6 +335,7 @@ dawviz/
 │     │  ├─ compactNotice.test.tsx
 │     │  ├─ components.test.tsx
 │     │  ├─ confirmDialog.test.tsx
+│     │  ├─ exprEditor.test.tsx
 │     │  ├─ exprOff.test.tsx
 │     │  ├─ frameTimeout.test.tsx
 │     │  ├─ library.test.tsx
@@ -397,7 +401,8 @@ dawviz/
 │  │  ├─ src/
 │  │  │  ├─ compile.ts
 │  │  │  ├─ index.ts
-│  │  │  └─ parse.ts
+│  │  │  ├─ parse.ts
+│  │  │  └─ signatures.ts
 │  │  ├─ test/
 │  │  │  └─ expr.test.ts
 │  │  ├─ package.json
@@ -435,6 +440,7 @@ dawviz/
 │  │  │  ├─ degree.ts
 │  │  │  ├─ draw.ts
 │  │  │  ├─ effects.ts
+│  │  │  ├─ exprLayers.ts
 │  │  │  ├─ fontMetrics.generated.ts
 │  │  │  ├─ fonts.ts
 │  │  │  ├─ glow.ts
@@ -495,6 +501,7 @@ dawviz/
 │  │  │  ├─ dashboard.test.ts
 │  │  │  ├─ effects.test.ts
 │  │  │  ├─ expr.test.ts
+│  │  │  ├─ exprLayers.test.ts
 │  │  │  ├─ fonts.test.ts
 │  │  │  ├─ glow.test.ts
 │  │  │  ├─ helpers.ts
@@ -888,6 +895,7 @@ interface CompileOptions
 interface Compiled
 const colorToHex = (c: Color) =>   // Màu → `#rrggbb` (như Render Core nhận); alpha bỏ.
 function hexToColor(h: string): Color | null
+const BUILTIN_ARITIES   // Số đối số chấp nhận của từng hàm có sẵn (cho kiểm chữ ký hiển thị và gợi ý).
 const BUILTIN_NAMES   // Tên hàm có sẵn (cho gợi ý, tài liệu và kiểm duyệt).
 function compile(src: string, opts: CompileOptions): Compiled
 function isFiniteValue(v: Value): boolean   // Kết quả hữu hạn? (NaN/∞ hoặc màu/vec có thành phần NaN → người gọi dùng giá trị dự phòng.)
@@ -898,7 +906,8 @@ function isFiniteValue(v: Value): boolean   // Kết quả hữu hạn? (NaN/∞
 @dawviz/expr (AD-13, T-29): ngôn ngữ biểu thức an toàn cho thuộc tính widget. Zero-dependency; chạy được ở Node, trình duyệt, Worker và CI.
 
 ```text
-re-export { ExprError, LIMITS, parse, tokenize, type ExprErrorCode, type Node, type Program } from './parse.ts'
+re-export { ExprError, LIMITS, lex, parse, tokenize, type ExprErrorCode, type LexKind, type LexSpan, type Node, type Program } from './parse.ts'
+re-export { CONST_NAMES, KEYWORD_NAMES, SIGNATURES } from './signatures.ts'
 ```
 
 #### `packages/expr/src/parse.ts`
@@ -911,9 +920,22 @@ type ExprErrorCode
 class ExprError extends Error   // Lỗi duy nhất mà package ném ra: có mã và vị trí (ký tự) trong mã nguồn.
   constructor(code: ExprErrorCode, message: string, pos = 0)
 function tokenize(src: string): Tok[]
+type LexKind   // Loại khoảng của `lex` (tô màu cú pháp ở trình soạn): `call` = tên đứng ngay trước "(", `keyword` = let/true/f…
+interface LexSpan
+function lex(src: string): LexSpan[]   // Tách từ KHOAN DUNG cho trình soạn (T-29): dùng đúng bộ quét của `tokenize`, nhưng gặp đoạn sai thì ghi một kh…
 type Node
 interface Program
 function parse(src: string): Program
+```
+
+#### `packages/expr/src/signatures.ts`
+
+Chữ ký hàm có sẵn để HIỂN THỊ ở trình soạn biểu thức (T-29, gợi ý tự hoàn thành). Chỉ là chuỗi mô tả; kiểm kiểu thật nằm ở compile.ts.
+
+```text
+const SIGNATURES   // Tên hàm → các dạng gọi (để hiện trong danh sách gợi ý).
+const CONST_NAMES   // Hằng số có sẵn.
+const KEYWORD_NAMES   // Từ khoá.
 ```
 
 ### packages/i18n — @dawviz/i18n
@@ -1000,6 +1022,11 @@ const isBinding = (a: Animation) =>
 const isExpr = (a: Animation) =>
 const isKeyAnim = (a: Animation | null | undefined) =>   // Hoạt hình bằng keyframe (không phải binding hay biểu thức).
 const EXPR_VARS   // Biến đọc được trong biểu thức (danh sách trắng, EXPRESSIONS §3.2): bản chụp số của dữ liệu nhạc tại t, không …
+const LAYER_PROPS   // `layer.<lớp>.<thuộc tính>` (T-29): giá trị hiện tại (đã animate) của widget khác, chỉ đọc. `<lớp>` = id hoặc …
+type LayerProp
+function parseLayerVar(name: string):    // Tách `layer.<lớp>.<thuộc tính>`; tên khác → null.
+const exprVarType = (name: string) =>   // Kiểu của một tên biến trong biểu thức: danh sách trắng EXPR_VARS, rồi họ tên động `layer.*` (số). Tên lạ → un…
+const SINCE_END_NONE   // Giá trị `note.sinceEnd` khi chưa có nốt nào tắt trước t (số lớn hữu hạn: "đã lâu lắm", để `1 - note.sinceEnd …
 function compileExpr(src: string, kind: AnimKind): Compiled   // Biên dịch biểu thức cho một đường dẫn kiểu `kind` (lựa chọn/chữ không nhận biểu thức). Ném ExprError khi sai.
 interface ExprIssue   // Nơi báo biểu thức lỗi lúc chạy (vượt ngân sách, NaN/∞): Render Core không ném, chỉ báo và dùng giá trị dự phò…
 const MAX_ANIMATIONS
@@ -1013,6 +1040,8 @@ const isDiscreteKind = (k: AnimKind) =>   // Track của kiểu này nội suy �
 function sanitizeAnimate(S: Sanitizer, v: unknown, path: string, type: WidgetType): Record<string, Animation> | undefined   // Đọc `animate` của một widget. Mục sai bị bỏ kèm cảnh báo; không còn mục nào → undefined.
 interface BindCtx   // ───────────── tính giá trị mỗi khung ─────────────
 function bindSourceValue(src: BindSource, c: BindCtx): number   // Giá trị thô của một nguồn dữ liệu nhạc tại t (thang riêng của từng nguồn; ánh xạ sang thuộc tính bằng `from`/…
+function noteSinceEnd(tracks: TrackIndex[], t: number): number   // Giây kể từ khi nốt gần nhất (trong các track đang hiện của widget) tắt, tại t; chưa nốt nào tắt → SINCE_END_N…
+function animatedValue(w: WidgetSpec, path: string, c: BindCtx): KeyValue | undefined   // Giá trị THÔ (chưa kẹp theo bộ kiểm của widget) của hoạt hình ở `path` tại `c.t`; không có hoạt hình hoặc đườn…
 function resolveAnimated(w: WidgetSpec, c: BindCtx, canvas: SceneDocument['canvas']):    // Widget của khung hình này: bản sao với thuộc tính/bố cục đã animate (qua bộ kiểm của loại widget) và hệ số độ…
 ```
 
@@ -1228,6 +1257,21 @@ const hasFilter = (v: EffectValues) =>   // Có phần nào cần `ctx.filter` k
 function cssFilter(v: EffectValues, k: number): string   // Chuỗi `ctx.filter`; `k` = điểm ảnh đích mỗi pt (độ mờ tính theo điểm ảnh, không theo phép biến đổi của canvas…
 ```
 
+#### `packages/render-core/src/exprLayers.ts`
+
+`layer.<lớp>.<thuộc tính>` trong biểu thức (T-29, EXPRESSIONS §3.2): đọc vị trí/cỡ/xoay/độ đục/tỉ lệ HIỆN TẠI (đã animate) của widget khác, chỉ đọc.
+
+```text
+function layerKey(s: string): string   // Tên lớp/id → phần `<lớp>` dùng được trong biểu thức: bỏ dấu, ký tự không phải chữ/số/_ thành "_", đầu là số t…
+function layerRefs(src: string):    // Các tham chiếu `layer.*` trong một biểu thức (bỏ qua đoạn sai cú pháp).
+function findLayer(widgets: readonly WidgetSpec[], fromId: string, key: string): WidgetSpec | undefined   // Widget mà `layer.<key>` trỏ tới, nhìn từ widget `fromId` (cùng comp): id trước, rồi tên lớp (không phân biệt …
+function layerDeps(widgets: readonly WidgetSpec[]): Map<string, Set<string>>   // Đồ thị phụ thuộc: id widget → id các widget mà biểu thức của nó đọc qua `layer.*`.
+function isCyclicRef(widgets: readonly WidgetSpec[], fromId: string, toId: string): boolean   // Tham chiếu fromId → toId có nằm trong một vòng phụ thuộc không (cùng thành phần liên thông mạnh, hoặc tự đọc …
+function layerCycleIds(widgets: readonly WidgetSpec[]): Set<string>   // Id các widget có biểu thức nằm trong vòng phụ thuộc `layer.*` (để trình soạn cảnh báo).
+type LayerResolve
+function makeLayerLookup(widgets: readonly WidgetSpec[], resolve: LayerResolve): NonNullable<BindCtx['layer']>   // Bộ đọc `layer.*` cho BindCtx: `resolve` trả hoạt hình đã tính của một widget trong khung này (người gọi đệm, …
+```
+
 #### `packages/render-core/src/fontMetrics.generated.ts`
 
 TỆP SINH TỰ ĐỘNG bởi scripts/gen-font-metrics.mjs — không sửa tay. Sinh lại khi đổi tệp phông (test so mã băm).
@@ -1395,6 +1439,7 @@ re-export * from './widgetMotion.ts'
 re-export * from './camera.ts'
 re-export * from './effects.ts'
 re-export * from './animation.ts'
+re-export * from './exprLayers.ts'
 re-export * from './parenting.ts'
 re-export * from './textAnimator.ts'
 re-export * from './image.ts'
@@ -1413,6 +1458,7 @@ re-export * from './notation/spelling.ts'
 re-export * from './notation/widget.ts'
 re-export { roughPathData, roughGlyph, hashSigned } from './notation/draw.ts'
 re-export { ExprError, FRAME_BUDGET, LIMITS as EXPR_LIMITS, BUILTIN_NAMES as EXPR_FUNCTIONS, type ExprErrorCode, type Budget } from '@dawviz/expr'
+re-export { lex as exprLex, SIGNATURES as EXPR_SIGNATURES, CONST_NAMES as EXPR_CONSTS, type LexSpan as ExprLexSpan, type LexKind as ExprLexKind } from '@dawviz/expr'
 re-export * from './comp.ts'
 ```
 
@@ -1901,6 +1947,8 @@ function playheadArrowPrims(p: Pick<PianoRollProps, 'playheadColor' | 'playheadW
 function keyLabels(f: FlowFrame, keys: KeyRect[], ks: KeyboardStyle, kb: number, kbU: number, rowH: number, naming: NoteNaming, upright: boolean): TextPrim[]   // Tên nốt trên phím (T-51, P-12). Cỡ chữ theo chiều cao một hàng phím; quá nhỏ (< 5 pt) thì không vẽ. Tâm nhãn …
 const WIDGET_RENDERERS   // Bảng renderer theo loại. Widget chưa có renderer được bỏ qua khi vẽ (vẫn giữ trong Scene).
 const buildSceneHud = (scene: SceneDocument, ast: UnifiedProjectAST, index: TimelineIndex) =>   // HudData cho một scene: số đếm, lưới ô nhịp và hợp âm của mọi widget Chord Detection. Gọi ở bước derived (một …
+function animatedAt(scene0: SceneDocument, derived0: Derived, ast: UnifiedProjectAST, t: number, onExprIssue?: BindCtx['onExprIssue']): (id: string) => ReturnType<typeof resolveAnimated> | undefined   // Hoạt hình đã tính của mọi widget trong scene tại t, NGOÀI khung vẽ (Editor, Bake; T-29): đệm theo widget, có …
+function animationSampler(scene0: SceneDocument, derived0: Derived, ast: UnifiedProjectAST): (widgetId: string, path: string, t: number) => KeyValue | undefined   // Bộ lấy mẫu giá trị THÔ của một hoạt hình (`widgetId`, `path`) theo thời gian, cùng hàm mà khung hình dùng (kể…
 function layoutFrame(scene0: SceneDocument, derived0: Derived, ast: UnifiedProjectAST, t: number, renderers = WIDGET_RENDERERS)
 interface FrameEntry   // Một lớp đã dựng của khung: primitive (toạ độ trong widget), chuyển động cấp widget, phần thay đổi của chuỗi c…
 interface FrameOptions   // Tuỳ chọn khung (T-55): `transparent` = không tô màu nền và không vẽ ảnh nền (xuất PNG có kênh trong suốt); `l…
@@ -2339,9 +2387,10 @@ function App()
 Animation Inspector (UI-DIRECTION 5.3, DESIGN.md "Animation Inspector"): mục đầu của cột Thiết lập khi Timeline đang chọn keyframe
 
 ```text
+interface ExprEnv   // Dữ liệu cho trình soạn biểu thức (T-29) mà chỉ Editor có: lớp gọi được, kiểm vòng `layer.*`, lấy mẫu để Bake.
 interface AnimationInspectorProps
 function hasInspectorTarget(widget: WidgetSpec, sel: KeySel): boolean   // Có gì để hiện không (để cột Thiết lập biết có đánh số thêm một mục hay không).
-function AnimationInspector({ n, widget, sel, tempoMap, locked, getTime, onAnimate, onAnimateMany, onSel, gesture, lanes = [] }: AnimationInspectorProps)
+function AnimationInspector({ n, widget, sel, tempoMap, locked, getTime, onAnimate, onAnimateMany, onSel, gesture, lanes = [], exprEnv }: AnimationInspectorProps)
 ```
 
 #### `apps/web/src/components/AspectSwitch.tsx`
@@ -2499,6 +2548,16 @@ Hộp thoại Xuất video (T-09, REQ-EXPORT-00/05/06). Chọn cỡ/FPS/chất l
 const browserProbe   // Dò hỗ trợ thật của trình duyệt; không có WebCodecs thì mọi cấu hình đều "không hỗ trợ".
 interface AutoExport   // Xuất do agent điều khiển (`?agent=1`, lib/agentApi.ts): cấu hình đặt sẵn, tự bắt đầu khi đã dò xong bộ mã hoá…
 function ExportDialog({ scene, ast, derived, audio, offsetMs, projectSec, fileName, advanced = false, styleId, styleName, onClose, auto, layerName }: { /** Tên hiển thị của lớp (như cột lớp ở Timeline); vắng thì tên riêng hoặc loại widget. */ layerName?(id: string): string; styleId?: string; styleName?: string; scene: SceneDocument; ast: UnifiedProjectAST; derived: Derived; audio: AudioAsset | null; offsetMs: number; projectSec: number; fileName: string; advanced?: boolean; onClose(): void; auto?: AutoExport; })
+```
+
+#### `apps/web/src/components/ExprEditor.tsx`
+
+Trình soạn biểu thức (T-29, EXPRESSIONS §3, DESIGN.md "Trình soạn biểu thức"): ô nhiều dòng có tô cú pháp (lớp <pre> nằm dưới textarea trong suốt,
+
+```text
+interface ExprEditorProps
+function ExprEditor({ f, source, name, disabled, layers = [], cycle, onChange }: ExprEditorProps)
+function BakePanel({ disabled, reason, onBake }: { disabled: boolean; reason?: string; onBake(o: BakeOptions): void })   // Khối "Chuyển thành keyframe" (Bake) dưới các ô biểu thức của một dòng.
 ```
 
 #### `apps/web/src/components/FileDrop.tsx`
@@ -3670,6 +3729,34 @@ Tạo Export Worker qua chính sách Trusted Types (NFR-SEC-06), như audioWorke
 
 ```text
 const makeExportWorker = () =>
+```
+
+#### `apps/web/src/lib/exprAssist.ts`
+
+Trình soạn biểu thức (T-29, EXPRESSIONS §3): phần thuần của tô màu, gợi ý tự hoàn thành, vị trí lỗi, kiểm vòng `layer.*` và "Bake" (biểu thức →
+
+```text
+type HlKind   // Lớp tô màu của một khoảng: thêm phân loại tên (hàm có sẵn, biến, hằng, biến `let`, `layer.*`) trên kết quả tá…
+interface HlSpan
+function localNames(src: string): string[]   // Tên biến khai báo bằng `let` trong mã nguồn.
+function highlight(src: string): HlSpan[]
+function errorRange(src: string, pos: number): [number, number]   // Khoảng ký tự cần gạch chân cho lỗi ở `pos`: token chứa (hoặc bắt đầu tại) pos; cuối nguồn → [độ dài, độ dài] …
+type SuggestKind   // ───────────── gợi ý ─────────────
+interface Suggestion
+interface LayerChoice
+function wordAt(src: string, caret: number):    // Từ đang gõ tại con trỏ (chữ, số, _, dấu chấm). Trong chuỗi của `ease`/`oscillate`/`loop` → `enumOf` = tên hàm…
+function suggestions(prefix: string, opts: { src?: string; layers?: readonly LayerChoice[]; max?: number; enumOf?: string } = {}): Suggestion[]   // Gợi ý cho tiền tố `prefix` (≤ `max` mục): khớp đầu trước, rồi khớp giữa; `layer.` gợi ý tên lớp rồi thuộc tín…
+function applySuggestion(src: string, word: { start: number; end: number; closed?: boolean }, s: Suggestion):    // Chèn gợi ý vào chỗ từ đang gõ. Hàm: thêm "(" (nếu chưa có) và đặt con trỏ sau nó.
+function layerChoices(widgets: readonly WidgetSpec[], selfId: string, nameOf?: (w: WidgetSpec) => string): LayerChoice[]   // Các lớp gọi được bằng `layer.<key>` (trừ chính widget đang sửa): tên lớp nếu có, không thì id.
+function wouldCycle(scene: SceneDocument, widgetId: string, path: string, src: string): boolean   // Biểu thức `src` đặt ở (widgetId, path) có tạo vòng phụ thuộc `layer.*` trong scene đang xem không.
+interface BakeOptions   // ───────────── Bake: biểu thức → keyframe ─────────────
+const DEFAULT_BAKE
+const MAX_BAKE_SAMPLES   // Số mẫu tối đa (khoảng 37 phút ở 30 khung/giây): bài dài hơn thì thưa mẫu ra.
+interface BakeSample
+function bakeTimes(o: BakeOptions, duration: number, tempoMap: readonly TempoPoint[]):    // Các thời điểm lấy mẫu trong [0, duration], tất định.
+interface BakeResult
+function bakeKeys(kind: AnimKind, samples: readonly BakeSample[], tolerancePct: number): BakeResult | null   // Mẫu → keyframe (nội suy thẳng; bật/tắt: chỉ chỗ đổi). Bỏ keyframe thừa trong ngưỡng; vượt MAX_ANIM_KEYS thì n…
+function bakeExpression(kind: AnimKind, sample: (t: number) => KeyValue | undefined, o: BakeOptions, duration: number, tempoMap: readonly TempoPoint[]): BakeResult | null   // Bake trọn một đường dẫn: lấy mẫu bằng `sample(t)` (animationSampler của Render Core) rồi bakeKeys.
 ```
 
 #### `apps/web/src/lib/exprGuard.ts`
@@ -5090,6 +5177,7 @@ type SpectrumOut
 - `apps/web/src/lib/exportLock.test.ts`
 - `apps/web/src/lib/exportPlan.test.ts`
 - `apps/web/src/lib/exportStats.test.ts`
+- `apps/web/src/lib/exprAssist.test.ts`
 - `apps/web/src/lib/exprGuard.test.ts`
 - `apps/web/src/lib/externalMidi.test.ts`
 - `apps/web/src/lib/flip.test.ts`
@@ -5149,6 +5237,7 @@ type SpectrumOut
 - `apps/web/test/compactNotice.test.tsx`
 - `apps/web/test/components.test.tsx`
 - `apps/web/test/confirmDialog.test.tsx`
+- `apps/web/test/exprEditor.test.tsx`
 - `apps/web/test/exprOff.test.tsx`
 - `apps/web/test/frameTimeout.test.tsx`
 - `apps/web/test/library.test.tsx`
@@ -5174,6 +5263,7 @@ type SpectrumOut
 - `packages/render-core/test/dashboard.test.ts`
 - `packages/render-core/test/effects.test.ts`
 - `packages/render-core/test/expr.test.ts`
+- `packages/render-core/test/exprLayers.test.ts`
 - `packages/render-core/test/fonts.test.ts`
 - `packages/render-core/test/glow.test.ts`
 - `packages/render-core/test/hud.test.ts`
@@ -5223,4 +5313,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2409 ký hiệu công khai -->
+<!-- 11 thư mục src, 2461 ký hiệu công khai -->

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { compile, colorToHex, ExprError, LIMITS, BUILTIN_NAMES, type EvalCtx, type Value } from '../src/index.ts';
+import { compile, colorToHex, ExprError, LIMITS, BUILTIN_NAMES, BUILTIN_ARITIES, SIGNATURES, lex, tokenize, type EvalCtx, type Value } from '../src/index.ts';
 
 const VARS = new Map<string, 'num' | 'bool'>([['t', 'num'], ['beat.phase', 'num'], ['note.velocity', 'num'], ['note.pitch', 'num'], ['note.active', 'bool'], ['note.sinceEnd', 'num'], ['track.pan', 'num'], ['value', 'num']]);
 const EASE = new Map<string, (x: number) => number>([['linear', (x) => x], ['easeOutCubic', (x) => 1 - (1 - x) ** 3]]);
@@ -123,4 +123,42 @@ test('pick(i, …): vòng lại theo chỉ số, số hoặc màu, 2–8 giá tr
   assert.notEqual(code('pick(1, 2, #ff0000)'), 'ok');
   assert.notEqual(code('pick(1, 1, 2, 3, 4, 5, 6, 7, 8, 9)'), 'ok');
   assert.notEqual(code('pick(1)'), 'ok');
+});
+
+test('lex (trình soạn, T-29): không bao giờ ném, các khoảng phủ liền mạch mã nguồn, khớp tokenize khi hợp lệ, đánh dấu đoạn sai', () => {
+  const src = 'let a = sin(t) ; // chu\na + note.velocity * #ff00aa + "x" + 1.5e2';
+  const sp = lex(src);
+  assert.equal(sp.map((s) => s.text).join(''), src);
+  assert.deepEqual(sp.filter((s) => s.kind === 'keyword').map((s) => s.text), ['let']);
+  assert.deepEqual(sp.filter((s) => s.kind === 'call').map((s) => s.text), ['sin']);
+  assert.ok(sp.some((s) => s.kind === 'comment') && sp.some((s) => s.kind === 'color') && sp.some((s) => s.kind === 'str'));
+  const valid = 'mix(#4aa8f5, #ff6b9d, smoothstep(48, 72, note.pitch)) * 2';
+  assert.deepEqual(lex(valid).filter((s) => s.kind !== 'space').map((s) => s.start), tokenize(valid).filter((t) => t.k !== 'eof').map((t) => t.p));
+  const bad = lex('1 + ｃonstructor + @ + #12 + "a b"');
+  assert.deepEqual(bad.filter((s) => s.kind === 'error').map((s) => [s.text, s.code]), [['ｃonstructor', 'ERR_EXPR_CHAR'], ['@', 'ERR_EXPR_SYNTAX'], ['#12', 'ERR_EXPR_SYNTAX'], ['"a b"', 'ERR_EXPR_SYNTAX']]);
+  // fuzz có seed: chuỗi ngẫu nhiên (cả ký tự lạ) — không ném, ghép lại đúng nguồn, không khoảng rỗng
+  let s = 7; const rnd = () => ((s = (Math.imul(s, 1103515245) + 12345) >>> 0) / 4294967296);
+  const alphabet = 'ab.1 e+-*/()[],;"#?:!<>=&|%\n\t\xe9\x00x_';
+  for (let k = 0; k < 3000; k++) {
+    const n = Math.floor(rnd() * 40); let x = ''; for (let i = 0; i < n; i++) x += alphabet[Math.floor(rnd() * alphabet.length)];
+    const out = lex(x);
+    assert.equal(out.map((q) => q.text).join(''), x);
+    assert.ok(out.every((q) => q.end > q.start));
+  }
+  assert.deepEqual(lex(42 as unknown as string), []);
+});
+
+test('chữ ký hiển thị khớp bảng hàm; varType cho tên động có kiểm kiểu', () => {
+  for (const name of BUILTIN_NAMES) {
+    const shown = SIGNATURES.get(name); assert.ok(shown, `thiếu chữ ký ${name}`);
+    if (name === 'pick') continue; // 2–8 giá trị: hiện "pick(i, a, b, …)"
+    const counts = shown!.map((x) => { const inner = x.slice(x.indexOf('(') + 1, x.lastIndexOf(')')).trim(); return inner ? inner.split(',').length : 0; });
+    assert.deepEqual([...new Set(counts)].sort(), [...BUILTIN_ARITIES.get(name)!].sort(), name);
+  }
+  const varType = (n: string) => (/^layer\.[A-Za-z_]\w*\.(x|opacity)$/.test(n) ? 'num' as const : undefined);
+  const c = compile('layer.box_1.x + 1', { vars: VARS, varType });
+  near(c.evaluate({ get: (n) => (n === 'layer.box_1.x' ? 41 : undefined) }), 42);
+  assert.throws(() => compile('layer.box_1.colour', { vars: VARS, varType }), (e: ExprError) => e.code === 'ERR_EXPR_UNKNOWN_NAME');
+  assert.throws(() => compile('layer.box_1.x', { vars: VARS }), (e: ExprError) => e.code === 'ERR_EXPR_UNKNOWN_NAME');
+  assert.throws(() => compile('layer.box_1.x', { vars: VARS, varType, result: 'bool' }), (e: ExprError) => e.code === 'ERR_EXPR_TYPE');
 });

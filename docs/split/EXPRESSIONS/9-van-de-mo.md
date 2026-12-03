@@ -4,8 +4,8 @@ doc_title: "Biểu thức người dùng, mô hình bảo mật và kiểm duy�
 section: "9. Vấn đề mở"
 path: "9. Vấn đề mở"
 chunk: 9-van-de-mo.md
-source_lines: 217-220
-source_sha1: fc8f5d5a37
+source_lines: 219-222
+source_sha1: 914464a140
 ids: [D-41, D-44, OI-16, OI-17]
 ---
 ## 9. Vấn đề mở

@@ -54,21 +54,33 @@ export const isKeyAnim = (a: Animation | null | undefined): a is KeyAnimation =>
 export const EXPR_VARS: ReadonlyMap<string, 'num' | 'bool'> = new Map<string, 'num' | 'bool'>([
   ['t', 'num'], ['time.sec', 'num'], ['time.progress', 'num'], ['time.duration', 'num'],
   ['beat.phase', 'num'], ['beat.index', 'num'], ['bar.phase', 'num'], ['bar.index', 'num'], ['bar.bpm', 'num'],
-  ['notes.count', 'num'], ['note.velocity', 'num'], ['note.pitch', 'num'], ['note.hit', 'num'], ['note.active', 'bool'],
+  ['notes.count', 'num'], ['note.velocity', 'num'], ['note.pitch', 'num'], ['note.hit', 'num'], ['note.active', 'bool'], ['note.sinceEnd', 'num'],
   ['track.volume', 'num'], ['track.pan', 'num'], ['audio.level', 'num'],
   ['audio.bass', 'num'], ['audio.mid', 'num'], ['audio.high', 'num'], ['note.hit.low', 'num'], ['note.hit.mid', 'num'], ['note.hit.high', 'num'],
   ['value', 'num'], ['width', 'num'], ['height', 'num'], ['index', 'num'], ['count', 'num'], ['seed', 'num'],
 ]);
+/** `layer.<lớp>.<thuộc tính>` (T-29): giá trị hiện tại (đã animate) của widget khác, chỉ đọc. `<lớp>` = id hoặc tên lớp viết thành tên (layerKey). */
+export const LAYER_PROPS = ['x', 'y', 'width', 'height', 'rotation', 'opacity', 'scale'] as const;
+export type LayerProp = typeof LAYER_PROPS[number];
+const LAYER_VAR = /^layer\.([A-Za-z_][A-Za-z0-9_]*)\.(x|y|width|height|rotation|opacity|scale)$/;
+/** Tách `layer.<lớp>.<thuộc tính>`; tên khác → null. */
+export function parseLayerVar(name: string): { key: string; prop: LayerProp } | null {
+  const m = LAYER_VAR.exec(name); return m ? { key: m[1], prop: m[2] as LayerProp } : null;
+}
+/** Kiểu của một tên biến trong biểu thức: danh sách trắng EXPR_VARS, rồi họ tên động `layer.*` (số). Tên lạ → undefined. */
+export const exprVarType = (name: string): 'num' | 'bool' | undefined => EXPR_VARS.get(name) ?? (LAYER_VAR.test(name) ? 'num' : undefined);
+/** Giá trị `note.sinceEnd` khi chưa có nốt nào tắt trước t (số lớn hữu hạn: "đã lâu lắm", để `1 - note.sinceEnd / x` về 0 mà không ra NaN). */
+export const SINCE_END_NONE = 1e6;
 const EASE_MAP: ReadonlyMap<string, (x: number) => number> = new Map(Object.entries(EASINGS));
 const RESULT: Partial<Record<AnimKind, 'num' | 'color' | 'bool'>> = { number: 'num', color: 'color', bool: 'bool' };
 /** Biên dịch biểu thức cho một đường dẫn kiểu `kind` (lựa chọn/chữ không nhận biểu thức). Ném ExprError khi sai. */
 export function compileExpr(src: string, kind: AnimKind): Compiled {
   const result = RESULT[kind];
   if (!result) throw new ExprError('ERR_EXPR_TYPE', 'thuộc tính lựa chọn/chữ không nhận biểu thức');
-  return compile(src, { vars: EXPR_VARS, result, easings: EASE_MAP });
+  return compile(src, { vars: EXPR_VARS, varType: exprVarType, result, easings: EASE_MAP });
 }
 /** Nơi báo biểu thức lỗi lúc chạy (vượt ngân sách, NaN/∞): Render Core không ném, chỉ báo và dùng giá trị dự phòng. */
-export interface ExprIssue { widgetId: string; path: string; code: ExprErrorCode | 'ERR_EXPR_COMPILE' }
+export interface ExprIssue { widgetId: string; path: string; code: ExprErrorCode | 'ERR_EXPR_COMPILE' | 'ERR_EXPR_CYCLE' }
 export const MAX_ANIMATIONS = 24, MAX_ANIM_KEYS = 256;
 /** Giới hạn của `scale` (%): 0 (biến mất) tới 2000. */
 export const MAX_SCALE = 2000;
@@ -201,6 +213,9 @@ export interface BindCtx {
   budget?: Budget;
   /** Báo biểu thức lỗi lúc chạy (giá trị dự phòng đã được dùng). */
   onExprIssue?(i: ExprIssue): void;
+  /** Đọc `layer.<lớp>.<thuộc tính>` (T-29, exprLayers.ts makeLayerLookup). Vắng = mọi `layer.*` cho 0. `cycle`: tham chiếu nằm trong vòng
+   *  phụ thuộc, `value` là giá trị tĩnh của lớp kia (người gọi báo ERR_EXPR_CYCLE). Không có lớp → undefined. */
+  layer?(from: WidgetSpec, key: string, prop: LayerProp): { value: number; cycle?: boolean } | undefined;
 }
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 const HIT_DECAY = 0.6;
@@ -247,7 +262,21 @@ export function bindSourceValue(src: BindSource, c: BindCtx): number {
 const trackCache = new WeakMap<object, { tm: unknown; ct: CompiledTrack }>();
 const exprCache = new WeakMap<object, { kind: AnimKind; c: Compiled | null }>();
 /** Bản chụp biến của biểu thức tại t (tính lười, mỗi tên một lần cho mỗi lần đánh giá). */
-function exprVars(c: BindCtx, w: WidgetSpec, base: KeyValue): (name: string) => number | boolean | undefined {
+/** Thời điểm tắt của mọi nốt một track, tăng dần (đệm theo chỉ mục track) cho `note.sinceEnd`. */
+const endsCache = new WeakMap<TrackIndex, Float64Array>();
+function lastEndBefore(ti: TrackIndex, t: number): number {
+  let ends = endsCache.get(ti);
+  if (!ends) { ends = Float64Array.from(ti.notes, (n) => n.endTimeSeconds).sort(); endsCache.set(ti, ends); }
+  let lo = 0, hi = ends.length; while (lo < hi) { const m = (lo + hi) >> 1; if (ends[m] <= t) lo = m + 1; else hi = m; }
+  return lo ? ends[lo - 1] : -Infinity;
+}
+/** Giây kể từ khi nốt gần nhất (trong các track đang hiện của widget) tắt, tại t; chưa nốt nào tắt → SINCE_END_NONE. */
+export function noteSinceEnd(tracks: TrackIndex[], t: number): number {
+  let last = -Infinity;
+  for (const ti of shown(tracks)) { const e = lastEndBefore(ti, t); if (e > last) last = e; }
+  return last === -Infinity ? SINCE_END_NONE : Math.min(SINCE_END_NONE, t - last);
+}
+function exprVars(c: BindCtx, w: WidgetSpec, base: KeyValue, path: string): (name: string) => number | boolean | undefined {
   const memo = new Map<string, number | boolean>();
   const pos = () => barPosAt(hudOf(c.derived, c.ast).bars, c.t);
   const notes = () => { let v = 0, p = 0, n = 0; for (const ti of shown(c.tracks)) for (const x of activeNotes(ti, c.t)) { n++; if (x.velocity > v) v = x.velocity; if (x.pitch > p) p = x.pitch; } return { v, p, n }; };
@@ -265,6 +294,7 @@ function exprVars(c: BindCtx, w: WidgetSpec, base: KeyValue): (name: string) => 
       case 'note.velocity': return notes().v;
       case 'note.pitch': return notes().p;
       case 'note.active': return notes().n > 0;
+      case 'note.sinceEnd': return noteSinceEnd(c.tracks, c.t);
       case 'note.hit': return bindSourceValue('note.hit', c);
       case 'track.volume': return bindSourceValue('track.volume', c);
       case 'track.pan': return bindSourceValue('track.pan', c);
@@ -277,6 +307,13 @@ function exprVars(c: BindCtx, w: WidgetSpec, base: KeyValue): (name: string) => 
       case 'count': return 1;
       case 'seed': return strHash(w.id);
     }
+    const lv = parseLayerVar(name);
+    if (lv) {
+      const r = c.layer?.(w, lv.key, lv.prop);
+      if (!r) return 0; // lớp không có (hoặc không có bộ đọc): 0, như biến thiếu dữ liệu
+      if (r.cycle) c.onExprIssue?.({ widgetId: w.id, path, code: 'ERR_EXPR_CYCLE' });
+      return Number.isFinite(r.value) ? r.value : 0;
+    }
     return undefined;
   };
   return (name) => { if (memo.has(name)) return memo.get(name); const v = calc(name); if (v !== undefined) memo.set(name, v); return v; };
@@ -288,7 +325,7 @@ function exprValue(a: ExprAnimation, kind: AnimKind, c: BindCtx, w: WidgetSpec, 
   const tm = c.ast.tempoMap;
   try {
     const v = hit.c.evaluate({
-      get: exprVars(c, w, base), seed: strHash(`${w.id}/${path}`),
+      get: exprVars(c, w, base, path), seed: strHash(`${w.id}/${path}`),
       valueAt: () => (typeof base === 'number' ? base : 0), loop: () => (typeof base === 'number' ? base : 0),
       beatsToSec: (b) => keyTimeSec({ beat: b }, { tempoMap: tm }), secToBeats: (s) => secToBeatsOf(tm, s),
     }, c.budget);
@@ -317,6 +354,15 @@ function animValue(a: Animation, kind: AnimKind, c: BindCtx, w: WidgetSpec, path
   return sampleTrack(hit.ct, c.t);
 }
 
+/**
+ * Giá trị THÔ (chưa kẹp theo bộ kiểm của widget) của hoạt hình ở `path` tại `c.t`; không có hoạt hình hoặc đường dẫn không animate được → undefined.
+ * Dùng để "Bake" biểu thức thành keyframe (T-29): lấy mẫu đúng hàm mà khung hình dùng.
+ */
+export function animatedValue(w: WidgetSpec, path: string, c: BindCtx): KeyValue | undefined {
+  const a = w.animate?.[path], kind = animatablePaths(w.type).get(path);
+  if (!a || !kind) return undefined;
+  return animValue(a, kind, c, w, path, isExpr(a) ? baseValue(w, path) : 0);
+}
 /** Giá trị tĩnh của một đường dẫn (biến `value` của biểu thức; giá trị dự phòng khi biểu thức lỗi). */
 function baseValue(w: WidgetSpec, path: string): KeyValue {
   if (path === 'opacity') return 1;

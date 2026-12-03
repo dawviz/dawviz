@@ -24,7 +24,9 @@ import { DEFAULT_TEXT_STYLES, TEXT_DEFAULT_FONT, TEXT_METRICS, type PlacedRun, t
 import { normalizeAngle } from './snap.ts';
 import { visibilityAlpha } from './visibility.ts';
 import { flattenScene, rootIdOf } from './comp.ts';
-import { resolveAnimated } from './animation.ts';
+import { animatedValue, resolveAnimated, type BindCtx } from './animation.ts';
+import { makeLayerLookup } from './exprLayers.ts';
+import type { KeyValue } from './keyframes.ts';
 import { FRAME_BUDGET } from '@dawviz/expr';
 import { deltaMatrix, mul, resolveParents, widgetMatrix, type Mat } from './parenting.ts';
 import { cameraAt, cameraMatrix } from './camera.ts';
@@ -412,6 +414,39 @@ function withHud(scene: SceneDocument, derived: Derived, ast: UnifiedProjectAST)
   let h = m.get(scene); if (!h) m.set(scene, h = buildSceneHud(scene, ast, derived.index));
   return { ...derived, hud: h };
 }
+/**
+ * Hoạt hình đã tính của mọi widget trong scene tại t, NGOÀI khung vẽ (Editor, Bake; T-29): đệm theo widget, có `layer.*` và chống vòng như layoutFrame.
+ * Chỉ phần `animate` (không gồm motion cấp widget hay cha). Id theo scene đã trải phẳng.
+ */
+export function animatedAt(scene0: SceneDocument, derived0: Derived, ast: UnifiedProjectAST, t: number, onExprIssue?: BindCtx['onExprIssue']): (id: string) => ReturnType<typeof resolveAnimated> | undefined {
+  const scene = flattenScene(scene0), derived = withHud(scene, derived0, ast);
+  const byId = new Map(scene.widgets.map((w) => [w.id, w])), memo = new Map<string, ReturnType<typeof resolveAnimated>>(), budget = { left: FRAME_BUDGET };
+  const resolve = (w: WidgetSpec) => {
+    let r = memo.get(w.id);
+    if (!r) { r = resolveAnimated(w, { ast, derived, tracks: tracksFor(w, derived.index, t), t, budget, onExprIssue, layer }, scene.canvas); memo.set(w.id, r); }
+    return r;
+  };
+  const layer: NonNullable<BindCtx['layer']> = makeLayerLookup(scene.widgets, resolve);
+  return (id) => { const w = byId.get(id); return w ? resolve(w) : undefined; };
+}
+/**
+ * Bộ lấy mẫu giá trị THÔ của một hoạt hình (`widgetId`, `path`) theo thời gian, cùng hàm mà khung hình dùng (kể cả `layer.*`): để "Bake" biểu thức
+ * thành keyframe (T-29). Trải phẳng scene một lần; mỗi lần gọi là một khung riêng (ngân sách bước riêng). Không có widget/hoạt hình → undefined.
+ */
+export function animationSampler(scene0: SceneDocument, derived0: Derived, ast: UnifiedProjectAST): (widgetId: string, path: string, t: number) => KeyValue | undefined {
+  const scene = flattenScene(scene0), derived = withHud(scene, derived0, ast), byId = new Map(scene.widgets.map((w) => [w.id, w]));
+  return (id, path, t) => {
+    const w = byId.get(id); if (!w) return undefined;
+    const memo = new Map<string, ReturnType<typeof resolveAnimated>>(), budget = { left: FRAME_BUDGET };
+    const resolve = (x: WidgetSpec) => {
+      let r = memo.get(x.id);
+      if (!r) { r = resolveAnimated(x, { ast, derived, tracks: tracksFor(x, derived.index, t), t, budget, layer }, scene.canvas); memo.set(x.id, r); }
+      return r;
+    };
+    const layer: NonNullable<BindCtx['layer']> = makeLayerLookup(scene.widgets, resolve);
+    return animatedValue(w, path, { ast, derived, tracks: tracksFor(w, derived.index, t), t, budget, layer });
+  };
+}
 export function layoutFrame(scene0: SceneDocument, derived0: Derived, ast: UnifiedProjectAST, t: number, renderers = WIDGET_RENDERERS) {
   const scene = flattenScene(scene0); // precomp (D-69): trải cây comp thành danh sách phẳng; scene không có comp giữ nguyên
   const M = resolveMattes(scene.widgets); // mặt nạ lớp (T-136): lớp làm mặt nạ được dựng cả khi mắt tắt, rồi gắn vào lớp dùng nó
@@ -437,10 +472,12 @@ export function layoutFrame(scene0: SceneDocument, derived0: Derived, ast: Unifi
   // Biến đổi riêng của từng widget trong khung này (hoạt hình + motion), tính một lần: dùng cho chính nó và cho các widget con (parenting).
   type Own = { we: WidgetSpec; opacity: number; sc: number; fx?: WidgetFx };
   const owns = new Map<string, Own>(), byId = new Map(scene.widgets.map((w) => [w.id, w]));
+  // `layer.*` trong biểu thức (T-29): đọc hoạt hình đã tính của widget khác qua chính ownOf (đệm theo khung), có chống vòng phụ thuộc.
+  const layer = makeLayerLookup(scene.widgets, (w) => { const o = ownOf(w); return { widget: o.we, opacity: o.opacity, scale: o.sc }; });
   const ownOf = (w: WidgetSpec): Own => {
     let o = owns.get(w.id); if (o) return o;
     let we = w, opacity = 1, sc = 1; // `scale` animate được (%, quanh điểm neo): gộp vào phép co giãn của chuyển động cấp widget
-    if (w.animate) { const r = resolveAnimated(w, { ast, derived, tracks: tracksFor(w, derived.index, t), t, budget, onExprIssue: derived.onExprIssue }, scene.canvas); we = r.widget; opacity = r.opacity; sc = r.scale; } // hoạt hình thuộc tính (T-22)
+    if (w.animate) { const r = resolveAnimated(w, { ast, derived, tracks: tracksFor(w, derived.index, t), t, budget, onExprIssue: derived.onExprIssue, layer }, scene.canvas); we = r.widget; opacity = r.opacity; sc = r.scale; } // hoạt hình thuộc tính (T-22)
     let fx = hasMotion(w.motion) ? widgetFxAt(w.motion, activeRange(w.visibility, t, dur), t, ast.tempoMap) : undefined;
     if (sc !== 1) fx = { ...(fx ?? NEUTRAL_WFX), sx: (fx?.sx ?? 1) * sc, sy: (fx?.sy ?? 1) * sc };
     if (fx && fx.dx === 0 && fx.dy === 0 && fx.sx === 1 && fx.sy === 1 && fx.rot === 0 && fx.alpha === 1 && !fx.reveal) fx = undefined; // trung tính: chuỗi lệnh vẽ giữ như không có motion

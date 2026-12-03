@@ -25,6 +25,8 @@ export interface EvalCtx {
 export interface CompileOptions {
   /** Biến đọc được và kiểu của chúng (danh sách trắng). `t` phải có nếu dùng wiggle/oscillate. */
   vars: ReadonlyMap<string, 'num' | 'bool'>;
+  /** Kiểu của tên KHÔNG có trong `vars` (họ tên động như `layer.<lớp>.x`, T-29). Vắng hoặc trả undefined = tên lạ (ERR_EXPR_UNKNOWN_NAME). */
+  varType?(name: string): 'num' | 'bool' | undefined;
   /** Kiểu kết quả mong muốn: sai kiểu thì báo ERR_EXPR_TYPE lúc biên dịch. Vắng = nhận mọi kiểu trừ tên hằng. */
   result?: Exclude<Type, 'str'>;
   /** Hàm easing theo tên (người gọi cung cấp, vd. EASINGS của Render Core) cho `ease(x, "tên")`. */
@@ -134,6 +136,8 @@ const MIX: Sig[] = [
   { args: ['color', 'color', 'num'], ret: 'color', fn: (a) => { const p = toLab(C(a[0])), q = toLab(C(a[1])), k = N(a[2]); return fromLab([mixN(p[0], q[0], k), mixN(p[1], q[1], k), mixN(p[2], q[2], k)], mixN(C(a[0]).a, C(a[1]).a, k)); } },
   { args: ['vec', 'vec', 'num'], ret: 'vec', fn: (a) => vec(mixN(V(a[0]).x, V(a[1]).x, N(a[2])), mixN(V(a[0]).y, V(a[1]).y, N(a[2]))) },
 ];
+/** Số đối số chấp nhận của từng hàm có sẵn (cho kiểm chữ ký hiển thị và gợi ý). */
+export const BUILTIN_ARITIES: ReadonlyMap<string, readonly number[]> = new Map([...[...BUILTINS].map(([k, s]) => [k, [...new Set(s.map((x) => x.args.length))]] as const), ['mix', [3]], ['lerp', [3]], ['ease', [2, 6]]]);
 /** Tên hàm có sẵn (cho gợi ý, tài liệu và kiểm duyệt). */
 export const BUILTIN_NAMES: readonly string[] = Object.freeze([...BUILTINS.keys(), 'mix', 'lerp', 'ease'].sort());
 const CONSTS: ReadonlyMap<string, number> = new Map([['PI', Math.PI], ['TAU', 2 * Math.PI]]);
@@ -159,7 +163,7 @@ export function compile(src: string, opts: CompileOptions): Compiled {
       case 'name': {
         const local = scope.get(n.v); if (local) { const s = local.slot; return { type: local.type, ev: (_c, e) => e[s] }; }
         const k = CONSTS.get(n.v); if (k !== undefined) return { type: 'num', ev: () => k };
-        const vt = opts.vars.get(n.v);
+        const vt = opts.vars.get(n.v) ?? opts.varType?.(n.v);
         if (!vt) throw new ExprError('ERR_EXPR_UNKNOWN_NAME', `không có biến "${n.v}"`, n.p);
         const name = n.v, fallback = vt === 'bool' ? false : 0, p = n.p;
         return { type: vt, ev: (c, _e, b) => { step(b, p); const v = c.get(name); return typeof v === (vt === 'bool' ? 'boolean' : 'number') ? (v as number | boolean) : fallback; } };
