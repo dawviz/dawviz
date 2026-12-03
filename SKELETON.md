@@ -123,6 +123,7 @@ dawviz/
 │     │  │  │  ├─ notationFonts.generated.ts
 │     │  │  │  ├─ notationWorker.ts
 │     │  │  │  ├─ recordingContext.ts
+│     │  │  │  ├─ sceneNotation.ts
 │     │  │  │  └─ useNotation.ts
 │     │  │  ├─ a11y.ts
 │     │  │  ├─ agentApi.test.ts
@@ -254,6 +255,7 @@ dawviz/
 │     │  │  ├─ psdRead.ts
 │     │  │  ├─ quickMusic.test.ts
 │     │  │  ├─ quickMusic.ts
+│     │  │  ├─ sceneNotation.test.ts
 │     │  │  ├─ scratchCanvas.ts
 │     │  │  ├─ sectionState.ts
 │     │  │  ├─ session.test.ts
@@ -2286,6 +2288,7 @@ const LIGHT_PREVIEW_TYPES   // Loại widget có mực mặc định tối: vẽ
 const previewTone = (type: WidgetType) =>
 function previewSampleAst(): UnifiedProjectAST   // AST tổng hợp nhỏ, tất định: 120 BPM 4/4, 16 s. Track 1 chơi hợp âm (C, Am, F, G mỗi hợp âm 2 s, tức 1 ô nhịp)…
 function previewSampleAudio(): DerivedAudio   // Bảng đặc trưng âm thanh GIẢ (tất định) cho widget phổ, Vectorscope, độ ồn: chỉ để ảnh xem trước có hình, KHÔN…
+const PREVIEW_LAYOUT   // Cỡ widget riêng cho ảnh xem trước (đơn vị thiết kế), thay cỡ mặc định khi thêm. Bản nhạc mặc định rất bẹt (80…
 function widgetPreviewScene(type: WidgetType, tone: PreviewTone = previewTone(type)): SceneDocument   // Scene chỉ có một widget `type` (thuộc tính mặc định), đặt giữa khung 16:9 vừa đủ chứa nó kèm lề; cỡ thiết kế …
 const widgetPreviewSize = (widthPx: number) =>   // Cỡ điểm ảnh của ảnh xem trước bề rộng `widthPx` (tỉ lệ 16:9).
 function previewDerived(scene: SceneDocument, ast: UnifiedProjectAST): Derived   // Derived cho một scene và AST mẫu (độ sáng mặc định, phông coi như đã nạp: nơi gọi tự bảo đảm).
@@ -4063,14 +4066,27 @@ function patchElementFrames(): void   // Bọc Element.drawWithStyle để biế
 function drawFramed(ctx: RecordingContext, el: Element & { setContext(c: RenderContext): unknown; draw(): unknown }): void   // Vẽ một phần tử được gọi draw() trực tiếp (khuông, đường nối khuông) trong khung của nó.
 ```
 
+#### `apps/web/src/lib/notation/sceneNotation.ts`
+
+Yêu cầu dựng bản nhạc cho mọi widget Bản nhạc của một scene (D-63): dùng chung cho khung xem trước (useNotation) và ảnh xem trước
+
+```text
+function notationRequestFor(w: WidgetSpec<NotationProps>, ast: UnifiedProjectAST, index: TimelineIndex):    // Yêu cầu dựng cho một widget (thuần: test được).
+interface NotationJob
+function notationJobs(flat: SceneDocument, ast: UnifiedProjectAST, index: TimelineIndex, projectId: string): NotationJob[]   // Việc dựng của mọi widget Bản nhạc trong scene `flat` (đã trải precomp). Khoá = (dự án + tempo, tập track, thu…
+const sceneHasNotation = (scene: SceneDocument) =>   // Scene (kể cả precomp) có widget Bản nhạc đang hiện không: có thì ảnh xem trước cần bản dựng mới thấy bản nhạc.
+type NotationGetter   // Hàm lấy bản dựng theo khoá (notationClient.get: Worker, bộ đệm theo khoá). Tiêm vào để test.
+async function loadSceneNotation(scene: SceneDocument, ast: UnifiedProjectAST, index: TimelineIndex, projectId: string, get: NotationGetter): Promise<Map<string, NotationLayout>>   // Dựng (hoặc lấy từ bộ đệm của getter) bản nhạc cho mọi widget Bản nhạc của scene; widget dựng lỗi thì bỏ qua (…
+```
+
 #### `apps/web/src/lib/notation/useNotation.ts`
 
 Hook dựng bản nhạc cho mọi widget Bản nhạc của scene (D-63). Dựng lại chỉ khi đổi thứ ảnh hưởng bản dựng
 
 ```text
+re-export { notationRequestFor } from './sceneNotation.ts'
 interface NotationState
 const NotationStatusContext   // Trạng thái dựng cho mục Thiết lập của widget Bản nhạc (đang viết, lỗi, số trang, cảnh báo).
-function notationRequestFor(w: WidgetSpec<NotationProps>, ast: UnifiedProjectAST, index: TimelineIndex):    // Yêu cầu dựng cho một widget (thuần: test được).
 function useNotation(scene: SceneDocument, ast: UnifiedProjectAST | null, index: TimelineIndex | null, projectId: string): NotationState
 ```
 
@@ -4108,6 +4124,8 @@ function formatNumber(value: number, step = 1): string   // Hiển thị giá tr
 interface PackPreviewSource   // Dữ liệu dự án đang mở để vẽ ảnh của loại scene (khung thật của bài). Thiếu thì dùng bài mẫu của Render Core.
 function previewInput(p: PresetPayload):    // Loại + dữ liệu đưa vào Render Core cho một nội dung gói.
 function packPreviewDataUrl(payload: PresetPayload, src: PackPreviewSource = {}): string | undefined   // Data URL PNG của ảnh xem trước (320×180 hoặc vừa khít khung đó), hoặc undefined khi không vẽ được. Chờ phông …
+const packNeedsNotation = (p: PresetPayload) =>   // Gói scene có widget Bản nhạc đang hiện: ảnh dựng tại chỗ cần bản dựng bản nhạc (bất đồng bộ) mới thấy bản nhạ…
+async function packPreviewDataUrlWithNotation(payload: PresetPayload, get: NotationGetter): Promise<string | undefined>   // Như packPreviewDataUrl nhưng gói scene có Bản nhạc thì dựng bản nhạc trên bài mẫu qua `get` (Worker của ứng d…
 function bytesOfDataUrl(url: string | undefined): Uint8Array | undefined   // Giải data URL PNG thành byte (undefined nếu không phải data URL base64).
 function dataUrlOfBytes(b: Uint8Array): string   // Byte PNG → data URL để hiện trong <img>.
 async function packPreviewPng(payload: PresetPayload, src: PackPreviewSource = {}): Promise<Uint8Array | undefined>   // Ảnh PNG để nhúng vào gói (chờ phông xong rồi mới vẽ). undefined = không dựng được: gói đóng không kèm ảnh.
@@ -4632,7 +4650,9 @@ const projectKey = (name: string, ast: UnifiedProjectAST) =>   // Khoá dự án
 const THUMB_ZOOM   // Phóng 2 lần quanh vạch phát: ảnh nhỏ thấy nốt và chữ rõ thay vì cả khung thu nhỏ.
 const THUMB_ASPECT   // Mọi ảnh thu nhỏ cùng một hình chữ nhật 16:9 dù phong cách là 9:16, 1:1 hay 16:9: cột Video styles giữ nhịp đề…
 function playheadCenter(scene: SceneDocument): Pt   // Tâm cắt (đơn vị thiết kế) = vạch phát của Piano Roll đầu tiên; không có Piano Roll thì giữa khung.
-function styleThumbnail(styleId: string, scene: SceneDocument, ast: UnifiedProjectAST, pkey: string, width: number): string | undefined
+function styleThumbnail(styleId: string, scene: SceneDocument, ast: UnifiedProjectAST, pkey: string, width: number, notation?: ReadonlyMap<string, NotationLayout>): string | undefined   // Ảnh thu nhỏ một phong cách (đồng bộ, có bộ đệm). `notation` = bản dựng của các widget Bản nhạc (theo id widge…
+const cachedNotationThumbnail = (styleId: string, pkey: string, width: number) =>   // Ảnh có bản nhạc đã có trong bộ đệm chưa (không dựng).
+async function styleThumbnailWithNotation(styleId: string, scene: SceneDocument, ast: UnifiedProjectAST, pkey: string, width: number, get: NotationGetter, projectId = pkey): Promise<string | undefined>   // Ảnh thu nhỏ có cả bản nhạc (bất đồng bộ). Scene không có widget Bản nhạc thì như styleThumbnail. Có thì dựng …
 ```
 
 #### `apps/web/src/lib/timeFormat.ts`
@@ -4899,7 +4919,7 @@ const TRACK_WIDGETS   // Widget đọc số liệu từ các track nên có mụ
 ```text
 const WIDGET_PREVIEW_WIDTH   // Bề rộng ảnh (điểm ảnh): gấp đôi ô hiển thị (80 px) cho màn hình mật độ cao.
 function notationPreviewRequest():    // Yêu cầu dựng bản nhạc GIẢ cho ảnh xem trước widget Bản nhạc: vài ô nhịp 4/4 (giai điệu tay phải + bè trầm tay…
-function ensureNotationPreview(): Promise<void>   // Dựng bản nhạc giả MỘT lần, tải lười: VexFlow chỉ được nạp khi menu Thêm mở lần đầu (không vào gói chính). Khô…
+function ensureNotationPreview(): Promise<void>   // Dựng bản nhạc giả MỘT lần, tải lười, trong Worker bản nhạc của ứng dụng (không nạp VexFlow lên luồng chính kh…
 const cachedWidgetPreview = (type: WidgetType, width = WIDGET_PREVIEW_WIDTH) =>   // Ảnh đã có trong bộ đệm (data URL), hoặc undefined.
 function widgetPreview(type: WidgetType, width = WIDGET_PREVIEW_WIDTH): string | undefined   // Dựng (nếu chưa có) và trả ảnh data URL của loại `type`; undefined khi không dựng được. Đồng bộ, vài mili giây…
 function queueWidgetPreviews(types: readonly WidgetType[], onEach: (type: WidgetType, url: string) => void, opts: { width?: number; schedule?: (fn: () => void) => unknown; build?: (type: WidgetType, width: number) => string | undefined | Promise<string | undefined> } = {}): () => void   // Dựng lần lượt ảnh của `types` (bỏ qua loại đã có), mỗi lượt một loại rồi `schedule` lượt kế (mặc định setTime…
@@ -5100,6 +5120,7 @@ type SpectrumOut
 - `apps/web/src/lib/projectPack.test.ts`
 - `apps/web/src/lib/psdImport.test.ts`
 - `apps/web/src/lib/quickMusic.test.ts`
+- `apps/web/src/lib/sceneNotation.test.ts`
 - `apps/web/src/lib/session.test.ts`
 - `apps/web/src/lib/sessionAssets.test.ts`
 - `apps/web/src/lib/settingsSearch.test.ts`
@@ -5202,4 +5223,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2398 ký hiệu công khai -->
+<!-- 11 thư mục src, 2409 ký hiệu công khai -->
