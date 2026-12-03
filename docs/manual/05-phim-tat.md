@@ -20,6 +20,8 @@ Trên Mac, dùng ⌘ thay cho Ctrl.
 
 Khi đang gõ trong một ô nhập, các phím này dùng cho ô đó.
 
+Trong ô vị trí nhạc và ô thời gian của thanh phát: Enter để tua tới chỗ đã gõ, Esc để thôi. Chưa gõ gì thì Enter hay nhấp ra ngoài không tua.
+
 ## Thẻ Chỉnh sửa
 
 | Phím | Việc |

@@ -22,7 +22,11 @@ The transport sits under the preview.
 
 Next to the buttons is the musical position (bar, beat, quarter of a beat, for example `036.2.1`), then the current time and the song length. Click the current time to type a time (`1:30`, `90.5`, `1:02:03`, or `+=10` for 10 seconds after the current position) and press Enter: the playhead jumps there (in the Editor tab and the Timeline too). Esc to cancel; a wrong time or one past the end turns the box red and the playhead stays put.
 
-The seek bar draws the notes of the whole song as thin bars: where the bars are dense, many notes play. The played part turns the accent colour. If the project has markers (song sections), their names show under the seek bar. When the frame is narrow (for example the vertical 9:16 frame), the current time and song length move under the buttons. In the Editor tab the transport is a single compact row across the whole stage area (the same buttons and seek bar, without the musical position and section names) to leave more room for the frame and the Timeline.
+You can type into the musical position too: `12` is the start of bar 12, `12.3` is beat 3 of bar 12, `12.3.120` adds 120 ticks (960 ticks per quarter note). `+=2` moves 2 bars forward, `-=1.2` moves back 1 bar and 2 beats, `+=0.1` moves one beat forward. Bars and beats follow the project's tempo and time signature, even when the time signature changes mid-song; a position past the end stops the playhead at the end. A beat the bar does not have (for example beat 4 in 3/4) turns the box red.
+
+If you click either box while the song plays, the number keeps running until you press a key. Clicking away without typing leaves playback where it is; nothing jumps back. Once you have typed, press Enter or click away to jump.
+
+The seek bar draws the notes of the whole song as thin bars: where the bars are dense, many notes play. The played part turns the accent colour. If the project has markers (song sections), their names show under the seek bar. When the frame is narrow (for example the vertical 9:16 frame), the current time and song length move under the buttons. In the Editor tab the transport is a single compact row across the whole stage area (the same buttons, a small musical position and the seek bar, without section names) to leave more room for the frame and the Timeline.
 
 ## Video styles
 

@@ -20,6 +20,8 @@ On Mac, use ⌘ instead of Ctrl.
 
 While you're typing in a field, these keys go to the field.
 
+In the transport's musical position and current time boxes: Enter jumps to what you typed, Esc cancels. If you have not typed anything, Enter or clicking away does not jump.
+
 ## Editor tab
 
 | Keys | What it does |

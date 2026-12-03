@@ -153,6 +153,8 @@ dawviz/
 │     │  │  ├─ backgroundImage.ts
 │     │  │  ├─ barcode.test.ts
 │     │  │  ├─ barcode.ts
+│     │  │  ├─ barPosText.test.ts
+│     │  │  ├─ barPosText.ts
 │     │  │  ├─ calibrationRunner.test.ts
 │     │  │  ├─ calibrationRunner.ts
 │     │  │  ├─ calibrationSounds.ts
@@ -3314,6 +3316,17 @@ const SINE_WAVELENGTH   // Bước sóng (px) của đường sin trên thanh tu
 function sinePoints(envelope: ArrayLike<number>, width: number, height: number, minAmp = 0.12): Float32Array   // Điểm đường sin mảnh của thanh tua (8.7 mục 4), dạng phẳng [x0, y0, x1, y1, ...] mỗi 1 px. Biên độ lấy từ `env…
 ```
 
+#### `apps/web/src/lib/barPosText.ts`
+
+Ô vị trí nhạc của thanh phát (`ô.phách.tick`): đọc chuỗi người dùng gõ thành giây theo lưới ô nhịp của dự án (tempo map + dấu nhịp,
+
+```text
+function gridSecToTick(g: BarGrid, sec: number): number   // Giây → tick theo tempo của lưới.
+function gridTickToSec(g: BarGrid, tick: number): number   // Tick → giây theo tempo của lưới (tick âm → 0).
+function barStartTick(g: BarGrid, bar0: number): number   // Tick đầu ô nhịp `bar0` (đếm từ 0).
+function parseBarPosInput(text: string, g: BarGrid, currentSec: number, duration: number): number | null   // Chuỗi `ô.phách.tick` → giây (đã kẹp trong [0, duration]), hoặc null nếu sai. `currentSec` là vị trí đang phát…
+```
+
 #### `apps/web/src/lib/calibrationRunner.ts`
 
 Chạy bài đo độ trễ thiết bị (T-82): lên lịch tiếng trên một AudioContext riêng, ghi lần gõ theo "giờ nghe được", tính kết quả.
@@ -5188,6 +5201,7 @@ type SpectrumOut
 - `apps/web/src/lib/audioMap.test.ts`
 - `apps/web/src/lib/audioPeaks.test.ts`
 - `apps/web/src/lib/backgroundImage.test.ts`
+- `apps/web/src/lib/barPosText.test.ts`
 - `apps/web/src/lib/barcode.test.ts`
 - `apps/web/src/lib/calibrationRunner.test.ts`
 - `apps/web/src/lib/clock.test.ts`
@@ -5343,4 +5357,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2471 ký hiệu công khai -->
+<!-- 11 thư mục src, 2475 ký hiệu công khai -->
