@@ -141,9 +141,9 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "1d167e175e54",
-      "viHash": "dcc03f7543c5",
-      "enHash": "1571097447ba",
+      "uiHash": "18bcfdb166c4",
+      "viHash": "b5b23980659c",
+      "enHash": "40e3bab9b046",
       "coverHashes": {
         "apps/web/src/components/Editor.tsx": "6e4cc635d0de",
         "apps/web/src/components/EditorOverlay.tsx": "eec8ac98bf1f",
@@ -178,7 +178,7 @@
         "apps/web/src/lib/sessionAssets.ts": "cc64f6455dfe",
         "locales/en.json#web.asset.": "d82a77f8e5eb",
         "apps/web/src/components/LayerTimeline.tsx": "ea95319c6b33",
-        "apps/web/src/lib/layerTimeline.ts": "d310694f5b96",
+        "apps/web/src/lib/layerTimeline.ts": "b4433b7e6827",
         "locales/en.json#web.layers.": "d711f83ad5d4",
         "locales/en.json#web.comp.": "e1706abf8437",
         "apps/web/src/components/DrawLayer.tsx": "4ca8619f33e8",
