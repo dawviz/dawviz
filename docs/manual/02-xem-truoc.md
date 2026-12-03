@@ -22,7 +22,7 @@ Thanh phát nằm dưới khung xem trước.
 
 Cạnh các nút là vị trí nhạc (ô nhịp, phách, phần tư phách, ví dụ `036.2.1`), rồi vị trí hiện tại và độ dài bài. Nhấp vào vị trí hiện tại để gõ một thời điểm (`1:30`, `90.5`, `1:02:03`, hay `+=10` để tới 10 giây sau vị trí hiện tại) rồi nhấn Enter: vạch phát nhảy tới đó (cả ở thẻ Chỉnh sửa và Timeline). Esc để thôi; gõ sai hoặc quá độ dài bài thì ô viền đỏ và vạch phát đứng yên.
 
-Vị trí nhạc cũng gõ được: `12` là đầu ô nhịp 12, `12.3` là phách 3 của ô 12, `12.3.120` thêm 120 tick (960 tick một nốt đen). `+=2` tiến 2 ô nhịp, `-=1.2` lùi 1 ô nhịp 2 phách, `+=0.1` tiến 1 phách. Ô nhịp và phách tính theo tempo và nhịp của dự án, kể cả khi bài đổi nhịp giữa chừng; gõ quá cuối bài thì vạch phát dừng ở cuối bài. Phách không có trong ô nhịp (ví dụ phách 4 của ô 3/4) thì ô viền đỏ.
+Vị trí nhạc cũng gõ được: `12` là đầu ô nhịp 12, `12.3` là phách 3 của ô 12, `12.3.3` là phần tư phách thứ 3 của phách đó (như số thứ ba đang hiện). `+=2` tiến 2 ô nhịp, `-=1.2` lùi 1 ô nhịp 2 phách, `+=0.1` tiến 1 phách. Ô nhịp và phách tính theo tempo và nhịp của dự án, kể cả khi bài đổi nhịp giữa chừng; gõ quá cuối bài thì vạch phát dừng ở cuối bài. Phách không có trong ô nhịp (ví dụ phách 4 của ô 3/4) thì ô viền đỏ.
 
 Đang phát mà nhấp vào một trong hai ô, số trong ô vẫn chạy cho tới khi bạn gõ phím. Nhấp ra ngoài khi chưa gõ gì thì bài vẫn phát tiếp, không nhảy về đâu cả. Đã gõ thì Enter hoặc nhấp ra ngoài để tua.
 

@@ -1,9 +1,9 @@
-// Ô vị trí nhạc của thanh phát (`ô.phách.tick`): đọc chuỗi người dùng gõ thành giây theo lưới ô nhịp của dự án (tempo map + dấu nhịp,
+// Ô vị trí nhạc của thanh phát (`ô.phách.phần tư phách`, cùng cách hiện `012.3.3`): đọc chuỗi người dùng gõ thành giây theo lưới ô nhịp của dự án (tempo map + dấu nhịp,
 // đổi nhịp/tempo giữa bài vẫn đúng). Hàm thuần, không eval. Tick theo PPQ của lưới (960 tick một nốt đen; một phách = ppq × 4 / mẫu nhịp).
 //
-// Tuyệt đối: `12` (đầu ô 12), `12.3` (phách 3), `12.3.120` (thêm 120 tick); số 0 đứng đầu được (`012.3.1`).
-// Tương đối với vị trí hiện tại: `+=2` (tiến 2 ô nhịp, giữ chỗ trong ô), `-=1.2` (lùi 1 ô 2 phách), `+=0.1` (tiến 1 phách), `+=0.0.480`.
-// Kết quả kẹp trong [0, duration]. Không đọc được, phách/tick vượt ô → null.
+// Tuyệt đối: `12` (đầu ô 12), `12.3` (phách 3), `12.3.3` (phần tư phách thứ 3, 1–4, như số thứ ba ô đang hiện); số 0 đứng đầu được (`012.3.1`).
+// Tương đối với vị trí hiện tại: `+=2` (tiến 2 ô nhịp, giữ chỗ trong ô), `-=1.2` (lùi 1 ô 2 phách), `+=0.1` (tiến 1 phách), `+=0.0.2` (tiến 2 phần tư phách).
+// Kết quả kẹp trong [0, duration]. Không đọc được, phách/phần tư phách vượt ô → null.
 import type { BarGrid } from '@dawviz/render-core';
 
 type Sig = BarGrid['sigs'][number];
@@ -39,7 +39,9 @@ function barOfTick(g: BarGrid, tick: number): { bar0: number; inBar: number } {
   return { bar0: s.barStart + n, inBar: tick - (s.tick + n * len) };
 }
 
-const RE = /^(\d{1,5})(?:\.(\d{1,3})(?:\.(\d{1,5}))?)?$/;
+const RE = /^(\d{1,5})(?:\.(\d{1,3})(?:\.(\d{1,3}))?)?$/;
+/** Số thứ ba = phần tư phách (cùng nghĩa với số thứ ba ô vị trí đang hiện). */
+const SUBS = 4;
 
 /**
  * Chuỗi `ô.phách.tick` → giây (đã kẹp trong [0, duration]), hoặc null nếu sai.
@@ -53,21 +55,21 @@ export function parseBarPosInput(text: string, g: BarGrid, currentSec: number, d
   if (m) { rel = m[1] === '+' ? 1 : -1; s = s.slice(2); }
   const r = RE.exec(s);
   if (!r) return null;
-  const bars = Number(r[1]), beats = r[2] === undefined ? (rel ? 0 : 1) : Number(r[2]), ticks = r[3] === undefined ? 0 : Number(r[3]);
+  const bars = Number(r[1]), beats = r[2] === undefined ? (rel ? 0 : 1) : Number(r[2]), subs = r[3] === undefined ? (rel ? 0 : 1) : Number(r[3]);
   let tick: number;
   if (!rel) {
     if (bars < 1 || beats < 1) return null;
     const sg = sigAtBar(g, bars - 1), pb = perBeat(g, sg);
-    if (beats > sg.num || ticks >= pb) return null;
-    tick = barStartTick(g, bars - 1) + (beats - 1) * pb + ticks;
+    if (beats > sg.num || subs < 1 || subs > SUBS) return null;
+    tick = barStartTick(g, bars - 1) + (beats - 1) * pb + (subs - 1) * pb / SUBS;
   } else {
-    // Tương đối: dời số ô nhịp (giữ chỗ trong ô, không vượt độ dài ô đích), rồi dời thêm phách + tick theo nhịp tại đó.
+    // Tương đối: dời số ô nhịp (giữ chỗ trong ô, không vượt độ dài ô đích), rồi dời thêm phách + phần tư phách theo nhịp tại đó.
     const cur = barOfTick(g, gridSecToTick(g, currentSec));
     const bar0 = cur.bar0 + rel * bars;
     if (bar0 < 0) return 0;
     const sg = sigAtBar(g, bar0), pb = perBeat(g, sg);
     const base = barStartTick(g, bar0) + Math.min(cur.inBar, pb * sg.num);
-    tick = base + rel * (beats * pb + ticks);
+    tick = base + rel * (beats * pb + subs * pb / SUBS);
   }
   const sec = gridTickToSec(g, tick);
   if (!Number.isFinite(sec)) return null;
