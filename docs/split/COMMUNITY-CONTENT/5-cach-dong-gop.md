@@ -4,8 +4,8 @@ doc_title: "Tài nguyên (assets) và bộ kiểu (presets) do cộng đồng đ
 section: "5. Cách đóng góp"
 path: "5. Cách đóng góp"
 chunk: 5-cach-dong-gop.md
-source_lines: 52-59
-source_sha1: 2b38ddba80
+source_lines: 66-73
+source_sha1: 84d91b2366
 ids: [D-42, D-43]
 ---
 ## 5. Cách đóng góp

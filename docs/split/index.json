@@ -4635,7 +4635,7 @@
   },
   "EXPRESSIONS.md": {
    "title": "Biểu thức người dùng, mô hình bảo mật và kiểm duyệt cộng đồng",
-   "sha1": "15ecce5d35",
+   "sha1": "fc8f5d5a37",
    "chunks": [
     {
      "n": 0,
@@ -4769,10 +4769,10 @@
      "path": [
       "6. Kiểm duyệt template và preset qua cộng đồng (AD-15)"
      ],
-     "chars": 3506,
+     "chars": 3827,
      "lines": [
       142,
-      194
+      196
      ],
      "ids": [
       "AD-15",
@@ -4790,8 +4790,8 @@
      ],
      "chars": 497,
      "lines": [
-      195,
-      203
+      197,
+      205
      ],
      "ids": [
       "NFR-SEC-05",
@@ -4810,8 +4810,8 @@
      ],
      "chars": 451,
      "lines": [
-      204,
-      214
+      206,
+      216
      ],
      "ids": []
     },
@@ -4824,8 +4824,8 @@
      ],
      "chars": 207,
      "lines": [
-      215,
-      218
+      217,
+      220
      ],
      "ids": [
       "D-41",
@@ -7383,7 +7383,7 @@
   },
   "COMMUNITY-CONTENT.md": {
    "title": "Tài nguyên (assets) và bộ kiểu (presets) do cộng đồng đóng góp",
-   "sha1": "2b38ddba80",
+   "sha1": "84d91b2366",
    "chunks": [
     {
      "n": 0,
@@ -7418,10 +7418,10 @@
      "path": [
       "2. Cấu trúc"
      ],
-     "chars": 413,
+     "chars": 635,
      "lines": [
       10,
-      22
+      24
      ],
      "ids": []
     },
@@ -7432,10 +7432,10 @@
      "path": [
       "3. Định dạng preset kiểu nốt"
      ],
-     "chars": 1434,
+     "chars": 2060,
      "lines": [
-      23,
-      44
+      25,
+      56
      ],
      "ids": [
       "REQ-GRAPHICS-07",
@@ -7449,10 +7449,10 @@
      "path": [
       "4. Quy tắc cho assets"
      ],
-     "chars": 531,
+     "chars": 834,
      "lines": [
-      45,
-      51
+      57,
+      65
      ],
      "ids": []
     },
@@ -7465,8 +7465,8 @@
      ],
      "chars": 1179,
      "lines": [
-      52,
-      59
+      66,
+      73
      ],
      "ids": [
       "D-42",
@@ -7480,10 +7480,10 @@
      "path": [
       "6. Tách repo (T-16, xong 2026-12-02)"
      ],
-     "chars": 2800,
+     "chars": 3978,
      "lines": [
-      60,
-      77
+      74,
+      93
      ],
      "ids": [
       "AD-15",

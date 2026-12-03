@@ -8,10 +8,10 @@ import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { buildIndex } from './build-index.mjs';
 
-/** @returns {{ index: object, errors: string[], files: Map<string, string> }} files: đường dẫn tương đối trong index → đường dẫn tuyệt đối trên đĩa. */
+/** @returns {{ index: object, errors: string[], files: Map<string, string> }} files: đường dẫn tương đối trong index (mục và ảnh xem trước `preview.path`) → đường dẫn tuyệt đối trên đĩa. */
 export function catalogFiles(root) {
   const { index, errors } = buildIndex(root);
-  const files = new Map(index.entries.map((e) => [e.path, path.join(root, ...e.path.split('/'))]));
+  const files = new Map(index.entries.flatMap((e) => [e.path, ...(e.preview ? [e.preview.path] : [])]).map((p) => [p, path.join(root, ...p.split('/'))]));
   return { index, errors, files };
 }
 

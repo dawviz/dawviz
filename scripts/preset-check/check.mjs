@@ -5,10 +5,13 @@
 import path from 'node:path';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
+import { presetPayloadOf } from '../../apps/web/src/lib/presetPack.ts';
 import { previewSampleAst, sanitizeScene, sanitizeStyle, DEFAULT_NOTE_STYLE, layoutFrame, buildIndex, buildSceneHud, compileExpr, animatablePaths, SceneError } from '../../packages/render-core/src/index.ts';
 
 /** Giấy phép SPDX được nhận (COMMUNITY-CONTENT §3–4): phân phối lại được. */
 export const ALLOWED_LICENSES = Object.freeze(['CC0-1.0', 'CC-BY-4.0', 'CC-BY-SA-4.0', 'MIT', 'Apache-2.0', 'OFL-1.1', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC']);
+/** Loại preset nhỏ (một tệp JSON lẻ, ≤ 16 KB); mọi `kind` khác là scene. */
+export const SMALL_KINDS = Object.freeze(['note-style', 'easing', 'particle', 'note-transition']);
 export const LIMITS = Object.freeze({ noteStyleBytes: 16 * 1024, sceneBytes: 1024 * 1024, frames: 60, frameMsWarn: 50 });
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*\.json$/;
 
@@ -34,8 +37,8 @@ export function checkPreset(name, bytes, opts = {}) {
   let raw;
   try { raw = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); } catch (e) { return { ok: false, kind: 'unknown', errors: [`không phải JSON UTF-8 hợp lệ: ${e.message}`], warnings, stats }; }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { ok: false, kind: 'unknown', errors: ['preset phải là đối tượng JSON'], warnings, stats };
-  const kind = raw.kind === 'note-style' ? 'note-style' : 'scene';
-  const max = kind === 'note-style' ? LIMITS.noteStyleBytes : LIMITS.sceneBytes;
+  const kind = SMALL_KINDS.includes(raw.kind) ? raw.kind : 'scene';
+  const max = kind === 'scene' ? LIMITS.sceneBytes : LIMITS.noteStyleBytes;
   if (bytes.length > max) errors.push(`tệp ${bytes.length} byte, vượt ${max}`);
   if (opts.community || raw.license !== undefined) {
     if (typeof raw.license !== 'string') errors.push('thiếu trường "license" (SPDX)');
@@ -53,6 +56,16 @@ export function checkPreset(name, bytes, opts = {}) {
         else if (JSON.stringify(clean[k]) !== JSON.stringify(v)) warnings.push(`style.${k}: ${JSON.stringify(v)} ngoài miền, nạp thành ${JSON.stringify(clean[k])}`);
       }
     }
+    return { ok: errors.length === 0, kind, errors, warnings, stats };
+  }
+  if (kind !== 'scene') {
+    // Easing, hạt, chuyển động nốt (T-25): đúng bộ đọc của ứng dụng (presetPayloadOf), giá trị bị kẹp/thay là cảnh báo cho người duyệt.
+    if (opts.community && (typeof raw.name !== 'string' || !raw.name.trim())) errors.push('thiếu "name"');
+    const ws = [];
+    try { presetPayloadOf(kind, raw, { name: String(raw.name ?? ''), license: String(raw.license ?? '') }, ws); }
+    catch (e) { errors.push(`${e.code ?? 'ERR_PRESET_INVALID'}: ${e.message}`); }
+    if (kind === 'easing' && Array.isArray(raw.bezier) && raw.bezier.length === 4 && (raw.bezier[0] < 0 || raw.bezier[0] > 1 || raw.bezier[2] < 0 || raw.bezier[2] > 1)) warnings.push('bezier: x1/x2 ngoài [0, 1], bị kẹp khi nạp');
+    for (const w of ws) warnings.push(`${w.code} ${w.details?.path ?? ''}: ${w.message}`);
     return { ok: errors.length === 0, kind, errors, warnings, stats };
   }
 
