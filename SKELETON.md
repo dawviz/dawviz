@@ -72,6 +72,7 @@ dawviz/
 │     │  │  ├─ Icons.tsx
 │     │  │  ├─ Inspector.tsx
 │     │  │  ├─ KeyframeTimeline.tsx
+│     │  │  ├─ LaneScroll.tsx
 │     │  │  ├─ LanguageSelect.tsx
 │     │  │  ├─ LayerTimeline.tsx
 │     │  │  ├─ LibraryPanel.tsx
@@ -2601,6 +2602,15 @@ function PlayheadHead({ playback, pps }: { playback: Playback; pps: number })   
 function PlayheadLine({ playback, pps, tree, scroller, laneW }: { playback: Playback; pps: number; tree: number; scroller: React.RefObject<HTMLDivElement>; laneW: number })   // Vạch phát dọc qua các làn (dưới cột cây). Đang phát mà vạch chạy ra khỏi phần đang thấy thì cuộn theo từng tr…
 ```
 
+#### `apps/web/src/components/LaneScroll.tsx`
+
+Cuộn ngang của Timeline keyframe và Timeline lớp: thanh cuộn ngang riêng bắt đầu ở vạch chia cột tên
+
+```text
+function LaneScrollbar({ scroller, tree, contentW, viewW, testId }: { scroller: React.RefObject<HTMLDivElement>; tree: number; contentW: number; viewW: number; testId: string })   // Thanh cuộn ngang đồng bộ với `scroller` (scroller tự ẩn thanh ngang: overflow-x hidden). Chỉ hiện khi làn dài…
+function useLaneWheel(scroller: React.RefObject<HTMLDivElement>, treeW: () => number)   // Bánh xe chuột trên `scroller`: Ctrl/⌘/Alt để listener thu phóng của timeline xử lý; còn lại theo laneWheel. t…
+```
+
 #### `apps/web/src/components/LanguageSelect.tsx`
 
 Ô chọn ngôn ngữ giao diện.
@@ -4588,6 +4598,7 @@ const DRAG_SLOP   // Bước lệch khi kéo dưới mức này (px) thì vẫn 
 const SNAP_PX   // Khoảng bắt dính (px trên màn hình).
 const SAME_TIME   // Hai mốc cách nhau dưới mức này (giây) coi là cùng một chỗ (keyframe "tại vạch phát").
 const timeToX = (t: number, pps: number) =>
+function laneWheel(e: { deltaX: number; deltaY: number; deltaMode: number; shiftKey: boolean }, overLanes: boolean, canScrollX: boolean, pageW: number):    // Cuộn chuột trong timeline: trả độ dời (px) cần áp bằng tay, hoặc null để trình duyệt tự cuộn. Khi làn dài hơn…
 const xToTime = (x: number, pps: number, duration: number) =>
 const fitPps = (laneWidth: number, duration: number) =>   // Thu phóng "vừa khung": cả bài nằm vừa bề rộng làn (thời lượng 0 → 100 px/s).
 const clampPps = (pps: number, fit: number) =>
@@ -5118,4 +5129,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2346 ký hiệu công khai -->
+<!-- 11 thư mục src, 2349 ký hiệu công khai -->
