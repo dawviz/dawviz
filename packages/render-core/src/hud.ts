@@ -10,7 +10,7 @@ import { fixed, groupDigits, pad, type Measure } from './text.ts';
 import { pitchName } from './music.ts';
 import { chordNameFor, noteNameFor, pitchClassNameFor } from './naming.ts';
 import { phaseInfoAt, type PhaseInfo } from './visibility.ts';
-import { keyAt } from './keyDetect.ts';
+import { DEGREE_KEY_WINDOW_SEC, chordTonic, keyAt } from './keyDetect.ts';
 import { chordDegree, romanAscii } from './degree.ts';
 import { bandShareAt, dbText, levelsAt, lufsAt } from './loudness.ts';
 import { stereoAt } from './vectorscope.ts';
@@ -291,6 +291,15 @@ export function chordName(pitches: number[]): string | null {
 const COMMON_TYPES = new Set(['M', 'm', 'dim', 'aug', '7', 'maj7', 'm7', 'm7b5', 'dim7', 'm/ma7', '6', 'm6', 'sus2', 'sus4', '7sus4', 'Madd9', 'madd9',
   '9', 'maj9', 'm9', '11', 'm11', '13', 'maj13', 'm13', '6add9', 'm69', '7b9', '7#9', '9sus4', 'maj#4', '7#11', '9#11', '7b5', '7#5']);
 const chordSuffix = (name: string) => name.replace(/^[A-G][#b]*/, '').replace(/\/[A-G][#b]*$/, '');
+/**
+ * Hợp âm đang vang tại t của một tập track theo chế độ: MỘT nguồn sự thật cho mọi nơi hiện tên hợp âm (widget Hợp âm, Vòng cao độ,
+ * chỗ giữ {chord}/{degree}). Chỉ ĐỌC ChordTimeline đã dựng ở bước derived (buildSceneHud; đã gộp đoạn ngắn < 80 ms), không dò lại
+ * trên nốt đang vang khi vẽ khung; nhóm track chưa dựng sẵn thì không có hợp âm.
+ */
+export const chordSegsOf = (hud: HudData, tracks: TrackIndex[], mode: ChordMode = 'sustained'): ChordSeg[] => hud.chords.get(chordKey(shown(tracks), mode)) ?? [];
+export function chordSegAt(hud: HudData, tracks: TrackIndex[], t: number, mode: ChordMode = 'sustained'): ChordSeg | null {
+  return chordAt(chordSegsOf(hud, tracks, mode), t);
+}
 export function chordAt(segs: ChordSeg[], t: number): ChordSeg | null {
   let lo = 0, hi = segs.length - 1, r = -1;
   while (lo <= hi) { const m = (lo + hi) >> 1; if (segs[m].start <= t) { r = m; lo = m + 1; } else hi = m - 1; }
@@ -322,7 +331,7 @@ export function globalValues(src: PlaceholderSource, t: number): Record<string, 
   };
   const nm = derived.naming, nName = (p: number) => (nm ? noteNameFor(p, nm) : pitchName(p)), pcN = (p: number) => (nm ? pitchClassNameFor(p, nm) : pitchClassName(p));
   const active = () => activePitches().map(nName);
-  const chords = () => hud().chords.get(chordKey(shown(tracks))) ?? [];
+  const chords = () => chordSegsOf(hud(), tracks); // cùng nguồn với widget Hợp âm (sustained) và Vòng cao độ
   const asc = (s: string) => (nm?.ascii ? romanAscii(s) : s);
   // Hợp âm KẾ TIẾP = đoạn đầu tiên sau t có tên khác hợp âm đang vang (đoạn liền sau cùng tên chỉ là đổi nốt trong cùng hợp âm).
   const nextChord = () => { const cs = chords(), cur = chordAt(cs, t)?.name ?? null; for (const s of cs) if (s.start > t + 1e-9 && s.name && s.name !== cur) return s; return null; };
@@ -349,11 +358,12 @@ export function globalValues(src: PlaceholderSource, t: number): Record<string, 
     phase: () => phase().name, next_phase: () => phase().next, phase_elapsed: () => timeV(phase().elapsed), phase_remaining: () => timeV(phase().remaining), phase_no: () => phase().index,
     bar: () => bar().bar, beat: () => bar().beat, sig: () => `${bar().num}/${bar().den}`,
     title: () => ast.meta.title ?? '', artist: () => (ast.meta as { artist?: string }).artist ?? '',
-    chord: () => { const c = chordAt(hud().chords.get(chordKey(shown(tracks))) ?? [], t)?.name ?? ''; return c && nm ? chordNameFor(c, nm) : c; }, notes: () => listV(active()),
+    chord: () => { const c = chordAt(chords(), t)?.name ?? ''; return c && nm ? chordNameFor(c, nm) : c; }, notes: () => listV(active()),
     // Bảng phân tích (REFERENCE-VIDEOS video 3): bậc hợp âm theo giọng, hợp âm kế tiếp, số lần đổi hợp âm, giọng, năng lượng dải và mức âm.
-    degree: () => { const c = chordAt(chords(), t)?.name, k = tonic(); return c ? (k === null ? c : asc(chordDegree(c, k))) : ''; },
+    // Bậc suy từ đúng tên của {chord} + giọng của đoạn hợp âm đó (chordTonic), như Vòng cao độ và widget Bậc hợp âm.
+    degree: () => { const s = chordAt(chords(), t); if (!s?.name) return ''; const k = chordTonic(derived, shown(tracks), s, DEGREE_KEY_WINDOW_SEC); return k === null ? s.name : asc(chordDegree(s.name, k)); },
     next_chord: () => { const s = nextChord(); return s?.name ? (nm ? chordNameFor(s.name, nm) : s.name) : ''; },
-    next_degree: () => { const s = nextChord(), k = tonic(); return s?.name ? (k === null ? s.name : asc(chordDegree(s.name, k))) : ''; },
+    next_degree: () => { const s = nextChord(); if (!s?.name) return ''; const k = chordTonic(derived, shown(tracks), s, DEGREE_KEY_WINDOW_SEC); return k === null ? s.name : asc(chordDegree(s.name, k)); },
     chord_count: () => { let n = 0; for (const s of chords()) { if (s.start > t) break; if (s.name) n++; } return n; },
     key: () => { const k = tonic(); return k === null ? '' : pcN(k); },
     // Giọng dò từ nốt (cửa sổ 16 s, như widget Giọng mặc định) và đoạn theo marker/phase (như widget Tên đoạn): Ô chữ thay được hai widget đó (T-138).
@@ -536,7 +546,7 @@ export const chordRenderer: WidgetRenderer<ChordProps> = {
   layout({ ast, derived, tracks, measure, textStyles, fonts }, spec, t) {
     const p = spec.properties, W = spec.layout.width, x = xFor(p.align, W), out: Primitive[] = [], T = typo(textStyles, measure, fonts);
     const nst = T.style(p.nameStyle, 'heading'), bst = T.style(p.notesStyle, 'body');
-    const seg = chordAt(hudOf(derived, ast).chords.get(chordKey(shown(tracks), p.mode)) ?? [], t);
+    const seg = chordSegAt(hudOf(derived, ast), tracks, t, p.mode);
     const nmg = derived.naming, nN = (n: number) => (nmg ? noteNameFor(n, nmg) : pitchName(n));
     const notes = seg ? seg.pitches.map(nN).join(' ') : '';
     const name = seg?.name ? (nmg ? chordNameFor(seg.name, nmg) : seg.name) : null;

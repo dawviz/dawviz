@@ -79,7 +79,7 @@ In the Pitch wheel's **Settings**:
 - **Progress ring**: **Off**, **Bar** or **Whole song**; set **Progress colour** and **Progress width**.
 - **Beat numbers around the ring**: shows the beat numbers, the current beat in the progress colour.
 - **Bass note ring colour**: circles the lowest sounding note; leave empty for no ring.
-- **Middle shows**: **Chord name** or **Chord degree**.
+- **Middle shows**: **Chord name** or **Chord degree**. The name and degree in the middle always match the Chord widget (Held mode), `{chord}` and `{degree}` when they read the same tracks. The cells light up with the notes sounding at that instant, so a very short extra note (under 80 ms) can light a cell without changing the name in the middle. The degree follows the key at the moment the chord starts and stays the same until the chord ends.
 - **Line under the chord**: small text under the chord; placeholders work, for example `BAR {bar}`.
 - **Glow**: **Strength** makes the lit cells glow (0 is off); leave **Glow colour** empty to use the lit colour. The joining shape and the progress ring do not glow.
 

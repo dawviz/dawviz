@@ -5,7 +5,7 @@ section: "6.2.9 Quyết định đã duyệt"
 path: "6. Ứng dụng web và phát lại 🟡 > 6.2 Phát lại và âm thanh 🟢 (T-08, đã duyệt kèm 8 chỉnh) > 6.2.9 Quyết định đã duyệt"
 chunk: 6-2-9-quyet-dinh-da-duyet.md
 source_lines: 340-347
-source_sha1: 1de60c7c69
+source_sha1: b926cb0bda
 ids: []
 ---
 #### 6.2.9 Quyết định đã duyệt

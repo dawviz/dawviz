@@ -405,6 +405,8 @@ export const buildSceneHud = (scene: SceneDocument, ast: UnifiedProjectAST, inde
     // mỗi tập track widget có thể dùng: mặc định + từng đoạn đổi track (T-52)
     const sets = [tracksFor(w, index), ...(w.trackRanges ?? []).map((r) => tracksFor(w, index, r.from))];
     if (w.type === 'DEGREE') return sets.flatMap((tracks) => [{ tracks, mode: 'sustained' as const }, { tracks, mode: 'strike' as const }]); // hàng chính + hàng phụ (theo lần dập)
+    // Vòng cao độ hiện tên hợp âm từ cùng ChordTimeline (sustained) với {chord}: dựng sẵn ở bước derived
+    if (w.type === 'PITCH_WHEEL' && (w.properties as { showChord?: boolean }).showChord !== false || (w.properties as { labels?: string }).labels === 'DEGREES') return sets.map((tracks) => ({ tracks, mode: 'sustained' as const }));
     if (w.type !== 'CHORD_DETECTION' && !usesChordPlaceholder(w)) return [];
     const mode = (w.properties as ChordProps).mode ?? 'sustained';
     return sets.map((tracks) => ({ tracks, mode }));

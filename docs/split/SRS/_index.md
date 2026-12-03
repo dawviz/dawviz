@@ -1,6 +1,6 @@
 # Chỉ mục SRS.md — ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)
 
-nguồn: `SRS.md` (sha1 48f5f312d5)
+nguồn: `SRS.md` (sha1 324082ec0d)
 
 | # | Mục | File | Ký tự | ID |
 |---|---|---|---|---|
@@ -45,7 +45,7 @@ nguồn: `SRS.md` (sha1 48f5f312d5)
 | 38 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.4. Đặc tả 8 widget HUD (BR-02, BR-03, BR-04) > REQ-WIDGET-03: Event Counter | [req-widget-03-event-counter.md](req-widget-03-event-counter.md) | 1220 | D-60, REQ-GRAPHICS-19, REQ-WIDGET-02, REQ-WIDGET-03, WARN_PRESET_VALUE |
 | 39 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.4. Đặc tả 8 widget HUD (BR-02, BR-03, BR-04) > REQ-WIDGET-04: Live Note Trigger | [req-widget-04-live-note-trigger.md](req-widget-04-live-note-trigger.md) | 935 | REQ-WIDGET-04 |
 | 40 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.4. Đặc tả 8 widget HUD (BR-02, BR-03, BR-04) > REQ-WIDGET-05: Time & Bar Counter | [req-widget-05-time-bar-counter.md](req-widget-05-time-bar-counter.md) | 1520 | REQ-AST-01, REQ-WIDGET-05 |
-| 41 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.4. Đặc tả 8 widget HUD (BR-02, BR-03, BR-04) > REQ-WIDGET-06: Chord Detection (D-09) | [req-widget-06-chord-detection-d-09.md](req-widget-06-chord-detection-d-09.md) | 2250 | D-09, KPI-06, REQ-WIDGET-06, SOI-09, WARN_PRESET_ |
+| 41 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.4. Đặc tả 8 widget HUD (BR-02, BR-03, BR-04) > REQ-WIDGET-06: Chord Detection (D-09) | [req-widget-06-chord-detection-d-09.md](req-widget-06-chord-detection-d-09.md) | 3254 | D-09, KPI-06, P-07, REQ-WIDGET-06, SOI-09, WARN_PRESET_ |
 | 42 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.4. Đặc tả 8 widget HUD (BR-02, BR-03, BR-04) > REQ-WIDGET-07: Audio Spectrum & Meter (D-10, ARC-03, ARC-06) | [req-widget-07-audio-spectrum-meter-d-10-arc-03-a.md](req-widget-07-audio-spectrum-meter-d-10-arc-03-a.md) | 4310 | ARC-03, ARC-06, D-10, D-54, ERR_AUDIO_DECODE, ERR_AUDIO_TOO_LONG… |
 | 43 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.4. Đặc tả 8 widget HUD (BR-02, BR-03, BR-04) > REQ-AUDIO-02: Hiệu chỉnh độ trễ thiết bị cho Xem trước (T-82) | [req-audio-02-hieu-chinh-do-tre-thiet-bi-cho-xem.md](req-audio-02-hieu-chinh-do-tre-thiet-bi-cho-xem.md) | 1882 | REQ-AUDIO-02 |
 | 44 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.4. Đặc tả 8 widget HUD (BR-02, BR-03, BR-04) > REQ-AUDIO-01: Âm thanh theo track (stem), bản 1.2 | [req-audio-01-am-thanh-theo-track-stem-ban-1-2.md](req-audio-01-am-thanh-theo-track-stem-ban-1-2.md) | 3254 | ERR_AUDIO_TOO_MANY, P-02, P-13, REQ-AUDIO-01, REQ-EXPORT-00, REQ-GRAPHICS-12… |
