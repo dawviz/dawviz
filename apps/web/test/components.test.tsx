@@ -83,20 +83,20 @@ describe('Transport', () => {
     expect(box.value).toBe('1:00'); fireEvent.blur(box);
     expect(pb.get().t).toBe(60);
   });
-  it('ô vị trí nhạc: gõ ô.phách.tick hoặc +=/-= rồi Enter để tua theo nhịp; sai thì viền lỗi; Esc huỷ; đang phát vẫn chạy khi chưa gõ', () => {
+  it('ô vị trí nhạc: gõ ô.phách.phần tư phách hoặc +=/-= rồi Enter để tua theo nhịp; sai thì viền lỗi; Esc huỷ; đang phát vẫn chạy khi chưa gõ', () => {
     const { pb, frame } = liveClock(); pb.reset(60);
     // 120 BPM 4/4 (ô = 2 s) tới ô 5 (8 s), rồi 3/4 (ô = 1,5 s).
     const ast = synthAst({ duration: 60, tempoMap: [{ tick: 0, timeSeconds: 0, bpm: 120, timeSigNumerator: 4, timeSigDenominator: 4 }, { tick: 15360, timeSeconds: 8, bpm: 120, timeSigNumerator: 3, timeSigDenominator: 4 }] as never });
     wrap(<Transport playback={pb} duration={60} ast={ast} />);
     const box = screen.getByTestId('transport-pos') as HTMLInputElement;
-    expect(box).toHaveAccessibleName(/bar\.beat\.tick|ô\.phách\.tick/);
+    expect(box).toHaveAccessibleName(/bar\.beat\.quarter|ô\.phách\.phần tư phách/);
     expect(box.value).toBe('001.1.1');
     fireEvent.focus(box); fireEvent.change(box, { target: { value: '2.3' } }); fireEvent.keyDown(box, { key: 'Enter' });
     expect(pb.get().t).toBe(3); expect(box.value).toBe('002.3.1');
     fireEvent.focus(box); fireEvent.change(box, { target: { value: '+=3' } }); fireEvent.keyDown(box, { key: 'Enter' });
     expect(pb.get().t).toBeCloseTo(9); // ô 2 + 1 s → ô 5 (3/4, bắt đầu 8 s) + 1 s
-    fireEvent.focus(box); fireEvent.change(box, { target: { value: '-=0.1.480' } }); fireEvent.keyDown(box, { key: 'Enter' });
-    expect(pb.get().t).toBeCloseTo(8.25); // lùi 1 phách (0,5 s) + 480 tick (0,25 s)
+    fireEvent.focus(box); fireEvent.change(box, { target: { value: '-=0.1.2' } }); fireEvent.keyDown(box, { key: 'Enter' });
+    expect(pb.get().t).toBeCloseTo(8.25); // lùi 1 phách (0,5 s) + 2 phần tư phách (0,25 s)
     fireEvent.focus(box); fireEvent.change(box, { target: { value: '5.4' } }); fireEvent.keyDown(box, { key: 'Enter' });
     expect(box).toHaveAttribute('aria-invalid', 'true'); expect(pb.get().t).toBeCloseTo(8.25);
     fireEvent.change(box, { target: { value: '999' } }); fireEvent.keyDown(box, { key: 'Enter' });
