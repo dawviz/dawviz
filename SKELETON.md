@@ -494,6 +494,9 @@ dawviz/
 │  │  │  ├─ widgetMotion.ts
 │  │  │  └─ widgetPreview.ts
 │  │  ├─ test/
+│  │  │  ├─ chordKpi/
+│  │  │  │  ├─ corpus.ts
+│  │  │  │  └─ score.ts
 │  │  │  ├─ fixtures/   # tệp mẫu
 │  │  │  ├─ golden/
 │  │  │  │  └─ paper-1x1.json
@@ -506,6 +509,7 @@ dawviz/
 │  │  │  ├─ blend.test.ts
 │  │  │  ├─ bounce.test.ts
 │  │  │  ├─ camera.test.ts
+│  │  │  ├─ chord-kpi.test.ts
 │  │  │  ├─ color.test.ts
 │  │  │  ├─ comp.test.ts
 │  │  │  ├─ dashboard.test.ts
@@ -595,6 +599,8 @@ dawviz/
 ├─ schemas/
 ├─ scripts/
 │  ├─ a11y/
+│  │  └─ run.mjs
+│  ├─ chord-kpi/
 │  │  └─ run.mjs
 │  ├─ community/
 │  │  ├─ antispam.mjs
@@ -5198,6 +5204,7 @@ type SpectrumOut
 - `scripts/a11y/run.mjs` — Kiểm trợ năng tự động (M5, G8): axe-core (WCAG 2.0/2.1/2.2 mức A–AA, gồm vùng bấm 24 px `target-size`) trên ứng dụng thật (Vite dev + Chromium),
 - `scripts/bundle.mjs` — Bundler ESM tối giản, không phụ thuộc: gộp @dawviz/parser và mọi package con thành MỘT file ES module
 - `scripts/check-i18n.mjs` — Kiểm tra danh mục ngôn ngữ trong locales/ (dùng cho cộng tác viên và CI). Xem docs/I18N.md.
+- `scripts/chord-kpi/run.mjs` — KPI-06 (OI-05): sinh bộ mẫu hợp âm tự tạo, ghi ra test/fixtures/generated/chord-kpi/ (JSON có đáp án + một tệp .mid mỗi đoạn,
 - `scripts/community/antispam.mjs` — Phân loại issue/comment nghi spam. Hàm thuần, không gọi mạng (workflow tự lấy dữ liệu tài khoản rồi truyền vào).
 - `scripts/community/build-index.mjs` — T-16: sinh `index.json` (danh mục có băm SHA-256) cho presets/ và assets/, kiểm từng preset bằng preset-check (--community).
 - `scripts/community/community.test.mjs` — Test của bộ lọc spam (antispam.mjs) và kiểm DCO (dco-check.mjs), T-39.
@@ -5350,6 +5357,7 @@ type SpectrumOut
 - `packages/render-core/test/blend.test.ts`
 - `packages/render-core/test/bounce.test.ts`
 - `packages/render-core/test/camera.test.ts`
+- `packages/render-core/test/chord-kpi.test.ts`
 - `packages/render-core/test/color.test.ts`
 - `packages/render-core/test/comp.test.ts`
 - `packages/render-core/test/dashboard.test.ts`

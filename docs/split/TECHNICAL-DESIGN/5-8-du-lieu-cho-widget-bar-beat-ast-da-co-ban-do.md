@@ -5,7 +5,7 @@ section: "5.8 Dữ liệu cho widget Bar.Beat: AST đã có bản đồ nhịp �
 path: "5. Render Core (chi tiết) 🟢 Scene, Piano Roll; ⚪ widget còn lại > 5.8 Dữ liệu cho widget Bar.Beat: AST đã có bản đồ nhịp 🟢 (đã dùng ở T-69)"
 chunk: 5-8-du-lieu-cho-widget-bar-beat-ast-da-co-ban-do.md
 source_lines: 197-199
-source_sha1: 86bb4726f2
+source_sha1: 1de60c7c69
 ids: [REQ-WIDGET-05]
 ---
 ### 5.8 Dữ liệu cho widget Bar.Beat: AST đã có bản đồ nhịp 🟢 (đã dùng ở T-69)

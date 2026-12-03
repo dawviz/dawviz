@@ -5,7 +5,7 @@ section: "6.1 Trạng thái"
 path: "6. Ứng dụng web và phát lại 🟡 > 6.1 Trạng thái"
 chunk: 6-1-trang-thai.md
 source_lines: 247-257
-source_sha1: 86bb4726f2
+source_sha1: 1de60c7c69
 ids: [REQ-UI-14]
 ---
 ### 6.1 Trạng thái

@@ -85,7 +85,7 @@ node plugins/dawviz/skills/dawviz/scripts/dawviz.mjs --help   # điều khiển 
 <!-- sync:begin docs-index -->
 <!-- Khối này do scripts/sync-docs.mjs sinh ra; đừng sửa tay. -->
 
-Có 28 tài liệu, 401 mảnh. Mỗi mục là **một tệp nhỏ**; chỉ mở mảnh cần dùng. Mọi heading (kể cả cấp thấp) và neo `#…`: [docs/split/HEADINGS.md](docs/split/HEADINGS.md). Tìm nhanh: `node scripts/sync-docs.mjs --find "từ khóa"`.
+Có 29 tài liệu, 409 mảnh. Mỗi mục là **một tệp nhỏ**; chỉ mở mảnh cần dùng. Mọi heading (kể cả cấp thấp) và neo `#…`: [docs/split/HEADINGS.md](docs/split/HEADINGS.md). Tìm nhanh: `node scripts/sync-docs.mjs --find "từ khóa"`.
 
 ### BRD.md — TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)
 
@@ -217,7 +217,7 @@ Nguồn: `docs/design/TECHNICAL-DESIGN.md` · [thứ tự đọc](docs/split/TEC
 - [1. Bức tranh tổng thể](docs/split/TECHNICAL-DESIGN/1-buc-tranh-tong-the.md) · 2.4k
 - [2. Mô hình dữ liệu và thời gian 🟢](docs/split/TECHNICAL-DESIGN/2-mo-hinh-du-lieu-va-thoi-gian.md) · 2.9k
 - [3. Đường ống phân tích (parser) 🟢](docs/split/TECHNICAL-DESIGN/3-duong-ong-phan-tich-parser.md) · 1.9k
-- [4. Dữ liệu dẫn xuất (derived) 🟢/⚪](docs/split/TECHNICAL-DESIGN/4-du-lieu-dan-xuat-derived.md) · 1.5k
+- [4. Dữ liệu dẫn xuất (derived) 🟢/⚪](docs/split/TECHNICAL-DESIGN/4-du-lieu-dan-xuat-derived.md) · 1.9k
 - [5. Render Core (chi tiết) 🟢 Scene, Piano Roll; ⚪ widget còn lại › 5.0 Kiểu dáng nốt và bàn phím 🟢 (REQ-GRAPHICS-07)](docs/split/TECHNICAL-DESIGN/5-0-kieu-dang-not-va-ban-phim-req-graphics-07.md) · 0.6k
 - [5. Render Core (chi tiết) 🟢 Scene, Piano Roll; ⚪ widget còn lại › 5.1 Giao diện chính 🟢](docs/split/TECHNICAL-DESIGN/5-1-giao-dien-chinh.md) · 7.3k
 - [5. Render Core (chi tiết) 🟢 Scene, Piano Roll; ⚪ widget còn lại › 5.2 Hợp đồng widget 🟢](docs/split/TECHNICAL-DESIGN/5-2-hop-dong-widget.md) · 0.5k
@@ -627,5 +627,18 @@ Nguồn: `docs/spikes/SPIKE-5-PERF-WASM.md` · [thứ tự đọc](docs/split/SP
 - [6. Từng mục của đề xuất](docs/split/SPIKE-5-PERF-WASM/6-tung-muc-cua-de-xuat.md) · 1.2k
 - [6b. Xuất thật (bổ sung 2026-11-22, G8)](docs/split/SPIKE-5-PERF-WASM/6b-xuat-that-bo-sung-2026-11-22-g8.md) · 0.3k
 - [7. Bước tiếp theo đề xuất (chưa làm)](docs/split/SPIKE-5-PERF-WASM/7-buoc-tiep-theo-de-xuat-chua-lam.md) · 0.5k
+
+### SPIKE-6-CHORD-KPI.md — Spike 6: đo KPI-06 (độ chính xác hợp âm) trên bộ mẫu MIDI tự tạo
+
+Nguồn: `docs/spikes/SPIKE-6-CHORD-KPI.md` · [thứ tự đọc](docs/split/SPIKE-6-CHORD-KPI/_index.md)
+
+- [Spike 6: đo KPI-06 (độ chính xác hợp âm) trên bộ mẫu MIDI tự tạo (mở đầu)](docs/split/SPIKE-6-CHORD-KPI/spike-6-do-kpi-06-do-chinh-xac-hop-am-tren-bo-ma.md) · 0.4k
+- [1. Kết luận](docs/split/SPIKE-6-CHORD-KPI/1-ket-luan.md) · 0.8k
+- [2. Bộ mẫu](docs/split/SPIKE-6-CHORD-KPI/2-bo-mau.md) · 1.8k
+- [3. Quy tắc so khớp](docs/split/SPIKE-6-CHORD-KPI/3-quy-tac-so-khop.md) · 1.2k
+- [4. Kết quả (sau khi sửa)](docs/split/SPIKE-6-CHORD-KPI/4-ket-qua-sau-khi-sua.md) · 1.2k
+- [5. Sửa thuật toán (`hud.ts`)](docs/split/SPIKE-6-CHORD-KPI/5-sua-thuat-toan-hud-ts.md) · 1.0k
+- [6. Giới hạn còn lại](docs/split/SPIKE-6-CHORD-KPI/6-gioi-han-con-lai.md) · 0.5k
+- [7. Cách chạy](docs/split/SPIKE-6-CHORD-KPI/7-cach-chay.md) · 0.3k
 
 <!-- sync:end docs-index -->

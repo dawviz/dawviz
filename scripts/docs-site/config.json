@@ -280,6 +280,10 @@
         {
           "src": "docs/spikes/SPIKE-5-PERF-WASM.md",
           "title": "Spike 5: hiệu năng và Rust/WASM"
+        },
+        {
+          "src": "docs/spikes/SPIKE-6-CHORD-KPI.md",
+          "title": "Spike 6: đo KPI-06 hợp âm"
         }
       ]
     },

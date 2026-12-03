@@ -34,3 +34,5 @@ Chỉ khi bạn có quyền phân phối (tự tạo, hoặc giấy phép cho ph
 ## Tệp mẫu tự sinh (`generate-synthetic.mjs`)
 
 Để thử giao diện với dữ liệu khó (16 track tên rất dài có tiếng Việt, dự án tham chiếu 9 tệp `.mid` ngoài) mà không dính bản quyền: `node test/fixtures/Reaper/generate-synthetic.mjs` ghi vào `test/fixtures/generated/`. Thư mục này nằm trong `.gitignore` (sinh lại bất cứ lúc nào, hạt giống cố định nên lần nào cũng ra đúng cùng tệp); chỉ script được commit. Nguồn tự tạo, không có bên thứ ba.
+
+Bộ mẫu hợp âm KPI-06 (OI-05): `node scripts/chord-kpi/run.mjs` ghi 56 tệp `.mid` + `corpus.json` (nốt và đáp án) vào `test/fixtures/generated/chord-kpi/`, cũng tất định. Test không cần thư mục này: `packages/render-core/test/chord-kpi.test.ts` sinh bộ mẫu ngay trong bộ nhớ. Xem [SPIKE-6](../../docs/spikes/SPIKE-6-CHORD-KPI.md).

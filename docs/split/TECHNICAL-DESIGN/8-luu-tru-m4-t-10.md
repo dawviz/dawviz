@@ -5,7 +5,7 @@ section: "8. Lưu trữ 🟢 (M4, T-10)"
 path: "8. Lưu trữ 🟢 (M4, T-10)"
 chunk: 8-luu-tru-m4-t-10.md
 source_lines: 473-480
-source_sha1: 86bb4726f2
+source_sha1: 1de60c7c69
 ids: [ERR_LIBRARY_HASH_MISMATCH, ERR_LIBRARY_INDEX_, ERR_PRESET_INVALID, ERR_SCHEMA_NEWER, WARN_LIBRARY_, WARN_PRESET_MIGRATED]
 ---
 ## 8. Lưu trữ 🟢 (M4, T-10)

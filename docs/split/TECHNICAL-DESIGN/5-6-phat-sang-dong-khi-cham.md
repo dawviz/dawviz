@@ -5,7 +5,7 @@ section: "5.6 Phát sáng động khi chạm 🟢"
 path: "5. Render Core (chi tiết) 🟢 Scene, Piano Roll; ⚪ widget còn lại > 5.6 Phát sáng động khi chạm 🟢"
 chunk: 5-6-phat-sang-dong-khi-cham.md
 source_lines: 158-168
-source_sha1: 86bb4726f2
+source_sha1: 1de60c7c69
 ids: [D-50, REQ-GRAPHICS-06, REQ-GRAPHICS-17]
 ---
 ### 5.6 Phát sáng động khi chạm 🟢
