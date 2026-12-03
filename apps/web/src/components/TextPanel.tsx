@@ -109,12 +109,12 @@ export function TextPanel({ widget, styles, advanced, disabled, onRef, onStyles,
   return (
     <div className="space-y-2.5" data-testid="text-panel">
       {slots.length > 1 && (
-        <label className={row}>
+        <label className="flex flex-col gap-1 text-xs text-muted">
+          {/* Tên phần chữ có thể dài ("Con số trong thời gian"): nhãn lên trên, ô cả hàng (DESIGN.md, Auto-Select Rule). */}
           <span>{i18n.t('web.text.slot')}</span>
-          <Select value={slot.field} onChange={(e) => setPick(e.target.value)} className="py-1 pl-2" wrapClassName="min-w-0" data-testid="text-slot">
+          <Select value={slot.field} onChange={(e) => setPick(e.target.value)} className="w-full py-1 pl-2" wrapClassName="min-w-0 w-full" data-testid="text-slot">
             {slots.map((s) => <option key={s.field} value={s.field}>{label(s.field, s)}{overrideCount(getField(props, s.field) as TextRef) || (s.line !== undefined && (getField(props, s.field) as TextRef | undefined)?.styleId) ? ' •' : ''}</option>)}
           </Select>
-          <span aria-hidden className="reset-slot" />
         </label>
       )}
       {!slot.parent && (

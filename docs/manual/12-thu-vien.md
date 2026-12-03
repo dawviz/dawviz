@@ -33,7 +33,7 @@ Công tắc **Xem trên** ở trên lưới thẻ chọn bài dùng để vẽ �
 - **Kiểu nốt:** bấm **Áp vào dự án** để đổi hình nốt của Piano Roll trong dự án đang mở. Hoàn tác được như mọi thay đổi khác.
 - **Đường cong easing:** bấm **Cài**. Đường cong vào **Thư viện easing** của Timeline (chế độ Đồ thị), dùng được cho mọi keyframe. **Gỡ** bỏ đúng đường cong đó; nếu bạn đã sửa đường cong cùng tên thì bản của bạn được giữ.
 - **Hạt:** bấm **Áp vào dự án** để thêm một lớp Hạt mới vào dự án đang mở.
-- **Chuyển động nốt:** bấm **Áp vào dự án** để Piano Roll dùng chuyển động đó (mục Thiết lập › **Hoạt hình của nốt**, chọn **Tuỳ chỉnh (tự dựng)**).
+- **Chuyển động nốt:** bấm **Áp vào dự án** để Piano Roll dùng chuyển động đó (mục Thiết lập › **Hoạt hình của nốt**, chọn **Tuỳ chỉnh**).
 - **Phông:** bấm **Cài** (cần mở dự án). Phông vào tài nguyên của phiên, chọn được trong kiểu chữ, đi cùng phiên và Project Pack. Chỉ nhận phông có giấy phép mở (như OFL).
 - **Ảnh nền:** bấm **Cài** để đưa ảnh vào tài nguyên của phiên (dùng được cho lớp Ảnh), hoặc **Đặt làm ảnh nền** ở cột chi tiết để dùng làm ảnh nền của khung.
 - Khi tệp trên danh mục có bản mới, nút đổi thành **Cập nhật**.
