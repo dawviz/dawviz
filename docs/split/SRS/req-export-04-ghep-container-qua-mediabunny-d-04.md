@@ -5,7 +5,7 @@ section: "REQ-EXPORT-04: Ghép container qua Mediabunny (D-04)"
 path: "3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.6. Đường ống xuất video ngoại tuyến (BR-06, BR-07) > REQ-EXPORT-04: Ghép container qua Mediabunny (D-04)"
 chunk: req-export-04-ghep-container-qua-mediabunny-d-04.md
 source_lines: 847-851
-source_sha1: 7226991ac1
+source_sha1: b5163810cb
 ids: [D-04, REQ-EXPORT-04, SOI-10]
 ---
 #### REQ-EXPORT-04: Ghép container qua Mediabunny (D-04)

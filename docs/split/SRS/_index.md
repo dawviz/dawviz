@@ -1,6 +1,6 @@
 # Chỉ mục SRS.md — ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)
 
-nguồn: `SRS.md` (sha1 7226991ac1)
+nguồn: `SRS.md` (sha1 b5163810cb)
 
 | # | Mục | File | Ký tự | ID |
 |---|---|---|---|---|
@@ -82,7 +82,7 @@ nguồn: `SRS.md` (sha1 7226991ac1)
 | 75 | 5. ĐẶC TẢ GIAO DIỆN & TRẢI NGHIỆM NGƯỜI DÙNG > 5.3. Yêu cầu giao diện | [5-3-yeu-cau-giao-dien.md](5-3-yeu-cau-giao-dien.md) | 18661 | ARC-05, BR-07, BR-09, D-19, D-25, D-29… |
 | 76 | 6. MA TRẬN TRUY XUẤT NGUỒN GỐC YÊU CẦU | [6-ma-tran-truy-xuat-nguon-goc-yeu-cau.md](6-ma-tran-truy-xuat-nguon-goc-yeu-cau.md) | 1468 | BR-01, BR-02, BR-03, BR-04, BR-05, BR-06… |
 | 77 | 7. ĐIỀU KIỆN NGHIỆM THU VÀ BÀN GIAO | [7-dieu-kien-nghiem-thu-va-ban-giao.md](7-dieu-kien-nghiem-thu-va-ban-giao.md) | 8446 | ARC-01, AT-01, AT-02, AT-03, AT-04, AT-05… |
-| 78 | 8. CÁC VẤN ĐỀ CÒN MỞ CỦA SRS | [8-cac-van-de-con-mo-cua-srs.md](8-cac-van-de-con-mo-cua-srs.md) | 4118 | D-20, D-21, D-22, D-31, D-44, D-45… |
+| 78 | 8. CÁC VẤN ĐỀ CÒN MỞ CỦA SRS | [8-cac-van-de-con-mo-cua-srs.md](8-cac-van-de-con-mo-cua-srs.md) | 4527 | D-20, D-21, D-22, D-31, D-44, D-45… |
 | 79 | 9. PHỤ LỤC > Phụ lục A: Mã lỗi | [phu-luc-a-ma-loi.md](phu-luc-a-ma-loi.md) | 5065 | D-79, ERR_ARCHIVE_INVALID, ERR_ARCHIVE_TOO_LARGE, ERR_AST_INVALID, ERR_AST_TOO_LARGE, ERR_AUDIO_DECODE… |
 | 80 | 9. PHỤ LỤC > Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02) | [phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md](phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md) | 3414 | D-75, NFR-SEC-04, REQ-STORAGE-02, WARN_LIBRARY_DUPLICATE, WARN_LIBRARY_ENTRY_INVALID, WARN_LIBRARY_INSTALLED_REVOKED… |
 | 81 | 9. PHỤ LỤC > Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79) | [phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md](phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md) | 920 | D-79, WARN_PSD_ADJUSTMENT, WARN_PSD_BLEND, WARN_PSD_EFFECTS, WARN_PSD_FLATTENED, WARN_PSD_LAYER_SKIPPED… |

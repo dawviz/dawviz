@@ -4,7 +4,7 @@
  "docs": {
   "BRD.md": {
    "title": "TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)",
-   "sha1": "ebc1190ac3",
+   "sha1": "52ecccfe22",
    "chunks": [
     {
      "n": 0,
@@ -31,10 +31,10 @@
       "DỰ ÁN: TRÌNH TRỰC QUAN HÓA DỮ LIỆU DỰ ÁN ÂM NHẠC & XUẤT VIDEO TRÊN TRÌNH DUYỆT (BROWSER-BASED DAW VISUALIZER STUDIO)",
       "Lịch sử phiên bản"
      ],
-     "chars": 6214,
+     "chars": 6495,
      "lines": [
       6,
-      29
+      30
      ],
      "ids": [
       "BR-09",
@@ -77,6 +77,9 @@
       "D-82",
       "D-83",
       "D-85",
+      "KPI-06",
+      "OI-04",
+      "OI-05",
       "OI-09",
       "OI-10",
       "OI-11",
@@ -86,6 +89,7 @@
       "OI-16",
       "OI-17",
       "OI-18",
+      "OI-19",
       "OI-20",
       "OI-21",
       "P-01",
@@ -104,8 +108,8 @@
      ],
      "chars": 426,
      "lines": [
-      30,
-      38
+      31,
+      39
      ],
      "ids": []
     },
@@ -118,8 +122,8 @@
      ],
      "chars": 1753,
      "lines": [
-      39,
-      53
+      40,
+      54
      ],
      "ids": [
       "D-54"
@@ -134,8 +138,8 @@
      ],
      "chars": 4778,
      "lines": [
-      54,
-      92
+      55,
+      93
      ],
      "ids": [
       "BR-01",
@@ -170,8 +174,8 @@
      ],
      "chars": 1453,
      "lines": [
-      93,
-      112
+      94,
+      113
      ],
      "ids": [
       "D-62"
@@ -187,8 +191,8 @@
      ],
      "chars": 3226,
      "lines": [
-      115,
-      141
+      116,
+      142
      ],
      "ids": [
       "BR-09",
@@ -217,8 +221,8 @@
      ],
      "chars": 892,
      "lines": [
-      142,
-      151
+      143,
+      152
      ],
      "ids": [
       "AT-05",
@@ -235,8 +239,8 @@
      ],
      "chars": 3068,
      "lines": [
-      152,
-      163
+      153,
+      164
      ],
      "ids": [
       "D-14",
@@ -273,8 +277,8 @@
      ],
      "chars": 1202,
      "lines": [
-      164,
-      178
+      165,
+      179
      ],
      "ids": [
       "D-12",
@@ -298,8 +302,8 @@
      ],
      "chars": 4347,
      "lines": [
-      179,
-      199
+      180,
+      200
      ],
      "ids": [
       "D-01",
@@ -324,8 +328,8 @@
      ],
      "chars": 554,
      "lines": [
-      200,
-      208
+      201,
+      209
      ],
      "ids": [
       "D-01"
@@ -340,8 +344,8 @@
      ],
      "chars": 52628,
      "lines": [
-      209,
-      303
+      210,
+      304
      ],
      "ids": [
       "AD-07",
@@ -484,15 +488,13 @@
      "path": [
       "8. CÁC VẤN ĐỀ CÒN MỞ (OPEN ISSUES)"
      ],
-     "chars": 8146,
+     "chars": 4423,
      "lines": [
-      304,
-      328
+      305,
+      319
      ],
      "ids": [
       "D-01",
-      "D-05",
-      "D-39",
       "D-40",
       "D-41",
       "D-42",
@@ -500,9 +502,9 @@
       "D-44",
       "D-45",
       "D-60",
-      "D-62",
       "D-63",
       "D-80",
+      "D-85",
       "KPI-01",
       "KPI-06",
       "OI-01",
@@ -529,6 +531,7 @@
       "P-01",
       "P-13",
       "REQ-FMT-09",
+      "SOI-20",
       "WARN_NOTATION_OFFGRID"
      ]
     }
@@ -536,7 +539,7 @@
   },
   "SRS.md": {
    "title": "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)",
-   "sha1": "7226991ac1",
+   "sha1": "b5163810cb",
    "chunks": [
     {
      "n": 0,
@@ -2582,7 +2585,7 @@
      "path": [
       "8. CÁC VẤN ĐỀ CÒN MỞ CỦA SRS"
      ],
-     "chars": 4118,
+     "chars": 4527,
      "lines": [
       1185,
       1211
@@ -7787,7 +7790,7 @@
   },
   "SPIKE-3-FLP.md": {
    "title": "Spike 3: đọc `.flp` (FL Studio) bằng JSON schema",
-   "sha1": "2763624485",
+   "sha1": "1cbcf9a695",
    "chunks": [
     {
      "n": 0,
@@ -7876,7 +7879,7 @@
      "path": [
       "5. Giới hạn đã biết (cần tệp mẫu hoặc quyết định để mở)"
      ],
-     "chars": 5709,
+     "chars": 5772,
      "lines": [
       41,
       72
@@ -7884,6 +7887,7 @@
      "ids": [
       "ERR_AST_INVALID",
       "ERR_NO_NOTES",
+      "OI-19",
       "WARN_FLP_CLIPS_SKIPPED",
       "WARN_TEMPO_RAMP",
       "WARN_TEMPO_SHAPE",
@@ -8553,7 +8557,6 @@
   "D-39": [
    "BRD/lich-su-phien-ban.md",
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
-   "BRD/8-cac-van-de-con-mo-open-issues.md",
    "SRS/3-8-tuy-bien-hieu-ung-va-bieu-thuc-d-38-d-39-d-4.md",
    "EXPRESSIONS/bieu-thuc-nguoi-dung-mo-hinh-bao-mat-va-kiem-duy.md"
   ],
@@ -8671,7 +8674,6 @@
    "BRD/3-chan-dung-nguoi-dung-muc-tieu-user-personas.md",
    "BRD/4-2-ngoai-pham-vi-phien-ban-1-0-out-of-scope.md",
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
-   "BRD/8-cac-van-de-con-mo-open-issues.md",
    "SRS/1-gioi-thieu-muc-tieu-he-thong.md",
    "SRS/req-parser-05-parser-json-khai-bao-d-18-d-28-r-0.md",
    "SRS/req-parser-08-fl-studio-flp-d-62.md",
@@ -8734,7 +8736,37 @@
   "D-85": [
    "BRD/lich-su-phien-ban.md",
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
+   "BRD/8-cac-van-de-con-mo-open-issues.md",
    "TECHNICAL-DESIGN/5-11-ban-nhac-notation-t-90-t-95-d-63-srs-req-wi.md"
+  ],
+  "KPI-06": [
+   "BRD/lich-su-phien-ban.md",
+   "BRD/2-muc-tieu-kinh-doanh-chi-so-do-luong-yeu-cau-ng.md",
+   "BRD/8-cac-van-de-con-mo-open-issues.md",
+   "SRS/req-widget-06-chord-detection-d-09.md",
+   "SRS/4-yeu-cau-phi-chuc-nang-non-functional-requireme.md",
+   "SRS/6-ma-tran-truy-xuat-nguon-goc-yeu-cau.md",
+   "SRS/7-dieu-kien-nghiem-thu-va-ban-giao.md",
+   "TECHNICAL-DESIGN/4-du-lieu-dan-xuat-derived.md",
+   "SPIKE-6-CHORD-KPI/spike-6-do-kpi-06-do-chinh-xac-hop-am-tren-bo-ma.md",
+   "SPIKE-6-CHORD-KPI/1-ket-luan.md",
+   "SPIKE-6-CHORD-KPI/4-ket-qua-sau-khi-sua.md",
+   "SPIKE-6-CHORD-KPI/7-cach-chay.md"
+  ],
+  "OI-04": [
+   "BRD/lich-su-phien-ban.md",
+   "BRD/8-cac-van-de-con-mo-open-issues.md",
+   "PARSER-SRS/6-cau-hoi-mo-can-du-lieu.md"
+  ],
+  "OI-05": [
+   "BRD/lich-su-phien-ban.md",
+   "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
+   "BRD/8-cac-van-de-con-mo-open-issues.md",
+   "SRS/2-3-thanh-phan-ben-thu-ba.md",
+   "SRS/8-cac-van-de-con-mo-cua-srs.md",
+   "TECHNICAL-DESIGN/4-du-lieu-dan-xuat-derived.md",
+   "PARSER-SRS/6-cau-hoi-mo-can-du-lieu.md",
+   "SPIKE-6-CHORD-KPI/spike-6-do-kpi-06-do-chinh-xac-hop-am-tren-bo-ma.md"
   ],
   "OI-09": [
    "BRD/lich-su-phien-ban.md",
@@ -8796,6 +8828,13 @@
    "SRS/lich-su-phien-ban.md",
    "SRS/req-graphics-19-o-chu-nguoi-dung-them-va-cho-giu.md",
    "TECHNICAL-DESIGN/5-10-cho-giu-trong-chu-va-o-chu-t-73-srs-req-gra.md"
+  ],
+  "OI-19": [
+   "BRD/lich-su-phien-ban.md",
+   "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
+   "BRD/8-cac-van-de-con-mo-open-issues.md",
+   "SRS/req-parser-08-fl-studio-flp-d-62.md",
+   "SPIKE-3-FLP/5-gioi-han-da-biet-can-tep-mau-hoac-quyet-dinh-d.md"
   ],
   "OI-20": [
    "BRD/lich-su-phien-ban.md",
@@ -8976,19 +9015,6 @@
    "SRS/6-ma-tran-truy-xuat-nguon-goc-yeu-cau.md",
    "SRS/7-dieu-kien-nghiem-thu-va-ban-giao.md"
   ],
-  "KPI-06": [
-   "BRD/2-muc-tieu-kinh-doanh-chi-so-do-luong-yeu-cau-ng.md",
-   "BRD/8-cac-van-de-con-mo-open-issues.md",
-   "SRS/req-widget-06-chord-detection-d-09.md",
-   "SRS/4-yeu-cau-phi-chuc-nang-non-functional-requireme.md",
-   "SRS/6-ma-tran-truy-xuat-nguon-goc-yeu-cau.md",
-   "SRS/7-dieu-kien-nghiem-thu-va-ban-giao.md",
-   "TECHNICAL-DESIGN/4-du-lieu-dan-xuat-derived.md",
-   "SPIKE-6-CHORD-KPI/spike-6-do-kpi-06-do-chinh-xac-hop-am-tren-bo-ma.md",
-   "SPIKE-6-CHORD-KPI/1-ket-luan.md",
-   "SPIKE-6-CHORD-KPI/4-ket-qua-sau-khi-sua.md",
-   "SPIKE-6-CHORD-KPI/7-cach-chay.md"
-  ],
   "KPI-07": [
    "BRD/2-muc-tieu-kinh-doanh-chi-so-do-luong-yeu-cau-ng.md",
    "SRS/4-yeu-cau-phi-chuc-nang-non-functional-requireme.md",
@@ -9031,7 +9057,6 @@
   "D-05": [
    "BRD/4-1-trong-pham-vi-phien-ban-1-0-in-scope.md",
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
-   "BRD/8-cac-van-de-con-mo-open-issues.md",
    "SRS/lich-su-phien-ban.md",
    "SRS/2-1-kien-truc-phan-tang-he-thong.md",
    "SRS/req-cap-01-phat-hien-kha-nang-cua-trinh-duyet-r.md",
@@ -9589,25 +9614,11 @@
    "SPIKE-2-PARSER/3-bai-hoc-va-de-xuat.md",
    "SPIKE-2-PARSER/5-trang-thai-hien-tai-tai-lieu-v1-1.md"
   ],
-  "OI-05": [
-   "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
-   "BRD/8-cac-van-de-con-mo-open-issues.md",
-   "SRS/2-3-thanh-phan-ben-thu-ba.md",
-   "SRS/8-cac-van-de-con-mo-cua-srs.md",
-   "TECHNICAL-DESIGN/4-du-lieu-dan-xuat-derived.md",
-   "PARSER-SRS/6-cau-hoi-mo-can-du-lieu.md",
-   "SPIKE-6-CHORD-KPI/spike-6-do-kpi-06-do-chinh-xac-hop-am-tren-bo-ma.md"
-  ],
   "OI-12": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
    "BRD/8-cac-van-de-con-mo-open-issues.md",
    "SRS/req-parser-07-tempo-khong-doan-ngam-va-ghi-de-d.md",
    "SRS/8-cac-van-de-con-mo-cua-srs.md"
-  ],
-  "OI-19": [
-   "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
-   "BRD/8-cac-van-de-con-mo-open-issues.md",
-   "SRS/req-parser-08-fl-studio-flp-d-62.md"
   ],
   "REQ-GRAPHICS-05": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
@@ -9744,10 +9755,6 @@
    "SRS/4-yeu-cau-phi-chuc-nang-non-functional-requireme.md",
    "PARSER-SRS/6-cau-hoi-mo-can-du-lieu.md"
   ],
-  "OI-04": [
-   "BRD/8-cac-van-de-con-mo-open-issues.md",
-   "PARSER-SRS/6-cau-hoi-mo-can-du-lieu.md"
-  ],
   "OI-06": [
    "BRD/8-cac-van-de-con-mo-open-issues.md",
    "PARSER-SRS/6-cau-hoi-mo-can-du-lieu.md"
@@ -9763,6 +9770,12 @@
    "PARSER-SRS/2-dinh-dang-ho-tro.md",
    "PARSER-SRS/6-cau-hoi-mo-can-du-lieu.md",
    "CLOSED-DAW-FORMATS/6-ke-hoach.md"
+  ],
+  "SOI-20": [
+   "BRD/8-cac-van-de-con-mo-open-issues.md",
+   "SRS/lich-su-phien-ban.md",
+   "SRS/req-graphics-18-kieu-chu-cho-moi-chu-trong-video.md",
+   "SRS/8-cac-van-de-con-mo-cua-srs.md"
   ],
   "WARN_NOTATION_OFFGRID": [
    "BRD/8-cac-van-de-con-mo-open-issues.md",
@@ -10135,11 +10148,6 @@
    "SRS/req-graphics-06-do-sang-track-theo-automation-d.md",
    "SRS/req-ast-02-automation-tong-quat-d-50-1-0-cho-rea.md",
    "SRS/3-4b-de-xuat-widget-va-du-lieu-hien-thi-bo-sung.md",
-   "SRS/8-cac-van-de-con-mo-cua-srs.md"
-  ],
-  "SOI-20": [
-   "SRS/lich-su-phien-ban.md",
-   "SRS/req-graphics-18-kieu-chu-cho-moi-chu-trong-video.md",
    "SRS/8-cac-van-de-con-mo-cua-srs.md"
   ],
   "WARN_AUDIO_LENGTH": [

@@ -5,7 +5,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 ## BRD.md — TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)
 
 - [DỰ ÁN: TRÌNH TRỰC QUAN HÓA DỮ LIỆU DỰ ÁN ÂM NHẠC & XUẤT VIDEO TRÊN TRÌNH DUYỆT (BROWSER-BASED DAW VISUALIZER STUDIO)](BRD/du-an-trinh-truc-quan-hoa-du-lieu-du-an-am-nhac.md) · 528 ký tự
-- [Lịch sử phiên bản](BRD/lich-su-phien-ban.md) · 6214 ký tự
+- [Lịch sử phiên bản](BRD/lich-su-phien-ban.md) · 6495 ký tự
 - [Quy ước nhãn trong tài liệu](BRD/quy-uoc-nhan-trong-tai-lieu.md) · 426 ký tự
 - [1. THÔNG TIN CHUNG & BỐI CẢNH DỰ ÁN](BRD/1-thong-tin-chung-boi-canh-du-an.md) · 1753 ký tự
 - [2. MỤC TIÊU KINH DOANH, CHỈ SỐ ĐO LƯỜNG & YÊU CẦU NGHIỆP VỤ](BRD/2-muc-tieu-kinh-doanh-chi-so-do-luong-yeu-cau-ng.md) · 4778 ký tự
@@ -17,7 +17,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [5. PHÂN TÍCH RỦI RO & PHƯƠNG ÁN GIẢM THIỂU (RISK MANAGEMENT)](BRD/5-phan-tich-rui-ro-phuong-an-giam-thieu-risk-man.md) · 4347 ký tự
 - [6. GIẢ ĐỊNH (ASSUMPTIONS)](BRD/6-gia-dinh-assumptions.md) · 554 ký tự
 - [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 52628 ký tự
-- [8. CÁC VẤN ĐỀ CÒN MỞ (OPEN ISSUES)](BRD/8-cac-van-de-con-mo-open-issues.md) · 8146 ký tự
+- [8. CÁC VẤN ĐỀ CÒN MỞ (OPEN ISSUES)](BRD/8-cac-van-de-con-mo-open-issues.md) · 4423 ký tự
 
 ## SRS.md — ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)
 
@@ -99,7 +99,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [5.3. Yêu cầu giao diện](SRS/5-3-yeu-cau-giao-dien.md) · 18661 ký tự
 - [6. MA TRẬN TRUY XUẤT NGUỒN GỐC YÊU CẦU](SRS/6-ma-tran-truy-xuat-nguon-goc-yeu-cau.md) · 1468 ký tự
 - [7. ĐIỀU KIỆN NGHIỆM THU VÀ BÀN GIAO](SRS/7-dieu-kien-nghiem-thu-va-ban-giao.md) · 8446 ký tự
-- [8. CÁC VẤN ĐỀ CÒN MỞ CỦA SRS](SRS/8-cac-van-de-con-mo-cua-srs.md) · 4118 ký tự
+- [8. CÁC VẤN ĐỀ CÒN MỞ CỦA SRS](SRS/8-cac-van-de-con-mo-cua-srs.md) · 4527 ký tự
 - [Phụ lục A: Mã lỗi](SRS/phu-luc-a-ma-loi.md) · 5065 ký tự
 - [Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)](SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md) · 3414 ký tự
 - [Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)](SRS/phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md) · 920 ký tự
@@ -457,7 +457,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [2. Vì sao TLV vẫn vừa JSON schema](SPIKE-3-FLP/2-vi-sao-tlv-van-vua-json-schema.md) · 907 ký tự
 - [3. Điều JSON chưa làm được và bốn bổ sung cho engine](SPIKE-3-FLP/3-dieu-json-chua-lam-duoc-va-bon-bo-sung-cho-eng.md) · 1304 ký tự
 - [4. Mô hình ánh xạ (quyết định)](SPIKE-3-FLP/4-mo-hinh-anh-xa-quyet-dinh.md) · 1131 ký tự
-- [5. Giới hạn đã biết (cần tệp mẫu hoặc quyết định để mở)](SPIKE-3-FLP/5-gioi-han-da-biet-can-tep-mau-hoac-quyet-dinh-d.md) · 5709 ký tự
+- [5. Giới hạn đã biết (cần tệp mẫu hoặc quyết định để mở)](SPIKE-3-FLP/5-gioi-han-da-biet-can-tep-mau-hoac-quyet-dinh-d.md) · 5772 ký tự
 - [6. Automation (volume, pan của track)](SPIKE-3-FLP/6-automation-volume-pan-cua-track.md) · 2201 ký tự
 - [6b. Tệp mẫu cần để gỡ [VERIFY] (danh sách cho người thử)](SPIKE-3-FLP/6b-tep-mau-can-de-go-verify-danh-sach-cho-nguoi.md) · 1750 ký tự
 - [7. Phương án đã cân nhắc](SPIKE-3-FLP/7-phuong-an-da-can-nhac.md) · 603 ký tự
