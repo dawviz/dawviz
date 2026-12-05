@@ -6,26 +6,33 @@
 // phase và phách (Alt để tắt). Nhấp đúp thanh: mở keyframe của lớp (tầng 2), hoặc mở precomp. Ctrl+cuộn thu phóng ngang, Alt+cuộn đổi độ cao hàng.
 // Bàn phím (khi timeline có focus): Ctrl+K tách lớp tại vạch phát, Ctrl+G gom thành precomp, [ / ] đưa đầu/cuối thanh tới vạch phát,
 // Alt+[ / Alt+] cắt đầu/cuối tại vạch phát, Alt+←/→ dời 1/30 s (thêm Shift: 1 s), ↑/↓ chọn lớp trên/dưới, Enter mở. Phép thuần ở lib/layerTimeline.ts.
-import { memo, useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
+// Nhiều lớp (T-23): mũi tên cạnh tên lớp (hoặc phím U với các lớp đang chọn) mở các dòng thuộc tính đang animate ngay dưới hàng lớp; keyframe là hình
+// thoi chọn được xuyên lớp (nhấp, Shift/Ctrl thêm, kéo khung trên chỗ trống), kéo để dời mọi keyframe đang chọn trong một bước hoàn tác (bắt dính như
+// thanh), Delete xoá, Ctrl+C/V sao chép/dán tại vạch phát, Alt+←/→ dời; nhấp đúp mở tầng 2 của lớp đó. Phép thuần ở lib/layerKeys.ts.
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { PlayingBarcode } from './Barcode.tsx';
-import { MAX_PHASES, MAX_PHASE_NAME, compOf, isKeyAnim, type ChordSeg, type NoteStyle, type Phase, type ProjectTrack, type SceneDocument, type TempoPoint, type TrackIndex, type TrackRange, type WidgetSpec } from '@dawviz/render-core';
+import { MAX_PHASES, MAX_PHASE_NAME, compOf, isKeyAnim, type Animation, type ChordSeg, type NoteStyle, type Phase, type ProjectTrack, type SceneDocument, type TempoPoint, type TrackIndex, type TrackRange, type WidgetSpec } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { Playback } from '../lib/playback.ts';
 import type { Gesture } from '../lib/storeReact.ts';
 import { isTextEntry } from '../lib/a11y.ts';
 import { clickIsKeyboard } from '../lib/paintDrag.ts';
 import { formatClock } from '../lib/timeFormat.ts';
-import { DRAG_SLOP, ROW_H, RULER_H, beatTimes, clampPps, fitPps, keySecs, rulerLabel, rulerStep, rulerTicks, snapTime, xToTime, zoomAround } from '../lib/timeline.ts';
+import { DRAG_SLOP, ROW_H, RULER_H, beatTimes, clampPps, fitPps, rulerLabel, rulerStep, rulerTicks, snapTime, xToTime, zoomAround } from '../lib/timeline.ts';
 import { dragTrackRangeEdge } from '../lib/trackRanges.ts';
 import { clipEdges, clipsOf, lengthTargets, markersToPhases, moveLayers, setFade, trimLayer, trimMany, type Clip } from '../lib/layerTimeline.ts';
-import type { LayerEdit } from '../lib/commands.ts';
+import type { AnimEdit, LayerEdit } from '../lib/commands.ts';
+import { animLines, copyLayerKeys, hasAnim, keysInRect, layerClipboard, layerKeyRef, liveRefs, parseLayerKeyRef, pasteLayerKeys, removeLayerKeys, shiftLayerKeys, summaryTimes, type AnimLine, type KeyLine, type LayerEdits } from '../lib/layerKeys.ts';
+import { sourceLabel } from '../lib/animateFields.ts';
+import type { VKey } from '../lib/timelineRows.ts';
+import { QuickMusicButton } from './QuickMusic.tsx';
 import { PANEL_LIMITS } from '../lib/panelLayout.ts';
 import { useFlip } from '../lib/useFlip.ts';
 import { ColorField } from './ColorField.tsx';
 import { isShown, type TrackView } from './TrackPanel.tsx';
 import { Splitter } from './Splitter.tsx';
 import { LaneScrollbar, useLaneWheel } from './LaneScroll.tsx';
-import { PAD, PlayheadHead, PlayheadLine } from './KeyframeTimeline.tsx';
+import { PAD, PlayheadHead, PlayheadLine, type KeySel } from './KeyframeTimeline.tsx';
 import { ChevronRight, Diamond, Download, Eye, EyeOff, FitWidth, Flag, Grip, Lock, Plus, Precomp, RowsShorter, RowsTaller, Scissors, Unlock, ZoomIn, ZoomOut } from './Icons.tsx';
 
 const FRAME = 1 / 30;
@@ -37,6 +44,8 @@ const LAYER_MIME = 'text/x-dawviz-layer';
 const TRACK_MIME = 'text/x-dawviz-track';
 /** Độ cao một làn tham chiếu nhạc (px). */
 const MUSIC_H = 20;
+/** Độ cao một dòng thuộc tính đang animate dưới hàng lớp (px, như hàng của tầng keyframe). */
+const SUB_H = ROW_H;
 
 export interface LayerTimelineProps {
   /** Khung nhìn đang mở (gốc hoặc một precomp, lib/compLens.ts): mốc thời gian theo toàn bài. */
@@ -63,6 +72,10 @@ export interface LayerTimelineProps {
   onMoveLayer(id: string, to: number): void;
   onLayers(kind: LayerEdit, next: { widgets: WidgetSpec[] }, key?: string): void;
   onOpenKeys(id: string): void;
+  /** Mở tầng 2 của lớp `id` với vùng chọn `sel` (nhấp đúp keyframe, hoặc dòng Theo nhạc/biểu thức để sửa ở mục Keyframe). */
+  onOpenKey?(id: string, sel: KeySel): void;
+  /** Sửa hoạt hình của nhiều lớp trong MỘT lệnh (editWidgetAnimation, T-23). Vắng: dòng thuộc tính chỉ để xem. */
+  onAnimEdit?(edits: Record<string, AnimEdit>, key?: string): void;
   onOpenComp(id: string): void;
   onSplit(): void;
   onPrecompose(): void;
@@ -126,6 +139,28 @@ export function LayerTimeline(props: LayerTimelineProps) {
   const layers = order.map((id) => byId.get(id)).filter((w): w is WidgetSpec => !!w);
   const sel = new Set(selected);
   const [rowH, setRowH] = useState(ROW_MIN + ROW_STEP);
+  // ── dòng animate và keyframe nhiều lớp (T-23) ──
+  const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set());
+  const [keySelRaw, setKeySel] = useState<string[]>([]);
+  // Dòng của mỗi lớp tính lại chỉ khi hoạt hình của lớp đó đổi (kéo một lớp không làm tính lại 50 lớp khác).
+  const lineCache = useRef(new WeakMap<object, { tm: readonly TempoPoint[]; type: string; lines: AnimLine[] }>());
+  const linesOf = (w: WidgetSpec): AnimLine[] => {
+    if (!w.animate) return [];
+    const c = lineCache.current.get(w.animate);
+    if (c && c.tm === tempoMap && c.type === w.type) return c.lines;
+    const lines = animLines(w, tempoMap);
+    lineCache.current.set(w.animate, { tm: tempoMap, type: w.type, lines });
+    return lines;
+  };
+  // Vùng chọn chỉ giữ keyframe còn tồn tại (sau hoàn tác, xoá thuộc tính…).
+  const keySel = useMemo(() => liveRefs(scene.widgets, keySelRaw), [scene.widgets, keySelRaw]);
+  const toggleExpand = (ids: readonly string[]) => setExpanded((s) => {
+    const can = ids.filter((id) => { const w = byId.get(id); return !!w && hasAnim(w); });
+    if (!can.length) return s;
+    const n = new Set(s), close = can.every((id) => s.has(id));
+    for (const id of can) if (close) n.delete(id); else n.add(id);
+    return n;
+  });
   // Nhóm "Nhạc" (làn hợp âm + một làn mỗi track) dưới làn Phase, đóng sẵn; mở thì các lớp lùi xuống.
   const [musicOpen, setMusicOpen] = useState(false);
   const music = props.music, trackEdit = props.trackEdit;
@@ -146,13 +181,20 @@ export function LayerTimeline(props: LayerTimelineProps) {
   const tAllHidden = tHidden > 0 && tHidden === trackRows.length, tAllLocked = tLocked > 0 && tLocked === trackRows.length, tSolo = (trackEdit?.view.solo.size ?? 0) > 0;
   const tEyeLabel = i18n.t(tHidden ? 'web.tracks.allShow' : 'web.tracks.allHide'), tSoloLabel = i18n.t(tSolo ? 'web.tracks.soloClear' : 'web.tracks.soloNone'), tLockLabel = i18n.t(tAllLocked ? 'web.tracks.allUnlock' : 'web.tracks.allLock');
   const head = ROW_H + (music ? ROW_H + (musicOpen ? musicRows * MUSIC_H : 0) : 0);
+  // Vị trí dọc của từng lớp (toạ độ trong vùng làn): hàng lớp, rồi khi mở rộng thêm một dòng SUB_H cho mỗi thuộc tính đang animate.
+  const rowsLayout: { w: WidgetSpec; lines: AnimLine[]; top: number }[] = [];
+  let bodyH = 0;
+  for (const w of layers) { const lines = expanded.has(w.id) ? linesOf(w) : []; rowsLayout.push({ w, lines, top: head + bodyH }); bodyH += rowH + lines.length * SUB_H; }
+  const topOf = new Map(rowsLayout.map((r) => [r.w.id, r.top]));
+  // Dòng có keyframe của lớp không khoá (đích của khung chọn).
+  const keyLines: KeyLine[] = rowsLayout.flatMap((r) => (locked.has(r.w.id) ? [] : r.lines.flatMap((l, k) => (l.mode === 'keys' ? [{ layer: r.w.id, top: r.top + rowH + k * SUB_H, height: SUB_H, vkeys: l.vkeys }] : []))));
 
   // ── kích thước và thu phóng (như KeyframeTimeline) ──
   const scroller = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState({ w: 0, left: 0 });
+  const [view, setView] = useState({ w: 0, left: 0, top: 0, h: 0 });
   useEffect(() => {
     const el = scroller.current; if (!el) return;
-    const read = () => setView((v) => (v.w === el.clientWidth && v.left === el.scrollLeft ? v : { w: el.clientWidth, left: el.scrollLeft }));
+    const read = () => setView((v) => (v.w === el.clientWidth && v.left === el.scrollLeft && v.top === el.scrollTop && v.h === el.clientHeight ? v : { w: el.clientWidth, left: el.scrollLeft, top: el.scrollTop, h: el.clientHeight }));
     read();
     let raf = 0;
     const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(read); };
@@ -175,7 +217,10 @@ export function LayerTimeline(props: LayerTimelineProps) {
     const left = Math.floor(Math.max(0, view.left - PAD) / q) * q;
     return { from: Math.min(duration, left / pps), to: Math.min(duration, (left + vis + q) / pps) };
   }, [view.left, view.w, tree, pps, duration]);
-  const live = useRef({ pps, fit, tree, rowH, head }); live.current = { pps, fit, tree, rowH, head };
+  const live = useRef({ pps, fit, tree, rowH, head, topOf, keySel, keyLines }); live.current = { pps, fit, tree, rowH, head, topOf, keySel, keyLines };
+  // Phần đang thấy để chỉ vẽ dòng và hình thoi trong đó (bài dài, nhiều lớp). Chưa đo được (0) thì vẽ hết.
+  const keyWin = view.w > 0 ? { from: musicView.from - 16 / pps, to: musicView.to + 16 / pps } : { from: -Infinity, to: Infinity };
+  const vWin = view.h > 0 ? { from: view.top - RULER_H - 4 * SUB_H, to: view.top - RULER_H + view.h + 4 * SUB_H } : { from: -Infinity, to: Infinity };
   const zoomBy = (factor: number) => {
     const el = scroller.current, L = live.current; if (!el) return;
     const ax = Math.min(laneW, Math.max(0, playback.get().t * L.pps - el.scrollLeft));
@@ -229,7 +274,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
       setSnapLine(s.snapped ? t : null); setChip({ t, y: 0 });
       return;
     }
-    const y = layers.findIndex((w) => w.id === d.id) * L.rowH + L.head; // dưới làn phase và làn nhạc
+    const y = L.topOf.get(d.id) ?? L.head; // dưới làn phase, làn nhạc và các lớp phía trên (kể cả dòng đã mở rộng)
     if (d.kind === 'range') {
       const want = d.t0 + raw, s = e.altKey ? { t: want, snapped: false } : snapTime(want, d.targets, L.pps);
       const next = dragTrackRangeEdge(d.snap0, d.i, d.edge, s.t);
@@ -279,6 +324,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
     const add = e.shiftKey || e.ctrlKey || e.metaKey;
     const nextSel = add ? (sel.has(w.id) ? selected.filter((x) => x !== w.id) : [...selected, w.id]) : sel.has(w.id) ? selected : [w.id];
     if (nextSel.join() !== selected.join()) onSelect(nextSel);
+    if (!add && keySelRaw.length) setKeySel([]);
     if (locked.has(w.id) || add) return;
     const fade = (e.target as HTMLElement).closest<HTMLElement>('[data-fade]')?.dataset.fade as 'in' | 'out' | undefined;
     if (fade) {
@@ -353,6 +399,117 @@ export function LayerTimeline(props: LayerTimelineProps) {
   // ── thao tác bàn phím trên lớp đang chọn ──
   const movable = selected.filter((id) => byId.has(id) && !locked.has(id));
   const nudge = (dt: number) => { if (movable.length) onLayers('moveClips', { widgets: moveLayers(scene.widgets, movable, dt, tempoMap).widgets }); };
+
+  // ── keyframe nhiều lớp: mọi thay đổi của một thao tác là MỘT lệnh (một bước hoàn tác) ──
+  const editKeys = (e: LayerEdits, key?: string) => {
+    if (!props.onAnimEdit || !Object.keys(e).length) return;
+    props.onAnimEdit(Object.fromEntries(Object.entries(e).map(([id, animate]) => [id, { animate }])), key);
+  };
+  const editableRefs = (refs: readonly string[]) => (props.onAnimEdit ? refs.filter((r) => { const p = parseLayerKeyRef(r); return !!p && byId.has(p.id) && !locked.has(p.id); }) : []);
+  const nudgeKeys = (dt: number) => {
+    const refs = editableRefs(keySel); if (!refs.length) return;
+    const r = shiftLayerKeys(scene.widgets, refs, dt, duration, tempoMap);
+    editKeys(r.edits, 'mknudge'); setKeySel(r.refs);
+  };
+  const deleteKeys = () => { const refs = editableRefs(keySel); if (!refs.length) return; editKeys(removeLayerKeys(scene.widgets, refs)); setKeySel([]); };
+  const copyKeys = () => { const c = copyLayerKeys(scene.widgets, keySel, tempoMap); if (c) layerClipboard.set(c); };
+  /** Dán tại vạch phát: bản sao nhiều lớp về lớp nguồn; bản sao một lớp vào các lớp đang chọn (không chọn: lớp nguồn). */
+  const pasteKeys = () => {
+    const c = layerClipboard.get(); if (!c || !props.onAnimEdit) return;
+    const r = pasteLayerKeys(scene.widgets, c, movable, playback.get().t, duration, locked);
+    editKeys(r.edits); if (r.refs.length) setKeySel(r.refs);
+  };
+  /** Thời điểm keyframe khác (không nằm trong vùng đang kéo): dòng đã mở rộng theo từng hình thoi, lớp đang gập theo keyframe tóm tắt. */
+  const otherKeyTimes = (picked: ReadonlySet<string>): number[] => {
+    const out: number[] = [], busy = new Set([...picked].map((r) => parseLayerKeyRef(r)?.id));
+    for (const r of rowsLayout) {
+      if (r.lines.length) { for (const l of r.lines) for (const v of l.vkeys) if (!v.refs.some((x) => picked.has(layerKeyRef(r.w.id, x)))) out.push(v.t); }
+      else if (!busy.has(r.w.id)) out.push(...summaryTimes(r.w, tempoMap));
+    }
+    return out;
+  };
+  /** Chọn (nhấp; Shift/Ctrl/⌘ thêm hoặc bớt) rồi kéo để dời mọi keyframe đang chọn ở mọi lớp; bắt dính như thanh (Alt để tắt). */
+  const startKey = (e: RPointerEvent<HTMLElement>, id: string, lineTop: number, vk: VKey) => {
+    if (e.button !== 0) return;
+    e.stopPropagation();
+    if (locked.has(id)) return;
+    const mine = vk.refs.map((r) => layerKeyRef(id, r)), cur = live.current.keySel, on = mine.some((r) => cur.includes(r));
+    const add = e.shiftKey || e.ctrlKey || e.metaKey;
+    if (add && on) { setKeySel(cur.filter((r) => !mine.includes(r))); return; }
+    const next = add ? [...cur, ...mine] : on ? cur : mine;
+    setKeySel(next);
+    if (add) return;
+    const pick = editableRefs(next); if (!pick.length) return;
+    const snap0 = scene.widgets, picked = new Set(pick), grabT = vk.t, x0 = e.clientX;
+    const targets = [...targetsFor(new Set()), ...otherKeyTimes(picked)];
+    let moved = false;
+    const move = (m: PointerEvent) => {
+      const dx = m.clientX - x0;
+      if (!moved) { if (Math.abs(dx) < DRAG_SLOP) return; moved = true; gesture?.begin(); }
+      const L = live.current;
+      let target = grabT + dx / L.pps, snapped = false;
+      if (!m.altKey) ({ t: target, snapped } = snapTime(target, targets, L.pps));
+      const r = shiftLayerKeys(snap0, pick, target - grabT, duration, tempoMap);
+      editKeys(r.edits, 'mkdrag'); setKeySel(r.refs);
+      setSnapLine(snapped && Math.abs(r.dt - (target - grabT)) < 1e-6 ? grabT + r.dt : null);
+      setChip({ t: grabT + r.dt, y: lineTop });
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      setSnapLine(null); setChip(null);
+      if (moved) gesture?.end();
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  };
+  /** Bàn phím trên hình thoi (Enter/Space): chọn (Shift thêm) và đưa vạch phát tới đó. */
+  const pickKey = (id: string, vk: VKey, add: boolean) => {
+    if (locked.has(id)) return;
+    const mine = vk.refs.map((r) => layerKeyRef(id, r));
+    setKeySel(add ? [...new Set([...live.current.keySel, ...mine])] : mine);
+    playback.seek(vk.t);
+  };
+  /** Nhấp tên dòng: chọn mọi keyframe của dòng (Shift/Ctrl/⌘ thêm). */
+  const pickLine = (id: string, l: AnimLine, add: boolean) => {
+    if (locked.has(id) || l.mode !== 'keys') return;
+    const mine = l.vkeys.flatMap((v) => v.refs.map((r) => layerKeyRef(id, r)));
+    setKeySel(add ? [...new Set([...live.current.keySel, ...mine])] : mine);
+  };
+  const openKey = (id: string, s: KeySel) => { if (props.onOpenKey) props.onOpenKey(id, s); else open(id); };
+  // Hàm gọi lại ổn định cho các làn đã memo (đọc trạng thái mới nhất qua ref).
+  const act = useRef({ startKey, pickKey, openKey }); act.current = { startKey, pickKey, openKey };
+  const onKeyDown = useCallback((e: RPointerEvent<HTMLElement>, id: string, top: number, vk: VKey) => act.current.startKey(e, id, top, vk), []);
+  const onKeyPick = useCallback((id: string, vk: VKey, add: boolean) => act.current.pickKey(id, vk, add), []);
+  const onKeyOpen = useCallback((id: string, s: KeySel) => act.current.openKey(id, s), []);
+
+  // ── khung chọn keyframe: kéo trên chỗ trống của làn (xuyên mọi lớp đang mở rộng) ──
+  const lanesRef = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
+  const startLanes = (e: RPointerEvent<HTMLDivElement>) => {
+    const tgt = e.target as HTMLElement, empty = tgt === e.currentTarget;
+    if (e.button !== 0 || !lanesRef.current || !(empty || tgt.hasAttribute('data-lane') || tgt.hasAttribute('data-sublane'))) return;
+    const add = e.shiftKey || e.ctrlKey || e.metaKey;
+    const r0 = lanesRef.current.getBoundingClientRect(), p0 = { x: e.clientX - r0.left, y: e.clientY - r0.top };
+    const base = add ? live.current.keySel : [];
+    let moved = false;
+    const move = (m: PointerEvent) => {
+      const rr = lanesRef.current?.getBoundingClientRect(); if (!rr) return;
+      const p = { x: m.clientX - rr.left, y: m.clientY - rr.top }, q0 = { x: p0.x + (r0.left - rr.left), y: p0.y + (r0.top - rr.top) };
+      if (!moved && Math.hypot(p.x - q0.x, p.y - q0.y) < DRAG_SLOP) return;
+      moved = true;
+      setBox({ x0: q0.x, y0: q0.y, x1: p.x, y1: p.y });
+      const L = live.current;
+      const picked = keysInRect(L.keyLines, q0.y, p.y, (Math.min(q0.x, p.x) - PAD) / L.pps, (Math.max(q0.x, p.x) - PAD) / L.pps);
+      setKeySel([...new Set([...base, ...picked])]);
+    };
+    const up = () => {
+      window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up);
+      setBox(null);
+      if (moved || add) return;
+      setKeySel([]);
+      if (empty) onSelect([]); // nhấp chỗ trống: bỏ chọn lớp như trước
+    };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up);
+  };
   const toPlayhead = (edge: 'in' | 'out', trim: boolean) => {
     const t = playback.get().t;
     if (!movable.length) return;
@@ -375,6 +532,15 @@ export function LayerTimeline(props: LayerTimelineProps) {
     const stop = () => { e.preventDefault(); e.stopPropagation(); };
     if (mod && !e.altKey && !e.shiftKey && e.code === 'KeyK') { stop(); props.onSplit(); return; }
     if (mod && !e.altKey && !e.shiftKey && e.code === 'KeyG') { stop(); props.onPrecompose(); return; }
+    // U: mở/gập dòng thuộc tính đang animate của các lớp đang chọn (không chọn lớp nào: mọi lớp có hoạt hình), như After Effects.
+    if (!mod && !e.altKey && e.code === 'KeyU') { stop(); toggleExpand(selected.length ? selected : layers.map((w) => w.id)); return; }
+    if (mod && !e.altKey && !e.shiftKey && e.code === 'KeyC' && keySel.length) { stop(); copyKeys(); return; }
+    if (mod && !e.altKey && !e.shiftKey && e.code === 'KeyV' && layerClipboard.get() && props.onAnimEdit) { stop(); pasteKeys(); return; }
+    if (e.key === 'Escape' && keySel.length) { stop(); setKeySel([]); return; }
+    if ((e.key === 'Delete' || e.key === 'Backspace') && keySel.length && (e.target as HTMLElement).dataset?.phase === undefined) { stop(); deleteKeys(); return; }
+    if (e.altKey && !mod && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && keySel.length && (e.target as HTMLElement).dataset?.phase === undefined) {
+      stop(); nudgeKeys((e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 1 : FRAME)); return;
+    }
     if (!mod && (e.code === 'BracketLeft' || e.code === 'BracketRight')) { stop(); toPlayhead(e.code === 'BracketLeft' ? 'in' : 'out', e.altKey); return; }
     if (e.altKey && !mod && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       stop();
@@ -481,7 +647,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
   const step = rulerStep(pps), from = view.left / pps - step, to = (view.left + laneW + tree) / pps + step;
   const ticks = rulerTicks(Math.max(0, from), Math.min(duration, to), step);
   const minor = pps * step / 4 >= 10 ? rulerTicks(Math.max(0, from), Math.min(duration, to), step / 4).filter((t) => !ticks.includes(t)) : [];
-  const height = RULER_H + head + layers.length * rowH;
+  const height = RULER_H + head + bodyH;
   const hiddenN = layers.filter((w) => !w.visible).length, lockedN = layers.filter((w) => locked.has(w.id)).length;
   const allLocked = lockedN === layers.length && layers.length > 0;
   const eyeLabel = i18n.t(hiddenN ? 'web.editor.allShow' : 'web.editor.allHide');
@@ -614,10 +780,13 @@ export function LayerTimeline(props: LayerTimelineProps) {
                 </>
               )}
               <ul aria-label={i18n.t('web.editor.layers')} data-testid="layers">
-                {layers.map((w, i) => {
+                {rowsLayout.map(({ w, lines, top }, i) => {
                   const on = sel.has(w.id), lk = locked.has(w.id), comp = compOf(w), keyed = Object.values(w.animate ?? {}).some(isKeyAnim);
+                  const animd = hasAnim(w), isOpen = expanded.has(w.id), subY = top + rowH, subH = lines.length * SUB_H;
+                  const subShown = subY + subH >= vWin.from && subY <= vWin.to; // chỉ dựng nhãn dòng đang thấy (bài nhiều lớp)
                   return (
-                    <li key={w.id} data-layer={w.id} data-locked={lk || undefined} {...rowDrag(i)}
+                    <Fragment key={w.id}>
+                    <li data-layer={w.id} data-locked={lk || undefined} {...rowDrag(i)}
                       className={`group relative flex items-center gap-1 border-b border-r border-line/70 pl-1 pr-1 ${on ? 'row-inv bg-fg text-page' : 'hover:bg-raised'}`} style={{ height: rowH }}>
                       {on && <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-accent" />}
                       {drop?.i === i && <span aria-hidden className={`pointer-events-none absolute inset-x-1 h-0.5 bg-focus ${drop.after ? '-bottom-px' : '-top-px'}`} data-testid="layer-drop" />}
@@ -625,6 +794,13 @@ export function LayerTimeline(props: LayerTimelineProps) {
                         : <span draggable aria-hidden className={`grid h-6 w-4 shrink-0 cursor-grab place-items-center active:cursor-grabbing ${on ? 'text-page' : 'text-faint hover:text-fg'}`} data-testid="layer-grip" title={i18n.t('web.editor.layerDrag', { name: name(w.id) })}
                             onDragStart={(e) => { dragId.current = w.id; e.dataTransfer.setData(LAYER_MIME, w.id); e.dataTransfer.effectAllowed = 'move'; const row = e.currentTarget.closest('[data-layer]'); if (row) e.dataTransfer.setDragImage(row, 16, 12); }}
                             onDragEnd={() => { setDrop(null); dragId.current = null; }}><Grip className="h-3.5 w-3.5" /></span>}
+                      {animd ? (
+                        <button type="button" aria-expanded={isOpen} onClick={() => toggleExpand([w.id])} data-testid={`layer-expand-${w.id}`}
+                          aria-label={i18n.t(isOpen ? 'web.layers.collapse' : 'web.layers.expand', { name: name(w.id) })} title={i18n.t(isOpen ? 'web.layers.collapse' : 'web.layers.expand', { name: name(w.id) })}
+                          className={`hit grid h-6 w-4 shrink-0 place-items-center ${on ? 'text-page' : 'text-faint hover:text-fg'}`}>
+                          <ChevronRight className={`h-3 w-3 transition-transform duration-75 ${isOpen ? 'rotate-90' : ''}`} />
+                        </button>
+                      ) : <span aria-hidden className="w-4 shrink-0" />}
                       {comp && <Precomp className={`h-3.5 w-3.5 shrink-0 ${on ? 'text-page' : 'text-muted'}`} />}
                       {props.editing === w.id ? props.renameInput(w.id) : (
                         <button type="button" aria-pressed={on} onDoubleClick={() => props.onEdit(w.id)} onPointerDown={(e) => startNameSelect(e, w.id)}
@@ -634,7 +810,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
                             e.preventDefault(); e.stopPropagation(); props.onMoveLayer(w.id, i + (e.key === 'ArrowUp' ? -1 : 1));
                             requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-layer="${CSS.escape(w.id)}"] button[aria-pressed]`)?.focus());
                           }}
-                          onClick={(e) => { if (dragged.current) return; onSelect(e.shiftKey || e.metaKey || e.ctrlKey ? (on ? selected.filter((x) => x !== w.id) : [...selected, w.id]) : [w.id]); }}
+                          onClick={(e) => { if (dragged.current) return; const add = e.shiftKey || e.metaKey || e.ctrlKey; if (!add && keySelRaw.length) setKeySel([]); onSelect(add ? (on ? selected.filter((x) => x !== w.id) : [...selected, w.id]) : [w.id]); }}
                           className={`flex min-h-[var(--hit)] min-w-0 flex-1 items-center py-1 text-left text-sm ${on ? 'font-bold text-page' : 'text-muted hover:text-fg'}`}>
                           <span className={`truncate ${w.visible ? '' : on ? 'line-through decoration-page/60' : 'line-through decoration-faint'}`}>{name(w.id)}</span>
                         </button>
@@ -652,6 +828,19 @@ export function LayerTimeline(props: LayerTimelineProps) {
                         {lk ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
                       </button>
                     </li>
+                    {lines.length > 0 && (
+                      <li style={{ height: subH }} data-layer-lines={w.id}>
+                        {subShown && (
+                          <ul aria-label={i18n.t('web.layers.lines', { name: name(w.id) })}>
+                            {lines.map((l) => (
+                              <LineHead key={l.row.id} w={w} line={l} locked={lk} canEdit={!!props.onAnimEdit && !lk} onPick={(add) => pickLine(w.id, l, add)}
+                                onOpen={() => openKey(w.id, { keys: [], row: l.row.id })} onQuick={(p, a) => props.onAnimEdit?.({ [w.id]: { animate: { [p]: a } } })} />
+                            ))}
+                          </ul>
+                        )}
+                      </li>
+                    )}
+                    </Fragment>
                   );
                 })}
               </ul>
@@ -669,8 +858,8 @@ export function LayerTimeline(props: LayerTimelineProps) {
             </div>
 
             {/* Làn: phase rồi một làn mỗi lớp. Nhấp chỗ trống bỏ chọn; nhấp đúp làn phase thêm phase. */}
-            <div className="relative shrink-0 touch-none" style={{ width: contentW, height: head + layers.length * rowH, ['--tl-tree' as string]: `${tree}px` }} data-testid="layer-lanes"
-              onPointerDown={(e) => { if (e.button === 0 && e.target === e.currentTarget && !(e.shiftKey || e.ctrlKey || e.metaKey)) onSelect([]); }}>
+            <div ref={lanesRef} className="relative shrink-0 touch-none" style={{ width: contentW, height: head + bodyH, ['--tl-tree' as string]: `${tree}px` }} data-testid="layer-lanes"
+              onPointerDown={startLanes}>
               <div className="absolute inset-x-0 top-0 border-b border-line bg-page/40" style={{ height: ROW_H }} data-testid="phase-lane"
                 onDoubleClick={(e) => { if (e.target !== e.currentTarget) return; const r = e.currentTarget.getBoundingClientRect(); addPhase(xToTime(e.clientX - r.left - PAD, pps, duration)); }}>
                 {phases.map((p, k) => {
@@ -704,13 +893,24 @@ export function LayerTimeline(props: LayerTimelineProps) {
                 </div>
               )}
               {music && musicOpen && <MusicLanes chords={music.chords} rows={trackRows} pps={pps} left={view.left} width={Math.max(0, view.w - tree)} top={2 * ROW_H} duration={duration} skip={allRow ? 1 : 0} />}
-              {layers.map((w, i) => (
-                <div key={w.id} className={`absolute inset-x-0 border-b border-line/70 ${sel.has(w.id) ? 'bg-raised/60' : ''}`} style={{ top: head + i * rowH, height: rowH }} data-lane={w.id}>
+              {rowsLayout.map(({ w, top }) => (
+                <div key={w.id} className={`absolute inset-x-0 border-b border-line/70 ${sel.has(w.id) ? 'bg-raised/60' : ''}`} style={{ top, height: rowH }} data-lane={w.id}>
                   <Bars w={w} name={name(w.id)} pps={pps} duration={duration} tempoMap={tempoMap} on={sel.has(w.id)} locked={locked.has(w.id)} rowH={rowH} ranges={!props.bounds && !!w.trackRanges?.length}
                     onDown={(e, c) => startClip(e, w, c)} onOpen={() => open(w.id)} />
                   {!props.bounds && !!w.trackRanges?.length && <RangeStrip w={w} pps={pps} duration={duration} on={sel.has(w.id)} locked={locked.has(w.id)} editable={!!props.onTrackRanges} onDown={(e, i, edge) => startRange(e, w, i, edge)} onKey={(e, i, edge) => nudgeRange(e, w, i, edge)} />}
                 </div>
               ))}
+              {rowsLayout.map(({ w, lines, top }) => lines.map((l, k) => {
+                const y = top + rowH + k * SUB_H;
+                if (y + SUB_H < vWin.from || y > vWin.to) return null;
+                const mine = l.mode === 'keys' ? keySel.filter((r) => r.startsWith(`${w.id}\t`) && l.row.paths.includes(parseLayerKeyRef(r)?.path ?? '')).join('\n') : '';
+                return <KeyLane key={`${w.id}:${l.row.id}`} id={w.id} name={name(w.id)} line={l} top={y} pps={pps} duration={duration} from={keyWin.from} to={keyWin.to} selSig={mine}
+                  locked={locked.has(w.id)} visible={w.visible} onDown={onKeyDown} onPick={onKeyPick} onOpen={onKeyOpen} />;
+              }))}
+              {box && (
+                <div aria-hidden className="pointer-events-none absolute z-30 border border-focus bg-accent/10" data-testid="layers-key-box"
+                  style={{ left: Math.min(box.x0, box.x1), top: Math.min(box.y0, box.y1), width: Math.abs(box.x1 - box.x0), height: Math.abs(box.y1 - box.y0) }} />
+              )}
               {outside.map((g) => <span key={`o${g.from}`} aria-hidden className="pointer-events-none absolute bottom-0 z-[5] bg-page/70" style={{ top: head, left: PAD + g.from * pps, width: (g.to - g.from) * pps }} data-testid="comp-outside" />)}
               {snapLine !== null && <span aria-hidden className="pointer-events-none absolute inset-y-0 z-20 w-px bg-guide" style={{ left: PAD + snapLine * pps }} data-testid="layers-snap" />}
               {chip && (
@@ -745,7 +945,8 @@ const Bars = memo(function Bars({ w, name, pps, duration, tempoMap, on, locked, 
 }) {
   const { i18n } = useI18n();
   const clips = clipsOf(w, duration), comp = compOf(w), fadeIn = w.visibility?.fadeIn ?? 0, fadeOut = w.visibility?.fadeOut ?? 0;
-  const keys = useMemo(() => [...new Set(Object.values(w.animate ?? {}).flatMap((a) => (isKeyAnim(a) ? keySecs(a, tempoMap) : [])))], [w.animate, tempoMap]);
+  // Keyframe tóm tắt: mọi thời điểm có keyframe của lớp (đọc được cả khi hàng đang gập).
+  const keys = useMemo(() => summaryTimes(w, tempoMap), [w.animate, tempoMap]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <>
       {clips.map((c, k) => {
@@ -780,6 +981,79 @@ const Bars = memo(function Bars({ w, name, pps, duration, tempoMap, on, locked, 
         );
       })}
     </>
+  );
+});
+
+/** Nhãn của một dòng thuộc tính đang animate (cột lớp, dưới hàng lớp): tên dòng (nhấp: chọn mọi keyframe của dòng; dòng Theo nhạc/biểu thức: nhấp đúp
+ * mở mục Keyframe) và nút ♪ Gắn nhạc nhanh (T-137) cho dòng một thuộc tính số/màu. */
+function LineHead({ w, line, locked, canEdit, onPick, onOpen, onQuick }: {
+  w: WidgetSpec; line: AnimLine; locked: boolean; canEdit: boolean; onPick(add: boolean): void; onOpen(): void; onQuick(path: string, a: Animation | null): void;
+}) {
+  const { i18n } = useI18n();
+  const label = i18n.has(line.row.labelKey) ? i18n.t(line.row.labelKey) : line.row.id;
+  const f = line.row.fields.length === 1 ? line.row.fields[0] : null;
+  return (
+    <li className="flex items-center gap-1 border-b border-r border-line/70 bg-surface pl-7 pr-1" style={{ height: SUB_H }} data-line={line.row.id} data-testid={`line-${w.id}-${line.row.id}`}>
+      <button type="button" className={`min-w-0 flex-1 truncate py-0.5 text-left text-[11px] ${line.mode === 'keys' ? 'text-fg' : 'text-muted'} hover:text-fg disabled:cursor-default`}
+        title={`${label} — ${i18n.t(line.mode === 'keys' ? 'web.layers.lineHint' : 'web.layers.sourceHint')}`} disabled={locked && line.mode === 'keys'}
+        onClick={(e) => onPick(e.shiftKey || e.ctrlKey || e.metaKey)} onDoubleClick={onOpen}>{label}</button>
+      {f && canEdit && <QuickMusicButton widget={w} field={f} label={label} onAnimate={onQuick} />}
+    </li>
+  );
+}
+
+/**
+ * Làn của một dòng thuộc tính đang animate: hình thoi keyframe (hình dạng theo cách đi tiếp như tầng 2) nối bằng đoạn mảnh, hoặc thanh liền có nhãn nguồn
+ * ("♪ beat.phase", "ƒx …") khi dòng Theo nhạc/biểu thức. Chỉ vẽ phần trong [from, to] (giây). Memo: vẽ lại khi dòng, thu phóng, phần đang thấy hoặc vùng
+ * chọn của chính dòng này đổi.
+ */
+const KeyLane = memo(function KeyLane({ id, name, line, top, pps, duration, from, to, selSig, locked, visible, onDown, onPick, onOpen }: {
+  id: string; name: string; line: AnimLine; top: number; pps: number; duration: number; from: number; to: number; selSig: string; locked: boolean; visible: boolean;
+  onDown(e: RPointerEvent<HTMLElement>, id: string, top: number, vk: VKey): void; onPick(id: string, vk: VKey, add: boolean): void; onOpen(id: string, s: KeySel): void;
+}) {
+  const { i18n } = useI18n();
+  const sel = useMemo(() => new Set(selSig ? selSig.split('\n') : []), [selSig]);
+  const rowName = `${name} · ${i18n.has(line.row.labelKey) ? i18n.t(line.row.labelKey) : line.row.id}`;
+  const lane = `absolute inset-x-0 border-b border-line/70 ${visible ? '' : 'opacity-50'}`;
+  if (line.mode !== 'keys') {
+    const text = line.mode === 'bind' ? `♪ ${line.source ?? ''}` : `ƒx ${line.source ?? ''}`;
+    const what = line.mode === 'bind' ? i18n.t('web.timeline.bound', { source: sourceLabel(i18n, line.source as never) }) : i18n.t('web.timeline.expr', { expr: line.source ?? '' });
+    const openIt = () => onOpen(id, { keys: [], row: line.row.id });
+    return (
+      <div className={lane} style={{ top, height: SUB_H }} data-sublane={line.row.id} data-testid={`sublane-${id}-${line.row.id}`}>
+        <button type="button" aria-label={`${rowName}: ${what}`} title={`${rowName}: ${what} — ${i18n.t('web.layers.sourceHint')}`} data-testid={`source-${id}-${line.row.id}`}
+          onPointerDown={(e) => e.stopPropagation()} onDoubleClick={openIt} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); openIt(); } }}
+          className="absolute inset-y-1 flex items-center overflow-clip rounded-sm border border-control bg-raised text-left text-[11px] text-muted outline-none hover:border-line-strong focus-visible:ring-2 focus-visible:ring-focus"
+          style={{ left: PAD, width: Math.max(4, duration * pps) }}>
+          <span className="pointer-events-none sticky left-[calc(var(--tl-tree,0px)+0.5rem)] truncate px-2">{text}</span>
+        </button>
+      </div>
+    );
+  }
+  const vk = line.vkeys, shown = vk.filter((v) => v.t >= from && v.t <= to);
+  const stop = shown.find((v) => v.refs.some((r) => sel.has(`${id}\t${r}`))) ?? shown[0];
+  return (
+    <div className={lane} style={{ top, height: SUB_H }} data-sublane={line.row.id} data-testid={`sublane-${id}-${line.row.id}`}>
+      {vk.slice(1).map((v, k) => {
+        const prev = vk[k];
+        if (v.t < from || prev.t > to) return null;
+        return <span key={`s${k}`} aria-hidden className="pointer-events-none absolute top-1/2 h-px bg-control/70" style={{ left: PAD + prev.t * pps, width: (v.t - prev.t) * pps }} />;
+      })}
+      {shown.map((v) => {
+        const on = v.refs.some((r) => sel.has(`${id}\t${r}`)), k = vk.indexOf(v), mk = line.marks[k];
+        const shape = mk?.interp === 'hold' ? 'rounded-[1px]' : mk?.interp === 'smooth' ? 'rounded-full' : 'rotate-45 rounded-[1px]';
+        const text = i18n.t('web.layers.keyLabel', { name: rowName, n: k + 1, time: formatClock(v.t) }) + (mk?.music ? ` · ${i18n.t('web.layers.musicAnchored')}` : '');
+        return (
+          <button key={v.refs[0]} type="button" data-key={`${id}\t${v.refs[0]}`} aria-pressed={on} aria-label={text} title={locked ? text : `${text} — ${i18n.t('web.layers.keyHint')}`} tabIndex={v === stop ? 0 : -1}
+            onPointerDown={(e) => onDown(e, id, top, v)} onDoubleClick={(e) => { e.stopPropagation(); onOpen(id, { keys: v.refs, row: line.row.id }); }}
+            onClick={(e) => { if (clickIsKeyboard(e)) onPick(id, v, e.shiftKey); }}
+            className={`group absolute top-0 grid h-6 w-6 -translate-x-1/2 place-items-center outline-none ${locked ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'}`} style={{ left: PAD + v.t * pps }}>
+            <span aria-hidden className={`block h-2.5 w-2.5 ${shape} border-[1.5px] transition-colors duration-75 ${on ? 'border-accent bg-accent' : 'border-muted bg-surface group-hover:border-fg'} group-focus-visible:ring-2 group-focus-visible:ring-focus group-focus-visible:ring-offset-1 group-focus-visible:ring-offset-surface`} />
+            {mk?.music && <span aria-hidden className="absolute bottom-0.5 h-0.5 w-0.5 rounded-full bg-muted" />}
+          </button>
+        );
+      })}
+    </div>
   );
 });
 

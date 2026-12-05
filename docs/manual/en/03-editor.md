@@ -242,6 +242,17 @@ The layer column is on the left, the time ruler and the bars on the right. Each 
 - **Drag the ruler** to scrub. The playhead sticks to bar edges and phases; hold Alt to turn it off.
 - **See a layer's keyframes:** double-click its bar, press the ◆ button on its row, select it and press Enter, or press **Keyframes** at the top of the right-hand panel. Press Esc to go back to the layer timeline.
 
+**Keyframes of many layers right on the layer timeline** (as in After Effects, without opening each layer):
+
+- **Show property rows:** press the arrow next to a layer's name to show its animated properties just below it. Several layers can be open at once. U opens or closes the selected layers (with none selected: every animated layer). When a layer row is closed, the small diamonds at the bottom of its bar show every time that has a keyframe.
+- **Select keyframes:** click a diamond; Shift- or Ctrl-click to add more, on other layers too. Drag on an empty part of the lanes to box-select across layers. Click a row's name to select all its keyframes.
+- **Move:** drag a selected diamond and every selected keyframe on every layer moves together. Keyframes stick to the playhead, beats, phases, bar edges and other keyframes; hold Alt to turn this off. Alt+← / Alt+→ moves by 1/30 second (add Shift: 1 second). Keyframes set on the beat grid (bar, beat) stay on the beat grid after moving.
+- **Delete, copy, paste:** Delete removes the selected keyframes. Ctrl+C copies, Ctrl+V pastes at the playhead: a copy from several layers goes back to those layers; a copy from one layer goes into the selected layers.
+- **Music and expressions:** a row that follows the music shows a solid bar with its source (for example "♪ beat.phase"); an expression row shows "ƒx". Double-click that bar to edit it in the **Keyframe** section on the right.
+- **♪ Quick music link:** the ♪ button at the end of each row (and on each row of the keyframe level) quickly makes that property follow the music.
+- **Open the details:** double-click a diamond to open that layer's keyframe level with that keyframe selected.
+- Each drag, delete or paste is one undo step. Keyframes of a locked layer cannot be changed.
+
 The **All layers** row at the bottom of the layer column hides/shows or locks/unlocks every layer at once.
 
 ### Level 2: keyframes
