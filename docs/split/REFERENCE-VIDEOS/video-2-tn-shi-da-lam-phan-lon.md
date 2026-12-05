@@ -5,7 +5,7 @@ section: "Video 2 (tn-shi): đã làm phần lớn"
 path: "Video 2 (tn-shi): đã làm phần lớn"
 chunk: video-2-tn-shi-da-lam-phan-lon.md
 source_lines: 36-47
-source_sha1: 50cf41f48a
+source_sha1: 43d7a77ca7
 ids: []
 ---
 ## Video 2 (tn-shi): đã làm phần lớn

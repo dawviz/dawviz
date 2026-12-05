@@ -146,4 +146,4 @@ Bắt đầu từ [AI_CONTEXT.md](AI_CONTEXT.md), rồi [ARCHITECTURE.md](ARCHIT
 
 ## Giấy phép
 
-[Apache License 2.0](LICENSE). © 2026 các tác giả DAW Visualizer. Ghi công: [CREDITS.md](CREDITS.md). Phong cách và tài nguyên cộng đồng mang giấy phép riêng.
+[Apache License 2.0](LICENSE). © 2026 các tác giả DAW Visualizer. Ghi công: [CREDITS.vi.md](CREDITS.vi.md). Phong cách và tài nguyên cộng đồng mang giấy phép riêng.

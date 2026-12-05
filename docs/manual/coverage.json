@@ -12,7 +12,7 @@
         "locales/en.json#web.number."
       ],
       "uiHash": "ec7d3963f0d7",
-      "viHash": "3f4c954e8b21",
+      "viHash": "22876376afba",
       "enHash": "1b4750710950",
       "coverHashes": {
         "apps/web/src/lib/numberInput.ts": "8e27c53523c3",

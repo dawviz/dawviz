@@ -5,7 +5,7 @@ section: "6b. Tệp mẫu cần để gỡ [VERIFY] (danh sách cho người th�
 path: "6b. Tệp mẫu cần để gỡ [VERIFY] (danh sách cho người thử)"
 chunk: 6b-tep-mau-can-de-go-verify-danh-sach-cho-nguoi.md
 source_lines: 83-96
-source_sha1: 1cbcf9a695
+source_sha1: 166ae90dfb
 ids: [ERR_NO_NOTES]
 ---
 ## 6b. Tệp mẫu cần để gỡ [VERIFY] (danh sách cho người thử)

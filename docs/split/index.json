@@ -4854,14 +4854,14 @@
   },
   "REFERENCE-VIDEOS.md": {
    "title": "Video tham chiếu: ý tưởng, mức tái hiện và lộ trình",
-   "sha1": "50cf41f48a",
+   "sha1": "43d7a77ca7",
    "chunks": [
     {
      "n": 0,
      "file": "REFERENCE-VIDEOS/video-tham-chieu-y-tuong-muc-tai-hien-va-lo-trin.md",
      "title": "Video tham chiếu: ý tưởng, mức tái hiện và lộ trình (mở đầu)",
      "path": [],
-     "chars": 1988,
+     "chars": 1991,
      "lines": [
       1,
       14
@@ -7792,7 +7792,7 @@
   },
   "SPIKE-3-FLP.md": {
    "title": "Spike 3: đọc `.flp` (FL Studio) bằng JSON schema",
-   "sha1": "1cbcf9a695",
+   "sha1": "166ae90dfb",
    "chunks": [
     {
      "n": 0,
@@ -7952,7 +7952,7 @@
      "path": [
       "8. Nguồn và giấy phép"
      ],
-     "chars": 634,
+     "chars": 640,
      "lines": [
       105,
       107

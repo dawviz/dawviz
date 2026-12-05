@@ -1,6 +1,6 @@
 # Chỉ mục SPIKE-3-FLP.md — Spike 3: đọc `.flp` (FL Studio) bằng JSON schema
 
-nguồn: `SPIKE-3-FLP.md` (sha1 1cbcf9a695)
+nguồn: `SPIKE-3-FLP.md` (sha1 166ae90dfb)
 
 | # | Mục | File | Ký tự | ID |
 |---|---|---|---|---|
@@ -13,4 +13,4 @@ nguồn: `SPIKE-3-FLP.md` (sha1 1cbcf9a695)
 | 6 | 6. Automation (volume, pan của track) | [6-automation-volume-pan-cua-track.md](6-automation-volume-pan-cua-track.md) | 2201 | REQ-AST-02, REQ-GRAPHICS-06 |
 | 7 | 6b. Tệp mẫu cần để gỡ [VERIFY] (danh sách cho người thử) | [6b-tep-mau-can-de-go-verify-danh-sach-cho-nguoi.md](6b-tep-mau-can-de-go-verify-danh-sach-cho-nguoi.md) | 1750 | ERR_NO_NOTES |
 | 8 | 7. Phương án đã cân nhắc | [7-phuong-an-da-can-nhac.md](7-phuong-an-da-can-nhac.md) | 603 | D-28 |
-| 9 | 8. Nguồn và giấy phép | [8-nguon-va-giay-phep.md](8-nguon-va-giay-phep.md) | 634 |  |
+| 9 | 8. Nguồn và giấy phép | [8-nguon-va-giay-phep.md](8-nguon-va-giay-phep.md) | 640 |  |
