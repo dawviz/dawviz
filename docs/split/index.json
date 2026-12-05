@@ -5580,7 +5580,7 @@
   },
   "WIDGET-REVAMP.md": {
    "title": "Tu sửa widget và mở rộng sáng tạo (đợt 2026-11-26)",
-   "sha1": "810575b174",
+   "sha1": "38563596f5",
    "chunks": [
     {
      "n": 0,
@@ -5817,7 +5817,7 @@
      "path": [
       "8. Vấn đề mở"
      ],
-     "chars": 388,
+     "chars": 636,
      "lines": [
       225,
       230
@@ -7963,7 +7963,7 @@
   },
   "SPIKE-4-NOTATION.md": {
    "title": "Spike 4: bản nhạc (notation) bằng VexFlow, phát sáng từng nốt, nét tay",
-   "sha1": "f0397549b7",
+   "sha1": "16eb332df7",
    "chunks": [
     {
      "n": 0,
@@ -8056,15 +8056,31 @@
     },
     {
      "n": 6,
-     "file": "SPIKE-4-NOTATION/6-ket-qua.md",
-     "title": "6. Kết quả",
+     "file": "SPIKE-4-NOTATION/s1-dat.md",
+     "title": "S1: đạt",
      "path": [
-      "6. Kết quả"
+      "6. Kết quả",
+      "S1: đạt"
      ],
-     "chars": 4969,
+     "chars": 1300,
      "lines": [
-      75,
-      126
+      77,
+      84
+     ],
+     "ids": []
+    },
+    {
+     "n": 7,
+     "file": "SPIKE-4-NOTATION/s2-dat-tieu-chi-a-chat-luong-doc-phu-thuoc-cach.md",
+     "title": "S2: đạt tiêu chí (a); chất lượng đọc phụ thuộc cách thu nhạc",
+     "path": [
+      "6. Kết quả",
+      "S2: đạt tiêu chí (a); chất lượng đọc phụ thuộc cách thu nhạc"
+     ],
+     "chars": 2057,
+     "lines": [
+      85,
+      104
      ],
      "ids": [
       "WARN_NOTATION_KEY_GUESS",
@@ -8072,7 +8088,67 @@
      ]
     },
     {
-     "n": 7,
+     "n": 8,
+     "file": "SPIKE-4-NOTATION/s3-dat.md",
+     "title": "S3: đạt",
+     "path": [
+      "6. Kết quả",
+      "S3: đạt"
+     ],
+     "chars": 731,
+     "lines": [
+      105,
+      115
+     ],
+     "ids": []
+    },
+    {
+     "n": 9,
+     "file": "SPIKE-4-NOTATION/s6-che-do-cuon-tren-bai-dai-t-163-2026-12-06.md",
+     "title": "S6: chế độ Cuộn trên bài dài (T-163, 2026-12-06)",
+     "path": [
+      "6. Kết quả",
+      "S6: chế độ Cuộn trên bài dài (T-163, 2026-12-06)"
+     ],
+     "chars": 3110,
+     "lines": [
+      116,
+      137
+     ],
+     "ids": []
+    },
+    {
+     "n": 10,
+     "file": "SPIKE-4-NOTATION/s4-dat-voi-phong-co-san.md",
+     "title": "S4: đạt với phông có sẵn",
+     "path": [
+      "6. Kết quả",
+      "S4: đạt với phông có sẵn"
+     ],
+     "chars": 457,
+     "lines": [
+      138,
+      143
+     ],
+     "ids": []
+    },
+    {
+     "n": 11,
+     "file": "SPIKE-4-NOTATION/s5-dat.md",
+     "title": "S5: đạt",
+     "path": [
+      "6. Kết quả",
+      "S5: đạt"
+     ],
+     "chars": 405,
+     "lines": [
+      144,
+      148
+     ],
+     "ids": []
+    },
+    {
+     "n": 12,
      "file": "SPIKE-4-NOTATION/7-quyet-dinh.md",
      "title": "7. Quyết định",
      "path": [
@@ -8080,15 +8156,15 @@
      ],
      "chars": 224,
      "lines": [
-      127,
-      130
+      149,
+      152
      ],
      "ids": [
       "D-63"
      ]
     },
     {
-     "n": 8,
+     "n": 13,
      "file": "SPIKE-4-NOTATION/8-con-lai.md",
      "title": "8. Còn lại",
      "path": [
@@ -8096,8 +8172,8 @@
      ],
      "chars": 1323,
      "lines": [
-      131,
-      135
+      153,
+      157
      ],
      "ids": [
       "OI-20"
@@ -9783,7 +9859,7 @@
   "WARN_NOTATION_OFFGRID": [
    "BRD/8-cac-van-de-con-mo-open-issues.md",
    "SRS/req-notation-01-luong-tu-hoa-de-ve-ban-nhac-d-63.md",
-   "SPIKE-4-NOTATION/6-ket-qua.md"
+   "SPIKE-4-NOTATION/s2-dat-tieu-chi-a-chat-luong-doc-phu-thuoc-cach.md"
   ],
   "AT-13": [
    "SRS/lich-su-phien-ban.md",
@@ -10575,7 +10651,7 @@
   ],
   "WARN_NOTATION_KEY_GUESS": [
    "SRS/req-notation-01-luong-tu-hoa-de-ve-ban-nhac-d-63.md",
-   "SPIKE-4-NOTATION/6-ket-qua.md"
+   "SPIKE-4-NOTATION/s2-dat-tieu-chi-a-chat-luong-doc-phu-thuoc-cach.md"
   ],
   "P-03": [
    "SRS/3-4b-de-xuat-widget-va-du-lieu-hien-thi-bo-sung.md"

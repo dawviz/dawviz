@@ -5,7 +5,7 @@ section: "7. Thứ tự làm và cách chia PR"
 path: "7. Thứ tự làm và cách chia PR"
 chunk: 7-thu-tu-lam-va-cach-chia-pr.md
 source_lines: 212-224
-source_sha1: 810575b174
+source_sha1: 38563596f5
 ids: [D-77, D-78]
 ---
 ## 7. Thứ tự làm và cách chia PR

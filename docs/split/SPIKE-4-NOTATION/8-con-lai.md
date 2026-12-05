@@ -4,8 +4,8 @@ doc_title: "Spike 4: bản nhạc (notation) bằng VexFlow, phát sáng từng 
 section: "8. Còn lại"
 path: "8. Còn lại"
 chunk: 8-con-lai.md
-source_lines: 131-135
-source_sha1: f0397549b7
+source_lines: 153-157
+source_sha1: 16eb332df7
 ids: [OI-20]
 ---
 ## 8. Còn lại
