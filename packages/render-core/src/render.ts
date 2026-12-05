@@ -57,6 +57,8 @@ export interface RenderCtx extends Ctx2D {
   /** Đường gấp khúc / đa giác (PolyPrim). `setLineDash` tuỳ chọn: đích vẽ không có thì nét đứt thành nét liền. */
   lineTo(x: number, y: number): void;
   setLineDash?(segments: number[]): void;
+  /** Dời mẫu nét đứt (pt, theo phép biến đổi hiện tại; 0.16.0). */
+  lineDashOffset?: number;
   // Chữ tự vẽ (T-72): tỉ lệ/nghiêng run, viền, gradient, đổ bóng.
   scale(x: number, y: number): void;
   transform(a: number, b: number, c: number, d: number, e: number, f: number): void;
@@ -540,7 +542,8 @@ export function layoutFrame(scene0: SceneDocument, derived0: Derived, ast: Unifi
     n++;
     const me = matteOf.get(m.layer);
     if (!me) { if (isInverted(m.mode)) res.push(e); continue; } // mặt nạ trống (ngoài khoảng hiện, độ đục 0): thường thì ẩn hết, đảo thì hiện hết
-    res.push({ ...e, matte: { entry: me, mode: m.mode } });
+    const feather = e.widget.matte?.feather ?? 0; // từ widget đã animate (`matte.feather` có keyframe được)
+    res.push({ ...e, matte: { entry: me, mode: m.mode, ...(feather > 0 ? { feather } : {}) } });
   }
   return res;
 }
@@ -551,8 +554,8 @@ export interface FrameEntry {
   efx?: EffectValues;
   /** Phần thay đổi của chuỗi cha (parenting), áp trước biến đổi của chính widget. */
   pm?: Mat;
-  /** Mặt nạ lớp: bản dựng của lớp mặt nạ trong cùng khung và cách dùng. */
-  matte?: { entry: FrameEntry; mode: MatteMode };
+  /** Mặt nạ lớp: bản dựng của lớp mặt nạ trong cùng khung, cách dùng và độ mềm viền (pt, 0.16.0; vắng = cứng). */
+  matte?: { entry: FrameEntry; mode: MatteMode; feather?: number };
 }
 const isIdentity = (m: Mat) => Math.abs(m[0] - 1) < 1e-12 && Math.abs(m[1]) < 1e-12 && Math.abs(m[2]) < 1e-12 && Math.abs(m[3] - 1) < 1e-12 && Math.abs(m[4]) < 1e-9 && Math.abs(m[5]) < 1e-9;
 /** Nhân độ đục của primitive với hệ số làm mờ `k` (0..1); phát sáng co theo để không còn quầng khi gần ẩn. */
@@ -633,7 +636,12 @@ export function renderFrame(scene0: SceneDocument, derived: Derived, ast: Unifie
     }
     a.setTransform(1, 0, 0, 1, 0, 0); a.globalAlpha = 1;
     a.globalCompositeOperation = isInverted(mode) ? 'destination-out' : 'destination-in';
+    // Mềm viền (0.16.0): làm mờ mặt nạ ngay lúc áp (bộ lọc áp lên ảnh nguồn trước khi ghép). Độ mờ theo điểm ảnh đích như hiệu ứng làm mờ (T-34a).
+    // Đích không có `ctx.filter` (Safari) bỏ qua phép gán nên viền cứng; giao diện báo như bộ lọc.
+    const fth = fe.matte.feather ? featherFilter(fe.matte.feather, scale * (pose ? pose.zoom : 1)) : '';
+    if (fth) a.filter = fth;
     a.drawImage(B.canvas, 0, 0, target.width, target.height, 0, 0, target.width, target.height);
+    if (fth) a.filter = 'none';
     a.globalCompositeOperation = 'source-over';
     if (rf) drawReflection(A, fe, rf, flt);
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0);
@@ -780,6 +788,11 @@ export function drawPrimitives(g: RenderCtx, prims: Primitive[], env0: DrawEnv =
   g.globalAlpha = 1;
 }
 
+/** Chuỗi `ctx.filter` làm mềm viền mặt nạ: `feather` pt × `k` điểm ảnh đích mỗi pt; rỗng khi không mờ. */
+export function featherFilter(feather: number, k: number): string {
+  const px = Number((feather * k).toFixed(3));
+  return px > 0 && Number.isFinite(px) ? `blur(${px}px)` : '';
+}
 function polyPath(g: Ctx2D & { lineTo(x: number, y: number): void }, pts: readonly number[]) {
   g.beginPath(); g.moveTo(pts[0], pts[1]);
   for (let i = 2; i + 1 < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]);
@@ -798,9 +811,9 @@ function drawPoly(g: RenderCtx, p: PolyPrim, scale = 1): void {
   if (p.stroke && p.width > 0) {
     g.globalAlpha = Math.min(1, p.alpha); g.strokeStyle = p.stroke; g.lineWidth = p.width; g.lineJoin = p.join ?? 'round';
     if (p.cap && p.cap !== 'butt') (g as unknown as { lineCap: string }).lineCap = p.cap;
-    if (p.dash?.length) g.setLineDash?.([...p.dash]);
+    if (p.dash?.length) { g.setLineDash?.([...p.dash]); if (p.dashOffset) g.lineDashOffset = p.dashOffset; }
     g.stroke();
-    if (p.dash?.length) g.setLineDash?.([]);
+    if (p.dash?.length) { g.setLineDash?.([]); if (p.dashOffset) g.lineDashOffset = 0; }
     if (p.cap && p.cap !== 'butt') (g as unknown as { lineCap: string }).lineCap = 'butt';
   }
   if (glow) g.shadowBlur = 0;

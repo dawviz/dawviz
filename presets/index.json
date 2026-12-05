@@ -1,0 +1,78 @@
+{
+  "format": "dawviz-community-index",
+  "formatVersion": 1,
+  "entries": [
+    {
+      "path": "presets/note-style/flat.json",
+      "kind": "note-style",
+      "name": "Flat",
+      "author": "DAW Visualizer team",
+      "license": "Apache-2.0",
+      "bytes": 356,
+      "sha256": "671e2be53a70d33f50783953c5d9eba12ed548511500289f0e38703dde7cf662",
+      "trust": "community"
+    },
+    {
+      "path": "presets/note-style/neon.json",
+      "kind": "note-style",
+      "name": "Neon",
+      "author": "DAW Visualizer team",
+      "license": "Apache-2.0",
+      "bytes": 371,
+      "sha256": "f17ccf8968eca88dd302629714fd7dd5fb6d36906827774785c7f60fb08cde4f",
+      "trust": "community"
+    },
+    {
+      "path": "presets/note-style/outline.json",
+      "kind": "note-style",
+      "name": "Outline",
+      "author": "DAW Visualizer team",
+      "license": "Apache-2.0",
+      "bytes": 345,
+      "sha256": "66d71c473e20cb67be3141fe26cbecf50ce392dcad72056c53a1270d52006ece",
+      "trust": "community"
+    },
+    {
+      "path": "presets/note-style/rainbow-pitch.json",
+      "kind": "note-style",
+      "name": "Rainbow pitch",
+      "author": "DAW Visualizer team",
+      "license": "Apache-2.0",
+      "bytes": 346,
+      "sha256": "0266cc1c30d8aef520627f20e24f4feade5a5515d23cb688b59e8b48bcbd6f49",
+      "trust": "community"
+    },
+    {
+      "path": "presets/note-style/soft-bars.json",
+      "kind": "note-style",
+      "name": "Soft bars",
+      "author": "DAW Visualizer team",
+      "license": "Apache-2.0",
+      "bytes": 380,
+      "sha256": "66e03e6615cafd218f788c8fdf75a417b00266ed15b393ddbc684494f81fc30c",
+      "trust": "community"
+    },
+    {
+      "path": "presets/scene/paper-16x9.json",
+      "kind": "scene",
+      "name": "Paper",
+      "author": "DAW Visualizer",
+      "license": "Apache-2.0",
+      "bytes": 6494,
+      "sha256": "58c336d0aea4b97dc45c528911d09e08108a702ecb4e8d32205c966cd4cecdb0",
+      "aspect": "16:9",
+      "trust": "community"
+    },
+    {
+      "path": "presets/scene/paper-1x1.json",
+      "kind": "scene",
+      "name": "Paper",
+      "author": "DAW Visualizer",
+      "license": "Apache-2.0",
+      "bytes": 5006,
+      "sha256": "d4c21b5494a6bf4e574529f2c7976109914b3c4a78edded3b462fbfdcd2d647d",
+      "aspect": "1:1",
+      "trust": "community"
+    }
+  ]
+}

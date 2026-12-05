@@ -58,6 +58,8 @@ const spStyle = (P: Obj) => String(P.style ?? 'BARS');
 /** Lưới nốt: quanh vạch phát, hàng theo cao độ, hình chấm (vuông/tròn). */
 const win = (P: Obj) => P.span === 'WINDOW';
 const byPitch = (P: Obj) => P.rows === 'PITCH';
+/** Lớp Hình đang lặp kiểu Repeater (0.16.0). */
+const rpOn = (P: Obj) => P.repeat === 'REPEATER';
 const dotShape = (P: Obj) => P.shape === 'SQUARE' || P.shape === 'ROUND';
 /** Kiểu phổ đọc dải tần tại t (cột, vùng, đường, chấm): dùng thang, dải Hz, attack/release, đảo chiều. */
 const spectral = (P: Obj) => ['BARS', 'AREA', 'LINE', 'DOTS'].includes(spStyle(P));
@@ -500,22 +502,34 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
     L(['sides'], 'num', 'shSides', { when: (P) => P.kind === 'POLYGON' || P.kind === 'STAR', num: { min: 3, max: 24, step: 1 } }),
     L(['innerRatio'], 'num', 'shInnerRatio', { when: (P) => P.kind === 'STAR', num: { min: 0.05, max: 0.95, step: 0.05 } }),
     L(['radius'], 'num', 'shRadius', { when: (P) => P.kind === 'RECT', num: { min: 0, max: 2000, step: 1, range: [0, 200] } }),
+    L(['corner'], 'num', 'shCorner', { when: (P) => P.kind === 'POLYGON' || P.kind === 'STAR' || P.kind === 'PATH', num: { min: 0, max: 2000, step: 1, range: [0, 100] } }),
     L(['fill', 'color'], 'colorOpt', 'shFill', { when: (P) => P.kind !== 'LINE' }),
     L(['stroke', 'color'], 'colorOpt', 'shStroke'),
     L(['stroke', 'width'], 'num', 'shStrokeWidth', { num: { min: 0, max: 200, step: 0.5, range: [0, 40] } }),
     L(['stroke', 'cap'], 'choice', 'shCap', { adv: true, when: (P) => Number((P.stroke as { width?: number })?.width) > 0, options: ['butt', 'round', 'square'], prefix: 'web.ws.shCap.' }),
     L(['stroke', 'join'], 'choice', 'shJoin', { adv: true, when: (P) => Number((P.stroke as { width?: number })?.width) > 0, options: ['miter', 'round', 'bevel'], prefix: 'web.ws.shJoin.' }),
+    // Dời nét đứt (0.16.0): chỉ hiện khi nét đứt (mẫu nét đứt đặt qua preset/AI agent); animate cho nét chạy dọc đường.
+    L(['stroke', 'dashOffset'], 'num', 'shDashOffset', { when: (P) => { const s = P.stroke as { width?: number; dash?: unknown[] } | undefined; return Number(s?.width) > 0 && Array.isArray(s?.dash) && s.dash.length > 0; }, num: { min: -100000, max: 100000, step: 1, range: [-200, 200] } }),
     L(['trim', 'start'], 'num', 'shTrimStart', { num: { min: 0, max: 1, step: 0.01 } }),
     L(['trim', 'end'], 'num', 'shTrimEnd', { num: { min: 0, max: 1, step: 0.01 } }),
     L(['trim', 'offset'], 'num', 'shTrimOffset', { adv: true, num: { min: -1, max: 1, step: 0.01 } }),
     L(['glow'], 'num', 'shGlow', { num: { min: 0, max: 1, step: 0.05 } }),
     L(['glowColor'], 'colorOpt', 'shGlowColor', { adv: true, when: (P) => Number(P.glow) > 0 }),
     L(['glowRadius'], 'num', 'shGlowRadius', { when: (P) => Number(P.glow) > 0, num: { min: 0, max: 200, step: 1, range: [0, 80] } }),
-    L(['repeat'], 'choice', 'shRepeat', { options: ['NONE', 'GRID', 'RADIAL'], prefix: 'web.ws.shRepeat.' }),
+    L(['repeat'], 'choice', 'shRepeat', { options: ['NONE', 'GRID', 'RADIAL', 'REPEATER'], prefix: 'web.ws.shRepeat.' }),
     L(['cols'], 'num', 'shCols', { when: (P) => P.repeat === 'GRID', num: { min: 1, max: 32, step: 1 } }),
     L(['rows'], 'num', 'shRows', { when: (P) => P.repeat === 'GRID', num: { min: 1, max: 32, step: 1 } }),
     L(['count'], 'num', 'shCount', { when: (P) => P.repeat === 'RADIAL', num: { min: 1, max: 64, step: 1 } }),
     L(['falloff'], 'num', 'shFalloff', { adv: true, when: (P) => P.repeat === 'RADIAL', num: { min: 0.5, max: 1, step: 0.01 } }),
+    // Repeater (0.16.0): biến đổi cộng dồn quanh tâm bản gốc, kiểu After Effects.
+    L(['repeater', 'copies'], 'num', 'shRpCopies', { when: rpOn, num: { min: 1, max: 64, step: 1 } }),
+    L(['repeater', 'size'], 'num', 'shRpSize', { when: rpOn, num: { min: 0.05, max: 1, step: 0.05 } }),
+    L(['repeater', 'offsetX'], 'num', 'shRpOffsetX', { when: rpOn, num: { min: -4000, max: 4000, step: 1, range: [-200, 200] } }),
+    L(['repeater', 'offsetY'], 'num', 'shRpOffsetY', { when: rpOn, num: { min: -4000, max: 4000, step: 1, range: [-200, 200] } }),
+    L(['repeater', 'rotate'], 'num', 'shRpRotate', { when: rpOn, num: { min: -360, max: 360, step: 1, range: [-90, 90] } }),
+    L(['repeater', 'scale'], 'num', 'shRpScale', { when: rpOn, num: { min: 0, max: 200, step: 1, range: [50, 150] } }),
+    L(['repeater', 'opacityStart'], 'num', 'shRpOpacityStart', { adv: true, when: rpOn, num: { min: 0, max: 1, step: 0.05 } }),
+    L(['repeater', 'opacityEnd'], 'num', 'shRpOpacityEnd', { when: rpOn, num: { min: 0, max: 1, step: 0.05 } }),
     ...roughFields(),
   ],
   // Ảnh của phiên (T-21): chọn ảnh/SVG, cách khớp; sprite sheet (lưới, số khung, tốc độ) ở Nâng cao.
@@ -724,11 +738,11 @@ export const WIDGET_SECTIONS: Readonly<Partial<Record<WidgetType, readonly Secti
     SEC('format', ['decimals', 'lineHeight']),
   ],
   SHAPE: [
-    SEC('shape', ['kind', 'sides', 'innerRatio', 'radius']),
-    SEC('paint', ['fill.color', 'stroke.color', 'stroke.width', 'stroke.cap', 'stroke.join']),
+    SEC('shape', ['kind', 'sides', 'innerRatio', 'radius', 'corner']),
+    SEC('paint', ['fill.color', 'stroke.color', 'stroke.width', 'stroke.cap', 'stroke.join', 'stroke.dashOffset']),
     SEC('trim', ['trim.start', 'trim.end', 'trim.offset']),
     SEC('glow', ['glow', 'glowColor', 'glowRadius']),
-    SEC('repeat', ['repeat', 'cols', 'rows', 'count', 'falloff']),
+    SEC('repeat', ['repeat', 'cols', 'rows', 'count', 'falloff', 'repeater.copies', 'repeater.size', 'repeater.offsetX', 'repeater.offsetY', 'repeater.rotate', 'repeater.scale', 'repeater.opacityStart', 'repeater.opacityEnd']),
     SEC('rough', ROUGH_SEC),
   ],
   IMAGE: [

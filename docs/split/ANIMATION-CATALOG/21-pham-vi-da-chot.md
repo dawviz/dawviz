@@ -5,7 +5,7 @@ section: "21. Phạm vi đã chốt"
 path: "21. Phạm vi đã chốt"
 chunk: 21-pham-vi-da-chot.md
 source_lines: 327-331
-source_sha1: a06382803a
+source_sha1: 05c12730fb
 ids: []
 ---
 ## 21. Phạm vi đã chốt

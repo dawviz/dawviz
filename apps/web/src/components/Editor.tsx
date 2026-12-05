@@ -6,7 +6,7 @@
 // Khoá là trạng thái của phiên chỉnh sửa (không vào preset video, không vào lịch sử); ẩn/hiện, vị trí, cỡ, góc, neo, thứ tự lớp
 // và bắt dính đều là lệnh hoàn tác được (lib/commands.ts).
 import { Suspense, lazy, useContext, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { ADDABLE_WIDGETS, BLEND_MODES, type CameraSpec, type WidgetEffects, MATTE_MODES, matteCandidates, type BlendMode, type MatteMode, type WidgetMatte, COMP_SEP, IDENTITY_TIME, buildHud, chordTimeline, MAX_COMP_DEPTH, MAX_COMPS, MAX_FLAT_WIDGETS, canPlaceComp, compOf, newCompId, resolveCompPath, isKeyAnim, defaultScene, normalizeAngle, rotateGroup, type Animation, type Derived, type NoteNaming, type WidgetMotion, type Phase, type TrackRange, type SceneDocument, type UnifiedProjectAST, type WidgetLayout, type WidgetSpec, type WidgetType, type WidgetVisibility, type BackgroundImageSpec } from '@dawviz/render-core';
+import { ADDABLE_WIDGETS, BLEND_MODES, type CameraSpec, type WidgetEffects, MATTE_MODES, MAX_MATTE_FEATHER, matteCandidates, type BlendMode, type MatteMode, type WidgetMatte, COMP_SEP, IDENTITY_TIME, buildHud, chordTimeline, MAX_COMP_DEPTH, MAX_COMPS, MAX_FLAT_WIDGETS, canPlaceComp, compOf, newCompId, resolveCompPath, isKeyAnim, defaultScene, normalizeAngle, rotateGroup, type Animation, type Derived, type NoteNaming, type WidgetMotion, type Phase, type TrackRange, type SceneDocument, type UnifiedProjectAST, type WidgetLayout, type WidgetSpec, type WidgetType, type WidgetVisibility, type BackgroundImageSpec } from '@dawviz/render-core';
 import { startPaintDrag } from '../lib/paintDrag.ts';
 import { NO_DISABLED, withoutDisabledExprs, type DisabledExprs } from '../lib/exprGuard.ts';
 import { GestureContext } from '../lib/storeReact.ts';
@@ -26,6 +26,7 @@ import { Crop } from './Stage.tsx';
 import { InspectorSection, ResetButton, TickField } from './Inspector.tsx';
 import { SearchEmpty, SettingsSearchBox } from './SettingsSearch.tsx';
 import { NumberField } from './NumberField.tsx';
+import { canvasFilterSupported } from '../lib/canvasFilter.ts';
 import { AlignBottom, AlignHCenter, AlignLeft, AlignRight, AlignTop, AlignVCenter, Diamond, DistributeH, DistributeV, Duplicate, LayerDown, LayerUp, Lock, PanelRight, Plus, Precomp, PrecompRelease, ToBack, ToFront, Trash } from './Icons.tsx';
 import { isTextEntry } from '../lib/a11y.ts';
 import { layerOrder, parentCandidates, type AnimEdit, type Doc, type LayerEdit } from '../lib/commands.ts';
@@ -914,7 +915,7 @@ function Properties({ background, scene, selected, locked, name, advanced, actio
             <label className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] items-center gap-2 text-xs text-muted">
               <span className="min-w-0 break-words leading-tight">{i18n.t('web.editor.matte')}</span>
               <Select wrapClassName="w-full" aria-label={i18n.t('web.editor.matte')} title={i18n.t('web.editor.matteHint')} value={w.matte?.layer ?? ''} disabled={lk || (!w.matte && !cands.length)}
-                onChange={(e) => actions.matte(w.id, e.target.value ? { layer: e.target.value, mode: w.matte?.mode ?? 'ALPHA' } : null)} data-testid="widget-matte">
+                onChange={(e) => actions.matte(w.id, e.target.value ? { ...w.matte, layer: e.target.value, mode: w.matte?.mode ?? 'ALPHA' } : null)} data-testid="widget-matte">
                 <option value="">{i18n.t('web.editor.matteNone')}</option>
                 {cands.map((id) => <option key={id} value={id}>{name(id)}</option>)}
               </Select>
@@ -923,11 +924,23 @@ function Properties({ background, scene, selected, locked, name, advanced, actio
               <label className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] items-center gap-2 text-xs text-muted">
                 <span className="min-w-0 break-words leading-tight">{i18n.t('web.editor.matteMode')}</span>
                 <Select wrapClassName="w-full" aria-label={i18n.t('web.editor.matteMode')} value={w.matte.mode} disabled={lk}
-                  onChange={(e) => actions.matte(w.id, { layer: w.matte!.layer, mode: e.target.value as MatteMode })} data-testid="widget-matte-mode">
+                  onChange={(e) => actions.matte(w.id, { ...w.matte!, mode: e.target.value as MatteMode })} data-testid="widget-matte-mode">
                   {MATTE_MODES.map((m) => <option key={m} value={m}>{i18n.t(`web.matte.${m}`)}</option>)}
                 </Select>
               </label>
             )}
+            {w.matte && (() => { // Mềm viền (0.16.0): pt của khung thiết kế; animate qua `matte.feather` (preset/AI agent)
+              const m = w.matte, f = m.feather ?? 0, label = i18n.t('web.editor.matteFeather');
+              const put = (v: number) => { const { feather: _f, ...rest } = m; actions.matte(w.id, v > 0 ? { ...rest, feather: v } : rest); };
+              return (<>
+                <div className="grid grid-cols-[minmax(0,1fr)_1.5rem_4.5rem] reset-left items-center gap-2 text-xs text-muted">
+                  <span className="min-w-0 break-words leading-tight">{label}</span>
+                  <NumberField label={label} value={f} spec={{ min: 0, max: MAX_MATTE_FEATHER, step: 0.5, units: { pt: 1 } }} range={[0, 60]} disabled={lk} testId="widget-matte-feather" onChange={put} />
+                  <ResetButton label={label} changed={f !== 0} disabled={lk} onReset={() => put(0)} />
+                </div>
+                {f > 0 && !canvasFilterSupported() && <p className="text-xs leading-snug text-muted" role="status" data-testid="widget-matte-feather-unsupported">{i18n.t('web.editor.matteFeatherUnsupported')}</p>}
+              </>);
+            })()}
             {users.length > 0 && <p className="text-xs leading-snug text-muted" data-testid="widget-is-matte">{i18n.t('web.editor.isMatte', { names: users.map((x) => name(x.id)).join(', ') })}</p>}
           </>);
         })()}

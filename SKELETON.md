@@ -595,6 +595,7 @@ dawviz/
 │  │  ├─ note-style.schema.json
 │  │  ├─ preset-pack.schema.json
 │  │  └─ scene.schema.json
+│  ├─ index.json
 │  └─ README.md
 ├─ references/
 │  └─ README.md
@@ -1597,6 +1598,7 @@ Mặt nạ lớp kiểu track matte (D-75, T-136, WIDGET-REVAMP §4.4). Một l�
 const MATTE_MODES
 type MatteMode
 interface WidgetMatte   // `layer` = id lớp làm mặt nạ (cùng cấp). ALPHA: hiện chỗ mặt nạ có hình; LUMA: theo độ sáng của mặt nạ; `_INV`…
+const MAX_MATTE_FEATHER   // Độ mềm viền tối đa (pt).
 const MAX_MATTES   // Số lớp có mặt nạ được vẽ mỗi khung (theo thứ tự vẽ); lớp thứ 9 trở đi vẽ như không có mặt nạ.
 const isInverted = (m: MatteMode) =>
 const isLuma = (m: MatteMode) =>
@@ -1992,6 +1994,7 @@ interface FrameOptions   // Tuỳ chọn khung (T-55): `transparent` = không t�
 function renderFrame(scene0: SceneDocument, derived: Derived, ast: UnifiedProjectAST, t: number, target: RenderTarget, scale: number, renderers = WIDGET_RENDERERS, opts: FrameOptions = {}): void
 function clipReveal(c: RenderCtx, r: WidgetReveal, W: number, H: number): void   // Cắt vùng vẽ theo phần đang lộ của widget (toạ độ cục bộ, gốc ở góc trên trái widget). Vòng cung vẽ bằng đa gi…
 function drawPrimitives(g: RenderCtx, prims: Primitive[], env0: DrawEnv = { scale: 1, rotation: 0 }): void   // Chỉ vẽ, không tính nghiệp vụ. Mọi trạng thái ctx bị đổi (alpha, shadow) được trả về mặc định sau mỗi hình.
+function featherFilter(feather: number, k: number): string   // Chuỗi `ctx.filter` làm mềm viền mặt nạ: `feather` pt × `k` điểm ảnh đích mỗi pt; rỗng khi không mờ.
 ```
 
 #### `packages/render-core/src/rough.ts`
@@ -2065,15 +2068,22 @@ Lớp Hình (SHAPE, D-74, T-134; WIDGET-REVAMP §4.1): chữ nhật bo góc, eli
 const SHAPE_KINDS
 type ShapeKind
 const SHAPE_REPEATS
+const MAX_REPEATER_COPIES   // Trần số bản của Repeater (kẹp khi đọc preset và khi animate).
+interface ShapeRepeater   // Repeater (0.16.0, D-81 phần A, kiểu After Effects): bản thứ i (0 = bản gốc) là bản gốc qua phép biến đổi T áp…
+const REPEATER_LIMITS
+const DEFAULT_REPEATER
+const MAX_CORNER   // Bo góc tối đa của Đa giác/Sao/Đường kín (pt).
 const STROKE_CAPS
 const STROKE_JOINS
 interface ShapePath   // Một đường của PATH: điểm neo kèm tay nắm, toạ độ chuẩn hoá 0..1 theo khung widget: [x, y, inX, inY, outX, out…
 interface ShapeProps
 const DEFAULT_SHAPE
 function shapeContours(p: ShapeProps, x: number, y: number, w: number, h: number): Contour[]   // Các đường (đã chia nhỏ thành đoạn thẳng, tất định) của hình trong hộp (x, y, w, h).
-function flattenPath(q: ShapePath, x: number, y: number, w: number, h: number): number[]   // Bézier bậc ba của một đường PATH → điểm (pt).
+function roundCorners(pts: number[], r: number): number[]   // Bo góc một đa giác kín (0.16.0): mỗi đỉnh thay bằng cung tròn bán kính `r` tiếp xúc hai cạnh kề, chia CORNER_…
+function flattenPath(q: ShapePath, x: number, y: number, w: number, h: number, noRepeat = false): number[]   // Bézier bậc ba của một đường PATH → điểm (pt). `noRepeat`: đường kín không lặp lại điểm đầu ở cuối (cho bo góc…
 function trimContour(c: Contour, start: number, end: number, offset: number): Contour[]   // Cắt nét: phần [start, end] của đường theo độ dài (đường kín dời vòng theo offset). Trả các đoạn hở (đường kín…
 function shapeInset(p: Pick<ShapeProps, 'stroke' | 'glow' | 'glowRadius'>): number   // Khoảng thu vào của hình so với mép widget (pt) trước khi kẹp: có phát sáng thì bằng độ toả, để quầng sáng khô…
+function repeaterCopies(R0: ShapeRepeater | undefined, W: number, H: number): ShapeCopy[]   // Các bản của Repeater (0.16.0) trong khung W × H: bản i = T^i (xem ShapeRepeater). Bản quá nhỏ (tỉ lệ &lt; 1e-…
 function shapePrims(p: ShapeProps, W0: number, H0: number): Primitive[]   // Primitive của lớp Hình trong khung W × H.
 const shapeRenderer
 ```
@@ -5430,4 +5440,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2507 ký hiệu công khai -->
+<!-- 11 thư mục src, 2516 ký hiệu công khai -->

@@ -112,6 +112,7 @@ interface ShapeProps {
 - **Cắt nét (trim)** là trung tâm: `end` từ 0 tới 1 vẽ dần đường viền (thanh tiến độ, vòng tiến độ, nét chữ ký tự hiện). Chữ nhật có trim theo chiều dài là thanh tiến độ; elip có trim là vòng tiến độ.
 - Mọi số và màu animate/bind được ngay (đường dẫn đi qua `animatablePaths` như mọi widget).
 - Render Core thêm primitive `shape` (đường Bézier, tô, nét, nét đứt, cắt nét) vẽ bằng Canvas 2D `Path2D`; độ dài đường tính bằng chia nhỏ Bézier theo số đoạn cố định (tất định, giống `arcPts`).
+- **Bổ sung 0.16.0 (D-81 phần A, T-162, 2026-12-06):** `corner` bo góc Đa giác/Sao/Đường kín (cung tròn trong `shapeContours`, tách khỏi `radius` của Chữ nhật để preset cũ vẽ y hệt), `stroke.dashOffset` (nét đứt chạy), `repeat: 'REPEATER'` + `repeater { copies, size, offsetX, offsetY, rotate, scale, opacityStart, opacityEnd }` (bản i = T^i, T = dời · xoay · co giãn quanh tâm bản gốc; bản gốc thu nhỏ theo `size` để có chỗ trong khung; tối đa 64 bản). Khác bản thiết kế: hình vẫn vẽ bằng `PolyPrim` (đường gấp khúc chia đều, tất định) thay vì primitive `shape`/`Path2D`.
 - Widget **Thanh tiến độ** hiện có giữ nguyên; trong menu Thêm, mục "Thanh tiến độ" có thêm biến thể "dựng bằng Hình" để người dùng thấy cách tự làm.
 
 ### 4.2 Bút và Cọ trên sân khấu (T-135)
@@ -152,6 +153,7 @@ Ví dụ của chủ dự án:
 Kiểu "track matte" của After Effects, đơn giản nhất mà vẫn đủ: `WidgetSpec.matte?: { layer: string; mode: 'ALPHA' | 'ALPHA_INV' | 'LUMA' | 'LUMA_INV' }`. Lớp được chọn làm mặt nạ tự ẩn khỏi khung (vẫn animate được). Dùng: chữ chỉ hiện trong hình tròn, phổ tần chỉ hiện trong hình vẽ tay, ảnh lộ dần theo một hình có cắt nét.
 
 - Render Core: `layoutFrame` gom chuỗi hình của lớp và mặt nạ thành một nhóm; bước vẽ dùng canvas phụ và `globalCompositeOperation = 'destination-in'` (ALPHA) hoặc chuyển độ sáng thành alpha (LUMA). Export Worker dùng `OffscreenCanvas` như hiện có.
+- **Mềm viền (0.16.0, T-162):** `matte.feather` (pt, 0–200, animate được): canvas mặt nạ được vẽ qua `ctx.filter = blur()` lúc áp `destination-in/out`; Preview và Export Worker (OffscreenCanvas) cùng đường vẽ; trình duyệt không có `ctx.filter` (Safari) thì viền cứng, ô Mềm viền báo.
 - Giới hạn: tối đa 8 lớp có mặt nạ mỗi khung; mặt nạ không lồng mặt nạ; mặt nạ phải ở cùng cấp precomp. Vượt giới hạn: cảnh báo `WARN_MATTE_*`, vẽ như không có mặt nạ.
 - Chọn mặt nạ ở cột phải (mục Biến đổi: ô **Mặt nạ** chọn lớp + kiểu) và kéo-thả "dây" từ lớp này sang lớp kia trên Timeline (bản sau).
 

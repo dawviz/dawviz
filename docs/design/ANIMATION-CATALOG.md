@@ -130,10 +130,10 @@ Quyết định giá trị thay đổi **thế nào** giữa hai keyframe.
 | Radial / Clock wipe | Lộ theo cung tròn như kim đồng hồ | v1.0 | C2D |
 | Iris / Circle reveal | Lộ từ tâm ra ngoài | v1.0 | C2D |
 | Venetian blinds | Lộ theo dải song song | v1.1 | C2D |
-| Mask animate | Mặt nạ hình học có keyframe, độ mềm viền (thiết kế: lớp Hình làm mặt nạ, [WIDGET-REVAMP §4.4](WIDGET-REVAMP.md), D-75) | v1.1 | C2D |
+| Mask animate | Mặt nạ hình học có keyframe, độ mềm viền (thiết kế: lớp Hình làm mặt nạ, [WIDGET-REVAMP §4.4](WIDGET-REVAMP.md), D-75; **đã làm 2026-12-06**, T-162: lớp mặt nạ animate như mọi lớp, `matte.feather` mềm viền bằng `ctx.filter = blur()`, có keyframe; Safari viền cứng) | v1.1 | C2D |
 | Track matte (alpha/luma) | Lớp này làm mặt nạ cho lớp khác (thiết kế D-75, [WIDGET-REVAMP §4.4](WIDGET-REVAMP.md)) | v1.1 | C2D $ |
-| Trim path / Draw-on | Nét vẽ tự hiện dần (vẽ chữ ký, đường viền); thiết kế: **Cắt nét** của lớp Hình ([WIDGET-REVAMP §4.1](WIDGET-REVAMP.md), D-74) | v1.1 | C2D |
-| Dash offset | Nét đứt chạy dọc đường | v1.1 | C2D |
+| Trim path / Draw-on | Nét vẽ tự hiện dần (vẽ chữ ký, đường viền); thiết kế: **Cắt nét** của lớp Hình ([WIDGET-REVAMP §4.1](WIDGET-REVAMP.md), D-74; **đã làm** từ T-134: `trim.start/end/offset` có keyframe/binding, kiểm lại ở T-162) | v1.1 | C2D |
+| Dash offset | Nét đứt chạy dọc đường (**đã làm 2026-12-06**, T-162: `stroke.dashOffset` của lớp Hình → `lineDashOffset`) | v1.1 | C2D |
 
 ## 8. Hình dạng (shape) và biến dạng hình học
 
@@ -141,13 +141,13 @@ Quyết định giá trị thay đổi **thế nào** giữa hai keyframe.
 |---|---|---|---|
 | Morph cùng họ | AD-11 | v1.0 | C2D |
 | Morph SVG tự do | Bản 1.2 (D-44) | sau | C2D $ |
-| Round corners | Bo góc có keyframe | v1.1 | C2D |
+| Round corners | Bo góc có keyframe (**đã làm 2026-12-06**, T-162: `corner` của Đa giác/Sao/Đường kín bo bằng cung trong khâu dựng đường, Cắt nét theo đường đã bo; Chữ nhật dùng `radius` như cũ) | v1.1 | C2D |
 | Pucker & Bloat | Phình ra / hóp vào các cạnh | v1.1 | C2D |
 | Twist | Xoắn hình quanh tâm | v1.1 | C2D |
 | Zig-zag / Roughen | Cạnh răng cưa hoặc gồ ghề tất định | v1.1 | C2D |
 | Wiggle path | Đỉnh dao động theo nhiễu | v1.1 | C2D |
 | Offset path | Nở hoặc co viền | sau | C2D $ |
-| Repeater | Nhân bản hình theo biến đổi tích luỹ (tia, vòng, xoắn) | v1.1 | C2D |
+| Repeater | Nhân bản hình theo biến đổi tích luỹ (tia, vòng, xoắn) (**đã làm 2026-12-06**, T-162: `repeat: 'REPEATER'` + `repeater` của lớp Hình, quanh tâm bản gốc, tối đa 64 bản, mọi số có keyframe) | v1.1 | C2D |
 | Squash & Stretch | Bẹp/giãn giữ thể tích khi nảy hoặc chạm | v1.0 | C2D |
 
 ## 9. Chuyển động "có vật lý" (cảm giác tự nhiên)

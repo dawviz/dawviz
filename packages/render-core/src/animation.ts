@@ -21,6 +21,7 @@ import { keyTimeSec } from './keyframes.ts';
 import { DEFAULT_REFLECT, EFFECT_LIMITS, EFFECT_NUMBER_KEYS, NEUTRAL_EFFECTS, type EffectNumberKey, type WidgetEffects } from './effects.ts';
 import { strHash } from './particles.ts';
 import { normalizeAngle } from './snap.ts';
+import { MAX_MATTE_FEATHER, type WidgetMatte } from './matte.ts';
 import { HEX_COLOR } from './color.ts';
 import { widgetDefaults, silentSanitizer, sanitizeWidgetProps, type Sanitizer, type SceneDocument, type WidgetSpec, type WidgetType } from './scene.ts';
 import type { Derived } from './prims.ts';
@@ -144,6 +145,7 @@ export function animatablePaths(type: WidgetType): Map<string, AnimKind> {
   out.set('scale', 'number');
   for (const k of EFFECT_NUMBER_KEYS) out.set(`effects.${k}`, 'number'); // hiệu ứng lớp (T-34a)
   out.set('effects.reflect.opacity', 'number'); // phản chiếu (0.15.0, T-106)
+  if (type !== 'COMP') out.set('matte.feather', 'number'); // độ mềm viền mặt nạ (0.16.0, T-162); chỉ có tác dụng khi lớp có mặt nạ
   if (type === 'PIANO_ROLL') for (const [p, k] of PIANO_PATHS) out.set(p, k);
   else if (type === 'NOTATION') for (const [p, k] of NOTATION_PATHS) out.set(p, k);
   else leaves(widgetDefaults(type), [], out);
@@ -368,6 +370,7 @@ function baseValue(w: WidgetSpec, path: string): KeyValue {
   if (path === 'opacity') return 1;
   if (path === 'scale') return 100;
   if (path === 'effects.reflect.opacity') return w.effects?.reflect?.opacity ?? DEFAULT_REFLECT.opacity;
+  if (path === 'matte.feather') return w.matte?.feather ?? 0;
   if (path.startsWith('effects.')) { const k = path.slice(8) as EffectNumberKey; return (w.effects ?? NEUTRAL_EFFECTS)[k] as number; }
   let v: unknown = path.startsWith('layout.') ? (w.layout as unknown as Obj)[path.slice(7)] : w.properties;
   if (!path.startsWith('layout.')) for (const k of path.split('.')) v = isObj(v) ? v[k] : undefined;
@@ -380,7 +383,7 @@ function baseValue(w: WidgetSpec, path: string): KeyValue {
 export function resolveAnimated(w: WidgetSpec, c: BindCtx, canvas: SceneDocument['canvas']): { widget: WidgetSpec; opacity: number; scale: number } {
   if (!w.animate) return { widget: w, opacity: 1, scale: 1 };
   const kinds = animatablePaths(w.type);
-  let props = w.properties as Obj | null, layout = w.layout, opacity = 1, scale = 1, propsTouched = false, effects: WidgetEffects | undefined = w.effects;
+  let props = w.properties as Obj | null, layout = w.layout, opacity = 1, scale = 1, propsTouched = false, effects: WidgetEffects | undefined = w.effects, matte: WidgetMatte | undefined = w.matte;
   const { designWidth: dw, designHeight: dh } = canvas;
   for (const [path, a] of Object.entries(w.animate)) {
     const kind = kinds.get(path); if (!kind) continue;
@@ -395,6 +398,9 @@ export function resolveAnimated(w: WidgetSpec, c: BindCtx, canvas: SceneDocument
     } else if (path === 'effects.reflect.opacity') { // bật phản chiếu mặc định nếu lớp chưa có (animate đồng nghĩa muốn có)
       const n = Number(v), r = effects?.reflect ?? DEFAULT_REFLECT;
       if (Number.isFinite(n)) effects = { ...(effects ?? NEUTRAL_EFFECTS), reflect: { ...r, opacity: Math.min(1, Math.max(0, n)) } };
+    } else if (path === 'matte.feather') { // lớp không có mặt nạ: bỏ qua
+      const n = Number(v);
+      if (matte && Number.isFinite(n)) matte = { ...matte, feather: Math.min(MAX_MATTE_FEATHER, Math.max(0, n)) };
     } else if (path.startsWith('effects.')) { // hiệu ứng lớp (T-34a): ghép vào bản sao của widget, kẹp theo giới hạn
       const k = path.slice(8) as EffectNumberKey, n = Number(v);
       if (Number.isFinite(n)) effects = { ...(effects ?? NEUTRAL_EFFECTS), [k]: Math.min(EFFECT_LIMITS[k][1], Math.max(EFFECT_LIMITS[k][0], n)) };
@@ -406,7 +412,7 @@ export function resolveAnimated(w: WidgetSpec, c: BindCtx, canvas: SceneDocument
     const clean = sanitizeWidgetProps(w.type, props, silentSanitizer());
     if (clean) properties = clean as never;
   }
-  return { widget: layout === w.layout && properties === w.properties && effects === w.effects ? w : { ...w, layout, properties, ...(effects ? { effects } : {}) }, opacity, scale };
+  return { widget: layout === w.layout && properties === w.properties && effects === w.effects && matte === w.matte ? w : { ...w, layout, properties, ...(effects ? { effects } : {}), ...(matte ? { matte } : {}) }, opacity, scale };
 }
 
 /** Kẹp thuộc tính Piano Roll sau khi ghép giá trị animate (chỉ các đường dẫn PIANO_PATHS bị đổi; phần còn lại giữ nguyên). */

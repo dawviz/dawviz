@@ -5,7 +5,7 @@ section: "7. Hiện/ẩn, che và lộ (reveal)"
 path: "7. Hiện/ẩn, che và lộ (reveal)"
 chunk: 7-hien-an-che-va-lo-reveal.md
 source_lines: 123-137
-source_sha1: a06382803a
+source_sha1: 05c12730fb
 ids: [D-74, D-75]
 ---
 ## 7. Hiện/ẩn, che và lộ (reveal)
@@ -18,7 +18,7 @@ ids: [D-74, D-75]
 | Radial / Clock wipe | Lộ theo cung tròn như kim đồng hồ | v1.0 | C2D |
 | Iris / Circle reveal | Lộ từ tâm ra ngoài | v1.0 | C2D |
 | Venetian blinds | Lộ theo dải song song | v1.1 | C2D |
-| Mask animate | Mặt nạ hình học có keyframe, độ mềm viền (thiết kế: lớp Hình làm mặt nạ, [WIDGET-REVAMP §4.4](../../design/WIDGET-REVAMP.md), D-75) | v1.1 | C2D |
+| Mask animate | Mặt nạ hình học có keyframe, độ mềm viền (thiết kế: lớp Hình làm mặt nạ, [WIDGET-REVAMP §4.4](../../design/WIDGET-REVAMP.md), D-75; **đã làm 2026-12-06**, T-162: lớp mặt nạ animate như mọi lớp, `matte.feather` mềm viền bằng `ctx.filter = blur()`, có keyframe; Safari viền cứng) | v1.1 | C2D |
 | Track matte (alpha/luma) | Lớp này làm mặt nạ cho lớp khác (thiết kế D-75, [WIDGET-REVAMP §4.4](../../design/WIDGET-REVAMP.md)) | v1.1 | C2D $ |
-| Trim path / Draw-on | Nét vẽ tự hiện dần (vẽ chữ ký, đường viền); thiết kế: **Cắt nét** của lớp Hình ([WIDGET-REVAMP §4.1](../../design/WIDGET-REVAMP.md), D-74) | v1.1 | C2D |
-| Dash offset | Nét đứt chạy dọc đường | v1.1 | C2D |
+| Trim path / Draw-on | Nét vẽ tự hiện dần (vẽ chữ ký, đường viền); thiết kế: **Cắt nét** của lớp Hình ([WIDGET-REVAMP §4.1](../../design/WIDGET-REVAMP.md), D-74; **đã làm** từ T-134: `trim.start/end/offset` có keyframe/binding, kiểm lại ở T-162) | v1.1 | C2D |
+| Dash offset | Nét đứt chạy dọc đường (**đã làm 2026-12-06**, T-162: `stroke.dashOffset` của lớp Hình → `lineDashOffset`) | v1.1 | C2D |
