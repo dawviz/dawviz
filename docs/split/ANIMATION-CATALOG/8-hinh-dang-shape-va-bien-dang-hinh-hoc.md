@@ -4,8 +4,8 @@ doc_title: "Danh mục hiệu ứng chuyển động và đường cong nội su
 section: "8. Hình dạng (shape) và biến dạng hình học"
 path: "8. Hình dạng (shape) và biến dạng hình học"
 chunk: 8-hinh-dang-shape-va-bien-dang-hinh-hoc.md
-source_lines: 138-152
-source_sha1: a06382803a
+source_lines: 140-154
+source_sha1: f2533c8348
 ids: [AD-11, D-44]
 ---
 ## 8. Hình dạng (shape) và biến dạng hình học

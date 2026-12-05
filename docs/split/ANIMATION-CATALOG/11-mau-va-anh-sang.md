@@ -4,8 +4,8 @@ doc_title: "Danh mục hiệu ứng chuyển động và đường cong nội su
 section: "11. Màu và ánh sáng"
 path: "11. Màu và ánh sáng"
 chunk: 11-mau-va-anh-sang.md
-source_lines: 177-191
-source_sha1: a06382803a
+source_lines: 179-193
+source_sha1: f2533c8348
 ids: []
 ---
 ## 11. Màu và ánh sáng
