@@ -1,7 +1,8 @@
 // Logic thuần của panel Timeline và keyframe (UI-DIRECTION 5.3, DESIGN.md "Timeline"): đổi toạ độ ↔ thời gian, thước, thu phóng quanh con trỏ,
 // bắt dính, di chuyển/xoá nhiều keyframe, chọn bằng hộp, đi tới keyframe trước/sau. Không DOM; test ở timeline.test.ts.
-import { MAX_ANIMATIONS, MAX_ANIM_KEYS, animatablePaths, compileTrack, isBinding, isKeyAnim, keyTimeSec, sampleTrack, type Key, type KeyAnimation, type KeyValue, type TempoPoint, type TimeCtx, type WidgetSpec } from '@dawviz/render-core';
+import { buildBarGrid, type BarGrid, MAX_ANIMATIONS, MAX_ANIM_KEYS, animatablePaths, compileTrack, isBinding, isKeyAnim, keyTimeSec, sampleTrack, type Key, type KeyAnimation, type KeyValue, type TempoPoint, type TimeCtx, type WidgetSpec } from '@dawviz/render-core';
 import { sortKeys } from './animateFields.ts';
+import { retime, sortByTime } from './keyTime.ts';
 
 /** Chiều cao một hàng thuộc tính và hàng thước (px). Hàng = vùng bấm tối thiểu 24 px (DESIGN.md, 24-Pixel Hit Rule). */
 export const ROW_H = 24, RULER_H = 28;
@@ -89,14 +90,14 @@ export function snapTime(t: number, targets: readonly number[], pps: number, tol
 }
 
 /**
- * Dời các keyframe `idx` của một hoạt hình thêm `dt` giây (kẹp trong [0, duration]). Mốc theo nhạc bị dời trở thành mốc giây.
+ * Dời các keyframe `idx` của một hoạt hình thêm `dt` giây (kẹp trong [0, duration]). GIỮ loại mốc (giây giữ giây; beat/tick/ô nhịp.phách giữ mốc nhạc qua tempo map).
  * Trả hoạt hình mới đã sắp lại và chỉ số mới của đúng những keyframe đó (để giữ vùng chọn sau khi thứ tự đổi).
  */
-export function moveKeys(a: KeyAnimation, idx: readonly number[], dt: number, duration: number, tempoMap: readonly TempoPoint[]): { anim: KeyAnimation; idx: number[] } {
+export function moveKeys(a: KeyAnimation, idx: readonly number[], dt: number, duration: number, tempoMap: readonly TempoPoint[], grid: BarGrid = buildBarGrid(tempoMap as TempoPoint[])): { anim: KeyAnimation; idx: number[] } {
   const secs = keySecs(a, tempoMap), pick = new Set(idx);
-  const tagged = a.keys.map((k, i) => ({ k: pick.has(i) && Number.isFinite(secs[i]) ? { ...k, at: { sec: r3(clamp(secs[i] + dt, 0, Math.max(0, duration))) } } : k, i }));
-  const sorted = sortKeys(tagged.map((x) => x.k));
-  // sortKeys giữ thứ tự ổn định: ghép lại theo đối tượng để biết chỉ số mới
+  const tagged = a.keys.map((k, i) => ({ k: pick.has(i) && Number.isFinite(secs[i]) ? { ...k, at: retime(k.at, clamp(secs[i] + dt, 0, Math.max(0, duration)), tempoMap, grid) } : k, i }));
+  const sorted = sortByTime(tagged.map((x) => x.k), tempoMap, grid);
+  // sắp ổn định: ghép lại theo đối tượng để biết chỉ số mới
   const where = new Map(tagged.map((x) => [x.k, x.i]));
   const next: number[] = [];
   sorted.forEach((k, j) => { if (pick.has(where.get(k)!)) next.push(j); });

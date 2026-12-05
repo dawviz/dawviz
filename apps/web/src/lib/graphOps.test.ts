@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { compileTrack, keyTimeSec, type KeyAnimation } from '@dawviz/render-core';
 import { keyVelocity, setVelocity as sv } from './graphEditor.ts';
 import {
-  alignKeys, bakePath, bakeSpan, flattenKeys, followHandle, fromNorm, interpOfKeys, isAligned, keysInRect, normRange, retime, sampleAccel, scaleFactor,
+  alignKeys, bakePath, bakeSpan, flattenKeys, followHandle, fromNorm, interpOfKeys, isAligned, keysInRect, normRange, sampleAccel, scaleFactor,
   scaleKeys, setInterp, spreadLabels, toNorm, trackAccel,
 } from './graphOps.ts';
 
@@ -74,16 +74,6 @@ test('đổi cách đi hàng loạt: linear bỏ trường interp; đọc chung 
   assert.equal(interpOfKeys(h, []), undefined);
   const l = setInterp(h, [0], 'linear');
   assert.ok(!('interp' in l.keys[0]));
-});
-
-test('retime giữ loại mốc: giây, phách, tick, ô nhịp.phách', () => {
-  const ctx = { tempoMap: TM };
-  assert.deepEqual(retime({ sec: 1 }, 1.2345, TM), { sec: 1.235 });
-  assert.deepEqual(retime({ beat: 0 }, 1.5, TM), { beat: 3 }); // 120 bpm: phách 0,5 s
-  assert.deepEqual(retime({ tick: 0 }, 1, TM), { tick: 1920 });
-  const bb = retime({ bar: 1, beat: 1 }, 2.75, TM) as { bar: number; beat: number }; // ô nhịp 2 s: 2,75 s = ô 2, phách 2,5
-  assert.equal(bb.bar, 2); near(bb.beat, 2.5, 1e-3);
-  near(keyTimeSec(bb, ctx), 2.75, 1e-3);
 });
 
 test('co giãn vùng chọn: quanh mép đối diện, giữ mốc nhạc, chỉ số mới theo thứ tự thời gian', () => {

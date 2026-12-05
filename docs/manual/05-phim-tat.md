@@ -88,6 +88,15 @@ Khi Timeline đang có focus (bấm vào nó trước):
 | Lên / Xuống | Chọn lớp trên / dưới |
 | Alt+Lên / Alt+Xuống (trên tay nắm track ở làn Nhạc) | Đổi thứ tự track (như ở thẻ Xem trước) |
 | Delete (trên mốc phase) | Xoá phase |
+| U | Mở / gập dòng thuộc tính đang animate của lớp đang chọn (chưa chọn: mọi lớp có hoạt hình) |
+| Bấm / Shift + bấm hình thoi | Chọn keyframe / chọn thêm (cả ở lớp khác) |
+| Kéo trên chỗ trống của làn | Chọn keyframe bằng khung qua nhiều lớp |
+| Kéo hình thoi | Dời mọi keyframe đang chọn ở mọi lớp |
+| Delete (khi có keyframe đang chọn) | Xoá keyframe đang chọn |
+| Ctrl+C / Ctrl+V | Sao chép keyframe đang chọn; dán tại vạch phát |
+| Alt+Trái / Alt+Phải (khi có keyframe đang chọn) | Dời keyframe đang chọn một khung (thêm Shift: một giây) |
+| Nhấp đúp hình thoi | Mở keyframe của lớp đó, chọn đúng keyframe ấy |
+| Esc | Bỏ chọn keyframe |
 | Nhấp đúp trên làn Phase | Thêm phase tại chỗ nhấp |
 | Ctrl + cuộn chuột | Phóng to / thu nhỏ theo chiều ngang |
 | Cuộn chuột trên làn (khi đã phóng to) | Sang trái / phải theo thời gian; trên cột tên vẫn đi lên / xuống |

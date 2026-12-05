@@ -154,7 +154,7 @@ Bấm đồng hồ lần nữa để bỏ hoạt hình của thuộc tính đó 
 - **Tua tới keyframe:** kéo trên thước thời gian, vạch phát tự bắt vào keyframe (chấm nhỏ trên thước); giữ Alt để tua tự do.
 - **Xem gần hơn:** giữ Ctrl rồi cuộn chuột trên Timeline, hoặc dùng nút phóng to, thu nhỏ, **Vừa cả bài** ở góc trên.
 
-Hình dạng keyframe cho biết cách giá trị đi tiếp tới keyframe sau: hình thoi là đều, hình vuông là giữ rồi nhảy, hình tròn là cong mượt. Keyframe đang chọn có màu nổi bật. Chấm nhỏ dưới keyframe nghĩa là keyframe gắn theo nhạc (phách, ô nhịp); kéo nó thì nó thành mốc theo giây.
+Hình dạng keyframe cho biết cách giá trị đi tiếp tới keyframe sau: hình thoi là đều, hình vuông là giữ rồi nhảy, hình tròn là cong mượt. Keyframe đang chọn có màu nổi bật. Chấm nhỏ dưới keyframe nghĩa là keyframe gắn theo nhạc (phách, ô nhịp); kéo hay dời nó (kể cả Alt+mũi tên) thì nó vẫn bám theo nhạc, không đổi thành giây.
 
 ### Chỉnh đường cong
 
@@ -195,7 +195,7 @@ Cuộn chuột để đi ngang theo thời gian, Ctrl+cuộn để phóng to qua
 
 Bấm tên một thuộc tính trên Timeline (không bấm keyframe), rồi ở mục **Keyframe** bên phải chọn **Theo nhạc**. Giá trị chạy theo một nguồn dữ liệu của bài: phách, ô nhịp, tiến độ bài, số nốt đang vang, nốt mạnh nhất đang vang, nốt vừa chạm (vọt lên rồi tắt dần), automation âm lượng hoặc pan của track, độ to của âm thanh, âm trầm / âm trung / âm cao của âm thanh (20–250 Hz, 250 Hz–2 kHz, 2–16 kHz; ví dụ đèn nháy theo trống bass), nốt trầm / giữa / cao vừa chạm (dưới C3, C3–B4, từ C5; chỉ tính các track của widget). Bạn đặt khoảng nguồn chạy từ đâu tới đâu và giá trị tương ứng, ví dụ độ phát sáng từ 0 tới 1 khi nốt vừa chạm. Trên Timeline, thuộc tính đó hiện một thanh **Theo nhạc** thay cho keyframe. **Bỏ hoạt hình** đưa thuộc tính về giá trị đứng yên.
 
-**Gắn nhạc nhanh:** cạnh mỗi ô số và ô màu trong **Thiết lập** có nút hình nốt nhạc (♪). Bấm vào chọn một công thức có sẵn, khỏi phải tự chọn nguồn và khoảng: **Chạy theo tiến độ bài** (ví dụ **Cắt nét · Cuối** của lớp Hình thành vòng hay thanh tiến độ), **Đập theo phách** (phóng lên đầu mỗi phách rồi lắng xuống), **Nháy khi có nốt**, **Theo độ to**, **Theo âm trầm**, **Lắc lư mỗi 2 giây**; với ô màu còn **Đổi màu theo phách** và **Đổi màu theo ô nhịp** (bốn màu quanh vòng sắc, bắt đầu từ màu hiện tại). Kết quả là hoạt hình thường, chỉnh tiếp ở Timeline; ô đã có hoạt hình thì nút nốt nhạc đổi sang nền đậm và có thêm **Bỏ hoạt hình**. Ctrl+Z hoàn tác.
+**Gắn nhạc nhanh:** cạnh mỗi ô số và ô màu trong **Thiết lập**, và cuối mỗi dòng thuộc tính trên Timeline, có nút hình nốt nhạc (♪). Bấm vào chọn một công thức có sẵn, khỏi phải tự chọn nguồn và khoảng: **Chạy theo tiến độ bài** (ví dụ **Cắt nét · Cuối** của lớp Hình thành vòng hay thanh tiến độ), **Đập theo phách** (phóng lên đầu mỗi phách rồi lắng xuống), **Nháy khi có nốt**, **Theo độ to**, **Theo âm trầm**, **Lắc lư mỗi 2 giây**; với ô màu còn **Đổi màu theo phách** và **Đổi màu theo ô nhịp** (bốn màu quanh vòng sắc, bắt đầu từ màu hiện tại). Kết quả là hoạt hình thường, chỉnh tiếp ở Timeline; ô đã có hoạt hình thì nút nốt nhạc đổi sang nền đậm và có thêm **Bỏ hoạt hình**. Ctrl+Z hoàn tác.
 
 Giá trị luôn được giữ trong miền hợp lệ của thuộc tính: kéo quá giới hạn thì dừng ở giới hạn chứ không làm hỏng hình. Hai thuộc tính khác nhau chạy độc lập, và Preview giống hệt video xuất ra. Bản nhạc chỉ nhận vị trí, cỡ, góc, tỉ lệ và độ đục (đổi thuộc tính bản nhạc phải viết lại bản nhạc).
 
