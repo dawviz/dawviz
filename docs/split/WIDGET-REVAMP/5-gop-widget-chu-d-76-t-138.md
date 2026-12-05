@@ -5,7 +5,7 @@ section: "5. Gộp widget chữ (D-76, T-138)"
 path: "5. Gộp widget chữ (D-76, T-138)"
 chunk: 5-gop-widget-chu-d-76-t-138.md
 source_lines: 164-176
-source_sha1: 9e0a28e265
+source_sha1: 43d1a5d710
 ids: [AD-08, D-76, D-78]
 ---
 ## 5. Gộp widget chữ (D-76, T-138)

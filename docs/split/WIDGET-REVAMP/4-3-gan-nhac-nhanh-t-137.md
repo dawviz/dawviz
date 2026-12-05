@@ -5,7 +5,7 @@ section: "4.3 Gắn nhạc nhanh (T-137)"
 path: "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) > 4.3 Gắn nhạc nhanh (T-137)"
 chunk: 4-3-gan-nhac-nhanh-t-137.md
 source_lines: 129-148
-source_sha1: 9e0a28e265
+source_sha1: 43d1a5d710
 ids: []
 ---
 ### 4.3 Gắn nhạc nhanh (T-137)

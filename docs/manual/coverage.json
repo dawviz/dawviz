@@ -320,12 +320,12 @@
         "locales/en.json#warn.WARN_NOTATION",
         "locales/en.json#web.export.notationPending"
       ],
-      "uiHash": "cc39b5dee7a5",
-      "viHash": "f2d4c92ecc19",
-      "enHash": "fdd30d804f00",
+      "uiHash": "c92d82f8fad4",
+      "viHash": "fa0b7c2dc6c0",
+      "enHash": "fe5c3719a664",
       "coverHashes": {
         "apps/web/src/lib/notation/useNotation.ts": "6433a217b793",
-        "packages/render-core/src/notation/widget.ts": "b212d9056b7b",
+        "packages/render-core/src/notation/widget.ts": "b511b04f556d",
         "locales/en.json#web.ws.nt": "21395d9e9893",
         "locales/en.json#warn.WARN_NOTATION": "b2e584493a14",
         "locales/en.json#web.export.notationPending": "8d3b9fd42ea6"

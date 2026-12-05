@@ -7,6 +7,7 @@ Công cụ phát triển cho widget Bản nhạc (D-63, [SPIKE-4](../../docs/spi
 | `node scripts/notation/grid-stats.mjs <tệp…>` | Nốt của tệp thật nằm trên lưới nào (1/4, 1/8, 1/16, liên ba…): nhạc làm trong DAW gần 100%, nhạc chơi tự do vài phần trăm |
 | `node scripts/notation/quantize-check.mjs <tệp…> [--maxDivision=16 --triplets=0 --simplicity=3]` | Lượng tử hoá: lỗi cấu trúc (phải bằng 0), sai số điểm bắt đầu, thời gian chạy |
 | `node scripts/notation/build-file.mjs <tệp…>` | `buildNotation` của ứng dụng trên tệp thật: số trang, phần tử, kích thước `NotationLayout` (ghi vào `out/`) |
+| `node --expose-gc scripts/notation/bench-scroll.mjs [--only=short,synth,big]` | T-163: Lật trang so với Cuộn (Theo nốt, Đều) trên bài ngắn, BigProject4, bài tự sinh 9 phút: thời gian dựng, phần tử, byte layout, heap, thời gian primitive mỗi khung (Node, không đo vẽ Canvas) |
 | `node scripts/notation/make-short-mid.mjs` | Sinh `out/short.mid` (8 ô, tự soạn) để thử nhanh |
 | `node scripts/notation/e2e.mjs out/short.mid 3` | Ứng dụng thật (Vite + Chromium hoặc Firefox): thêm widget, phát, chụp khung. Thêm `EXPORT=1` để xuất MP4 và in thời gian; `BROWSER=firefox`, `AURA=STEADY\|BEAT\|BAR\|TIME`, `AURA_SHAPE=…`, `MNSIZE=2.5`, `TAG=tên` |
 

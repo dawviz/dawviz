@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  DEFAULT_NOTATION, auraAt, ringAt, barsAfter, barsOf, buildBarGrid, eraseAt, erasePicked, itemSpanX, writeAt, drawPrimitives, estimateKey, keyName, layoutFrame, notationInkFor, notationPrims, pageIndexAt, quantize, renderFrame, roughPathData,
+  DEFAULT_NOTATION, auraAt, ringAt, barsAfter, barsOf, buildBarGrid, eraseAt, erasePicked, itemSpanX, visibleItemIndexes, writeAt, drawPrimitives, estimateKey, keyName, layoutFrame, notationInkFor, notationPrims, pageIndexAt, quantize, renderFrame, roughPathData,
   sanitizeScene, SCENE_SCHEMA_VERSION, spellingTable, systemX, validateScore, vexKey, zoomAt,
   type ASTNote, type NotationLayout, type NotationProps, type PathPrim, type RectPrim, type TempoPoint,
 } from '../src/index.ts';
@@ -412,4 +412,17 @@ test('vòng nốt: ring=false giữ nguyên chuỗi primitive; bật thì tối 
   assert.ok(Math.abs(ringAt(on, 0)!.mult - 1) < 1e-9 && ringAt(on, 0.499)!.mult > 2.99);
   const colored = rects(notationPrims(L, P({ pageFadeMs: 0, ring: true, ringColor: '#123456' }), 1000, 200, 0.05, () => undefined))[0] as RectPrim;
   assert.equal(colored.stroke, '#123456');
+});
+
+test('visibleItemIndexes (T-163): đúng tập và thứ tự với duyệt hết rồi lọc, kể cả phần tử rất rộng', () => {
+  let s = 12345;
+  const rnd = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
+  const items = Array.from({ length: 3000 }, (_, i) => {
+    const x0 = rnd() * 60000, w = i % 97 === 0 ? 800 + rnd() * 20000 : rnd() * 120;
+    return { o: -1, k: 1 as const, d: [0, x0, 0, 1, x0 + w, 0], lw: 1 };
+  });
+  for (const [v0, v1] of [[-500, 200], [1000, 3000], [29000, 31000], [59000, 70000], [-9e9, 9e9], [5, 5]]) {
+    const want = items.flatMap((it, i) => { const [a, b] = itemSpanX(it, []); return b >= v0 && a <= v1 ? [i] : []; });
+    assert.deepEqual(visibleItemIndexes(items, [], v0, v1), want, `[${v0}, ${v1}]`);
+  }
 });

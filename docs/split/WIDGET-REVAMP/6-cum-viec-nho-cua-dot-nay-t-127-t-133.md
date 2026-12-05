@@ -5,7 +5,7 @@ section: "6. Cụm việc nhỏ của đợt này (T-127…T-133)"
 path: "6. Cụm việc nhỏ của đợt này (T-127…T-133)"
 chunk: 6-cum-viec-nho-cua-dot-nay-t-127-t-133.md
 source_lines: 202-213
-source_sha1: 9e0a28e265
+source_sha1: 43d1a5d710
 ids: []
 ---
 ## 6. Cụm việc nhỏ của đợt này (T-127…T-133)

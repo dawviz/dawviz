@@ -5,7 +5,7 @@ section: "4.1 Lớp Hình (`SHAPE`, T-134)"
 path: "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) > 4.1 Lớp Hình (`SHAPE`, T-134)"
 chunk: 4-1-lop-hinh-shape-t-134.md
 source_lines: 94-117
-source_sha1: 9e0a28e265
+source_sha1: 43d1a5d710
 ids: [D-81]
 ---
 ### 4.1 Lớp Hình (`SHAPE`, T-134)

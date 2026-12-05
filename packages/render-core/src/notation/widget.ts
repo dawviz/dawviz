@@ -238,6 +238,34 @@ export function itemSpanX(it: NotationItem, glyphs: readonly PathData[]): readon
   return s;
 }
 
+/** Phần tử rộng hơn ngưỡng này (đơn vị trang) không vào chỉ mục x: luôn được kiểm tra thẳng (dây nối, vạch dài). */
+const WIDE_ITEM = 600;
+interface ItemIndex { order: Int32Array; lo: Float64Array; wide: Int32Array; maxW: number }
+const itemIndexes = new WeakMap<NotationItem[], ItemIndex>();
+/**
+ * Chế độ Cuộn: chỉ số của các phần tử cắt khoảng [vis0, vis1] theo x, theo đúng thứ tự trong `items` (thứ tự vẽ), cùng tập với
+ * duyệt hết rồi lọc bằng itemSpanX. Chỉ mục xếp theo x đầu, tìm nhị phân nên mỗi khung tốn O(log n + số phần tử thấy) thay vì O(n).
+ */
+export function visibleItemIndexes(items: NotationItem[], glyphs: readonly PathData[], vis0: number, vis1: number): number[] {
+  let ix = itemIndexes.get(items);
+  if (!ix) {
+    const n = items.length, a = new Float64Array(n), w = new Float64Array(n), wide: number[] = [], narrow: number[] = [];
+    for (let i = 0; i < n; i++) { const [x0, x1] = itemSpanX(items[i], glyphs); a[i] = x0; w[i] = x1 - x0; (w[i] > WIDE_ITEM ? wide : narrow).push(i); }
+    narrow.sort((p, q) => a[p] - a[q] || p - q);
+    const order = Int32Array.from(narrow), lo = new Float64Array(order.length);
+    let maxW = 0;
+    for (let k = 0; k < order.length; k++) { lo[k] = a[order[k]]; if (w[order[k]] > maxW) maxW = w[order[k]]; }
+    ix = { order, lo, wide: Int32Array.from(wide), maxW };
+    itemIndexes.set(items, ix);
+  }
+  const out: number[] = [], { order, lo, maxW } = ix;
+  let l = 0, h = lo.length; const from = vis0 - maxW;
+  while (l < h) { const m = (l + h) >> 1; if (lo[m] < from) l = m + 1; else h = m; }
+  for (let k = l; k < lo.length && lo[k] <= vis1; k++) { const i = order[k], s = itemSpanX(items[i], glyphs); if (s[1] >= vis0) out.push(i); }
+  for (const i of ix.wide) { const s = itemSpanX(items[i], glyphs); if (s[1] >= vis0 && s[0] <= vis1) out.push(i); }
+  return out.sort((p, q) => p - q);
+}
+
 /** Trạng thái viết/xoá của một phần tử tại t: null = không vẽ; cut = chỉ vẽ phần x < cut (đơn vị trang); k = hệ số độ đục. */
 interface WriteState { cut?: number; k: number }
 const FULL: WriteState = Object.freeze({ k: 1 });
@@ -307,7 +335,7 @@ export function notationPrims(lay: NotationLayout, p: NotationProps, W: number, 
   };
   const active: [number, WriteState][] = [];
   const ringed = new Set<number>(); // chủ đã có vòng (mỗi chủ một vòng dù có nhiều phần tử)
-  page.items.forEach((it, i) => {
+  const visit = (it: NotationItem, i: number) => {
     if (!inView(it)) return;
     const ws = timed ? stateOf(it) : FULL;
     if (!ws) return;
@@ -321,7 +349,9 @@ export function notationPrims(lay: NotationLayout, p: NotationProps, W: number, 
     if (o && p.ring && o.head && !o.rest) ringed.add(it.o);
     if (alpha * fade * ws.k <= 0.004) return;
     out.push(pathPrim(lay, it, i, pi, color, alpha * fade * ws.k, tx, ty, s, undefined, rough, auraOf(color), ws.cut));
-  });
+  };
+  if (scroll) for (const i of visibleItemIndexes(page.items, lay.glyphs, vis0, vis1)) visit(page.items[i], i);
+  else page.items.forEach(visit);
   for (const [i, ws] of active) {
     const it = page.items[i], o = lay.owners[it.o];
     const color = p.colorMode === 'TRACK' ? trackColor(o.track) ?? p.activeColor : p.activeColor;

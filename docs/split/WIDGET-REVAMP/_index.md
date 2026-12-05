@@ -1,6 +1,6 @@
 # Chỉ mục WIDGET-REVAMP.md — Tu sửa widget và mở rộng sáng tạo (đợt 2026-11-26)
 
-nguồn: `WIDGET-REVAMP.md` (sha1 9e0a28e265)
+nguồn: `WIDGET-REVAMP.md` (sha1 43d1a5d710)
 
 | # | Mục | File | Ký tự | ID |
 |---|---|---|---|---|
@@ -18,4 +18,4 @@ nguồn: `WIDGET-REVAMP.md` (sha1 9e0a28e265)
 | 11 | 5b. Lưới nốt: gộp Mật độ nốt, Tổng quan bản phối, Lưới chấm (D-77, T-139) | [5b-luoi-not-gop-mat-do-not-tong-quan-ban-phoi-lu.md](5b-luoi-not-gop-mat-do-not-tong-quan-ban-phoi-lu.md) | 3044 | D-77 |
 | 12 | 6. Cụm việc nhỏ của đợt này (T-127…T-133) | [6-cum-viec-nho-cua-dot-nay-t-127-t-133.md](6-cum-viec-nho-cua-dot-nay-t-127-t-133.md) | 2523 |  |
 | 13 | 7. Thứ tự làm và cách chia PR | [7-thu-tu-lam-va-cach-chia-pr.md](7-thu-tu-lam-va-cach-chia-pr.md) | 768 | D-77, D-78 |
-| 14 | 8. Vấn đề mở | [8-van-de-mo.md](8-van-de-mo.md) | 388 |  |
+| 14 | 8. Vấn đề mở | [8-van-de-mo.md](8-van-de-mo.md) | 636 |  |

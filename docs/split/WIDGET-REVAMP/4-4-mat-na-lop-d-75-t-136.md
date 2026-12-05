@@ -5,7 +5,7 @@ section: "4.4 Mặt nạ lớp (D-75, T-136)"
 path: "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) > 4.4 Mặt nạ lớp (D-75, T-136)"
 chunk: 4-4-mat-na-lop-d-75-t-136.md
 source_lines: 149-159
-source_sha1: 9e0a28e265
+source_sha1: 43d1a5d710
 ids: [D-75, WARN_MATTE_]
 ---
 ### 4.4 Mặt nạ lớp (D-75, T-136)

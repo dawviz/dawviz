@@ -85,7 +85,7 @@ node plugins/dawviz/skills/dawviz/scripts/dawviz.mjs --help   # điều khiển 
 <!-- sync:begin docs-index -->
 <!-- Khối này do scripts/sync-docs.mjs sinh ra; đừng sửa tay. -->
 
-Có 29 tài liệu, 409 mảnh. Mỗi mục là **một tệp nhỏ**; chỉ mở mảnh cần dùng. Mọi heading (kể cả cấp thấp) và neo `#…`: [docs/split/HEADINGS.md](docs/split/HEADINGS.md). Tìm nhanh: `node scripts/sync-docs.mjs --find "từ khóa"`.
+Có 29 tài liệu, 414 mảnh. Mỗi mục là **một tệp nhỏ**; chỉ mở mảnh cần dùng. Mọi heading (kể cả cấp thấp) và neo `#…`: [docs/split/HEADINGS.md](docs/split/HEADINGS.md). Tìm nhanh: `node scripts/sync-docs.mjs --find "từ khóa"`.
 
 ### BRD.md — TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)
 
@@ -416,7 +416,7 @@ Nguồn: `docs/design/WIDGET-REVAMP.md` · [thứ tự đọc](docs/split/WIDGET
 - [5b. Lưới nốt: gộp Mật độ nốt, Tổng quan bản phối, Lưới chấm (D-77, T-139)](docs/split/WIDGET-REVAMP/5b-luoi-not-gop-mat-do-not-tong-quan-ban-phoi-lu.md) · 3.0k
 - [6. Cụm việc nhỏ của đợt này (T-127…T-133)](docs/split/WIDGET-REVAMP/6-cum-viec-nho-cua-dot-nay-t-127-t-133.md) · 2.5k
 - [7. Thứ tự làm và cách chia PR](docs/split/WIDGET-REVAMP/7-thu-tu-lam-va-cach-chia-pr.md) · 0.8k
-- [8. Vấn đề mở](docs/split/WIDGET-REVAMP/8-van-de-mo.md) · 0.4k
+- [8. Vấn đề mở](docs/split/WIDGET-REVAMP/8-van-de-mo.md) · 0.6k
 
 ### VIZ-REFERENCE.md — Tham khảo vizz.fm: mẫu visualizer 3D và cách đưa vào DawViz **[ĐỀ XUẤT, chưa chốt]**
 
@@ -610,7 +610,12 @@ Nguồn: `docs/spikes/SPIKE-4-NOTATION.md` · [thứ tự đọc](docs/split/SPI
 - [3. Kiến trúc (sau spike)](docs/split/SPIKE-4-NOTATION/3-kien-truc-sau-spike.md) · 2.0k
 - [4. Các spike (câu hỏi và cách làm)](docs/split/SPIKE-4-NOTATION/4-cac-spike-cau-hoi-va-cach-lam.md) · 1.1k
 - [5. Khả năng tuỳ biến (đã làm)](docs/split/SPIKE-4-NOTATION/5-kha-nang-tuy-bien-da-lam.md) · 1.2k
-- [6. Kết quả](docs/split/SPIKE-4-NOTATION/6-ket-qua.md) · 5.0k
+- [6. Kết quả › S1: đạt](docs/split/SPIKE-4-NOTATION/s1-dat.md) · 1.3k
+- [6. Kết quả › S2: đạt tiêu chí (a); chất lượng đọc phụ thuộc cách thu nhạc](docs/split/SPIKE-4-NOTATION/s2-dat-tieu-chi-a-chat-luong-doc-phu-thuoc-cach.md) · 2.1k
+- [6. Kết quả › S3: đạt](docs/split/SPIKE-4-NOTATION/s3-dat.md) · 0.7k
+- [6. Kết quả › S6: chế độ Cuộn trên bài dài (T-163, 2026-12-06)](docs/split/SPIKE-4-NOTATION/s6-che-do-cuon-tren-bai-dai-t-163-2026-12-06.md) · 3.1k
+- [6. Kết quả › S4: đạt với phông có sẵn](docs/split/SPIKE-4-NOTATION/s4-dat-voi-phong-co-san.md) · 0.5k
+- [6. Kết quả › S5: đạt](docs/split/SPIKE-4-NOTATION/s5-dat.md) · 0.4k
 - [7. Quyết định](docs/split/SPIKE-4-NOTATION/7-quyet-dinh.md) · 0.2k
 - [8. Còn lại](docs/split/SPIKE-4-NOTATION/8-con-lai.md) · 1.3k
 

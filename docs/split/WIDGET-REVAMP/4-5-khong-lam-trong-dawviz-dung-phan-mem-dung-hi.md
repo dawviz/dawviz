@@ -5,7 +5,7 @@ section: "4.5 Không làm trong DawViz (dùng phần mềm dựng hình)"
 path: "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) > 4.5 Không làm trong DawViz (dùng phần mềm dựng hình)"
 chunk: 4-5-khong-lam-trong-dawviz-dung-phan-mem-dung-hi.md
 source_lines: 160-163
-source_sha1: 9e0a28e265
+source_sha1: 43d1a5d710
 ids: []
 ---
 ### 4.5 Không làm trong DawViz (dùng phần mềm dựng hình)

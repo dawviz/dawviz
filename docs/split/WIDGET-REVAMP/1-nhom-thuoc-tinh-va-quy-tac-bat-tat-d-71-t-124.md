@@ -5,7 +5,7 @@ section: "1. Nhóm thuộc tính và quy tắc bật/tắt (D-71, T-124)"
 path: "1. Nhóm thuộc tính và quy tắc bật/tắt (D-71, T-124)"
 chunk: 1-nhom-thuoc-tinh-va-quy-tac-bat-tat-d-71-t-124.md
 source_lines: 19-70
-source_sha1: 9e0a28e265
+source_sha1: 43d1a5d710
 ids: [D-71, D-72]
 ---
 ## 1. Nhóm thuộc tính và quy tắc bật/tắt (D-71, T-124)
