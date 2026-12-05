@@ -36,7 +36,8 @@ npm run docs:site      # dựng trang web tài liệu vào dist-docs/
 4. **Mọi chuỗi giao diện qua i18n**; lỗi/cảnh báo của thư viện dịch theo mã.
 5. **Không thêm phụ thuộc** vào `packages/*` (parser và i18n không phụ thuộc thư viện ngoài).
 6. **Đừng đưa dữ liệu riêng tư vào repo**: khoá, đường dẫn trên máy bạn, tệp dự án nhạc không được phép công khai. Tệp mẫu chỉ thêm vào `test/fixtures` khi bạn có quyền công khai, và ghi rõ nguồn trong PR.
-7. **Ngôn ngữ.** Mã, tên biến, mã lỗi bằng tiếng Anh. Hướng dẫn sử dụng và tệp cho người đóng góp (README, CONTRIBUTING) có cả tiếng Anh và tiếng Việt. Tài liệu sản phẩm và thiết kế (`docs/product`, `docs/design`, `PROGRESS.md`…) viết bằng tiếng Việt; issue và PR viết tiếng Anh cũng được.
+7. **Gộp qua merge queue.** PR đã duyệt và xanh thì vào hàng đợi (`gh pr merge <N> --auto`); hàng đợi chạy lại CI trên `main` mới nhất và tự gộp nếu vẫn xanh. Trước khi push, chạy `npm run docs:sync`, `npm run typecheck` và test của phần bạn sửa để CI không đỏ vì lỗi bắt được ngay trên máy.
+8. **Ngôn ngữ.** Mã, tên biến, mã lỗi bằng tiếng Anh. Hướng dẫn sử dụng và tệp cho người đóng góp (README, CONTRIBUTING) có cả tiếng Anh và tiếng Việt. Tài liệu sản phẩm và thiết kế (`docs/product`, `docs/design`, `PROGRESS.md`…) viết bằng tiếng Việt; issue và PR viết tiếng Anh cũng được.
 
 ## Giấy phép
 

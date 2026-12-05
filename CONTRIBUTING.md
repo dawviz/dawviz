@@ -36,7 +36,8 @@ npm run docs:site      # build the docs website into dist-docs/
 4. **Every UI string goes through i18n**; library errors and warnings are translated by their code.
 5. **No new dependencies** in `packages/*` (the parsers and i18n have no outside dependencies).
 6. **Keep private data out of the repo**: keys, paths on your own machine, music project files you may not publish. Add sample files to `test/fixtures` only when you have the right to make them public, and name the source in the PR.
-7. **Languages.** Code, identifiers and error codes are in English. The user guide and the contributor files (README, CONTRIBUTING) come in English and Vietnamese. Product and design docs (`docs/product`, `docs/design`, `PROGRESS.md`…) are written in Vietnamese; you may open issues and PRs in English.
+7. **Merging goes through the merge queue.** Once your PR is approved and green, it joins the queue (`gh pr merge <N> --auto`); the queue tests it on top of the latest `main` and merges it if CI stays green. Before you push, run `npm run docs:sync`, `npm run typecheck` and the tests for the part you changed, so CI does not fail on something you could catch locally.
+8. **Languages.** Code, identifiers and error codes are in English. The user guide and the contributor files (README, CONTRIBUTING) come in English and Vietnamese. Product and design docs (`docs/product`, `docs/design`, `PROGRESS.md`…) are written in Vietnamese; you may open issues and PRs in English.
 
 ## Licence
 

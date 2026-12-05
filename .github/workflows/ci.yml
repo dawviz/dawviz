@@ -1,8 +1,14 @@
-# Kiểm tra mỗi lần đẩy mã/PR: test, i18n, tài liệu (liên kết, mục lục), kiểu, build. [CHƯA CHẠY THỬ: viết tay, cần xác nhận trên GitHub]
+# Kiểm tra mỗi PR và mỗi lượt trong merge queue: test, i18n, tài liệu (liên kết, mục lục), kiểu, build.
+# Không chạy khi push vào main: merge queue đã kiểm đúng commit sẽ vào main (main chỉ chạy docs.yml để triển khai).
 name: CI
 on:
-  push: { branches: [main] }
   pull_request:
+  merge_group:
+  workflow_dispatch:
+# Push thêm commit vào PR thì huỷ lượt đang chạy của commit cũ; lượt trong merge queue không bị huỷ.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   check:
     runs-on: ubuntu-latest
