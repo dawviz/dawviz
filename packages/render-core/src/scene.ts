@@ -3,7 +3,7 @@
 // `textStyles` và chữ dạng TextRef theo REQ-GRAPHICS-18). Đọc được 0.3.x/0.4.x qua `migrateScene`.
 // Lớp/phần tử storyboard (T-22) sẽ là schemaVersion mới, có hàm di trú từ 0.4.0; vì vậy mọi trường ở đây giữ đúng tên trong SRS.
 import { BLEND_MODES, type BlendMode } from './blend.ts';
-import { MATTE_MODES, MAX_MATTES, resolveMattes, type WidgetMatte } from './matte.ts';
+import { MATTE_MODES, MAX_MATTES, MAX_MATTE_FEATHER, resolveMattes, type WidgetMatte } from './matte.ts';
 import {
   DEFAULT_CHORD, DEFAULT_EVENT_COUNTER, DEFAULT_LIVE_TRIGGER, DEFAULT_PROGRESS_BAR, DEFAULT_TEXT_BOX, DEFAULT_TIME_BAR, DEFAULT_TRACK_INFO, MAX_LINE_STYLES, TEMPLATE_KEYS, TEXT_FIELDS,
   type Align, type ChordProps, type EventCounterProps, type LineCfg, type LiveTriggerProps, type ProgressBarProps, type TextBoxProps, type TimeBarProps, type TrackInfoProps,
@@ -38,12 +38,12 @@ import { MAX_PARENT_DEPTH, resolveParents } from './parenting.ts';
 import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, KARAOKE_SOURCES, MAX_SCRAMBLE_CHARS, TEXT_PATHS, type TextAnimator } from './textAnimator.ts';
 import { EASING_NAMES } from './motion.ts';
 import { ASSET_REF, DEFAULT_IMAGE, IMAGE_FITS, type ImageProps } from './image.ts';
-import { DEFAULT_SHAPE, SHAPE_KINDS, SHAPE_REPEATS, STROKE_CAPS, STROKE_JOINS, type ShapePath, type ShapeProps } from './shape.ts';
+import { DEFAULT_SHAPE, MAX_CORNER, REPEATER_LIMITS, SHAPE_KINDS, SHAPE_REPEATS, STROKE_CAPS, STROKE_JOINS, type ShapePath, type ShapeProps } from './shape.ts';
 import { DEFAULT_FLASH, DEFAULT_REFLECT, EFFECT_LIMITS, EFFECT_NUMBER_KEYS, NEUTRAL_EFFECTS, isNeutralEffects, type WidgetEffects } from './effects.ts';
 import { CAMERA_LIMITS, DEFAULT_CAMERA, DEFAULT_CAMERA_DRIFT, DEFAULT_CAMERA_SHAKE, isNeutralCamera, type CameraPose, type CameraSpec } from './camera.ts';
 import { COMP_SEP, MAX_COMPS, MAX_COMP_DEPTH, MAX_COMP_ID, MAX_COMP_NAME, MAX_FLAT_WIDGETS, canPlaceComp, compOf, flatCount, type CompProps, type CompSpec } from './comp.ts';
 
-export const SCENE_SCHEMA_VERSION = '0.15.0';
+export const SCENE_SCHEMA_VERSION = '0.16.0';
 
 export const WIDGET_TYPES = ['TRACK_INFO', 'PIANO_ROLL', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'TIME_BAR', 'CHORD_DETECTION', 'AUDIO_SPECTRUM', 'VECTORSCOPE', 'PROGRESS_BAR', 'TEXT', 'PARTICLES', 'NOTATION', ...INSIGHT_TYPES, ...DASHBOARD_TYPES, 'IMAGE', 'SHAPE', 'COMP'] as const;
 export type WidgetType = typeof WIDGET_TYPES[number];
@@ -372,7 +372,9 @@ const parseVersion = (v: unknown): [number, number, number] | null => {
  *  0.11.x → 0.12.0: không đổi cấu trúc; thêm `canvas.camera` (camera 2D, T-34c). Preset cũ vẽ như cũ.
  *  0.12.x → 0.13.0: không đổi cấu trúc; thêm trường `effects` của lớp (hiệu ứng lớp, T-34a). Preset cũ vẽ như cũ.
  *  0.13.x → 0.14.0: không đổi cấu trúc; thêm thuộc tính `scrollSpeed` của Bản nhạc (cuộn đều). Preset cũ vẽ như cũ.
- *  0.14.x → 0.15.0: không đổi cấu trúc; thêm loại lớp `VECTORSCOPE` và `STEMS`, `effects.reflect`, hạt `AMBIENT`/`RING`/`BOKEH`/`STAR`, `twinkle`/`twinkleHz`/`fadeIn` (T-34/T-105/T-106/T-108). Preset cũ vẽ như cũ. */
+ *  0.14.x → 0.15.0: không đổi cấu trúc; thêm loại lớp `VECTORSCOPE` và `STEMS`, `effects.reflect`, hạt `AMBIENT`/`RING`/`BOKEH`/`STAR`, `twinkle`/`twinkleHz`/`fadeIn` (T-34/T-105/T-106/T-108). Preset cũ vẽ như cũ.
+ *  0.15.x → 0.16.0: không đổi cấu trúc; lớp Hình thêm `stroke.dashOffset`, `corner` (bo góc Đa giác/Sao/Đường kín), `repeat: 'REPEATER'` + `repeater`;
+ *  mặt nạ thêm `matte.feather` (D-81 phần A, T-162). Preset cũ vẽ như cũ. */
 export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   if (!isObj(raw)) throw new SceneError('preset không phải đối tượng JSON', '$');
   if (typeof raw.schemaVersion !== 'string') throw new SceneError('thiếu schemaVersion', '$.schemaVersion');
@@ -381,7 +383,7 @@ export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   const cur = parseVersion(SCENE_SCHEMA_VERSION)!;
   if (v[0] > cur[0] || (v[0] === cur[0] && v[1] > cur[1]))
     throw new SceneError(`preset phiên bản ${raw.schemaVersion} mới hơn ứng dụng (đọc được tới ${cur[0]}.${cur[1]}.x)`, '$.schemaVersion', 'ERR_SCHEMA_NEWER', { found: raw.schemaVersion, supported: SCENE_SCHEMA_VERSION });
-  if (v[0] !== 0 || v[1] < 3) throw new SceneError(`schemaVersion ${raw.schemaVersion} không đọc được (cần 0.3.x đến 0.15.x)`, '$.schemaVersion');
+  if (v[0] !== 0 || v[1] < 3) throw new SceneError(`schemaVersion ${raw.schemaVersion} không đọc được (cần 0.3.x đến 0.16.x)`, '$.schemaVersion');
   let out: Obj = structuredClone(raw);
   if (v[1] === 3) {
     if (Array.isArray(out.widgets)) for (const w of out.widgets) if (isObj(w) && isObj(w.layout) && w.layout.anchor === undefined) w.layout.anchor = { x: DEFAULT_ANCHOR.x, y: DEFAULT_ANCHOR.y };
@@ -397,6 +399,7 @@ export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   if (v[1] <= 12) out = { ...out, schemaVersion: '0.13.0' };
   if (v[1] <= 13) out = { ...out, schemaVersion: '0.14.0' };
   if (v[1] <= 14) out = { ...out, schemaVersion: '0.15.0' };
+  if (v[1] <= 15) out = { ...out, schemaVersion: '0.16.0' };
   return { raw: out, from: raw.schemaVersion };
 }
 
@@ -497,7 +500,10 @@ export function sanitizeScene(input: unknown, opts: { fonts?: readonly string[] 
     if (rw.effects !== undefined) { const fx = sanitizeEffects(S, rw.effects, `${p}.effects`); if (fx) base.effects = fx; }
     if (rw.matte !== undefined) {
       const M = isObj(rw.matte) ? rw.matte : null;
-      if (M && typeof M.layer === 'string' && M.layer && M.layer.length <= 64 && M.layer !== id) base.matte = { layer: M.layer, mode: oneOf(M.mode, MATTE_MODES, 'ALPHA', `${p}.matte.mode`) };
+      if (M && typeof M.layer === 'string' && M.layer && M.layer.length <= 64 && M.layer !== id) {
+        base.matte = { layer: M.layer, mode: oneOf(M.mode, MATTE_MODES, 'ALPHA', `${p}.matte.mode`) };
+        if (M.feather !== undefined) { const f = num(M.feather, 0, 0, MAX_MATTE_FEATHER, `${p}.matte.feather`); if (f > 0) base.matte.feather = f; } // 0.16.0: độ mềm viền
+      }
       else w('WARN_MATTE_INVALID', `${p}.matte`, rw.matte, 'mặt nạ không hợp lệ; bỏ');
     }
     if (rw.animate !== undefined) { const an = sanitizeAnimate(S, rw.animate, `${p}.animate`, rw.type as WidgetType); if (an) base.animate = an; }
@@ -956,7 +962,7 @@ const HUD_SANITIZERS = {
   },
   SHAPE(P: Obj, p: string, S: Sanitizer): ShapeProps {
     const d = DEFAULT_SHAPE, col = (v: unknown, dv: string, path: string) => S.str(v, dv, path, (x) => x === '' || HEX.test(x)), int = (v: unknown, dv: number, lo: number, hi: number, path: string) => Math.round(S.num(v, dv, lo, hi, path));
-    const F = isObj(P.fill) ? P.fill : {}, K = isObj(P.stroke) ? P.stroke : {}, T = isObj(P.trim) ? P.trim : {};
+    const F = isObj(P.fill) ? P.fill : {}, K = isObj(P.stroke) ? P.stroke : {}, T = isObj(P.trim) ? P.trim : {}, R = isObj(P.repeater) ? P.repeater : {}, RL = REPEATER_LIMITS, dr = d.repeater;
     let gradient: ShapeProps['fill']['gradient'] = null;
     if (F.gradient !== undefined && F.gradient !== null) {
       const g = F.gradient, stops = isObj(g) && Array.isArray(g.stops) ? g.stops.slice(0, 8).filter((x): x is Obj => isObj(x) && typeof x.at === 'number' && Number.isFinite(x.at) && typeof x.color === 'string' && HEX.test(x.color))
@@ -973,14 +979,20 @@ const HUD_SANITIZERS = {
     const dash = Array.isArray(K.dash) ? K.dash.slice(0, 8).filter((v): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1000) : [];
     return {
       kind: S.oneOf(P.kind, SHAPE_KINDS, d.kind, `${p}.kind`), radius: S.num(P.radius, d.radius, 0, 2000, `${p}.radius`), sides: int(P.sides, d.sides, 3, 24, `${p}.sides`),
-      innerRatio: S.num(P.innerRatio, d.innerRatio, 0.05, 0.95, `${p}.innerRatio`), paths,
+      innerRatio: S.num(P.innerRatio, d.innerRatio, 0.05, 0.95, `${p}.innerRatio`), corner: S.num(P.corner, d.corner, 0, MAX_CORNER, `${p}.corner`), paths,
       fill: { color: col(F.color, d.fill.color, `${p}.fill.color`), gradient },
       stroke: { width: S.num(K.width, d.stroke.width, 0, 200, `${p}.stroke.width`), color: col(K.color, d.stroke.color, `${p}.stroke.color`),
-        cap: S.oneOf(K.cap, STROKE_CAPS, d.stroke.cap, `${p}.stroke.cap`), join: S.oneOf(K.join, STROKE_JOINS, d.stroke.join, `${p}.stroke.join`), dash },
+        cap: S.oneOf(K.cap, STROKE_CAPS, d.stroke.cap, `${p}.stroke.cap`), join: S.oneOf(K.join, STROKE_JOINS, d.stroke.join, `${p}.stroke.join`), dash,
+        dashOffset: S.num(K.dashOffset, d.stroke.dashOffset, -100000, 100000, `${p}.stroke.dashOffset`) },
       trim: { start: S.num(T.start, d.trim.start, 0, 1, `${p}.trim.start`), end: S.num(T.end, d.trim.end, 0, 1, `${p}.trim.end`), offset: S.num(T.offset, d.trim.offset, -1, 1, `${p}.trim.offset`) },
       glow: S.num(P.glow, d.glow, 0, 1, `${p}.glow`), glowColor: col(P.glowColor, d.glowColor, `${p}.glowColor`), glowRadius: S.num(P.glowRadius, d.glowRadius, 0, 200, `${p}.glowRadius`),
       repeat: S.oneOf(P.repeat, SHAPE_REPEATS, d.repeat, `${p}.repeat`), cols: int(P.cols, d.cols, 1, 32, `${p}.cols`), rows: int(P.rows, d.rows, 1, 32, `${p}.rows`), count: int(P.count, d.count, 1, 64, `${p}.count`),
-      falloff: S.num(P.falloff, d.falloff, 0.5, 1, `${p}.falloff`), ...roughOf(P, p, S),
+      falloff: S.num(P.falloff, d.falloff, 0.5, 1, `${p}.falloff`),
+      repeater: { copies: int(R.copies, dr.copies, RL.copies[0], RL.copies[1], `${p}.repeater.copies`), size: S.num(R.size, dr.size, RL.size[0], RL.size[1], `${p}.repeater.size`),
+        offsetX: S.num(R.offsetX, dr.offsetX, RL.offset[0], RL.offset[1], `${p}.repeater.offsetX`), offsetY: S.num(R.offsetY, dr.offsetY, RL.offset[0], RL.offset[1], `${p}.repeater.offsetY`),
+        rotate: S.num(R.rotate, dr.rotate, RL.rotate[0], RL.rotate[1], `${p}.repeater.rotate`), scale: S.num(R.scale, dr.scale, RL.scale[0], RL.scale[1], `${p}.repeater.scale`),
+        opacityStart: S.num(R.opacityStart, dr.opacityStart, 0, 1, `${p}.repeater.opacityStart`), opacityEnd: S.num(R.opacityEnd, dr.opacityEnd, 0, 1, `${p}.repeater.opacityEnd`) }, // 0.16.0
+      ...roughOf(P, p, S),
     };
   },
   IMAGE(P: Obj, p: string, S: Sanitizer): ImageProps {

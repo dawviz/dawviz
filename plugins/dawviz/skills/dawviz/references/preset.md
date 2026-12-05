@@ -1,4 +1,4 @@
-# Writing a DawViz preset (scene JSON, schemaVersion 0.15.0)
+# Writing a DawViz preset (scene JSON, schemaVersion 0.16.0)
 
 The preset is the whole video design. The app reads it with a forgiving checker: wrong values fall back to defaults **with a warning**, unknown fields are dropped, and only broken structure is an error. Your goal is a preset with **no warnings**. The full JSON Schema is `presets/schema/scene.schema.json` in the repo; the examples in `../examples/` pass the repo's checker (`npm run preset:check -- --community file.json`; add `--preview out.png` (or `out.gif`, 2.4 s) to also draw a preview with the real Render Core, needs Playwright Chromium; `--known <dir>` warns about assets whose SHA-256 matches existing ones).
 
@@ -6,7 +6,7 @@ The preset is the whole video design. The app reads it with a forgiving checker:
 
 ```json
 {
-  "schemaVersion": "0.15.0",
+  "schemaVersion": "0.16.0",
   "presetName": "My video",
   "author": "",
   "canvas": { "aspectRatio": "9:16", "designWidth": 1080, "designHeight": 1920, "backgroundColor": "#0c0e16", "backgroundImageData": null,
@@ -138,7 +138,7 @@ A precomp is a list of layers stored once in `comps` and placed on the timeline 
 
 ## Checklist before handing over
 
-1. `schemaVersion` is `"0.15.0"`, `canvas` matches the shape the user wants.
+1. `schemaVersion` is `"0.16.0"`, `canvas` matches the shape the user wants.
 2. Every `id` is unique in its list and has no `/`; every `parent` and every COMP `properties.comp` exists.
 3. Every layer box is inside the canvas (unless it slides in on purpose); nothing important overlaps.
 4. Text has a size and a colour that reads on the background; placeholders are from the list above.

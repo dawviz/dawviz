@@ -5,8 +5,14 @@ import type { WidgetSpec } from './scene.ts';
 
 export const MATTE_MODES = ['ALPHA', 'ALPHA_INV', 'LUMA', 'LUMA_INV'] as const;
 export type MatteMode = typeof MATTE_MODES[number];
-/** `layer` = id lớp làm mặt nạ (cùng cấp). ALPHA: hiện chỗ mặt nạ có hình; LUMA: theo độ sáng của mặt nạ; `_INV`: ngược lại. */
-export interface WidgetMatte { layer: string; mode: MatteMode }
+/**
+ * `layer` = id lớp làm mặt nạ (cùng cấp). ALPHA: hiện chỗ mặt nạ có hình; LUMA: theo độ sáng của mặt nạ; `_INV`: ngược lại.
+ * `feather` (0.16.0): độ mềm viền, pt của khung thiết kế (làm mờ mặt nạ bằng `ctx.filter = blur()` khi áp; trình duyệt không có `ctx.filter`
+ * như Safari thì viền cứng). Vắng hoặc 0 = viền cứng. Animate được qua `animate['matte.feather']`.
+ */
+export interface WidgetMatte { layer: string; mode: MatteMode; feather?: number }
+/** Độ mềm viền tối đa (pt). */
+export const MAX_MATTE_FEATHER = 200;
 /** Số lớp có mặt nạ được vẽ mỗi khung (theo thứ tự vẽ); lớp thứ 9 trở đi vẽ như không có mặt nạ. */
 export const MAX_MATTES = 8;
 
