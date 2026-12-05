@@ -1403,3 +1403,29 @@ describe('Cỡ khung kiểu After Effects', () => {
     fireEvent.click(screen.getByTestId('frame-swap')); expect(c).toEqual([[1080, 1920]]);
   });
 });
+
+describe('Lớp Hình D-81 phần A (T-162, 0.16.0)', () => {
+  const setup = async (props: Record<string, unknown>) => {
+    const { WidgetSettings } = await import('../src/components/WidgetSettings.tsx');
+    const { createWidget, defaultScene } = await import('@dawviz/render-core');
+    const w = createWidget(defaultScene('16:9'), 'SHAPE');
+    w.properties = { ...(w.properties as Record<string, unknown>), ...props } as typeof w.properties;
+    const patches: Record<string, unknown>[] = [];
+    wrap(<WidgetSettings widget={w} advanced onProps={(p) => patches.push(p)} />);
+    return patches;
+  };
+  it('Repeater hiện nhóm ô riêng có ô nhập; chế độ khác thì ẩn; Đa giác có ô bo góc, nét đứt có ô dời', async () => {
+    const patches = await setup({ kind: 'POLYGON', repeat: 'REPEATER', stroke: { width: 2, color: '#ffffff', cap: 'round', join: 'round', dash: [6, 4], dashOffset: 0 } });
+    const rot = screen.getByLabelText(/^(Rotation per copy|Xoay mỗi bản)$/) as HTMLElement;
+    typeIn(rot, '30');
+    expect(patches.at(-1)).toMatchObject({ repeater: { rotate: 30, copies: 6 } });
+    expect(screen.getByLabelText(/^(Corner radius|Bo góc)$/)).toBeInTheDocument();
+    expect(screen.getByLabelText(/^(Dash offset|Dời nét đứt)$/)).toBeInTheDocument();
+  });
+  it('chế độ lặp khác: không có ô Repeater; chữ nhật chỉ có ô bo góc cũ; nét liền không có ô dời nét đứt', async () => {
+    await setup({ kind: 'RECT', repeat: 'GRID' });
+    expect(screen.queryByLabelText(/^(Rotation per copy|Xoay mỗi bản)$/)).toBeNull();
+    expect(screen.queryByLabelText(/^(Dash offset|Dời nét đứt)$/)).toBeNull();
+    expect(screen.getAllByLabelText(/^(Corner radius|Bo góc)$/)).toHaveLength(1); // chữ nhật: ô radius cũ
+  });
+});

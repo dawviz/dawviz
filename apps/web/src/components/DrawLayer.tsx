@@ -22,7 +22,7 @@ export const DEFAULT_DRAW_OPTS: DrawOpts = { stroke: '#ffffff', fill: '#ffffff00
 
 /** Thuộc tính lớp Hình mới theo lựa chọn của thanh công cụ. */
 export const lookOf = (o: DrawOpts): Pick<ShapeProps, 'fill' | 'stroke' | 'glow' | 'glowRadius'> => ({
-  fill: { color: o.fill, gradient: null }, stroke: { width: Math.max(0, o.width), color: o.stroke, cap: 'round', join: 'round', dash: [] }, glow: 0, glowRadius: 24,
+  fill: { color: o.fill, gradient: null }, stroke: { width: Math.max(0, o.width), color: o.stroke, cap: 'round', join: 'round', dash: [], dashOffset: 0 }, glow: 0, glowRadius: 24,
 });
 
 const ICON: Record<DrawTool, typeof PenTool> = { select: CursorTool, pen: PenTool, brush: BrushTool, rect: RectTool, ellipse: EllipseTool };

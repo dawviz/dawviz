@@ -273,7 +273,7 @@ export const widgetResetProps = (scene: SceneDocument, w: WidgetSpec): Record<st
   return props;
 };
 /** Khoá hoạt hình thuộc về bố cục/độ đục/hiệu ứng lớp: "Đặt lại cả widget" giữ lại; mọi khoá khác là hoạt hình của thuộc tính riêng của loại widget. */
-const keepsOnReset = (k: string) => k.startsWith('layout.') || k.startsWith('effects.') || k === 'opacity' || k === 'scale';
+const keepsOnReset = (k: string) => k.startsWith('layout.') || k.startsWith('effects.') || k.startsWith('matte.') || k === 'opacity' || k === 'scale';
 /** Widget đã ở mặc định của loại (thuộc tính bằng mặc định và không còn hoạt hình thuộc tính): nút "Đặt lại cả widget" tắt. */
 export const widgetAtDefaults = (scene: SceneDocument, w: WidgetSpec): boolean =>
   same(w.properties, widgetResetProps(scene, w)) && !Object.keys(w.animate ?? {}).some((k) => !keepsOnReset(k));
