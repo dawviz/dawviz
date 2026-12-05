@@ -305,7 +305,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [5b. Lưới nốt: gộp Mật độ nốt, Tổng quan bản phối, Lưới chấm (D-77, T-139)](WIDGET-REVAMP/5b-luoi-not-gop-mat-do-not-tong-quan-ban-phoi-lu.md) · 3044 ký tự
 - [6. Cụm việc nhỏ của đợt này (T-127…T-133)](WIDGET-REVAMP/6-cum-viec-nho-cua-dot-nay-t-127-t-133.md) · 2523 ký tự
 - [7. Thứ tự làm và cách chia PR](WIDGET-REVAMP/7-thu-tu-lam-va-cach-chia-pr.md) · 768 ký tự
-- [8. Vấn đề mở](WIDGET-REVAMP/8-van-de-mo.md) · 388 ký tự
+- [8. Vấn đề mở](WIDGET-REVAMP/8-van-de-mo.md) · 636 ký tự
 
 ## VIZ-REFERENCE.md — Tham khảo vizz.fm: mẫu visualizer 3D và cách đưa vào DawViz **[ĐỀ XUẤT, chưa chốt]**
 
@@ -471,7 +471,12 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [3. Kiến trúc (sau spike)](SPIKE-4-NOTATION/3-kien-truc-sau-spike.md) · 1965 ký tự
 - [4. Các spike (câu hỏi và cách làm)](SPIKE-4-NOTATION/4-cac-spike-cau-hoi-va-cach-lam.md) · 1053 ký tự
 - [5. Khả năng tuỳ biến (đã làm)](SPIKE-4-NOTATION/5-kha-nang-tuy-bien-da-lam.md) · 1182 ký tự
-- [6. Kết quả](SPIKE-4-NOTATION/6-ket-qua.md) · 4969 ký tự
+- [S1: đạt](SPIKE-4-NOTATION/s1-dat.md) · 1300 ký tự
+- [S2: đạt tiêu chí (a); chất lượng đọc phụ thuộc cách thu nhạc](SPIKE-4-NOTATION/s2-dat-tieu-chi-a-chat-luong-doc-phu-thuoc-cach.md) · 2057 ký tự
+- [S3: đạt](SPIKE-4-NOTATION/s3-dat.md) · 731 ký tự
+- [S6: chế độ Cuộn trên bài dài (T-163, 2026-12-06)](SPIKE-4-NOTATION/s6-che-do-cuon-tren-bai-dai-t-163-2026-12-06.md) · 3110 ký tự
+- [S4: đạt với phông có sẵn](SPIKE-4-NOTATION/s4-dat-voi-phong-co-san.md) · 457 ký tự
+- [S5: đạt](SPIKE-4-NOTATION/s5-dat.md) · 405 ký tự
 - [7. Quyết định](SPIKE-4-NOTATION/7-quyet-dinh.md) · 224 ký tự
 - [8. Còn lại](SPIKE-4-NOTATION/8-con-lai.md) · 1323 ký tự
 

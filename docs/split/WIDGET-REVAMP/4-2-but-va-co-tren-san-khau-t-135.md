@@ -5,7 +5,7 @@ section: "4.2 Bút và Cọ trên sân khấu (T-135)"
 path: "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) > 4.2 Bút và Cọ trên sân khấu (T-135)"
 chunk: 4-2-but-va-co-tren-san-khau-t-135.md
 source_lines: 117-127
-source_sha1: 810575b174
+source_sha1: 38563596f5
 ids: []
 ---
 ### 4.2 Bút và Cọ trên sân khấu (T-135)

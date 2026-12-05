@@ -628,6 +628,7 @@ dawviz/
 │  ├─ notation/
 │  │  ├─ lib/
 │  │  │  └─ loadAst.mjs
+│  │  ├─ bench-scroll.mjs
 │  │  ├─ build-file.mjs
 │  │  ├─ e2e.mjs
 │  │  ├─ grid-stats.mjs
@@ -1755,6 +1756,7 @@ function erasePicked(p: Pick<NotationProps, 'erase' | 'eraseAmount' | 'eraseSeed
 function barsAfter(g: BarGrid, t: number, n: number): number   // Giây sau `n` ô nhịp kể từ `t` (có phần lẻ), theo lưới ô nhịp của bài.
 function eraseAt(p: Pick<NotationProps, 'eraseAfterBars' | 'eraseMs'>, off: number, t: number, after?: (t: number, bars: number) => number): number   // Mức đã xoá của một chủ kết thúc lúc `off` (0 = còn nguyên, 1 = đã xoá hết). `after` đổi (giây, số ô) → giây; …
 function itemSpanX(it: NotationItem, glyphs: readonly PathData[]): readonly [number, number]   // Hộp bao theo chiều ngang của một phần tử (đơn vị trang), có lề nhỏ cho bề dày nét. Đệm theo phần tử.
+function visibleItemIndexes(items: NotationItem[], glyphs: readonly PathData[], vis0: number, vis1: number): number[]   // Chế độ Cuộn: chỉ số của các phần tử cắt khoảng [vis0, vis1] theo x, theo đúng thứ tự trong `items` (thứ tự vẽ…
 function notationFit(lay: NotationLayout, W: number, H: number, pageH: number, align: NotationProps['align'])   // Phép đặt trang vào khung widget: tỉ lệ theo bề rộng và chiều cao thật của bản dựng (kể cả nốt có dòng kẻ phụ …
 const STAFF_WINDOW   // Cửa sổ dọc (đơn vị trang của engraver: khuông trên có dòng kẻ ở y 70–110, khuông dưới ở 170–210) cho `staffVi…
 const STAFF_SPLIT_Y   // Ranh giới dọc giữa khuông trên và khuông dưới (đơn vị trang của engraver).
@@ -5263,6 +5265,7 @@ type SpectrumOut
 - `scripts/gen-font-metrics.mjs` — Sinh bảng độ rộng ký tự (FONT_METRICS) từ CHÍNH các tệp phông đã đóng gói trong apps/web/public/fonts
 - `scripts/gen-notation-fonts.mjs` — Sinh apps/web/src/lib/notation/notationFonts.generated.ts (D-63): số đo + đường viền của TẬP CON glyph mà engraver Bản nhạc dùng,
 - `scripts/gen-third-party.mjs` — Gom giấy phép của mọi gói chạy trong ứng dụng web (dependencies của apps/web, đệ quy; bỏ @dawviz/* và @types/*)
+- `scripts/notation/bench-scroll.mjs` — Đo chế độ Cuộn (SCROLL) so với PAGES của widget Bản nhạc (T-163): thời gian dựng, cỡ layout, bộ nhớ, thời gian primitive mỗi khung.
 - `scripts/notation/build-file.mjs` — Thử buildNotation của ứng dụng trên tệp thật (Node).
 - `scripts/notation/e2e.mjs` — Kiểm thử tự động trong ứng dụng thật (Vite dev + Chromium): mở dự án, thêm widget Bản nhạc, phát, chụp khung, xuất video ngắn.
 - `scripts/notation/grid-stats.mjs` — S2 bước 0: nốt trong tệp thật đã nằm trên lưới nào (đơn vị 960 PPQ).
@@ -5459,4 +5462,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2526 ký hiệu công khai -->
+<!-- 11 thư mục src, 2527 ký hiệu công khai -->
