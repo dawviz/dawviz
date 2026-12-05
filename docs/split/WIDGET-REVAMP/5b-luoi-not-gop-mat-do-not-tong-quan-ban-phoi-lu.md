@@ -5,7 +5,7 @@ section: "5b. Lưới nốt: gộp Mật độ nốt, Tổng quan bản phối, 
 path: "5b. Lưới nốt: gộp Mật độ nốt, Tổng quan bản phối, Lưới chấm (D-77, T-139)"
 chunk: 5b-luoi-not-gop-mat-do-not-tong-quan-ban-phoi-lu.md
 source_lines: 175-199
-source_sha1: 810575b174
+source_sha1: 38563596f5
 ids: [D-77]
 ---
 ## 5b. Lưới nốt: gộp Mật độ nốt, Tổng quan bản phối, Lưới chấm (D-77, T-139)

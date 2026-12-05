@@ -71,6 +71,7 @@ Các thiết lập ở phần đầu danh sách (kiểu chữ nhạc, số ô, c
 - **Nhịp rối, nhiều liên ba và dấu nối lạ**: bài được chơi lệch nhịp một chút. Ở Nâng cao, chọn **Nốt ngắn nhất** là móc đơn hoặc móc kép, tắt **Cho phép liên ba**, tăng **Ưu tiên nhịp đơn giản**.
 - **"Không chắc giọng của bài"** hoặc hoá biểu trông sai: chọn **Giọng** → **Tự đặt** rồi chọn hoá biểu.
 - Nốt rất cao hoặc rất thấp hiện nhiều dòng kẻ phụ; bản này chưa có ký hiệu 8va.
+- Bài dài ở chế độ **Cuộn**: đã thử tới khoảng 10 phút, 11.000 nốt (hai tay dày); bản nhạc dựng mất chừng nửa giây và cuộn mượt như bài ngắn. Bài dài hơn chưa thử. Đổi tuỳ chọn dựng lại cả bài nên chờ một chút.
 
 ## Xuất video
 

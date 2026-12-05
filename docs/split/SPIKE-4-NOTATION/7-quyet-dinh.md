@@ -4,8 +4,8 @@ doc_title: "Spike 4: bản nhạc (notation) bằng VexFlow, phát sáng từng 
 section: "7. Quyết định"
 path: "7. Quyết định"
 chunk: 7-quyet-dinh.md
-source_lines: 127-130
-source_sha1: f0397549b7
+source_lines: 149-152
+source_sha1: 16eb332df7
 ids: [D-63]
 ---
 ## 7. Quyết định
