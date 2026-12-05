@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SCENE_SCHEMA_VERSION, keyTimeSec, sanitizeScene, type KeyAnimation, type WidgetSpec } from '@dawviz/render-core';
-import { animLines, byLayer, copyLayerKeys, hasAnim, keysInRect, layerClipboard, layerKeyRef, liveRefs, moveKeysKeep, parseLayerKeyRef, pasteLayerKeys, removeLayerKeys, retime, shiftLayerKeys, summaryTimes } from './layerKeys.ts';
+import { animLines, byLayer, copyLayerKeys, hasAnim, keysInRect, layerClipboard, layerKeyRef, liveRefs, parseLayerKeyRef, pasteLayerKeys, removeLayerKeys, shiftLayerKeys, summaryTimes } from './layerKeys.ts';
 import { keyClipboard } from './timeline.ts';
 
 const tm = [{ tick: 0, bpm: 120, timeSeconds: 0, timeSigNumerator: 4, timeSigDenominator: 4 }] as never;
@@ -32,26 +32,6 @@ test('animLines: chỉ dòng đang animate; Vị trí gộp x+y; binding và bi�
 test('summaryTimes: mọi thời điểm có keyframe, gộp trùng, đã sắp', () => {
   const w = text('a', { animate: { 'layout.x': op(3, 1), opacity: op(1, 2), 'layout.y': { keys: [{ at: { beat: 2 }, value: 0 }] } } });
   assert.deepEqual(summaryTimes(w, tm), [1, 2, 3]);
-});
-
-test('retime: giữ loại mốc (giây, beat, tick, ô nhịp.phách) và đúng thời điểm mới', () => {
-  const ctx = { tempoMap: tm };
-  assert.deepEqual(retime({ sec: 1 }, 2.25, tm), { sec: 2.25 });
-  assert.deepEqual(retime({ beat: 1 }, 1.5, tm), { beat: 3 });
-  assert.deepEqual(retime({ tick: 0 }, 0.5, tm), { tick: 960 });
-  const bb = retime({ bar: 1, beat: 1 }, 2.5, tm) as { bar: number; beat: number };
-  assert.deepEqual(bb, { bar: 2, beat: 2 }, '120 BPM 4/4: 2,5 s = ô 2 phách 2');
-  for (const at of [{ beat: 0 }, { tick: 5 }, { bar: 1, beat: 1 }]) {
-    for (const s of [0, 0.37, 1.9, 7.125]) assert.ok(Math.abs(keyTimeSec(retime(at, s, tm), ctx) - s) < 1e-3, `${JSON.stringify(at)} @ ${s}`);
-  }
-});
-
-test('moveKeysKeep: dời giữ mốc nhạc, sắp lại theo thời gian thật, trả chỉ số mới', () => {
-  const a: KeyAnimation = { keys: [{ at: { sec: 0 }, value: 0 }, { at: { beat: 2 }, value: 1 }, { at: { sec: 2 }, value: 2 }] };
-  const r = moveKeysKeep(a, [1], 1.5, 10, tm); // beat 2 = 1 s → 2,5 s = beat 5
-  assert.deepEqual(r.anim.keys.map((k) => k.at), [{ sec: 0 }, { sec: 2 }, { beat: 5 }]);
-  assert.deepEqual(r.idx, [2]);
-  assert.deepEqual(moveKeysKeep(a, [0], -5, 10, tm).anim.keys[0].at, { sec: 0 }, 'kẹp ở 0');
 });
 
 test('shiftLayerKeys: dời keyframe của nhiều lớp cùng lúc, kẹp chung, vùng chọn theo chỉ số mới', () => {

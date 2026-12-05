@@ -1,8 +1,9 @@
 // Keyframe của NHIỀU lớp trên timeline lớp (tầng 1, T-23, D-64 bản 1.1; DESIGN.md "Timeline lớp"): dòng thuộc tính đang animate của mỗi lớp,
 // keyframe tóm tắt khi gập, chọn bằng khung xuyên lớp, dời/xoá/sao chép/dán keyframe của nhiều lớp trong một bước hoàn tác. Keyframe mốc nhạc
 // (beat, tick, ô nhịp.phách) giữ loại mốc khi dời. Không DOM; test ở layerKeys.test.ts.
-import { buildBarGrid, isBinding, isExpr, isKeyAnim, keyTimeSec, type BarGrid, type InterpMode, type Key, type KeyAnimation, type KeyTime, type TempoPoint, type WidgetSpec } from '@dawviz/render-core';
-import { SAME_TIME, clampShift, copyKeys, groupRefs, keyClipboard, keyRef, keySecs, parseKeyRef, pasteIntoWidget, type KeyClip } from './timeline.ts';
+import { buildBarGrid, isBinding, isExpr, isKeyAnim, type BarGrid, type InterpMode, type KeyAnimation, type TempoPoint, type WidgetSpec } from '@dawviz/render-core';
+import { SAME_TIME, clampShift, copyKeys, groupRefs, keyClipboard, keyRef, keySecs, moveKeys, parseKeyRef, pasteIntoWidget, type KeyClip } from './timeline.ts';
+const r3 = (x: number) => Math.round(x * 1000) / 1000;
 import { rowKeys, timelineRows, type RowDef, type VKey } from './timelineRows.ts';
 
 /** Keyframe xuyên lớp: `<id lớp>\t<đường dẫn>#<chỉ số>` (id lớp không chứa ký tự tab). */
@@ -60,54 +61,6 @@ export function summaryTimes(w: Pick<WidgetSpec, 'animate'>, tempoMap: readonly 
   return out;
 }
 
-// ───────────── giữ loại mốc khi dời ─────────────
-const PPQ = 960;
-const r3 = (x: number) => Math.round(x * 1000) / 1000;
-const r6 = (x: number) => Math.round(x * 1e6) / 1e6;
-/** Giây → tick theo tempo map (như secToTick của parser-core). */
-function secToTick(map: readonly TempoPoint[], sec: number): number {
-  if (!map.length) return sec * 2 * PPQ; // không có tempo: 120 BPM
-  let lo = 0, hi = map.length - 1;
-  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (map[mid].timeSeconds <= sec) lo = mid; else hi = mid - 1; }
-  const p = map[lo];
-  return p.tick + ((sec - p.timeSeconds) * p.bpm / 60) * PPQ;
-}
-/** Tick → ô nhịp.phách (đếm từ 1; phách có phần lẻ) theo lưới ô nhịp: ngược của barBeatToTick. */
-function tickToBarBeat(g: BarGrid, tick: number): { bar: number; beat: number } {
-  let sg = g.sigs[0];
-  for (const s of g.sigs) if (s.tick <= tick + 1e-6) sg = s; else break;
-  if (!sg) return { bar: 1, beat: 1 + tick / g.ppq };
-  const perBeat = g.ppq * 4 / sg.den, beats = Math.max(0, (tick - sg.tick) / perBeat);
-  const k = Math.floor(beats / sg.num + 1e-9);
-  return { bar: sg.barStart + k + 1, beat: r6(1 + beats - k * sg.num) };
-}
-/** Mốc mới tại `sec` cùng loại với `at`: giây giữ giây, beat giữ beat, tick giữ tick, ô nhịp.phách giữ ô nhịp.phách. */
-export function retime(at: KeyTime, sec: number, tempoMap: readonly TempoPoint[], grid?: BarGrid): KeyTime {
-  if ('sec' in at) return { sec: r3(sec) };
-  const tick = secToTick(tempoMap, sec);
-  if ('tick' in at) return { tick: Math.max(0, Math.round(tick)) };
-  if ('beat' in at && !('bar' in at)) return { beat: Math.max(0, r6(tick / PPQ)) };
-  return tickToBarBeat(grid ?? buildBarGrid(tempoMap as TempoPoint[]), Math.max(0, tick));
-}
-/** Sắp keyframe theo thời điểm thật (mốc nhạc đổi qua tempo map), ổn định. */
-function sortByTime(keys: readonly Key[], tempoMap: readonly TempoPoint[], grid: BarGrid): Key[] {
-  const ctx = { tempoMap, grid };
-  return keys.map((k, i) => ({ k, i, t: keyTimeSec(k.at, ctx) })).sort((a, b) => (Number.isFinite(a.t) ? a.t : 1e9) - (Number.isFinite(b.t) ? b.t : 1e9) || a.i - b.i).map((x) => x.k);
-}
-/**
- * Dời keyframe `idx` của một hoạt hình thêm `dt` giây (kẹp trong [0, duration]), GIỮ loại mốc (khác moveKeys của tầng 2 vốn đổi mốc nhạc thành giây).
- * Trả hoạt hình đã sắp lại và chỉ số mới của đúng những keyframe đó.
- */
-export function moveKeysKeep(a: KeyAnimation, idx: readonly number[], dt: number, duration: number, tempoMap: readonly TempoPoint[], grid: BarGrid = buildBarGrid(tempoMap as TempoPoint[])): { anim: KeyAnimation; idx: number[] } {
-  const secs = keySecs(a, tempoMap), pick = new Set(idx);
-  const tagged = a.keys.map((k, i) => ({ k: pick.has(i) && Number.isFinite(secs[i]) ? { ...k, at: retime(k.at, Math.min(Math.max(0, duration), Math.max(0, secs[i] + dt)), tempoMap, grid) } : k, i }));
-  const sorted = sortByTime(tagged.map((x) => x.k), tempoMap, grid);
-  const where = new Map(tagged.map((x) => [x.k, x.i]));
-  const next: number[] = [];
-  sorted.forEach((k, j) => { if (pick.has(where.get(k)!)) next.push(j); });
-  return { anim: { ...a, keys: sorted }, idx: next };
-}
-
 /** Thay đổi hoạt hình theo lớp (một lệnh editWidgetAnimation cho mọi lớp: một bước hoàn tác). */
 export type LayerEdits = Record<string, Record<string, KeyAnimation | null>>;
 const keyAnimOf = (w: WidgetSpec | undefined, p: string): KeyAnimation | null => { const a = w?.animate?.[p]; return a && isKeyAnim(a) ? a : null; };
@@ -139,7 +92,7 @@ export function shiftLayerKeys(widgets: readonly WidgetSpec[], refs: readonly st
     const w = byId.get(id); if (!w) continue;
     for (const [p, idx] of groupRefs(rs)) {
       const a = keyAnimOf(w, p); if (!a) continue;
-      const m = moveKeysKeep(a, idx, d, duration, tempoMap, grid);
+      const m = moveKeys(a, idx, d, duration, tempoMap, grid);
       (edits[id] ??= {})[p] = m.anim;
       next.push(...m.idx.map((j) => layerKeyRef(id, keyRef(p, j))));
     }

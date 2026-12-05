@@ -5,9 +5,9 @@ import { compileTrack, keyTimeSec, sampleTrack, type AnimKind, type CompiledTrac
 import { bakeKeys, bakeTimes, DEFAULT_BAKE, type BakeResult, type BakeSample } from './exprAssist.ts';
 import { keyVelocity, segments, setVelocity, MIN_INFLUENCE, type KeyVelocity } from './graphEditor.ts';
 import { keySecs } from './timeline.ts';
+import { retime } from './keyTime.ts';
 
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
-const r4 = (x: number) => Math.round(x * 10000) / 10000;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
 // ───────────── chuẩn hoá khung nhìn ─────────────
@@ -108,26 +108,6 @@ export function interpOfKeys(a: KeyAnimation, idx: readonly number[]): InterpMod
 }
 
 // ───────────── co giãn thời gian vùng chọn ─────────────
-/** Nghịch đảo một hàm tăng `f` trên [lo, ∞): tìm x với f(x) ≈ y (mở rộng cận trên rồi chia đôi; tất định). */
-function invert(f: (x: number) => number, y: number, lo: number, hi: number): number {
-  if (!(f(lo) < y)) return lo;
-  for (let g = 0; g < 60 && f(hi) < y; g++) hi = lo + (hi - lo) * 2;
-  for (let g = 0; g < 80; g++) { const m = (lo + hi) / 2; if (f(m) < y) lo = m; else hi = m; }
-  return (lo + hi) / 2;
-}
-/** Mốc mới ở giây `sec`, cùng loại với mốc cũ `at` (giây, phách, tick, ô nhịp.phách): keyframe gắn nhạc vẫn gắn nhạc sau khi co giãn. */
-export function retime(at: KeyTime, sec: number, tempoMap: readonly TempoPoint[]): KeyTime {
-  const ctx = { tempoMap }, s = Math.max(0, sec);
-  if ('sec' in at) return { sec: r3(s) };
-  if ('tick' in at) return { tick: Math.round(invert((x) => keyTimeSec({ tick: x }, ctx), s, 0, 960)) };
-  if ('beat' in at && !('bar' in at)) return { beat: r4(invert((x) => keyTimeSec({ beat: x }, ctx), s, 0, 1)) };
-  // ô nhịp.phách: tìm ô nhịp (số nguyên, từ 1) bắt đầu không muộn hơn s, rồi phách trong ô đó
-  let lo = 1, hi = 2;
-  while (keyTimeSec({ bar: hi, beat: 1 }, ctx) <= s && hi < 1e6) { lo = hi; hi *= 2; }
-  while (hi - lo > 1) { const m = Math.floor((lo + hi) / 2); if (keyTimeSec({ bar: m, beat: 1 }, ctx) <= s) lo = m; else hi = m; }
-  const beat = invert((x) => keyTimeSec({ bar: lo, beat: x }, ctx), s, 1, 2);
-  return { bar: lo, beat: r4(beat) };
-}
 /** Hệ số co giãn khi kéo mép `from` tới `to` quanh mốc `anchor`; kẹp để khoảng không ngắn hơn `minSpan` và không lật chiều. */
 export function scaleFactor(anchor: number, from: number, to: number, minSpan = 1 / 30): number {
   const d0 = from - anchor; if (Math.abs(d0) < 1e-9) return 1;
