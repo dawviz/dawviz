@@ -23,12 +23,13 @@ import { measureText } from './text.ts';
 import { DEFAULT_TEXT_STYLES, TEXT_DEFAULT_FONT, TEXT_METRICS, type PlacedRun, type RichText, type TextGradient } from './typography.ts';
 import { normalizeAngle } from './snap.ts';
 import { visibilityAlpha } from './visibility.ts';
-import { flattenScene, rootIdOf } from './comp.ts';
+import { COMP_SEP, flattenScene, rootIdOf } from './comp.ts';
+import { MAX_EXTRA_RENDERS, cloneInstances, type CloneInstance } from './clone.ts';
 import { animatedValue, resolveAnimated, type BindCtx } from './animation.ts';
 import { makeLayerLookup } from './exprLayers.ts';
 import type { KeyValue } from './keyframes.ts';
 import { FRAME_BUDGET } from '@dawviz/expr';
-import { deltaMatrix, mul, resolveParents, widgetMatrix, type Mat } from './parenting.ts';
+import { apply, deltaMatrix, mul, resolveParents, widgetMatrix, type Mat } from './parenting.ts';
 import { cameraAt, cameraMatrix } from './camera.ts';
 import { cssFilter, effectsAt, hasFilter, type EffectReflect, type EffectValues } from './effects.ts';
 import { activeRange, hasMotion, NEUTRAL_WFX, widgetFxAt, type WidgetFx, type WidgetReveal } from './widgetMotion.ts';
@@ -476,71 +477,126 @@ export function layoutFrame(scene0: SceneDocument, derived0: Derived, ast: Unifi
   // Ngân sách bước của mọi biểu thức trong khung (T-30, EXPRESSIONS §3.4): hết thì phần tử còn lại dùng giá trị tĩnh và báo qua derived.onExprIssue.
   // Đếm bước (không đo giờ) nên Preview và Export cắt đúng cùng chỗ: tất định.
   const budget = { left: FRAME_BUDGET };
-  // Biến đổi riêng của từng widget trong khung này (hoạt hình + motion), tính một lần: dùng cho chính nó và cho các widget con (parenting).
+  // Biến đổi riêng của từng widget (hoạt hình + motion) và phần thay đổi của chuỗi cha, tính một lần cho mỗi thời điểm dựng: khung chính dựng ở t;
+  // mỗi bản sao/vệt (0.17.0) dựng ở thời điểm lệch của nó với bộ đệm riêng (hoạt hình, binding, biểu thức, motion và cha đều theo thời điểm lệch).
   type Own = { we: WidgetSpec; opacity: number; sc: number; fx?: WidgetFx };
-  const owns = new Map<string, Own>(), byId = new Map(scene.widgets.map((w) => [w.id, w]));
-  // `layer.*` trong biểu thức (T-29): đọc hoạt hình đã tính của widget khác qua chính ownOf (đệm theo khung), có chống vòng phụ thuộc.
-  const layer = makeLayerLookup(scene.widgets, (w) => { const o = ownOf(w); return { widget: o.we, opacity: o.opacity, scale: o.sc }; });
-  const ownOf = (w: WidgetSpec): Own => {
-    let o = owns.get(w.id); if (o) return o;
-    let we = w, opacity = 1, sc = 1; // `scale` animate được (%, quanh điểm neo): gộp vào phép co giãn của chuyển động cấp widget
-    if (w.animate) { const r = resolveAnimated(w, { ast, derived, tracks: tracksFor(w, derived.index, t), t, budget, onExprIssue: derived.onExprIssue, layer }, scene.canvas); we = r.widget; opacity = r.opacity; sc = r.scale; } // hoạt hình thuộc tính (T-22)
-    let fx = hasMotion(w.motion) ? widgetFxAt(w.motion, activeRange(w.visibility, t, dur), t, ast.tempoMap) : undefined;
-    if (sc !== 1) fx = { ...(fx ?? NEUTRAL_WFX), sx: (fx?.sx ?? 1) * sc, sy: (fx?.sy ?? 1) * sc };
-    if (fx && fx.dx === 0 && fx.dy === 0 && fx.sx === 1 && fx.sy === 1 && fx.rot === 0 && fx.alpha === 1 && !fx.reveal) fx = undefined; // trung tính: chuỗi lệnh vẽ giữ như không có motion
-    o = { we, opacity, sc, fx };
-    owns.set(w.id, o); return o;
+  const byId = new Map(scene.widgets.map((w) => [w.id, w]));
+  // Phần thay đổi cộng dồn của chuỗi cha và độ đục của chuỗi cha (parenting, 0.7.0). Cha bị ẩn vẫn dẫn con.
+  const { parents } = scene.widgets.some((w) => w.parent) ? resolveParents(scene.widgets) : { parents: new Map<string, string>() };
+  /** Bản sao/vệt đang dựng: nhóm (id lớp gốc) và biến biểu thức `clone.*`/`echo.index` của các lớp trong nhóm. */
+  type Inst = NonNullable<BindCtx['clone']> & { root: string };
+  const makeCtx = (tt: number, inst?: Inst) => {
+    const owns = new Map<string, Own>(), chain = new Map<string, { m: Mat; a: number }>();
+    const ci = inst && { index: inst.index, count: inst.count, echo: inst.echo };
+    const mine = (id: string) => !!inst && (id === inst.root || id.startsWith(inst.root + COMP_SEP));
+    // `layer.*` trong biểu thức (T-29): đọc hoạt hình đã tính của widget khác qua chính ownOf (đệm theo khung), có chống vòng phụ thuộc.
+    const layer = makeLayerLookup(scene.widgets, (w) => { const o = ownOf(w); return { widget: o.we, opacity: o.opacity, scale: o.sc }; });
+    const ownOf = (w: WidgetSpec): Own => {
+      let o = owns.get(w.id); if (o) return o;
+      let we = w, opacity = 1, sc = 1; // `scale` animate được (%, quanh điểm neo): gộp vào phép co giãn của chuyển động cấp widget
+      if (w.animate) { const r = resolveAnimated(w, { ast, derived, tracks: tracksFor(w, derived.index, tt), t: tt, budget, onExprIssue: derived.onExprIssue, layer, ...(ci && mine(w.id) ? { clone: ci } : {}) }, scene.canvas); we = r.widget; opacity = r.opacity; sc = r.scale; } // hoạt hình thuộc tính (T-22)
+      let fx = hasMotion(w.motion) ? widgetFxAt(w.motion, activeRange(w.visibility, tt, dur), tt, ast.tempoMap) : undefined;
+      if (sc !== 1) fx = { ...(fx ?? NEUTRAL_WFX), sx: (fx?.sx ?? 1) * sc, sy: (fx?.sy ?? 1) * sc };
+      if (fx && fx.dx === 0 && fx.dy === 0 && fx.sx === 1 && fx.sy === 1 && fx.rot === 0 && fx.alpha === 1 && !fx.reveal) fx = undefined; // trung tính: chuỗi lệnh vẽ giữ như không có motion
+      o = { we, opacity, sc, fx };
+      owns.set(w.id, o); return o;
+    };
+    const parentOf = (id: string): { m: Mat; a: number } | null => {
+      const pid = parents.get(id); if (pid === undefined) return null;
+      let c = chain.get(pid); if (c) return c;
+      const pw = byId.get(pid)!, po = ownOf(pw), up = parentOf(pid);
+      const L = po.we.layout, fx = po.fx, comp = pw.type === 'COMP';
+      // Lớp precomp (D-69): nội dung comp ở toạ độ khung, nên tư thế "tĩnh" để so là khung đầy đủ ở gốc; lớp còn truyền cho con khoảng hiển thị,
+      // hiện dần/ẩn dần và nút mắt của nó (cha thường thì không).
+      const rest = comp ? widgetMatrix({ ...pw.layout, x: 0, y: 0, width: scene.canvas.designWidth, height: scene.canvas.designHeight }, 0) : widgetMatrix(pw.layout, normalizeAngle(pw.layout.rotation));
+      const d = deltaMatrix(widgetMatrix(L, normalizeAngle(L.rotation) + (fx ? fx.rot : 0), fx), rest);
+      const a = po.opacity * (fx?.alpha ?? 1) * (comp ? (pw.visible ? visibilityAlpha(pw.visibility, tt, dur) : 0) : 1);
+      c = up ? { m: mul(up.m, d), a: up.a * a } : { m: d, a };
+      chain.set(pid, c); return c;
+    };
+    /** Lớp đã dựng của widget `w` ở thời điểm này; `cm` = ma trận khung của bản sao (áp sau chuỗi cha), `ca` = hệ số độ đục của bản. */
+    const entryOf = (w: WidgetSpec, cm: Mat | null = null, ca = 1): FrameEntry | null => {
+      let k = visibilityAlpha(w.visibility, tt, dur);
+      if (k <= 0) return null; // ngoài khoảng hiển thị: không dựng gì
+      const wTracks = tracksFor(w, derived.index, tt);
+      const own = ownOf(w), we = own.we, fx = own.fx, par = parentOf(w.id);
+      k *= own.opacity * (par ? par.a : 1) * ca;
+      if (k <= 0 || own.sc <= 0) return null;
+      const prims = renderers[w.type]!.layout({ ast, derived, tracks: wTracks, measure, textStyles, fonts: derived.fonts, emitter, pathOf }, we, tt);
+      const ka = fx ? k * fx.alpha : k;
+      if (fx && (ka <= 0 || (fx.reveal && fx.reveal.p <= 0))) return null; // vào/ra: đang ẩn hẳn
+      const efx = effectsAt(we.effects, tt, ast.tempoMap);
+      const pm = cm ? (par ? mul(cm, par.m) : cm) : par?.m;
+      return { widget: we, prims: ka >= 1 ? prims : prims.map((p) => fadePrim(p, ka)), ...(fx ? { fx } : {}), ...(efx ? { efx } : {}), ...(pm && !isIdentity(pm) ? { pm } : {}) };
+    };
+    return { ownOf, parentOf, entryOf };
   };
+  const main = makeCtx(t);
   // Đường của lớp Hình cho chữ chạy theo đường (T-35): đường đầu tiên của hình, theo bố cục đã animate và góc xoay của lớp (không tính cha/motion).
   const pathOf: LayoutCtx['pathOf'] = (id) => {
     const sw = byId.get(id); if (!sw || sw.type !== 'SHAPE') return null;
-    const L = ownOf(sw).we.layout, c = shapeContours(ownOf(sw).we.properties as ShapeProps, 0, 0, L.width, L.height)[0];
+    const L = main.ownOf(sw).we.layout, c = shapeContours(main.ownOf(sw).we.properties as ShapeProps, 0, 0, L.width, L.height)[0];
     if (!c) return null;
     const m = widgetMatrix(L, normalizeAngle(L.rotation));
     const pts: number[] = []; for (let i = 0; i + 1 < c.pts.length; i += 2) pts.push(m[0] * c.pts[i] + m[2] * c.pts[i + 1] + m[4], m[1] * c.pts[i] + m[3] * c.pts[i + 1] + m[5]);
     return { pts, closed: c.closed };
   };
-  // Phần thay đổi cộng dồn của chuỗi cha và độ đục của chuỗi cha (parenting, 0.7.0). Cha bị ẩn vẫn dẫn con.
-  const { parents } = scene.widgets.some((w) => w.parent) ? resolveParents(scene.widgets) : { parents: new Map<string, string>() };
-  const chain = new Map<string, { m: Mat; a: number }>();
-  const parentOf = (id: string): { m: Mat; a: number } | null => {
-    const pid = parents.get(id); if (pid === undefined) return null;
-    let c = chain.get(pid); if (c) return c;
-    const pw = byId.get(pid)!, po = ownOf(pw), up = parentOf(pid);
-    const L = po.we.layout, fx = po.fx, comp = pw.type === 'COMP';
-    // Lớp precomp (D-69): nội dung comp ở toạ độ khung, nên tư thế "tĩnh" để so là khung đầy đủ ở gốc; lớp còn truyền cho con khoảng hiển thị,
-    // hiện dần/ẩn dần và nút mắt của nó (cha thường thì không).
-    const rest = comp ? widgetMatrix({ ...pw.layout, x: 0, y: 0, width: scene.canvas.designWidth, height: scene.canvas.designHeight }, 0) : widgetMatrix(pw.layout, normalizeAngle(pw.layout.rotation));
-    const d = deltaMatrix(widgetMatrix(L, normalizeAngle(L.rotation) + (fx ? fx.rot : 0), fx), rest);
-    const a = po.opacity * (fx?.alpha ?? 1) * (comp ? (pw.visible ? visibilityAlpha(pw.visibility, t, dur) : 0) : 1);
-    c = up ? { m: mul(up.m, d), a: up.a * a } : { m: d, a };
-    chain.set(pid, c); return c;
+  // Nhân bản và vệt (0.17.0, D-81 phần B): nhóm = lớp có `clone`/`echo` (lớp precomp: mọi lớp con của nó). Lớp làm mặt nạ và hạt theo nốt (toạ độ khung)
+  // bỏ qua. Trong một nhóm, lớp con có clone/echo riêng không nhân thêm (không lồng).
+  const rootOf = new Map<string, string>();
+  if (scene.widgets.some((w) => w.clone || w.echo)) {
+    const roots = new Set<string>();
+    for (const w of scene.widgets) { // thứ tự phẳng: lớp precomp đứng trước các lớp con
+      const parts = w.id.split(COMP_SEP); let r: string | undefined;
+      for (let i = 1; i < parts.length && r === undefined; i++) { const a = parts.slice(0, i).join(COMP_SEP); if (roots.has(a)) r = a; }
+      if (r === undefined && (w.clone || w.echo) && !M.layers.has(w.id) && !particlesInCanvasSpace(w)) { roots.add(w.id); r = w.id; }
+      if (r !== undefined) rootOf.set(w.id, r);
+    }
+  }
+  // Trần dựng thêm (MAX_EXTRA_RENDERS) chung cả khung: lần dựng đầu của mỗi nhóm (theo ưu tiên: bản sao theo chỉ số, rồi vệt) là của chính lớp;
+  // mỗi lần thêm tốn số lớp trong nhóm; hết trần thì bỏ phần còn lại (tất định, theo thứ tự vẽ của các lớp).
+  const extra = { left: MAX_EXTRA_RENDERS };
+  const instOf = new WeakMap<FrameEntry, string>(), done = new Set<string>();
+  const emitGroup = (r: string, members: WidgetSpec[]) => {
+    const ro = main.ownOf(byId.get(r)!), L = ro.we.layout, fx = ro.fx, par = main.parentOf(r);
+    let px = L.x + L.anchor.x * L.width + (fx ? fx.dx * L.width : 0), py = L.y + L.anchor.y * L.height + (fx ? fx.dy * L.height : 0); // điểm neo trong toạ độ khung, tại t
+    if (par) [px, py] = apply(par.m, px, py);
+    const list = cloneInstances(ro.we.clone, ro.we.echo, px, py, L.width, L.height), keep = new Set<CloneInstance>();
+    [...list].sort((a, b) => a.prio - b.prio).forEach((x, i) => { if (i === 0) keep.add(x); else if (extra.left >= members.length) { extra.left -= members.length; keep.add(x); } });
+    let first = true;
+    list.forEach((x, idx) => {
+      if (!keep.has(x)) return;
+      const plain = !ro.we.clone && x.echo === 0; // chỉ có vệt: lần dựng chính là khung chính (chuỗi lệnh như khi không có vệt)
+      const ctx = plain ? main : makeCtx(t - x.delay, { root: r, index: x.clone, count: x.count, echo: x.echo });
+      for (const w of members) {
+        if (!first && particlesInCanvasSpace(w)) continue; // hạt theo nốt trong precomp nhân bản: vẽ một lần
+        const e = ctx.entryOf(w, x.m, x.alpha); if (!e) continue;
+        if (members.length > 1) instOf.set(e, `${r}#${idx}`);
+        out.push(e);
+      }
+      first = false;
+    });
   };
   for (const { w } of order) {
-    let k = visibilityAlpha(w.visibility, t, dur);
-    if (k <= 0) continue; // ngoài khoảng hiển thị: không dựng gì
-    const wTracks = tracksFor(w, derived.index, t);
-    const own = ownOf(w), we = own.we, fx = own.fx, par = parentOf(w.id);
-    k *= own.opacity * (par ? par.a : 1);
-    if (k <= 0 || own.sc <= 0) continue;
-    const prims = renderers[w.type]!.layout({ ast, derived, tracks: wTracks, measure, textStyles, fonts: derived.fonts, emitter, pathOf }, we, t);
-    const ka = fx ? k * fx.alpha : k;
-    if (fx && (ka <= 0 || (fx.reveal && fx.reveal.p <= 0))) continue; // vào/ra: đang ẩn hẳn
-    const efx = effectsAt(we.effects, t, ast.tempoMap);
-    out.push({ widget: we, prims: ka >= 1 ? prims : prims.map((p) => fadePrim(p, ka)), ...(fx ? { fx } : {}), ...(efx ? { efx } : {}), ...(par && !isIdentity(par.m) ? { pm: par.m } : {}) });
+    const r = rootOf.get(w.id);
+    if (r === undefined) { const e = main.entryOf(w); if (e) out.push(e); continue; }
+    if (done.has(r)) continue;
+    done.add(r);
+    emitGroup(r, order.filter((o) => rootOf.get(o.w.id) === r).map((o) => o.w));
   }
   if (!M.layers.size) return out;
   // Lớp mặt nạ không tự vẽ; lớp dùng mặt nạ mang theo bản dựng của mặt nạ. Tối đa MAX_MATTES lớp có mặt nạ mỗi khung (theo thứ tự vẽ), phần còn lại vẽ thường.
-  const matteOf = new Map<string, FrameEntry>();
-  for (const e of out) if (M.layers.has(e.widget.id)) matteOf.set(e.widget.id, e);
-  const res: FrameEntry[] = [];
-  let n = 0;
+  // Bản sao của lớp precomp (0.17.0): lớp con dùng mặt nạ của chính bản đó; lớp nhân bản dùng mặt nạ ngoài nhóm thì mọi bản dùng mặt nạ ở t.
+  // MAX_MATTES đếm theo lớp, không theo bản.
+  const matteOf = new Map<string, FrameEntry>(), key = (id: string, e: FrameEntry) => { const g = instOf.get(e); return g === undefined ? id : JSON.stringify([id, g]); };
+  for (const e of out) if (M.layers.has(e.widget.id)) matteOf.set(key(e.widget.id, e), e);
+  const res: FrameEntry[] = [], used = new Set<string>();
   for (const e of out) {
     if (M.layers.has(e.widget.id)) continue;
     const m = M.mattes.get(e.widget.id);
-    if (!m || n >= MAX_MATTES) { res.push(e); continue; }
-    n++;
-    const me = matteOf.get(m.layer);
+    if (!m || (used.size >= MAX_MATTES && !used.has(e.widget.id))) { res.push(e); continue; }
+    used.add(e.widget.id);
+    const me = matteOf.get(key(m.layer, e)) ?? matteOf.get(m.layer);
     if (!me) { if (isInverted(m.mode)) res.push(e); continue; } // mặt nạ trống (ngoài khoảng hiện, độ đục 0): thường thì ẩn hết, đảo thì hiện hết
     const feather = e.widget.matte?.feather ?? 0; // từ widget đã animate (`matte.feather` có keyframe được)
     res.push({ ...e, matte: { entry: me, mode: m.mode, ...(feather > 0 ? { feather } : {}) } });

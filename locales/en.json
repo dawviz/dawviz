@@ -376,6 +376,8 @@
   "warn.WARN_PSD_LAYER_SKIPPED": "Layer \"{name}\" was skipped (image too large or could not be stored in the session).",
   "warn.WARN_MATTE_INVALID": "A layer matte in the preset could not be used ({path}): the matte layer is missing at the same level, is a precomp, or has its own matte. The layer is drawn without a matte.",
   "warn.WARN_MATTE_LIMIT": "The preset has more than 8 layers with a matte; each frame only the first 8 use their matte, the rest are drawn without one.",
+  "warn.WARN_CLONE_UNSUPPORTED": "Clones and echo were removed from a layer ({path}): particles that start at notes cannot be cloned.",
+  "warn.WARN_CLONE_LIMIT": "Clones and echo in the preset need more than 256 extra draws per frame; the extra copies are not drawn.",
   "warn.WARN_PRESET_FONT_MISSING": "The preset uses a font that isn't available ({value}); {to} is used instead.",
   "warn.WARN_PRESET_VERSION": "The preset is from a slightly different version of the format ({path}); it was read as the current version.",
   "warn.WARN_PRESET_WIDGET_UNKNOWN": "The preset has a widget of an unknown type ({path}); it was skipped.",
