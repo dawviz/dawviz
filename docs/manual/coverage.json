@@ -141,11 +141,11 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "18bcfdb166c4",
+      "uiHash": "0b6ac46de196",
       "viHash": "b5b23980659c",
       "enHash": "40e3bab9b046",
       "coverHashes": {
-        "apps/web/src/components/Editor.tsx": "6e4cc635d0de",
+        "apps/web/src/components/Editor.tsx": "59d7c0d9d451",
         "apps/web/src/components/EditorOverlay.tsx": "eec8ac98bf1f",
         "apps/web/src/components/StylePanel.tsx": "d6252b450f7f",
         "locales/en.json#web.editor.": "be9a5adb13f9",
@@ -242,7 +242,7 @@
         "apps/web/src/components/LayerTimeline.tsx",
         "apps/web/src/components/DrawLayer.tsx"
       ],
-      "uiHash": "d196b21b8702",
+      "uiHash": "8748b1e87749",
       "viHash": "ee947bc96ca8",
       "enHash": "2049ba07608a",
       "coverHashes": {
@@ -250,7 +250,7 @@
         "apps/web/src/lib/undoKeys.ts": "07c2c99f5cf4",
         "apps/web/src/components/EditorOverlay.tsx": "eec8ac98bf1f",
         "apps/web/src/lib/numberInput.ts": "8e27c53523c3",
-        "apps/web/src/components/Editor.tsx": "6e4cc635d0de",
+        "apps/web/src/components/Editor.tsx": "59d7c0d9d451",
         "apps/web/src/components/KeyframeTimeline.tsx": "47f0590a13ed",
         "apps/web/src/components/Splitter.tsx": "5327119161cf",
         "apps/web/src/components/LayerTimeline.tsx": "ea95319c6b33",
@@ -361,9 +361,9 @@
         "apps/web/src/lib/animateFields.ts",
         "packages/render-core/src/parenting.ts"
       ],
-      "uiHash": "c4d9f8b290dd",
-      "viHash": "4e371b72098d",
-      "enHash": "cde1cc746d5e",
+      "uiHash": "1dd6d46d77d2",
+      "viHash": "9d5334e50bd6",
+      "enHash": "27ed2072229a",
       "coverHashes": {
         "packages/render-core/src/insight.ts": "50c9d0a4c4bc",
         "packages/render-core/src/naming.ts": "9a90045d7e7c",
@@ -383,10 +383,10 @@
         "locales/en.json#web.keyinsp.": "bbe4eec1a38d",
         "apps/web/src/lib/timelineRows.ts": "041df4899151",
         "apps/web/src/components/LiveLayout.tsx": "d6aa3d1cc674",
-        "apps/web/src/components/GraphEditor.tsx": "0efc14a3516c",
+        "apps/web/src/components/GraphEditor.tsx": "8cbf5abdf013",
         "apps/web/src/lib/graphEditor.ts": "2013ea7d804d",
         "apps/web/src/components/TimelinePanel.tsx": "f475679c20f0",
-        "locales/en.json#web.graph.": "d68685280d49",
+        "locales/en.json#web.graph.": "d43889f5e838",
         "apps/web/src/components/DiscreteValue.tsx": "df1fbdcba939",
         "apps/web/src/lib/animateFields.ts": "7f6390ffb921",
         "packages/render-core/src/parenting.ts": "bb2d8ca6371a"
