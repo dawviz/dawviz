@@ -681,6 +681,7 @@ dawviz/
 ├─ CONTRIBUTING.md
 ├─ CONTRIBUTING.vi.md
 ├─ CREDITS.md
+├─ CREDITS.vi.md
 ├─ LICENSE
 ├─ package.json
 ├─ PRODUCT.md

@@ -134,8 +134,12 @@
           "title": "Đóng góp"
         },
         {
-          "src": "CREDITS.md",
+          "src": "CREDITS.vi.md",
           "title": "Ghi công"
+        },
+        {
+          "src": "CREDITS.md",
+          "title": "Credits (English)"
         },
         {
           "src": "docs/PUBLISHING.md",

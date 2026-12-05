@@ -51,4 +51,4 @@ Các ô số trong ứng dụng dùng chung một cách nhập:
 
 ## Ghi công
 
-Tác giả, nguồn của phong cách Bản in và phông chữ: [CREDITS.md](../../CREDITS.md).
+Tác giả, nguồn của phong cách Bản in và phông chữ: [CREDITS.vi.md](../../CREDITS.vi.md).

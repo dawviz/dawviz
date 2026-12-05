@@ -239,7 +239,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 
 ## REFERENCE-VIDEOS.md — Video tham chiếu: ý tưởng, mức tái hiện và lộ trình
 
-- [Video tham chiếu: ý tưởng, mức tái hiện và lộ trình (mở đầu)](REFERENCE-VIDEOS/video-tham-chieu-y-tuong-muc-tai-hien-va-lo-trin.md) · 1988 ký tự
+- [Video tham chiếu: ý tưởng, mức tái hiện và lộ trình (mở đầu)](REFERENCE-VIDEOS/video-tham-chieu-y-tuong-muc-tai-hien-va-lo-trin.md) · 1991 ký tự
 - [Cách đối chiếu bằng trình duyệt](REFERENCE-VIDEOS/cach-doi-chieu-bang-trinh-duyet.md) · 971 ký tự
 - [Video 1 (Usagin_P): đã làm](REFERENCE-VIDEOS/video-1-usagin-p-da-lam.md) · 2160 ký tự
 - [Video 2 (tn-shi): đã làm phần lớn](REFERENCE-VIDEOS/video-2-tn-shi-da-lam-phan-lon.md) · 1044 ký tự
@@ -461,7 +461,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [6. Automation (volume, pan của track)](SPIKE-3-FLP/6-automation-volume-pan-cua-track.md) · 2201 ký tự
 - [6b. Tệp mẫu cần để gỡ [VERIFY] (danh sách cho người thử)](SPIKE-3-FLP/6b-tep-mau-can-de-go-verify-danh-sach-cho-nguoi.md) · 1750 ký tự
 - [7. Phương án đã cân nhắc](SPIKE-3-FLP/7-phuong-an-da-can-nhac.md) · 603 ký tự
-- [8. Nguồn và giấy phép](SPIKE-3-FLP/8-nguon-va-giay-phep.md) · 634 ký tự
+- [8. Nguồn và giấy phép](SPIKE-3-FLP/8-nguon-va-giay-phep.md) · 640 ký tự
 
 ## SPIKE-4-NOTATION.md — Spike 4: bản nhạc (notation) bằng VexFlow, phát sáng từng nốt, nét tay
 

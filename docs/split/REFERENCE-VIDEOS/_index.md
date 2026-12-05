@@ -1,10 +1,10 @@
 # Chỉ mục REFERENCE-VIDEOS.md — Video tham chiếu: ý tưởng, mức tái hiện và lộ trình
 
-nguồn: `REFERENCE-VIDEOS.md` (sha1 50cf41f48a)
+nguồn: `REFERENCE-VIDEOS.md` (sha1 43d7a77ca7)
 
 | # | Mục | File | Ký tự | ID |
 |---|---|---|---|---|
-| 0 | Video tham chiếu: ý tưởng, mức tái hiện và lộ trình (mở đầu) | [video-tham-chieu-y-tuong-muc-tai-hien-va-lo-trin.md](video-tham-chieu-y-tuong-muc-tai-hien-va-lo-trin.md) | 1988 |  |
+| 0 | Video tham chiếu: ý tưởng, mức tái hiện và lộ trình (mở đầu) | [video-tham-chieu-y-tuong-muc-tai-hien-va-lo-trin.md](video-tham-chieu-y-tuong-muc-tai-hien-va-lo-trin.md) | 1991 |  |
 | 1 | Cách đối chiếu bằng trình duyệt | [cach-doi-chieu-bang-trinh-duyet.md](cach-doi-chieu-bang-trinh-duyet.md) | 971 |  |
 | 2 | Video 1 (Usagin_P): đã làm | [video-1-usagin-p-da-lam.md](video-1-usagin-p-da-lam.md) | 2160 | D-51 |
 | 3 | Video 2 (tn-shi): đã làm phần lớn | [video-2-tn-shi-da-lam-phan-lon.md](video-2-tn-shi-da-lam-phan-lon.md) | 1044 |  |
