@@ -71,6 +71,7 @@ Settings at the start of the list (music font, bars per line, bar number size, s
 - **Messy rhythm with odd triplets and ties**: the song was played slightly off the beat. In Advanced, choose an eighth or sixteenth as **Shortest note**, turn off **Allow triplets** and raise **Prefer simple rhythm**.
 - **"The key of the song is unclear"** or a wrong-looking key signature: choose **Key** → **Set** and pick the key signature.
 - Very high or very low notes show many ledger lines; this version has no 8va sign yet.
+- Long songs in **Scrolling** mode: tested up to about 10 minutes and 11,000 notes (dense, both hands); the score builds in about half a second and scrolls as smoothly as a short song. Longer songs have not been tried. Changing an option rebuilds the whole song, so expect a short wait.
 
 ## Exporting video
 
