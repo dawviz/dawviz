@@ -3,6 +3,7 @@ name: DCO
 on:
   pull_request:
     types: [opened, synchronize, reopened, edited]
+  merge_group:   # merge queue cần check "dco" cho mỗi lượt; kiểm khoảng base..head của lượt đó
 permissions: { contents: read }
 jobs:
   dco:
@@ -12,7 +13,7 @@ jobs:
         with: { fetch-depth: 0 }
       - name: Mọi commit có Signed-off-by
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
-          HEAD: ${{ github.event.pull_request.head.sha }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}
           AUTHOR_LOGIN: ${{ github.event.pull_request.user.login }}
         run: node scripts/community/dco-check.mjs "$BASE" "$HEAD"
