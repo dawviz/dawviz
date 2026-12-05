@@ -88,6 +88,15 @@ When the Timeline has focus (click it first):
 | Up / Down | Select the layer above / below |
 | Alt+Up / Alt+Down (on a track handle in the Music lanes) | Reorder tracks (as on the Preview tab) |
 | Delete (on a phase marker) | Remove the phase |
+| U | Show / hide the animated property rows of the selected layers (none selected: every animated layer) |
+| Click / Shift-click a diamond | Select a keyframe / add it (on other layers too) |
+| Drag on an empty part of the lanes | Box-select keyframes across layers |
+| Drag a diamond | Move every selected keyframe on every layer |
+| Delete (with keyframes selected) | Delete the selected keyframes |
+| Ctrl+C / Ctrl+V | Copy the selected keyframes; paste at the playhead |
+| Alt+Left / Alt+Right (with keyframes selected) | Move the selected keyframes one frame (add Shift: one second) |
+| Double-click a diamond | Open that layer's keyframes with that keyframe selected |
+| Esc | Deselect keyframes |
 | Double-click the Phases lane | Add a phase there |
 | Ctrl + scroll | Zoom in / out horizontally |
 | Scroll over the lanes (when zoomed in) | Move left / right in time; over the name column it still moves up / down |
