@@ -5,7 +5,7 @@ section: "19. Thời gian (time controls)"
 path: "19. Thời gian (time controls)"
 chunk: 19-thoi-gian-time-controls.md
 source_lines: 303-316
-source_sha1: a06382803a
+source_sha1: 05c12730fb
 ids: []
 ---
 ## 19. Thời gian (time controls)

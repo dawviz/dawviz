@@ -5,7 +5,7 @@ section: "5. Ngoại suy, lặp và bộ biến đổi đường cong"
 path: "5. Ngoại suy, lặp và bộ biến đổi đường cong"
 chunk: 5-ngoai-suy-lap-va-bo-bien-doi-duong-cong.md
 source_lines: 92-107
-source_sha1: a06382803a
+source_sha1: 05c12730fb
 ids: []
 ---
 ## 5. Ngoại suy, lặp và bộ biến đổi đường cong

@@ -4,7 +4,7 @@
  "docs": {
   "BRD.md": {
    "title": "TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)",
-   "sha1": "52ecccfe22",
+   "sha1": "a607a65120",
    "chunks": [
     {
      "n": 0,
@@ -342,7 +342,7 @@
      "path": [
       "7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)"
      ],
-     "chars": 52628,
+     "chars": 52866,
      "lines": [
       210,
       304
@@ -4295,7 +4295,7 @@
   },
   "ANIMATION-CATALOG.md": {
    "title": "Danh mục hiệu ứng chuyển động và đường cong nội suy",
-   "sha1": "a06382803a",
+   "sha1": "05c12730fb",
    "chunks": [
     {
      "n": 0,
@@ -4430,7 +4430,7 @@
      "path": [
       "7. Hiện/ẩn, che và lộ (reveal)"
      ],
-     "chars": 976,
+     "chars": 1290,
      "lines": [
       123,
       137
@@ -4447,7 +4447,7 @@
      "path": [
       "8. Hình dạng (shape) và biến dạng hình học"
      ],
-     "chars": 691,
+     "chars": 983,
      "lines": [
       138,
       152
@@ -5580,7 +5580,7 @@
   },
   "WIDGET-REVAMP.md": {
    "title": "Tu sửa widget và mở rộng sáng tạo (đợt 2026-11-26)",
-   "sha1": "810575b174",
+   "sha1": "9e0a28e265",
    "chunks": [
     {
      "n": 0,
@@ -5675,12 +5675,14 @@
       "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)",
       "4.1 Lớp Hình (`SHAPE`, T-134)"
      ],
-     "chars": 1748,
+     "chars": 2321,
      "lines": [
       94,
-      116
+      117
      ],
-     "ids": []
+     "ids": [
+      "D-81"
+     ]
     },
     {
      "n": 6,
@@ -5692,8 +5694,8 @@
      ],
      "chars": 1437,
      "lines": [
-      117,
-      127
+      118,
+      128
      ],
      "ids": []
     },
@@ -5707,8 +5709,8 @@
      ],
      "chars": 1447,
      "lines": [
-      128,
-      147
+      129,
+      148
      ],
      "ids": []
     },
@@ -5720,10 +5722,10 @@
       "4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74)",
       "4.4 Mặt nạ lớp (D-75, T-136)"
      ],
-     "chars": 1463,
+     "chars": 1747,
      "lines": [
-      148,
-      157
+      149,
+      159
      ],
      "ids": [
       "D-75",
@@ -5740,8 +5742,8 @@
      ],
      "chars": 566,
      "lines": [
-      158,
-      161
+      160,
+      163
      ],
      "ids": []
     },
@@ -5754,8 +5756,8 @@
      ],
      "chars": 1852,
      "lines": [
-      162,
-      174
+      164,
+      176
      ],
      "ids": [
       "AD-08",
@@ -5772,8 +5774,8 @@
      ],
      "chars": 3044,
      "lines": [
-      175,
-      199
+      177,
+      201
      ],
      "ids": [
       "D-77"
@@ -5788,8 +5790,8 @@
      ],
      "chars": 2523,
      "lines": [
-      200,
-      211
+      202,
+      213
      ],
      "ids": []
     },
@@ -5802,8 +5804,8 @@
      ],
      "chars": 768,
      "lines": [
-      212,
-      224
+      214,
+      226
      ],
      "ids": [
       "D-77",
@@ -5819,8 +5821,8 @@
      ],
      "chars": 388,
      "lines": [
-      225,
-      230
+      227,
+      232
      ],
      "ids": []
     }
@@ -9581,7 +9583,8 @@
   ],
   "D-81": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
-   "ANIMATION-CATALOG/0-cach-doc-bang.md"
+   "ANIMATION-CATALOG/0-cach-doc-bang.md",
+   "WIDGET-REVAMP/4-1-lop-hinh-shape-t-134.md"
   ],
   "D-84": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",

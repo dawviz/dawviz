@@ -5,7 +5,7 @@ section: "1. Kiểu nội suy keyframe (theo thời gian)"
 path: "1. Kiểu nội suy keyframe (theo thời gian)"
 chunk: 1-kieu-noi-suy-keyframe-theo-thoi-gian.md
 source_lines: 21-39
-source_sha1: a06382803a
+source_sha1: 05c12730fb
 ids: []
 ---
 ## 1. Kiểu nội suy keyframe (theo thời gian)

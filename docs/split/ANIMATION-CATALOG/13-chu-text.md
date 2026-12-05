@@ -5,7 +5,7 @@ section: "13. Chữ (text)"
 path: "13. Chữ (text)"
 chunk: 13-chu-text.md
 source_lines: 211-223
-source_sha1: a06382803a
+source_sha1: 05c12730fb
 ids: []
 ---
 ## 13. Chữ (text)

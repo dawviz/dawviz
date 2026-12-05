@@ -5,7 +5,7 @@ section: "9. Chuyển động \"có vật lý\" (cảm giác tự nhiên)"
 path: "9. Chuyển động \"có vật lý\" (cảm giác tự nhiên)"
 chunk: 9-chuyen-dong-co-vat-ly-cam-giac-tu-nhien.md
 source_lines: 153-164
-source_sha1: a06382803a
+source_sha1: 05c12730fb
 ids: []
 ---
 ## 9. Chuyển động "có vật lý" (cảm giác tự nhiên)
