@@ -598,7 +598,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
           {keysOpen && single && ast && tlView === 'graph' && (
             <Suspense fallback={<div className="h-full" aria-busy="true" data-testid="graph-loading" />}>
               <GraphEditor widget={single} tempoMap={ast.tempoMap} duration={duration} playback={playback} locked={locked.has(single.id)}
-                sel={keySel} onSel={onKeySel} onAnimateMany={(ch, k) => actions.animEdit({ [single.id]: { animate: ch } }, k)} gesture={gestureCtx} />
+                sel={keySel} onSel={onKeySel} onAnimateMany={(ch, k) => actions.animEdit({ [single.id]: { animate: ch } }, k)} gesture={gestureCtx} sample={exprEnv?.sample} />
             </Suspense>
           )}
           {keysOpen && single && ast && tlView === 'list' && (

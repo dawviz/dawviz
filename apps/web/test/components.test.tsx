@@ -1,6 +1,6 @@
 // Kiểm thử thành phần bằng Vitest + Testing Library (chạy: npm run test:components -w @dawviz/web; cần đã `npm install`).
 import { describe, it, expect } from 'vitest';
-import { render, screen, fireEvent, act, waitFor, within } from '@testing-library/react';
+import { render, screen, fireEvent, act, waitFor, within, cleanup } from '@testing-library/react';
 import { I18nProvider } from '../src/i18n/I18nProvider.tsx';
 import { musicPos, Transport } from '../src/components/Transport.tsx';
 import { Notices } from '../src/components/Notices.tsx';
@@ -1049,6 +1049,90 @@ describe('Graph Editor cơ bản (T-33)', () => {
     render(<I18nProvider><GraphEditor widget={widgetWith({ color: { kind: 'color', keys: [{ at: { sec: 0 }, value: '#ffffff' }] } })} tempoMap={tm} duration={10} playback={createPlayback()} locked={false}
       sel={{ keys: [], row: null }} onSel={() => {}} onAnimateMany={() => {}} gesture={{ begin() {}, end() {} }} /></I18nProvider>);
     expect(screen.getByTestId('graph-empty')).toBeInTheDocument();
+  });
+});
+
+describe('Graph Editor đầy đủ (T-33 bản 1.1)', () => {
+  const widgetWith = (animate: Record<string, unknown>) => ({ id: 'w1', type: 'TIME_BAR', zIndex: 1, visible: true, layout: { x: 0, y: 0, width: 300, height: 100, rotation: 0, anchor: { x: 0.5, y: 0.5 } }, trackMappingMode: 'ALL', assignedTrackIndices: [], properties: {}, animate }) as never;
+  const scale = { keys: [{ at: { sec: 0 }, value: 100 }, { at: { sec: 2 }, value: 200 }, { at: { sec: 4 }, value: 150 }] };
+  const opacity = { keys: [{ at: { sec: 1 }, value: 0 }, { at: { sec: 3 }, value: 1 }] };
+  const tm = [{ tick: 0, bpm: 120, num: 4, den: 4, timeSeconds: 0 }] as never;
+  type Anim = { keys: { at: { sec: number }; value: number; interp?: string; ease?: unknown }[] };
+  const setup = async (animate: Record<string, unknown>, sel0: { keys: string[]; row: string | null }, extra: Record<string, unknown> = {}) => {
+    const { GraphEditor } = await import('../src/components/GraphEditor.tsx');
+    const edits: Record<string, unknown>[] = [];
+    let sel = sel0, anim = animate;
+    const ui = () => <I18nProvider><GraphEditor widget={widgetWith(anim)} tempoMap={tm} duration={10} playback={createPlayback()} locked={false}
+      sel={sel} onSel={(s) => { sel = s; }} onAnimateMany={(ch) => { edits.push(ch); anim = { ...anim, ...ch }; }} gesture={{ begin() {}, end() {} }} {...extra} /></I18nProvider>;
+    const r = render(ui());
+    return { edits, rerender: () => r.rerender(ui()), sel: () => sel, setSel: (s: typeof sel) => { sel = s; } };
+  };
+  it('vẽ chồng thuộc tính thứ hai (nhãn mép phải, kiểu nét khác); Chuẩn hoá đổi trục sang %; Gia tốc vẽ đường, không có tay cầm', async () => {
+    const t = await setup({ scale, opacity }, { keys: ['scale#1'], row: 'scale' });
+    expect(screen.queryByTestId('graph-curve-opacity')).toBeNull();
+    fireEvent.click(screen.getByTestId('graph-props'));
+    expect(screen.getByTestId('graph-prop-scale')).toBeDisabled();
+    fireEvent.click(screen.getByTestId('graph-prop-opacity'));
+    const c2 = screen.getByTestId('graph-curve-opacity');
+    expect(c2.getAttribute('stroke-dasharray')).toBe('5 3');
+    expect(screen.getByTestId('graph-curve-scale').getAttribute('stroke-dasharray')).toBeNull();
+    expect(screen.getByTestId('graph-label-opacity')).toBeInTheDocument();
+    expect(screen.getByTestId('graph-label-scale')).toBeInTheDocument();
+    expect(screen.queryAllByText(/%$/)).toHaveLength(0);
+    fireEvent.click(screen.getByTestId('graph-normalize'));
+    expect(screen.getByTestId('graph-normalize')).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getAllByText(/^-?\d+%$/).length).toBeGreaterThan(1);
+    expect(screen.getAllByTestId('graph-handle-0').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByTestId('graph-mode-accel'));
+    expect(screen.getByTestId('graph-curve-scale')).toBeInTheDocument();
+    expect(screen.queryAllByTestId(/graph-handle-/)).toHaveLength(0);
+    void t;
+  });
+  it('Làm phẳng ghi vận tốc 0 hai phía; Cách đi đổi hàng loạt cho mọi keyframe đang chọn', async () => {
+    const { keyVelocity } = await import('../src/lib/graphEditor.ts');
+    const t = await setup({ scale }, { keys: ['scale#1'], row: 'scale' });
+    fireEvent.click(screen.getByTestId('graph-flatten'));
+    const kv = keyVelocity((t.edits.at(-1) as { scale: Anim }).scale as never, tm, 1);
+    expect(kv.inVel).toBe(0); expect(kv.outVel).toBe(0);
+    t.setSel({ keys: ['scale#0', 'scale#1'], row: 'scale' }); t.rerender();
+    fireEvent.change(screen.getByTestId('graph-interp'), { target: { value: 'hold' } });
+    const keys = (t.edits.at(-1) as { scale: Anim }).scale.keys;
+    expect(keys[0].interp).toBe('hold'); expect(keys[1].interp).toBe('hold'); expect(keys[2].interp).toBeUndefined();
+  });
+  it('khung kéo chọn lấy mọi keyframe; kéo mép phải khung bao co giãn thời gian quanh mép trái; đường "ma" hiện khi kéo', async () => {
+    const t = await setup({ scale }, { keys: [], row: 'scale' });
+    const svg = screen.getByTestId('graph-plot').querySelector('svg')!;
+    fireEvent.pointerDown(svg, { button: 0, clientX: 45, clientY: 24 });
+    fireEvent.pointerMove(window, { clientX: 639, clientY: 179 });
+    expect(screen.getByTestId('graph-marquee')).toBeInTheDocument();
+    fireEvent.pointerUp(window, { clientX: 639, clientY: 179 });
+    expect(t.sel().keys.sort()).toEqual(['scale#0', 'scale#1', 'scale#2']);
+    t.rerender();
+    const grip = screen.getByTestId('graph-scale-r');
+    // khung nhìn vừa đường cong: t0 = −0,32 s, 125 px mỗi giây, lề trái 48 px → x(4 s) = 588, x(6 s) = 838
+    fireEvent.pointerDown(grip, { button: 0, clientX: 596, clientY: 100 });
+    fireEvent.pointerMove(window, { clientX: 600, clientY: 100 }); // cú di đầu chỉ ghi điểm xuất phát (ngưỡng kéo)
+    fireEvent.pointerMove(window, { clientX: 846, clientY: 100 });
+    t.rerender();
+    expect(screen.getByTestId('graph-ghost-scale')).toBeInTheDocument();
+    fireEvent.pointerUp(window);
+    const keys = (t.edits.at(-1) as { scale: Anim }).scale.keys;
+    expect(keys.map((k) => k.at)).toEqual([{ sec: 0 }, { sec: 3 }, { sec: 6 }]);
+    t.rerender();
+    expect(screen.queryByTestId('graph-ghost-scale')).toBeNull();
+    fireEvent.click(screen.getByTestId('graph-ghost-toggle'));
+    expect(screen.getByTestId('graph-ghost-scale')).toBeInTheDocument();
+  });
+  it('Bake dòng biểu thức thành keyframe bằng bộ lấy mẫu; không có bộ lấy mẫu thì nút tắt', async () => {
+    const t = await setup({ opacity: { expr: 't / 10' } }, { keys: [], row: 'opacity' }, { sample: (_p: string, x: number) => x / 10 });
+    expect(screen.getByTestId('graph-empty')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('graph-bake'));
+    const op = (t.edits.at(-1) as { opacity: Anim }).opacity;
+    expect(op.keys.map((k) => [k.at, k.value])).toEqual([[{ sec: 0 }, 0], [{ sec: 10 }, 1]]);
+    expect(screen.getByTestId('graph-baked')).toBeInTheDocument();
+    cleanup();
+    await setup({ opacity: { expr: 't / 10' } }, { keys: [], row: 'opacity' });
+    expect(screen.getByTestId('graph-bake')).toBeDisabled();
   });
 });
 
