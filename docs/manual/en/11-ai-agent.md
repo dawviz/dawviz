@@ -6,6 +6,8 @@ You can ask an AI (Claude or another chatbot) to design the video: the AI writes
 
 The instructions for the AI are the `dawviz` skill in the repo (`plugins/dawviz/skills/dawviz/SKILL.md`). In Claude Code: `/plugin marketplace add dawviz/dawviz`, then `/plugin install dawviz@dawviz`. For another AI, give it that SKILL.md file.
 
+Since 1.1 the skill also covers the Graph Editor, **Apply to: Whole widget / Elements**, Clones and echo and the multi-layer Timeline. Note that the Curve box of the Animation Inspector is a button that opens a list, not a plain select.
+
 ## Way 1: chat only
 
 1. Tell the AI about the song (length, the sections and when they start, track names) and the video you want (vertical 9:16, wide 16:9, square).

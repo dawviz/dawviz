@@ -56,6 +56,10 @@ node dawviz.mjs --repo /path/to/dawviz \
 
 Prints one JSON line (`ok`, project info, preset warnings, frame files, export file). Look at the frame PNGs before exporting a long video. With no `--url` and no `--repo`, it opens the public build. Use `--url` when the app is already running somewhere else, `--repo` to start it from a clone. MP4 (H.264) needs a browser with an H.264 encoder: Google Chrome (`--channel chrome`, tried first) and Playwright's Chromium both gave MP4 on Linux when tested; a browser without H.264 falls back to WebM and the script says so. Audio inside the MP4 is AAC when the machine can encode it, otherwise Opus (check `mime` and `ffprobe`). `node dawviz.mjs --validate my-video.json --repo …` checks a preset without a project. `--size 1080x1350` exports a custom width × height, `--range 45-105` only that section (seconds). Headless Chrome/Chromium on Linux often draws with the software renderer (SwiftShader), which is slow; if the machine has a GPU, pass `--browser-args "--use-gl=angle --use-angle=gl-egl --ignore-gpu-blocklist"`.
 
+## What the app can do beyond the basics (1.1)
+
+Check [references/gui.md](references/gui.md) for the controls of: **Graph Editor** (curves of several properties, speed/acceleration view, normalise, handles, bake an expression or music link to keyframes), per-**element animation** (**Apply to: Elements** animates one bar, track, character, word or line, with stagger), **Clones and echo** (Grid/Ring/Row copies and Echo/Ghost trails of a layer), Shape corner radius / dash offset / Repeater and mask feather, and the multi-layer Timeline. The **Curve** box of the keyframe inspector is a button plus listbox, not a select: click `keyinsp-ease`, then an `ease-option-<name>`.
+
 ## Rules
 
 - All times in the preset are **seconds from the start of the song** (inside a precomp: from the precomp's start). Beat/bar keyframe times stay tied to the music.

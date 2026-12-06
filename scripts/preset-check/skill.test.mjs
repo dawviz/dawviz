@@ -34,6 +34,13 @@ test('preset mẫu của skill: qua bộ kiểm cộng đồng, không cảnh b�
   }
 });
 
+test('gui.md: ô Curve là nút + listbox (không dùng selectOption), mô tả clone/Graph Editor/Áp cho phần tử', () => {
+  const gui = read('references/gui.md');
+  assert.match(gui, /keyinsp-ease[^\n]*Do not use selectOption/);
+  for (const k of ['keyinsp-applyto', 'graph-editor', 'graph-normalize', 'clone-on', 'echo-on', 'layer-expand-', 'timeline-view']) assert.ok(gui.includes(k), `gui.md thiếu ${k}`);
+  assert.ok(!/keyinsp-ease[^\n]*\.selectOption\(/.test(read('scripts/dawviz.mjs')));
+});
+
 test('references/api.md liệt kê đủ mọi hàm của window.dawviz (lib/agentApi.ts)', () => {
   const src = fs.readFileSync(path.join(root, 'apps/web/src/lib/agentApi.ts'), 'utf8');
   const body = src.slice(src.indexOf('return Object.freeze({'));
