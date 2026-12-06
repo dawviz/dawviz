@@ -4,7 +4,7 @@
  "docs": {
   "BRD.md": {
    "title": "TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)",
-   "sha1": "8f40f838dd",
+   "sha1": "aa6a2e299b",
    "chunks": [
     {
      "n": 0,
@@ -342,7 +342,7 @@
      "path": [
       "7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)"
      ],
-     "chars": 53076,
+     "chars": 53764,
      "lines": [
       210,
       304
@@ -474,6 +474,7 @@
       "SOI-16",
       "SOI-17",
       "SOI-19",
+      "WARN_ANIM_ELEMENT",
       "WARN_FLP_CLIPS_SKIPPED",
       "WARN_MATTE_",
       "WARN_NOTATION_",
@@ -539,7 +540,7 @@
   },
   "SRS.md": {
    "title": "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)",
-   "sha1": "324082ec0d",
+   "sha1": "2c98992118",
    "chunks": [
     {
      "n": 0,
@@ -2174,13 +2175,15 @@
       "3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40)",
       "REQ-GRAPHICS-12: Storyboard, hiệu ứng và chữ động"
      ],
-     "chars": 529,
+     "chars": 961,
      "lines": [
       935,
-      937
+      938
      ],
      "ids": [
-      "REQ-GRAPHICS-12"
+      "D-66",
+      "REQ-GRAPHICS-12",
+      "WARN_ANIM_ELEMENT"
      ]
     },
     {
@@ -2194,8 +2197,8 @@
      ],
      "chars": 339,
      "lines": [
-      938,
-      940
+      939,
+      941
      ],
      "ids": [
       "REQ-GRAPHICS-13"
@@ -2212,8 +2215,8 @@
      ],
      "chars": 2175,
      "lines": [
-      941,
-      947
+      942,
+      948
      ],
      "ids": [
       "D-69",
@@ -2237,8 +2240,8 @@
      ],
      "chars": 1874,
      "lines": [
-      948,
-      956
+      949,
+      957
      ],
      "ids": [
       "D-47",
@@ -2258,8 +2261,8 @@
      ],
      "chars": 1476,
      "lines": [
-      957,
-      961
+      958,
+      962
      ],
      "ids": [
       "ERR_ASSET_DECODE",
@@ -2282,8 +2285,8 @@
      ],
      "chars": 1045,
      "lines": [
-      962,
-      965
+      963,
+      966
      ],
      "ids": [
       "D-14",
@@ -2301,8 +2304,8 @@
      ],
      "chars": 5167,
      "lines": [
-      966,
-      1012
+      967,
+      1013
      ],
      "ids": [
       "ARC-07",
@@ -2353,8 +2356,8 @@
      ],
      "chars": 4893,
      "lines": [
-      1015,
-      1052
+      1016,
+      1053
      ],
      "ids": [
       "D-57",
@@ -2371,8 +2374,8 @@
      ],
      "chars": 364,
      "lines": [
-      1053,
-      1057
+      1054,
+      1058
      ],
      "ids": [
       "REQ-GRAPHICS-05"
@@ -2388,8 +2391,8 @@
      ],
      "chars": 18661,
      "lines": [
-      1058,
-      1131
+      1059,
+      1132
      ],
      "ids": [
       "ARC-05",
@@ -2452,8 +2455,8 @@
      ],
      "chars": 1468,
      "lines": [
-      1132,
-      1147
+      1133,
+      1148
      ],
      "ids": [
       "BR-01",
@@ -2516,8 +2519,8 @@
      ],
      "chars": 8446,
      "lines": [
-      1148,
-      1185
+      1149,
+      1186
      ],
      "ids": [
       "ARC-01",
@@ -2589,8 +2592,8 @@
      ],
      "chars": 4527,
      "lines": [
-      1186,
-      1212
+      1187,
+      1213
      ],
      "ids": [
       "D-20",
@@ -2645,8 +2648,8 @@
      ],
      "chars": 5065,
      "lines": [
-      1215,
-      1256
+      1216,
+      1257
      ],
      "ids": [
       "D-79",
@@ -2699,15 +2702,17 @@
       "9. PHỤ LỤC",
       "Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)"
      ],
-     "chars": 3414,
+     "chars": 3649,
      "lines": [
-      1257,
-      1285
+      1258,
+      1287
      ],
      "ids": [
+      "D-66",
       "D-75",
       "NFR-SEC-04",
       "REQ-STORAGE-02",
+      "WARN_ANIM_ELEMENT",
       "WARN_LIBRARY_DUPLICATE",
       "WARN_LIBRARY_ENTRY_INVALID",
       "WARN_LIBRARY_INSTALLED_REVOKED",
@@ -2742,8 +2747,8 @@
      ],
      "chars": 920,
      "lines": [
-      1286,
-      1296
+      1288,
+      1298
      ],
      "ids": [
       "D-79",
@@ -2765,8 +2770,8 @@
      ],
      "chars": 1759,
      "lines": [
-      1297,
-      1302
+      1299,
+      1304
      ],
      "ids": [
       "REQ-AUDIO-01",
@@ -2828,8 +2833,8 @@
      ],
      "chars": 2904,
      "lines": [
-      1303,
-      1334
+      1305,
+      1336
      ],
      "ids": [
       "D-20",
@@ -4295,7 +4300,7 @@
   },
   "ANIMATION-CATALOG.md": {
    "title": "Danh mục hiệu ứng chuyển động và đường cong nội suy",
-   "sha1": "05c12730fb",
+   "sha1": "2e1c7ae1d4",
    "chunks": [
     {
      "n": 0,
@@ -4478,12 +4483,14 @@
      "path": [
       "10. Hiệu ứng thủ tục (procedural)"
      ],
-     "chars": 643,
+     "chars": 809,
      "lines": [
       165,
       176
      ],
-     "ids": []
+     "ids": [
+      "D-66"
+     ]
     },
     {
      "n": 12,
@@ -4520,12 +4527,14 @@
      "path": [
       "13. Chữ (text)"
      ],
-     "chars": 1489,
+     "chars": 1644,
      "lines": [
       211,
       223
      ],
-     "ids": []
+     "ids": [
+      "D-66"
+     ]
     },
     {
      "n": 15,
@@ -9584,6 +9593,10 @@
   ],
   "D-66": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
+   "SRS/req-graphics-12-storyboard-hieu-ung-va-chu-dong.md",
+   "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md",
+   "ANIMATION-CATALOG/10-hieu-ung-thu-tuc-procedural.md",
+   "ANIMATION-CATALOG/13-chu-text.md",
    "REFERENCE-VIDEOS/quyet-dinh-chuoi-canh-va-chia-se-preset-d-66.md"
   ],
   "D-67": [
@@ -9794,6 +9807,11 @@
    "SRS/req-graphics-17-phat-sang-dong-khi-cham-d-50-1-0.md",
    "SRS/8-cac-van-de-con-mo-cua-srs.md",
    "SDD/5-quyet-dinh-thiet-ke-cua-ung-dung.md"
+  ],
+  "WARN_ANIM_ELEMENT": [
+   "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
+   "SRS/req-graphics-12-storyboard-hieu-ung-va-chu-dong.md",
+   "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"
   ],
   "WARN_FLP_CLIPS_SKIPPED": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",

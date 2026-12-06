@@ -178,6 +178,7 @@ dawviz/
 │     │  │  ├─ easeCurve.ts
 │     │  │  ├─ editorGeometry.test.ts
 │     │  │  ├─ editorGeometry.ts
+│     │  │  ├─ elementFields.test.ts
 │     │  │  ├─ exportClient.test.ts
 │     │  │  ├─ exportClient.ts
 │     │  │  ├─ exportDiagnostics.test.ts
@@ -345,6 +346,7 @@ dawviz/
 │     │  ├─ compactNotice.test.tsx
 │     │  ├─ components.test.tsx
 │     │  ├─ confirmDialog.test.tsx
+│     │  ├─ elementAnim.test.tsx
 │     │  ├─ exprEditor.test.tsx
 │     │  ├─ exprOff.test.tsx
 │     │  ├─ frameTimeout.test.tsx
@@ -452,6 +454,8 @@ dawviz/
 │  │  │  ├─ degree.ts
 │  │  │  ├─ draw.ts
 │  │  │  ├─ effects.ts
+│  │  │  ├─ elementPath.ts
+│  │  │  ├─ elements.ts
 │  │  │  ├─ exprLayers.ts
 │  │  │  ├─ fontMetrics.generated.ts
 │  │  │  ├─ fonts.ts
@@ -518,6 +522,7 @@ dawviz/
 │  │  │  ├─ comp.test.ts
 │  │  │  ├─ dashboard.test.ts
 │  │  │  ├─ effects.test.ts
+│  │  │  ├─ elements.test.ts
 │  │  │  ├─ expr.test.ts
 │  │  │  ├─ exprLayers.test.ts
 │  │  │  ├─ fonts.test.ts
@@ -1048,7 +1053,7 @@ const isBindSource = (s: unknown) =>
 interface Binding   // Giá trị = `to[0]` khi nguồn ở `from[0]`, `to[1]` khi ở `from[1]`, nội suy (kẹp ngoài biên) qua `ease`. `to` l…
 type KeyAnimation
 interface ExprAnimation   // Biểu thức (T-29, AD-13): `{ expr: "0.5 + note.velocity / 127" }`, ngôn ngữ của
-type Animation
+type Animation   // `stagger` chỉ có ở hoạt hình của khoá `el:` (D-66): mỗi phần tử lấy mẫu lệch thời gian theo thứ tự trong bộ c…
 const isBinding = (a: Animation) =>
 const isExpr = (a: Animation) =>
 const isKeyAnim = (a: Animation | null | undefined) =>   // Hoạt hình bằng keyframe (không phải binding hay biểu thức).
@@ -1067,12 +1072,15 @@ const MAX_CHOICE_LEN   // Độ dài tối đa của một giá trị lựa ch�
 const PIANO_PATHS
 const NOTATION_PATHS   // Đường dẫn animate được của Bản nhạc: chỉ thuộc tính hình vẽ (màu, quầng sáng, độ đục, phóng to, vạch phát). T…
 function animatablePaths(type: WidgetType): Map<string, AnimKind>   // Các đường dẫn animate được của một loại widget và kiểu giá trị của chúng (bản đệm: đừng sửa Map trả về).
+function animKindOf(type: WidgetType, path: string): AnimKind | undefined   // Kiểu giá trị của một đường dẫn animate được của loại widget, gồm cả khoá phần tử `el:` (D-66) hợp với loại wi…
 const isDiscreteKind = (k: AnimKind) =>   // Track của kiểu này nội suy được không (số, màu) hay theo bậc (bật/tắt, lựa chọn).
 function sanitizeAnimate(S: Sanitizer, v: unknown, path: string, type: WidgetType): Record<string, Animation> | undefined   // Đọc `animate` của một widget. Mục sai bị bỏ kèm cảnh báo; không còn mục nào → undefined.
 interface BindCtx   // ───────────── tính giá trị mỗi khung ─────────────
 function bindSourceValue(src: BindSource, c: BindCtx): number   // Giá trị thô của một nguồn dữ liệu nhạc tại t (thang riêng của từng nguồn; ánh xạ sang thuộc tính bằng `from`/…
 function noteSinceEnd(tracks: TrackIndex[], t: number): number   // Giây kể từ khi nốt gần nhất (trong các track đang hiện của widget) tắt, tại t; chưa nốt nào tắt → SINCE_END_N…
+interface ElIndex   // Phần tử đang tính của khoá `el:` (D-66): chỉ số và tổng số phần tử loại đó (biến `index`, `count`). Vắng = cả…
 function animatedValue(w: WidgetSpec, path: string, c: BindCtx): KeyValue | undefined   // Giá trị THÔ (chưa kẹp theo bộ kiểm của widget) của hoạt hình ở `path` tại `c.t`; không có hoạt hình hoặc đườn…
+function elementValue(w: WidgetSpec, path: string, a: Animation, c: BindCtx, el: ElIndex, delay: number): KeyValue | undefined   // Giá trị THÔ của hoạt hình khoá `el:` (D-66) cho một phần tử tại `c.t − delay` (lệch thời gian của phần tử đó)…
 function resolveAnimated(w: WidgetSpec, c: BindCtx, canvas: SceneDocument['canvas']):    // Widget của khung hình này: bản sao với thuộc tính/bố cục đã animate (qua bộ kiểm của loại widget) và hệ số độ…
 ```
 
@@ -1290,6 +1298,48 @@ const hasFilter = (v: EffectValues) =>   // Có phần nào cần `ctx.filter` k
 function cssFilter(v: EffectValues, k: number): string   // Chuỗi `ctx.filter`; `k` = điểm ảnh đích mỗi pt (độ mờ tính theo điểm ảnh, không theo phép biến đổi của canvas…
 ```
 
+#### `packages/render-core/src/elementPath.ts`
+
+Khoá hoạt hình theo phần tử bên trong widget (D-66, T-22 bản 1.1): `el:<loại>[<chỉ số>|<a>..<b>|*].<thuộc tính>`, ví dụ `el:bar[3].color`,
+
+```text
+const EL_KINDS
+type ElProp   // Thuộc tính vẽ animate được của phần tử: màu, độ đục (nhân thêm, 0..1), dời (pt), tỉ lệ (%, quanh tâm hộp bao …
+const EL_PROPS
+const EL_KINDS_BY_TYPE   // Loại phần tử của từng loại widget (đợt 1.1). Loại widget khác không nhận khoá `el:`.
+const elKindsFor = (type: WidgetType) =>
+const MAX_EL_SELECT   // Tối đa 256 phần tử mỗi bộ chọn (khoảng dài hơn bị kẹp; `*` = 256 phần tử đầu); chỉ số lớn nhất ghi được.
+const EL_MAX_SHIFT   // Giới hạn kẹp giá trị: dời (pt), xoay (độ). Tỉ lệ dùng MAX_SCALE như `scale` của widget.
+const EL_PREFIX
+interface ElSelector
+const isElPath = (path: string) =>
+function parseElPath(path: string): ElSelector | null   // Phân tích khoá `el:`. Sai cú pháp, loại/thuộc tính lạ, khoảng ngược (a > b) → null. Khoảng quá MAX_EL_SELECT …
+function elPath(s: Pick<ElSelector, 'kind' | 'prop' | 'from' | 'to' | 'all'>): string   // Khoá chuẩn của bộ chọn (`el:bar[3].color`, `el:bar[3..8].color`, `el:bar[*].color`).
+const elPropKind = (p: ElProp) =>   // Kiểu giá trị của thuộc tính phần tử.
+const elNeutral = (p: ElProp) =>   // Giá trị trung tính (không đổi gì) của thuộc tính phần tử: điểm xuất phát của hoạt hình mới và giá trị dự phòn…
+function elKindsIn(animate: Readonly<Record<string, unknown>> | undefined): ReadonlySet<ElKind>   // Loại phần tử có khoá `el:` hợp lệ trong `animate` của một widget (renderer chỉ gắn thẻ phần tử khi cần). Vắng…
+type StaggerOrder   // Lệch thời gian (stagger) của hoạt hình khoá `el:`: phần tử thứ i của bộ chọn lấy mẫu tại t − delay(i).
+const STAGGER_ORDERS
+interface ElStagger
+const STAGGER_LIMITS   // Giới hạn: giây lệch giữa hai phần tử liên tiếp, seed.
+```
+
+#### `packages/render-core/src/elements.ts`
+
+Bước áp hoạt hình phần tử (D-66, T-22 bản 1.1): sau `renderer.layout`, mỗi khoá `el:` của widget đổi các primitive mang thẻ phần tử khớp bộ chọn.
+
+```text
+const fadePrim = (p: Primitive, k: number) =>   // Nhân độ đục của primitive với hệ số `k` (0..1); phát sáng co theo để không còn quầng khi gần ẩn.
+function tagOf(t: ElTag | undefined, kind: ElKind): ElTag | undefined   // Thẻ của primitive theo loại `kind`: chính nó hoặc đơn vị lớn hơn chứa nó (ký tự → từ → dòng).
+function staggerDelay(st: ElStagger, j: number, n: number): number   // Độ trễ (giây) của phần tử thứ `j` (0-based trong bộ chọn `n` phần tử): lượt theo thứ tự × `sec`. RANDOM: hoán…
+const hasElAnim = (w: Pick<WidgetSpec, 'animate'>) =>   // Widget có khoá `el:` nào không.
+function applyElements(prims: Primitive[], w: WidgetSpec, c: BindCtx): Primitive[]   // Áp mọi khoá `el:` của widget lên danh sách primitive (bản sao; primitive không khớp giữ nguyên tham chiếu).
+function applyProp(out: Primitive[], list: readonly number[], prop: ElProp, v: KeyValue | undefined): void   // Áp một giá trị thuộc tính lên các primitive `list` của một phần tử (sửa `out` tại chỗ bằng bản sao từng primi…
+function boxOf(p: Primitive): readonly [number, number, number, number]   // Hộp bao [x0, y0, x1, y1] (pt) của một primitive; chữ thường không có bề rộng đo sẵn: dùng hộp renderer ghi và…
+function tintPrim(p: Primitive, c: string): Primitive   // Đổi màu: hình chữ nhật đổi màu tô (tô trong suốt thì đổi viền) và quầng; chữ đổi màu mọi đoạn; đường đổi tô/n…
+function movePrim(p: Primitive, cx: number, cy: number, dx: number, dy: number, s: number, rot: number): Primitive   // Dời (dx, dy), co giãn `s` và xoay `rot` độ (chiều kim đồng hồ) quanh (cx, cy): điểm q ↦ (cx, cy) + (dx, dy) +…
+```
+
 #### `packages/render-core/src/exprLayers.ts`
 
 `layer.<lớp>.<thuộc tính>` trong biểu thức (T-29, EXPRESSIONS §3.2): đọc vị trí/cỡ/xoay/độ đục/tỉ lệ HIỆN TẠI (đã animate) của widget khác, chỉ đọc.
@@ -1474,6 +1524,8 @@ re-export * from './widgetMotion.ts'
 re-export * from './camera.ts'
 re-export * from './effects.ts'
 re-export * from './animation.ts'
+re-export * from './elementPath.ts'
+re-export * from './elements.ts'
 re-export * from './exprLayers.ts'
 re-export * from './parenting.ts'
 re-export * from './textAnimator.ts'
@@ -1947,6 +1999,8 @@ function checkTemplate(template: string, known: readonly string[]):    // Chỗ 
 Kiểu primitive và hợp đồng widget (tách khỏi render.ts để widget và renderFrame không import vòng).
 
 ```text
+type ElKind   // Loại phần tử bên trong widget animate được bằng khoá `el:` (D-66, T-22 bản 1.1): cột Phổ tần, track Piano Rol…
+interface ElTag   // Thẻ phần tử renderer gắn vào primitive (D-66): loại, chỉ số theo thứ tự ổn định của renderer và tổng số phần …
 interface Derived   // Dữ liệu dẫn xuất: tính một lần ngoài vòng vẽ (Technical Design §4).
 interface RectPrim
 interface TextPrim   // Chữ một dòng. `y` là đường baseline; `x` là điểm neo theo `align`.
@@ -2137,13 +2191,13 @@ function poolBands(bands: Float64Array, ft: Pick<AudioFeatures, 'minHz' | 'maxHz
 function spectrumLevels(p: SpectrumProps, audio: Derived['audio'], t: number): Float64Array   // Mức 0..1 của từng cột tại `t` (trục thời gian dự án). Không có âm thanh → toàn 0.
 interface SpriteInfo   // Ảnh sprite đã nạp (kích thước bitmap); thiếu = vẽ cột màu.
 function spectrumCurve(p: SpectrumProps, W: number, H: number):    // Đường nền của SPIRAL/PATH: điểm (pt, toạ độ widget) và độ dài cộng dồn. Đường suy biến (độ dài ~0) thì về đoạ…
-function spectrumPrims(p: SpectrumProps, W: number, H: number, levels: ArrayLike<number>, sprite?: SpriteInfo): Primitive[]
+function spectrumPrims(p: SpectrumProps, W: number, H: number, levels: ArrayLike<number>, sprite?: SpriteInfo, tag = false): Primitive[]
 function peakDrop(p: Pick<SpectrumProps, 'capFall' | 'peakHold' | 'peakGravity'>, dt: number): number   // Quãng đỉnh đã rơi (phần thang) sau `dt` giây kể từ khi đạt: đứng yên `peakHold` giây, rồi rơi với vận tốc đầu…
 function peakCaps(p: SpectrumProps, audio: Derived['audio'], t: number): Float64Array   // Chấm đỉnh rơi chậm (tất định, không giữ trạng thái giữa các khung): đỉnh của từng cột là lớn nhất của (mức th…
 function scopeSamples(p: SpectrumProps, audio: Derived['audio'], t: number): Float64Array   // Mẫu dạng sóng (−1…1) trong cửa sổ `scopeMs` kết thúc tại t; bảng cũ không có `scope` → rỗng.
 function waveformColumns(ft: AudioFeatures, n: number): Float64Array   // Bao sóng cả bài chia `n` cột (biên độ tuyến tính 0..1 từ đỉnh mỗi khung), đệm theo bảng đặc trưng.
 function meterLevels(p: SpectrumProps, audio: Derived['audio'], t: number):    // Đồng hồ: đỉnh, RMS (0..1 theo sàn/trần dB) tại t và đỉnh giữ trong ~1,5 s.
-function styledPrims(p: SpectrumProps, W: number, H: number, audio: Derived['audio'], t: number, images?: Derived['images']): Primitive[]
+function styledPrims(p: SpectrumProps, W: number, H: number, audio: Derived['audio'], t: number, images?: Derived['images'], tag = false): Primitive[]   // `tag`: gắn thẻ phần tử `bar` (D-66) cho cột (Cột, Chấm, Dạng sóng, chấm đỉnh); Vùng/Đường/Dao động ký/Đồng hồ…
 const spectrumRenderer
 ```
 
@@ -3187,6 +3241,11 @@ Logic thuần của mục "Hoạt hình" (T-22): danh sách thuộc tính animat
 type PathKind   // `bool`/`choice` animate theo bậc (giữ rồi đổi tại keyframe).
 interface AnimField
 function animFields(type: WidgetType): AnimField[]   // Thuộc tính animate được của loại widget, theo thứ tự: bố cục, độ đục, rồi thuộc tính của widget (nhãn lấy từ …
+function elField(path: string): AnimField | null   // Trường của một khoá `el:` (nhãn dựng bằng `elLabel`, labelKey là khoá nhãn thuộc tính). Không phải khoá phần …
+const fieldOf = (type: WidgetType, path: string) =>   // Trường của một đường dẫn bất kỳ của widget: thuộc tính thường (animFields) hoặc khoá phần tử.
+function elLabel(i18n: Pick<I18n, 't'>, path: string): string   // Nhãn đọc được của khoá phần tử, chỉ số hiện từ 1: "Cột 3–8 · Màu", "Ký tự 1 · Độ đục", "Mọi track · Dời dọc".
+type ElScope   // Lựa chọn phạm vi của bộ chọn ở Animation Inspector.
+function elPathFrom(kind: ElKind, scope: ElScope, a: number, b: number, prop: ElProp): string   // Khoá `el:` từ lựa chọn giao diện (chỉ số nhập từ 1, kẹp 1–10000; khoảng ngược thì đảo; khoảng dài hơn 256 phầ…
 function staticValue(w: Pick<WidgetSpec, 'layout' | 'properties'>, path: string): KeyValue   // Giá trị tĩnh hiện tại của thuộc tính (điểm xuất phát của hoạt hình mới).
 const newKeyAnimation = (w: Pick<WidgetSpec, 'layout' | 'properties'>, path: string, t: number) =>   // Hoạt hình mới: một keyframe tại `t` giữ đúng giá trị hiện tại (chưa đổi hình gì); người dùng thêm keyframe sa…
 const SOURCE_RANGE
@@ -4950,6 +5009,7 @@ const PROP_GROUPS   // Nhóm thuộc tính widget theo thứ tự hiện trong T
 type PropGroup
 function propGroup(path: string): PropGroup   // Nhóm của một đường dẫn thuộc tính: theo tiền tố (keyboard.*, grid.*, animator.*…) rồi theo từ khoá ở tên cuối…
 function timelineRows(type: WidgetType, animate: Readonly<Record<string, Animation>> = {}): RowDef[]   // Dòng của một loại widget theo thứ tự hiện; `animate` để quyết định có hiện dòng Rộng/Cao (chỉ khi đã animate).
+const rowLabel = (i18n: Pick<I18n, 'has' | 't'>, r: RowDef) =>   // Nhãn của dòng: khoá phần tử dựng từ bộ chọn ("Cột 3–8 · Màu"), dòng khác theo khoá i18n (thiếu thì id).
 function groupOrder(type: WidgetType): string[]   // Thứ tự nhóm thuộc tính của loại widget: nhóm của mục Thiết lập trước (D-71), rồi các nhóm đoán theo đường dẫn.
 const groupLabelKey = (id: string, has: (k: string) => boolean) =>   // Khoá i18n của tên nhóm: tên nhóm của mục Thiết lập (`web.ws.sec.*`) nếu có, không thì tên nhóm của Timeline.
 const rowOfPath = (rows: readonly RowDef[], path: string) =>   // Dòng chứa đường dẫn `path` (vd. layout.y → dòng Vị trí).
@@ -5321,6 +5381,7 @@ type SpectrumOut
 - `apps/web/src/lib/docSnapshot.test.ts`
 - `apps/web/src/lib/easeCurve.test.ts`
 - `apps/web/src/lib/editorGeometry.test.ts`
+- `apps/web/src/lib/elementFields.test.ts`
 - `apps/web/src/lib/exportClient.test.ts`
 - `apps/web/src/lib/exportDiagnostics.test.ts`
 - `apps/web/src/lib/exportEngine.test.ts`
@@ -5391,6 +5452,7 @@ type SpectrumOut
 - `apps/web/test/compactNotice.test.tsx`
 - `apps/web/test/components.test.tsx`
 - `apps/web/test/confirmDialog.test.tsx`
+- `apps/web/test/elementAnim.test.tsx`
 - `apps/web/test/exprEditor.test.tsx`
 - `apps/web/test/exprOff.test.tsx`
 - `apps/web/test/frameTimeout.test.tsx`
@@ -5420,6 +5482,7 @@ type SpectrumOut
 - `packages/render-core/test/comp.test.ts`
 - `packages/render-core/test/dashboard.test.ts`
 - `packages/render-core/test/effects.test.ts`
+- `packages/render-core/test/elements.test.ts`
 - `packages/render-core/test/expr.test.ts`
 - `packages/render-core/test/exprLayers.test.ts`
 - `packages/render-core/test/fonts.test.ts`
@@ -5472,4 +5535,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2536 ký hiệu công khai -->
+<!-- 11 thư mục src, 2577 ký hiệu công khai -->

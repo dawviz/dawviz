@@ -1,6 +1,6 @@
 # Chỉ mục SRS.md — ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)
 
-nguồn: `SRS.md` (sha1 324082ec0d)
+nguồn: `SRS.md` (sha1 2c98992118)
 
 | # | Mục | File | Ký tự | ID |
 |---|---|---|---|---|
@@ -70,7 +70,7 @@ nguồn: `SRS.md` (sha1 324082ec0d)
 | 63 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40) > REQ-GRAPHICS-09: Bộ máy keyframe, easing và Graph Editor | [req-graphics-09-bo-may-keyframe-easing-va-graph.md](req-graphics-09-bo-may-keyframe-easing-va-graph.md) | 844 | REQ-GRAPHICS-09 |
 | 64 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40) > REQ-GRAPHICS-10: Template chuyển cảnh nốt | [req-graphics-10-template-chuyen-canh-not.md](req-graphics-10-template-chuyen-canh-not.md) | 467 | AD-11, REQ-GRAPHICS-10, REQ-GRAPHICS-16, REQ-WIDGET-01 |
 | 65 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40) > REQ-GRAPHICS-11: Hạt không trạng thái | [req-graphics-11-hat-khong-trang-thai.md](req-graphics-11-hat-khong-trang-thai.md) | 1821 | REQ-GRAPHICS-11 |
-| 66 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40) > REQ-GRAPHICS-12: Storyboard, hiệu ứng và chữ động | [req-graphics-12-storyboard-hieu-ung-va-chu-dong.md](req-graphics-12-storyboard-hieu-ung-va-chu-dong.md) | 529 | REQ-GRAPHICS-12 |
+| 66 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40) > REQ-GRAPHICS-12: Storyboard, hiệu ứng và chữ động | [req-graphics-12-storyboard-hieu-ung-va-chu-dong.md](req-graphics-12-storyboard-hieu-ung-va-chu-dong.md) | 961 | D-66, REQ-GRAPHICS-12, WARN_ANIM_ELEMENT |
 | 67 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40) > REQ-GRAPHICS-13: Biểu thức thuộc tính | [req-graphics-13-bieu-thuc-thuoc-tinh.md](req-graphics-13-bieu-thuc-thuoc-tinh.md) | 339 | REQ-GRAPHICS-13 |
 | 68 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40) > REQ-GRAPHICS-14: Khoảng hiển thị theo thời gian và theo track | [req-graphics-14-khoang-hien-thi-theo-thoi-gian-v.md](req-graphics-14-khoang-hien-thi-theo-thoi-gian-v.md) | 2175 | D-69, P-04, P-09, P-10, REQ-GRAPHICS-09, REQ-GRAPHICS-14… |
 | 69 | 3. YÊU CẦU CHỨC NĂNG CHI TIẾT (FUNCTIONAL REQUIREMENTS) > 3.8. Tùy biến, hiệu ứng và biểu thức (D-38, D-39, D-40) > REQ-GRAPHICS-15: Không gian 2.5D: xoay X/Y/Z và camera phối cảnh (D-47), bản 1.1 | [req-graphics-15-khong-gian-2-5d-xoay-x-y-z-va-ca.md](req-graphics-15-khong-gian-2-5d-xoay-x-y-z-va-ca.md) | 1874 | D-47, REQ-GRAPHICS-05, REQ-GRAPHICS-09, REQ-GRAPHICS-15 |
@@ -84,7 +84,7 @@ nguồn: `SRS.md` (sha1 324082ec0d)
 | 77 | 7. ĐIỀU KIỆN NGHIỆM THU VÀ BÀN GIAO | [7-dieu-kien-nghiem-thu-va-ban-giao.md](7-dieu-kien-nghiem-thu-va-ban-giao.md) | 8446 | ARC-01, AT-01, AT-02, AT-03, AT-04, AT-05… |
 | 78 | 8. CÁC VẤN ĐỀ CÒN MỞ CỦA SRS | [8-cac-van-de-con-mo-cua-srs.md](8-cac-van-de-con-mo-cua-srs.md) | 4527 | D-20, D-21, D-22, D-31, D-44, D-45… |
 | 79 | 9. PHỤ LỤC > Phụ lục A: Mã lỗi | [phu-luc-a-ma-loi.md](phu-luc-a-ma-loi.md) | 5065 | D-79, ERR_ARCHIVE_INVALID, ERR_ARCHIVE_TOO_LARGE, ERR_AST_INVALID, ERR_AST_TOO_LARGE, ERR_AUDIO_DECODE… |
-| 80 | 9. PHỤ LỤC > Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02) | [phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md](phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md) | 3414 | D-75, NFR-SEC-04, REQ-STORAGE-02, WARN_LIBRARY_DUPLICATE, WARN_LIBRARY_ENTRY_INVALID, WARN_LIBRARY_INSTALLED_REVOKED… |
+| 80 | 9. PHỤ LỤC > Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02) | [phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md](phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md) | 3649 | D-66, D-75, NFR-SEC-04, REQ-STORAGE-02, WARN_ANIM_ELEMENT, WARN_LIBRARY_DUPLICATE… |
 | 81 | 9. PHỤ LỤC > Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79) | [phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md](phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md) | 920 | D-79, WARN_PSD_ADJUSTMENT, WARN_PSD_BLEND, WARN_PSD_EFFECTS, WARN_PSD_FLATTENED, WARN_PSD_LAYER_SKIPPED… |
 | 82 | 9. PHỤ LỤC > Phụ lục A2: Mã cảnh báo của Parser Library | [phu-luc-a2-ma-canh-bao-cua-parser-library.md](phu-luc-a2-ma-canh-bao-cua-parser-library.md) | 1759 | REQ-AUDIO-01, REQ-WIDGET-07, WARN_ALP_MULTIPLE_ALS, WARN_ALS_DEVICE_AUTOMATION_SKIPPED, WARN_ALS_ENVELOPES_IGNORED, WARN_AUDIO_LENGTH… |
 | 83 | 9. PHỤ LỤC > Phụ lục B: Ghi chú rà soát | [phu-luc-b-ghi-chu-ra-soat.md](phu-luc-b-ghi-chu-ra-soat.md) | 2904 | D-20, D-22, D-62, KPI-01, NFR-ACC-02, NFR-COMP-01… |

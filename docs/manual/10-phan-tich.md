@@ -210,3 +210,16 @@ Dữ liệu đọc được: `t` (giây), `beat.phase`, `bar.phase`, `beat.index
 **Chuyển thành keyframe:** dưới ô biểu thức, chọn **Theo khung** (lấy mẫu mỗi khung hình, đặt số **Khung mỗi giây**) hoặc **Theo phách** (đặt **Mẫu mỗi phách**; keyframe ghi theo phách nên đổi tempo vẫn khớp nhạc), đặt **Bỏ bớt trong ngưỡng (%)** rồi bấm **Chuyển thành keyframe**. Ứng dụng tính biểu thức suốt bài, chỉ giữ những keyframe cần để đường cong lệch không quá ngưỡng, và thay biểu thức bằng keyframe trong một bước (Ctrl+Z hoàn tác). Mỗi thuộc tính tối đa 256 keyframe: nếu cần nhiều hơn, ngưỡng được tự nới và dòng báo nói ngưỡng mới. Dùng khi muốn chỉnh tay tiếp trên Timeline hoặc gửi preset không có biểu thức. Cần mở dự án trước, và biểu thức phải đúng.
 
 Gõ sai thì ô viền đỏ và ghi lỗi gì, ở ký tự nào; biểu thức chỉ được lưu khi đúng (Enter hoặc rời ô). Ngẫu nhiên luôn giống nhau mỗi lần phát, nên Preview giống hệt video xuất ra. Nếu biểu thức cho ra số không dùng được (ví dụ chia cho 0), thuộc tính dùng giá trị đang đặt, và ứng dụng tắt biểu thức đó trong phiên làm việc này: một dải báo hiện ở mép trên khung video ("Đã tắt … biểu thức bị lỗi"), Xem trước, Chỉnh sửa và video xuất đều dùng giá trị đang đặt. Dự án và preset không bị sửa. Bấm **Bật lại** để thử lại tất cả; sửa lại chính biểu thức đó thì nó tự bật lại; mở dự án khác thì danh sách được xoá. Lựa chọn và chữ không dùng được biểu thức.
+
+### Từng phần tử bên trong lớp
+
+Lớp **Phổ tần**, **Piano Roll** và **Ô chữ** cho animate riêng từng phần tử bên trong: từng cột của phổ (theo dải tần, cột 1 là trầm nhất; dùng với kiểu Cột, Chấm, Dạng sóng và chấm đỉnh), từng track của Piano Roll (mọi nốt của track, track 1 là track đầu trong dự án), từng ký tự, từ hoặc dòng của Ô chữ (sau khi chỗ giữ đã thay; khoảng trắng không tính).
+
+Cách thêm: bấm tên một thuộc tính bất kỳ trên Timeline, ở mục **Keyframe** đặt **Áp cho** thành **Phần tử**, rồi chọn:
+
+- **Loại** (chỉ Ô chữ): **Ký tự**, **Từ** hoặc **Dòng**.
+- **Phạm vi**: **Tất cả**, **Một** (gõ **Số thứ tự**) hoặc **Khoảng** (gõ **Từ** và **Đến**). Một hoạt hình nhận tối đa 256 phần tử.
+- **Thuộc tính**: **Màu**, **Độ đục**, **Dời ngang**, **Dời dọc**, **Tỉ lệ (%)** hoặc **Xoay**. Tỉ lệ và xoay quanh tâm của chính phần tử.
+- **Lệch thời gian (giây)**: lớn hơn 0 thì mỗi phần tử bắt đầu chậm hơn phần tử trước bấy nhiêu giây. **Thứ tự**: **Theo số**, **Ngược**, **Từ giữa** hoặc **Ngẫu nhiên** (đặt **Hạt giống ngẫu nhiên**; cùng hạt giống luôn ra cùng thứ tự).
+
+Rồi bấm **Keyframe**, **Theo nhạc** hoặc **Biểu thức** như với thuộc tính thường. Hoạt hình mới hiện trên Timeline trong nhóm **Phần tử** với tên như "Cột 3–8 · Màu"; bấm dòng đó để sửa giá trị và **Lệch thời gian**. Trong biểu thức, `index` là số thứ tự của phần tử (đếm từ 0) và `count` là số phần tử cùng loại, ví dụ dời dọc thành bậc thang: `index * 6`. Hoạt hình phần tử dùng chung giới hạn 24 hoạt hình của lớp. Khi **Hiệu ứng chữ** của Ô chữ đang bật, chỉ chọn được theo đơn vị của hiệu ứng đó hoặc lớn hơn (hiệu ứng theo từ thì chọn được từ và dòng, không chọn được ký tự).

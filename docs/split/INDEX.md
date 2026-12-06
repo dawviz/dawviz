@@ -16,7 +16,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [4.2. Ngoài phạm vi phiên bản 1.0 (Out-of-Scope)](BRD/4-2-ngoai-pham-vi-phien-ban-1-0-out-of-scope.md) · 1202 ký tự
 - [5. PHÂN TÍCH RỦI RO & PHƯƠNG ÁN GIẢM THIỂU (RISK MANAGEMENT)](BRD/5-phan-tich-rui-ro-phuong-an-giam-thieu-risk-man.md) · 4347 ký tự
 - [6. GIẢ ĐỊNH (ASSUMPTIONS)](BRD/6-gia-dinh-assumptions.md) · 554 ký tự
-- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 53076 ký tự
+- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 53764 ký tự
 - [8. CÁC VẤN ĐỀ CÒN MỞ (OPEN ISSUES)](BRD/8-cac-van-de-con-mo-open-issues.md) · 4423 ký tự
 
 ## SRS.md — ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)
@@ -87,7 +87,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [REQ-GRAPHICS-09: Bộ máy keyframe, easing và Graph Editor](SRS/req-graphics-09-bo-may-keyframe-easing-va-graph.md) · 844 ký tự
 - [REQ-GRAPHICS-10: Template chuyển cảnh nốt](SRS/req-graphics-10-template-chuyen-canh-not.md) · 467 ký tự
 - [REQ-GRAPHICS-11: Hạt không trạng thái](SRS/req-graphics-11-hat-khong-trang-thai.md) · 1821 ký tự
-- [REQ-GRAPHICS-12: Storyboard, hiệu ứng và chữ động](SRS/req-graphics-12-storyboard-hieu-ung-va-chu-dong.md) · 529 ký tự
+- [REQ-GRAPHICS-12: Storyboard, hiệu ứng và chữ động](SRS/req-graphics-12-storyboard-hieu-ung-va-chu-dong.md) · 961 ký tự
 - [REQ-GRAPHICS-13: Biểu thức thuộc tính](SRS/req-graphics-13-bieu-thuc-thuoc-tinh.md) · 339 ký tự
 - [REQ-GRAPHICS-14: Khoảng hiển thị theo thời gian và theo track](SRS/req-graphics-14-khoang-hien-thi-theo-thoi-gian-v.md) · 2175 ký tự
 - [REQ-GRAPHICS-15: Không gian 2.5D: xoay X/Y/Z và camera phối cảnh (D-47), bản 1.1](SRS/req-graphics-15-khong-gian-2-5d-xoay-x-y-z-va-ca.md) · 1874 ký tự
@@ -101,7 +101,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [7. ĐIỀU KIỆN NGHIỆM THU VÀ BÀN GIAO](SRS/7-dieu-kien-nghiem-thu-va-ban-giao.md) · 8446 ký tự
 - [8. CÁC VẤN ĐỀ CÒN MỞ CỦA SRS](SRS/8-cac-van-de-con-mo-cua-srs.md) · 4527 ký tự
 - [Phụ lục A: Mã lỗi](SRS/phu-luc-a-ma-loi.md) · 5065 ký tự
-- [Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)](SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md) · 3414 ký tự
+- [Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)](SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md) · 3649 ký tự
 - [Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)](SRS/phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md) · 920 ký tự
 - [Phụ lục A2: Mã cảnh báo của Parser Library](SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md) · 1759 ký tự
 - [Phụ lục B: Ghi chú rà soát](SRS/phu-luc-b-ghi-chu-ra-soat.md) · 2904 ký tự
@@ -210,10 +210,10 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [7. Hiện/ẩn, che và lộ (reveal)](ANIMATION-CATALOG/7-hien-an-che-va-lo-reveal.md) · 1290 ký tự
 - [8. Hình dạng (shape) và biến dạng hình học](ANIMATION-CATALOG/8-hinh-dang-shape-va-bien-dang-hinh-hoc.md) · 983 ký tự
 - [9. Chuyển động "có vật lý" (cảm giác tự nhiên)](ANIMATION-CATALOG/9-chuyen-dong-co-vat-ly-cam-giac-tu-nhien.md) · 562 ký tự
-- [10. Hiệu ứng thủ tục (procedural)](ANIMATION-CATALOG/10-hieu-ung-thu-tuc-procedural.md) · 643 ký tự
+- [10. Hiệu ứng thủ tục (procedural)](ANIMATION-CATALOG/10-hieu-ung-thu-tuc-procedural.md) · 809 ký tự
 - [11. Màu và ánh sáng](ANIMATION-CATALOG/11-mau-va-anh-sang.md) · 883 ký tự
 - [12. Làm mờ, biến dạng điểm ảnh và phong cách hoá](ANIMATION-CATALOG/12-lam-mo-bien-dang-diem-anh-va-phong-cach-hoa.md) · 968 ký tự
-- [13. Chữ (text)](ANIMATION-CATALOG/13-chu-text.md) · 1489 ký tự
+- [13. Chữ (text)](ANIMATION-CATALOG/13-chu-text.md) · 1644 ký tự
 - [14. Chuyển cảnh (giữa hai cảnh hoặc hai đoạn)](ANIMATION-CATALOG/14-chuyen-canh-giua-hai-canh-hoac-hai-doan.md) · 701 ký tự
 - [15. Camera](ANIMATION-CATALOG/15-camera.md) · 597 ký tự
 - [16. Nhân bản và vệt](ANIMATION-CATALOG/16-nhan-ban-va-vet.md) · 403 ký tự

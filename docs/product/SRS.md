@@ -934,6 +934,7 @@ Thiết kế chi tiết: `docs/design/CUSTOMIZATION.md` (AD-08…AD-12), `docs/d
 
 #### REQ-GRAPHICS-12: Storyboard, hiệu ứng và chữ động
 * **1.0:** mô hình `SceneDocument` có lớp và phần tử (NoteLayer, Widget, Sprite, Text, Shape, ParticleEmitter); keyframe theo `sec`, `beat`, `bar.beat`, `tick`; bindings dữ liệu nhạc; các hiệu ứng nhãn `v1.0` trong ANIMATION-CATALOG dưới dạng preset `effect`; text animator cơ bản (typewriter, range selector, stagger, counter); chỉnh keyframe qua bảng thuộc tính. **1.1:** timeline nhiều lớp đầy đủ, hiệu ứng nhãn `v1.1` (gồm WebGL sau Spike T-27), text animator nâng cao.
+* **Hiện trạng (T-22 bản 1.1, D-66, 2026-12-06):** animate từng phần tử bên trong widget bằng khoá `el:<loại>[…].<thuộc tính>` (cột Phổ tần, track Piano Roll, ký tự/từ/dòng Ô chữ; màu, độ đục, dời, tỉ lệ, xoay) kèm lệch thời gian `stagger`; giá trị keyframe, Theo nhạc hoặc biểu thức (`index`, `count`); tối đa 256 phần tử mỗi bộ chọn, chung trần 24 hoạt hình; khoá sai → `WARN_ANIM_ELEMENT`. Preview và Export dùng cùng primitive.
 
 #### REQ-GRAPHICS-13: Biểu thức thuộc tính
 * **1.0:** mọi thuộc tính số/màu nhận biểu thức theo EXPRESSIONS §3 (danh sách trắng biến và hàm, không vòng lặp, giới hạn độ dài/độ sâu/bước); ô nhập báo lỗi theo vị trí; lỗi khi chạy dùng giá trị dự phòng và cảnh báo theo phần tử. **1.1:** tô màu cú pháp, gợi ý tên, nút "Bake thành keyframe".

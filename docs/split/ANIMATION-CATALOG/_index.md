@@ -1,6 +1,6 @@
 # Chỉ mục ANIMATION-CATALOG.md — Danh mục hiệu ứng chuyển động và đường cong nội suy
 
-nguồn: `ANIMATION-CATALOG.md` (sha1 05c12730fb)
+nguồn: `ANIMATION-CATALOG.md` (sha1 2e1c7ae1d4)
 
 | # | Mục | File | Ký tự | ID |
 |---|---|---|---|---|
@@ -15,10 +15,10 @@ nguồn: `ANIMATION-CATALOG.md` (sha1 05c12730fb)
 | 8 | 7. Hiện/ẩn, che và lộ (reveal) | [7-hien-an-che-va-lo-reveal.md](7-hien-an-che-va-lo-reveal.md) | 1290 | D-74, D-75 |
 | 9 | 8. Hình dạng (shape) và biến dạng hình học | [8-hinh-dang-shape-va-bien-dang-hinh-hoc.md](8-hinh-dang-shape-va-bien-dang-hinh-hoc.md) | 983 | AD-11, D-44 |
 | 10 | 9. Chuyển động "có vật lý" (cảm giác tự nhiên) | [9-chuyen-dong-co-vat-ly-cam-giac-tu-nhien.md](9-chuyen-dong-co-vat-ly-cam-giac-tu-nhien.md) | 562 |  |
-| 11 | 10. Hiệu ứng thủ tục (procedural) | [10-hieu-ung-thu-tuc-procedural.md](10-hieu-ung-thu-tuc-procedural.md) | 643 |  |
+| 11 | 10. Hiệu ứng thủ tục (procedural) | [10-hieu-ung-thu-tuc-procedural.md](10-hieu-ung-thu-tuc-procedural.md) | 809 | D-66 |
 | 12 | 11. Màu và ánh sáng | [11-mau-va-anh-sang.md](11-mau-va-anh-sang.md) | 883 |  |
 | 13 | 12. Làm mờ, biến dạng điểm ảnh và phong cách hoá | [12-lam-mo-bien-dang-diem-anh-va-phong-cach-hoa.md](12-lam-mo-bien-dang-diem-anh-va-phong-cach-hoa.md) | 968 |  |
-| 14 | 13. Chữ (text) | [13-chu-text.md](13-chu-text.md) | 1489 |  |
+| 14 | 13. Chữ (text) | [13-chu-text.md](13-chu-text.md) | 1644 | D-66 |
 | 15 | 14. Chuyển cảnh (giữa hai cảnh hoặc hai đoạn) | [14-chuyen-canh-giua-hai-canh-hoac-hai-doan.md](14-chuyen-canh-giua-hai-canh-hoac-hai-doan.md) | 701 |  |
 | 16 | 15. Camera | [15-camera.md](15-camera.md) | 597 | REQ-GRAPHICS-15 |
 | 17 | 16. Nhân bản và vệt | [16-nhan-ban-va-vet.md](16-nhan-ban-va-vet.md) | 403 |  |
