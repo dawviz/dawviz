@@ -11,13 +11,14 @@ import type { Gesture } from '../lib/storeReact.ts';
 import { radioKeys, radioTab } from '../lib/a11y.ts';
 import { formatClock } from '../lib/timeFormat.ts';
 import { animFields, bindSourcesFor, elField, elPathFrom, keyTimeText, newBinding, newKeyAnimation, setKey, sourceLabel, staticValue, withSource, type AnimField, type ElScope, type LaneChoice } from '../lib/animateFields.ts';
-import { DEFAULT_BEZIER, bezierOf, common, easeName, sameEase, type Bezier } from '../lib/easeCurve.ts';
+import { DEFAULT_BEZIER, common, displayBezier, easeName, sameEase, type Bezier } from '../lib/easeCurve.ts';
 import { groupRefs, keyRef, keySecs, parseKeyRef, removeKeys } from '../lib/timeline.ts';
 import { InspectorSection, ResetButton } from './Inspector.tsx';
 import { NumberField } from './NumberField.tsx';
 import { TimeField } from './TimeField.tsx';
 import { Select } from './Select.tsx';
 import { EaseGraph } from './EaseGraph.tsx';
+import { EaseSelect } from './EaseSelect.tsx';
 import { Trash } from './Icons.tsx';
 import { DiscreteValue } from './DiscreteValue.tsx';
 import { NO_SEL, type KeySel } from './KeyframeTimeline.tsx';
@@ -104,7 +105,7 @@ export function AnimationInspector({ n, widget, sel, tempoMap, locked, getTime, 
     const ease = common(incoming.map((e) => e.k.ease), sameEase);
     const mixedEase = ease === 'mixed';
     const curEase = mixedEase ? undefined : (ease as EaseSpec | undefined);
-    const bez: Bezier = (!mixedEase && bezierOf(curEase)) || DEFAULT_BEZIER;
+    const bez: Bezier = (!mixedEase && displayBezier(curEase)?.bezier) || DEFAULT_BEZIER;
     const setEase = (e: EaseSpec | undefined, key?: string) => patchAll(() => ({ ease: e }), key);
     const interp = common(entries.map((e) => e.k.interp ?? 'linear'));
     const loop = common(paths.map((p) => anim(p)?.loop ?? 'NONE'));
@@ -149,12 +150,8 @@ export function AnimationInspector({ n, widget, sel, tempoMap, locked, getTime, 
             onBegin={() => gesture.begin()} onEnd={() => gesture.end()}
             onChange={(b) => patchAll(() => ({ ease: { cubicBezier: b } }), 'bez')} />
           <Row label={i18n.t('web.anim.ease')} reset={<ResetButton label={i18n.t('web.anim.ease')} text={i18n.t('web.keyinsp.resetCurve')} changed={!noIncoming && (mixedEase || !sameEase(curEase, undefined))} disabled={locked} onReset={() => setEase(undefined)} />}>
-            <Select wrapClassName="w-full" aria-label={i18n.t('web.anim.ease')} value={mixedEase ? MIXED : easeName(curEase)} disabled={locked || noIncoming} data-testid="keyinsp-ease"
-              onChange={(e) => { if (e.target.value !== MIXED && e.target.value !== 'custom') setEase(e.target.value); }}>
-              {mixedEase && <option value={MIXED} disabled>{i18n.t('web.keyinsp.mixed')}</option>}
-              {easeName(curEase) === 'custom' && !mixedEase && <option value="custom">{i18n.t('web.keyinsp.custom')}</option>}
-              {EASES.map((x) => <option key={x} value={x}>{x}</option>)}
-            </Select>
+            <EaseSelect label={i18n.t('web.anim.ease')} value={mixedEase ? '' : easeName(curEase)} ease={curEase} options={EASES} mixed={mixedEase} custom={!mixedEase && easeName(curEase) === 'custom'}
+              disabled={locked || noIncoming} testId="keyinsp-ease" onChange={(n) => setEase(n)} />
           </Row>
           <div className="grid grid-cols-4 gap-1.5" role="group" aria-label={i18n.t('web.keyinsp.bezier')}>
             {(['x1', 'y1', 'x2', 'y2'] as const).map((name, j) => (
@@ -407,10 +404,7 @@ function BindEditor({ f, b, name, disabled, lanes, onChange }: { f: AnimField; b
         <div>{value(b.to[1], (v) => setTo(1, v), `${name}: ${i18n.t('web.anim.to')} (2)`)}</div>
       </div>
       <Row label={i18n.t('web.anim.ease')}>
-        <Select wrapClassName="w-full" aria-label={i18n.t('web.anim.ease')} value={easeName(b.ease)} disabled={disabled} onChange={(e) => { if (e.target.value !== 'custom') onChange({ ...b, ease: e.target.value }); }}>
-          {easeName(b.ease) === 'custom' && <option value="custom">{i18n.t('web.keyinsp.custom')}</option>}
-          {EASES.map((x) => <option key={x} value={x}>{x}</option>)}
-        </Select>
+        <EaseSelect label={i18n.t('web.anim.ease')} value={easeName(b.ease)} ease={b.ease} options={EASES} custom={easeName(b.ease) === 'custom'} disabled={disabled} onChange={(n) => onChange({ ...b, ease: n })} />
       </Row>
     </div>
   );

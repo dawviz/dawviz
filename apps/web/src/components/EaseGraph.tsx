@@ -5,7 +5,7 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { EaseSpec } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
-import { DEFAULT_BEZIER, bezierOf, clampBezier, easeSamples, graphRange, type Bezier } from '../lib/easeCurve.ts';
+import { DEFAULT_BEZIER, clampBezier, displayBezier, easeName, easeSamples, graphRange, type Bezier } from '../lib/easeCurve.ts';
 
 const W = 200, H = 200, P = 14; // khung vẽ (đơn vị viewBox) và lề trong
 
@@ -19,9 +19,11 @@ export function EaseGraph({ ease, mixed, disabled, onChange, onBegin, onEnd }: {
   onEnd(): void;
 }) {
   const { i18n } = useI18n();
-  const exact = mixed ? null : bezierOf(ease);
+  // Cùng hàm lấy bezier hiển thị với Graph Editor (displayBezier): đều = tay cầm ở 1/3 và 2/3; easing có tên không phải bezier = bezier gần nhất (xấp xỉ, nét đứt).
+  const shown = mixed ? null : displayBezier(ease);
   const [drag, setDrag] = useState<Bezier | null>(null);
-  const bez: Bezier = drag ?? exact ?? DEFAULT_BEZIER;
+  const bez: Bezier = drag ?? shown?.bezier ?? DEFAULT_BEZIER;
+  const approx = !drag && !!shown?.approx;
   const curve = drag ? { cubicBezier: drag } : ease;
   const samples = easeSamples(mixed && !drag ? 'linear' : curve);
   const [lo, hi] = graphRange(samples, bez);
@@ -61,7 +63,7 @@ export function EaseGraph({ ease, mixed, disabled, onChange, onBegin, onEnd }: {
   };
   const path = samples.map(([x, y], i) => `${i ? 'L' : 'M'}${sx(x).toFixed(2)} ${sy(y).toFixed(2)}`).join('');
   const handles: [number, number, number, number][] = [[0, 0, bez[0], bez[1]], [1, 1, bez[2], bez[3]]];
-  const faint = mixed || !exact;
+  const faint = mixed || !shown;
   return (
     <div className="relative w-full max-w-[15rem]" data-testid="ease-graph" data-mixed={mixed || undefined}>
       <svg ref={svg} viewBox={`0 0 ${W} ${H}`} className={`block aspect-square w-full touch-none rounded border border-control bg-page ${disabled ? 'opacity-50' : ''}`}
@@ -72,14 +74,16 @@ export function EaseGraph({ ease, mixed, disabled, onChange, onBegin, onEnd }: {
         <path d={path} className={`fill-none ${mixed && !drag ? 'stroke-faint' : 'stroke-fg'}`} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" data-testid="ease-path" />
         {handles.map(([ax, ay, hx, hy], h) => (
           <g key={h} className={faint && !drag ? 'opacity-50' : ''}>
-            <line x1={sx(ax)} y1={sy(ay)} x2={sx(hx)} y2={sy(hy)} className="stroke-control" strokeWidth="1.25" />
+            <line x1={sx(ax)} y1={sy(ay)} x2={sx(hx)} y2={sy(hy)} className="stroke-control" strokeWidth="1.25" strokeDasharray={approx ? '4 3' : undefined} />
             <rect x={sx(ax) - 3} y={sy(ay) - 3} width="6" height="6" className="fill-fg" />
             {/* Chấm nhìn thấy r 5,5; vùng bấm và focus là vòng r 13 trong suốt quanh nó (≥ 24 px ở cỡ hiển thị), viền focus khi dùng bàn phím. */}
-            <circle cx={sx(hx)} cy={sy(hy)} r="5.5" className="pointer-events-none fill-surface stroke-fg [stroke-width:1.75]" />
+            <circle cx={sx(hx)} cy={sy(hy)} r="5.5" className={`pointer-events-none stroke-fg [stroke-width:1.75] ${approx ? 'fill-none' : 'fill-surface'}`} strokeDasharray={approx ? '3 2' : undefined} />
             <circle cx={sx(hx)} cy={sy(hy)} r="13" tabIndex={disabled ? -1 : 0} role="slider" aria-orientation="horizontal"
               aria-label={i18n.t('web.keyinsp.handle', { n: h + 1 })} aria-valuetext={`x ${bez[h * 2]}, y ${bez[h * 2 + 1]}`} aria-valuenow={bez[h * 2]} aria-valuemin={0} aria-valuemax={1}
-              onPointerDown={(e) => start(e, h as 0 | 1)} onKeyDown={(e) => key(e, h as 0 | 1)} data-testid={`ease-handle-${h + 1}`}
-              className={`fill-transparent stroke-transparent outline-none [stroke-width:2] focus-visible:stroke-focus ${disabled ? '' : 'cursor-grab active:cursor-grabbing'}`} />
+              onPointerDown={(e) => start(e, h as 0 | 1)} onKeyDown={(e) => key(e, h as 0 | 1)} data-testid={`ease-handle-${h + 1}`} data-approx={approx || undefined}
+              className={`fill-transparent stroke-transparent outline-none [stroke-width:2] focus-visible:stroke-focus ${disabled ? '' : 'cursor-grab active:cursor-grabbing'}`}>
+              {approx && <title>{i18n.t('web.graph.handleApprox', { name: easeName(ease) })}</title>}
+            </circle>
           </g>
         ))}
       </svg>

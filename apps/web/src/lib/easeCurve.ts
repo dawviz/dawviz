@@ -37,6 +37,55 @@ export const easeName = (ease: EaseSpec | undefined): string => (ease === undefi
 /** Hai easing giống nhau (so sánh theo nội dung). */
 export const sameEase = (a: EaseSpec | undefined, b: EaseSpec | undefined): boolean => JSON.stringify(a ?? 'linear') === JSON.stringify(b ?? 'linear');
 
+/** Bezier hiển thị của đường đều: hai tay cầm nằm trên đường chéo ở 1/3 và 2/3 (cùng đường với [0, 0, 1, 1], nhưng tay cầm không chồng lên keyframe). */
+export const LINEAR_HANDLES: Bezier = [0.333, 0.333, 0.667, 0.667];
+/** Bezier để vẽ tay cầm của một easing. `approx`: xấp xỉ (easing không phải bezier, đã fit bình phương tối thiểu); kéo tay cầm sẽ đổi sang cubic-bezier. */
+export interface DisplayBezier { bezier: Bezier; approx: boolean }
+
+/** Sai số bình phương (tổng trên các mẫu trong) giữa cubic-bezier `b` và dãy giá trị mục tiêu `ys` ở x = i / (ys.length - 1). */
+function fitCost(b: readonly number[], ys: readonly number[]): number {
+  const f = parseEase({ cubicBezier: [b[0], b[1], b[2], b[3]] }).fn, n = ys.length - 1;
+  let s = 0;
+  for (let i = 1; i < n; i++) { const d = f(i / n) - ys[i]; s += d * d; }
+  return s;
+}
+/**
+ * Cubic-bezier gần nhất của một easing bất kỳ (bình phương tối thiểu trên `n` + 1 mẫu): chọn điểm xuất phát tốt nhất trong LINEAR_HANDLES và bảng EASE_BEZIER,
+ * rồi dò theo từng toạ độ với bước giảm dần. Tất định (không ngẫu nhiên). x trong [0, 1], y trong Y_RANGE; kết quả đã làm tròn như `clampBezier`.
+ */
+export function fitBezier(ease: EaseSpec | undefined, n = 32): Bezier {
+  const f = parseEase(ease).fn, ys = Array.from({ length: n + 1 }, (_, i) => f(i / n));
+  const lim = (b: number[]) => [clamp(b[0], 0, 1), clamp(b[1], Y_RANGE[0], Y_RANGE[1]), clamp(b[2], 0, 1), clamp(b[3], Y_RANGE[0], Y_RANGE[1])];
+  let best: number[] = [...LINEAR_HANDLES], bestCost = fitCost(best, ys);
+  for (const seed of Object.values(EASE_BEZIER)) { const c = fitCost(seed, ys); if (c < bestCost) { best = [...seed]; bestCost = c; } }
+  for (let step = 0.1; step > 0.002; step /= 2) {
+    for (let improved = true, guard = 0; improved && guard < 60; guard++) {
+      improved = false;
+      for (let k = 0; k < 4; k++) for (const d of [step, -step]) {
+        const cand = [...best]; cand[k] += d;
+        const lc = lim(cand), c = fitCost(lc, ys);
+        if (c < bestCost - 1e-12) { best = lc; bestCost = c; improved = true; }
+      }
+    }
+  }
+  return clampBezier(best);
+}
+const fitCache = new Map<string, Bezier>();
+/**
+ * Bezier để vẽ tay cầm của một easing (dùng chung cho Graph Editor và Animation Inspector): chưa đặt/linear → LINEAR_HANDLES; bezier và easing có
+ * trong bảng EASE_BEZIER → đúng bezier đó; `hold` → null (không có tay cầm); còn lại (elastic, bounce, steps, spring, curve…) → bezier fit, `approx: true`.
+ */
+export function displayBezier(ease: EaseSpec | undefined): DisplayBezier | null {
+  if (ease === undefined || ease === 'linear') return { bezier: [...LINEAR_HANDLES], approx: false };
+  if (ease === 'hold') return null;
+  const exact = bezierOf(ease);
+  if (exact) return { bezier: exact, approx: false };
+  const key = JSON.stringify(ease);
+  let fit = fitCache.get(key);
+  if (!fit) { fit = fitBezier(ease); if (fitCache.size > 256) fitCache.clear(); fitCache.set(key, fit); }
+  return { bezier: [...fit], approx: true };
+}
+
 /** Lấy mẫu đường cong thật (đúng hàm Render Core dùng), n + 1 điểm [x, y] trên [0, 1]. */
 export function easeSamples(ease: EaseSpec | undefined, n = 64): [number, number][] {
   const f = parseEase(ease).fn;

@@ -62,6 +62,8 @@ dawviz/
 │     │  │  ├─ DiscreteValue.tsx
 │     │  │  ├─ DrawLayer.tsx
 │     │  │  ├─ EaseGraph.tsx
+│     │  │  ├─ EaseSelect.tsx
+│     │  │  ├─ EaseThumb.tsx
 │     │  │  ├─ Editor.tsx
 │     │  │  ├─ EditorOverlay.tsx
 │     │  │  ├─ EffectsSection.tsx
@@ -355,6 +357,7 @@ dawviz/
 │     │  ├─ exprEditor.test.tsx
 │     │  ├─ exprOff.test.tsx
 │     │  ├─ frameTimeout.test.tsx
+│     │  ├─ graphHandles.test.tsx
 │     │  ├─ layerTimelineKeys.test.tsx
 │     │  ├─ library.test.tsx
 │     │  ├─ noteTransitionEditor.test.tsx
@@ -2676,6 +2679,22 @@ function DrawLayer({ scene, cssWidth, tool, opts, target, editing, onCreate, onU
 function EaseGraph({ ease, mixed, disabled, onChange, onBegin, onEnd }: { ease: EaseSpec | undefined; /** Nhiều keyframe đang chọn có đường cong khác nhau: vẽ mờ, kéo tay nắm sẽ áp cho tất cả. */ mixed?: boolean; disabled?: boolean; onChange(b: Bezier): void; onBegin(): void; onEnd(): void; })
 ```
 
+#### `apps/web/src/components/EaseSelect.tsx`
+
+Ô chọn đường cong của Animation Inspector (T-33, DESIGN.md "Animation Inspector"): như Select nhưng mỗi mục có hình thu nhỏ 24 px cạnh tên,
+
+```text
+function EaseSelect
+```
+
+#### `apps/web/src/components/EaseThumb.tsx`
+
+Hình thu nhỏ 24 px của một easing (đường cong thật theo hàm Render Core, màu chữ, không màu nhấn): dùng ở Thư viện easing của Graph Editor
+
+```text
+function EaseThumb({ ease }: { ease: EaseSpec | undefined })
+```
+
 #### `apps/web/src/components/Editor.tsx`
 
 Thẻ Editor (T-68, UI-DIRECTION 5.3 mục 3, SRS 5.3 Edit Mode): bố cục widget trên khung video.
@@ -3714,6 +3733,10 @@ const clampBezier = (b: readonly number[]) =>
 function bezierOf(ease: EaseSpec | undefined): Bezier | null   // Bezier của một easing: chưa đặt = đều; tên có trong bảng; `{cubicBezier}`. Không biểu diễn được (elastic, bou…
 const easeName = (ease: EaseSpec | undefined) =>   // Tên để hiện trong ô chọn: tên easing, `hold`, hoặc `custom` (bezier riêng và mọi dạng đối tượng khác).
 const sameEase = (a: EaseSpec | undefined, b: EaseSpec | undefined) =>   // Hai easing giống nhau (so sánh theo nội dung).
+const LINEAR_HANDLES   // Bezier hiển thị của đường đều: hai tay cầm nằm trên đường chéo ở 1/3 và 2/3 (cùng đường với [0, 0, 1, 1], như…
+interface DisplayBezier   // Bezier để vẽ tay cầm của một easing. `approx`: xấp xỉ (easing không phải bezier, đã fit bình phương tối thiểu…
+function fitBezier(ease: EaseSpec | undefined, n = 32): Bezier   // Cubic-bezier gần nhất của một easing bất kỳ (bình phương tối thiểu trên `n` + 1 mẫu): chọn điểm xuất phát tốt…
+function displayBezier(ease: EaseSpec | undefined): DisplayBezier | null   // Bezier để vẽ tay cầm của một easing (dùng chung cho Graph Editor và Animation Inspector): chưa đặt/linear → L…
 function easeSamples(ease: EaseSpec | undefined, n = 64): [number, number][]   // Lấy mẫu đường cong thật (đúng hàm Render Core dùng), n + 1 điểm [x, y] trên [0, 1].
 function graphRange(samples: readonly [number, number][], bez: Bezier | null): [number, number]   // Miền trục y của đồ thị: luôn chứa [0, 1], nới theo đường cong và tay nắm, thêm lề 8%.
 function common<T>(xs: readonly T[], eq: (a: T, b: T) => boolean = (a, b) => a === b): T | 'mixed' | undefined   // Giá trị chung của nhiều phần tử: giống nhau hết → giá trị đó; khác nhau → 'mixed'; rỗng → undefined.
@@ -4041,6 +4064,7 @@ const tickStep = (ticks: readonly number[]) =>   // Bước vạch chia của m�
 interface Segment   // Một đoạn A → B (theo thứ tự thời gian): chỉ số trong `keys`, thời điểm, giá trị.
 function segments(a: KeyAnimation, tempoMap: readonly TempoPoint[]): Segment[]
 function segmentBezier(a: KeyAnimation, s: Segment): Bezier | null   // Đoạn có bezier chỉnh được: đi "đều" (không giữ, không cong mượt tự động) và easing biểu diễn được bằng bezier.
+function segmentHandles(a: KeyAnimation, s: Segment): DisplayBezier | null   // Tay cầm hiển thị của đoạn (Graph Editor và Animation Inspector dùng chung `displayBezier`): đoạn đều có hai t…
 function startSlope(bz: Bezier): number   // Độ dốc chuẩn hoá ở đầu/cuối bezier (1 = như đi đều). Tay cầm trùng keyframe (x = 0) thì độ dốc do tay cầm kia…
 function endSlope(bz: Bezier): number
 interface KeyVelocity   // Vận tốc và ảnh hưởng của một keyframe (đơn vị/giây, 0..1). `null` = phía đó không có đoạn hoặc đoạn không chỉ…
@@ -5537,6 +5561,7 @@ type SpectrumOut
 - `apps/web/test/exprEditor.test.tsx`
 - `apps/web/test/exprOff.test.tsx`
 - `apps/web/test/frameTimeout.test.tsx`
+- `apps/web/test/graphHandles.test.tsx`
 - `apps/web/test/layerTimelineKeys.test.tsx`
 - `apps/web/test/library.test.tsx`
 - `apps/web/test/noteTransitionEditor.test.tsx`
@@ -5617,4 +5642,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2621 ký hiệu công khai -->
+<!-- 11 thư mục src, 2628 ký hiệu công khai -->

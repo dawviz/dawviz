@@ -730,12 +730,13 @@ describe('thẻ Editor (T-68)', () => {
     fireEvent.change(screen.getAllByLabelText(/^(Seek|Tua)$/)[0], { target: { value: '2' } });
     fireEvent.click(screen.getByTestId('tl-here-position'));
     await waitFor(() => expect(document.querySelector('[data-key="layout.x#1"]')).toHaveAttribute('aria-pressed', 'true'));
-    fireEvent.change(ins().getByTestId('keyinsp-ease'), { target: { value: 'easeInQuad' } });
-    await waitFor(() => expect(ins().getByTestId('keyinsp-ease')).toHaveValue('easeInQuad'));
+    fireEvent.click(ins().getByTestId('keyinsp-ease'));
+    fireEvent.click(ins().getByTestId('ease-option-easeInQuad'));
+    await waitFor(() => expect(ins().getByTestId('keyinsp-ease')).toHaveAttribute('data-value', 'easeInQuad'));
     expect(ins().queryByTestId('keyinsp-first')).toBeNull();
     // ↺ đưa đường cong về đều; Bỏ chọn đóng mục Keyframe
     fireEvent.click(within(screen.getByTestId('section-keyframe')).getByRole('button', { name: /^(Back to an even curve|Về đường cong đều)$/ }));
-    await waitFor(() => expect(ins().getByTestId('keyinsp-ease')).toHaveValue('linear'));
+    await waitFor(() => expect(ins().getByTestId('keyinsp-ease')).toHaveAttribute('data-value', 'linear'));
     // Delete trên Timeline xoá keyframe đang chọn (cả x và y; không xoá widget)
     fireEvent.keyDown(document.querySelector('[data-key="layout.x#1"]')!, { key: 'Delete' });
     await waitFor(() => expect(document.querySelector('[data-key="layout.x#1"]')).toBeNull());

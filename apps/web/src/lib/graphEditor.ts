@@ -6,7 +6,7 @@
 // Vận tốc ra của A và vận tốc vào của B đều thuộc đoạn A → B. Với đoạn dài h giây, đổi giá trị dv:
 //   ảnh hưởng ra = x1, vận tốc ra = (y1 / x1) · dv / h;   ảnh hưởng vào = 1 − x2, vận tốc vào = ((1 − y2) / (1 − x2)) · dv / h.
 import { compileTrack, sampleTrack, trackSpeed, type EaseSpec, type Key, type KeyAnimation, type TempoPoint } from '@dawviz/render-core';
-import { bezierOf, clampBezier, sameEase, Y_RANGE, type Bezier } from './easeCurve.ts';
+import { bezierOf, clampBezier, displayBezier, sameEase, Y_RANGE, type Bezier, type DisplayBezier } from './easeCurve.ts';
 import { keySecs } from './timeline.ts';
 
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
@@ -86,6 +86,16 @@ export function segmentBezier(a: KeyAnimation, s: Segment): Bezier | null {
 }
 
 /**
+ * Tay cầm hiển thị của đoạn (Graph Editor và Animation Inspector dùng chung `displayBezier`): đoạn đều có hai tay cầm ở 1/3 và 2/3, easing có tên
+ * hiện bezier gần nhất (`approx`), `hold`/cong mượt không có (null). Khác `segmentBezier`: đoạn đều không còn tay cầm trùng keyframe.
+ */
+export function segmentHandles(a: KeyAnimation, s: Segment): DisplayBezier | null {
+  const A = a.keys[s.a];
+  if (A.interp === 'hold' || A.interp === 'smooth') return null;
+  return displayBezier(a.keys[s.b].ease);
+}
+
+/**
  * Độ dốc chuẩn hoá ở đầu/cuối bezier (1 = như đi đều). Tay cầm trùng keyframe (x = 0) thì độ dốc do tay cầm kia quyết định:
  * dy/dx của bezier lập phương tại 0 khi P1 = P0 là (P2 − P0) theo hướng; đường thẳng [0,0,1,1] cho đúng 1.
  */
@@ -137,7 +147,7 @@ export function bezierWith(bz: Bezier, s: Segment, side: 'out' | 'in', vel: numb
 export function setVelocity(a: KeyAnimation, tempoMap: readonly TempoPoint[], keyIndex: number, side: 'in' | 'out', vel: number | null, inf: number | null): KeyAnimation {
   const s = segments(a, tempoMap).find((x) => (side === 'out' ? x.a === keyIndex : x.b === keyIndex));
   if (!s) return a;
-  const bz = bezierWith(segmentBezier(a, s) ?? [0.33, 0, 0.67, 1], s, side, vel, inf);
+  const bz = bezierWith(segmentBezier(a, s) ?? segmentHandles(a, s)?.bezier ?? [0.33, 0, 0.67, 1], s, side, vel, inf);
   return setSegmentBezier(a, s, bz);
 }
 /** Gán bezier cho đoạn (easing ở keyframe cuối; keyframe đầu đi "đều"). */

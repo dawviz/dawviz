@@ -2297,6 +2297,7 @@
   "web.graph.bake": "Chuyển thành keyframe",
   "web.graph.bakeHint": "Đổi phần Theo nhạc hoặc biểu thức của dòng này thành keyframe thật, mỗi khung một mẫu",
   "web.graph.baked": "Đã tạo {n} keyframe.",
+  "web.graph.handleApprox": "Tay cầm xấp xỉ cho \"{name}\". Kéo để đổi đoạn này thành đường cong cubic-bezier.",
   "web.keyinsp.title": "Keyframe",
   "web.keyinsp.many": "Keyframe: {n} · thuộc tính: {m}",
   "web.keyinsp.time": "Thời điểm",

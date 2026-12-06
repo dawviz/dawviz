@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { compileTrack, sampleTrack, type KeyAnimation } from '@dawviz/render-core';
 import {
   addSavedEase, applyEase, bezierFromHandle, easeClipboard, easeOfKeys, graphable, handlePoints, keyVelocity, nextEaseName, niceTicks,
-  parseEaseLibrary, sampleGraph, segments, setVelocity, snapValue, valueRange, MAX_SAVED_EASES,
+  parseEaseLibrary, sampleGraph, segmentHandles, segments, setVelocity, snapValue, valueRange, MAX_SAVED_EASES,
 } from './graphEditor.ts';
 
 const TM = [{ tick: 0, bpm: 120, num: 4, den: 4 }] as never;
@@ -98,4 +98,17 @@ test('thư viện easing: đọc an toàn dữ liệu hỏng, thay cùng tên, g
   for (let i = 0; i < 40; i++) lib = addSavedEase(lib, `c${i}`, [0, 0, 1, 1]);
   assert.equal(lib.length, MAX_SAVED_EASES);
   assert.equal(nextEaseName([{ name: 'Curve 1', bezier: [0, 0, 1, 1] }], 'Curve'), 'Curve 2');
+});
+
+test('segmentHandles: đoạn đều có tay cầm ở 1/3–2/3; easing có tên xấp xỉ; hold/cong mượt không có; kéo tay cầm đoạn đều ghi cubicBezier', () => {
+  const a: KeyAnimation = { keys: [{ at: { sec: 0 }, value: 0 }, { at: { sec: 3 }, value: 90 }, { at: { sec: 6 }, value: 0, ease: 'easeOutBounce' }, { at: { sec: 9 }, value: 10, interp: 'hold' }, { at: { sec: 12 }, value: 0 }] };
+  const [s0, s1, , s3] = segments(a, TM);
+  assert.deepEqual(segmentHandles(a, s0), { bezier: [0.333, 0.333, 0.667, 0.667], approx: false });
+  const h = handlePoints(s0, segmentHandles(a, s0)!.bezier);
+  near(h[0][0], 1, 2e-3); near(h[0][1], 30, 0.1); near(h[1][0], 2, 2e-3); near(h[1][1], 60, 0.1);
+  assert.equal(segmentHandles(a, s1)!.approx, true);
+  assert.equal(segmentHandles(a, s3), null, 'giữ');
+  const dragged = bezierFromHandle(segmentHandles(a, s0)!.bezier, s0, 0, 0.9, 50);
+  assert.deepEqual(dragged.length, 4);
+  near(dragged[0], 0.3); near(dragged[1], 50 / 90, 2e-3);
 });

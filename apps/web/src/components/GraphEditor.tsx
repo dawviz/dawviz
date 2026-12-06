@@ -8,7 +8,7 @@
 // 0–100% theo tầm riêng, kéo vẫn ghi giá trị thật), đồ thị Gia tốc (chỉ xem), Làm phẳng / Thẳng hàng / Tách tay cầm (tay cầm của keyframe thẳng hàng
 // kéo theo tay kia; nút Tách tay cầm hoặc giữ Ctrl/⌘ khi kéo thì không), đổi Cách đi hàng loạt, khung kéo chọn + co giãn thời gian vùng chọn
 // (kéo mép khung bao; Ctrl/⌘ quanh vạch phát), đường cong "ma" (trước lần sửa gần nhất), Bake dòng Theo nhạc/biểu thức thành keyframe.
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent } from 'react';
 import { isKeyAnim, type Animation, type EaseSpec, type InterpMode, type KeyAnimation, type KeyValue, type TempoPoint, type WidgetSpec } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { SharePreset } from './SharePreset.tsx';
@@ -19,17 +19,18 @@ import { usePlayback, type Playback } from '../lib/playback.ts';
 import type { Gesture } from '../lib/storeReact.ts';
 import { isTextEntry } from '../lib/a11y.ts';
 import { formatClock } from '../lib/timeFormat.ts';
-import { EASE_BEZIER, bezierOf, easeSamples, type Bezier } from '../lib/easeCurve.ts';
+import { EASE_BEZIER, bezierOf, easeName, type Bezier } from '../lib/easeCurve.ts';
 import { DRAG_SLOP, beatTimes, copyKeys, groupRefs, keyClipboard, pasteIntoWidget, keyRef, keySecs, moveKeys, parseKeyRef, removeKeys, rulerLabel, rulerStep, rulerTicks, snapTime } from '../lib/timeline.ts';
 import { rowLabel as rowTitle, rowOfPath, timelineRows, type RowDef } from '../lib/timelineRows.ts';
 import {
   EASE_LIBRARY_KEY, addSavedEase, applyEase, bezierFromHandle, easeClipboard, easeOfKeys, graphable, handlePoints, keyVelocity, nextEaseName, niceTicks,
-  parseEaseLibrary, sampleGraph, segmentBezier, startSlope, endSlope, segments, setSegmentBezier, setVelocity, snapValue, tickStep, valueRange, type GraphMode, type SavedEase, type Segment,
+  parseEaseLibrary, sampleGraph, segmentHandles, startSlope, endSlope, segments, setSegmentBezier, setVelocity, snapValue, tickStep, valueRange, type GraphMode, type SavedEase, type Segment,
 } from '../lib/graphEditor.ts';
 import { alignKeys, bakePath, bakeSpan, flattenKeys, followHandle, fromNorm, interpOfKeys, keysInRect, normRange, sampleAccel, scaleFactor, scaleKeys, setInterp, spreadLabels, toNorm } from '../lib/graphOps.ts';
 import { clipsOf } from '../lib/layerTimeline.ts';
 import { NumberField } from './NumberField.tsx';
 import { Select } from './Select.tsx';
+import { EaseThumb } from './EaseThumb.tsx';
 import { FitWidth } from './Icons.tsx';
 import { NO_SEL, type KeySel } from './KeyframeTimeline.tsx';
 
@@ -93,13 +94,18 @@ export function GraphEditor({ widget, tempoMap, duration, playback, locked, sel,
   // Đường cong "ma": các hoạt hình trước lần sửa gần nhất (theo widget).
   const [ghost, setGhost] = useState<{ wid: string; anims: Record<string, Animation | null> } | null>(null);
   const [view, setView] = useState<View>(null);
-  const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 640, h: 180 });
-  useEffect(() => {
-    const el = box.current; if (!el || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(([e]) => setSize({ w: Math.max(200, e.contentRect.width), h: Math.max(100, e.contentRect.height) }));
-    ro.observe(el); return () => ro.disconnect();
-  }, []);
+  // Vùng vẽ chỉ có khi đồ thị có đường để vẽ (nhánh "trống" không dựng nó): theo dõi bằng ref gọi lại + state phần tử để mỗi lần khối được dựng lại
+  // (đổi widget rồi quay về) thì đo lại và gắn lại ResizeObserver; effect [] cũ gắn vào phần tử đã gỡ nên cỡ giữ nguyên giá trị cũ.
+  const [boxEl, setBoxEl] = useState<HTMLDivElement | null>(null);
+  useLayoutEffect(() => {
+    if (!boxEl) return;
+    const apply = (w: number, h: number) => { if (w > 0 && h > 0) setSize((s) => { const n = { w: Math.max(200, w), h: Math.max(100, h) }; return s.w === n.w && s.h === n.h ? s : n; }); };
+    apply(boxEl.clientWidth, boxEl.clientHeight);
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(([e]) => { if (e) apply(e.contentRect.width, e.contentRect.height); });
+    ro.observe(boxEl); return () => ro.disconnect();
+  }, [boxEl]);
   const live = useRef({ animate, locked, sel }); live.current = { animate, locked, sel };
 
   // ── khung nhìn thời gian ──
@@ -128,11 +134,12 @@ export function GraphEditor({ widget, tempoMap, duration, playback, locked, sel,
   const handlesRaw = mode === 'accel' ? [] : paths.flatMap((p) => {
     const a = keyAnim(p)!;
     return segments(a, tempoMap).flatMap((s) => {
-      const bz = segmentBezier(a, s); if (!bz) return [];
-      const out: { p: string; s: Segment; bz: Bezier; which: 0 | 1; key: number; at: [number, number]; from: [number, number] }[] = [];
+      const hd = segmentHandles(a, s); if (!hd) return [];
+      const bz = hd.bezier, approx = hd.approx, ease = a.keys[s.b].ease;
+      const out: { p: string; s: Segment; bz: Bezier; approx: boolean; ease: EaseSpec | undefined; which: 0 | 1; key: number; at: [number, number]; from: [number, number] }[] = [];
       const [h0, h1] = handlePoints(s, bz);
-      if (selSet.has(keyRef(p, s.a))) out.push({ p, s, bz, which: 0, key: s.a, at: mode === 'value' ? h0 : [h0[0], Math.abs(velOut(s, bz))], from: mode === 'value' ? [s.ta, s.va] : [s.ta, Math.abs(velOut(s, bz))] });
-      if (selSet.has(keyRef(p, s.b))) out.push({ p, s, bz, which: 1, key: s.b, at: mode === 'value' ? h1 : [h1[0], Math.abs(velIn(s, bz))], from: mode === 'value' ? [s.tb, s.vb] : [s.tb, Math.abs(velIn(s, bz))] });
+      if (selSet.has(keyRef(p, s.a))) out.push({ p, s, bz, approx, ease, which: 0, key: s.a, at: mode === 'value' ? h0 : [h0[0], Math.abs(velOut(s, bz))], from: mode === 'value' ? [s.ta, s.va] : [s.ta, Math.abs(velOut(s, bz))] });
+      if (selSet.has(keyRef(p, s.b))) out.push({ p, s, bz, approx, ease, which: 1, key: s.b, at: mode === 'value' ? h1 : [h1[0], Math.abs(velIn(s, bz))], from: mode === 'value' ? [s.tb, s.vb] : [s.tb, Math.abs(velIn(s, bz))] });
       return out;
     });
   });
@@ -504,7 +511,7 @@ export function GraphEditor({ widget, tempoMap, duration, playback, locked, sel,
         )}
       </div>
       {bakedNote}
-      <div ref={box} className="relative min-h-0 flex-1 overflow-hidden" data-testid="graph-plot">
+      <div ref={setBoxEl} className="relative min-h-0 flex-1 overflow-hidden" data-testid="graph-plot">
         <svg ref={svg} width={size.w} height={size.h} className="absolute inset-0 block touch-none select-none" onPointerDown={startBg}
           role="group" aria-label={`${i18n.t('web.graph.region')}: ${shownRows.map(label).join(', ')}`}>
           {/* thước thời gian */}
@@ -559,10 +566,13 @@ export function GraphEditor({ widget, tempoMap, duration, playback, locked, sel,
           {/* tay cầm */}
           {handles.map((h, k) => (
             <g key={`${h.p}-${h.s.a}-${h.which}-${k}`}>
-              <line x1={xOf(h.from[0])} y1={yOf(h.from[1])} x2={xOf(h.at[0])} y2={yOf(h.at[1])} className="pointer-events-none stroke-control" strokeWidth={1.25} />
-              <circle cx={xOf(h.at[0])} cy={yOf(h.at[1])} r={4.5} className="pointer-events-none fill-surface stroke-fg [stroke-width:1.5]" />
+              <line x1={xOf(h.from[0])} y1={yOf(h.from[1])} x2={xOf(h.at[0])} y2={yOf(h.at[1])} className="pointer-events-none stroke-control" strokeWidth={1.25} strokeDasharray={h.approx ? '3 2' : undefined} />
+              {/* Xấp xỉ (easing có tên không phải bezier): chấm rỗng nét đứt; kéo thì đoạn chuyển thành cubic-bezier. */}
+              <circle cx={xOf(h.at[0])} cy={yOf(h.at[1])} r={4.5} className={`pointer-events-none stroke-fg [stroke-width:1.5] ${h.approx ? 'fill-none' : 'fill-surface'}`} strokeDasharray={h.approx ? '2 1.5' : undefined} />
               <circle cx={xOf(h.at[0])} cy={yOf(h.at[1])} r={12} className={`fill-transparent ${locked ? '' : 'cursor-grab active:cursor-grabbing'}`}
-                onPointerDown={(e) => startHandle(e, h)} aria-hidden data-testid={`graph-handle-${h.which}`} />
+                onPointerDown={(e) => startHandle(e, h)} aria-hidden data-testid={`graph-handle-${h.which}`} data-approx={h.approx || undefined}>
+                {h.approx && <title>{i18n.t('web.graph.handleApprox', { name: easeName(h.ease) })}</title>}
+              </circle>
             </g>
           ))}
           {/* keyframe */}
@@ -639,7 +649,7 @@ function EaseLibrary({ lib, current, canApply, onApply, onSave, onRemove, onClos
     <li key={key} className="flex items-center">
       <button type="button" className="flex min-h-[var(--hit)] min-w-0 flex-1 items-center gap-2 rounded px-1.5 text-left text-xs text-fg hover:bg-raised disabled:cursor-not-allowed disabled:opacity-50" disabled={!canApply}
         onClick={() => onApply(ease)} title={name} data-testid={`ease-lib-${key}`}>
-        <Thumb ease={ease} /><span className="min-w-0 truncate">{name}</span>
+        <EaseThumb ease={ease} /><span className="min-w-0 truncate">{name}</span>
       </button>
       {remove && <button type="button" className="btn-ghost shrink-0" onClick={remove} aria-label={i18n.t('web.graph.removeSaved', { name })} title={i18n.t('web.graph.removeSaved', { name })}>×</button>}
     </li>
@@ -658,13 +668,6 @@ function EaseLibrary({ lib, current, canApply, onApply, onSave, onRemove, onClos
     </div>
   );
 }
-function Thumb({ ease }: { ease: EaseSpec | undefined }) {
-  const pts = easeSamples(ease, 24);
-  let lo = 0, hi = 1; for (const [, y] of pts) { lo = Math.min(lo, y); hi = Math.max(hi, y); }
-  const d = pts.map(([x, y], k) => `${k ? 'L' : 'M'}${(2 + x * 24).toFixed(1)} ${(26 - ((y - lo) / (hi - lo)) * 24).toFixed(1)}`).join('');
-  return <svg viewBox="0 0 28 28" className="h-6 w-6 shrink-0 rounded border border-line bg-page" aria-hidden><path d={d} className="fill-none stroke-fg" strokeWidth={1.5} /></svg>;
-}
-
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 /** Số ngắn cho nhãn trục và chip: tối đa 3 chữ số thập phân, bỏ số 0 thừa. */
 const fmt = (x: number) => String(Math.abs(x) >= 1000 ? Math.round(x) : r3(x));

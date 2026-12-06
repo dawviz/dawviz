@@ -161,8 +161,8 @@ Hình dạng keyframe cho biết cách giá trị đi tiếp tới keyframe sau:
 Khi chọn keyframe, mục **Keyframe** hiện đầu tiên ở cột bên phải:
 
 - **Thời điểm** và **Giá trị** (khi chọn một keyframe).
-- **Đường cong đi tới keyframe**: đồ thị ngang là thời gian, dọc là giá trị. Kéo hai tay nắm tròn để chỉnh cách giá trị đi tới keyframe này (chậm rồi nhanh, vọt quá rồi về…). Bốn ô **x1, y1, x2, y2** bên dưới cho gõ số chính xác. Keyframe đầu tiên chưa có đoạn nào đi tới nên không chỉnh được đường cong.
-- **Đường cong**: chọn nhanh một đường cong có sẵn (đều, bật vọt, nảy, lò xo…).
+- **Đường cong đi tới keyframe**: đồ thị ngang là thời gian, dọc là giá trị. Kéo hai tay nắm tròn để chỉnh cách giá trị đi tới keyframe này (chậm rồi nhanh, vọt quá rồi về…). Đường đều cũng có hai tay nắm, nằm trên đường chéo ở 1/3 và 2/3, giống như ở Đồ thị của Timeline. Đường cong có tên không phải bezier (nảy, đàn hồi, bậc thang…) hiện tay nắm nét đứt: đó là đường bezier gần giống nhất; kéo nó thì đường cong đổi thành bezier riêng. Giữ nguyên đường "giữ" thì không có tay nắm. Bốn ô **x1, y1, x2, y2** bên dưới cho gõ số chính xác. Keyframe đầu tiên chưa có đoạn nào đi tới nên không chỉnh được đường cong.
+- **Đường cong**: chọn nhanh một đường cong có sẵn (đều, bật vọt, nảy, lò xo…). Mỗi mục có hình thu nhỏ của đường cong cạnh tên, như ở **Thư viện easing**.
 - **Giữa các keyframe**: đều, giữ rồi nhảy, hoặc cong mượt.
 - **Sau keyframe cuối**: giữ nguyên, lặp lại, tới lui, hoặc lặp và cộng dồn.
 
@@ -174,7 +174,7 @@ Chọn nhiều keyframe rồi đổi một ô thì mọi keyframe đang chọn �
 
 Nút **Danh sách / Đồ thị** ở góc phải thanh tiêu đề Timeline đổi cách xem. **Đồ thị** vẽ đường cong của dòng đang chọn (Vị trí có hai đường: x nét liền, y nét đứt):
 
-- **Giá trị**: trục dọc là giá trị theo thời gian. Kéo ô vuông để dời keyframe theo thời gian và đổi giá trị cùng lúc; giữ Shift khi kéo để chỉ đi một chiều. Keyframe tự bắt vào vạch phát, phách, keyframe khác, từng khung hình và số tròn; giữ Alt để đặt tự do. Chọn keyframe thì hiện tay cầm tròn của hai đoạn hai bên; kéo tay cầm để chỉnh đường cong của đoạn đó.
+- **Giá trị**: trục dọc là giá trị theo thời gian. Kéo ô vuông để dời keyframe theo thời gian và đổi giá trị cùng lúc; giữ Shift khi kéo để chỉ đi một chiều. Keyframe tự bắt vào vạch phát, phách, keyframe khác, từng khung hình và số tròn; giữ Alt để đặt tự do. Chọn keyframe thì hiện tay cầm tròn của hai đoạn hai bên; kéo tay cầm để chỉnh đường cong của đoạn đó. Đoạn đi đều cũng có hai tay cầm (ở 1/3 và 2/3 của đoạn, trên đường thẳng). Đoạn dùng đường cong có tên không phải bezier (nảy, đàn hồi…) hiện tay cầm rỗng nét đứt, rê chuột để xem chú thích: đó là bezier gần giống nhất, kéo tay cầm thì đoạn đổi thành bezier riêng. Đoạn "giữ" không có tay cầm.
 - **Tốc độ**: trục dọc là giá trị đổi nhanh tới đâu (mỗi giây). Kéo tay cầm sang ngang để đổi độ ảnh hưởng, lên xuống để đổi vận tốc.
 - **Gia tốc**: tốc độ đang tăng hay giảm nhanh tới đâu. Chỉ để xem; muốn sửa thì về **Giá trị** hoặc **Tốc độ**.
 - **Thuộc tính**: đánh dấu thêm dòng để vẽ chung một đồ thị. Mỗi đường có kiểu nét riêng (liền, đứt, chấm…) và tên ở mép phải. Chọn và kéo keyframe trên đường nào cũng được.

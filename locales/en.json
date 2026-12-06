@@ -2297,6 +2297,7 @@
   "web.graph.bake": "Bake to keyframes",
   "web.graph.bakeHint": "Turn this row's music link or expression into real keyframes, one sample per frame",
   "web.graph.baked": "Made {n} keyframes.",
+  "web.graph.handleApprox": "Approximate handle for \"{name}\". Drag it to turn this segment into a cubic-bezier curve.",
   "web.keyinsp.title": "Keyframe",
   "web.keyinsp.many": "Keyframes: {n} · properties: {m}",
   "web.keyinsp.time": "Time",
