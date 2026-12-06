@@ -5,7 +5,7 @@ section: "18. Riêng cho âm nhạc (điểm mạnh của DAW Visualizer)"
 path: "18. Riêng cho âm nhạc (điểm mạnh của DAW Visualizer)"
 chunk: 18-rieng-cho-am-nhac-diem-manh-cua-daw-visualize.md
 source_lines: 289-304
-source_sha1: 2ac0546f50
+source_sha1: 06214ecf0e
 ids: [OI-11]
 ---
 ## 18. Riêng cho âm nhạc (điểm mạnh của DAW Visualizer)

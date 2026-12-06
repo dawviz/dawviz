@@ -65,7 +65,7 @@ const MIXED = '__mixed';
 export function GraphEditor({ widget, tempoMap, duration, playback, locked, sel, onSel, onAnimateMany, gesture, sample }: GraphEditorProps) {
   const { i18n } = useI18n();
   const animate = widget.animate ?? {};
-  const rows = useMemo(() => timelineRows(widget.type, animate), [widget.type, animate]);
+  const rows = useMemo(() => timelineRows(widget.type, animate, { clone: widget.clone, echo: widget.echo }), [widget.type, animate, widget.clone, widget.echo]);
   const keyAnim = (p: string): KeyAnimation | null => { const a = animate[p]; return a && isKeyAnim(a) ? a : null; };
   // Dòng hiện trên đồ thị: dòng đang chọn, hoặc dòng của keyframe đang chọn, hoặc dòng đầu tiên có đường cong số.
   const firstSelPath = sel.keys.map((r) => parseKeyRef(r)?.path).find((p): p is string => !!p);

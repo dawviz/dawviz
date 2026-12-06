@@ -103,7 +103,7 @@ Nguồn: `docs/product/BRD.md` · [thứ tự đọc](docs/split/BRD/_index.md)
 - [4. PHẠM VI DỰ ÁN (PROJECT SCOPE) › 4.2. Ngoài phạm vi phiên bản 1.0 (Out-of-Scope)](docs/split/BRD/4-2-ngoai-pham-vi-phien-ban-1-0-out-of-scope.md) · 1.2k
 - [5. PHÂN TÍCH RỦI RO & PHƯƠNG ÁN GIẢM THIỂU (RISK MANAGEMENT)](docs/split/BRD/5-phan-tich-rui-ro-phuong-an-giam-thieu-risk-man.md) · 4.3k
 - [6. GIẢ ĐỊNH (ASSUMPTIONS)](docs/split/BRD/6-gia-dinh-assumptions.md) · 0.6k
-- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](docs/split/BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 53.8k
+- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](docs/split/BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 54.1k
 - [8. CÁC VẤN ĐỀ CÒN MỞ (OPEN ISSUES)](docs/split/BRD/8-cac-van-de-con-mo-open-issues.md) · 4.4k
 
 ### SRS.md — ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)
@@ -190,7 +190,7 @@ Nguồn: `docs/product/SRS.md` · [thứ tự đọc](docs/split/SRS/_index.md)
 - [7. ĐIỀU KIỆN NGHIỆM THU VÀ BÀN GIAO](docs/split/SRS/7-dieu-kien-nghiem-thu-va-ban-giao.md) · 8.4k
 - [8. CÁC VẤN ĐỀ CÒN MỞ CỦA SRS](docs/split/SRS/8-cac-van-de-con-mo-cua-srs.md) · 4.5k
 - [9. PHỤ LỤC › Phụ lục A: Mã lỗi](docs/split/SRS/phu-luc-a-ma-loi.md) · 5.1k
-- [9. PHỤ LỤC › Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)](docs/split/SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md) · 3.6k
+- [9. PHỤ LỤC › Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)](docs/split/SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md) · 4.0k
 - [9. PHỤ LỤC › Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)](docs/split/SRS/phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md) · 0.9k
 - [9. PHỤ LỤC › Phụ lục A2: Mã cảnh báo của Parser Library](docs/split/SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md) · 1.8k
 - [9. PHỤ LỤC › Phụ lục B: Ghi chú rà soát](docs/split/SRS/phu-luc-b-ghi-chu-ra-soat.md) · 2.9k
@@ -317,7 +317,7 @@ Nguồn: `docs/design/ANIMATION-CATALOG.md` · [thứ tự đọc](docs/split/AN
 - [13. Chữ (text)](docs/split/ANIMATION-CATALOG/13-chu-text.md) · 1.6k
 - [14. Chuyển cảnh (giữa hai cảnh hoặc hai đoạn)](docs/split/ANIMATION-CATALOG/14-chuyen-canh-giua-hai-canh-hoac-hai-doan.md) · 0.7k
 - [15. Camera](docs/split/ANIMATION-CATALOG/15-camera.md) · 0.6k
-- [16. Nhân bản và vệt](docs/split/ANIMATION-CATALOG/16-nhan-ban-va-vet.md) · 0.4k
+- [16. Nhân bản và vệt](docs/split/ANIMATION-CATALOG/16-nhan-ban-va-vet.md) · 0.8k
 - [17. Hạt (bổ sung cho CUSTOMIZATION §5)](docs/split/ANIMATION-CATALOG/17-hat-bo-sung-cho-customization-5.md) · 2.5k
 - [18. Riêng cho âm nhạc (điểm mạnh của DAW Visualizer)](docs/split/ANIMATION-CATALOG/18-rieng-cho-am-nhac-diem-manh-cua-daw-visualize.md) · 0.9k
 - [19. Thời gian (time controls)](docs/split/ANIMATION-CATALOG/19-thoi-gian-time-controls.md) · 0.7k
@@ -329,7 +329,7 @@ Nguồn: `docs/design/ANIMATION-CATALOG.md` · [thứ tự đọc](docs/split/AN
 Nguồn: `docs/design/EXPRESSIONS.md` · [thứ tự đọc](docs/split/EXPRESSIONS/_index.md)
 
 - [Biểu thức người dùng, mô hình bảo mật và kiểm duyệt cộng đồng (mở đầu)](docs/split/EXPRESSIONS/bieu-thuc-nguoi-dung-mo-hinh-bao-mat-va-kiem-duy.md) · 0.8k
-- [0. Trạng thái cài đặt (2026-11-22)](docs/split/EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md) · 4.1k
+- [0. Trạng thái cài đặt (2026-11-22)](docs/split/EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md) · 4.2k
 - [1. Nguyên tắc nền](docs/split/EXPRESSIONS/1-nguyen-tac-nen.md) · 0.7k
 - [2. "Mã độc" ở đây là gì](docs/split/EXPRESSIONS/2-ma-doc-o-day-la-gi.md) · 3.0k
 - [3. Ngôn ngữ biểu thức (AD-13)](docs/split/EXPRESSIONS/3-ngon-ngu-bieu-thuc-ad-13.md) · 3.6k

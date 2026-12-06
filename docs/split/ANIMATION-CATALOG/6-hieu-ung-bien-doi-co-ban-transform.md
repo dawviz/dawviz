@@ -5,7 +5,7 @@ section: "6. Hiệu ứng biến đổi cơ bản (transform)"
 path: "6. Hiệu ứng biến đổi cơ bản (transform)"
 chunk: 6-hieu-ung-bien-doi-co-ban-transform.md
 source_lines: 110-124
-source_sha1: 2ac0546f50
+source_sha1: 06214ecf0e
 ids: [D-47, D-67, REQ-GRAPHICS-15]
 ---
 ## 6. Hiệu ứng biến đổi cơ bản (transform)

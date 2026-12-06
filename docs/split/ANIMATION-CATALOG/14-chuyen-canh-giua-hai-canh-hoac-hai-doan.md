@@ -5,7 +5,7 @@ section: "14. Chuyển cảnh (giữa hai cảnh hoặc hai đoạn)"
 path: "14. Chuyển cảnh (giữa hai cảnh hoặc hai đoạn)"
 chunk: 14-chuyen-canh-giua-hai-canh-hoac-hai-doan.md
 source_lines: 226-241
-source_sha1: 2ac0546f50
+source_sha1: 06214ecf0e
 ids: []
 ---
 ## 14. Chuyển cảnh (giữa hai cảnh hoặc hai đoạn)

@@ -178,6 +178,8 @@ export function describeCommand(cmd: Cmd, c: LabelCtx): string {
     }
     case 'setWidgetMotion': return i18n.t(cmd.after ? 'web.hist.motion' : 'web.hist.motionOff', { widget });
     case 'setWidgetEffects': return i18n.t(cmd.after ? 'web.hist.effects' : 'web.hist.effectsOff', { widget });
+    case 'setWidgetClone': return i18n.t(cmd.after ? 'web.hist.clone' : 'web.hist.cloneOff', { widget });
+    case 'setWidgetEcho': return i18n.t(cmd.after ? 'web.hist.echo' : 'web.hist.echoOff', { widget });
     case 'setWidgetVisibility': return i18n.t(cmd.after ? 'web.hist.visibility' : 'web.hist.visibilityOff', { widget });
     case 'setBackgroundSpec': return changeLabel(c, i18n.t('web.hist.what.background'), { fit: 'web.bg.fit', opacity: 'web.bg.opacity', dim: 'web.bg.dim' }, cmd);
     case 'setCamera': return i18n.t(cmd.after ? 'web.hist.camera' : 'web.hist.cameraOff');

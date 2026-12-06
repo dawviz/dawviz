@@ -53,6 +53,7 @@ dawviz/
 │     │  │  ├─ BackgroundSection.tsx
 │     │  │  ├─ Barcode.tsx
 │     │  │  ├─ CameraSection.tsx
+│     │  │  ├─ CloneSection.tsx
 │     │  │  ├─ ColorField.tsx
 │     │  │  ├─ CompactGroup.tsx
 │     │  │  ├─ ConfirmDialog.tsx
@@ -452,6 +453,7 @@ dawviz/
 │  │  │  ├─ blend.ts
 │  │  │  ├─ brightness.ts
 │  │  │  ├─ camera.ts
+│  │  │  ├─ clone.ts
 │  │  │  ├─ color.ts
 │  │  │  ├─ comp.ts
 │  │  │  ├─ dashboard.ts
@@ -522,6 +524,7 @@ dawviz/
 │  │  │  ├─ camera.test.ts
 │  │  │  ├─ chord-consistency.test.ts
 │  │  │  ├─ chord-kpi.test.ts
+│  │  │  ├─ clone.test.ts
 │  │  │  ├─ color.test.ts
 │  │  │  ├─ comp.test.ts
 │  │  │  ├─ dashboard.test.ts
@@ -1169,6 +1172,36 @@ function cameraAt(cam: CameraSpec | undefined, t: number, duration: number, temp
 function cameraMatrix(p: CameraPose, W: number, H: number, scale: number): [number, number, number, number, number, number]   // Ma trận 2D [a, b, c, d, e, f] từ toạ độ thiết kế (pt) sang điểm ảnh đích: `scale · T(tâm) · R · S(zoom) · T(−…
 ```
 
+#### `packages/render-core/src/clone.ts`
+
+Nhân bản cả lớp và vệt (D-81 phần B, T-164, lược đồ 0.17.0): Grid/Radial/Linear clone, Instancing có stagger, Echo/Ghost trail.
+
+```text
+const CLONE_MODES
+type CloneMode
+const STAGGER_ORDERS
+type StaggerOrder
+interface CloneStagger   // Lệch thời gian giữa các bản: bản ở vị trí p (theo `order`) trễ p × `sec` giây.
+interface WidgetClone   // Nhân bản cả lớp (0.17.0). Bản 0 nằm đúng chỗ lớp gốc (RADIAL: trên vòng ở góc `startAngle`). GRID: `cols` × `…
+interface WidgetEcho   // Vệt (0.17.0): `count` bản ở t − j·`interval` (j = 1…count), độ đục `decay`^j; `front` = vẽ trên lớp (mặc định…
+const MAX_CLONES
+const MAX_EXTRA_RENDERS   // Trần số lần dựng thêm mỗi khung (mọi lớp cộng lại; lớp precomp tính theo số lớp con).
+const CLONE_LIMITS
+const ECHO_LIMITS
+const DEFAULT_CLONE
+const DEFAULT_ECHO
+const CLONE_ANIM_PATHS   // Đường dẫn số animate được (`animate['clone.gapX']`…) và miền kẹp. Số bản và lựa chọn không animate.
+function cloneBaseValue(w: { clone?: WidgetClone; echo?: WidgetEcho }, path: string): number   // Giá trị tĩnh của một đường dẫn `clone.*`/`echo.*` (lớp chưa có thì theo mặc định).
+function withCloneValue<T extends { clone?: WidgetClone; echo?: WidgetEcho }>(w: T, path: string, v: number): T   // Ghép giá trị animate vào `clone`/`echo` (kẹp theo giới hạn). Lớp không có trường tương ứng: giữ nguyên (anima…
+function cloneCount(c: WidgetClone): number   // Số bản (kể cả bản 0) của nhân bản: GRID = cols × rows, còn lại `count`; tối đa MAX_CLONES.
+function staggerRanks(order: StaggerOrder, n: number, seed: number): number[]   // Vị trí lệch (0 = đi trước) của từng bản k trong n bản theo thứ tự stagger. CENTER: từ giữa ra hai đầu; RANDOM…
+interface CloneInstance   // Một lần dựng của lớp: bản sao `clone` (0…count−1), vệt `echo` (0 = chính bản đó), trễ `delay` giây, ma trận k…
+function cloneInstances(clone: WidgetClone | undefined, echo: WidgetEcho | undefined, px: number, py: number, w: number, h: number): CloneInstance[]   // Danh sách lần dựng của một lớp theo THỨ TỰ VẼ: với mỗi bản sao k (tăng dần): các vệt xa → gần (nếu vẽ sau), b…
+function extraRendersOf(w: { clone?: WidgetClone; echo?: WidgetEcho }): number   // Ước lượng tĩnh số lần dựng thêm của một lớp (bản sao × (1 + vệt) − 1), để cảnh báo khi đọc preset.
+function sanitizeClone(S0: Sanitizer, v: unknown, path: string): WidgetClone | undefined   // Đọc `clone` của preset: đủ mọi trường (thiếu = mặc định, sai = mặc định kèm cảnh báo, ngoài miền = kẹp). Khôn…
+function sanitizeEcho(S0: Sanitizer, v: unknown, path: string): WidgetEcho | undefined   // Đọc `echo` của preset (như sanitizeClone).
+```
+
 #### `packages/render-core/src/color.ts`
 
 Mã màu HEX dùng chung của Render Core (T-49, REQ-UI-11). Màu lưu `#rrggbb` hoặc `#rrggbbaa` (alpha); canvas nhận thẳng cả hai dạng,
@@ -1322,9 +1355,7 @@ function elPath(s: Pick<ElSelector, 'kind' | 'prop' | 'from' | 'to' | 'all'>): s
 const elPropKind = (p: ElProp) =>   // Kiểu giá trị của thuộc tính phần tử.
 const elNeutral = (p: ElProp) =>   // Giá trị trung tính (không đổi gì) của thuộc tính phần tử: điểm xuất phát của hoạt hình mới và giá trị dự phòn…
 function elKindsIn(animate: Readonly<Record<string, unknown>> | undefined): ReadonlySet<ElKind>   // Loại phần tử có khoá `el:` hợp lệ trong `animate` của một widget (renderer chỉ gắn thẻ phần tử khi cần). Vắng…
-type StaggerOrder   // Lệch thời gian (stagger) của hoạt hình khoá `el:`: phần tử thứ i của bộ chọn lấy mẫu tại t − delay(i).
-const STAGGER_ORDERS
-interface ElStagger
+interface ElStagger   // Lệch thời gian (stagger) của hoạt hình khoá `el:`: phần tử thứ i của bộ chọn lấy mẫu tại t − delay(i). Thứ tự…
 const STAGGER_LIMITS   // Giới hạn: giây lệch giữa hai phần tử liên tiếp, seed.
 ```
 
@@ -1335,7 +1366,7 @@ Bước áp hoạt hình phần tử (D-66, T-22 bản 1.1): sau `renderer.layou
 ```text
 const fadePrim = (p: Primitive, k: number) =>   // Nhân độ đục của primitive với hệ số `k` (0..1); phát sáng co theo để không còn quầng khi gần ẩn.
 function tagOf(t: ElTag | undefined, kind: ElKind): ElTag | undefined   // Thẻ của primitive theo loại `kind`: chính nó hoặc đơn vị lớn hơn chứa nó (ký tự → từ → dòng).
-function staggerDelay(st: ElStagger, j: number, n: number): number   // Độ trễ (giây) của phần tử thứ `j` (0-based trong bộ chọn `n` phần tử): lượt theo thứ tự × `sec`. RANDOM: hoán…
+function staggerDelay(st: ElStagger, j: number, n: number): number   // Độ trễ (giây) của phần tử thứ `j` (0-based trong bộ chọn `n` phần tử): lượt theo thứ tự × `sec` (cùng `stagge…
 const hasElAnim = (w: Pick<WidgetSpec, 'animate'>) =>   // Widget có khoá `el:` nào không.
 function applyElements(prims: Primitive[], w: WidgetSpec, c: BindCtx): Primitive[]   // Áp mọi khoá `el:` của widget lên danh sách primitive (bản sao; primitive không khớp giữ nguyên tham chiếu).
 function applyProp(out: Primitive[], list: readonly number[], prop: ElProp, v: KeyValue | undefined): void   // Áp một giá trị thuộc tính lên các primitive `list` của một phần tử (sửa `out` tại chỗ bằng bản sao từng primi…
@@ -1527,6 +1558,7 @@ re-export * from './noteTransitionCustom.ts'
 re-export * from './widgetMotion.ts'
 re-export * from './camera.ts'
 re-export * from './effects.ts'
+re-export * from './clone.ts'
 re-export * from './animation.ts'
 re-export * from './elementPath.ts'
 re-export * from './elements.ts'
@@ -2562,6 +2594,14 @@ Mục "Camera" của bảng Thuộc tính khi không chọn widget (T-34c): phó
 function CameraSection({ n, cam, onChange }: { n: number; cam: CameraSpec | undefined; onChange(c: CameraSpec | null, key?: string): void })
 ```
 
+#### `apps/web/src/components/CloneSection.tsx`
+
+Mục "Nhân bản và vệt" của một lớp (D-81 phần B, T-164, lược đồ 0.17.0; chỉ ở Nâng cao): nhân bản cả lớp theo lưới, vòng hoặc hàng, lệch thời gian
+
+```text
+function CloneSection({ n, widget, isMatte, disabled, onClone, onEcho, onAnimate }: { n: number; widget: WidgetSpec; isMatte?: boolean; disabled?: boolean; onClone(v: WidgetClone | null, key?: string): void; onEcho(v: WidgetEcho | null, key?: string): void; /** Gắn nhạc nhanh cho một ô (`clone.*`/`echo.*`); thiếu thì không có nút ♪. */ onAnimate?(path: string, anim: Animation | null): void; })
+```
+
 #### `apps/web/src/components/ColorField.tsx`
 
 Bộ chọn màu dùng chung (T-49, REQ-UI-11): thay mọi <input type="color">. Ô mở một bảng nổi gồm vùng độ bão hoà/độ sáng, thanh sắc màu,
@@ -3250,7 +3290,7 @@ const fieldOf = (type: WidgetType, path: string) =>   // Trường của một �
 function elLabel(i18n: Pick<I18n, 't'>, path: string): string   // Nhãn đọc được của khoá phần tử, chỉ số hiện từ 1: "Cột 3–8 · Màu", "Ký tự 1 · Độ đục", "Mọi track · Dời dọc".
 type ElScope   // Lựa chọn phạm vi của bộ chọn ở Animation Inspector.
 function elPathFrom(kind: ElKind, scope: ElScope, a: number, b: number, prop: ElProp): string   // Khoá `el:` từ lựa chọn giao diện (chỉ số nhập từ 1, kẹp 1–10000; khoảng ngược thì đảo; khoảng dài hơn 256 phầ…
-function staticValue(w: Pick<WidgetSpec, 'layout' | 'properties'>, path: string): KeyValue   // Giá trị tĩnh hiện tại của thuộc tính (điểm xuất phát của hoạt hình mới).
+function staticValue(w: Pick<WidgetSpec, 'layout' | 'properties'> & Partial<Pick<WidgetSpec, 'clone' | 'echo'>>, path: string): KeyValue   // Giá trị tĩnh hiện tại của thuộc tính (điểm xuất phát của hoạt hình mới).
 const newKeyAnimation = (w: Pick<WidgetSpec, 'layout' | 'properties'>, path: string, t: number) =>   // Hoạt hình mới: một keyframe tại `t` giữ đúng giá trị hiện tại (chưa đổi hình gì); người dùng thêm keyframe sa…
 const SOURCE_RANGE
 function newBinding(w: Pick<WidgetSpec, 'layout' | 'properties'>, f: AnimField, source: BindSource = 'note.hit'): Binding   // Binding mới: nguồn đi từ đầu tới cuối thang của nó; thuộc tính chạy từ giá trị hiện tại tới một giá trị khác …
@@ -3590,6 +3630,8 @@ interface AnimEdit   // Một lần sửa gồm bố cục tĩnh và/hoặc nhi�
 const editWidgetAnimation = (d: Doc, edits: Record<string, AnimEdit>, key?: string) =>   // Sửa bố cục và nhiều hoạt hình của một hay nhiều widget trong MỘT lệnh (D-64): kéo hình thoi Vị trí (x + y), k…
 const setWidgetMotion = (d: Doc, widgetId: string, next: WidgetMotion | null, key?: string) =>   // Đặt chuyển động của widget (vào, ra, lặp theo nhịp; mọi loại widget); `null` = bỏ. `key` gộp các lần chỉnh li…
 const setWidgetEffects = (d: Doc, widgetId: string, next: WidgetEffects | null, key?: string) =>   // Đặt hiệu ứng lớp của widget (T-34a: bộ lọc, tối góc, loé sáng); `null` = bỏ. `key` gộp các lần chỉnh liên tiế…
+const setWidgetClone = (d: Doc, widgetId: string, next: WidgetClone | null, key?: string) =>   // Đặt nhân bản cả lớp (0.17.0, D-81 phần B); `null` = bỏ. `key` gộp các lần chỉnh liên tiếp một ô thành một bướ…
+const setWidgetEcho = (d: Doc, widgetId: string, next: WidgetEcho | null, key?: string) =>   // Đặt vệt (Echo/Ghost trail, 0.17.0) của lớp; `null` = bỏ.
 const setPhases = (d: Doc, phases: Phase[], key?: string) =>   // Đặt danh sách phase của bài (đã sắp theo `start`, tên không rỗng). Rỗng = bỏ hết.
 const setCamera = (d: Doc, cam: CameraSpec | null, key?: string) =>   // Camera 2D của cả cảnh (T-34c); `null` = bỏ camera. `key` gộp các lần chỉnh liên tiếp cùng một ô thành một bướ…
 const setTonic = (d: Doc, tonic: number | null) =>   // Đặt nốt chủ của bài (0 = C … 11 = B); `null` = bỏ (chỗ giữ `{bass}` hiện tên nốt thay vì bậc).
@@ -5044,7 +5086,7 @@ interface RowDef
 const PROP_GROUPS   // Nhóm thuộc tính widget theo thứ tự hiện trong Timeline (kiểu nhóm thả xuống của After Effects).
 type PropGroup
 function propGroup(path: string): PropGroup   // Nhóm của một đường dẫn thuộc tính: theo tiền tố (keyboard.*, grid.*, animator.*…) rồi theo từ khoá ở tên cuối…
-function timelineRows(type: WidgetType, animate: Readonly<Record<string, Animation>> = {}): RowDef[]   // Dòng của một loại widget theo thứ tự hiện; `animate` để quyết định có hiện dòng Rộng/Cao (chỉ khi đã animate).
+function timelineRows(type: WidgetType, animate: Readonly<Record<string, Animation>> = {}, has: { clone?: unknown; echo?: unknown } = {}): RowDef[]   // Dòng của một loại widget theo thứ tự hiện; `animate` để quyết định có hiện dòng Rộng/Cao (chỉ khi đã animate)…
 const rowLabel = (i18n: Pick<I18n, 'has' | 't'>, r: RowDef) =>   // Nhãn của dòng: khoá phần tử dựng từ bộ chọn ("Cột 3–8 · Màu"), dòng khác theo khoá i18n (thiếu thì id).
 function groupOrder(type: WidgetType): string[]   // Thứ tự nhóm thuộc tính của loại widget: nhóm của mục Thiết lập trước (D-71), rồi các nhóm đoán theo đường dẫn.
 const groupLabelKey = (id: string, has: (k: string) => boolean) =>   // Khoá i18n của tên nhóm: tên nhóm của mục Thiết lập (`web.ws.sec.*`) nếu có, không thì tên nhóm của Timeline.
@@ -5516,6 +5558,7 @@ type SpectrumOut
 - `packages/render-core/test/camera.test.ts`
 - `packages/render-core/test/chord-consistency.test.ts`
 - `packages/render-core/test/chord-kpi.test.ts`
+- `packages/render-core/test/clone.test.ts`
 - `packages/render-core/test/color.test.ts`
 - `packages/render-core/test/comp.test.ts`
 - `packages/render-core/test/dashboard.test.ts`
@@ -5573,4 +5616,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2595 ký hiệu công khai -->
+<!-- 11 thư mục src, 2620 ký hiệu công khai -->

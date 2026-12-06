@@ -13,7 +13,7 @@ import { ALIAS_KEYS, GLOBAL_KEYS, checkTemplate } from './placeholders.ts';
 import { normalizeAngle } from './snap.ts';
 import { HEX_COLOR, HEX_OPAQUE } from './color.ts';
 import { DEFAULT_BACKGROUND, type BackgroundImageSpec } from './background.ts';
-import { DEFAULT_PARTICLES, type ParticleProps } from './particles.ts';
+import { DEFAULT_PARTICLES, particlesInCanvasSpace, type ParticleProps } from './particles.ts';
 import { NOTE_TRANSITION_CHOICES, sanitizeCustomTransition, type CustomNoteTransition } from './noteTransitionCustom.ts';
 import { DEFAULT_NAMING, NAMING_SYSTEMS, type NoteNaming } from './naming.ts';
 import {
@@ -41,6 +41,7 @@ import { ASSET_REF, DEFAULT_IMAGE, IMAGE_FITS, type ImageProps } from './image.t
 import { DEFAULT_SHAPE, MAX_CORNER, REPEATER_LIMITS, SHAPE_KINDS, SHAPE_REPEATS, STROKE_CAPS, STROKE_JOINS, type ShapePath, type ShapeProps } from './shape.ts';
 import { DEFAULT_FLASH, DEFAULT_REFLECT, EFFECT_LIMITS, EFFECT_NUMBER_KEYS, NEUTRAL_EFFECTS, isNeutralEffects, type WidgetEffects } from './effects.ts';
 import { CAMERA_LIMITS, DEFAULT_CAMERA, DEFAULT_CAMERA_DRIFT, DEFAULT_CAMERA_SHAKE, isNeutralCamera, type CameraPose, type CameraSpec } from './camera.ts';
+import { extraRendersOf, sanitizeClone, sanitizeEcho, MAX_EXTRA_RENDERS, type WidgetClone, type WidgetEcho } from './clone.ts';
 import { COMP_SEP, MAX_COMPS, MAX_COMP_DEPTH, MAX_COMP_ID, MAX_COMP_NAME, MAX_FLAT_WIDGETS, canPlaceComp, compOf, flatCount, type CompProps, type CompSpec } from './comp.ts';
 
 export const SCENE_SCHEMA_VERSION = '0.18.0';
@@ -84,6 +85,10 @@ export interface WidgetSpec<P = unknown> {
   effects?: WidgetEffects;
   /** Mặt nạ lớp (0.11.0, D-75): lớp cùng cấp làm mặt nạ và cách dùng. Vắng = không có mặt nạ. Lớp được chọn làm mặt nạ không tự vẽ. */
   matte?: WidgetMatte;
+  /** Nhân bản cả lớp (0.17.0, D-81 phần B): lưới/vòng/tuyến tính, lệch thời gian giữa các bản. Vắng = không nhân bản. Lớp làm mặt nạ bỏ qua. */
+  clone?: WidgetClone;
+  /** Vệt (Echo/Ghost trail, 0.17.0): các bản ở t − k·interval mờ dần. Vắng = không vệt. Lớp làm mặt nạ bỏ qua. */
+  echo?: WidgetEcho;
   properties: P;
 }
 
@@ -295,7 +300,7 @@ function sanitizeTextAnimator(S: Sanitizer, v: unknown, p: string): TextAnimator
 // ───────────────────────────── kiểm và sửa lược đồ (REQ-STORAGE-02) ─────────────────────────────
 // Trường lạ bị bỏ; giá trị sai về mặc định kèm cảnh báo; không đọc được thì ném ERR_PRESET_INVALID.
 
-export type SceneWarningCode = 'WARN_PRESET_FONT_MISSING' | 'WARN_PRESET_VALUE' | 'WARN_PRESET_WIDGET_UNKNOWN' | 'WARN_PRESET_UNSUPPORTED' | 'WARN_PRESET_VERSION' | 'WARN_PRESET_MIGRATED' | 'WARN_PRESET_UNSAFE_KEY' | 'WARN_MATTE_INVALID' | 'WARN_MATTE_LIMIT' | 'WARN_ANIM_ELEMENT';
+export type SceneWarningCode = 'WARN_PRESET_FONT_MISSING' | 'WARN_PRESET_VALUE' | 'WARN_PRESET_WIDGET_UNKNOWN' | 'WARN_PRESET_UNSUPPORTED' | 'WARN_PRESET_VERSION' | 'WARN_PRESET_MIGRATED' | 'WARN_PRESET_UNSAFE_KEY' | 'WARN_MATTE_INVALID' | 'WARN_MATTE_LIMIT' | 'WARN_CLONE_UNSUPPORTED' | 'WARN_CLONE_LIMIT' | 'WARN_ANIM_ELEMENT';
 export interface SceneWarning { code: SceneWarningCode; message: string; details: { path: string; value?: unknown; from?: string; to?: string } }
 export type SceneErrorCode = 'ERR_PRESET_INVALID' | 'ERR_PRESET_TOO_LARGE' | 'ERR_SCHEMA_NEWER';
 export class SceneError extends Error {
@@ -375,7 +380,7 @@ const parseVersion = (v: unknown): [number, number, number] | null => {
  *  0.14.x → 0.15.0: không đổi cấu trúc; thêm loại lớp `VECTORSCOPE` và `STEMS`, `effects.reflect`, hạt `AMBIENT`/`RING`/`BOKEH`/`STAR`, `twinkle`/`twinkleHz`/`fadeIn` (T-34/T-105/T-106/T-108). Preset cũ vẽ như cũ.
  *  0.15.x → 0.16.0: không đổi cấu trúc; lớp Hình thêm `stroke.dashOffset`, `corner` (bo góc Đa giác/Sao/Đường kín), `repeat: 'REPEATER'` + `repeater`;
  *  mặt nạ thêm `matte.feather` (D-81 phần A, T-162). Preset cũ vẽ như cũ.
- *  0.16.x → 0.17.0: không đổi cấu trúc (D-81 phần B: nhân bản lớp, vệt).
+ *  0.16.x → 0.17.0: không đổi cấu trúc; lớp thêm `clone` (nhân bản cả lớp, stagger) và `echo` (vệt) (D-81 phần B, T-164). Preset cũ vẽ như cũ.
  *  0.17.x → 0.18.0: không đổi cấu trúc; `animate` nhận khoá phần tử `el:<loại>[…].<thuộc tính>` kèm `stagger` (D-66, T-22 bản 1.1). Preset cũ vẽ như cũ. */
 export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   if (!isObj(raw)) throw new SceneError('preset không phải đối tượng JSON', '$');
@@ -510,6 +515,8 @@ export function sanitizeScene(input: unknown, opts: { fonts?: readonly string[] 
       }
       else w('WARN_MATTE_INVALID', `${p}.matte`, rw.matte, 'mặt nạ không hợp lệ; bỏ');
     }
+    if (rw.clone !== undefined) { const cl = sanitizeClone(S, rw.clone, `${p}.clone`); if (cl) base.clone = cl; } // 0.17.0
+    if (rw.echo !== undefined) { const ec = sanitizeEcho(S, rw.echo, `${p}.echo`); if (ec) base.echo = ec; } // 0.17.0
     if (rw.animate !== undefined) { const an = sanitizeAnimate(S, rw.animate, `${p}.animate`, rw.type as WidgetType); if (an) base.animate = an; }
     if (rw.parent !== undefined) { if (typeof rw.parent === 'string' && rw.parent && rw.parent.length <= 64 && rw.parent !== id) base.parent = rw.parent; else w('WARN_PRESET_VALUE', `${p}.parent`, rw.parent, 'widget cha không hợp lệ; bỏ'); }
     if (rw.visibility !== undefined) { const vis = sanitizeVisibility(S, rw.visibility, `${p}.visibility`); if (vis) base.visibility = vis; }
@@ -620,6 +627,11 @@ export function sanitizeScene(input: unknown, opts: { fonts?: readonly string[] 
     w('WARN_MATTE_INVALID', `${at}[${i}].matte`, widgets[i].matte, MREASON[pr.reason]);
     delete widgets[i].matte;
   }
+  // Nhân bản/vệt (0.17.0): hạt toạ độ khung (gốc NOTE) không dời theo bản sao → bỏ kèm cảnh báo. Ước lượng tĩnh vượt trần dựng thêm → cảnh báo (khi vẽ bỏ phần thừa).
+  widgets.forEach((x, i) => {
+    if ((x.clone || x.echo) && particlesInCanvasSpace(x)) { w('WARN_CLONE_UNSUPPORTED', `${at}[${i}]`, x.type, 'hạt theo nốt (toạ độ khung) không nhân bản/vệt được; bỏ'); delete x.clone; delete x.echo; }
+  });
+  { const n = widgets.reduce((s, x) => s + extraRendersOf(x), 0); if (n > MAX_EXTRA_RENDERS) w('WARN_CLONE_LIMIT', at, n, `nhân bản và vệt cần ${n} lần dựng thêm mỗi khung, quá ${MAX_EXTRA_RENDERS}; khi vẽ bỏ phần thừa`); }
   { const n = widgets.filter((x) => x.matte).length; if (n > MAX_MATTES) w('WARN_MATTE_LIMIT', at, n, `hơn ${MAX_MATTES} lớp có mặt nạ; mỗi khung chỉ ${MAX_MATTES} lớp đầu (theo thứ tự vẽ) dùng mặt nạ`); }
   return widgets;
   };

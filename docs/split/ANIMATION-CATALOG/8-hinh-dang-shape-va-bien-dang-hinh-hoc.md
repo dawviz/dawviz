@@ -5,7 +5,7 @@ section: "8. Hình dạng (shape) và biến dạng hình học"
 path: "8. Hình dạng (shape) và biến dạng hình học"
 chunk: 8-hinh-dang-shape-va-bien-dang-hinh-hoc.md
 source_lines: 140-154
-source_sha1: 2ac0546f50
+source_sha1: 06214ecf0e
 ids: [AD-11, D-44]
 ---
 ## 8. Hình dạng (shape) và biến dạng hình học

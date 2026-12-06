@@ -4,6 +4,7 @@
 // phần không phải khoảng trắng; dòng đếm cả dòng trống). Thuần, không phụ thuộc phần còn lại của Render Core (animation.ts và elements.ts dùng chung).
 import type { ElKind } from './prims.ts';
 import type { WidgetType } from './scene.ts';
+import type { StaggerOrder } from './clone.ts';
 
 export const EL_KINDS: readonly ElKind[] = ['bar', 'track', 'char', 'word', 'line'];
 /** Thuộc tính vẽ animate được của phần tử: màu, độ đục (nhân thêm, 0..1), dời (pt), tỉ lệ (%, quanh tâm hộp bao của phần tử), xoay (độ, cùng tâm). */
@@ -62,9 +63,8 @@ export function elKindsIn(animate: Readonly<Record<string, unknown>> | undefined
 }
 const EMPTY: ReadonlySet<ElKind> = new Set();
 
-/** Lệch thời gian (stagger) của hoạt hình khoá `el:`: phần tử thứ i của bộ chọn lấy mẫu tại t − delay(i). */
-export type StaggerOrder = 'INDEX' | 'REVERSE' | 'CENTER' | 'RANDOM';
-export const STAGGER_ORDERS: readonly StaggerOrder[] = ['INDEX', 'REVERSE', 'CENTER', 'RANDOM'];
+/** Lệch thời gian (stagger) của hoạt hình khoá `el:`: phần tử thứ i của bộ chọn lấy mẫu tại t − delay(i). Thứ tự dùng chung với nhân bản lớp
+ *  (`STAGGER_ORDERS`, `staggerRanks` ở clone.ts, D-81 phần B). */
 export interface ElStagger { sec: number; order: StaggerOrder; seed: number }
 /** Giới hạn: giây lệch giữa hai phần tử liên tiếp, seed. */
 export const STAGGER_LIMITS = { sec: [0, 10], seed: [0, 999999] } as const;

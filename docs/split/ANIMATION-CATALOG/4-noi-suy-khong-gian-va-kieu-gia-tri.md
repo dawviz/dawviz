@@ -5,7 +5,7 @@ section: "4. Nội suy không gian và kiểu giá trị"
 path: "4. Nội suy không gian và kiểu giá trị"
 chunk: 4-noi-suy-khong-gian-va-kieu-gia-tri.md
 source_lines: 81-93
-source_sha1: 2ac0546f50
+source_sha1: 06214ecf0e
 ids: [AD-11]
 ---
 ## 4. Nội suy không gian và kiểu giá trị

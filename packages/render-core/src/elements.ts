@@ -3,8 +3,9 @@
 // Các khoá áp lần lượt theo thứ tự trong `animate`. Widget không có khoá `el:` không đi qua đây (chuỗi lệnh vẽ giữ nguyên).
 // Thuần và tất định: hàm của (primitive, widget, t, dữ liệu nhạc); thứ tự ngẫu nhiên của stagger theo băm seed.
 import { MAX_SCALE, elementValue, isExpr, type Animation, type BindCtx } from './animation.ts';
-import { EL_KINDS_BY_TYPE, EL_MAX_ROTATE, EL_MAX_SHIFT, isElPath, parseElPath, type ElProp, type ElStagger, type StaggerOrder } from './elementPath.ts';
-import { ranks, transformText, type AnimOrder } from './textAnimator.ts';
+import { EL_KINDS_BY_TYPE, EL_MAX_ROTATE, EL_MAX_SHIFT, isElPath, parseElPath, type ElProp, type ElStagger } from './elementPath.ts';
+import { staggerRanks } from './clone.ts';
+import { transformText } from './textAnimator.ts';
 import { HEX_COLOR } from './color.ts';
 import type { KeyValue } from './keyframes.ts';
 import type { ElKind, ElTag, Primitive } from './prims.ts';
@@ -18,14 +19,14 @@ export function tagOf(t: ElTag | undefined, kind: ElKind): ElTag | undefined {
   for (let x = t; x; x = x.up) if (x.kind === kind) return x;
   return undefined;
 }
-const ORDER: Record<StaggerOrder, AnimOrder> = { INDEX: 'forward', REVERSE: 'backward', CENTER: 'center', RANDOM: 'random' };
 const rankMemo = new Map<string, number[]>();
-/** Độ trễ (giây) của phần tử thứ `j` (0-based trong bộ chọn `n` phần tử): lượt theo thứ tự × `sec`. RANDOM: hoán vị tất định theo `seed`. */
+/** Độ trễ (giây) của phần tử thứ `j` (0-based trong bộ chọn `n` phần tử): lượt theo thứ tự × `sec` (cùng `staggerRanks` với nhân bản lớp).
+ *  CENTER: từ giữa ra hai đầu (hai phần tử đối xứng cùng lượt); RANDOM: hoán vị tất định theo `seed`. */
 export function staggerDelay(st: ElStagger, j: number, n: number): number {
   if (!(st.sec > 0) || n <= 1 || j < 0) return 0;
   const k = `${n}|${st.order}|${st.seed}`;
   let r = rankMemo.get(k);
-  if (!r) { if (rankMemo.size > 256) rankMemo.clear(); r = ranks(n, ORDER[st.order] ?? 'forward', st.seed); rankMemo.set(k, r); }
+  if (!r) { if (rankMemo.size > 256) rankMemo.clear(); r = staggerRanks(st.order, n, st.seed); rankMemo.set(k, r); }
   return (r[j] ?? 0) * st.sec;
 }
 

@@ -1284,6 +1284,8 @@ Mọi cảnh báo có `details.path` (đường dẫn JSON, ví dụ `$.widgets[
 | `WARN_MATTE_INVALID` | Mặt nạ lớp (0.11.0, D-75) trỏ tới lớp không có cùng cấp, lớp precomp, hoặc lớp tự có mặt nạ | Bỏ `matte`, vẽ lớp như không có mặt nạ |
 | `WARN_MATTE_LIMIT` | Hơn 8 lớp có mặt nạ trong một danh sách lớp | Giữ; mỗi khung chỉ 8 lớp đầu (theo thứ tự vẽ) dùng mặt nạ |
 | `WARN_ANIM_ELEMENT` | Khoá hoạt hình phần tử `el:` (0.18.0, D-66) sai cú pháp, loại phần tử không có ở loại lớp, trùng khoá sau khi chuẩn hoá, hoặc khoảng dài hơn 256 phần tử | Bỏ khoá đó (khoảng quá dài: kẹp còn 256 phần tử, giữ) |
+| `WARN_CLONE_UNSUPPORTED` | Lớp hạt xuất phát từ nốt (toạ độ khung) có `clone`/`echo` (0.17.0, D-81 phần B) | Bỏ `clone` và `echo` của lớp đó |
+| `WARN_CLONE_LIMIT` | Ước lượng tĩnh: nhân bản × vệt của một danh sách lớp cần hơn 256 lần dựng thêm mỗi khung (0.17.0) | Giữ; khi vẽ bỏ phần vượt trần (vệt trước, rồi bản sao chỉ số lớn; lớp vẽ sau mất trước) |
 
 ### Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)
 

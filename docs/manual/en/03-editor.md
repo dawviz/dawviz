@@ -213,6 +213,17 @@ Select a widget and open **Effects** to adjust the whole layer at once: **Blur**
 
 A browser that cannot draw blur and colour filters (Safari) skips them and the section says so; dark corners, flash and reflection still work. To change brightness or blur over time or with the music, ask an AI agent or edit the preset to animate `effects.brightness`, `effects.blur`… (see [AI agent](11-ai-agent.md)).
 
+## Clones and echo (Advanced)
+
+In **Advanced** mode, the **Clones and echo** section (after **Effects**) draws more copies of the whole layer.
+
+- **Clone the layer:** turn on for several copies. **Layout**: **Grid** (set **Columns**, **Rows**, **Gap across**, **Gap down** between copies), **Ring** (**Copies** spread evenly on a circle of **Radius** around the layer's anchor, starting at **Start angle**, 0° is the top; **Turn copies with the ring** turns each copy to face its place), **Row** (each copy moves by **Move X**, **Move Y**, turns by **Turn each** and resizes by **Size each** from the one before, so it can make a spiral). At most 64 copies.
+- **Delay each:** each copy runs that many seconds behind the one before (keyframes, motion and music links all shift). **Delay order**: **In order**, **Reverse**, **From middle** outwards, **Random** (change **Random seed** for another order; it plays the same every time).
+- **Last copy opacity**, **Last copy size:** copies change step by step from the first to the last. Untick **Draw the first copy** to hide the copy that sits where the layer is.
+- **Echo trail:** draws extra copies of the layer from a few moments earlier, fading out, like a comet's tail. **Echoes** (at most 16), **Echo spacing** (seconds between two echoes), **Echo fade** (each echo keeps that share of the previous one's opacity), **Draw echoes on top** (by default echoes sit behind the layer). It works together with clones: each copy gets its own trail.
+
+Copies use the layer's **Blend mode**, **Effects** and **Matte**. Pick a precomp layer to clone the whole precomp. A layer used as a matte and particles that start at notes cannot be cloned (the section says so). Each frame draws at most 256 extra times for all layers together; beyond that the extra copies are not drawn and the section says so. Number boxes have the music-note button (follow the music quickly) as in **Settings**; their animation sits in the **Clones and echo** group of the Timeline. In expressions, `clone.index` is the copy's number (0 for the first), `clone.count` the number of copies, and `echo.index` the echo's number. Each change to a box is one **Undo** step.
+
 ## Timeline & keyframes
 
 The **Timeline & keyframes** panel under the frame has two levels. Its title bar shows where you are, for example **Main timeline › Intro › Keyframes · Chord**; click an item there to go back up.
@@ -257,7 +268,7 @@ The **All layers** row at the bottom of the layer column hides/shows or locks/un
 
 ### Level 2: keyframes
 
-This level shows the selected layer's properties over time: the property list on the left, the time ruler and diamond-shaped keyframes on the right. The **Transform** group has Position, Scale, Rotation and Opacity. The widget's other properties are collected into collapsible groups as in After Effects (**Playhead**, **Keyboard**, **Grid**, **Notes**, **Glow**, **Colour**, **Frame**, **Timing**, **Text animator**, **Text**, **General**; a widget shows only the groups it has). Groups start closed and open by themselves when a property inside is animated; click a group name to fold or unfold it. Press the stopwatch on a property to start animating it; once it is on, dragging the widget on the frame sets a keyframe at the playhead. Drag keyframes to change their time, and select a keyframe to shape its curve in the **Keyframe** section on the right. The **List / Graph** switch at the right of the panel's title bar switches to **Graph**, where you see and shape the value and speed curves of the selected row. Details in [Analysis widgets](10-analysis-widgets.md#animate-properties).
+This level shows the selected layer's properties over time: the property list on the left, the time ruler and diamond-shaped keyframes on the right. The **Transform** group has Position, Scale, Rotation and Opacity. The widget's other properties are collected into collapsible groups as in After Effects (**Playhead**, **Keyboard**, **Grid**, **Notes**, **Glow**, **Colour**, **Frame**, **Timing**, **Text animator**, **Text**, **General**, **Clones and echo**; a widget shows only the groups it has). Groups start closed and open by themselves when a property inside is animated; click a group name to fold or unfold it. Press the stopwatch on a property to start animating it; once it is on, dragging the widget on the frame sets a keyframe at the playhead. Drag keyframes to change their time, and select a keyframe to shape its curve in the **Keyframe** section on the right. The **List / Graph** switch at the right of the panel's title bar switches to **Graph**, where you see and shape the value and speed curves of the selected row. Details in [Analysis widgets](10-analysis-widgets.md#animate-properties).
 
 Keyframes set in seconds move with the bar when you move it. Keyframes set on the beat grid (bar, beat) belong to the music and stay put.
 

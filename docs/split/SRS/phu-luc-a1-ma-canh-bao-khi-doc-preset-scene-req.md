@@ -4,9 +4,9 @@ doc_title: "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICA
 section: "Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)"
 path: "9. PHỤ LỤC > Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)"
 chunk: phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md
-source_lines: 1258-1287
-source_sha1: 2c98992118
-ids: [D-66, D-75, NFR-SEC-04, REQ-STORAGE-02, WARN_ANIM_ELEMENT, WARN_LIBRARY_DUPLICATE, WARN_LIBRARY_ENTRY_INVALID, WARN_LIBRARY_INSTALLED_REVOKED, WARN_LIBRARY_KIND_UNKNOWN, WARN_LIBRARY_OFFLINE, WARN_LIBRARY_PATH_UNSAFE, WARN_LIBRARY_REVOKED_MALFORMED, WARN_MATTE_INVALID, WARN_MATTE_LIMIT, WARN_PACK_AUDIO_MISSING, WARN_PACK_NEWER_MINOR, WARN_PACK_UNLISTED_FILE, WARN_PRESET_ASSET_MISSING, WARN_PRESET_ASSET_NAME_CLASH, WARN_PRESET_ASSET_REUSED, WARN_PRESET_MIGRATED, WARN_PRESET_UNSAFE_KEY, WARN_PRESET_UNSUPPORTED, WARN_PRESET_VALUE, WARN_PRESET_VERSION, WARN_PRESET_WIDGET_UNKNOWN, WARN_STORAGE_LOW]
+source_lines: 1258-1289
+source_sha1: a48ca9e4ca
+ids: [D-66, D-75, D-81, NFR-SEC-04, REQ-STORAGE-02, WARN_ANIM_ELEMENT, WARN_CLONE_LIMIT, WARN_CLONE_UNSUPPORTED, WARN_LIBRARY_DUPLICATE, WARN_LIBRARY_ENTRY_INVALID, WARN_LIBRARY_INSTALLED_REVOKED, WARN_LIBRARY_KIND_UNKNOWN, WARN_LIBRARY_OFFLINE, WARN_LIBRARY_PATH_UNSAFE, WARN_LIBRARY_REVOKED_MALFORMED, WARN_MATTE_INVALID, WARN_MATTE_LIMIT, WARN_PACK_AUDIO_MISSING, WARN_PACK_NEWER_MINOR, WARN_PACK_UNLISTED_FILE, WARN_PRESET_ASSET_MISSING, WARN_PRESET_ASSET_NAME_CLASH, WARN_PRESET_ASSET_REUSED, WARN_PRESET_MIGRATED, WARN_PRESET_UNSAFE_KEY, WARN_PRESET_UNSUPPORTED, WARN_PRESET_VALUE, WARN_PRESET_VERSION, WARN_PRESET_WIDGET_UNKNOWN, WARN_STORAGE_LOW]
 ---
 ### Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)
 
@@ -37,3 +37,5 @@ Mọi cảnh báo có `details.path` (đường dẫn JSON, ví dụ `$.widgets[
 | `WARN_MATTE_INVALID` | Mặt nạ lớp (0.11.0, D-75) trỏ tới lớp không có cùng cấp, lớp precomp, hoặc lớp tự có mặt nạ | Bỏ `matte`, vẽ lớp như không có mặt nạ |
 | `WARN_MATTE_LIMIT` | Hơn 8 lớp có mặt nạ trong một danh sách lớp | Giữ; mỗi khung chỉ 8 lớp đầu (theo thứ tự vẽ) dùng mặt nạ |
 | `WARN_ANIM_ELEMENT` | Khoá hoạt hình phần tử `el:` (0.18.0, D-66) sai cú pháp, loại phần tử không có ở loại lớp, trùng khoá sau khi chuẩn hoá, hoặc khoảng dài hơn 256 phần tử | Bỏ khoá đó (khoảng quá dài: kẹp còn 256 phần tử, giữ) |
+| `WARN_CLONE_UNSUPPORTED` | Lớp hạt xuất phát từ nốt (toạ độ khung) có `clone`/`echo` (0.17.0, D-81 phần B) | Bỏ `clone` và `echo` của lớp đó |
+| `WARN_CLONE_LIMIT` | Ước lượng tĩnh: nhân bản × vệt của một danh sách lớp cần hơn 256 lần dựng thêm mỗi khung (0.17.0) | Giữ; khi vẽ bỏ phần vượt trần (vệt trước, rồi bản sao chỉ số lớn; lớp vẽ sau mất trước) |

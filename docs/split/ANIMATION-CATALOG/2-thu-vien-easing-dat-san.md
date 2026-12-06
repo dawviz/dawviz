@@ -5,7 +5,7 @@ section: "2. Thư viện easing đặt sẵn"
 path: "2. Thư viện easing đặt sẵn"
 chunk: 2-thu-vien-easing-dat-san.md
 source_lines: 40-58
-source_sha1: 2ac0546f50
+source_sha1: 06214ecf0e
 ids: [AD-13]
 ---
 ## 2. Thư viện easing đặt sẵn

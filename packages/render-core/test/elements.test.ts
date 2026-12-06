@@ -112,12 +112,12 @@ test('áp từng thuộc tính lên từng loại primitive: màu, độ đục,
   assert.equal((run([R()], 'scale', -50)[0] as RectPrim).w, 0, 'tỉ lệ âm kẹp về 0');
 });
 
-test('stagger: bốn thứ tự tất định (INDEX, REVERSE, CENTER, RANDOM theo seed)', () => {
+test('stagger: bốn thứ tự tất định (INDEX, REVERSE, CENTER, RANDOM theo seed), cùng thứ tự với nhân bản lớp', () => {
   const d = (order: 'INDEX' | 'REVERSE' | 'CENTER' | 'RANDOM', seed = 1) => Array.from({ length: 5 }, (_, j) => staggerDelay({ sec: 0.1, order, seed }, j, 5));
   const r2 = (a: number[]) => a.map((x) => Math.round(x * 1000) / 1000);
   assert.deepEqual(r2(d('INDEX')), [0, 0.1, 0.2, 0.3, 0.4]);
   assert.deepEqual(r2(d('REVERSE')), [0.4, 0.3, 0.2, 0.1, 0]);
-  assert.deepEqual(r2(d('CENTER')), [0.3, 0.1, 0, 0.2, 0.4]);
+  assert.deepEqual(r2(d('CENTER')), [0.2, 0.1, 0, 0.1, 0.2]);
   const a = d('RANDOM', 7), b = d('RANDOM', 7), c = d('RANDOM', 8);
   assert.deepEqual(a, b); assert.deepEqual(r2([...a].sort((x, y) => x - y)), [0, 0.1, 0.2, 0.3, 0.4]); assert.notDeepEqual(a, c);
   assert.equal(staggerDelay({ sec: 0.1, order: 'INDEX', seed: 1 }, 3, 1), 0, 'một phần tử: không lệch');

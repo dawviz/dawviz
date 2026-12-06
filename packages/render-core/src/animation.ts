@@ -7,7 +7,8 @@
 // widget (lồng được: `lines.played.x`…). Thuộc tính bật/tắt và lựa chọn (chuỗi không phải màu: kiểu chữ, căn lề, chế độ…) animate theo bậc
 // (`kind: 'discrete'`: giữ rồi đổi đúng tại keyframe). Piano Roll nhận một danh sách đường dẫn riêng (`PIANO_PATHS`: tỉ lệ thời gian, vạch phát,
 // bàn phím, kiểu nốt chung) — phần cấu trúc (dải cao độ, chế độ trang, kiểu nốt theo track) không animate. Bản nhạc chỉ nhận `layout.*`, `opacity`,
-// `scale` (đổi thuộc tính bản nhạc phải dựng lại trong Worker). Mọi loại widget còn nhận `effects.blur|brightness|contrast|saturate|hue|vignette` (T-34a) và `effects.reflect.opacity` (T-106).
+// `scale` (đổi thuộc tính bản nhạc phải dựng lại trong Worker). Mọi loại widget còn nhận `effects.blur|brightness|contrast|saturate|hue|vignette` (T-34a), `effects.reflect.opacity` (T-106)
+// và các số của nhân bản/vệt `clone.*`, `echo.*` (CLONE_ANIM_PATHS, 0.17.0, T-164).
 import { activeNotes, notesInRange, type TrackIndex } from './notes.ts';
 import { barPosAt, hudOf, shown } from './hud.ts';
 import { isLaneId, laneUnit } from './glow.ts';
@@ -22,10 +23,12 @@ import { DEFAULT_REFLECT, EFFECT_LIMITS, EFFECT_NUMBER_KEYS, NEUTRAL_EFFECTS, ty
 import { strHash } from './particles.ts';
 import { normalizeAngle } from './snap.ts';
 import { MAX_MATTE_FEATHER, type WidgetMatte } from './matte.ts';
+import { CLONE_ANIM_PATHS, cloneBaseValue, withCloneValue } from './clone.ts';
 import { HEX_COLOR } from './color.ts';
 import { widgetDefaults, silentSanitizer, sanitizeWidgetProps, type Sanitizer, type SceneDocument, type WidgetSpec, type WidgetType } from './scene.ts';
 import type { Derived } from './prims.ts';
-import { EL_KINDS_BY_TYPE, STAGGER_LIMITS, STAGGER_ORDERS, elNeutral, elPath, elPropKind, isElPath, parseElPath, type ElStagger, type StaggerOrder } from './elementPath.ts';
+import { EL_KINDS_BY_TYPE, STAGGER_LIMITS, elNeutral, elPath, elPropKind, isElPath, parseElPath, type ElStagger } from './elementPath.ts';
+import { STAGGER_ORDERS, type StaggerOrder } from './clone.ts';
 import type { UnifiedProjectAST } from './types.ts';
 
 export const BIND_SOURCES = ['beat.phase', 'bar.phase', 'progress', 'notes.count', 'notes.velocity', 'note.hit', 'track.volume', 'track.pan', 'audio.level',
@@ -61,6 +64,7 @@ export const EXPR_VARS: ReadonlyMap<string, 'num' | 'bool'> = new Map<string, 'n
   ['track.volume', 'num'], ['track.pan', 'num'], ['audio.level', 'num'],
   ['audio.bass', 'num'], ['audio.mid', 'num'], ['audio.high', 'num'], ['note.hit.low', 'num'], ['note.hit.mid', 'num'], ['note.hit.high', 'num'],
   ['value', 'num'], ['width', 'num'], ['height', 'num'], ['index', 'num'], ['count', 'num'], ['seed', 'num'],
+  ['clone.index', 'num'], ['clone.count', 'num'], ['echo.index', 'num'], // bản sao/vệt đang dựng (0.17.0, T-164); ngoài bản sao = 0, 1, 0
 ]);
 /** `layer.<lớp>.<thuộc tính>` (T-29): giá trị hiện tại (đã animate) của widget khác, chỉ đọc. `<lớp>` = id hoặc tên lớp viết thành tên (layerKey). */
 export const LAYER_PROPS = ['x', 'y', 'width', 'height', 'rotation', 'opacity', 'scale'] as const;
@@ -148,6 +152,7 @@ export function animatablePaths(type: WidgetType): Map<string, AnimKind> {
   for (const k of EFFECT_NUMBER_KEYS) out.set(`effects.${k}`, 'number'); // hiệu ứng lớp (T-34a)
   out.set('effects.reflect.opacity', 'number'); // phản chiếu (0.15.0, T-106)
   if (type !== 'COMP') out.set('matte.feather', 'number'); // độ mềm viền mặt nạ (0.16.0, T-162); chỉ có tác dụng khi lớp có mặt nạ
+  for (const p of Object.keys(CLONE_ANIM_PATHS)) out.set(p, 'number'); // nhân bản và vệt (0.17.0, T-164); chỉ có tác dụng khi lớp có `clone`/`echo`
   if (type === 'PIANO_ROLL') for (const [p, k] of PIANO_PATHS) out.set(p, k);
   else if (type === 'NOTATION') for (const [p, k] of NOTATION_PATHS) out.set(p, k);
   else leaves(widgetDefaults(type), [], out);
@@ -249,6 +254,8 @@ export interface BindCtx {
   /** Đọc `layer.<lớp>.<thuộc tính>` (T-29, exprLayers.ts makeLayerLookup). Vắng = mọi `layer.*` cho 0. `cycle`: tham chiếu nằm trong vòng
    *  phụ thuộc, `value` là giá trị tĩnh của lớp kia (người gọi báo ERR_EXPR_CYCLE). Không có lớp → undefined. */
   layer?(from: WidgetSpec, key: string, prop: LayerProp): { value: number; cycle?: boolean } | undefined;
+  /** Bản sao/vệt đang dựng (0.17.0, T-164): biến `clone.index`, `clone.count`, `echo.index`. Vắng = lớp gốc (0, 1, 0). */
+  clone?: { index: number; count: number; echo: number };
 }
 const clamp01 = (x: number) => (x < 0 ? 0 : x > 1 ? 1 : x);
 const HIT_DECAY = 0.6;
@@ -341,6 +348,9 @@ function exprVars(c: BindCtx, w: WidgetSpec, base: KeyValue, path: string, el?: 
       case 'index': return el ? el.index : 0;
       case 'count': return el ? el.count : 1;
       case 'seed': return strHash(w.id);
+      case 'clone.index': return c.clone?.index ?? 0;
+      case 'clone.count': return c.clone?.count ?? 1;
+      case 'echo.index': return c.clone?.echo ?? 0;
     }
     const lv = parseLayerVar(name);
     if (lv) {
@@ -413,6 +423,7 @@ function baseValue(w: WidgetSpec, path: string): KeyValue {
   if (path === 'scale') return 100;
   if (path === 'effects.reflect.opacity') return w.effects?.reflect?.opacity ?? DEFAULT_REFLECT.opacity;
   if (path === 'matte.feather') return w.matte?.feather ?? 0;
+  if (path in CLONE_ANIM_PATHS) return cloneBaseValue(w, path);
   if (path.startsWith('effects.')) { const k = path.slice(8) as EffectNumberKey; return (w.effects ?? NEUTRAL_EFFECTS)[k] as number; }
   let v: unknown = path.startsWith('layout.') ? (w.layout as unknown as Obj)[path.slice(7)] : w.properties;
   if (!path.startsWith('layout.')) for (const k of path.split('.')) v = isObj(v) ? v[k] : undefined;
@@ -426,6 +437,7 @@ export function resolveAnimated(w: WidgetSpec, c: BindCtx, canvas: SceneDocument
   if (!w.animate) return { widget: w, opacity: 1, scale: 1 };
   const kinds = animatablePaths(w.type);
   let props = w.properties as Obj | null, layout = w.layout, opacity = 1, scale = 1, propsTouched = false, effects: WidgetEffects | undefined = w.effects, matte: WidgetMatte | undefined = w.matte;
+  let ce: Pick<WidgetSpec, 'clone' | 'echo'> = w; // nhân bản/vệt (0.17.0): ghép giá trị animate vào bản sao
   const { designWidth: dw, designHeight: dh } = canvas;
   for (const [path, a] of Object.entries(w.animate)) {
     const kind = kinds.get(path); if (!kind) continue;
@@ -443,7 +455,8 @@ export function resolveAnimated(w: WidgetSpec, c: BindCtx, canvas: SceneDocument
     } else if (path === 'matte.feather') { // lớp không có mặt nạ: bỏ qua
       const n = Number(v);
       if (matte && Number.isFinite(n)) matte = { ...matte, feather: Math.min(MAX_MATTE_FEATHER, Math.max(0, n)) };
-    } else if (path.startsWith('effects.')) { // hiệu ứng lớp (T-34a): ghép vào bản sao của widget, kẹp theo giới hạn
+    } else if (path in CLONE_ANIM_PATHS) ce = withCloneValue(ce, path, Number(v)); // lớp không có clone/echo: bỏ qua
+    else if (path.startsWith('effects.')) { // hiệu ứng lớp (T-34a): ghép vào bản sao của widget, kẹp theo giới hạn
       const k = path.slice(8) as EffectNumberKey, n = Number(v);
       if (Number.isFinite(n)) effects = { ...(effects ?? NEUTRAL_EFFECTS), [k]: Math.min(EFFECT_LIMITS[k][1], Math.max(EFFECT_LIMITS[k][0], n)) };
     } else if (props) { props = setIn(props, path.split('.'), v); propsTouched = true; }
@@ -454,7 +467,7 @@ export function resolveAnimated(w: WidgetSpec, c: BindCtx, canvas: SceneDocument
     const clean = sanitizeWidgetProps(w.type, props, silentSanitizer());
     if (clean) properties = clean as never;
   }
-  return { widget: layout === w.layout && properties === w.properties && effects === w.effects && matte === w.matte ? w : { ...w, layout, properties, ...(effects ? { effects } : {}), ...(matte ? { matte } : {}) }, opacity, scale };
+  return { widget: layout === w.layout && properties === w.properties && effects === w.effects && matte === w.matte && ce === w ? w : { ...w, layout, properties, ...(effects ? { effects } : {}), ...(matte ? { matte } : {}), ...(ce.clone ? { clone: ce.clone } : {}), ...(ce.echo ? { echo: ce.echo } : {}) }, opacity, scale };
 }
 
 /** Kẹp thuộc tính Piano Roll sau khi ghép giá trị animate (chỉ các đường dẫn PIANO_PATHS bị đổi; phần còn lại giữ nguyên). */

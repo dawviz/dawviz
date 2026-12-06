@@ -211,6 +211,17 @@ Chọn widget rồi mở mục **Hiệu ứng** để chỉnh cả lớp một l
 
 Trình duyệt không vẽ được làm mờ và bộ lọc màu (Safari) sẽ bỏ qua chúng và mục này có lời báo; tối góc, loé sáng và phản chiếu vẫn chạy. Muốn độ sáng hay độ mờ đổi theo thời gian hoặc theo nhạc, nhờ AI agent hoặc sửa preset để animate `effects.brightness`, `effects.blur`… (xem [AI agent](11-ai-agent.md)).
 
+## Nhân bản và vệt (Nâng cao)
+
+Ở chế độ **Nâng cao**, mục **Nhân bản và vệt** (sau **Hiệu ứng**) vẽ thêm nhiều bản của cả lớp.
+
+- **Nhân bản lớp:** bật để có nhiều bản. **Kiểu xếp**: **Lưới** (đặt **Số cột**, **Số hàng**, **Khe ngang**, **Khe dọc** giữa các bản), **Vòng** (**Số bản** xếp đều trên vòng tròn **Bán kính** quanh điểm neo của lớp, bắt đầu ở **Góc bắt đầu**, 0° là phía trên; **Xoay bản theo vòng** cho mỗi bản quay theo chỗ của nó), **Hàng** (mỗi bản dời **Dời X**, **Dời Y**, xoay **Xoay mỗi bản**, đổi cỡ **Cỡ mỗi bản** so với bản trước, nên có thể thành đường xoắn). Tối đa 64 bản.
+- **Trễ mỗi bản:** mỗi bản chạy chậm hơn bản trước bấy nhiêu giây (hoạt hình, chuyển động, gắn nhạc đều lệch theo). **Thứ tự trễ**: **Lần lượt**, **Ngược lại**, **Từ giữa** ra hai đầu, **Ngẫu nhiên** (đổi **Số ngẫu nhiên** để có thứ tự khác; lần nào phát cũng giống nhau).
+- **Độ đục bản cuối**, **Cỡ bản cuối:** các bản đổi dần từ bản đầu tới bản cuối. Bỏ ô **Vẽ bản đầu tiên** thì bản nằm đúng chỗ lớp gốc không được vẽ.
+- **Vệt:** vẽ thêm các bản của lớp ở vài khoảnh khắc trước đó, mờ dần, như vệt sáng đuôi sao chổi. **Số vệt** (tối đa 16), **Cách nhau** (giây giữa hai vệt), **Độ mờ dần** (mỗi vệt giữ bấy nhiêu phần trăm độ đục của vệt trước), **Vẽ vệt trên lớp** (mặc định vệt nằm sau lớp). Dùng chung được với nhân bản: mỗi bản có vệt riêng.
+
+Các bản dùng cùng **Hoà trộn**, **Hiệu ứng** và **Mặt nạ** của lớp. Chọn một lớp precomp thì cả precomp được nhân. Lớp đang làm mặt nạ và hạt xuất phát từ nốt không nhân bản được (mục báo). Mỗi khung vẽ thêm tối đa 256 lần cho mọi lớp cộng lại; quá thì các bản thừa không vẽ và mục báo. Ô số có nút nốt nhạc (**Gắn nhạc nhanh**) như ở mục **Thiết lập**; hoạt hình của chúng nằm trong nhóm **Nhân bản và vệt** ở Timeline. Trong biểu thức, `clone.index` là số thứ tự của bản (0 là bản đầu), `clone.count` là số bản, `echo.index` là số thứ tự của vệt. Mỗi lần chỉnh một ô là một bước **Hoàn tác**.
+
 ## Timeline và keyframe
 
 Panel **Timeline và keyframe** dưới khung có hai tầng. Thanh tiêu đề cho biết bạn đang ở đâu, ví dụ **Timeline chính › Mở đầu › Keyframe · Hợp âm**; bấm một mục trong đó để quay lên.
@@ -255,7 +266,7 @@ Hàng **Tất cả lớp** ở cuối cột lớp ẩn/hiện hoặc khoá/mở 
 
 ### Tầng 2: keyframe
 
-Tầng này cho thấy các thuộc tính của lớp đang chọn theo thời gian: bên trái là danh sách thuộc tính, bên phải là thước thời gian và các keyframe hình thoi. Nhóm **Biến đổi** có Vị trí, Tỉ lệ, Xoay, Độ đục. Các thuộc tính còn lại của widget được gom thành nhóm gấp được như trong After Effects (**Vạch phát**, **Bàn phím**, **Lưới**, **Nốt**, **Phát sáng**, **Màu**, **Khung**, **Thời gian**, **Hiệu ứng chữ**, **Chữ**, **Chung**; widget nào có thuộc tính nào thì hiện nhóm đó). Nhóm đóng sẵn, tự mở khi có thuộc tính trong đó đang animate; bấm tên nhóm để gấp hoặc mở. Bấm đồng hồ ở một thuộc tính để bắt đầu animate; khi đã bật, kéo widget trên khung sẽ đặt keyframe tại vạch phát. Kéo keyframe để đổi thời điểm, chọn keyframe để chỉnh đường cong ở mục **Keyframe** bên phải. Nút **Danh sách / Đồ thị** ở góc phải thanh tiêu đề panel đổi sang **Đồ thị** để xem và chỉnh đường cong giá trị, tốc độ của dòng đang chọn. Chi tiết ở [Widget phân tích](10-phan-tich.md#hoạt-hình-thuộc-tính).
+Tầng này cho thấy các thuộc tính của lớp đang chọn theo thời gian: bên trái là danh sách thuộc tính, bên phải là thước thời gian và các keyframe hình thoi. Nhóm **Biến đổi** có Vị trí, Tỉ lệ, Xoay, Độ đục. Các thuộc tính còn lại của widget được gom thành nhóm gấp được như trong After Effects (**Vạch phát**, **Bàn phím**, **Lưới**, **Nốt**, **Phát sáng**, **Màu**, **Khung**, **Thời gian**, **Hiệu ứng chữ**, **Chữ**, **Chung**, **Nhân bản và vệt**; widget nào có thuộc tính nào thì hiện nhóm đó). Nhóm đóng sẵn, tự mở khi có thuộc tính trong đó đang animate; bấm tên nhóm để gấp hoặc mở. Bấm đồng hồ ở một thuộc tính để bắt đầu animate; khi đã bật, kéo widget trên khung sẽ đặt keyframe tại vạch phát. Kéo keyframe để đổi thời điểm, chọn keyframe để chỉnh đường cong ở mục **Keyframe** bên phải. Nút **Danh sách / Đồ thị** ở góc phải thanh tiêu đề panel đổi sang **Đồ thị** để xem và chỉnh đường cong giá trị, tốc độ của dòng đang chọn. Chi tiết ở [Widget phân tích](10-phan-tich.md#hoạt-hình-thuộc-tính).
 
 Keyframe đặt theo giây đi theo thanh khi bạn dời thanh. Keyframe đặt theo nhịp (ô nhịp, phách) gắn với nhạc nên đứng yên.
 

@@ -36,6 +36,7 @@ export * from './noteTransitionCustom.ts';
 export * from './widgetMotion.ts';
 export * from './camera.ts';
 export * from './effects.ts';
+export * from './clone.ts';
 export * from './animation.ts';
 export * from './elementPath.ts';
 export * from './elements.ts';

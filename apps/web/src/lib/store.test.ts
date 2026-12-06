@@ -38,6 +38,8 @@ roundTrip('duplicateWidgets + bản sao precomp (T-122)', (d) => {
   return C.addWidgets(d, [w], {}, { 'comp-2': { name: 'Intro 2', widgets: [] } });
 });
 roundTrip('setWidgetEffects (T-34a)', (d) => C.setWidgetEffects(d, d.scene.widgets[0].id, { blur: 4, brightness: 1.3, contrast: 1, saturate: 1, hue: 0, vignette: 0.2, flash: null }));
+roundTrip('setWidgetClone (T-164)', (d) => C.setWidgetClone(d, d.scene.widgets[0].id, { mode: 'RADIAL', count: 6, cols: 3, rows: 2, gapX: 20, gapY: 20, radius: 200, startAngle: 0, orient: true, offsetX: 80, offsetY: 0, rotate: 0, scale: 100, stagger: { sec: 0.1, order: 'CENTER', seed: 1 }, opacityEnd: 1, scaleEnd: 1, includeOriginal: true }));
+roundTrip('setWidgetEcho (T-164)', (d) => C.setWidgetEcho(d, d.scene.widgets[0].id, { count: 4, interval: 0.08, decay: 0.6, front: false }));
 roundTrip('setCamera (T-34c)', (d) => C.setCamera(d, { zoom: 1.4, x: 0.1, y: 0, rotation: 2, drift: null, shake: { amount: 0.4, every: 1, unit: 'BEATS' } }));
 roundTrip('patchBrightness', (d) => C.patchBrightness(d, 'a', { ...d.brightness.a, source: 'velocity' } as any));
 roundTrip('toggleHidden', (d) => C.toggleHidden(d, 'b'));
