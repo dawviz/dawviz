@@ -171,3 +171,31 @@ test('t không lùi trong một đoạn liên tục khi mốc thời gian nhiễ
   const r = rig({ stamp: true }); r.p.reset(30); r.p.attachAudio(buf(20)); r.p.toggle(); r.step(1000);
   const t1 = r.p.get().t; r.ctx.currentTime -= 0.01; r.step(0); assert.ok(r.p.get().t >= t1 - 1e-12);
 });
+test('t đơn điệu khi cặp mốc getOutputTimestamp lúc cũ lúc MỚI hơn khung (luồng chính bận): không lùi, không khựng kéo dài', () => {
+  const r = rig({ stamp: true }); r.p.reset(30); r.p.attachAudio(buf(20)); r.p.toggle(); r.step(1000);
+  let k = 0;
+  r.ctx.getOutputTimestamp = () => ({ contextTime: r.ctx.currentTime - 0.05, performanceTime: r.now() + (k++ % 2 ? 70 : 0) });
+  let prev = r.p.get().t; let maxStep = 0;
+  for (let i = 0; i < 40; i++) {
+    r.step(16); const t = r.p.get().t;
+    assert.ok(t >= prev - 1e-12, `lùi ở khung ${i}: ${prev} → ${t}`);
+    maxStep = Math.max(maxStep, t - prev); prev = t;
+  }
+  assert.ok(maxStep < 0.05, `bước nhảy tới quá lớn: ${maxStep}`);
+  near(prev, 0.92 + 0.64, 0.02); // vẫn bám đồng hồ âm thanh
+});
+test('lùi nhỏ hơn 0,25 s bị kẹp (kể cả ≥ 50 ms), lùi lớn hơn 0,25 s (đổi thiết bị/đồng hồ hỏng) được chấp nhận', () => {
+  const r = rig(); r.p.reset(30); r.p.attachAudio(buf(20)); r.p.toggle(); r.step(1000);
+  const t1 = r.p.get().t;
+  r.ctx.currentTime -= 0.2; r.step(0); near(r.p.get().t, t1, 1e-12);           // 200 ms: giữ
+  r.ctx.currentTime += 0.2; r.step(16); near(r.p.get().t, t1 + 0.016, 1e-9); // nhiễu thoáng qua: khung sau đuổi kịp, không nhảy tới
+  const t2 = r.p.get().t;
+  r.ctx.currentTime -= 0.6; r.step(0); near(r.p.get().t, t2 - 0.6, 1e-9);       // 600 ms: thật
+});
+test('vòng lặp vẫn quay về đầu vòng (không bị kẹp đơn điệu)', () => {
+  const r = rig({ stamp: true }); r.p.reset(30); r.p.attachAudio(buf(20));
+  r.p.setLoop?.({ start: 1, end: 2 });
+  r.p.seek(1.5); r.p.toggle(); let wrapped = false; let prev = r.p.get().t;
+  for (let i = 0; i < 120; i++) { r.step(16); const t = r.p.get().t; if (t < prev - 0.5) wrapped = true; prev = t; }
+  assert.ok(wrapped, 'đã quay về đầu vòng');
+});

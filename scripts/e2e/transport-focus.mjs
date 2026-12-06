@@ -1,5 +1,7 @@
 // Kiểm tay trên Chromium: đang phát, nhấp qua lại ô thời gian và ô vị trí nhạc (không gõ gì), kể cả khi bộ gõ chèn lại đúng chuỗi cũ lúc đổi tiêu điểm
 // (CDP Input.insertText thay vùng chọn): đồng hồ không được lùi. Không phải mã ứng dụng.
+// Tải nặng (bản ghi lỗi Mirror Panels): THROTTLE=5 (CDP Emulation.setCPUThrottlingRate) và JANK=1 (luồng chính bận xen kẽ ~45 ms mỗi 120 ms, như cảnh nặng + tính lại style lúc đổi tiêu điểm).
+// Ngưỡng lùi tính là 1 ms. Đồng hồ không được lùi lần nào.
 // node scripts/e2e/transport-focus.mjs [đường-dẫn-âm-thanh.wav]   (cần vite chạy ở cổng 5391: npm run dev -w @dawviz/web -- --port 5391)
 import { chromium } from 'playwright-core';
 import path from 'node:path';
@@ -17,6 +19,8 @@ await pg.evaluate(() => { window.__log = []; const f = () => { const t = documen
 await pg.locator('[data-testid="play"]').first().click();
 await pg.waitForTimeout(800);
 const cdp = await ctx.newCDPSession(pg);
+if (process.env.THROTTLE) await cdp.send('Emulation.setCPUThrottlingRate', { rate: +process.env.THROTTLE });
+if (process.env.JANK) await pg.evaluate((ms) => { setInterval(() => { const e = performance.now() + ms; while (performance.now() < e); }, 120); }, +process.env.JANK > 1 ? +process.env.JANK : 45);
 for (let i = 0; i < 5; i++) for (const id of ['transport-time', 'transport-pos']) {
   const box = pg.locator('[data-testid="' + id + '"]').first();
   await box.click();

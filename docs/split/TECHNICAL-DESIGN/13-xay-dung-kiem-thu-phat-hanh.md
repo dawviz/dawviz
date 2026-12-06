@@ -5,7 +5,7 @@ section: "13. Xây dựng, kiểm thử, phát hành"
 path: "13. Xây dựng, kiểm thử, phát hành"
 chunk: 13-xay-dung-kiem-thu-phat-hanh.md
 source_lines: 503-509
-source_sha1: b926cb0bda
+source_sha1: 1f6aeaa239
 ids: [D-12, D-35, REQ-CAP-01]
 ---
 ## 13. Xây dựng, kiểm thử, phát hành

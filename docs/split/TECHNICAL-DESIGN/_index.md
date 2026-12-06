@@ -1,6 +1,6 @@
 # Chỉ mục TECHNICAL-DESIGN.md — THIẾT KẾ KỸ THUẬT CHI TIẾT (TECHNICAL DESIGN) — DAW VISUALIZER
 
-nguồn: `TECHNICAL-DESIGN.md` (sha1 b926cb0bda)
+nguồn: `TECHNICAL-DESIGN.md` (sha1 1f6aeaa239)
 
 | # | Mục | File | Ký tự | ID |
 |---|---|---|---|---|
@@ -24,7 +24,7 @@ nguồn: `TECHNICAL-DESIGN.md` (sha1 b926cb0bda)
 | 17 | 6. Ứng dụng web và phát lại 🟡 > 6.1 Trạng thái | [6-1-trang-thai.md](6-1-trang-thai.md) | 1256 | REQ-UI-14 |
 | 18 | 6. Ứng dụng web và phát lại 🟡 > 6.2 Phát lại và âm thanh 🟢 (T-08, đã duyệt kèm 8 chỉnh) | [6-2-phat-lai-va-am-thanh-t-08-da-duyet-kem-8-chi.md](6-2-phat-lai-va-am-thanh-t-08-da-duyet-kem-8-chi.md) | 233 | NFR-SEC-04, REQ-EXPORT-03, REQ-PARSER-00, REQ-STORAGE-05, REQ-UI-03, REQ-WIDGET-07 |
 | 19 | 6. Ứng dụng web và phát lại 🟡 > 6.2 Phát lại và âm thanh 🟢 (T-08, đã duyệt kèm 8 chỉnh) > 6.2.1 Nạp tệp âm thanh (mix) | [6-2-1-nap-tep-am-thanh-mix.md](6-2-1-nap-tep-am-thanh-mix.md) | 3263 | ARC-03, ERR_AUDIO_DECODE, ERR_AUDIO_TOO_LONG, ERR_FILE_TOO_LARGE, NFR-PERF-04, REQ-AUDIO-01… |
-| 20 | 6. Ứng dụng web và phát lại 🟡 > 6.2 Phát lại và âm thanh 🟢 (T-08, đã duyệt kèm 8 chỉnh) > 6.2.2 Đồng hồ chủ | [6-2-2-dong-ho-chu.md](6-2-2-dong-ho-chu.md) | 5451 | REQ-AUDIO-02 |
+| 20 | 6. Ứng dụng web và phát lại 🟡 > 6.2 Phát lại và âm thanh 🟢 (T-08, đã duyệt kèm 8 chỉnh) > 6.2.2 Đồng hồ chủ | [6-2-2-dong-ho-chu.md](6-2-2-dong-ho-chu.md) | 5749 | REQ-AUDIO-02 |
 | 21 | 6. Ứng dụng web và phát lại 🟡 > 6.2 Phát lại và âm thanh 🟢 (T-08, đã duyệt kèm 8 chỉnh) > 6.2.3 Offset âm thanh so với dự án | [6-2-3-offset-am-thanh-so-voi-du-an.md](6-2-3-offset-am-thanh-so-voi-du-an.md) | 1992 | REQ-UI-15, REQ-WIDGET-07 |
 | 22 | 6. Ứng dụng web và phát lại 🟡 > 6.2 Phát lại và âm thanh 🟢 (T-08, đã duyệt kèm 8 chỉnh) > 6.2.4 Phát / dừng / tua / lặp / về đầu | [6-2-4-phat-dung-tua-lap-ve-dau.md](6-2-4-phat-dung-tua-lap-ve-dau.md) | 1439 | REQ-UI-03 |
 | 23 | 6. Ứng dụng web và phát lại 🟡 > 6.2 Phát lại và âm thanh 🟢 (T-08, đã duyệt kèm 8 chỉnh) > 6.2.5 Sóng âm cho thanh tua (việc để dành từ T-70) | [6-2-5-song-am-cho-thanh-tua-viec-de-danh-tu-t-70.md](6-2-5-song-am-cho-thanh-tua-viec-de-danh-tu-t-70.md) | 1211 | REQ-WIDGET-07 |

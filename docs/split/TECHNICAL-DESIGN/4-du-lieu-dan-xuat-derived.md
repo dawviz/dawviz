@@ -5,7 +5,7 @@ section: "4. Dữ liệu dẫn xuất (derived) 🟢/⚪"
 path: "4. Dữ liệu dẫn xuất (derived) 🟢/⚪"
 chunk: 4-du-lieu-dan-xuat-derived.md
 source_lines: 92-104
-source_sha1: b926cb0bda
+source_sha1: 1f6aeaa239
 ids: [KPI-06, OI-05]
 ---
 ## 4. Dữ liệu dẫn xuất (derived) 🟢/⚪

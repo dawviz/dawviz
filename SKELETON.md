@@ -3393,6 +3393,7 @@ interface BufferLike
 const START_LEAD
 const LOOKAHEAD
 const PUMP_MS
+const MAX_BACKSTEP   // Lùi nhỏ hơn mức này (giây) trong đoạn phát liên tục chỉ là nhiễu/trễ khung: kẹp không lùi. Lớn hơn là thật.
 const FADE
 interface AudioEngine
 function createAudioEngine(deps: EngineDeps): AudioEngine
@@ -5644,4 +5645,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2628 ký hiệu công khai -->
+<!-- 11 thư mục src, 2629 ký hiệu công khai -->

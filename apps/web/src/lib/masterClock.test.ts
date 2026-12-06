@@ -51,3 +51,10 @@ test('heardContextTime: cặp mốc không hợp lệ hoặc chưa chạy → d�
   }
   assert.equal(heardContextTime({ currentTime: 5, running: false, stamp: { contextTime: 4.9, performanceTime: 1000 } }, 1000, 0.05), 4.95);
 });
+test('heardContextTime: cặp mốc MỚI hơn khung (luồng chính bận) → không ngoại suy ngược, t không lùi', () => {
+  const stamp = { contextTime: 4.9, performanceTime: 1060 };
+  const c = { currentTime: 5, running: true, stamp };
+  assert.equal(heardContextTime(c, 1000, 0.05), 4.9, 'khung cũ hơn mốc → lấy đúng contextTime của mốc');
+  assert.equal(heardContextTime(c, 1060, 0.05), 4.9);
+  assert.ok(Math.abs(heardContextTime(c, 1076, 0.05) - 4.916) < 1e-9, 'khung mới hơn mốc vẫn nội suy tiến');
+});

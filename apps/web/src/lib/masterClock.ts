@@ -57,6 +57,7 @@ export const validStamp = (s: OutputStamp | null | undefined): s is Required<Out
  * Dự phòng: currentTime − latency.
  */
 export function heardContextTime(c: CtxSample, frameMs: number, latency: number): number {
-  if (c.running && validStamp(c.stamp)) return c.stamp.contextTime + (frameMs - c.stamp.performanceTime) / 1000;
+  // Luồng chính bận thì cặp mốc có thể MỚI hơn mốc rAF (frameMs): không ngoại suy ngược về quá khứ (t sẽ lùi), lấy mốc muộn hơn.
+  if (c.running && validStamp(c.stamp)) return c.stamp.contextTime + (Math.max(frameMs, c.stamp.performanceTime) - c.stamp.performanceTime) / 1000;
   return c.currentTime - latency;
 }

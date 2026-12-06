@@ -31,6 +31,8 @@ export interface BufferLike { duration: number }
 export const START_LEAD = 0.03;      // đệm khởi động (giây)
 export const LOOKAHEAD = 2;          // đặt trước các vòng lặp (giây)
 export const PUMP_MS = 250;
+/** Lùi nhỏ hơn mức này (giây) trong đoạn phát liên tục chỉ là nhiễu/trễ khung: kẹp không lùi. Lớn hơn là thật. */
+export const MAX_BACKSTEP = 0.25;
 export const FADE = 0.005;           // hạ gain trước khi dừng nguồn (tránh tiếng "tách")
 
 export interface AudioEngine {
@@ -147,8 +149,9 @@ export function createAudioEngine(deps: EngineDeps): AudioEngine {
     read(frameMs, duration, loop) {
       if (!playing || !ctx) return null;
       const r = readClock(anchor, sample(frameMs), duration, validLoop(loop, duration) ? loop : null);
-      // Trong một đoạn liên tục t không lùi (nhiễu của cặp mốc thời gian); chỉ vòng lặp mới được lùi.
-      if (!cur.loop && !r.ended && r.t < last && last - r.t < 0.05) r.t = last;
+      // Trong một đoạn liên tục t không lùi (nhiễu/trễ của cặp mốc thời gian khi luồng chính bận); chỉ vòng lặp mới được lùi.
+      // Lùi hơn MAX_BACKSTEP (đổi thiết bị, đồng hồ hỏng) là thật, chấp nhận. Giữ `last` thì khung sau đồng hồ nguồn đuổi kịp, không có bước nhảy tới.
+      if (!cur.loop && !r.ended && r.t < last && last - r.t < MAX_BACKSTEP) r.t = last;
       last = r.t;
       return r;
     },
