@@ -1,6 +1,6 @@
 // Ô chọn đường cong của Animation Inspector (T-33, DESIGN.md "Animation Inspector"): như Select nhưng mỗi mục có hình thu nhỏ 24 px cạnh tên,
 // đúng hình của Thư viện easing ở Graph Editor (EaseThumb). Select gốc không vẽ được nội dung trong <option>, nên đây là hộp liệt kê tự dựng
-// theo mẫu WAI-ARIA listbox: nút mở (aria-haspopup="listbox"), Lên/Xuống/Home/End chọn mục, Enter hoặc Space xác nhận, Esc đóng và trả tiêu điểm.
+// theo mẫu WAI-ARIA listbox: nút mở (aria-haspopup="listbox"), Lên/Xuống/Home/End/PageUp/PageDown và gõ chữ để nhảy tới mục, Enter hoặc Space xác nhận, Esc đóng và trả tiêu điểm.
 // Không màu nhấn: mục đang chọn đảo nền `raised`, hình thu nhỏ màu chữ.
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { EaseSpec } from '@dawviz/render-core';
@@ -39,6 +39,17 @@ export function EaseSelect({ value, ease, options, mixed, custom, disabled, labe
     window.addEventListener('pointerdown', away); return () => window.removeEventListener('pointerdown', away);
   }, [open]);
   useEffect(() => { if (open) list.current?.querySelector<HTMLElement>(`[data-idx="${active}"]`)?.scrollIntoView?.({ block: 'nearest' }); }, [open, active]);
+  // Gõ chữ để nhảy tới mục (như <select> gốc): gộp các phím trong 500 ms; một chữ lặp lại thì đi vòng qua các mục cùng chữ đầu.
+  const buf = useRef({ s: '', t: 0 });
+  const find = (ch: string, from: number): number => {
+    const now = Date.now(), b = buf.current;
+    b.s = now - b.t > 500 ? ch : b.s + ch; b.t = now;
+    const q = b.s.toLowerCase(), same = [...q].every((c) => c === q[0]), n = options.length;
+    const needle = same ? q[0] : q, start = same && q.length > 1 ? from + 1 : q.length === 1 ? from + 1 : from;
+    for (let k = 0; k < n; k++) { const i = (((start + k) % n) + n) % n; if (options[i].toLowerCase().startsWith(needle)) return i; }
+    return -1;
+  };
+  const isChar = (e: KeyboardEvent) => e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key !== ' ' || Date.now() - buf.current.t <= 500 && buf.current.s !== '');
   const pick = (i: number) => { const n = options[i]; if (n === undefined) return; close(true); if (n !== value || mixed || custom) onChange(n); };
   const key = (e: KeyboardEvent) => {
     const last = options.length - 1;
@@ -46,6 +57,9 @@ export function EaseSelect({ value, ease, options, mixed, custom, disabled, labe
     else if (e.key === 'ArrowUp') setActive((a) => Math.max(0, a - 1));
     else if (e.key === 'Home') setActive(0);
     else if (e.key === 'End') setActive(last);
+    else if (e.key === 'PageDown') setActive((a) => Math.min(last, a + 10));
+    else if (e.key === 'PageUp') setActive((a) => Math.max(0, a - 10));
+    else if (isChar(e)) { const i = find(e.key, active); if (i >= 0) setActive(i); }
     else if (e.key === 'Enter' || e.key === ' ') pick(active);
     else if (e.key === 'Escape') close(true);
     else if (e.key === 'Tab') { setOpen(false); return; }
@@ -58,7 +72,11 @@ export function EaseSelect({ value, ease, options, mixed, custom, disabled, labe
       <button ref={btn} type="button" className="field flex min-h-7 w-full min-w-0 items-center gap-2 py-0.5 pl-1 pr-6 text-left text-xs text-fg disabled:cursor-not-allowed disabled:opacity-50"
         aria-label={label} aria-haspopup="listbox" aria-expanded={open} aria-controls={open ? uid : undefined} disabled={disabled}
         onClick={() => (open ? close(false) : openList())}
-        onKeyDown={(e) => { if (!open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); openList(); } }}
+        onKeyDown={(e) => {
+          if (open) return;
+          if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); openList(); }
+          else if (isChar(e)) { e.preventDefault(); const i = find(e.key, selIdx); if (i >= 0 && i !== selIdx) onChange(options[i]); } // đóng: gõ chữ đổi giá trị ngay như <select>
+        }}
         data-testid={testId} data-value={mixed ? '__mixed' : custom ? 'custom' : value}>
         {!mixed && <EaseThumb ease={custom ? ease : easeOfName(value)} />}
         <span className="min-w-0 truncate">{shown}</span>

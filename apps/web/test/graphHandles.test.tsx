@@ -124,6 +124,26 @@ describe('EaseSelect: ô chọn đường cong có hình thu nhỏ', () => {
     fireEvent.keyDown(screen.getByRole('listbox'), { key: 'Escape' });
     expect(screen.queryByRole('listbox')).toBeNull();
   });
+  it('gõ chữ nhảy tới mục (gộp phím trong 500 ms, chữ lặp đi vòng), Home/End, PageUp/PageDown; khi đóng gõ chữ đổi giá trị ngay', () => {
+    const many = ['linear', 'easeInQuad', 'easeInSine', 'easeOutQuad', 'easeOutSine', 'hold', 'a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'a7', 'a8', 'z'];
+    const picks: string[] = [];
+    render(<I18nProvider><EaseSelect label="Curve" value="linear" options={many} onChange={(n) => picks.push(n)} testId="sel" /></I18nProvider>);
+    const btn = screen.getByTestId('sel');
+    fireEvent.click(btn);
+    const lb = () => screen.getByRole('listbox');
+    const active = () => lb().querySelector('[id="' + lb().getAttribute('aria-activedescendant') + '"]')!.textContent;
+    fireEvent.keyDown(lb(), { key: 'e' }); expect(active()).toBe('easeInQuad');
+    fireEvent.keyDown(lb(), { key: 'a' }); expect(active()).toBe('easeInQuad'); // "ea" gộp
+    fireEvent.keyDown(lb(), { key: 'S' }); expect(active()).toBe('easeInQuad'); // "eas" vẫn đúng mục đầu khớp
+    fireEvent.keyDown(lb(), { key: 'End' }); expect(active()).toBe('z');
+    fireEvent.keyDown(lb(), { key: 'Home' }); expect(active()).toBe('linear');
+    fireEvent.keyDown(lb(), { key: 'PageDown' }); expect(active()).toBe('a5');
+    fireEvent.keyDown(lb(), { key: 'PageUp' }); expect(active()).toBe('linear');
+    fireEvent.keyDown(lb(), { key: 'Escape' });
+    // đóng: gõ chữ đổi giá trị ngay
+    fireEvent.keyDown(btn, { key: 'h' });
+    expect(picks).toEqual(['hold']);
+  });
   it('nhiều giá trị: ghi "Nhiều giá trị"/Mixed, không hình; vô hiệu thì không mở', () => {
     render(<I18nProvider><EaseSelect label="Curve" value="" mixed options={opts} disabled onChange={() => {}} testId="sel" /></I18nProvider>);
     const btn = screen.getByTestId('sel');
