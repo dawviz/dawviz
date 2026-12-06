@@ -6,6 +6,8 @@ Bạn có thể nhờ một AI (Claude hoặc chatbot khác) dàn dựng video: 
 
 Hướng dẫn cho AI nằm ở skill `dawviz` trong repo (`plugins/dawviz/skills/dawviz/SKILL.md`). Trong Claude Code: `/plugin marketplace add dawviz/dawviz` rồi `/plugin install dawviz@dawviz`. Với AI khác, đưa cho nó tệp SKILL.md đó.
 
+Từ bản 1.1 skill còn mô tả cách điều khiển Graph Editor, ô Áp cho Cả widget / Phần tử, Nhân bản và vệt, timeline nhiều lớp. Lưu ý: ô Curve của Animation Inspector là nút mở danh sách, không phải ô chọn thường.
+
 ## Cách 1: chỉ trò chuyện
 
 1. Kể cho AI về bài (độ dài, các đoạn và lúc bắt đầu, tên track) và video bạn muốn (dọc 9:16, ngang 16:9, vuông).

@@ -400,13 +400,13 @@
         "locales/en.json#web.agent.",
         "plugins/dawviz/skills/dawviz/SKILL.md"
       ],
-      "uiHash": "832aeaf8f1d6",
-      "viHash": "a608d92290da",
-      "enHash": "fb9ebea284ca",
+      "uiHash": "6029dcf8a365",
+      "viHash": "f75c377c59f6",
+      "enHash": "d7e20f619709",
       "coverHashes": {
         "apps/web/src/lib/agentApi.ts": "885ac53dbf77",
         "locales/en.json#web.agent.": "f45a58e74448",
-        "plugins/dawviz/skills/dawviz/SKILL.md": "f642d1d20f3d"
+        "plugins/dawviz/skills/dawviz/SKILL.md": "fc3169af89e0"
       }
     },
     "12-thu-vien": {
