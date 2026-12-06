@@ -25,6 +25,7 @@ import { MAX_MATTE_FEATHER, type WidgetMatte } from './matte.ts';
 import { HEX_COLOR } from './color.ts';
 import { widgetDefaults, silentSanitizer, sanitizeWidgetProps, type Sanitizer, type SceneDocument, type WidgetSpec, type WidgetType } from './scene.ts';
 import type { Derived } from './prims.ts';
+import { EL_KINDS_BY_TYPE, STAGGER_LIMITS, STAGGER_ORDERS, elNeutral, elPath, elPropKind, isElPath, parseElPath, type ElStagger, type StaggerOrder } from './elementPath.ts';
 import type { UnifiedProjectAST } from './types.ts';
 
 export const BIND_SOURCES = ['beat.phase', 'bar.phase', 'progress', 'notes.count', 'notes.velocity', 'note.hit', 'track.volume', 'track.pan', 'audio.level',
@@ -44,7 +45,8 @@ export interface Binding { bind: BindSource; from: [number, number]; to: [number
 export type KeyAnimation = TrackSpec;
 /** Biểu thức (T-29, AD-13): `{ expr: "0.5 + note.velocity / 127" }`, ngôn ngữ của @dawviz/expr. */
 export interface ExprAnimation { expr: string }
-export type Animation = KeyAnimation | Binding | ExprAnimation;
+/** `stagger` chỉ có ở hoạt hình của khoá `el:` (D-66): mỗi phần tử lấy mẫu lệch thời gian theo thứ tự trong bộ chọn. */
+export type Animation = (KeyAnimation | Binding | ExprAnimation) & { stagger?: ElStagger };
 export const isBinding = (a: Animation): a is Binding => 'bind' in a;
 export const isExpr = (a: Animation): a is ExprAnimation => typeof (a as ExprAnimation).expr === 'string';
 /** Hoạt hình bằng keyframe (không phải binding hay biểu thức). */
@@ -152,6 +154,15 @@ export function animatablePaths(type: WidgetType): Map<string, AnimKind> {
   pathCache.set(type, out);
   return out;
 }
+/**
+ * Kiểu giá trị của một đường dẫn animate được của loại widget, gồm cả khoá phần tử `el:` (D-66) hợp với loại widget; không animate được → undefined.
+ * Dùng thay `animatablePaths(type).get(path)` ở mọi nơi có thể gặp khoá `el:`.
+ */
+export function animKindOf(type: WidgetType, path: string): AnimKind | undefined {
+  if (!isElPath(path)) return animatablePaths(type).get(path);
+  const s = parseElPath(path);
+  return s && (EL_KINDS_BY_TYPE[type] ?? []).includes(s.kind) ? elPropKind(s.prop) : undefined;
+}
 /** Track của kiểu này nội suy được không (số, màu) hay theo bậc (bật/tắt, lựa chọn). */
 export const isDiscreteKind = (k: AnimKind): boolean => k === 'bool' || k === 'choice';
 
@@ -169,11 +180,22 @@ export function sanitizeAnimate(S: Sanitizer, v: unknown, path: string, type: Wi
   if (!isObj(v)) { S.warn(path, v, 'không phải đối tượng; bỏ'); return undefined; }
   const paths = animatablePaths(type), out: Record<string, Animation> = {};
   let n = 0;
-  for (const [key, raw] of Object.entries(v)) {
-    const p = `${path}.${key}`, kind = paths.get(key);
-    if (!kind) { S.warn(p, key, 'thuộc tính này không animate được; bỏ'); continue; }
-    if (++n > MAX_ANIMATIONS) { S.warn(p, key, `quá ${MAX_ANIMATIONS} hoạt hình; bỏ`); continue; }
+  for (const [key0, raw] of Object.entries(v)) {
+    const p = `${path}.${key0}`;
+    let key = key0, kind = paths.get(key0);
+    if (isElPath(key0)) { // phần tử bên trong widget (D-66): cú pháp, loại hợp với loại widget, kẹp khoảng
+      const s = parseElPath(key0);
+      if (!s) { S.warn(p, key0, 'khoá phần tử sai cú pháp (cần el:<loại>[<chỉ số>|<a>..<b>|*].<thuộc tính>); bỏ', 'WARN_ANIM_ELEMENT'); continue; }
+      if (!(EL_KINDS_BY_TYPE[type] ?? []).includes(s.kind)) { S.warn(p, key0, `loại phần tử "${s.kind}" không có ở loại widget ${type}; bỏ`, 'WARN_ANIM_ELEMENT'); continue; }
+      key = elPath(s);
+      if (s.clamped) S.warn(p, key0, `bộ chọn quá ${s.to - s.from + 1} phần tử; kẹp thành ${key}`, 'WARN_ANIM_ELEMENT');
+      if (out[key]) { S.warn(p, key0, `trùng với ${key}; bỏ`, 'WARN_ANIM_ELEMENT'); continue; }
+      kind = elPropKind(s.prop);
+    }
+    if (!kind) { S.warn(p, key0, 'thuộc tính này không animate được; bỏ'); continue; }
+    if (++n > MAX_ANIMATIONS) { S.warn(p, key0, `quá ${MAX_ANIMATIONS} hoạt hình; bỏ`); continue; }
     if (!isObj(raw)) { S.warn(p, raw, 'không phải đối tượng; bỏ'); continue; }
+    const stagger = raw.stagger === undefined ? undefined : !isElPath(key0) ? (S.warn(`${p}.stagger`, raw.stagger, 'lệch thời gian chỉ dùng cho khoá el:; bỏ'), undefined) : sanitizeStagger(S, raw.stagger, `${p}.stagger`);
     const okVal = (x: unknown): boolean => (kind === 'number' ? finite(x) : kind === 'color' ? typeof x === 'string' && HEX.test(x)
       : kind === 'bool' ? typeof x === 'boolean' : typeof x === 'string' && x.length <= MAX_CHOICE_LEN);
     if (Array.isArray(raw.keys)) {
@@ -190,9 +212,9 @@ export function sanitizeAnimate(S: Sanitizer, v: unknown, path: string, type: Wi
       if (!keys.length) { S.warn(p, raw, 'không có keyframe hợp lệ; bỏ'); continue; }
       const a: KeyAnimation = { keys, ...(kind === 'color' ? { kind: 'color' as const } : isDiscreteKind(kind) ? { kind: 'discrete' as const } : {}) };
       if (raw.loop === 'CYCLE' || raw.loop === 'PINGPONG' || raw.loop === 'OFFSET') a.loop = raw.loop as LoopMode;
-      out[key] = a;
+      out[key] = stagger ? { ...a, stagger } : a;
     } else if (typeof raw.expr === 'string') {
-      try { compileExpr(raw.expr, kind); out[key] = { expr: raw.expr }; }
+      try { compileExpr(raw.expr, kind); out[key] = stagger ? { expr: raw.expr, stagger } : { expr: raw.expr }; }
       catch (e) { S.warn(`${p}.expr`, raw.expr.slice(0, 80), e instanceof ExprError ? `biểu thức lỗi (${e.code}, ký tự ${e.pos}): ${e.message}; bỏ` : 'biểu thức lỗi; bỏ'); }
     } else if (typeof raw.bind === 'string') {
       if (isDiscreteKind(kind)) { S.warn(p, raw, 'thuộc tính theo bậc chỉ nhận keyframe, không gắn theo nhạc; bỏ'); continue; }
@@ -202,10 +224,19 @@ export function sanitizeAnimate(S: Sanitizer, v: unknown, path: string, type: Wi
       if (!Array.isArray(to) || to.length !== 2 || !to.every(okVal)) { S.warn(`${p}.to`, to, kind === 'color' ? 'cần hai màu #rrggbb; bỏ' : 'cần hai số; bỏ'); continue; }
       const b: Binding = { bind: raw.bind as BindSource, from: [from[0], from[1]], to: [to[0], to[1]] as Binding['to'] };
       if (raw.ease !== undefined) { if (parseEase(raw.ease).ok) b.ease = raw.ease as EaseSpec; else S.warn(`${p}.ease`, raw.ease, 'easing lạ; dùng linear'); }
-      out[key] = b;
+      out[key] = stagger ? { ...b, stagger } : b;
     } else S.warn(p, raw, 'cần `keys`, `bind` hoặc `expr`; bỏ');
   }
   return Object.keys(out).length ? out : undefined;
+}
+
+/** Đọc `stagger` của hoạt hình khoá `el:`: giây kẹp 0–10, thứ tự lạ → INDEX, seed nguyên 0–999999. Không phải đối tượng → bỏ. Giây 0 → bỏ (không lệch). */
+function sanitizeStagger(S: Sanitizer, v: unknown, path: string): ElStagger | undefined {
+  if (!isObj(v)) { S.warn(path, v, 'không phải đối tượng; bỏ'); return undefined; }
+  const sec = S.num(v.sec, 0, STAGGER_LIMITS.sec[0], STAGGER_LIMITS.sec[1], `${path}.sec`);
+  const order = S.oneOf<StaggerOrder>(v.order, STAGGER_ORDERS, 'INDEX', `${path}.order`);
+  const seed = Math.round(S.num(v.seed, 1, STAGGER_LIMITS.seed[0], STAGGER_LIMITS.seed[1], `${path}.seed`));
+  return sec > 0 ? { sec, order, seed } : undefined;
 }
 
 // ───────────── tính giá trị mỗi khung ─────────────
@@ -278,7 +309,9 @@ export function noteSinceEnd(tracks: TrackIndex[], t: number): number {
   for (const ti of shown(tracks)) { const e = lastEndBefore(ti, t); if (e > last) last = e; }
   return last === -Infinity ? SINCE_END_NONE : Math.min(SINCE_END_NONE, t - last);
 }
-function exprVars(c: BindCtx, w: WidgetSpec, base: KeyValue, path: string): (name: string) => number | boolean | undefined {
+/** Phần tử đang tính của khoá `el:` (D-66): chỉ số và tổng số phần tử loại đó (biến `index`, `count`). Vắng = cả widget (0 và 1). */
+export interface ElIndex { index: number; count: number }
+function exprVars(c: BindCtx, w: WidgetSpec, base: KeyValue, path: string, el?: ElIndex): (name: string) => number | boolean | undefined {
   const memo = new Map<string, number | boolean>();
   const pos = () => barPosAt(hudOf(c.derived, c.ast).bars, c.t);
   const notes = () => { let v = 0, p = 0, n = 0; for (const ti of shown(c.tracks)) for (const x of activeNotes(ti, c.t)) { n++; if (x.velocity > v) v = x.velocity; if (x.pitch > p) p = x.pitch; } return { v, p, n }; };
@@ -305,8 +338,8 @@ function exprVars(c: BindCtx, w: WidgetSpec, base: KeyValue, path: string): (nam
       case 'value': return typeof base === 'number' ? base : 0;
       case 'width': return w.layout.width;
       case 'height': return w.layout.height;
-      case 'index': return 0;
-      case 'count': return 1;
+      case 'index': return el ? el.index : 0;
+      case 'count': return el ? el.count : 1;
       case 'seed': return strHash(w.id);
     }
     const lv = parseLayerVar(name);
@@ -320,14 +353,14 @@ function exprVars(c: BindCtx, w: WidgetSpec, base: KeyValue, path: string): (nam
   };
   return (name) => { if (memo.has(name)) return memo.get(name); const v = calc(name); if (v !== undefined) memo.set(name, v); return v; };
 }
-function exprValue(a: ExprAnimation, kind: AnimKind, c: BindCtx, w: WidgetSpec, path: string, base: KeyValue): KeyValue {
+function exprValue(a: ExprAnimation, kind: AnimKind, c: BindCtx, w: WidgetSpec, path: string, base: KeyValue, el?: ElIndex): KeyValue {
   let hit = exprCache.get(a);
   if (!hit || hit.kind !== kind) { let comp: Compiled | null = null; try { comp = compileExpr(a.expr, kind); } catch { /* preset đã kiểm; dữ liệu sửa tay lỗi: dùng giá trị tĩnh */ } hit = { kind, c: comp }; exprCache.set(a, hit); }
   if (!hit.c) { c.onExprIssue?.({ widgetId: w.id, path, code: 'ERR_EXPR_COMPILE' }); return base; }
   const tm = c.ast.tempoMap;
   try {
     const v = hit.c.evaluate({
-      get: exprVars(c, w, base, path), seed: strHash(`${w.id}/${path}`),
+      get: exprVars(c, w, base, path, el), seed: strHash(`${w.id}/${path}`),
       valueAt: () => (typeof base === 'number' ? base : 0), loop: () => (typeof base === 'number' ? base : 0),
       beatsToSec: (b) => keyTimeSec({ beat: b }, { tempoMap: tm }), secToBeats: (s) => secToBeatsOf(tm, s),
     }, c.budget);
@@ -344,8 +377,8 @@ function secToBeatsOf(tm: UnifiedProjectAST['tempoMap'], s: number): number {
   return beatsAt(tm, i) + ((s - p.timeSeconds) * p.bpm) / 60;
 }
 const beatsAt = (tm: UnifiedProjectAST['tempoMap'], i: number) => { let b = 0; for (let k = 0; k < i; k++) b += ((tm[k + 1].timeSeconds - tm[k].timeSeconds) * tm[k].bpm) / 60; return b; };
-function animValue(a: Animation, kind: AnimKind, c: BindCtx, w: WidgetSpec, path: string, base: KeyValue): KeyValue {
-  if (isExpr(a)) return exprValue(a, kind, c, w, path, base);
+function animValue(a: Animation, kind: AnimKind, c: BindCtx, w: WidgetSpec, path: string, base: KeyValue, el?: ElIndex): KeyValue {
+  if (isExpr(a)) return exprValue(a, kind, c, w, path, base, el);
   if (isBinding(a)) {
     const k = interpolate(bindSourceValue(a.bind, c), a.from, [0, 1], { ease: a.ease });
     if (kind === 'color') return mixColor(a.to[0] as string, a.to[1] as string, k);
@@ -364,6 +397,15 @@ export function animatedValue(w: WidgetSpec, path: string, c: BindCtx): KeyValue
   const a = w.animate?.[path], kind = animatablePaths(w.type).get(path);
   if (!a || !kind) return undefined;
   return animValue(a, kind, c, w, path, isExpr(a) ? baseValue(w, path) : 0);
+}
+/**
+ * Giá trị THÔ của hoạt hình khoá `el:` (D-66) cho một phần tử tại `c.t − delay` (lệch thời gian của phần tử đó). Biểu thức đọc `index`/`count`
+ * của phần tử, chạy trong ngân sách khung chung (`c.budget`). Giá trị dự phòng khi biểu thức lỗi: giá trị trung tính của thuộc tính (không đổi gì).
+ */
+export function elementValue(w: WidgetSpec, path: string, a: Animation, c: BindCtx, el: ElIndex, delay: number): KeyValue | undefined {
+  const s = parseElPath(path); if (!s) return undefined;
+  const kind = elPropKind(s.prop);
+  return animValue(a, kind, delay ? { ...c, t: c.t - delay } : c, w, path, elNeutral(s.prop), el);
 }
 /** Giá trị tĩnh của một đường dẫn (biến `value` của biểu thức; giá trị dự phòng khi biểu thức lỗi). */
 function baseValue(w: WidgetSpec, path: string): KeyValue {

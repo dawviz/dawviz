@@ -376,6 +376,7 @@
   "warn.WARN_PSD_LAYER_SKIPPED": "Lớp \"{name}\" bị bỏ (ảnh quá lớn hoặc không lưu được vào phiên).",
   "warn.WARN_MATTE_INVALID": "Một mặt nạ lớp trong preset không dùng được ({path}): lớp mặt nạ không có cùng cấp, là precomp hoặc tự có mặt nạ. Lớp được vẽ như không có mặt nạ.",
   "warn.WARN_MATTE_LIMIT": "Preset có hơn 8 lớp dùng mặt nạ; mỗi khung chỉ 8 lớp đầu dùng mặt nạ, các lớp còn lại vẽ như không có mặt nạ.",
+  "warn.WARN_ANIM_ELEMENT": "Một hoạt hình phần tử trong preset không dùng được như đã ghi ({path}): khoá sai cú pháp, loại lớp không có phần tử đó, hoặc khoảng dài hơn 256 phần tử nên đã bị cắt bớt.",
   "warn.WARN_PRESET_FONT_MISSING": "Preset dùng phông không có sẵn ({value}); chữ được vẽ bằng {to}.",
   "warn.WARN_PRESET_VERSION": "Preset thuộc một bản vá khác của định dạng ({path}); đã đọc như phiên bản hiện tại.",
   "warn.WARN_PRESET_WIDGET_UNKNOWN": "Preset có một widget không rõ loại ({path}); đã bỏ qua widget đó.",

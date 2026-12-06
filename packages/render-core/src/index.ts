@@ -37,6 +37,8 @@ export * from './widgetMotion.ts';
 export * from './camera.ts';
 export * from './effects.ts';
 export * from './animation.ts';
+export * from './elementPath.ts';
+export * from './elements.ts';
 export * from './exprLayers.ts';
 export * from './parenting.ts';
 export * from './textAnimator.ts';

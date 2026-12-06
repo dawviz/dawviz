@@ -4,7 +4,8 @@
 import { detect } from '@tonaljs/chord-detect';
 import { notesInRange, type TimelineIndex, type TrackIndex } from './notes.ts';
 import type { ASTNote, TempoPoint, UnifiedProjectAST } from './types.ts';
-import type { Derived, LayoutCtx, Primitive, RectPrim, WidgetRenderer } from './prims.ts';
+import type { Derived, ElTag, LayoutCtx, Primitive, RectPrim, WidgetRenderer } from './prims.ts';
+import { elKindsIn } from './elementPath.ts';
 import type { WidgetSpec } from './scene.ts';
 import { fixed, groupDigits, pad, type Measure } from './text.ts';
 import { pitchName } from './music.ts';
@@ -593,8 +594,12 @@ export const textBoxRenderer: WidgetRenderer<TextBoxProps> = {
     const { ast, derived, tracks, measure, textStyles, fonts } = ctx;
     const p = spec.properties, W = spec.layout.width, x = xFor(p.align, W), out: Primitive[] = [], T = typo(textStyles, measure, fonts);
     const st = T.style(p.style, 'body'), G = globalValues({ ast, derived, tracks }, t);
-    const an = p.animator?.enabled ? { ...DEFAULT_TEXT_ANIMATOR, ...p.animator } : null; // trường thiếu (bản lưu cũ, sửa dở) lấy mặc định
-    if (an) return animateTextBox(out, p, an, G, T, st, x, t, spec, ctx);
+    const an0 = p.animator?.enabled ? { ...DEFAULT_TEXT_ANIMATOR, ...p.animator } : null; // trường thiếu (bản lưu cũ, sửa dở) lấy mặc định
+    // Hoạt hình phần tử (D-66): có khoá el:char/word/line thì dàn từng phần tử như text animator (không hiệu ứng nếu animator tắt) và gắn thẻ.
+    // Animator đang bật: phần tử theo đơn vị của animator (và đơn vị lớn hơn); bộ chọn nhỏ hơn đơn vị đó không khớp gì.
+    const ek = elKindsIn(spec.animate), elUnit = ek.has('char') ? 'char' as const : ek.has('word') ? 'word' as const : ek.has('line') ? 'line' as const : null;
+    const an = an0 ?? (elUnit ? { ...DEFAULT_TEXT_ANIMATOR, enabled: true, effect: 'none' as const, unit: elUnit } : null);
+    if (an) return animateTextBox(out, p, an, G, T, st, x, t, spec, ctx, elUnit !== null);
     // Mỗi dòng: đỉnh dòng cộng dồn chiều cao dòng trước, đường chân theo cỡ của chính dòng đó (kiểu theo dòng, T-138); cùng một kiểu thì như cũ.
     let top = 0;
     p.text.split('\n').forEach((line, i) => {
@@ -612,7 +617,7 @@ export const textBoxRenderer: WidgetRenderer<TextBoxProps> = {
  * chữ theo đường đặt từng cụm ký tự lên đường (tâm cụm trên đường, quay theo tiếp tuyến), dòng sau lùi xuống theo pháp tuyến.
  */
 function animateTextBox(out: Primitive[], p: TextBoxProps, an: TextAnimator, G: Readonly<Record<string, PV>>, T: ReturnType<typeof typo>, st0: TextStyle,
-  x: number, t: number, spec: WidgetSpec<TextBoxProps>, ctx: LayoutCtx): Primitive[] {
+  x: number, t: number, spec: WidgetSpec<TextBoxProps>, ctx: LayoutCtx, tagEls = false): Primitive[] {
   const { width: W, height: H } = spec.layout, duration = ctx.derived.index.duration;
   const { from, duration: dur } = effectFrom(an);
   const range = activeRange(spec.visibility, t, duration), r0 = range?.from ?? 0;
@@ -635,15 +640,31 @@ function animateTextBox(out: Primitive[], p: TextBoxProps, an: TextAnimator, G: 
   const pathShift = path ? (an.pathOffset + an.pathSpeed * Math.max(0, t - r0)) * path.len : 0;
   const styleOf = (li: number) => (p.lineStyles?.length ? T.style(lineStyleRef(p, li), 'body') : st0);
   const y0 = base(styleOf(0).size);
+  // Thẻ phần tử (D-66): ký tự/từ đếm phần không phải khoảng trắng trên toàn ô; dòng đếm cả dòng trống. Ký tự mang từ và dòng chứa nó (`up`).
+  let nChars = 0, nWords = 0, ci = 0, wi = 0;
+  if (tagEls) for (let li = 0; li < lines.length; li++) {
+    const s = lines[li].map((x) => x.text).join(''), vis = units[li].filter((e) => e.visible).length;
+    nChars += an.unit === 'char' ? vis : clusters(s).filter((c) => c.trim() !== '').length;
+    nWords += an.unit === 'word' ? vis : (s.match(/\S+/g) ?? []).length;
+  }
   let top = 0, k = 0;
   for (let li = 0; li < lines.length; li++) {
     const spans = fix(lines[li]), st = styleOf(li), y = top + base(st.size);
+    const lineTag: ElTag = { kind: 'line', index: li, count: lines.length };
+    let prevSpace = true, wordTag: ElTag | undefined;
     if (!spans.length) { top += st.size * st.leading; continue; }
     const lineW = T.width(spans, st), x0 = p.align === 'center' ? x - lineW / 2 : p.align === 'right' ? x - lineW : x;
     // Trên đường: căn lề theo độ dài đường (trái = đầu đường, giữa = giữa đường, phải = cuối đường).
     const sLine = path ? (p.align === 'center' ? (path.len - lineW) / 2 : p.align === 'right' ? path.len - lineW : 0) + pathShift : 0;
     let lineH = st.size * st.leading;
     for (const e of units[li]) {
+      let tag: ElTag | undefined;
+      if (tagEls && e.visible) {
+        if (an.unit === 'line') tag = lineTag;
+        else if (an.unit === 'word') tag = { kind: 'word', index: wi++, count: nWords, up: lineTag };
+        else { if (prevSpace || !wordTag) wordTag = { kind: 'word', index: wi++, count: nWords, up: lineTag }; tag = { kind: 'char', index: ci++, count: nChars, up: wordTag }; }
+      }
+      prevSpace = !e.visible;
       const ex = x0 + (e.before.length ? T.width(fix(e.before), st) : 0);
       let sp = fix(e.spans), m = 0, idx = -1;
       if (e.visible && k < n) {
@@ -667,13 +688,16 @@ function animateTextBox(out: Primitive[], p: TextBoxProps, an: TextAnimator, G: 
         lineH = Math.max(lineH, T.text(tmp, pc.sp, pc.px, y, st, 'left', W * 4));
         const ew = T.width(pc.sp, st), cx = (path ? pc.px : ex) + (path ? ew : T.width(sp, st)) / 2, cy = y - st.size * 0.35;
         if (idx >= 0 && m !== 0) transformText(tmp, cx, cy, from.x * m, from.y * m, 1 + (from.scale - 1) * m, 1 + (from.opacity - 1) * m, from.color, m, from.rotate * m);
+        let box: [number, number, number, number] = [pc.px, y - st.size * 0.8, pc.px + ew, y + st.size * 0.25]; // hộp bao của phần tử (thẻ D-66)
         if (path) {
           const s = sLine + (pc.px + ew / 2 - x0);
           if (!path.closed && (s < 0 || s > path.len)) continue; // ngoài đường hở: không vẽ
           const P = path.at(s), dn = y - y0; // dòng sau lùi xuống theo pháp tuyến
           const px = P.x - Math.sin(P.a) * dn, py = P.y + Math.cos(P.a) * dn;
           transformText(tmp, pc.px + ew / 2, y, px - (pc.px + ew / 2), py - y, 1, 1, '', 0, P.a * 180 / Math.PI);
+          box = [px - ew / 2, py - st.size * 0.8, px + ew / 2, py + st.size * 0.25];
         }
+        if (tag) { const el: ElTag = { ...tag, box }; for (const q of tmp) q.el = el; }
         out.push(...tmp);
       }
     }

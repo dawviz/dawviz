@@ -15,7 +15,8 @@ import { rgbaOf } from './color.ts';
 import type { PianoRollProps, SceneDocument, WidgetSpec } from './scene.ts';
 import { compositeOf } from './blend.ts';
 import { MAX_MATTES, isInverted, isLuma, lumaToAlpha, resolveMattes, type MatteMode } from './matte.ts';
-import type { Derived, LayoutCtx, PolyPrim, Primitive, RectPrim, TextPrim, WidgetRenderer } from './prims.ts';
+import type { Derived, ElTag, LayoutCtx, PolyPrim, Primitive, RectPrim, TextPrim, WidgetRenderer } from './prims.ts';
+import { elKindsIn } from './elementPath.ts';
 import { HUD_RENDERERS, barPageAt, buildHud, hudOf, isDrumTrack, usesChordPlaceholder, type ChordProps, type HudData } from './hud.ts';
 import { INSIGHT_RENDERERS } from './insight.ts';
 import { DASHBOARD_RENDERERS } from './dashboard.ts';
@@ -25,6 +26,7 @@ import { normalizeAngle } from './snap.ts';
 import { visibilityAlpha } from './visibility.ts';
 import { flattenScene, rootIdOf } from './comp.ts';
 import { animatedValue, resolveAnimated, type BindCtx } from './animation.ts';
+import { applyElements, fadePrim, hasElAnim } from './elements.ts';
 import { makeLayerLookup } from './exprLayers.ts';
 import type { KeyValue } from './keyframes.ts';
 import { FRAME_BUDGET } from '@dawviz/expr';
@@ -257,13 +259,20 @@ export const pianoRollRenderer: WidgetRenderer<PianoRollProps> = {
     };
     if (p.playheadBehind) drawPlayhead(); // vạch nằm dưới nốt (T-58)
     const rough = roughAt(p, t, spec.id); // nét tay cho khung nốt (T-94)
+    // Phần tử `track` (D-66): chỉ số theo ProjectTrack.index; chỉ gắn khi widget có khoá el:track.
+    const trackTag = elKindsIn(spec.animate).has('track') ? (() => {
+      const count = ast.tracks.reduce((m, x) => Math.max(m, x.index + 1), 0), by = new Map<string, ElTag>();
+      for (const ti of tracks) by.set(ti.track.id, { kind: 'track', index: ti.track.index, count });
+      return (id: string) => by.get(id);
+    })() : null;
+    const tagged = <T extends Primitive>(q: T, trackId: string): T => { const el = trackTag?.(trackId); return el ? { ...q, el } : q; };
     let ri = 0;
     for (const r of rects) {
       const alpha = a01(r.brightness * r.opacity);
       if (alpha <= 0.004) continue;
-      out.push({ kind: 'rect', x: r.x, y: r.y, w: r.w, h: r.h, fill: r.color, alpha: Math.max(0.05, alpha), radius: r.radius > 0.5 ? r.radius : 0,
+      out.push(tagged<RectPrim>({ kind: 'rect', x: r.x, y: r.y, w: r.w, h: r.h, fill: r.color, alpha: Math.max(0.05, alpha), radius: r.radius > 0.5 ? r.radius : 0,
         glowColor: r.color, glowBlur: r.glow > 0 && r.glowRadius > 0 ? r.glowRadius * r.glow * (0.4 + 0.6 * r.brightness) : 0,
-        stroke: r.borderColor, strokeWidth: r.borderWidth, ...(r.rotation ? { rotation: r.rotation } : {}), ...(rough ? { rough: roughItem(rough, ri++) } : {}) });
+        stroke: r.borderColor, strokeWidth: r.borderWidth, ...(r.rotation ? { rotation: r.rotation } : {}), ...(rough ? { rough: roughItem(rough, ri++) } : {}) }, r.trackId));
     }
     // Vòng gợn (template ripple, T-18): viền tròn toả từ đầu nốt, không tô; vẽ trên nốt, dưới vạch phát.
     const tr = resolveNoteTransition(p.transition, p.transitionCustom);
@@ -274,7 +283,7 @@ export const pianoRollRenderer: WidgetRenderer<PianoRollProps> = {
       if (tr.ripples && r.end !== undefined) for (const q of phaseRipplesAt(tr, r.start, r.end, t, r.h)) rings.push({ ...q, cx: q.from === 'end' ? r.x + r.w : r.x });
       for (const q of rings) {
         const alpha = a01(r.brightness * q.alpha); if (alpha <= 0.004) continue;
-        out.push({ kind: 'rect', x: q.cx - q.r, y: r.y + r.h / 2 - q.r, w: 2 * q.r, h: 2 * q.r, fill: '#00000000', alpha, radius: q.r, glowColor: '', glowBlur: 0, stroke: r.color, strokeWidth: Math.max(1, r.h * 0.12) });
+        out.push(tagged<RectPrim>({ kind: 'rect', x: q.cx - q.r, y: r.y + r.h / 2 - q.r, w: 2 * q.r, h: 2 * q.r, fill: '#00000000', alpha, radius: q.r, glowColor: '', glowBlur: 0, stroke: r.color, strokeWidth: Math.max(1, r.h * 0.12) }, r.trackId));
       }
     }
     // Mảnh vỡ (template shatter, T-18): sau khi nốt tắt, thân nốt tan và các mảnh bay ra; tổng số mảnh mỗi khung bị chặn.
@@ -285,7 +294,7 @@ export const pianoRollRenderer: WidgetRenderer<PianoRollProps> = {
         const ss = shatterShards(tr, r.id, r.end, t, r, budget); budget -= ss.length;
         for (const s of ss) {
           const alpha = a01(r.brightness * s.alpha); if (alpha <= 0.004) continue;
-          out.push({ kind: 'rect', x: s.x, y: s.y, w: s.w, h: s.h, fill: r.color, alpha, radius: Math.min(r.radius, s.w / 2, s.h / 2), glowColor: '', glowBlur: 0, stroke: '', strokeWidth: 0, rotation: s.rotation });
+          out.push(tagged<RectPrim>({ kind: 'rect', x: s.x, y: s.y, w: s.w, h: s.h, fill: r.color, alpha, radius: Math.min(r.radius, s.w / 2, s.h / 2), glowColor: '', glowBlur: 0, stroke: '', strokeWidth: 0, rotation: s.rotation }, r.trackId));
         }
       }
     }
@@ -523,7 +532,9 @@ export function layoutFrame(scene0: SceneDocument, derived0: Derived, ast: Unifi
     const own = ownOf(w), we = own.we, fx = own.fx, par = parentOf(w.id);
     k *= own.opacity * (par ? par.a : 1);
     if (k <= 0 || own.sc <= 0) continue;
-    const prims = renderers[w.type]!.layout({ ast, derived, tracks: wTracks, measure, textStyles, fonts: derived.fonts, emitter, pathOf }, we, t);
+    let prims = renderers[w.type]!.layout({ ast, derived, tracks: wTracks, measure, textStyles, fonts: derived.fonts, emitter, pathOf }, we, t);
+    // Hoạt hình phần tử (D-66): khoá `el:` đổi primitive mang thẻ phần tử; widget không có khoá `el:` không qua bước này.
+    if (hasElAnim(we)) prims = applyElements(prims, we, { ast, derived, tracks: wTracks, t, budget, onExprIssue: derived.onExprIssue, layer });
     const ka = fx ? k * fx.alpha : k;
     if (fx && (ka <= 0 || (fx.reveal && fx.reveal.p <= 0))) continue; // vào/ra: đang ẩn hẳn
     const efx = effectsAt(we.effects, t, ast.tempoMap);
@@ -558,8 +569,6 @@ export interface FrameEntry {
   matte?: { entry: FrameEntry; mode: MatteMode; feather?: number };
 }
 const isIdentity = (m: Mat) => Math.abs(m[0] - 1) < 1e-12 && Math.abs(m[1]) < 1e-12 && Math.abs(m[2]) < 1e-12 && Math.abs(m[3] - 1) < 1e-12 && Math.abs(m[4]) < 1e-9 && Math.abs(m[5]) < 1e-9;
-/** Nhân độ đục của primitive với hệ số làm mờ `k` (0..1); phát sáng co theo để không còn quầng khi gần ẩn. */
-const fadePrim = (p: Primitive, k: number): Primitive => (p.kind === 'rect' ? { ...p, alpha: p.alpha * k, glowBlur: p.glowBlur * k } : p.kind === 'path' && p.glow ? { ...p, alpha: p.alpha * k, glow: { ...p.glow, alpha: p.glow.alpha * k } } : { ...p, alpha: p.alpha * k });
 
 /**
  * Vẽ một khung hình. `scale` = điểm ảnh đích / pt (Preview: bề rộng canvas × DPR / designWidth; Export: W_export / designWidth).
