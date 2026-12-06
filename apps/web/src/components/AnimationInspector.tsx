@@ -5,13 +5,13 @@
 //  • Chọn hàng (không keyframe): cách thay đổi Keyframe | Theo nhạc; form "Theo nhạc" (nguồn, khoảng nguồn, khoảng giá trị, đường cong).
 import { useState, type ReactNode } from 'react';
 import { ColorField } from './ColorField.tsx';
-import { EASING_NAMES, ExprError, STAGGER_ORDERS, STAGGER_LIMITS, compileExpr, elKindsFor, isBinding, isElPath, isExpr, isKeyAnim, type Animation, type ElKind, type ElProp, type ElStagger, type StaggerOrder, EL_PROPS, type Binding, type BindSource, type EaseSpec, type Key, type KeyAnimation, type KeyValue, type LoopMode, type TempoPoint, type WidgetSpec } from '@dawviz/render-core';
+import { ExprError, STAGGER_ORDERS, STAGGER_LIMITS, compileExpr, elKindsFor, isBinding, isElPath, isExpr, isKeyAnim, type Animation, type ElKind, type ElProp, type ElStagger, type StaggerOrder, EL_PROPS, type Binding, type BindSource, type EaseSpec, type Key, type KeyAnimation, type KeyValue, type LoopMode, type TempoPoint, type WidgetSpec } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { Gesture } from '../lib/storeReact.ts';
 import { radioKeys, radioTab } from '../lib/a11y.ts';
 import { formatClock } from '../lib/timeFormat.ts';
 import { animFields, bindSourcesFor, elField, elPathFrom, keyTimeText, newBinding, newKeyAnimation, setKey, sourceLabel, staticValue, withSource, type AnimField, type ElScope, type LaneChoice } from '../lib/animateFields.ts';
-import { DEFAULT_BEZIER, common, displayBezier, easeName, sameEase, type Bezier } from '../lib/easeCurve.ts';
+import { DEFAULT_BEZIER, EASE_OPTIONS, common, displayBezier, easeName, sameEase, type Bezier } from '../lib/easeCurve.ts';
 import { groupRefs, keyRef, keySecs, parseKeyRef, removeKeys } from '../lib/timeline.ts';
 import { InspectorSection, ResetButton } from './Inspector.tsx';
 import { NumberField } from './NumberField.tsx';
@@ -36,7 +36,7 @@ export interface ExprEnv {
   sample?(path: string, t: number): KeyValue | undefined;
 }
 
-const EASES = [...EASING_NAMES, 'hold'];
+const EASES = EASE_OPTIONS;
 const LOOPS: LoopMode[] = ['NONE', 'CYCLE', 'PINGPONG', 'OFFSET'];
 const MIXED = '__mixed';
 const btn = 'flex min-h-[var(--hit)] items-center gap-1.5 rounded border border-control bg-raised px-2.5 text-xs font-medium text-fg transition hover:border-line-strong disabled:cursor-not-allowed disabled:opacity-50';
