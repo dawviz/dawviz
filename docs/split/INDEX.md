@@ -140,7 +140,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [6.1 Trạng thái](TECHNICAL-DESIGN/6-1-trang-thai.md) · 1256 ký tự
 - [6.2 Phát lại và âm thanh 🟢 (T-08, đã duyệt kèm 8 chỉnh)](TECHNICAL-DESIGN/6-2-phat-lai-va-am-thanh-t-08-da-duyet-kem-8-chi.md) · 233 ký tự
 - [6.2.1 Nạp tệp âm thanh (mix)](TECHNICAL-DESIGN/6-2-1-nap-tep-am-thanh-mix.md) · 3263 ký tự
-- [6.2.2 Đồng hồ chủ](TECHNICAL-DESIGN/6-2-2-dong-ho-chu.md) · 5451 ký tự
+- [6.2.2 Đồng hồ chủ](TECHNICAL-DESIGN/6-2-2-dong-ho-chu.md) · 5749 ký tự
 - [6.2.3 Offset âm thanh so với dự án](TECHNICAL-DESIGN/6-2-3-offset-am-thanh-so-voi-du-an.md) · 1992 ký tự
 - [6.2.4 Phát / dừng / tua / lặp / về đầu](TECHNICAL-DESIGN/6-2-4-phat-dung-tua-lap-ve-dau.md) · 1439 ký tự
 - [6.2.5 Sóng âm cho thanh tua (việc để dành từ T-70)](TECHNICAL-DESIGN/6-2-5-song-am-cho-thanh-tua-viec-de-danh-tu-t-70.md) · 1211 ký tự

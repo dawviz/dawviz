@@ -5,7 +5,7 @@ section: "5.7 Primitive chữ và nạp phông 🟢 (T-69, SRS REQ-WIDGET-02)"
 path: "5. Render Core (chi tiết) 🟢 Scene, Piano Roll; ⚪ widget còn lại > 5.7 Primitive chữ và nạp phông 🟢 (T-69, SRS REQ-WIDGET-02)"
 chunk: 5-7-primitive-chu-va-nap-phong-t-69-srs-req-widg.md
 source_lines: 169-196
-source_sha1: b926cb0bda
+source_sha1: 1f6aeaa239
 ids: [D-84, ERR_FONT_LOAD, NFR-SEC-03, REQ-STORAGE-05, REQ-WIDGET-02]
 ---
 ### 5.7 Primitive chữ và nạp phông 🟢 (T-69, SRS REQ-WIDGET-02)

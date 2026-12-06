@@ -3023,7 +3023,7 @@
   },
   "TECHNICAL-DESIGN.md": {
    "title": "THIẾT KẾ KỸ THUẬT CHI TIẾT (TECHNICAL DESIGN) — DAW VISUALIZER",
-   "sha1": "b926cb0bda",
+   "sha1": "1f6aeaa239",
    "chunks": [
     {
      "n": 0,
@@ -3413,7 +3413,7 @@
       "6.2 Phát lại và âm thanh 🟢 (T-08, đã duyệt kèm 8 chỉnh)",
       "6.2.2 Đồng hồ chủ"
      ],
-     "chars": 5451,
+     "chars": 5749,
      "lines": [
       275,
       296
