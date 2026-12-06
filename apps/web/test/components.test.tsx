@@ -84,6 +84,24 @@ describe('Transport', () => {
     expect(box.value).toBe('1:00'); fireEvent.blur(box);
     expect(pb.get().t).toBe(60);
   });
+  it('chuyển tiêu điểm qua lại giữa ô thời gian và ô vị trí nhạc khi đang phát: không tua, kể cả khi bộ gõ bắn lại input với chuỗi cũ', () => {
+    const { pb, frame } = liveClock(); pb.reset(100);
+    const ast = synthAst({ duration: 100 });
+    wrap(<Transport playback={pb} duration={100} ast={ast} />);
+    const time = screen.getByTestId('transport-time') as HTMLInputElement, pos = screen.getByTestId('transport-pos') as HTMLInputElement;
+    act(() => pb.toggle()); frame(1000);
+    const seeks: number[] = []; const seek = pb.seek; pb.seek = (t) => { seeks.push(t); seek(t); };
+    for (let i = 0; i < 3; i++) {
+      for (const box of [time, pos]) {
+        act(() => box.focus()); fireEvent.focus(box);
+        const stale = box.value; frame(1100 + i * 400 + (box === pos ? 100 : 0));
+        fireEvent.change(box, { target: { value: stale } }); // echo của bộ gõ với chuỗi đã hiện lúc nhận tiêu điểm
+        act(() => box.blur()); fireEvent.blur(box);
+      }
+    }
+    expect(seeks).toEqual([]);
+    expect(pb.get().playing).toBe(true);
+  });
   it('ô vị trí nhạc: gõ ô.phách.phần tư phách hoặc +=/-= rồi Enter để tua theo nhịp; sai thì viền lỗi; Esc huỷ; đang phát vẫn chạy khi chưa gõ', () => {
     const { pb, frame } = liveClock(); pb.reset(60);
     // 120 BPM 4/4 (ô = 2 s) tới ô 5 (8 s), rồi 3/4 (ô = 1,5 s).

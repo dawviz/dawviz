@@ -143,12 +143,16 @@ function SeekField({ shown, parse, onSeek, label, testId, className, minChars = 
   const ref = useRef<HTMLInputElement>(null);
   // Bản mới nhất cho onBlur (blur có thể chạy ngay trong cùng sự kiện, trước khi vẽ lại); vùng chọn để giữ khi đồng hồ chạy.
   const cur = useRef<string | null>(null), fresh = useRef(false), sel = useRef<{ a: number; b: number; all: boolean } | null>(null);
+  // Chuỗi đồng hồ đã hiện trong ô từ lúc có tiêu điểm: bộ gõ (fcitx/ibus...), tiện ích trình duyệt hay tự điền có thể bắn lại `input` với đúng chuỗi cũ khi chuyển tiêu điểm;
+  // coi đó là sửa thì rời ô sẽ tua về chuỗi cũ (lùi vài chục ms rồi khựng khi đang phát). Chuỗi trùng một giá trị đã hiện thì không phải do người dùng gõ.
+  const seen = useRef<Set<string>>(new Set());
   const setDraft = (v: string | null) => { cur.current = v; setDraftState(v); };
   const remember = (el: HTMLInputElement) => { const a = el.selectionStart ?? 0, b = el.selectionEnd ?? 0; sel.current = { a, b, all: a === 0 && b === el.value.length }; };
   // React đặt lại value mỗi khung thì trình duyệt đưa con trỏ về cuối: đặt lại vùng chọn cũ (đang chọn hết thì chọn hết chuỗi mới).
   useLayoutEffect(() => {
     const el = ref.current, s = sel.current;
     if (!el || draft !== null || !s || el.ownerDocument.activeElement !== el) return;
+    seen.current.add(el.value);
     const n = el.value.length;
     if (s.all) el.setSelectionRange(0, n); else el.setSelectionRange(Math.min(s.a, n), Math.min(s.b, n));
   }, [shown, draft]);
@@ -166,11 +170,11 @@ function SeekField({ shown, parse, onSeek, label, testId, className, minChars = 
     <input ref={ref} type="text" inputMode="decimal" autoComplete="off" spellCheck={false} aria-label={label} title={label} aria-invalid={bad || undefined} data-testid={testId}
       value={draft ?? shown}
       // Chọn sẵn cả chuỗi để gõ đè ngay; lần nhả chuột đầu sau khi nhấp vào không được bỏ vùng chọn đó.
-      onFocus={(e) => { setBad(false); e.target.select(); remember(e.target); fresh.current = true; }}
+      onFocus={(e) => { setBad(false); seen.current = new Set([e.target.value]); e.target.select(); remember(e.target); fresh.current = true; }}
       onMouseUp={(e) => { if (fresh.current) { e.preventDefault(); fresh.current = false; } }}
       onSelect={(e) => { if (cur.current === null) remember(e.currentTarget); }}
-      onChange={(e) => { setDraft(e.target.value); setBad(false); }}
-      onBlur={() => { sel.current = null; if (cur.current !== null && !commit()) cancel(); }} // rời ô: chưa sửa thì thôi; chuỗi sai thì bỏ, không tua
+      onChange={(e) => { if (cur.current === null && seen.current.has(e.target.value)) return; setDraft(e.target.value); setBad(false); }}
+      onBlur={() => { sel.current = null; seen.current.clear(); if (cur.current !== null && !commit()) cancel(); }} // rời ô: chưa sửa thì thôi; chuỗi sai thì bỏ, không tua
       onKeyDown={(e) => {
         if (e.key === 'Enter') { e.preventDefault(); if (commit()) e.currentTarget.blur(); }
         else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cancel(); e.currentTarget.blur(); }
