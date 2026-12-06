@@ -5,8 +5,8 @@ section: "10. Hiệu ứng thủ tục (procedural)"
 path: "10. Hiệu ứng thủ tục (procedural)"
 chunk: 10-hieu-ung-thu-tuc-procedural.md
 source_lines: 167-178
-source_sha1: 6d2e5149bf
-ids: []
+source_sha1: 06214ecf0e
+ids: [D-66]
 ---
 ## 10. Hiệu ứng thủ tục (procedural)
 
@@ -18,4 +18,4 @@ ids: []
 | Shake | Rung lắc (camera hoặc đối tượng), tắt dần | v1.0 | C2D |
 | Turbulence / Flow | Trôi theo trường nhiễu | v1.1 | C2D |
 | Random seeded | Giá trị ngẫu nhiên cố định theo seed cho từng bản sao | v1.0 | C2D |
-| Stagger / Offset | Nhiều đối tượng chạy cùng hiệu ứng, lệch nhau theo thứ tự, khoảng cách, ngẫu nhiên | v1.0 | C2D |
+| Stagger / Offset | Nhiều đối tượng chạy cùng hiệu ứng, lệch nhau theo thứ tự, khoảng cách, ngẫu nhiên (**2026-12-06**, D-66: `stagger` của khoá phần tử `el:` — cột Phổ tần, track Piano Roll, ký tự/từ/dòng Ô chữ; thứ tự Theo số/Ngược/Từ giữa/Ngẫu nhiên theo hạt giống) | v1.0 | C2D |

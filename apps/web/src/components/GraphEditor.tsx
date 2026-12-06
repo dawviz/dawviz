@@ -21,7 +21,7 @@ import { isTextEntry } from '../lib/a11y.ts';
 import { formatClock } from '../lib/timeFormat.ts';
 import { EASE_BEZIER, bezierOf, easeSamples, type Bezier } from '../lib/easeCurve.ts';
 import { DRAG_SLOP, beatTimes, copyKeys, groupRefs, keyClipboard, pasteIntoWidget, keyRef, keySecs, moveKeys, parseKeyRef, removeKeys, rulerLabel, rulerStep, rulerTicks, snapTime } from '../lib/timeline.ts';
-import { rowOfPath, timelineRows, type RowDef } from '../lib/timelineRows.ts';
+import { rowLabel as rowTitle, rowOfPath, timelineRows, type RowDef } from '../lib/timelineRows.ts';
 import {
   EASE_LIBRARY_KEY, addSavedEase, applyEase, bezierFromHandle, easeClipboard, easeOfKeys, graphable, handlePoints, keyVelocity, nextEaseName, niceTicks,
   parseEaseLibrary, sampleGraph, segmentBezier, startSlope, endSlope, segments, setSegmentBezier, setVelocity, snapValue, tickStep, valueRange, type GraphMode, type SavedEase, type Segment,
@@ -65,7 +65,7 @@ const MIXED = '__mixed';
 export function GraphEditor({ widget, tempoMap, duration, playback, locked, sel, onSel, onAnimateMany, gesture, sample }: GraphEditorProps) {
   const { i18n } = useI18n();
   const animate = widget.animate ?? {};
-  const rows = useMemo(() => timelineRows(widget.type, animate), [widget.type, animate]);
+  const rows = useMemo(() => timelineRows(widget.type, animate, { clone: widget.clone, echo: widget.echo }), [widget.type, animate, widget.clone, widget.echo]);
   const keyAnim = (p: string): KeyAnimation | null => { const a = animate[p]; return a && isKeyAnim(a) ? a : null; };
   // Dòng hiện trên đồ thị: dòng đang chọn, hoặc dòng của keyframe đang chọn, hoặc dòng đầu tiên có đường cong số.
   const firstSelPath = sel.keys.map((r) => parseKeyRef(r)?.path).find((p): p is string => !!p);
@@ -78,7 +78,7 @@ export function GraphEditor({ widget, tempoMap, duration, playback, locked, sel,
   const pinned = pinnedRaw.wid === widget.id ? pinnedRaw.ids : [];
   const shownRows = graphRows.filter((r) => r.id === row?.id || pinned.includes(r.id));
   const paths = shownRows.flatMap((r) => r.paths.filter((p) => graphable(keyAnim(p))));
-  const label = (r: RowDef) => (i18n.has(r.labelKey) ? i18n.t(r.labelKey) : r.id);
+  const label = (r: RowDef) => rowTitle(i18n, r);
   const rowLabel = (p: string) => { const r = rowOfPath(rows, p); return r ? label(r) : p; };
   const axisOf = (p: string) => ((rowOfPath(rows, p)?.paths.length ?? 1) > 1 ? p.split('.').pop()! : '');
   /** Tên đường ở mép phải: một dòng thì chỉ tên trục (x/y của Vị trí); nhiều dòng thì tên dòng (+ trục). */

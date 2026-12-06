@@ -1,7 +1,7 @@
 // Logic thuần của mục "Hoạt hình" (T-22): danh sách thuộc tính animate được của một widget (nhãn, giới hạn, giá trị tĩnh hiện tại),
 // tạo hoạt hình mới và sửa từng keyframe. Không DOM; test ở animateFields.test.ts.
 import type { I18n } from '@dawviz/i18n';
-import { BIND_SOURCES, bindLaneId, laneBindSource, animatablePaths, isBinding, isKeyAnim, type AnimKind, type Animation, type Binding, type BindSource, type Key, type KeyAnimation, type KeyValue, type WidgetSpec, type WidgetType } from '@dawviz/render-core';
+import { BIND_SOURCES, CLONE_ANIM_PATHS, cloneBaseValue, bindLaneId, laneBindSource, animatablePaths, elKindsFor, elNeutral, elPropKind, isElPath, parseElPath, MAX_EL_SELECT, type ElKind, type ElProp, isBinding, isKeyAnim, type AnimKind, type Animation, type Binding, type BindSource, type Key, type KeyAnimation, type KeyValue, type WidgetSpec, type WidgetType } from '@dawviz/render-core';
 import { WIDGET_FIELDS } from './widgetFields.ts';
 
 /** `bool`/`choice` animate theo bậc (giữ rồi đổi tại keyframe). */
@@ -49,16 +49,51 @@ export function animFields(type: WidgetType): AnimField[] {
   const shown = (path: string, kind: PathKind) => type === 'PIANO_ROLL' || (kind !== 'bool' && kind !== 'choice') || fields.some((x) => x.path.join('.') === path);
   return [...animatablePaths(type)].filter(([path, kind]) => shown(path, kind)).map(([path, kind]) => {
     if (LAYOUT[path]) return { path, kind, ...LAYOUT[path] };
+    if (path in CLONE_ANIM_PATHS) { const [min, max] = CLONE_ANIM_PATHS[path]; return { path, kind, labelKey: `web.${path.startsWith('echo.') ? path : `clone.${path.slice(6)}`}`, min, max, step: max <= 4 ? 0.05 : 1 }; } // nhân bản/vệt (0.17.0)
     if (type === 'PIANO_ROLL') return { path, kind, labelKey: `web.anim.pr.${path}`, ...(PIANO_NUM[path] ?? { min: 0, max: 1, step: 1 }), ...(PIANO_CHOICES[path] ? { options: PIANO_CHOICES[path], optionPrefix: 'web.style.mode.' } : {}) };
     const f = fields.find((x) => x.path.join('.') === path);
     return { path, kind, labelKey: f ? `web.ws.${f.label}` : '', min: f?.num?.min ?? -100000, max: f?.num?.max ?? 100000, step: f?.num?.step ?? 1, range: f?.num?.range,
       ...(kind === 'choice' && f?.options ? { options: f.options, optionPrefix: f.prefix } : {}) };
   });
 }
+// ── phần tử bên trong widget (D-66, khoá el:) ──
+/** Giới hạn ô số của thuộc tính phần tử (dời pt, tỉ lệ %, xoay độ). */
+const EL_FIELD: Record<ElProp, { min: number; max: number; step: number; range?: [number, number] }> = {
+  color: { min: 0, max: 0, step: 1 }, opacity: { min: 0, max: 1, step: 0.05 },
+  dx: { min: -10000, max: 10000, step: 1, range: [-400, 400] }, dy: { min: -10000, max: 10000, step: 1, range: [-400, 400] },
+  scale: { min: 0, max: 2000, step: 1, range: [0, 400] }, rotate: { min: -3600, max: 3600, step: 1, range: [-180, 180] },
+};
+/** Trường của một khoá `el:` (nhãn dựng bằng `elLabel`, labelKey là khoá nhãn thuộc tính). Không phải khoá phần tử hợp lệ → null. */
+export function elField(path: string): AnimField | null {
+  const s = parseElPath(path); if (!s) return null;
+  return { path, kind: elPropKind(s.prop), labelKey: `web.anim.el.prop.${s.prop}`, ...EL_FIELD[s.prop] };
+}
+/** Trường của một đường dẫn bất kỳ của widget: thuộc tính thường (animFields) hoặc khoá phần tử. */
+export const fieldOf = (type: WidgetType, path: string): AnimField | undefined => (isElPath(path) ? (elKindsFor(type).length ? elField(path) ?? undefined : undefined) : animFields(type).find((f) => f.path === path));
+/** Nhãn đọc được của khoá phần tử, chỉ số hiện từ 1: "Cột 3–8 · Màu", "Ký tự 1 · Độ đục", "Mọi track · Dời dọc". */
+export function elLabel(i18n: Pick<I18n, 't'>, path: string): string {
+  const s = parseElPath(path); if (!s) return path;
+  const kind = i18n.t(`web.anim.el.kind.${s.kind}`);
+  const target = s.all ? i18n.t(`web.anim.el.all.${s.kind}`) : s.from === s.to ? i18n.t('web.anim.el.one', { kind, i: s.from + 1 }) : i18n.t('web.anim.el.range', { kind, a: s.from + 1, b: s.to + 1 });
+  return i18n.t('web.anim.el.label', { target, prop: i18n.t(`web.anim.el.prop.${s.prop}`) });
+}
+/** Lựa chọn phạm vi của bộ chọn ở Animation Inspector. */
+export type ElScope = 'all' | 'one' | 'range';
+/** Khoá `el:` từ lựa chọn giao diện (chỉ số nhập từ 1, kẹp 1–10000; khoảng ngược thì đảo; khoảng dài hơn 256 phần tử thì cắt). */
+export function elPathFrom(kind: ElKind, scope: ElScope, a: number, b: number, prop: ElProp): string {
+  const c = (x: number) => Math.min(10000, Math.max(1, Math.round(Number.isFinite(x) ? x : 1))) - 1;
+  if (scope === 'all') return `el:${kind}[*].${prop}`;
+  if (scope === 'one') return `el:${kind}[${c(a)}].${prop}`;
+  let lo = Math.min(c(a), c(b)), hi = Math.max(c(a), c(b));
+  if (hi - lo + 1 > MAX_EL_SELECT) hi = lo + MAX_EL_SELECT - 1;
+  return lo === hi ? `el:${kind}[${lo}].${prop}` : `el:${kind}[${lo}..${hi}].${prop}`;
+}
 const getIn = (o: unknown, path: readonly string[]): unknown => { let v = o; for (const k of path) { if (typeof v !== 'object' || v === null) return undefined; v = (v as Record<string, unknown>)[k]; } return v; };
 /** Giá trị tĩnh hiện tại của thuộc tính (điểm xuất phát của hoạt hình mới). */
-export function staticValue(w: Pick<WidgetSpec, 'layout' | 'properties'>, path: string): KeyValue {
+export function staticValue(w: Pick<WidgetSpec, 'layout' | 'properties'> & Partial<Pick<WidgetSpec, 'clone' | 'echo'>>, path: string): KeyValue {
+  if (isElPath(path)) { const s = parseElPath(path); return s ? elNeutral(s.prop) : 0; } // phần tử: giá trị trung tính (không đổi gì)
   if (path === 'opacity') return 1;
+  if (path in CLONE_ANIM_PATHS) return cloneBaseValue(w, path); // nhân bản/vệt (0.17.0): giá trị tĩnh của lớp (chưa có thì mặc định)
   if (path === 'scale') return 100; // % (100 = nguyên cỡ)
   const v = path.startsWith('layout.') ? getIn(w.layout, [path.slice(7)]) : getIn(w.properties, path.split('.'));
   if (v === '' && (path === 'auraColor' || path === 'ringColor')) return String(getIn(w.properties, ['activeColor']) ?? '#ffb347'); // '' = theo màu từng nét: keyframe cần một màu cụ thể để đi từ đó

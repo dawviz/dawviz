@@ -5,7 +5,7 @@ section: "12. Làm mờ, biến dạng điểm ảnh và phong cách hoá"
 path: "12. Làm mờ, biến dạng điểm ảnh và phong cách hoá"
 chunk: 12-lam-mo-bien-dang-diem-anh-va-phong-cach-hoa.md
 source_lines: 194-212
-source_sha1: 6d2e5149bf
+source_sha1: 06214ecf0e
 ids: []
 ---
 ## 12. Làm mờ, biến dạng điểm ảnh và phong cách hoá

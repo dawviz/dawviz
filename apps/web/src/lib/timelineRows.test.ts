@@ -18,6 +18,18 @@ test('timelineRows: nhóm Biến đổi = Vị trí (x+y), Tỉ lệ, Xoay, Đ�
   assert.equal(rowOfPath(timelineRows('TIME_BAR'), 'layout.y')!.id, 'position');
 });
 
+test('timelineRows: dòng clone.*/echo.* (0.17.0) chỉ khi lớp có nhân bản/vệt hoặc đường dẫn đã animate; nhóm Nhân bản và vệt, có nhãn', () => {
+  const ids = (r: ReturnType<typeof timelineRows>) => r.map((x) => x.id);
+  assert.ok(!ids(timelineRows('SHAPE')).some((p) => p.startsWith('clone.') || p.startsWith('echo.')));
+  const withClone = timelineRows('SHAPE', {}, { clone: {} });
+  assert.ok(ids(withClone).includes('clone.gapX') && !ids(withClone).some((p) => p.startsWith('echo.')));
+  assert.equal(withClone.find((x) => x.id === 'clone.gapX')!.group, 'props.clone');
+  assert.equal(withClone.find((x) => x.id === 'clone.stagger.sec')!.labelKey, 'web.clone.stagger.sec');
+  const anim = timelineRows('SHAPE', { 'echo.decay': { keys: [{ at: { sec: 0 }, value: 0.5 }] } });
+  assert.deepEqual(ids(anim).filter((p) => p.startsWith('echo.')), ['echo.decay']);
+  assert.equal(propGroup('echo.interval'), 'clone');
+});
+
 test('rowKeys: keyframe x và y cùng thời điểm thành một hình thoi; lệch thời điểm thì riêng', () => {
   const row = timelineRows('TIME_BAR')[0];
   const times = new Map([['layout.x', [0, 1, 3]], ['layout.y', [0, 2, 3.0001]]]);

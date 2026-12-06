@@ -21,7 +21,7 @@ import {
   DRAG_SLOP, ROW_H, RULER_H, SAME_TIME, beatTimes, copyKeys, keyClipboard, pasteIntoWidget, clampPps, clampShift, fitPps, groupRefs, keyAt, keyRef, keySecs, moveKeys,
   parseKeyRef, removeKeys, rulerLabel, rulerStep, rulerTicks, snapTime, xToTime, zoomAround,
 } from '../lib/timeline.ts';
-import { groupLabelKey, rowKeys, timelineRows, type GroupId, type RowDef, type VKey } from '../lib/timelineRows.ts';
+import { groupLabelKey, rowKeys, rowLabel, timelineRows, type GroupId, type RowDef, type VKey } from '../lib/timelineRows.ts';
 import { PANEL_LIMITS } from '../lib/panelLayout.ts';
 import { NumberField } from './NumberField.tsx';
 import { DiscreteValue } from './DiscreteValue.tsx';
@@ -62,8 +62,8 @@ const modeOf = (anims: (Animation | undefined)[]): Mode => (anims.some((a) => a 
 export function KeyframeTimeline({ widget, tempoMap, duration, playback, locked, sel, onSel, onAnimate, onAnimateMany, gesture, tree, onTree, onTreeReset }: KeyframeTimelineProps) {
   const { i18n } = useI18n();
   const animate = widget.animate ?? {};
-  const rows = useMemo(() => timelineRows(widget.type, animate), [widget.type, animate]);
-  const label = (r: RowDef) => (i18n.has(r.labelKey) ? i18n.t(r.labelKey) : r.id);
+  const rows = useMemo(() => timelineRows(widget.type, animate, { clone: widget.clone, echo: widget.echo }), [widget.type, animate, widget.clone, widget.echo]);
+  const label = (r: RowDef) => rowLabel(i18n, r);
   const used = Object.keys(animate).length;
   const [onlyAnimated, setOnlyAnimated] = useState(false);
   // Nhóm thuộc tính widget đóng sẵn khi chưa có thuộc tính nào trong đó đang animate; `flipped` là các nhóm người dùng đã đảo so với mặc định.

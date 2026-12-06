@@ -5,7 +5,7 @@ section: "3. Ngôn ngữ biểu thức (AD-13)"
 path: "3. Ngôn ngữ biểu thức (AD-13)"
 chunk: 3-ngon-ngu-bieu-thuc-ad-13.md
 source_lines: 41-103
-source_sha1: 914464a140
+source_sha1: 114f126a79
 ids: [AD-07, AD-13, ERR_EXPR_CYCLE]
 ---
 ## 3. Ngôn ngữ biểu thức (AD-13)
@@ -39,7 +39,7 @@ loop("pingpong")
 | Kiểu giá trị | số, boolean, màu (`#rrggbb`, `rgb()`, `oklch()`), vec2 `[x, y]`, chuỗi **hằng** cho tên enum (`"easeOutCubic"`) | đối tượng, hàm làm giá trị, mảng tuỳ ý, chuỗi ghép động |
 | Toán tử | `+ - * / % **`, so sánh, `&& \|\| !`, `? :` | gán vào biến ngoài, `++`, toán tử bit (không cần) |
 | Biến | `let tên = …;` (tối đa 16), chỉ trong biểu thức | biến toàn cục, sửa biến hệ thống |
-| Dữ liệu đọc được | danh sách trắng cố định: `t`, `time.*`, `beat.*`, `bar.*`, `note.*`, `track.*`, `layer.*`, `index`, `count`, `seed`, `value` (giá trị keyframe hiện tại), `width`, `height` | `window`, `this`, `globalThis`, `constructor`, `__proto__`, bất kỳ tên nào ngoài danh sách |
+| Dữ liệu đọc được | danh sách trắng cố định: `t`, `time.*`, `beat.*`, `bar.*`, `note.*`, `track.*`, `layer.*`, `index`, `count`, `seed`, `clone.*`, `echo.index`, `value` (giá trị keyframe hiện tại), `width`, `height` | `window`, `this`, `globalThis`, `constructor`, `__proto__`, bất kỳ tên nào ngoài danh sách |
 | Hàm | danh sách trắng thuần (§3.3) | khai báo hàm, gọi hàm theo tên động, gọi phương thức `a.b()` |
 | Điều khiển | `? :` | `for`, `while`, đệ quy, `try`, `import` |
 

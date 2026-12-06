@@ -13,6 +13,15 @@ import type { NoteNaming } from './naming.ts';
 import type { NotationItem, NotationLayout, PathData } from './notation/types.ts';
 import type { Rough } from './rough.ts';
 
+/** Loại phần tử bên trong widget animate được bằng khoá `el:` (D-66, T-22 bản 1.1): cột Phổ tần, track Piano Roll, ký tự/từ/dòng Ô chữ. */
+export type ElKind = 'bar' | 'track' | 'char' | 'word' | 'line';
+/**
+ * Thẻ phần tử renderer gắn vào primitive (D-66): loại, chỉ số theo thứ tự ổn định của renderer và tổng số phần tử loại đó trong widget.
+ * `up`: cùng phần tử theo đơn vị lớn hơn (Ô chữ: ký tự → từ → dòng). `box`: hộp bao [x0, y0, x1, y1] (pt, toạ độ widget) khi primitive không tự có
+ * hình học đo được (chữ). Chỉ gắn khi widget có khoá `el:` cùng loại, nên widget không có khoá `el:` giữ nguyên primitive như trước.
+ */
+export interface ElTag { kind: ElKind; index: number; count: number; up?: ElTag; box?: readonly [number, number, number, number] }
+
 /** Dữ liệu dẫn xuất: tính một lần ngoài vòng vẽ (Technical Design §4). */
 export interface Derived {
   index: TimelineIndex; brightness: Record<string, BrightnessConfig>;
@@ -53,6 +62,8 @@ export interface RectPrim {
   rotation?: number;
   /** Nét tay (REQ-GRAPHICS-20, T-94): bước vẽ rung đường bao (tô và viền theo cùng đường). Vắng = hộp thẳng. */
   rough?: Rough;
+  /** Phần tử chứa primitive này (D-66); bước vẽ bỏ qua. */
+  el?: ElTag;
 }
 /** Chữ một dòng. `y` là đường baseline; `x` là điểm neo theo `align`. */
 export interface TextPrim {
@@ -65,6 +76,7 @@ export interface TextPrim {
   /** T-72: chữ có thuộc tính Canvas 2D không làm đồng nhất (tracking, chữ số đều, gạch, viền, gradient, bóng, nền, nhiều kiểu):
    *  Render Core tự vẽ theo vị trí đã dàn; `text`/`x`/`size`… vẫn điền để đọc/kiểm. Vắng = một lệnh fillText như trước. */
   rich?: RichText;
+  el?: ElTag;
 }
 /**
  * Một phần tử bản nhạc (D-63): đường vẽ hoặc dãy glyph của NotationLayout, đặt bằng phép (tx, ty, s) vào toạ độ widget.
@@ -80,6 +92,7 @@ export interface PathPrim {
   rough?: { amp: number; step: number; seed: number; id: number };
   /** T-132 (viết tay / xoá kiểu lau): chỉ vẽ phần có x < clipX (đơn vị trang, sau phóng to). Vắng = vẽ đủ. */
   clipX?: number;
+  el?: ElTag;
 }
 /** Ảnh của phiên (T-21): vẽ ô nguồn (sx, sy, sw, sh) của bitmap `asset` (Derived.images) vào hộp (x, y, w, h). */
 export interface ImagePrim {
@@ -89,6 +102,7 @@ export interface ImagePrim {
   alpha: number; smooth: boolean;
   /** Độ, theo chiều kim đồng hồ quanh TÂM hộp đích (x, y, w, h chưa xoay), như RectPrim. Vắng/0 = không xoay (sprite cột Phổ tần, T-53). */
   rotation?: number;
+  el?: ElTag;
 }
 /**
  * Đường gấp khúc / đa giác (vòng quãng năm, cung tiến độ, lưới…): `pts` là toạ độ phẳng [x0, y0, x1, y1, …] (pt, toạ độ widget).
@@ -107,6 +121,7 @@ export interface PolyPrim {
   glowColor?: string; glowBlur?: number;
   /** Gradient tô (lớp Hình) trải trên hộp \`box\` [x, y, w, h]; có thì thay \`fill\`. */
   fillGradient?: { kind: 'linear' | 'radial'; angle: number; stops: readonly { at: number; color: string }[]; box: readonly [number, number, number, number] };
+  el?: ElTag;
 }
 /** Hình học thuần, đơn vị pt trong toạ độ widget. */
 export type Primitive = RectPrim | TextPrim | PathPrim | ImagePrim | PolyPrim;

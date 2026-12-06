@@ -6,7 +6,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
 import { presetPayloadOf } from '../../apps/web/src/lib/presetPack.ts';
-import { previewSampleAst, sanitizeScene, sanitizeStyle, DEFAULT_NOTE_STYLE, layoutFrame, buildIndex, buildSceneHud, compileExpr, animatablePaths, SceneError } from '../../packages/render-core/src/index.ts';
+import { previewSampleAst, sanitizeScene, sanitizeStyle, DEFAULT_NOTE_STYLE, layoutFrame, buildIndex, buildSceneHud, compileExpr, animKindOf, SceneError } from '../../packages/render-core/src/index.ts';
 
 /** Giấy phép SPDX được nhận (COMMUNITY-CONTENT §3–4): phân phối lại được. */
 export const ALLOWED_LICENSES = Object.freeze(['CC0-1.0', 'CC-BY-4.0', 'CC-BY-SA-4.0', 'MIT', 'Apache-2.0', 'OFL-1.1', 'BSD-2-Clause', 'BSD-3-Clause', 'ISC']);
@@ -76,11 +76,10 @@ export function checkPreset(name, bytes, opts = {}) {
   let exprs = 0;
   (Array.isArray(raw.widgets) ? raw.widgets : []).forEach((w, i) => {
     if (!w || typeof w !== 'object' || !w.animate || typeof w.animate !== 'object') return;
-    const kinds = animatablePaths(w.type);
     for (const [p, a] of Object.entries(w.animate)) {
       if (!a || typeof a.expr !== 'string') continue;
       exprs++;
-      try { compileExpr(a.expr, kinds.get(p) ?? 'number'); } catch (e) { errors.push(`widgets[${i}].animate.${p}: biểu thức lỗi ${e.code ?? ''} ở ký tự ${e.pos ?? 0}: ${e.message}`); }
+      try { compileExpr(a.expr, animKindOf(w.type, p) ?? 'number'); } catch (e) { errors.push(`widgets[${i}].animate.${p}: biểu thức lỗi ${e.code ?? ''} ở ký tự ${e.pos ?? 0}: ${e.message}`); }
     }
   });
   stats.widgets = scene.widgets.length; stats.expressions = exprs;

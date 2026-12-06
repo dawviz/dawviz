@@ -1,8 +1,9 @@
 // Các dòng của Timeline (DESIGN.md "Timeline"): một dòng có thể gắn nhiều đường dẫn hoạt hình (Vị trí = layout.x + layout.y, như After Effects),
 // keyframe cùng thời điểm của các đường dẫn đó hiện thành MỘT hình thoi. Nhóm "Biến đổi": Vị trí, Tỉ lệ, Xoay, Độ đục; Rộng/Cao chỉ hiện
 // khi đã animate (preset cũ). Nhóm "Thuộc tính widget": mỗi thuộc tính số/màu một dòng. Không DOM; test ở timelineRows.test.ts.
-import type { Animation, WidgetType } from '@dawviz/render-core';
-import { animFields, type AnimField } from './animateFields.ts';
+import type { I18n } from '@dawviz/i18n';
+import { isElPath, type Animation, type WidgetType } from '@dawviz/render-core';
+import { animFields, elField, elLabel, type AnimField } from './animateFields.ts';
 import { WIDGET_SECTIONS, sectionOf } from './widgetFields.ts';
 import { SAME_TIME, keyRef } from './timeline.ts';
 
@@ -16,6 +17,8 @@ export interface RowDef {
   labelKey: string;
   paths: string[];
   fields: AnimField[];
+  /** Dòng của khoá phần tử `el:` (D-66). */
+  el?: boolean;
 }
 
 const TRANSFORM: { id: string; labelKey: string; paths: string[]; legacy?: boolean }[] = [
@@ -27,7 +30,7 @@ const TRANSFORM: { id: string; labelKey: string; paths: string[]; legacy?: boole
   { id: 'layout.height', labelKey: 'web.timeline.row.height', paths: ['layout.height'], legacy: true },
 ];
 /** Nhóm thuộc tính widget theo thứ tự hiện trong Timeline (kiểu nhóm thả xuống của After Effects). */
-export const PROP_GROUPS = ['playhead', 'keyboard', 'grid', 'notes', 'glow', 'colour', 'frame', 'timing', 'animator', 'text', 'general'] as const;
+export const PROP_GROUPS = ['playhead', 'keyboard', 'grid', 'notes', 'glow', 'colour', 'frame', 'timing', 'animator', 'text', 'general', 'clone'] as const;
 export type PropGroup = typeof PROP_GROUPS[number];
 /** Nhóm của một đường dẫn thuộc tính: theo tiền tố (keyboard.*, grid.*, animator.*…) rồi theo từ khoá ở tên cuối (glow, color, alpha, sec/ms…). */
 export function propGroup(path: string): PropGroup {
@@ -35,6 +38,7 @@ export function propGroup(path: string): PropGroup {
   if (head === 'keyboard') return 'keyboard';
   if (head === 'grid') return 'grid';
   if (head === 'animator') return 'animator';
+  if (head === 'clone' || head === 'echo') return 'clone'; // nhân bản và vệt (0.17.0)
   if (/^playhead/i.test(last)) return 'playhead';
   if (/glow|aura/i.test(last)) return 'glow';
   if (head === 'noteStyle') return /opacity|colo/i.test(last) ? 'colour' : 'notes';
@@ -46,9 +50,10 @@ export function propGroup(path: string): PropGroup {
 }
 const IN_TRANSFORM = new Set(TRANSFORM.flatMap((r) => r.paths));
 
-/** Dòng của một loại widget theo thứ tự hiện; `animate` để quyết định có hiện dòng Rộng/Cao (chỉ khi đã animate). */
-export function timelineRows(type: WidgetType, animate: Readonly<Record<string, Animation>> = {}): RowDef[] {
-  const fields = animFields(type), by = new Map(fields.map((f) => [f.path, f]));
+/** Dòng của một loại widget theo thứ tự hiện; `animate` để quyết định có hiện dòng Rộng/Cao (chỉ khi đã animate). `has`: lớp có nhân bản/vệt
+ *  (0.17.0) thì mới có dòng `clone.*`/`echo.*` (hoặc khi đường dẫn đó đã animate), để Timeline của lớp thường không dài thêm. */
+export function timelineRows(type: WidgetType, animate: Readonly<Record<string, Animation>> = {}, has: { clone?: unknown; echo?: unknown } = {}): RowDef[] {
+  const fields = animFields(type).filter((f) => animate[f.path] || !(f.path.startsWith('clone.') ? !has.clone : f.path.startsWith('echo.') ? !has.echo : false)), by = new Map(fields.map((f) => [f.path, f]));
   const out: RowDef[] = [];
   for (const r of TRANSFORM) {
     if (!r.paths.every((p) => by.has(p))) continue;
@@ -60,8 +65,16 @@ export function timelineRows(type: WidgetType, animate: Readonly<Record<string, 
   const order = groupOrder(type);
   props.sort((a, b) => order.indexOf(a.g) - order.indexOf(b.g));
   for (const { f, g } of props) out.push({ id: f.path, group: `props.${g}`, labelKey: f.labelKey, paths: [f.path], fields: [f] });
+  // Phần tử bên trong widget (D-66): mỗi khoá el: đã có một dòng trong nhóm "Phần tử", theo thứ tự trong animate.
+  for (const p of Object.keys(animate)) {
+    if (!isElPath(p)) continue;
+    const f = elField(p); if (!f) continue;
+    out.push({ id: p, group: 'elements', labelKey: '', paths: [p], fields: [f], el: true });
+  }
   return out;
 }
+/** Nhãn của dòng: khoá phần tử dựng từ bộ chọn ("Cột 3–8 · Màu"), dòng khác theo khoá i18n (thiếu thì id). */
+export const rowLabel = (i18n: Pick<I18n, 'has' | 't'>, r: RowDef): string => (r.el ? elLabel(i18n, r.id) : i18n.has(r.labelKey) ? i18n.t(r.labelKey) : r.id);
 /** Thứ tự nhóm thuộc tính của loại widget: nhóm của mục Thiết lập trước (D-71), rồi các nhóm đoán theo đường dẫn. */
 export function groupOrder(type: WidgetType): string[] {
   const own = (WIDGET_SECTIONS[type] ?? []).map((s) => s.id);
@@ -70,7 +83,7 @@ export function groupOrder(type: WidgetType): string[] {
 /** Khoá i18n của tên nhóm: tên nhóm của mục Thiết lập (`web.ws.sec.*`) nếu có, không thì tên nhóm của Timeline. */
 export const groupLabelKey = (id: string, has: (k: string) => boolean): string => {
   const g = id.startsWith('props.') ? id.slice(6) : id;
-  return id === 'transform' ? 'web.timeline.group.transform' : has(`web.ws.sec.${g}`) ? `web.ws.sec.${g}` : `web.timeline.group.${g}`;
+  return id === 'transform' ? 'web.timeline.group.transform' : id === 'elements' ? 'web.timeline.group.elements' : has(`web.ws.sec.${g}`) ? `web.ws.sec.${g}` : `web.timeline.group.${g}`;
 };
 /** Dòng chứa đường dẫn `path` (vd. layout.y → dòng Vị trí). */
 export const rowOfPath = (rows: readonly RowDef[], path: string): RowDef | undefined => rows.find((r) => r.paths.includes(path));

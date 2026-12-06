@@ -934,6 +934,7 @@ Thiết kế chi tiết: `docs/design/CUSTOMIZATION.md` (AD-08…AD-12), `docs/d
 
 #### REQ-GRAPHICS-12: Storyboard, hiệu ứng và chữ động
 * **1.0:** mô hình `SceneDocument` có lớp và phần tử (NoteLayer, Widget, Sprite, Text, Shape, ParticleEmitter); keyframe theo `sec`, `beat`, `bar.beat`, `tick`; bindings dữ liệu nhạc; các hiệu ứng nhãn `v1.0` trong ANIMATION-CATALOG dưới dạng preset `effect`; text animator cơ bản (typewriter, range selector, stagger, counter); chỉnh keyframe qua bảng thuộc tính. **1.1:** timeline nhiều lớp đầy đủ, hiệu ứng nhãn `v1.1` (gồm WebGL sau Spike T-27), text animator nâng cao.
+* **Hiện trạng (T-22 bản 1.1, D-66, 2026-12-06):** animate từng phần tử bên trong widget bằng khoá `el:<loại>[…].<thuộc tính>` (cột Phổ tần, track Piano Roll, ký tự/từ/dòng Ô chữ; màu, độ đục, dời, tỉ lệ, xoay) kèm lệch thời gian `stagger`; giá trị keyframe, Theo nhạc hoặc biểu thức (`index`, `count`); tối đa 256 phần tử mỗi bộ chọn, chung trần 24 hoạt hình; khoá sai → `WARN_ANIM_ELEMENT`. Preview và Export dùng cùng primitive.
 
 #### REQ-GRAPHICS-13: Biểu thức thuộc tính
 * **1.0:** mọi thuộc tính số/màu nhận biểu thức theo EXPRESSIONS §3 (danh sách trắng biến và hàm, không vòng lặp, giới hạn độ dài/độ sâu/bước); ô nhập báo lỗi theo vị trí; lỗi khi chạy dùng giá trị dự phòng và cảnh báo theo phần tử. **1.1:** tô màu cú pháp, gợi ý tên, nút "Bake thành keyframe".
@@ -1282,6 +1283,9 @@ Mọi cảnh báo có `details.path` (đường dẫn JSON, ví dụ `$.widgets[
 | `WARN_PRESET_UNSAFE_KEY` | Có khoá `__proto__`, `constructor` hoặc `prototype` ở bất kỳ độ sâu nào (NFR-SEC-04) | Bỏ khoá đó, giữ phần còn lại |
 | `WARN_MATTE_INVALID` | Mặt nạ lớp (0.11.0, D-75) trỏ tới lớp không có cùng cấp, lớp precomp, hoặc lớp tự có mặt nạ | Bỏ `matte`, vẽ lớp như không có mặt nạ |
 | `WARN_MATTE_LIMIT` | Hơn 8 lớp có mặt nạ trong một danh sách lớp | Giữ; mỗi khung chỉ 8 lớp đầu (theo thứ tự vẽ) dùng mặt nạ |
+| `WARN_ANIM_ELEMENT` | Khoá hoạt hình phần tử `el:` (0.18.0, D-66) sai cú pháp, loại phần tử không có ở loại lớp, trùng khoá sau khi chuẩn hoá, hoặc khoảng dài hơn 256 phần tử | Bỏ khoá đó (khoảng quá dài: kẹp còn 256 phần tử, giữ) |
+| `WARN_CLONE_UNSUPPORTED` | Lớp hạt xuất phát từ nốt (toạ độ khung) có `clone`/`echo` (0.17.0, D-81 phần B) | Bỏ `clone` và `echo` của lớp đó |
+| `WARN_CLONE_LIMIT` | Ước lượng tĩnh: nhân bản × vệt của một danh sách lớp cần hơn 256 lần dựng thêm mỗi khung (0.17.0) | Giữ; khi vẽ bỏ phần vượt trần (vệt trước, rồi bản sao chỉ số lớn; lớp vẽ sau mất trước) |
 
 ### Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)
 

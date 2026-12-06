@@ -1,4 +1,4 @@
-# Writing a DawViz preset (scene JSON, schemaVersion 0.16.0)
+# Writing a DawViz preset (scene JSON, schemaVersion 0.18.0)
 
 The preset is the whole video design. The app reads it with a forgiving checker: wrong values fall back to defaults **with a warning**, unknown fields are dropped, and only broken structure is an error. Your goal is a preset with **no warnings**. The full JSON Schema is `presets/schema/scene.schema.json` in the repo; the examples in `../examples/` pass the repo's checker (`npm run preset:check -- --community file.json`; add `--preview out.png` (or `out.gif`, 2.4 s) to also draw a preview with the real Render Core, needs Playwright Chromium; `--known <dir>` warns about assets whose SHA-256 matches existing ones).
 
@@ -6,7 +6,7 @@ The preset is the whole video design. The app reads it with a forgiving checker:
 
 ```json
 {
-  "schemaVersion": "0.16.0",
+  "schemaVersion": "0.18.0",
   "presetName": "My video",
   "author": "",
   "canvas": { "aspectRatio": "9:16", "designWidth": 1080, "designHeight": 1920, "backgroundColor": "#0c0e16", "backgroundImageData": null,
@@ -100,6 +100,16 @@ A colour is `#rrggbb`, or `#rrggbbaa` when it should be translucent (`aa` is the
 
 **Expressions** (number, colour and on/off paths; not choices or text): `{ "expr": "0.5 + note.velocity / 127 * (1 + 0.3 * sin(beat.phase * TAU))" }`. A small safe language: numbers, `#rrggbb` colours, `[x, y]`, `+ - * / % **`, comparisons, `&& || !`, `? :`, `let name = …;` (≤ 16), `// comments`; ≤ 2,000 characters. Variables: `t`, `time.sec|progress|duration`, `beat.phase|index`, `bar.phase|index|bpm`, `notes.count`, `note.velocity|pitch|hit|active`, `note.sinceEnd` (seconds since the latest note ended; 1000000 before any note ends), `note.hit.low|mid|high`, `track.volume|pan`, `audio.level|bass|mid|high`, `value` (the static value), `width`, `height`, `seed`, and `layer.<layer>.x|y|width|height|rotation|opacity|scale`: the current (animated) value of another layer, `<layer>` = its id or name with anything but letters/digits turned into `_` (`piano-roll-1` → `layer.piano_roll_1.x`, "Title 2" → `layer.Title_2.x`); a missing layer reads 0, and a layer that reads back the one reading it (a loop, or itself) gets that layer's static value and the expression is reported `ERR_EXPR_CYCLE`. Functions: `abs sign floor ceil round fract sqrt exp log sin cos tan asin acos atan atan2 pow mod min max clamp step smoothstep map linear ease(x, "easeOutCubic") random noise wiggle oscillate pick loop valueAt beatsToSec secToBeats rgb hsl oklch mix lerp lighten darken saturate hue alpha vec length normalize dot rotate`, constants `PI`, `TAU`. A wrong expression is dropped with a warning when the preset loads; `npm run preset:check` compiles every expression. In the app the Expression editor can **Convert to keyframes** (bake) when a preset must not use expressions.
 
+**Elements inside a layer** (0.18.0): `animate` also takes keys `el:<kind>[<index>|<a>..<b>|*].<prop>` that change one part of the layer instead of the whole layer. Kinds: `bar` (`AUDIO_SPECTRUM`: one bar per frequency band, 0 = lowest; styles Bars, Dots, Waveform and the peak caps), `track` (`PIANO_ROLL`: every note of a track, index = the track's place in the project, 0 = first), `char`, `word`, `line` (`TEXT`: after placeholders are filled; characters and words skip spaces, lines count empty lines). Indexes start at 0; `a..b` is inclusive, `*` means all; one selector covers at most 256 elements (a longer range is cut with a warning). Props: `color`, `opacity` (0–1, multiplies), `dx`, `dy` (pt), `scale` (%, around the element's centre), `rotate` (degrees, same centre; not for sheet-music paths). Values are keyframes, `bind` or `expr` as above; in an expression `index` is the element's index and `count` the number of elements of that kind (outside `el:` keys they are 0 and 1). Add `"stagger": { "sec": 0.05, "order": "INDEX" | "REVERSE" | "CENTER" | "RANDOM", "seed": 1 }` to delay each selected element by its turn × `sec` (RANDOM uses `seed`, same result every time). A kind the layer type does not have (e.g. `el:bar` on a TEXT layer) is dropped with `WARN_ANIM_ELEMENT`. `el:` keys share the 24-path limit. With the text animator on, a TEXT layer splits by the animator's unit, so only that unit and larger ones match.
+
+```json
+"animate": {
+  "el:bar[*].dy":  { "bind": "audio.bass", "from": [0, 1], "to": [0, -40], "stagger": { "sec": 0.02, "order": "CENTER", "seed": 1 } },
+  "el:char[0..9].opacity": { "keys": [ { "at": { "sec": 1 }, "value": 0 }, { "at": { "sec": 1.4 }, "value": 1 } ], "stagger": { "sec": 0.05, "order": "INDEX", "seed": 1 } },
+  "el:track[1].color": { "expr": "mix(#ffffff, #ff3b30, index / max(1, count - 1))" }
+}
+```
+
 **Motion** (entrance, exit, loop) for any layer:
 
 ```json
@@ -111,6 +121,11 @@ A colour is `#rrggbb`, or `#rrggbbaa` when it should be translucent (`aa` is the
 Enter/exit effects: `fade`, `slide-from-left`, `slide-from-right`, `slide-from-top`, `slide-from-bottom`, `pop`, `zoom`, `drop`, `spin`, `bounce-in`, `overshoot`, `spring`, `anticipate` (these four have their own curve and ignore `ease`; the exit plays it in reverse), `wipe-right`, `wipe-left`, `wipe-down`, `wipe-up`, `clock-wipe`, `iris` (reveal through a mask that follows `ease`; the exit plays it in reverse, so a widget that wipes in left to right wipes out right to left); they play at the start/end of each visibility range. Loops: `breathe`, `float`, `sway`, `pulse`, `blink`, `wobble`, `wiggle`, `oscillate`, `shake`, `squash`, `bounce`. Use `null` for a part you do not want.
 
 **Effects** (0.13.0) for any layer: `"effects": { "blur": 0, "brightness": 1, "contrast": 1, "saturate": 1, "hue": 0, "vignette": 0, "flash": null, "reflect": null }` — all optional, neutral values shown. `blur` is in canvas pt (0–100), `brightness`/`contrast`/`saturate` 0–3 (1 = unchanged), `hue` −180…180°, `vignette` 0–1 (black shade from the edges inward, inside the layer's frame), `flash` = `{ "amount": 0–1, "every": n, "unit": "BEATS"|"SECONDS" }` (brightness jumps at the start of each cycle and fades). `reflect` (0.15.0) = `{ "opacity": 0–1 (0.35), "length": 0.05–1 (0.5), "gap": −50…200 pt (0) }` draws a vertically flipped copy of the whole layer (after its filters, clipped to the widget's frame) under the widget's bottom edge, fading linearly from `opacity` to 0 over `length` × the widget height, `gap` pt below the edge (negative = overlapping); `null` = none. For a rotated layer the mirror is about the bottom of its rotated bounding box and stays vertical on screen; it needs the offscreen canvas (browser/export have it). The filters are drawn for the whole layer with `ctx.filter`, which Safari lacks (skipped there). Animate them like any number: `"animate": { "effects.brightness": { "bind": "beat.phase", "from": [0, 1], "to": [1.6, 1] } }` (paths: `effects.blur|brightness|contrast|saturate|hue|vignette|reflect.opacity`; animating `effects.reflect.opacity` turns the reflection on with the defaults if the layer has none).
+
+**Clones and echo** (0.17.0) for any layer (a precomp layer clones the whole precomp; ignored on a layer used as a matte; not allowed on particles with `originX: "NOTE"`):
+- `"clone": { "mode": "GRID" | "RADIAL" | "LINEAR", "cols": 3, "rows": 2, "gapX": 20, "gapY": 20, "count": 6, "radius": 200, "startAngle": 0, "orient": true, "offsetX": 80, "offsetY": 0, "rotate": 0, "scale": 100, "stagger": { "sec": 0, "order": "INDEX" | "REVERSE" | "CENTER" | "RANDOM", "seed": 1 }, "opacityEnd": 1, "scaleEnd": 1, "includeOriginal": true }`. GRID: `cols` × `rows` copies, step = layer size + gap (pt). RADIAL: `count` copies on a circle of `radius` pt around the layer's anchor, `startAngle` in degrees (0 = top, clockwise), `orient` turns each copy with the ring. LINEAR: copy k = (move `offsetX`/`offsetY` pt, turn `rotate`°, scale `scale`%) applied k times. At most 64 copies. Copy k is drawn as the layer at time t − delay(k), delay = `stagger.sec` × its place in `order` (RANDOM is seeded, same every time), so keyframes, bindings, expressions and motion all lag. `opacityEnd`/`scaleEnd` (0–1 / 0–4) blend from 1 at the first copy. Missing fields take the defaults shown.
+- `"echo": { "count": 4, "interval": 0.08, "decay": 0.6, "front": false }`: `count` (1–16) copies at t − k·`interval` s with opacity `decay`^k, behind the layer unless `front`.
+- At most 256 extra draws per frame for all layers (copies × (1 + echoes)); extra copies are dropped (`WARN_CLONE_LIMIT`). Expressions can read `clone.index`, `clone.count`, `echo.index` (0, 1, 0 outside clones). Animatable: `clone.gapX|gapY|radius|startAngle|offsetX|offsetY|rotate|scale|opacityEnd|scaleEnd`, `clone.stagger.sec`, `echo.interval|decay`.
 
 **Camera** (0.12.0), on the canvas: `"canvas": { …, "camera": { "zoom": 1.2, "x": 0, "y": 0, "rotation": 0, "drift": { "to": { "zoom": 1.5, "x": 0.1, "y": 0, "rotation": 0 }, "sec": 0, "ease": "easeInOutSine" }, "shake": { "amount": 0.3, "every": 1, "unit": "BEATS" } } }`. `zoom` 1–4, `x`/`y` −1…1 of the frame (positive = look right/down), `rotation` −45…45°. `drift` moves the camera from this pose to `to` over `sec` seconds from the start (0 = the whole song); `shake` jolts it every cycle and settles. The Edit tab draws without the camera; Preview and export include it.
 
@@ -138,7 +153,7 @@ A precomp is a list of layers stored once in `comps` and placed on the timeline 
 
 ## Checklist before handing over
 
-1. `schemaVersion` is `"0.16.0"`, `canvas` matches the shape the user wants.
+1. `schemaVersion` is `"0.18.0"`, `canvas` matches the shape the user wants.
 2. Every `id` is unique in its list and has no `/`; every `parent` and every COMP `properties.comp` exists.
 3. Every layer box is inside the canvas (unless it slides in on purpose); nothing important overlaps.
 4. Text has a size and a colour that reads on the background; placeholders are from the list above.
