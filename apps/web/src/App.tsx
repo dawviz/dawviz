@@ -587,6 +587,7 @@ export function App() {
     return c && spec ? { comp: c.comp, name: hit!.name ?? spec.name } : null;
   };
   const applyToComp = (src: SceneDocument): boolean => {
+    if (livePath.length === 0) return false; // chỉ khi đã mở một precomp trong Editor; không thì ô phong cách thay cả scene (preset toàn precomp từng không đổi được)
     const at = compAtPlayhead(); if (!at) return false;
     run((d) => Cmds.applySceneToComp(d, at.comp, src)); say(i18n.t('web.comp.styleApplied', { name: at.name }));
     return true;

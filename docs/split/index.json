@@ -4,7 +4,7 @@
  "docs": {
   "BRD.md": {
    "title": "TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)",
-   "sha1": "2988ca72b3",
+   "sha1": "2e6669177d",
    "chunks": [
     {
      "n": 0,
@@ -342,7 +342,7 @@
      "path": [
       "7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)"
      ],
-     "chars": 54089,
+     "chars": 54319,
      "lines": [
       210,
       304

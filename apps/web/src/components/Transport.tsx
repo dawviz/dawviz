@@ -52,7 +52,7 @@ export function Transport({ playback, duration, wave, offsetMs = 0, ast, compact
       className={`py-0.5 text-sm ${playing ? 'text-fg' : 'text-muted'}`} />
   );
   const posField = (cls: string) => grid && pos && (
-    <SeekField shown={musicPos(pos)} label={i18n.t('web.seekBar')} testId="transport-pos" onSeek={(v) => playback.seek(v)}
+    <SeekField shown={musicPos(pos)} minChars={9} label={i18n.t('web.seekBar')} testId="transport-pos" onSeek={(v) => playback.seek(v)}
       parse={(s) => parseBarPosInput(s, grid, t, duration)} className={cls} />
   );
   const scrub = (h: string, barcodeH: number, pitch: number, sine: boolean) => (
