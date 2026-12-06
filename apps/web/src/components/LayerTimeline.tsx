@@ -416,7 +416,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
   /** Dán tại vạch phát: bản sao nhiều lớp về lớp nguồn; bản sao một lớp vào các lớp đang chọn (không chọn: lớp nguồn). */
   const pasteKeys = () => {
     const c = layerClipboard.get(); if (!c || !props.onAnimEdit) return;
-    const r = pasteLayerKeys(scene.widgets, c, movable, playback.get().t, duration, locked);
+    const r = pasteLayerKeys(scene.widgets, c, movable, playback.get().t, duration, locked, { tempoMap });
     editKeys(r.edits); if (r.refs.length) setKeySel(r.refs);
   };
   /** Thời điểm keyframe khác (không nằm trong vùng đang kéo): dòng đã mở rộng theo từng hình thoi, lớp đang gập theo keyframe tóm tắt. */

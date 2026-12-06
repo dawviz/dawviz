@@ -350,7 +350,7 @@ export function GraphEditor({ widget, tempoMap, duration, playback, locked, sel,
     if (mod && !e.shiftKey && !e.altKey && e.code === 'KeyV' && keyClipboard.get()) {
       e.preventDefault(); e.stopPropagation();
       if (locked) return;
-      const r = pasteIntoWidget(widget, keyClipboard.get()!, playback.get().t, duration);
+      const r = pasteIntoWidget(widget, keyClipboard.get()!, playback.get().t, duration, { tempoMap });
       if (Object.keys(r.changes).length) { commit(r.changes); onSel({ keys: r.refs, row: row?.id ?? sel.row }); }
       return;
     }
