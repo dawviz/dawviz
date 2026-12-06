@@ -1,7 +1,7 @@
 // Mặt nạ lớp (D-75, T-136): đọc preset, trải precomp, dựng khung (lớp mặt nạ tự ẩn) và vẽ bằng canvas phụ.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sanitizeScene, flattenScene, layoutFrame, renderFrame, resolveMattes, matteCandidates, lumaToAlpha, MAX_MATTES, SCENE_SCHEMA_VERSION } from '../src/index.ts';
+import { sanitizeScene, flattenScene, layoutFrame, renderFrame, resolveMattes, matteCandidates, lumaToAlpha, featherFilter, MAX_MATTES, MAX_MATTE_FEATHER, SCENE_SCHEMA_VERSION } from '../src/index.ts';
 import type { SceneDocument, WidgetSpec } from '../src/index.ts';
 import { derivedOf, recCtx, synthAst } from './helpers.ts';
 
@@ -97,4 +97,25 @@ test('lumaToAlpha: alpha = độ sáng Rec. 709 × alpha; điểm trong suốt g
   const d = [255, 255, 255, 255, 0, 0, 0, 255, 255, 0, 0, 128, 10, 20, 30, 0];
   lumaToAlpha(d);
   assert.deepEqual([d[3], d[7], d[11], d[15]], [255, 0, Math.round(0.2126 * 255 * 128 / 255), 0]);
+});
+
+test('mềm viền (0.16.0): đọc preset kẹp 0…200, 0 thì bỏ; animate matte.feather; renderFrame làm mờ mặt nạ khi áp (filter=blur theo điểm ảnh đích) rồi trả về none', () => {
+  const r = sanitizeScene({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: { designWidth: 1920, designHeight: 1080 }, widgets: [shape('a', { matte: { layer: 'm', feather: 999 } }), shape('m'), shape('b', { matte: { layer: 'm', feather: 0 } }), shape('c', { matte: { layer: 'm', feather: 'x' } })] });
+  assert.equal(r.scene.widgets[0].matte?.feather, MAX_MATTE_FEATHER);
+  assert.deepEqual(r.scene.widgets[2].matte, { layer: 'm', mode: 'ALPHA' }); assert.deepEqual(r.scene.widgets[3].matte, { layer: 'm', mode: 'ALPHA' });
+  assert.ok(r.warnings.some((w) => w.details.path.endsWith('matte.feather')));
+  assert.equal(featherFilter(8, 0.5), 'blur(4px)'); assert.equal(featherFilter(0, 1), '');
+  const s = scene([shape('a', { matte: { layer: 'm', feather: 8 }, animate: { 'matte.feather': { keys: [{ at: { sec: 0 }, value: 0 }, { at: { sec: 2 }, value: 40 }] } } }), shape('m')]);
+  assert.equal(layoutFrame(s, derived, ast, 1).find((e) => e.widget.id === 'a')?.matte?.feather, 20);
+  assert.equal(layoutFrame(s, derived, ast, 0).find((e) => e.widget.id === 'a')?.matte?.feather, undefined, 'mềm 0 = cứng');
+  const main = recCtx(), { made, scratch } = scratchPair();
+  renderFrame(s, derived, ast, 1, { ctx: main.ctx, width: 960, height: 540, scratch }, 0.5);
+  const i = made[0].log.indexOf('filter=blur(10px)'), j = made[0].log.findIndex((l) => l.startsWith('drawImage(scratch1'));
+  assert.ok(i >= 0 && j > i && made[0].log.indexOf('filter=none', j) > j, 'làm mờ đúng lúc áp mặt nạ');
+  const hard = recCtx(), p2 = scratchPair();
+  renderFrame(scene([shape('a', { matte: { layer: 'm' } }), shape('m')]), derived, ast, 1, { ctx: hard.ctx, width: 960, height: 540, scratch: p2.scratch }, 0.5);
+  assert.equal(p2.made[0].log.some((l) => l.startsWith('filter=blur')), false, 'không mềm viền: không đặt bộ lọc');
+  // Lớp không có mặt nạ mà animate matte.feather: bỏ qua, không sinh mặt nạ.
+  const none = scene([shape('a', { animate: { 'matte.feather': { keys: [{ at: { sec: 0 }, value: 30 }] } } })]);
+  assert.equal(layoutFrame(none, derived, ast, 1)[0].matte, undefined); assert.equal(layoutFrame(none, derived, ast, 1)[0].widget.matte, undefined);
 });

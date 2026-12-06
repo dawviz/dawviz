@@ -100,6 +100,8 @@ export interface PolyPrim {
   fill: string; fillAlpha: number;
   stroke: string; width: number; alpha: number;
   dash?: readonly number[];
+  /** Dời mẫu nét đứt dọc đường (pt, `lineDashOffset`; 0.16.0); chỉ dùng khi có `dash`. */
+  dashOffset?: number;
   /** Đầu nét (mặc định butt) và phát sáng quanh hình (\`glowBlur\` pt, 0/vắng = không). */
   cap?: 'butt' | 'round' | 'square'; join?: 'miter' | 'round' | 'bevel';
   glowColor?: string; glowBlur?: number;

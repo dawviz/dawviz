@@ -103,7 +103,7 @@ Nguồn: `docs/product/BRD.md` · [thứ tự đọc](docs/split/BRD/_index.md)
 - [4. PHẠM VI DỰ ÁN (PROJECT SCOPE) › 4.2. Ngoài phạm vi phiên bản 1.0 (Out-of-Scope)](docs/split/BRD/4-2-ngoai-pham-vi-phien-ban-1-0-out-of-scope.md) · 1.2k
 - [5. PHÂN TÍCH RỦI RO & PHƯƠNG ÁN GIẢM THIỂU (RISK MANAGEMENT)](docs/split/BRD/5-phan-tich-rui-ro-phuong-an-giam-thieu-risk-man.md) · 4.3k
 - [6. GIẢ ĐỊNH (ASSUMPTIONS)](docs/split/BRD/6-gia-dinh-assumptions.md) · 0.6k
-- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](docs/split/BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 52.8k
+- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](docs/split/BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 53.1k
 - [8. CÁC VẤN ĐỀ CÒN MỞ (OPEN ISSUES)](docs/split/BRD/8-cac-van-de-con-mo-open-issues.md) · 4.4k
 
 ### SRS.md — ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)
@@ -308,8 +308,8 @@ Nguồn: `docs/design/ANIMATION-CATALOG.md` · [thứ tự đọc](docs/split/AN
 - [4. Nội suy không gian và kiểu giá trị](docs/split/ANIMATION-CATALOG/4-noi-suy-khong-gian-va-kieu-gia-tri.md) · 0.7k
 - [5. Ngoại suy, lặp và bộ biến đổi đường cong](docs/split/ANIMATION-CATALOG/5-ngoai-suy-lap-va-bo-bien-doi-duong-cong.md) · 0.8k
 - [6. Hiệu ứng biến đổi cơ bản (transform)](docs/split/ANIMATION-CATALOG/6-hieu-ung-bien-doi-co-ban-transform.md) · 0.9k
-- [7. Hiện/ẩn, che và lộ (reveal)](docs/split/ANIMATION-CATALOG/7-hien-an-che-va-lo-reveal.md) · 1.0k
-- [8. Hình dạng (shape) và biến dạng hình học](docs/split/ANIMATION-CATALOG/8-hinh-dang-shape-va-bien-dang-hinh-hoc.md) · 0.7k
+- [7. Hiện/ẩn, che và lộ (reveal)](docs/split/ANIMATION-CATALOG/7-hien-an-che-va-lo-reveal.md) · 1.3k
+- [8. Hình dạng (shape) và biến dạng hình học](docs/split/ANIMATION-CATALOG/8-hinh-dang-shape-va-bien-dang-hinh-hoc.md) · 1.0k
 - [9. Chuyển động "có vật lý" (cảm giác tự nhiên)](docs/split/ANIMATION-CATALOG/9-chuyen-dong-co-vat-ly-cam-giac-tu-nhien.md) · 0.6k
 - [10. Hiệu ứng thủ tục (procedural)](docs/split/ANIMATION-CATALOG/10-hieu-ung-thu-tuc-procedural.md) · 0.6k
 - [11. Màu và ánh sáng](docs/split/ANIMATION-CATALOG/11-mau-va-anh-sang.md) · 0.9k
@@ -407,10 +407,10 @@ Nguồn: `docs/design/WIDGET-REVAMP.md` · [thứ tự đọc](docs/split/WIDGET
 - [1. Nhóm thuộc tính và quy tắc bật/tắt (D-71, T-124)](docs/split/WIDGET-REVAMP/1-nhom-thuoc-tinh-va-quy-tac-bat-tat-d-71-t-124.md) · 4.4k
 - [2. Ẩn hẳn thuộc tính không áp dụng (D-72, T-125)](docs/split/WIDGET-REVAMP/2-an-han-thuoc-tinh-khong-ap-dung-d-72-t-125.md) · 0.6k
 - [3. Kiểu chữ dùng chung (D-73, T-126)](docs/split/WIDGET-REVAMP/3-kieu-chu-dung-chung-d-73-t-126.md) · 1.5k
-- [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) › 4.1 Lớp Hình (`SHAPE`, T-134)](docs/split/WIDGET-REVAMP/4-1-lop-hinh-shape-t-134.md) · 1.7k
+- [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) › 4.1 Lớp Hình (`SHAPE`, T-134)](docs/split/WIDGET-REVAMP/4-1-lop-hinh-shape-t-134.md) · 2.3k
 - [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) › 4.2 Bút và Cọ trên sân khấu (T-135)](docs/split/WIDGET-REVAMP/4-2-but-va-co-tren-san-khau-t-135.md) · 1.4k
 - [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) › 4.3 Gắn nhạc nhanh (T-137)](docs/split/WIDGET-REVAMP/4-3-gan-nhac-nhanh-t-137.md) · 1.4k
-- [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) › 4.4 Mặt nạ lớp (D-75, T-136)](docs/split/WIDGET-REVAMP/4-4-mat-na-lop-d-75-t-136.md) · 1.5k
+- [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) › 4.4 Mặt nạ lớp (D-75, T-136)](docs/split/WIDGET-REVAMP/4-4-mat-na-lop-d-75-t-136.md) · 1.7k
 - [4. Sáng tạo tự do: Hình, Bút, Gắn nhạc nhanh (D-74) › 4.5 Không làm trong DawViz (dùng phần mềm dựng hình)](docs/split/WIDGET-REVAMP/4-5-khong-lam-trong-dawviz-dung-phan-mem-dung-hi.md) · 0.6k
 - [5. Gộp widget chữ (D-76, T-138)](docs/split/WIDGET-REVAMP/5-gop-widget-chu-d-76-t-138.md) · 1.9k
 - [5b. Lưới nốt: gộp Mật độ nốt, Tổng quan bản phối, Lưới chấm (D-77, T-139)](docs/split/WIDGET-REVAMP/5b-luoi-not-gop-mat-do-not-tong-quan-ban-phoi-lu.md) · 3.0k

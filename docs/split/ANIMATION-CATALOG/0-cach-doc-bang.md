@@ -5,7 +5,7 @@ section: "0. Cách đọc bảng"
 path: "0. Cách đọc bảng"
 chunk: 0-cach-doc-bang.md
 source_lines: 7-20
-source_sha1: f2533c8348
+source_sha1: 6d2e5149bf
 ids: [AD-07, D-81]
 ---
 ## 0. Cách đọc bảng

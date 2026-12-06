@@ -359,6 +359,8 @@ test('setWidgetMatte: lớp mặt nạ phải là ứng viên (không chính nó
   run(s, (d) => C.removeWidgets(d, [b])); assert.equal('matte' in s.get().scene.widgets[0], false);
   s.undo(); assert.deepEqual(s.get().scene.widgets[0].matte, { layer: b, mode: 'ALPHA' });
   run(s, (d) => C.setWidgetMatte(d, a, null)); assert.equal('matte' in s.get().scene.widgets[0], false);
+  run(s, (d) => C.setWidgetMatte(d, a, { layer: b, mode: 'ALPHA', feather: 12 })); assert.deepEqual(s.get().scene.widgets[0].matte, { layer: b, mode: 'ALPHA', feather: 12 }); // mềm viền (0.16.0)
+  s.undo(); assert.equal('matte' in s.get().scene.widgets[0], false);
 });
 test('setWidgetBlend: normal bỏ trường; chế độ lạ bị từ chối', () => {
   const s = mk(), id = s.get().scene.widgets[0].id;

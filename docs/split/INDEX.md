@@ -16,7 +16,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [4.2. Ngoài phạm vi phiên bản 1.0 (Out-of-Scope)](BRD/4-2-ngoai-pham-vi-phien-ban-1-0-out-of-scope.md) · 1202 ký tự
 - [5. PHÂN TÍCH RỦI RO & PHƯƠNG ÁN GIẢM THIỂU (RISK MANAGEMENT)](BRD/5-phan-tich-rui-ro-phuong-an-giam-thieu-risk-man.md) · 4347 ký tự
 - [6. GIẢ ĐỊNH (ASSUMPTIONS)](BRD/6-gia-dinh-assumptions.md) · 554 ký tự
-- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 52838 ký tự
+- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 53076 ký tự
 - [8. CÁC VẤN ĐỀ CÒN MỞ (OPEN ISSUES)](BRD/8-cac-van-de-con-mo-open-issues.md) · 4423 ký tự
 
 ## SRS.md — ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)
@@ -207,8 +207,8 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [4. Nội suy không gian và kiểu giá trị](ANIMATION-CATALOG/4-noi-suy-khong-gian-va-kieu-gia-tri.md) · 695 ký tự
 - [5. Ngoại suy, lặp và bộ biến đổi đường cong](ANIMATION-CATALOG/5-ngoai-suy-lap-va-bo-bien-doi-duong-cong.md) · 830 ký tự
 - [6. Hiệu ứng biến đổi cơ bản (transform)](ANIMATION-CATALOG/6-hieu-ung-bien-doi-co-ban-transform.md) · 851 ký tự
-- [7. Hiện/ẩn, che và lộ (reveal)](ANIMATION-CATALOG/7-hien-an-che-va-lo-reveal.md) · 976 ký tự
-- [8. Hình dạng (shape) và biến dạng hình học](ANIMATION-CATALOG/8-hinh-dang-shape-va-bien-dang-hinh-hoc.md) · 691 ký tự
+- [7. Hiện/ẩn, che và lộ (reveal)](ANIMATION-CATALOG/7-hien-an-che-va-lo-reveal.md) · 1290 ký tự
+- [8. Hình dạng (shape) và biến dạng hình học](ANIMATION-CATALOG/8-hinh-dang-shape-va-bien-dang-hinh-hoc.md) · 983 ký tự
 - [9. Chuyển động "có vật lý" (cảm giác tự nhiên)](ANIMATION-CATALOG/9-chuyen-dong-co-vat-ly-cam-giac-tu-nhien.md) · 562 ký tự
 - [10. Hiệu ứng thủ tục (procedural)](ANIMATION-CATALOG/10-hieu-ung-thu-tuc-procedural.md) · 643 ký tự
 - [11. Màu và ánh sáng](ANIMATION-CATALOG/11-mau-va-anh-sang.md) · 883 ký tự
@@ -296,10 +296,10 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [1. Nhóm thuộc tính và quy tắc bật/tắt (D-71, T-124)](WIDGET-REVAMP/1-nhom-thuoc-tinh-va-quy-tac-bat-tat-d-71-t-124.md) · 4419 ký tự
 - [2. Ẩn hẳn thuộc tính không áp dụng (D-72, T-125)](WIDGET-REVAMP/2-an-han-thuoc-tinh-khong-ap-dung-d-72-t-125.md) · 574 ký tự
 - [3. Kiểu chữ dùng chung (D-73, T-126)](WIDGET-REVAMP/3-kieu-chu-dung-chung-d-73-t-126.md) · 1489 ký tự
-- [4.1 Lớp Hình (`SHAPE`, T-134)](WIDGET-REVAMP/4-1-lop-hinh-shape-t-134.md) · 1748 ký tự
+- [4.1 Lớp Hình (`SHAPE`, T-134)](WIDGET-REVAMP/4-1-lop-hinh-shape-t-134.md) · 2321 ký tự
 - [4.2 Bút và Cọ trên sân khấu (T-135)](WIDGET-REVAMP/4-2-but-va-co-tren-san-khau-t-135.md) · 1437 ký tự
 - [4.3 Gắn nhạc nhanh (T-137)](WIDGET-REVAMP/4-3-gan-nhac-nhanh-t-137.md) · 1447 ký tự
-- [4.4 Mặt nạ lớp (D-75, T-136)](WIDGET-REVAMP/4-4-mat-na-lop-d-75-t-136.md) · 1463 ký tự
+- [4.4 Mặt nạ lớp (D-75, T-136)](WIDGET-REVAMP/4-4-mat-na-lop-d-75-t-136.md) · 1747 ký tự
 - [4.5 Không làm trong DawViz (dùng phần mềm dựng hình)](WIDGET-REVAMP/4-5-khong-lam-trong-dawviz-dung-phan-mem-dung-hi.md) · 566 ký tự
 - [5. Gộp widget chữ (D-76, T-138)](WIDGET-REVAMP/5-gop-widget-chu-d-76-t-138.md) · 1852 ký tự
 - [5b. Lưới nốt: gộp Mật độ nốt, Tổng quan bản phối, Lưới chấm (D-77, T-139)](WIDGET-REVAMP/5b-luoi-not-gop-mat-do-not-tong-quan-ban-phoi-lu.md) · 3044 ký tự
