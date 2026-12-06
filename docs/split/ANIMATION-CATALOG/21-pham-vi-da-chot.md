@@ -4,8 +4,8 @@ doc_title: "Danh mục hiệu ứng chuyển động và đường cong nội su
 section: "21. Phạm vi đã chốt"
 path: "21. Phạm vi đã chốt"
 chunk: 21-pham-vi-da-chot.md
-source_lines: 327-331
-source_sha1: 05c12730fb
+source_lines: 329-333
+source_sha1: 6d2e5149bf
 ids: []
 ---
 ## 21. Phạm vi đã chốt

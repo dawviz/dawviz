@@ -4,8 +4,8 @@ doc_title: "Danh mục hiệu ứng chuyển động và đường cong nội su
 section: "10. Hiệu ứng thủ tục (procedural)"
 path: "10. Hiệu ứng thủ tục (procedural)"
 chunk: 10-hieu-ung-thu-tuc-procedural.md
-source_lines: 165-176
-source_sha1: 05c12730fb
+source_lines: 167-178
+source_sha1: 6d2e5149bf
 ids: []
 ---
 ## 10. Hiệu ứng thủ tục (procedural)

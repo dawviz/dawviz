@@ -154,7 +154,7 @@ Bấm đồng hồ lần nữa để bỏ hoạt hình của thuộc tính đó 
 - **Tua tới keyframe:** kéo trên thước thời gian, vạch phát tự bắt vào keyframe (chấm nhỏ trên thước); giữ Alt để tua tự do.
 - **Xem gần hơn:** giữ Ctrl rồi cuộn chuột trên Timeline, hoặc dùng nút phóng to, thu nhỏ, **Vừa cả bài** ở góc trên.
 
-Hình dạng keyframe cho biết cách giá trị đi tiếp tới keyframe sau: hình thoi là đều, hình vuông là giữ rồi nhảy, hình tròn là cong mượt. Keyframe đang chọn có màu nổi bật. Chấm nhỏ dưới keyframe nghĩa là keyframe gắn theo nhạc (phách, ô nhịp); kéo nó thì nó thành mốc theo giây.
+Hình dạng keyframe cho biết cách giá trị đi tiếp tới keyframe sau: hình thoi là đều, hình vuông là giữ rồi nhảy, hình tròn là cong mượt. Keyframe đang chọn có màu nổi bật. Chấm nhỏ dưới keyframe nghĩa là keyframe gắn theo nhạc (phách, ô nhịp); kéo hay dời nó (kể cả Alt+mũi tên) thì nó vẫn bám theo nhạc, không đổi thành giây.
 
 ### Chỉnh đường cong
 
@@ -176,17 +176,26 @@ Nút **Danh sách / Đồ thị** ở góc phải thanh tiêu đề Timeline đ�
 
 - **Giá trị**: trục dọc là giá trị theo thời gian. Kéo ô vuông để dời keyframe theo thời gian và đổi giá trị cùng lúc; giữ Shift khi kéo để chỉ đi một chiều. Keyframe tự bắt vào vạch phát, phách, keyframe khác, từng khung hình và số tròn; giữ Alt để đặt tự do. Chọn keyframe thì hiện tay cầm tròn của hai đoạn hai bên; kéo tay cầm để chỉnh đường cong của đoạn đó.
 - **Tốc độ**: trục dọc là giá trị đổi nhanh tới đâu (mỗi giây). Kéo tay cầm sang ngang để đổi độ ảnh hưởng, lên xuống để đổi vận tốc.
+- **Gia tốc**: tốc độ đang tăng hay giảm nhanh tới đâu. Chỉ để xem; muốn sửa thì về **Giá trị** hoặc **Tốc độ**.
+- **Thuộc tính**: đánh dấu thêm dòng để vẽ chung một đồ thị. Mỗi đường có kiểu nét riêng (liền, đứt, chấm…) và tên ở mép phải. Chọn và kéo keyframe trên đường nào cũng được.
+- **Chuẩn hoá**: co mỗi đường về 0–100% theo tầm riêng của nó, để so các đường có số rất khác nhau. Kéo vẫn ghi giá trị thật.
+- **Trước khi sửa**: hiện đường cong trước lần sửa gần nhất, mờ và nét đứt. Lúc đang kéo thì luôn hiện.
+- **Làm phẳng**: đặt vận tốc vào và ra của keyframe đang chọn bằng 0 (chậm dần vào, chậm dần ra). **Thẳng hàng**: cho vận tốc vào bằng vận tốc ra để đường đi qua keyframe liền mạch.
+- Tay cầm của keyframe thẳng hàng đi cùng nhau: kéo một bên thì bên kia theo. Bật **Tách tay cầm**, hoặc giữ Ctrl (⌘ trên Mac) khi kéo, để kéo riêng một bên.
+- **Giữa các keyframe**: đặt cách đi tiếp cho mọi keyframe đang chọn (đều tới keyframe kế, giữ rồi nhảy, cong mượt).
+- Kéo trên chỗ trống của đồ thị để vẽ khung chọn mọi keyframe bên trong (giữ Shift để thêm vào vùng chọn). Khi chọn từ hai keyframe trở lên, một khung nét đứt bao quanh chúng: kéo mép trái hoặc phải để dãn hay thu chúng theo thời gian. Mép bên kia đứng yên; giữ Ctrl (⌘) để dãn quanh vạch phát. Mép kéo bắt dính như keyframe (Alt để tự do). Keyframe đặt theo phách hay ô nhịp vẫn theo phách, ô nhịp.
+- **Chuyển thành keyframe**: hiện khi dòng đang chọn đi theo nhạc hoặc dùng biểu thức. Nút này đổi dòng đó thành keyframe thật (mỗi khung một mẫu, trong khoảng lớp đang hiện), chỉ giữ keyframe cần thiết. Nếu quá 256 keyframe thì ngưỡng được nới ra và có dòng báo nới bao nhiêu.
 - **Vào / Ra**: khi chọn một keyframe, hai cặp ô bên phải cho gõ **vận tốc** (đơn vị mỗi giây) và **độ ảnh hưởng** (%) của đoạn đi vào và đoạn đi ra. Đoạn đều có ảnh hưởng 0%: đặt ảnh hưởng trước thì tay cầm mới tách khỏi keyframe để kéo được.
 - **Sao chép easing / Dán easing**: chép đường cong đi tới keyframe đang chọn, rồi dán vào các keyframe khác.
 - **Thư viện easing**: chọn một đường cong có hình thu nhỏ để áp cho keyframe đang chọn. **Lưu đường cong này** thêm đường cong của keyframe đang chọn vào mục **Đã lưu** (nhớ trên máy này). Ô **Chia sẻ thành preset…** trong thư viện tải đường cong của keyframe đang chọn thành gói `.dawviz-preset.zip` (kèm đồ thị đường cong làm ảnh xem trước nếu để tick **Kèm ảnh xem trước**); người nhận mở gói bằng nút **Thêm preset từ tệp** và đường cong vào mục **Đã lưu**.
 
-Cuộn chuột để đi ngang theo thời gian, Ctrl+cuộn để phóng to quanh con trỏ, nút **Vừa các đường cong** để xem lại toàn bộ. Delete, Ctrl+A, Esc dùng như ở Danh sách; mũi tên trái/phải trên keyframe dời một khung (thêm Shift: một giây), lên/xuống đổi giá trị. Thuộc tính màu không có đồ thị; dùng Danh sách. Đồ thị nhiều thuộc tính cùng lúc sẽ có ở bản 1.1.
+Cuộn chuột để đi ngang theo thời gian, Ctrl+cuộn để phóng to quanh con trỏ, nút **Vừa các đường cong** để xem lại toàn bộ. Delete, Ctrl+A, Esc dùng như ở Danh sách; mũi tên trái/phải trên keyframe dời một khung (thêm Shift: một giây), lên/xuống đổi giá trị. Thuộc tính màu không có đồ thị; dùng Danh sách.
 
 ### Chạy theo nhạc
 
 Bấm tên một thuộc tính trên Timeline (không bấm keyframe), rồi ở mục **Keyframe** bên phải chọn **Theo nhạc**. Giá trị chạy theo một nguồn dữ liệu của bài: phách, ô nhịp, tiến độ bài, số nốt đang vang, nốt mạnh nhất đang vang, nốt vừa chạm (vọt lên rồi tắt dần), automation âm lượng hoặc pan của track, độ to của âm thanh, âm trầm / âm trung / âm cao của âm thanh (20–250 Hz, 250 Hz–2 kHz, 2–16 kHz; ví dụ đèn nháy theo trống bass), nốt trầm / giữa / cao vừa chạm (dưới C3, C3–B4, từ C5; chỉ tính các track của widget). Bạn đặt khoảng nguồn chạy từ đâu tới đâu và giá trị tương ứng, ví dụ độ phát sáng từ 0 tới 1 khi nốt vừa chạm. Trên Timeline, thuộc tính đó hiện một thanh **Theo nhạc** thay cho keyframe. **Bỏ hoạt hình** đưa thuộc tính về giá trị đứng yên.
 
-**Gắn nhạc nhanh:** cạnh mỗi ô số và ô màu trong **Thiết lập** có nút hình nốt nhạc (♪). Bấm vào chọn một công thức có sẵn, khỏi phải tự chọn nguồn và khoảng: **Chạy theo tiến độ bài** (ví dụ **Cắt nét · Cuối** của lớp Hình thành vòng hay thanh tiến độ), **Đập theo phách** (phóng lên đầu mỗi phách rồi lắng xuống), **Nháy khi có nốt**, **Theo độ to**, **Theo âm trầm**, **Lắc lư mỗi 2 giây**; với ô màu còn **Đổi màu theo phách** và **Đổi màu theo ô nhịp** (bốn màu quanh vòng sắc, bắt đầu từ màu hiện tại). Kết quả là hoạt hình thường, chỉnh tiếp ở Timeline; ô đã có hoạt hình thì nút nốt nhạc đổi sang nền đậm và có thêm **Bỏ hoạt hình**. Ctrl+Z hoàn tác.
+**Gắn nhạc nhanh:** cạnh mỗi ô số và ô màu trong **Thiết lập**, và cuối mỗi dòng thuộc tính trên Timeline, có nút hình nốt nhạc (♪). Bấm vào chọn một công thức có sẵn, khỏi phải tự chọn nguồn và khoảng: **Chạy theo tiến độ bài** (ví dụ **Cắt nét · Cuối** của lớp Hình thành vòng hay thanh tiến độ), **Đập theo phách** (phóng lên đầu mỗi phách rồi lắng xuống), **Nháy khi có nốt**, **Theo độ to**, **Theo âm trầm**, **Lắc lư mỗi 2 giây**; với ô màu còn **Đổi màu theo phách** và **Đổi màu theo ô nhịp** (bốn màu quanh vòng sắc, bắt đầu từ màu hiện tại). Kết quả là hoạt hình thường, chỉnh tiếp ở Timeline; ô đã có hoạt hình thì nút nốt nhạc đổi sang nền đậm và có thêm **Bỏ hoạt hình**. Ctrl+Z hoàn tác.
 
 Giá trị luôn được giữ trong miền hợp lệ của thuộc tính: kéo quá giới hạn thì dừng ở giới hạn chứ không làm hỏng hình. Hai thuộc tính khác nhau chạy độc lập, và Preview giống hệt video xuất ra. Bản nhạc chỉ nhận vị trí, cỡ, góc, tỉ lệ và độ đục (đổi thuộc tính bản nhạc phải viết lại bản nhạc).
 

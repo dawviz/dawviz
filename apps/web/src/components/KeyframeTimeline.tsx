@@ -27,6 +27,7 @@ import { NumberField } from './NumberField.tsx';
 import { DiscreteValue } from './DiscreteValue.tsx';
 import { Splitter } from './Splitter.tsx';
 import { LaneScrollbar, useLaneWheel } from './LaneScroll.tsx';
+import { QuickMusicButton } from './QuickMusic.tsx';
 import { ChevronRight, Diamond, FitWidth, Filter, KeyNext, KeyPrev, Stopwatch, ZoomIn, ZoomOut } from './Icons.tsx';
 
 /** Vùng chọn của Timeline: keyframe (`đường dẫn#chỉ số`) và dòng đang chọn (id của dòng, lib/timelineRows.ts; đích của Animation Inspector). */
@@ -435,7 +436,7 @@ export function KeyframeTimeline({ widget, tempoMap, duration, playback, locked,
                   selected={sel.row === it.row.id} full={it.mode === 'none' && used + it.row.paths.length > MAX_ANIMATIONS}
                   onPick={() => onSel({ keys: selKeys.filter((r) => it.row.paths.includes(parseKeyRef(r)?.path ?? '')), row: it.row.id })}
                   onToggle={() => toggleAnim(it)} onAddHere={() => { if (!suppressClick.current) addAt(it, playback.get().t); }} painted={painted.has(it.row.id)}
-                  onPaintStart={(e, removing) => startAddPaint(e, it, removing)}
+                  onPaintStart={(e, removing) => startAddPaint(e, it, removing)} onQuick={(p, v) => { if (!locked) onAnimate(p, v); }}
                   onRemoveHere={(t) => { if (locked || suppressClick.current) return; removeRefs(refsAt(it.row.paths, t)); onSel({ keys: [], row: it.row.id }); }}
                   onValue={(p, v) => {
                     const a = keyAnim(p); if (!a || locked) return;
@@ -527,9 +528,11 @@ const Keys = memo(function Keys({ it, pps, sel, name, locked, widget, onDown, on
 });
 
 /** Một hàng của cây thuộc tính: đồng hồ | tên ngắn | giá trị tại vạch phát (một ô mỗi đường dẫn) | ◀ ◆ ▶. Chỉ hàng có keyframe theo dõi đồng hồ phát. */
-function TreeRow({ it, name, widget, tempoMap, playback, locked, selected, full, painted, onPick, onToggle, onAddHere, onRemoveHere, onPaintStart, onValue }: {
+function TreeRow({ it, name, widget, tempoMap, playback, locked, selected, full, painted, onPick, onToggle, onAddHere, onRemoveHere, onPaintStart, onValue, onQuick }: {
   it: RowItem; name: string; widget: WidgetSpec; tempoMap: readonly TempoPoint[]; playback: Playback; locked: boolean;
   selected: boolean; full: boolean; painted: boolean; onPaintStart(e: RPointerEvent<HTMLButtonElement>, removing: boolean): void; onPick(): void; onToggle(): void; onAddHere(): void; onRemoveHere(t: number): void; onValue(path: string, v: KeyValue): void;
+  /** Nút ♪ Gắn nhạc nhanh (T-137) của dòng một thuộc tính số/màu. */
+  onQuick(path: string, v: Animation | null): void;
 }) {
   const { i18n } = useI18n();
   const { row, anims, mode, vkeys } = it;
@@ -562,6 +565,7 @@ function TreeRow({ it, name, widget, tempoMap, playback, locked, selected, full,
       </button>
       <button type="button" className={`min-w-0 flex-1 truncate py-0.5 pl-0.5 text-left text-xs ${mode !== 'none' ? 'text-fg' : 'text-muted'} hover:text-fg`} title={name} aria-pressed={selected} onClick={onPick} data-testid={`tl-row-${row.id}`}>{name}</button>
       <div className={`flex shrink-0 items-center gap-1 ${row.paths.length > 1 ? 'w-[6.5rem]' : 'w-[3.75rem]'}`}>{row.fields.map(cell)}</div>
+      {row.fields.length === 1 && <QuickMusicButton widget={widget} field={row.fields[0]} label={name} disabled={locked} onAnimate={onQuick} />}
       {mode !== 'bind' && (
         <div className="flex shrink-0 items-center" role="group" aria-label={i18n.t('web.timeline.nav', { name })}>
           <button type="button" className={nav} disabled={prev === null} aria-label={i18n.t('web.timeline.prevKey')} title={i18n.t('web.timeline.prevKey')} onClick={() => prev !== null && playback.seek(prev)}><KeyPrev className="h-3 w-3" /></button>
