@@ -16,7 +16,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [4.2. Ngoài phạm vi phiên bản 1.0 (Out-of-Scope)](BRD/4-2-ngoai-pham-vi-phien-ban-1-0-out-of-scope.md) · 1202 ký tự
 - [5. PHÂN TÍCH RỦI RO & PHƯƠNG ÁN GIẢM THIỂU (RISK MANAGEMENT)](BRD/5-phan-tich-rui-ro-phuong-an-giam-thieu-risk-man.md) · 4347 ký tự
 - [6. GIẢ ĐỊNH (ASSUMPTIONS)](BRD/6-gia-dinh-assumptions.md) · 554 ký tự
-- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 53076 ký tự
+- [7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)](BRD/7-nhat-ky-quyet-dinh-decision-log.md) · 53401 ký tự
 - [8. CÁC VẤN ĐỀ CÒN MỞ (OPEN ISSUES)](BRD/8-cac-van-de-con-mo-open-issues.md) · 4423 ký tự
 
 ## SRS.md — ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)
@@ -101,7 +101,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [7. ĐIỀU KIỆN NGHIỆM THU VÀ BÀN GIAO](SRS/7-dieu-kien-nghiem-thu-va-ban-giao.md) · 8446 ký tự
 - [8. CÁC VẤN ĐỀ CÒN MỞ CỦA SRS](SRS/8-cac-van-de-con-mo-cua-srs.md) · 4527 ký tự
 - [Phụ lục A: Mã lỗi](SRS/phu-luc-a-ma-loi.md) · 5065 ký tự
-- [Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)](SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md) · 3414 ký tự
+- [Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)](SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md) · 3772 ký tự
 - [Phụ lục A1b: Mã cảnh báo khi nạp ảnh Photoshop (D-79)](SRS/phu-luc-a1b-ma-canh-bao-khi-nap-anh-photoshop-d.md) · 920 ký tự
 - [Phụ lục A2: Mã cảnh báo của Parser Library](SRS/phu-luc-a2-ma-canh-bao-cua-parser-library.md) · 1759 ký tự
 - [Phụ lục B: Ghi chú rà soát](SRS/phu-luc-b-ghi-chu-ra-soat.md) · 2904 ký tự
@@ -216,7 +216,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [13. Chữ (text)](ANIMATION-CATALOG/13-chu-text.md) · 1489 ký tự
 - [14. Chuyển cảnh (giữa hai cảnh hoặc hai đoạn)](ANIMATION-CATALOG/14-chuyen-canh-giua-hai-canh-hoac-hai-doan.md) · 701 ký tự
 - [15. Camera](ANIMATION-CATALOG/15-camera.md) · 597 ký tự
-- [16. Nhân bản và vệt](ANIMATION-CATALOG/16-nhan-ban-va-vet.md) · 403 ký tự
+- [16. Nhân bản và vệt](ANIMATION-CATALOG/16-nhan-ban-va-vet.md) · 843 ký tự
 - [17. Hạt (bổ sung cho CUSTOMIZATION §5)](ANIMATION-CATALOG/17-hat-bo-sung-cho-customization-5.md) · 2481 ký tự
 - [18. Riêng cho âm nhạc (điểm mạnh của DAW Visualizer)](ANIMATION-CATALOG/18-rieng-cho-am-nhac-diem-manh-cua-daw-visualize.md) · 910 ký tự
 - [19. Thời gian (time controls)](ANIMATION-CATALOG/19-thoi-gian-time-controls.md) · 665 ký tự
@@ -226,10 +226,10 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 ## EXPRESSIONS.md — Biểu thức người dùng, mô hình bảo mật và kiểm duyệt cộng đồng
 
 - [Biểu thức người dùng, mô hình bảo mật và kiểm duyệt cộng đồng (mở đầu)](EXPRESSIONS/bieu-thuc-nguoi-dung-mo-hinh-bao-mat-va-kiem-duy.md) · 785 ký tự
-- [0. Trạng thái cài đặt (2026-11-22)](EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md) · 4089 ký tự
+- [0. Trạng thái cài đặt (2026-11-22)](EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md) · 4197 ký tự
 - [1. Nguyên tắc nền](EXPRESSIONS/1-nguyen-tac-nen.md) · 690 ký tự
 - [2. "Mã độc" ở đây là gì](EXPRESSIONS/2-ma-doc-o-day-la-gi.md) · 2998 ký tự
-- [3. Ngôn ngữ biểu thức (AD-13)](EXPRESSIONS/3-ngon-ngu-bieu-thuc-ad-13.md) · 3622 ký tự
+- [3. Ngôn ngữ biểu thức (AD-13)](EXPRESSIONS/3-ngon-ngu-bieu-thuc-ad-13.md) · 3647 ký tự
 - [4. Trình thông dịch an toàn](EXPRESSIONS/4-trinh-thong-dich-an-toan.md) · 2040 ký tự
 - [5. Phòng thủ nhiều lớp cho ứng dụng (AD-14)](EXPRESSIONS/5-phong-thu-nhieu-lop-cho-ung-dung-ad-14.md) · 1661 ký tự
 - [6. Kiểm duyệt template và preset qua cộng đồng (AD-15)](EXPRESSIONS/6-kiem-duyet-template-va-preset-qua-cong-dong-ad.md) · 3827 ký tự

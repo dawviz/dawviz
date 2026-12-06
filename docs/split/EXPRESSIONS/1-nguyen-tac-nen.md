@@ -5,7 +5,7 @@ section: "1. Nguyên tắc nền"
 path: "1. Nguyên tắc nền"
 chunk: 1-nguyen-tac-nen.md
 source_lines: 14-19
-source_sha1: 914464a140
+source_sha1: 114f126a79
 ids: [AD-08]
 ---
 ## 1. Nguyên tắc nền

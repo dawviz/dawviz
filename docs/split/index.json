@@ -4,7 +4,7 @@
  "docs": {
   "BRD.md": {
    "title": "TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)",
-   "sha1": "8f40f838dd",
+   "sha1": "55393477af",
    "chunks": [
     {
      "n": 0,
@@ -342,7 +342,7 @@
      "path": [
       "7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)"
      ],
-     "chars": 53076,
+     "chars": 53401,
      "lines": [
       210,
       304
@@ -539,7 +539,7 @@
   },
   "SRS.md": {
    "title": "ĐẶC TẢ YÊU CẦU PHẦN MỀM (SOFTWARE REQUIREMENTS SPECIFICATION - SRS)",
-   "sha1": "324082ec0d",
+   "sha1": "47a39c12bb",
    "chunks": [
     {
      "n": 0,
@@ -2699,15 +2699,18 @@
       "9. PHỤ LỤC",
       "Phụ lục A1: Mã cảnh báo khi đọc Preset/Scene (REQ-STORAGE-02)"
      ],
-     "chars": 3414,
+     "chars": 3772,
      "lines": [
       1257,
-      1285
+      1287
      ],
      "ids": [
       "D-75",
+      "D-81",
       "NFR-SEC-04",
       "REQ-STORAGE-02",
+      "WARN_CLONE_LIMIT",
+      "WARN_CLONE_UNSUPPORTED",
       "WARN_LIBRARY_DUPLICATE",
       "WARN_LIBRARY_ENTRY_INVALID",
       "WARN_LIBRARY_INSTALLED_REVOKED",
@@ -2742,8 +2745,8 @@
      ],
      "chars": 920,
      "lines": [
-      1286,
-      1296
+      1288,
+      1298
      ],
      "ids": [
       "D-79",
@@ -2765,8 +2768,8 @@
      ],
      "chars": 1759,
      "lines": [
-      1297,
-      1302
+      1299,
+      1304
      ],
      "ids": [
       "REQ-AUDIO-01",
@@ -2828,8 +2831,8 @@
      ],
      "chars": 2904,
      "lines": [
-      1303,
-      1334
+      1305,
+      1336
      ],
      "ids": [
       "D-20",
@@ -4295,7 +4298,7 @@
   },
   "ANIMATION-CATALOG.md": {
    "title": "Danh mục hiệu ứng chuyển động và đường cong nội suy",
-   "sha1": "6d2e5149bf",
+   "sha1": "3741dc7b50",
    "chunks": [
     {
      "n": 0,
@@ -4564,7 +4567,7 @@
      "path": [
       "16. Nhân bản và vệt"
      ],
-     "chars": 403,
+     "chars": 843,
      "lines": [
       254,
       262
@@ -4649,7 +4652,7 @@
   },
   "EXPRESSIONS.md": {
    "title": "Biểu thức người dùng, mô hình bảo mật và kiểm duyệt cộng đồng",
-   "sha1": "914464a140",
+   "sha1": "114f126a79",
    "chunks": [
     {
      "n": 0,
@@ -4681,7 +4684,7 @@
      "path": [
       "0. Trạng thái cài đặt (2026-11-22)"
      ],
-     "chars": 4089,
+     "chars": 4197,
      "lines": [
       5,
       13
@@ -4734,7 +4737,7 @@
      "path": [
       "3. Ngôn ngữ biểu thức (AD-13)"
      ],
-     "chars": 3622,
+     "chars": 3647,
      "lines": [
       41,
       103
@@ -9659,6 +9662,7 @@
   ],
   "D-81": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
+   "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md",
    "ANIMATION-CATALOG/0-cach-doc-bang.md",
    "WIDGET-REVAMP/4-1-lop-hinh-shape-t-134.md"
   ],
@@ -10970,6 +10974,12 @@
   ],
   "ERR_STORAGE_FAILED": [
    "SRS/phu-luc-a-ma-loi.md"
+  ],
+  "WARN_CLONE_LIMIT": [
+   "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"
+  ],
+  "WARN_CLONE_UNSUPPORTED": [
+   "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"
   ],
   "WARN_LIBRARY_DUPLICATE": [
    "SRS/phu-luc-a1-ma-canh-bao-khi-doc-preset-scene-req.md"

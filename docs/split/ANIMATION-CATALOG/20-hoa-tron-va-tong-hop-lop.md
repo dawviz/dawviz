@@ -5,7 +5,7 @@ section: "20. Hoà trộn và tổng hợp lớp"
 path: "20. Hoà trộn và tổng hợp lớp"
 chunk: 20-hoa-tron-va-tong-hop-lop.md
 source_lines: 319-328
-source_sha1: 6d2e5149bf
+source_sha1: 3741dc7b50
 ids: []
 ---
 ## 20. Hoà trộn và tổng hợp lớp

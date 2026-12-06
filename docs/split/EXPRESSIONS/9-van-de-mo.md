@@ -5,7 +5,7 @@ section: "9. Vấn đề mở"
 path: "9. Vấn đề mở"
 chunk: 9-van-de-mo.md
 source_lines: 219-222
-source_sha1: 914464a140
+source_sha1: 114f126a79
 ids: [D-41, D-44, OI-16, OI-17]
 ---
 ## 9. Vấn đề mở
