@@ -17,7 +17,7 @@ import { isTextEntry } from '../lib/a11y.ts';
 import { formatClock } from '../lib/timeFormat.ts';
 import { EASE_BEZIER, bezierOf, easeSamples, type Bezier } from '../lib/easeCurve.ts';
 import { DRAG_SLOP, beatTimes, copyKeys, groupRefs, keyClipboard, pasteIntoWidget, keyRef, keySecs, moveKeys, parseKeyRef, removeKeys, rulerLabel, rulerStep, rulerTicks, snapTime } from '../lib/timeline.ts';
-import { rowOfPath, timelineRows, type RowDef } from '../lib/timelineRows.ts';
+import { rowLabel, rowOfPath, timelineRows, type RowDef } from '../lib/timelineRows.ts';
 import {
   EASE_LIBRARY_KEY, addSavedEase, applyEase, bezierFromHandle, easeClipboard, easeOfKeys, graphable, handlePoints, keyVelocity, nextEaseName, niceTicks,
   parseEaseLibrary, sampleGraph, segmentBezier, startSlope, endSlope, segments, setSegmentBezier, setVelocity, snapValue, tickStep, valueRange, type GraphMode, type SavedEase, type Segment,
@@ -54,7 +54,7 @@ export function GraphEditor({ widget, tempoMap, duration, playback, locked, sel,
     ?? (firstSelPath ? rowOfPath(rows, firstSelPath) : undefined)
     ?? rows.find((r) => r.paths.some((p) => graphable(keyAnim(p))));
   const paths = (row?.paths ?? []).filter((p) => graphable(keyAnim(p)));
-  const label = (r: RowDef) => (i18n.has(r.labelKey) ? i18n.t(r.labelKey) : r.id);
+  const label = (r: RowDef) => rowLabel(i18n, r);
   const axisName = (p: string) => (paths.length > 1 ? p.split('.').pop()! : '');
 
   const [mode, setMode] = useState<GraphMode>('value');

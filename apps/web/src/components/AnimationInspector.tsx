@@ -5,12 +5,12 @@
 //  • Chọn hàng (không keyframe): cách thay đổi Keyframe | Theo nhạc; form "Theo nhạc" (nguồn, khoảng nguồn, khoảng giá trị, đường cong).
 import { useState, type ReactNode } from 'react';
 import { ColorField } from './ColorField.tsx';
-import { EASING_NAMES, ExprError, compileExpr, isBinding, isExpr, isKeyAnim, type Animation, type Binding, type BindSource, type EaseSpec, type Key, type KeyAnimation, type KeyValue, type LoopMode, type TempoPoint, type WidgetSpec } from '@dawviz/render-core';
+import { EASING_NAMES, ExprError, STAGGER_ORDERS, STAGGER_LIMITS, compileExpr, elKindsFor, isBinding, isElPath, isExpr, isKeyAnim, type Animation, type ElKind, type ElProp, type ElStagger, type StaggerOrder, EL_PROPS, type Binding, type BindSource, type EaseSpec, type Key, type KeyAnimation, type KeyValue, type LoopMode, type TempoPoint, type WidgetSpec } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { Gesture } from '../lib/storeReact.ts';
 import { radioKeys, radioTab } from '../lib/a11y.ts';
 import { formatClock } from '../lib/timeFormat.ts';
-import { animFields, bindSourcesFor, keyTimeText, newBinding, newKeyAnimation, setKey, sourceLabel, staticValue, withSource, type AnimField, type LaneChoice } from '../lib/animateFields.ts';
+import { animFields, bindSourcesFor, elField, elPathFrom, keyTimeText, newBinding, newKeyAnimation, setKey, sourceLabel, staticValue, withSource, type AnimField, type ElScope, type LaneChoice } from '../lib/animateFields.ts';
 import { DEFAULT_BEZIER, bezierOf, common, easeName, sameEase, type Bezier } from '../lib/easeCurve.ts';
 import { groupRefs, keyRef, keySecs, parseKeyRef, removeKeys } from '../lib/timeline.ts';
 import { InspectorSection, ResetButton } from './Inspector.tsx';
@@ -21,7 +21,7 @@ import { EaseGraph } from './EaseGraph.tsx';
 import { Trash } from './Icons.tsx';
 import { DiscreteValue } from './DiscreteValue.tsx';
 import { NO_SEL, type KeySel } from './KeyframeTimeline.tsx';
-import { rowOfPath, timelineRows, visibleKeyCount } from '../lib/timelineRows.ts';
+import { rowLabel, rowOfPath, timelineRows, visibleKeyCount } from '../lib/timelineRows.ts';
 import { BakePanel, ExprEditor } from './ExprEditor.tsx';
 import { bakeExpression, type LayerChoice } from '../lib/exprAssist.ts';
 
@@ -67,18 +67,23 @@ export function hasInspectorTarget(widget: WidgetSpec, sel: KeySel): boolean {
 export function AnimationInspector({ n, widget, sel, tempoMap, locked, getTime, onAnimate, onAnimateMany, onSel, gesture, lanes = [], exprEnv }: AnimationInspectorProps) {
   const { i18n } = useI18n();
   const [baked, setBaked] = useState<{ row: string; text: string } | null>(null);
+  // "Áp cho: Cả widget / Phần tử" (D-66) khi thêm hoạt hình; lựa chọn phần tử giữ trong phiên của mục này.
+  const elKinds = elKindsFor(widget.type);
+  const [applyTo, setApplyTo] = useState<'widget' | 'el'>('widget');
+  const [elForm, setElForm] = useState<ElForm>({ kind: elKinds[0] ?? 'bar', scope: 'all', a: 1, b: 4, prop: 'opacity', stagger: { sec: 0, order: 'INDEX', seed: 1 } });
   const fields = animFields(widget.type), byPath = new Map(fields.map((f) => [f.path, f]));
+  const fieldFor = (p: string): AnimField | undefined => byPath.get(p) ?? (isElPath(p) ? elField(p) ?? undefined : undefined);
   const label = (f: AnimField) => (f.labelKey && i18n.has(f.labelKey) ? i18n.t(f.labelKey) : f.path);
   const anim = (p: string): KeyAnimation | null => { const a = widget.animate?.[p]; return a && isKeyAnim(a) ? a : null; };
   /** Gom mọi thay đổi của một thao tác thành MỘT lệnh (một bước hoàn tác, lib/commands.ts editWidgetAnimation). */
   const many = (fn: (put: (p: string, v: Animation | null) => void) => void, key?: string) => { const ch: Record<string, Animation | null> = {}; fn((p, v) => { ch[p] = v; }); if (Object.keys(ch).length) onAnimateMany(ch, key); };
   const rows = timelineRows(widget.type, widget.animate);
-  const rowName = (path: string) => { const r = rowOfPath(rows, path); return r && i18n.has(r.labelKey) ? i18n.t(r.labelKey) : label(byPath.get(path)!); };
+  const rowName = (path: string) => { const r = rowOfPath(rows, path); return r && (r.el || i18n.has(r.labelKey)) ? rowLabel(i18n, r) : label(fieldFor(path)!); };
   const deselect = <button type="button" className="btn-ghost shrink-0" onClick={() => onSel(NO_SEL)} title={`${i18n.t('web.keyinsp.deselect')} (Esc)`} data-testid="keyinsp-deselect">{i18n.t('web.keyinsp.deselect')}</button>;
 
   // Keyframe đang chọn (bỏ những cái không còn tồn tại).
   const entries = sel.keys.flatMap((r) => {
-    const p = parseKeyRef(r), a = p && anim(p.path), f = p && byPath.get(p.path);
+    const p = parseKeyRef(r), a = p && anim(p.path), f = p && fieldFor(p.path);
     if (!p || !a || !f || p.i >= a.keys.length) return [];
     const secs = keySecs(a, tempoMap), t = secs[p.i];
     const first = secs.every((x, j) => j === p.i || !(x < t || (x === t && j < p.i)));
@@ -196,13 +201,27 @@ export function AnimationInspector({ n, widget, sel, tempoMap, locked, getTime, 
   const anims = row.paths.map((p) => widget.animate?.[p]);
   const mode = anims.some((a) => a && isKeyAnim(a)) ? 'keys' : anims.some((a) => a && isExpr(a)) ? 'expr' : anims.some((a) => a) ? 'bind' : null;
   const used = Object.keys(widget.animate ?? {}).length;
-  const stepRow = row.fields.some((f) => f.kind === 'bool' || f.kind === 'choice'); // theo bậc: không gắn theo nhạc
-  const rname = i18n.has(row.labelKey) ? i18n.t(row.labelKey) : row.id;
-  const choiceRow = row.fields.some((f) => f.kind === 'choice'); // lựa chọn/chữ: không nhận biểu thức
+  // Đích phần tử đang soạn (chỉ khi thêm hoạt hình mới và chọn "Phần tử").
+  const elTarget = mode === null && applyTo === 'el' && elKinds.length ? elPathFrom(elKinds.includes(elForm.kind) ? elForm.kind : elKinds[0], elForm.scope, elForm.a, elForm.b, elForm.prop) : null;
+  const elExists = !!elTarget && !!widget.animate?.[elTarget];
+  const stepRow = !elTarget && row.fields.some((f) => f.kind === 'bool' || f.kind === 'choice'); // theo bậc: không gắn theo nhạc
+  const rname = rowLabel(i18n, row);
+  const choiceRow = !elTarget && row.fields.some((f) => f.kind === 'choice'); // lựa chọn/chữ: không nhận biểu thức
+  const fresh = (path: string, f: AnimField, m: 'keys' | 'bind' | 'expr'): Animation => (m === 'keys' ? newKeyAnimation(widget, path, getTime()) : m === 'expr' ? { expr: newExprSource(widget, f) } : newBinding(widget, f));
   const setMode = (m: 'keys' | 'bind' | 'expr') => {
     if (locked || m === mode) return;
+    if (elTarget) { // hoạt hình phần tử mới (D-66): một bước hoàn tác, rồi chọn dòng mới trên Timeline
+      if (!elExists) {
+        if (used + 1 > 24) return;
+        const st = elForm.stagger.sec > 0 ? { stagger: { ...elForm.stagger } } : {};
+        onAnimateMany({ [elTarget]: { ...fresh(elTarget, elField(elTarget)!, m), ...st } });
+      }
+      onSel({ keys: [], row: elTarget });
+      return;
+    }
     if (!mode && used + row.paths.length > 24) return;
-    many((put) => { row.fields.forEach((f) => put(f.path, m === 'keys' ? newKeyAnimation(widget, f.path, getTime()) : m === 'expr' ? { expr: newExprSource(widget, f) } : newBinding(widget, f))); });
+    // đổi cách thay đổi giữ lệch thời gian của khoá phần tử
+    many((put) => { row.fields.forEach((f) => { const st = widget.animate?.[f.path]?.stagger; put(f.path, { ...fresh(f.path, f, m), ...(st ? { stagger: st } : {}) }); }); });
   };
   return (
     <InspectorSection n={n} id="keyframe" title={i18n.t('web.keyinsp.title')}>
@@ -210,6 +229,20 @@ export function AnimationInspector({ n, widget, sel, tempoMap, locked, getTime, 
         <p className="min-w-0 text-xs leading-snug text-fg" data-testid="keyinsp-summary">{rname}</p>
         {deselect}
       </div>
+      {mode === null && !row.el && elKinds.length > 0 && (
+        <div className="space-y-2" data-testid="keyinsp-applyto">
+          <Row label={i18n.t('web.anim.applyTo')}>
+            <div className="seg w-full" role="radiogroup" aria-label={i18n.t('web.anim.applyTo')} onKeyDown={radioKeys}>
+              {(['widget', 'el'] as const).map((v) => (
+                <button key={v} type="button" role="radio" aria-checked={applyTo === v} tabIndex={radioTab(applyTo === v)} className="seg-btn flex-1 whitespace-nowrap" disabled={locked}
+                  onClick={() => setApplyTo(v)} data-testid={`keyinsp-applyto-${v}`}>{i18n.t(`web.anim.applyTo.${v}`)}</button>
+              ))}
+            </div>
+          </Row>
+          {applyTo === 'el' && <ElTargetForm kinds={elKinds} v={elForm} disabled={locked} onChange={setElForm} />}
+          {elExists && <p className="text-xs leading-snug text-muted" role="status" data-testid="keyinsp-el-exists">{i18n.t('web.anim.el.exists')}</p>}
+        </div>
+      )}
       <div className="seg w-full" role="radiogroup" aria-label={i18n.t('web.anim.mode')} onKeyDown={radioKeys} data-testid="keyinsp-mode">
         {(['keys', 'bind', 'expr'] as const).map((m) => (
           <button key={m} type="button" role="radio" aria-checked={mode === m} tabIndex={radioTab(mode === m || (mode === null && m === 'keys'))} className="seg-btn flex-1"
@@ -218,7 +251,12 @@ export function AnimationInspector({ n, widget, sel, tempoMap, locked, getTime, 
             onClick={() => setMode(m)} data-testid={`keyinsp-mode-${m}`}>{i18n.t(`web.anim.mode.${m}`)}</button>
         ))}
       </div>
-      {mode === null && <p className="text-xs leading-snug text-muted">{i18n.t('web.keyinsp.notAnimated')}</p>}
+      {mode === null && !elTarget && <p className="text-xs leading-snug text-muted">{i18n.t('web.keyinsp.notAnimated')}</p>}
+      {mode !== null && row.el && (() => { // lệch thời gian của khoá phần tử đang có (D-66)
+        const a = widget.animate?.[row.id]; if (!a) return null;
+        const cur: ElStagger = a.stagger ?? { sec: 0, order: 'INDEX', seed: 1 };
+        return <StaggerFields v={cur} disabled={locked} onChange={(st, key) => { const { stagger: _s, ...rest } = a; onAnimate(row.id, (st.sec > 0 ? { ...rest, stagger: st } : rest) as Animation, key); }} />;
+      })()}
       {mode === 'keys' && (() => {
         const ka = anims.filter((a): a is KeyAnimation => !!a && isKeyAnim(a));
         const loop = common(ka.map((a) => a.loop ?? 'NONE'));
@@ -239,9 +277,9 @@ export function AnimationInspector({ n, widget, sel, tempoMap, locked, getTime, 
       })()}
       {mode === 'expr' && row.fields.map((f, j) => { const ex = anims[j]; return ex && isExpr(ex)
         ? <ExprEditor key={f.path} f={f} source={ex.expr} name={row.paths.length > 1 ? label(f) : rname} disabled={locked} layers={exprEnv?.layers}
-            cycle={exprEnv?.cycle && ((src) => exprEnv.cycle!(f.path, src))} onChange={(v) => onAnimate(f.path, { expr: v }, `expr${f.path}`)} />
+            cycle={exprEnv?.cycle && ((src) => exprEnv.cycle!(f.path, src))} onChange={(v) => onAnimate(f.path, { ...ex, expr: v }, `expr${f.path}`)} />
         : null; })}
-      {mode === 'expr' && (() => {
+      {mode === 'expr' && !row.el && (() => { // khoá phần tử: giá trị theo từng phần tử, không Bake thành keyframe của cả widget
         const bad = row.fields.some((f, j) => { const ex = anims[j]; if (!ex || !isExpr(ex)) return false; try { compileExpr(ex.expr, f.kind); return false; } catch (e) { return e instanceof ExprError; } });
         const can = !!exprEnv?.sample && exprEnv.duration > 0 && !bad;
         return (
@@ -264,6 +302,70 @@ export function AnimationInspector({ n, widget, sel, tempoMap, locked, getTime, 
           onClick={() => { many((put) => { for (const p of row.paths) if (widget.animate?.[p]) put(p, null); }); onSel({ keys: [], row: row.id }); }}><Trash className="h-3.5 w-3.5" />{i18n.t('web.anim.remove')}</button>
       )}
     </InspectorSection>
+  );
+}
+
+interface ElForm { kind: ElKind; scope: ElScope; a: number; b: number; prop: ElProp; stagger: ElStagger }
+/** Chọn phần tử (D-66): loại (khi widget có nhiều loại), phạm vi Tất cả / Một / Khoảng (số thứ tự từ 1), thuộc tính, lệch thời gian. */
+function ElTargetForm({ kinds, v, disabled, onChange }: { kinds: readonly ElKind[]; v: ElForm; disabled: boolean; onChange(v: ElForm): void }) {
+  const { i18n } = useI18n();
+  const kind = kinds.includes(v.kind) ? v.kind : kinds[0];
+  const idx = { min: 1, max: 10000, step: 1 };
+  return (
+    <div className="space-y-2" data-testid="keyinsp-el">
+      {kinds.length > 1 && (
+        <Row label={i18n.t('web.anim.el.kindLabel')}>
+          <Select wrapClassName="w-full" aria-label={i18n.t('web.anim.el.kindLabel')} value={kind} disabled={disabled} data-testid="keyinsp-el-kind" onChange={(e) => onChange({ ...v, kind: e.target.value as ElKind })}>
+            {kinds.map((k) => <option key={k} value={k}>{i18n.t(`web.anim.el.kind.${k}`)}</option>)}
+          </Select>
+        </Row>
+      )}
+      <Row label={i18n.t('web.anim.el.scope')}>
+        <div className="seg w-full" role="radiogroup" aria-label={i18n.t('web.anim.el.scope')} onKeyDown={radioKeys}>
+          {(['all', 'one', 'range'] as const).map((s) => (
+            <button key={s} type="button" role="radio" aria-checked={v.scope === s} tabIndex={radioTab(v.scope === s)} className="seg-btn flex-1 whitespace-nowrap" disabled={disabled}
+              onClick={() => onChange({ ...v, scope: s })} data-testid={`keyinsp-el-scope-${s}`}>{i18n.t(`web.anim.el.scope.${s}`)}</button>
+          ))}
+        </div>
+      </Row>
+      {v.scope === 'one' && <Row label={i18n.t('web.anim.el.index')}><NumberField label={i18n.t('web.anim.el.index')} value={v.a} spec={idx} range={[1, 64]} disabled={disabled} testId="keyinsp-el-index" onChange={(a) => onChange({ ...v, a })} /></Row>}
+      {v.scope === 'range' && (
+        <div className="grid grid-cols-[minmax(0,1fr)_4.5rem_4.5rem] items-center gap-2 text-xs text-muted">
+          <span className="min-w-0 break-words leading-tight">{i18n.t('web.anim.el.from')} – {i18n.t('web.anim.el.to')}</span>
+          <NumberField label={i18n.t('web.anim.el.from')} value={v.a} spec={idx} range={[1, 64]} disabled={disabled} testId="keyinsp-el-from" onChange={(a) => onChange({ ...v, a })} />
+          <NumberField label={i18n.t('web.anim.el.to')} value={v.b} spec={idx} range={[1, 64]} disabled={disabled} testId="keyinsp-el-to" onChange={(b) => onChange({ ...v, b })} />
+        </div>
+      )}
+      <Row label={i18n.t('web.anim.el.propLabel')}>
+        <Select wrapClassName="w-full" aria-label={i18n.t('web.anim.el.propLabel')} value={v.prop} disabled={disabled} data-testid="keyinsp-el-prop" onChange={(e) => onChange({ ...v, prop: e.target.value as ElProp })}>
+          {EL_PROPS.map((p) => <option key={p} value={p}>{i18n.t(`web.anim.el.prop.${p}`)}</option>)}
+        </Select>
+      </Row>
+      <StaggerFields v={v.stagger} disabled={disabled} onChange={(stagger) => onChange({ ...v, stagger })} />
+    </div>
+  );
+}
+/** Lệch thời gian (D-66): giây giữa hai phần tử liên tiếp, thứ tự; seed chỉ khi Ngẫu nhiên. 0 giây = không lệch. */
+function StaggerFields({ v, disabled, onChange }: { v: ElStagger; disabled: boolean; onChange(v: ElStagger, key?: string): void }) {
+  const { i18n } = useI18n();
+  return (
+    <div className="space-y-2" data-testid="keyinsp-stagger">
+      <Row label={i18n.t('web.anim.stagger')}>
+        <span title={i18n.t('web.anim.stagger.hint')}><NumberField label={i18n.t('web.anim.stagger')} value={v.sec} spec={{ min: STAGGER_LIMITS.sec[0], max: STAGGER_LIMITS.sec[1], step: 0.01 }} range={[0, 0.5]} disabled={disabled} testId="keyinsp-stagger-sec" onChange={(sec) => onChange({ ...v, sec }, 'stsec')} /></span>
+      </Row>
+      {v.sec > 0 && (
+        <Row label={i18n.t('web.anim.stagger.order')}>
+          <Select wrapClassName="w-full" aria-label={i18n.t('web.anim.stagger.order')} value={v.order} disabled={disabled} data-testid="keyinsp-stagger-order" onChange={(e) => onChange({ ...v, order: e.target.value as StaggerOrder })}>
+            {STAGGER_ORDERS.map((o) => <option key={o} value={o}>{i18n.t(`web.anim.stagger.order.${o}`)}</option>)}
+          </Select>
+        </Row>
+      )}
+      {v.sec > 0 && v.order === 'RANDOM' && (
+        <Row label={i18n.t('web.anim.stagger.seed')}>
+          <NumberField label={i18n.t('web.anim.stagger.seed')} value={v.seed} spec={{ min: STAGGER_LIMITS.seed[0], max: STAGGER_LIMITS.seed[1], step: 1 }} range={[0, 100]} disabled={disabled} testId="keyinsp-stagger-seed" onChange={(seed) => onChange({ ...v, seed: Math.round(seed) }, 'stseed')} />
+        </Row>
+      )}
+    </div>
   );
 }
 

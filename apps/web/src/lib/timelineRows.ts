@@ -1,8 +1,9 @@
 // Các dòng của Timeline (DESIGN.md "Timeline"): một dòng có thể gắn nhiều đường dẫn hoạt hình (Vị trí = layout.x + layout.y, như After Effects),
 // keyframe cùng thời điểm của các đường dẫn đó hiện thành MỘT hình thoi. Nhóm "Biến đổi": Vị trí, Tỉ lệ, Xoay, Độ đục; Rộng/Cao chỉ hiện
 // khi đã animate (preset cũ). Nhóm "Thuộc tính widget": mỗi thuộc tính số/màu một dòng. Không DOM; test ở timelineRows.test.ts.
-import type { Animation, WidgetType } from '@dawviz/render-core';
-import { animFields, type AnimField } from './animateFields.ts';
+import type { I18n } from '@dawviz/i18n';
+import { isElPath, type Animation, type WidgetType } from '@dawviz/render-core';
+import { animFields, elField, elLabel, type AnimField } from './animateFields.ts';
 import { WIDGET_SECTIONS, sectionOf } from './widgetFields.ts';
 import { SAME_TIME, keyRef } from './timeline.ts';
 
@@ -16,6 +17,8 @@ export interface RowDef {
   labelKey: string;
   paths: string[];
   fields: AnimField[];
+  /** Dòng của khoá phần tử `el:` (D-66). */
+  el?: boolean;
 }
 
 const TRANSFORM: { id: string; labelKey: string; paths: string[]; legacy?: boolean }[] = [
@@ -60,8 +63,16 @@ export function timelineRows(type: WidgetType, animate: Readonly<Record<string, 
   const order = groupOrder(type);
   props.sort((a, b) => order.indexOf(a.g) - order.indexOf(b.g));
   for (const { f, g } of props) out.push({ id: f.path, group: `props.${g}`, labelKey: f.labelKey, paths: [f.path], fields: [f] });
+  // Phần tử bên trong widget (D-66): mỗi khoá el: đã có một dòng trong nhóm "Phần tử", theo thứ tự trong animate.
+  for (const p of Object.keys(animate)) {
+    if (!isElPath(p)) continue;
+    const f = elField(p); if (!f) continue;
+    out.push({ id: p, group: 'elements', labelKey: '', paths: [p], fields: [f], el: true });
+  }
   return out;
 }
+/** Nhãn của dòng: khoá phần tử dựng từ bộ chọn ("Cột 3–8 · Màu"), dòng khác theo khoá i18n (thiếu thì id). */
+export const rowLabel = (i18n: Pick<I18n, 'has' | 't'>, r: RowDef): string => (r.el ? elLabel(i18n, r.id) : i18n.has(r.labelKey) ? i18n.t(r.labelKey) : r.id);
 /** Thứ tự nhóm thuộc tính của loại widget: nhóm của mục Thiết lập trước (D-71), rồi các nhóm đoán theo đường dẫn. */
 export function groupOrder(type: WidgetType): string[] {
   const own = (WIDGET_SECTIONS[type] ?? []).map((s) => s.id);
@@ -70,7 +81,7 @@ export function groupOrder(type: WidgetType): string[] {
 /** Khoá i18n của tên nhóm: tên nhóm của mục Thiết lập (`web.ws.sec.*`) nếu có, không thì tên nhóm của Timeline. */
 export const groupLabelKey = (id: string, has: (k: string) => boolean): string => {
   const g = id.startsWith('props.') ? id.slice(6) : id;
-  return id === 'transform' ? 'web.timeline.group.transform' : has(`web.ws.sec.${g}`) ? `web.ws.sec.${g}` : `web.timeline.group.${g}`;
+  return id === 'transform' ? 'web.timeline.group.transform' : id === 'elements' ? 'web.timeline.group.elements' : has(`web.ws.sec.${g}`) ? `web.ws.sec.${g}` : `web.timeline.group.${g}`;
 };
 /** Dòng chứa đường dẫn `path` (vd. layout.y → dòng Vị trí). */
 export const rowOfPath = (rows: readonly RowDef[], path: string): RowDef | undefined => rows.find((r) => r.paths.includes(path));

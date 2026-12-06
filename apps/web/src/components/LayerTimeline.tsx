@@ -24,7 +24,7 @@ import { clipEdges, clipsOf, lengthTargets, markersToPhases, moveLayers, setFade
 import type { AnimEdit, LayerEdit } from '../lib/commands.ts';
 import { animLines, copyLayerKeys, hasAnim, keysInRect, layerClipboard, layerKeyRef, liveRefs, parseLayerKeyRef, pasteLayerKeys, removeLayerKeys, shiftLayerKeys, summaryTimes, type AnimLine, type KeyLine, type LayerEdits } from '../lib/layerKeys.ts';
 import { sourceLabel } from '../lib/animateFields.ts';
-import type { VKey } from '../lib/timelineRows.ts';
+import { rowLabel, type VKey } from '../lib/timelineRows.ts';
 import { QuickMusicButton } from './QuickMusic.tsx';
 import { PANEL_LIMITS } from '../lib/panelLayout.ts';
 import { useFlip } from '../lib/useFlip.ts';
@@ -990,7 +990,7 @@ function LineHead({ w, line, locked, canEdit, onPick, onOpen, onQuick }: {
   w: WidgetSpec; line: AnimLine; locked: boolean; canEdit: boolean; onPick(add: boolean): void; onOpen(): void; onQuick(path: string, a: Animation | null): void;
 }) {
   const { i18n } = useI18n();
-  const label = i18n.has(line.row.labelKey) ? i18n.t(line.row.labelKey) : line.row.id;
+  const label = rowLabel(i18n, line.row);
   const f = line.row.fields.length === 1 ? line.row.fields[0] : null;
   return (
     <li className="flex items-center gap-1 border-b border-r border-line/70 bg-surface pl-7 pr-1" style={{ height: SUB_H }} data-line={line.row.id} data-testid={`line-${w.id}-${line.row.id}`}>
@@ -1013,7 +1013,7 @@ const KeyLane = memo(function KeyLane({ id, name, line, top, pps, duration, from
 }) {
   const { i18n } = useI18n();
   const sel = useMemo(() => new Set(selSig ? selSig.split('\n') : []), [selSig]);
-  const rowName = `${name} · ${i18n.has(line.row.labelKey) ? i18n.t(line.row.labelKey) : line.row.id}`;
+  const rowName = `${name} · ${rowLabel(i18n, line.row)}`;
   const lane = `absolute inset-x-0 border-b border-line/70 ${visible ? '' : 'opacity-50'}`;
   if (line.mode !== 'keys') {
     const text = line.mode === 'bind' ? `♪ ${line.source ?? ''}` : `ƒx ${line.source ?? ''}`;
