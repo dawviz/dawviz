@@ -4164,7 +4164,7 @@ interface KeyLine   // Một dòng có keyframe trên màn hình (để chọn b
 function keysInRect(lines: readonly KeyLine[], y0: number, y1: number, t0: number, t1: number): string[]   // Keyframe nằm trong khung (toạ độ dọc [y0, y1], thời gian [t0, t1]) trên mọi dòng của mọi lớp.
 interface LayerClip   // Bản sao keyframe của nhiều lớp: mỗi lớp một nhóm (`off` = giây lệch của nhóm so với keyframe sớm nhất), kèm b…
 function copyLayerKeys(widgets: readonly WidgetSpec[], refs: readonly string[], tempoMap: readonly TempoPoint[]): LayerClip | null   // Sao chép keyframe `refs` của nhiều lớp. Rỗng → null.
-function pasteLayerKeys(widgets: readonly WidgetSpec[], clip: LayerClip | KeyClip, targets: readonly string[], t: number, duration: number, skip: ReadonlySet<string> = new Set()):    // Dán tại `t`. Bản sao nhiều lớp (vừa sao chép ở tầng 1) dán về đúng lớp nguồn, giữ khoảng cách giữa các lớp; b…
+function pasteLayerKeys(widgets: readonly WidgetSpec[], clip: LayerClip | KeyClip, targets: readonly string[], t: number, duration: number, skip: ReadonlySet<string> = new Set(), time: PasteTime = {}):    // Dán tại `t`. Bản sao nhiều lớp (vừa sao chép ở tầng 1) dán về đúng lớp nguồn, giữ khoảng cách giữa các lớp; b…
 const layerClipboard
 ```
 
@@ -5071,9 +5071,10 @@ function nextKey(times: readonly number[], t: number): number | null
 const keyAt = (times: readonly number[], t: number) =>   // Chỉ số keyframe nằm tại `t` (trong SAME_TIME), hoặc -1.
 interface KeyClip   // Keyframe đã sao chép: theo đường dẫn, thời điểm tương đối so với keyframe sớm nhất (giây), kèm giá trị và đườ…
 function copyKeys(animate: Readonly<Record<string, KeyAnimation>>, refs: readonly string[], tempoMap: readonly TempoPoint[]): KeyClip | null   // Sao chép các keyframe `refs` (mốc nhạc đổi ra giây). Rỗng → null.
-function pasteKeys(animate: Readonly<Record<string, KeyAnimation | undefined>>, clip: KeyClip, t: number, duration: number, allowed: (path: string) => boolean, maxKeys = 256):    // Dán tại `t` (keyframe sớm nhất của bản sao rơi vào `t`, các keyframe khác giữ khoảng cách). Chỉ dán vào đường…
+interface PasteTime   // Tempo map (+ lưới ô nhịp) của dự án để dán giữ loại mốc nhạc; bỏ trống: chỉ đúng cho keyframe giây (tempo 120…
+function pasteKeys(animate: Readonly<Record<string, KeyAnimation | undefined>>, clip: KeyClip, t: number, duration: number, allowed: (path: string) => boolean, maxKeys = 256, time: PasteTime = {}):    // Dán tại `t` (keyframe sớm nhất của bản sao rơi vào `t`, các keyframe khác giữ khoảng cách). Chỉ dán vào đường…
 const keyClipboard
-function pasteIntoWidget(w: Pick<WidgetSpec, 'type' | 'animate'>, clip: KeyClip, t: number, duration: number)   // Dán vào một widget: chỉ đường dẫn loại widget nhận, không đè binding, không vượt trần số hoạt hình.
+function pasteIntoWidget(w: Pick<WidgetSpec, 'type' | 'animate'>, clip: KeyClip, t: number, duration: number, time: PasteTime = {})   // Dán vào một widget: chỉ đường dẫn loại widget nhận, không đè binding, không vượt trần số hoạt hình.
 ```
 
 #### `apps/web/src/lib/timelineRows.ts`
@@ -5616,4 +5617,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2620 ký hiệu công khai -->
+<!-- 11 thư mục src, 2621 ký hiệu công khai -->

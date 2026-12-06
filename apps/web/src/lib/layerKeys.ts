@@ -2,7 +2,7 @@
 // keyframe tóm tắt khi gập, chọn bằng khung xuyên lớp, dời/xoá/sao chép/dán keyframe của nhiều lớp trong một bước hoàn tác. Keyframe mốc nhạc
 // (beat, tick, ô nhịp.phách) giữ loại mốc khi dời. Không DOM; test ở layerKeys.test.ts.
 import { buildBarGrid, isBinding, isExpr, isKeyAnim, type BarGrid, type InterpMode, type KeyAnimation, type TempoPoint, type WidgetSpec } from '@dawviz/render-core';
-import { SAME_TIME, clampShift, copyKeys, groupRefs, keyClipboard, keyRef, keySecs, moveKeys, parseKeyRef, pasteIntoWidget, type KeyClip } from './timeline.ts';
+import { SAME_TIME, clampShift, copyKeys, groupRefs, keyClipboard, keyRef, keySecs, moveKeys, parseKeyRef, pasteIntoWidget, type KeyClip, type PasteTime } from './timeline.ts';
 const r3 = (x: number) => Math.round(x * 1000) / 1000;
 import { rowKeys, timelineRows, type RowDef, type VKey } from './timelineRows.ts';
 
@@ -148,7 +148,7 @@ export function copyLayerKeys(widgets: readonly WidgetSpec[], refs: readonly str
  * Dán tại `t`. Bản sao nhiều lớp (vừa sao chép ở tầng 1) dán về đúng lớp nguồn, giữ khoảng cách giữa các lớp; bản sao một lớp (hoặc sao chép ở tầng 2)
  * dán vào từng lớp `targets` (rỗng: lớp nguồn). Lớp trong `skip` (đã khoá) bỏ qua. Trả thay đổi theo lớp và các keyframe vừa dán (để chọn).
  */
-export function pasteLayerKeys(widgets: readonly WidgetSpec[], clip: LayerClip | KeyClip, targets: readonly string[], t: number, duration: number, skip: ReadonlySet<string> = new Set()): { edits: LayerEdits; refs: string[] } {
+export function pasteLayerKeys(widgets: readonly WidgetSpec[], clip: LayerClip | KeyClip, targets: readonly string[], t: number, duration: number, skip: ReadonlySet<string> = new Set(), time: PasteTime = {}): { edits: LayerEdits; refs: string[] } {
   const byId = new Map(widgets.map((w) => [w.id, w]));
   const multi = 'groups' in clip && clip.groups.length > 1;
   const plan: { id: string; clip: KeyClip; at: number }[] = multi
@@ -157,7 +157,7 @@ export function pasteLayerKeys(widgets: readonly WidgetSpec[], clip: LayerClip |
   const edits: LayerEdits = {}, refs: string[] = [];
   for (const { id, clip: c, at } of plan) {
     const w = byId.get(id); if (!w || skip.has(id)) continue;
-    const r = pasteIntoWidget(w, c, at, duration);
+    const r = pasteIntoWidget(w, c, at, duration, time);
     if (!Object.keys(r.changes).length) continue;
     edits[id] = { ...(edits[id] ?? {}), ...r.changes };
     refs.push(...r.refs.map((x) => layerKeyRef(id, x)));

@@ -1,7 +1,6 @@
 // Logic thuần của panel Timeline và keyframe (UI-DIRECTION 5.3, DESIGN.md "Timeline"): đổi toạ độ ↔ thời gian, thước, thu phóng quanh con trỏ,
 // bắt dính, di chuyển/xoá nhiều keyframe, chọn bằng hộp, đi tới keyframe trước/sau. Không DOM; test ở timeline.test.ts.
 import { buildBarGrid, type BarGrid, MAX_ANIMATIONS, MAX_ANIM_KEYS, animKindOf, compileTrack, isBinding, isKeyAnim, keyTimeSec, sampleTrack, type Key, type KeyAnimation, type KeyValue, type TempoPoint, type TimeCtx, type WidgetSpec } from '@dawviz/render-core';
-import { sortKeys } from './animateFields.ts';
 import { retime, sortByTime } from './keyTime.ts';
 
 /** Chiều cao một hàng thuộc tính và hàng thước (px). Hàng = vùng bấm tối thiểu 24 px (DESIGN.md, 24-Pixel Hit Rule). */
@@ -170,33 +169,39 @@ export function copyKeys(animate: Readonly<Record<string, KeyAnimation>>, refs: 
   const t0 = Math.min(...rows.map((r) => r.t));
   return { kind, keys: rows.map((r) => ({ path: r.path, dt: r3(r.t - t0), key: JSON.parse(JSON.stringify(r.key)) as Key })) };
 }
+const DEFAULT_TEMPO: readonly TempoPoint[] = [{ tick: 0, timeSeconds: 0, bpm: 120 }];
+/** Tempo map (+ lưới ô nhịp) của dự án để dán giữ loại mốc nhạc; bỏ trống: chỉ đúng cho keyframe giây (tempo 120 BPM nếu có mốc nhạc). */
+export interface PasteTime { tempoMap?: readonly TempoPoint[]; grid?: BarGrid }
 /**
  * Dán tại `t` (keyframe sớm nhất của bản sao rơi vào `t`, các keyframe khác giữ khoảng cách). Chỉ dán vào đường dẫn `allowed` (loại widget nhận);
  * keyframe trùng mốc (±1 ms) thì thay giá trị; vượt quá cuối bài thì bỏ. Trả thay đổi theo đường dẫn và các keyframe vừa dán (để chọn).
  */
-export function pasteKeys(animate: Readonly<Record<string, KeyAnimation | undefined>>, clip: KeyClip, t: number, duration: number, allowed: (path: string) => boolean, maxKeys = 256): { changes: Record<string, KeyAnimation>; refs: string[]; skipped: number } {
+export function pasteKeys(animate: Readonly<Record<string, KeyAnimation | undefined>>, clip: KeyClip, t: number, duration: number, allowed: (path: string) => boolean, maxKeys = 256, time: PasteTime = {}): { changes: Record<string, KeyAnimation>; refs: string[]; skipped: number } {
   const changes: Record<string, KeyAnimation> = {};
   let skipped = 0;
   const placed: { path: string; sec: number }[] = [];
+  const tempoMap = time.tempoMap?.length ? time.tempoMap : DEFAULT_TEMPO, grid = time.grid ?? buildBarGrid(tempoMap as TempoPoint[]), ctx = { tempoMap, grid };
+  const at = (k: Key) => keyTimeSec(k.at, ctx);
+  const same = (k: Key, sec: number) => Math.abs(at(k) - sec) < 0.001;
   for (const { path, dt, key } of clip.keys) {
     if (!allowed(path)) { skipped++; continue; }
     const sec = r3(t + dt);
     if (sec > Math.max(0, duration) + 1e-9 || sec < 0) { skipped++; continue; }
     const cur = changes[path] ?? animate[path] ?? { keys: [], ...(clip.kind[path] ? { kind: clip.kind[path] } : {}) };
-    const k: Key = { ...key, at: { sec } };
-    const i = cur.keys.findIndex((x) => 'sec' in x.at && Math.abs(x.at.sec - sec) < 0.001);
+    const k: Key = { ...key, at: retime(key.at, sec, tempoMap, grid) }; // giữ loại mốc: giây→giây, beat/tick/ô nhịp.phách→mốc nhạc
+    const i = cur.keys.findIndex((x) => same(x, sec));
     if (i < 0 && cur.keys.length >= maxKeys) { skipped++; continue; }
-    changes[path] = { ...cur, keys: i >= 0 ? cur.keys.map((x, j) => (j === i ? k : x)) : sortKeys([...cur.keys, k]) };
+    changes[path] = { ...cur, keys: i >= 0 ? cur.keys.map((x, j) => (j === i ? k : x)) : sortByTime([...cur.keys, k], tempoMap, grid) };
     placed.push({ path, sec });
   }
-  const refs = placed.map(({ path, sec }) => keyRef(path, changes[path].keys.findIndex((x) => 'sec' in x.at && Math.abs(x.at.sec - sec) < 0.001)));
+  const refs = placed.map(({ path, sec }) => keyRef(path, changes[path].keys.findIndex((x) => same(x, sec))));
   return { changes, refs: [...new Set(refs)], skipped };
 }
 /** Bản sao trong phiên (dùng chung giữa các widget và giữa Danh sách/Đồ thị). */
 let keyClip: KeyClip | null = null;
 export const keyClipboard = { get: () => keyClip, set: (c: KeyClip | null) => { keyClip = c; } };
 /** Dán vào một widget: chỉ đường dẫn loại widget nhận, không đè binding, không vượt trần số hoạt hình. */
-export function pasteIntoWidget(w: Pick<WidgetSpec, 'type' | 'animate'>, clip: KeyClip, t: number, duration: number) {
+export function pasteIntoWidget(w: Pick<WidgetSpec, 'type' | 'animate'>, clip: KeyClip, t: number, duration: number, time: PasteTime = {}) {
   const cur = w.animate ?? {};
   let budget = MAX_ANIMATIONS - Object.keys(cur).length;
   const fresh = new Set<string>();
@@ -207,5 +212,5 @@ export function pasteIntoWidget(w: Pick<WidgetSpec, 'type' | 'animate'>, clip: K
     if (cur[p] || fresh.has(p)) return true;
     if (budget <= 0) return false;
     budget--; fresh.add(p); return true;
-  }, MAX_ANIM_KEYS);
+  }, MAX_ANIM_KEYS, time);
 }

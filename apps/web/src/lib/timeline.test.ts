@@ -107,10 +107,10 @@ test('sao chép/dán keyframe: dán tại vạch phát giữ khoảng cách; tr�
   const clip = copyKeys(anim, ['layout.x#1', 'layout.x#0', 'opacity#0'], TM)!;
   assert.deepEqual(clip.keys.map((k) => [k.path, k.dt]).sort(), [['layout.x', 0], ['layout.x', 1], ['opacity', 1]]);
   assert.equal(copyKeys(anim, [], TM), null);
-  const r = pasteKeys(anim, clip, 4.5, 6, () => true);
+  const r = pasteKeys(anim, clip, 4.5, 6, () => true, 256, { tempoMap: TM });
   assert.deepEqual(r.changes['layout.x'].keys.map((k) => [(k.at as { sec: number }).sec, k.value]), [[1, 10], [2, 20], [4.5, 10], [5, 50], [5.5, 20]]);
   assert.equal(r.changes['layout.x'].keys[4].ease, 'easeInQuad'); // đường cong đi theo
-  assert.deepEqual(r.changes.opacity.keys.map((k) => JSON.stringify(k.at)).sort(), ['{"beat":4}', '{"sec":5.5}']); // thứ tự trong mảng không quan trọng (Render Core sắp theo thời gian)
+  assert.deepEqual(r.changes.opacity.keys.map((k) => JSON.stringify(k.at)).sort(), ['{"beat":11}', '{"beat":4}']); // thứ tự trong mảng không quan trọng (Render Core sắp theo thời gian)
   assert.equal(r.refs.length, 3);
   // trùng mốc: thay giá trị; vượt cuối bài: bỏ; đường dẫn không nhận: bỏ
   const r2 = pasteKeys(anim, clip, 1, 1.5, (p) => p !== 'opacity');
@@ -142,4 +142,38 @@ test('cuộn trong timeline: đã phóng to thì làn cuộn ngang, Shift cuộn
   assert.deepEqual(laneWheel(w(0, { deltaX: 40 }), true, true, 500), { dx: 40, dy: 0 }, 'touchpad vuốt ngang');
   assert.deepEqual(laneWheel(w(0, { deltaX: 100, shiftKey: true }), true, true, 500), { dx: 0, dy: 100 }, 'Shift: trình duyệt đã đổi sang deltaX, lấy lại làm dọc');
   assert.deepEqual(laneWheel(w(100), false, true, 500), { dx: 0, dy: 100 }, 'cột tên: dọc');
+});
+
+test('dán keyframe giữ loại mốc: beat/tick/ô nhịp.phách vẫn là mốc nhạc, giây vẫn giây, đúng cả khi tempo đổi giữa bài', async () => {
+  const { pasteKeys } = await import('./timeline.ts');
+  const { keyTimeSec, buildBarGrid } = await import('@dawviz/render-core');
+  // 120 BPM tới 4 s (tick 3840), sau đó 60 BPM
+  const TM: TempoPoint[] = [{ tick: 0, timeSeconds: 0, bpm: 120 }, { tick: 3840, timeSeconds: 4, bpm: 60 }];
+  const grid = buildBarGrid(TM);
+  const ctx = { tempoMap: TM, grid };
+  const clip = { kind: {}, keys: [
+    { path: 'a', dt: 0, key: { at: { beat: 1 }, value: 1 } },
+    { path: 'b', dt: 0, key: { at: { tick: 960 }, value: 1 } },
+    { path: 'c', dt: 0, key: { at: { bar: 1, beat: 2 }, value: 1 } },
+    { path: 'd', dt: 0, key: { at: { sec: 1 }, value: 1 } },
+  ] };
+  // dán tại 6 s (đã qua đổi tempo): beat = 4 + 2 s * 1 beat/s = 8 beat... 3840 tick = 4 beat, +2 s ở 60 BPM = 2 beat
+  const r = pasteKeys({}, clip as never, 6, 20, () => true, 256, { tempoMap: TM });
+  assert.deepEqual(r.changes.a.keys[0].at, { beat: 6 });
+  assert.deepEqual(r.changes.b.keys[0].at, { tick: 5760 });
+  const c = r.changes.c.keys[0].at as { bar: number; beat: number };
+  assert.ok('bar' in c);
+  assert.deepEqual(r.changes.d.keys[0].at, { sec: 6 });
+  for (const p of ['a', 'b', 'c', 'd']) assert.ok(Math.abs(keyTimeSec(r.changes[p].keys[0].at, ctx) - 6) < 0.001, p);
+  assert.equal(r.refs.length, 4);
+  // dán đè keyframe mốc nhạc cùng thời điểm: thay chứ không thêm
+  const cur = { a: { keys: [{ at: { beat: 6 }, value: 9 }, { at: { beat: 20 }, value: 3 }] } };
+  const r2 = pasteKeys(cur, { kind: {}, keys: [{ path: 'a', dt: 0, key: { at: { sec: 0 }, value: 1 } }] } as never, 6, 20, () => true, 256, { tempoMap: TM });
+  assert.equal(r2.changes.a.keys.length, 2);
+  assert.deepEqual(r2.changes.a.keys[0], { at: { sec: 6 }, value: 1 });
+  assert.deepEqual(r2.refs, ['a#0']);
+  // sắp theo thời điểm thật khi lẫn beat và giây
+  const r3 = pasteKeys({ a: { keys: [{ at: { sec: 7 }, value: 0 }] } }, { kind: {}, keys: [{ path: 'a', dt: 0, key: { at: { beat: 0 }, value: 1 } }] } as never, 6, 20, () => true, 256, { tempoMap: TM });
+  assert.deepEqual(r3.changes.a.keys.map((k) => k.value), [1, 0]);
+  assert.deepEqual(r3.refs, ['a#0']);
 });
