@@ -29,8 +29,9 @@ export function EaseSelect({ value, ease, options, mixed, custom, disabled, labe
   const [active, setActive] = useState(0);
   const root = useRef<HTMLSpanElement>(null), btn = useRef<HTMLButtonElement>(null), list = useRef<HTMLUListElement>(null);
   const uid = useId();
+  const buf = useRef({ s: '', t: 0 }); // bộ đệm gõ chữ (xem find)
   const selIdx = mixed || custom ? -1 : options.indexOf(value);
-  const close = (refocus: boolean) => { setOpen(false); if (refocus) btn.current?.focus(); };
+  const close = (refocus: boolean) => { buf.current = { s: '', t: 0 }; setOpen(false); if (refocus) btn.current?.focus(); };
   const openList = () => { if (disabled) return; setActive(Math.max(0, selIdx)); setOpen(true); };
   useEffect(() => {
     if (!open) return;
@@ -40,7 +41,6 @@ export function EaseSelect({ value, ease, options, mixed, custom, disabled, labe
   }, [open]);
   useEffect(() => { if (open) list.current?.querySelector<HTMLElement>(`[data-idx="${active}"]`)?.scrollIntoView?.({ block: 'nearest' }); }, [open, active]);
   // Gõ chữ để nhảy tới mục (như <select> gốc): gộp các phím trong 500 ms; một chữ lặp lại thì đi vòng qua các mục cùng chữ đầu.
-  const buf = useRef({ s: '', t: 0 });
   const find = (ch: string, from: number): number => {
     const now = Date.now(), b = buf.current;
     b.s = now - b.t > 500 ? ch : b.s + ch; b.t = now;
