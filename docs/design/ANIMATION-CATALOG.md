@@ -253,10 +253,10 @@ Chuyển cảnh gắn được vào **mốc nhạc**: đầu bar, marker của d
 
 | Hiệu ứng | Mô tả | Ưu tiên | Kỹ thuật |
 |---|---|---|---|
-| Grid / Array / Radial clone | Nhân bản theo lưới, hàng, vòng | v1.1 | C2D |
-| Echo / Ghost trail | Vẽ thêm các bản ở thời điểm `t − k·Δ` mờ dần (không giữ trạng thái) | v1.1 | C2D $ |
+| Grid / Array / Radial clone | Nhân bản theo lưới, hàng, vòng (**đã làm 2026-12-06**, T-164: `clone` của lớp, GRID/RADIAL/LINEAR quanh điểm neo, tối đa 64 bản, lớp precomp nhân cả comp, số có keyframe) | v1.1 | C2D |
+| Echo / Ghost trail | Vẽ thêm các bản ở thời điểm `t − k·Δ` mờ dần (không giữ trạng thái) (**đã làm 2026-12-06**, T-164: `echo { count ≤ 16, interval, decay, front }`; trần 256 lần dựng thêm mỗi khung) | v1.1 | C2D $ |
 | Motion trail | Vệt liền theo quỹ đạo | v1.1 | C2D |
-| Instancing có stagger | Mỗi bản sao lệch thời gian, màu, seed | v1.1 | C2D |
+| Instancing có stagger | Mỗi bản sao lệch thời gian, màu, seed (**đã làm 2026-12-06**, T-164: `clone.stagger { sec, order INDEX/REVERSE/CENTER/RANDOM, seed }`, bản k dựng ở `t − delay(k)`; màu/seed theo bản qua biểu thức `clone.index`, `clone.count`) | v1.1 | C2D |
 
 ## 17. Hạt (bổ sung cho CUSTOMIZATION §5)
 
