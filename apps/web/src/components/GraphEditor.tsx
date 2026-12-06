@@ -19,7 +19,7 @@ import { usePlayback, type Playback } from '../lib/playback.ts';
 import type { Gesture } from '../lib/storeReact.ts';
 import { isTextEntry } from '../lib/a11y.ts';
 import { formatClock } from '../lib/timeFormat.ts';
-import { EASE_BEZIER, bezierOf, easeName, type Bezier } from '../lib/easeCurve.ts';
+import { EASE_OPTIONS, bezierOf, easeOfName, easeName, type Bezier } from '../lib/easeCurve.ts';
 import { DRAG_SLOP, beatTimes, copyKeys, groupRefs, keyClipboard, pasteIntoWidget, keyRef, keySecs, moveKeys, parseKeyRef, removeKeys, rulerLabel, rulerStep, rulerTicks, snapTime } from '../lib/timeline.ts';
 import { rowLabel as rowTitle, rowOfPath, timelineRows, type RowDef } from '../lib/timelineRows.ts';
 import {
@@ -633,7 +633,7 @@ function Playhead({ playback, t0, t1, xOf, y0, y1 }: { playback: Playback; t0: n
   return <line x1={xOf(t)} y1={y0} x2={xOf(t)} y2={y1} className="pointer-events-none stroke-fg" data-testid="graph-playhead" />;
 }
 
-/** Thư viện easing: đường cong dựng sẵn (bezier tương đương) và đường cong đã lưu, mỗi mục có hình thu nhỏ đúng hàm Render Core. */
+/** Thư viện easing: đường cong dựng sẵn (cùng danh sách EASE_OPTIONS với ô Đường cong, áp đúng tên, không thay bằng bezier) và đường cong đã lưu, mỗi mục có hình thu nhỏ đúng hàm Render Core. */
 function EaseLibrary({ lib, current, canApply, onApply, onSave, onRemove, onClose, onShare }: {
   lib: readonly SavedEase[]; current: Bezier | null; canApply: boolean; onShare?(info: PresetInfo, opts: { preview: boolean }): Promise<void>;
   onApply(e: EaseSpec | undefined): void; onSave(): void; onRemove(name: string): void; onClose(refocus: boolean): void;
@@ -657,14 +657,14 @@ function EaseLibrary({ lib, current, canApply, onApply, onSave, onRemove, onClos
   return (
     <div ref={ref} role="dialog" aria-label={i18n.t('web.graph.library')} className="absolute bottom-full left-0 z-40 mb-1 max-h-72 w-64 overflow-auto rounded border border-control bg-surface p-1.5 shadow-none"
       onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onClose(true); } }} data-testid="ease-library">
-      <button type="button" className="btn-ghost mb-1 w-full !justify-start text-left" disabled={!current} onClick={onSave} data-testid="ease-lib-save">{i18n.t('web.graph.save')}</button>
-      {onShare && <div className="mb-1"><SharePreset kind="easing" defaultName="" onShare={onShare} /></div>}
+      <button type="button" className="btn-ghost mb-1 w-full !justify-start text-left" disabled={!current} title={current ? undefined : i18n.t('web.graph.bezierOnly')} onClick={onSave} data-testid="ease-lib-save">{i18n.t('web.graph.save')}</button>
+      <div className="mb-1">{onShare ? <SharePreset kind="easing" defaultName="" onShare={onShare} /> : <button type="button" className="btn btn-block" disabled title={i18n.t('web.graph.bezierOnly')} data-testid="preset-share-easing">{i18n.t('web.share.open')}</button>}</div>
       {lib.length > 0 && <>
         <p className="px-1.5 pb-0.5 pt-1 text-[11px] font-medium text-muted">{i18n.t('web.graph.saved')}</p>
         <ul>{lib.map((s) => item(`saved-${s.name}`, s.name, { cubicBezier: [...s.bezier] as Bezier }, () => onRemove(s.name)))}</ul>
       </>}
       <p className="px-1.5 pb-0.5 pt-1 text-[11px] font-medium text-muted">{i18n.t('web.graph.builtin')}</p>
-      <ul>{Object.keys(EASE_BEZIER).map((nm) => item(nm, nm, nm === 'linear' ? undefined : nm))}</ul>
+      <ul>{EASE_OPTIONS.map((nm) => item(nm, nm, easeOfName(nm)))}</ul>
     </div>
   );
 }

@@ -3730,6 +3730,8 @@ type Bezier
 const LINEAR
 const DEFAULT_BEZIER   // Điểm xuất phát khi người dùng bắt đầu kéo tay nắm từ một đường cong không có bezier tương đương (elastic, bou…
 const EASE_BEZIER   // Cubic-bezier tương đương (gần đúng) của các easing Penner có thể biểu diễn bằng một bezier (easings.net).
+const EASE_OPTIONS   // Danh sách easing có tên dùng chung (ô Đường cong của Animation Inspector và nhóm Dựng sẵn của Thư viện easing…
+const easeOfName = (n: string) =>   // EaseSpec của một mục trong EASE_OPTIONS: `linear` = chưa đặt (undefined), còn lại đúng tên.
 const Y_RANGE   // Giới hạn tay nắm: x trong [0, 1] (bắt buộc để đường cong là hàm của thời gian), y trong [-1, 2] (cho phép vượ…
 const clampBezier = (b: readonly number[]) =>
 function bezierOf(ease: EaseSpec | undefined): Bezier | null   // Bezier của một easing: chưa đặt = đều; tên có trong bảng; `{cubicBezier}`. Không biểu diễn được (elastic, bou…
@@ -5645,4 +5647,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2629 ký hiệu công khai -->
+<!-- 11 thư mục src, 2631 ký hiệu công khai -->

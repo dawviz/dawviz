@@ -6,8 +6,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import type { EaseSpec } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { EaseThumb } from './EaseThumb.tsx';
-
-const easeOfName = (n: string): EaseSpec | undefined => (n === 'linear' ? undefined : n);
+import { easeOfName } from '../lib/easeCurve.ts';
 
 export function EaseSelect({ value, ease, options, mixed, custom, disabled, label, onChange, testId }: {
   /** Tên easing đang dùng (một trong `options`), hoặc rỗng khi `mixed`/`custom`. */

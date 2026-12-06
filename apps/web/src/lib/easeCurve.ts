@@ -1,6 +1,6 @@
 // Logic thuần của đồ thị đường cong trong Animation Inspector (DESIGN.md "Animation Inspector"): cubic-bezier tương đương của các
 // easing có tên (theo easings.net), kẹp tay nắm, lấy mẫu đường cong thật để vẽ, miền trục y. Không DOM; test ở easeCurve.test.ts.
-import { parseEase, type EaseSpec } from '@dawviz/render-core';
+import { EASING_NAMES, parseEase, type EaseSpec } from '@dawviz/render-core';
 
 export type Bezier = [number, number, number, number];
 export const LINEAR: Bezier = [0, 0, 1, 1];
@@ -18,6 +18,10 @@ export const EASE_BEZIER: Readonly<Record<string, Bezier>> = {
   easeInCirc: [0.55, 0, 1, 0.45], easeOutCirc: [0, 0.55, 0.45, 1], easeInOutCirc: [0.85, 0, 0.15, 1],
   easeInBack: [0.36, 0, 0.66, -0.56], easeOutBack: [0.34, 1.56, 0.64, 1], easeInOutBack: [0.68, -0.6, 0.32, 1.6],
 };
+/** Danh sách easing có tên dùng chung (ô Đường cong của Animation Inspector và nhóm Dựng sẵn của Thư viện easing): mọi easing của Render Core + `hold`. */
+export const EASE_OPTIONS: readonly string[] = [...EASING_NAMES, 'hold'];
+/** EaseSpec của một mục trong EASE_OPTIONS: `linear` = chưa đặt (undefined), còn lại đúng tên. */
+export const easeOfName = (n: string): EaseSpec | undefined => (n === 'linear' ? undefined : n);
 /** Giới hạn tay nắm: x trong [0, 1] (bắt buộc để đường cong là hàm của thời gian), y trong [-1, 2] (cho phép vượt đà). */
 export const Y_RANGE: readonly [number, number] = [-1, 2];
 

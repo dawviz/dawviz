@@ -6,6 +6,7 @@ import { I18nProvider } from '../src/i18n/I18nProvider.tsx';
 import { createPlayback } from '../src/lib/playback.ts';
 import { EaseGraph } from '../src/components/EaseGraph.tsx';
 import { EaseSelect } from '../src/components/EaseSelect.tsx';
+import { EASE_OPTIONS } from '../src/lib/easeCurve.ts';
 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
@@ -151,5 +152,31 @@ describe('EaseSelect: ô chọn đường cong có hình thu nhỏ', () => {
     expect(within(btn).queryByTestId('ease-thumb')).toBeNull();
     fireEvent.click(btn);
     expect(screen.queryByRole('listbox')).toBeNull();
+  });
+});
+
+describe('Thư viện easing: nhóm Dựng sẵn cùng danh sách với ô Đường cong', () => {
+  it('có đủ mục như EASE_OPTIONS (cùng thứ tự); áp easeOutBounce ghi đúng tên, không thành bezier', async () => {
+    const t = await mount({ scale: anim() });
+    fireEvent.click(screen.getByTestId('graph-library'));
+    const lib = screen.getByTestId('ease-library');
+    const ids = within(lib).getAllByTestId(/^ease-lib-/).map((e) => e.getAttribute('data-testid')!.slice('ease-lib-'.length)).filter((n) => n !== 'save');
+    expect(ids).toEqual([...EASE_OPTIONS]);
+    expect(EASE_OPTIONS).toContain('easeOutBounce');
+    expect(EASE_OPTIONS.length).toBeGreaterThan(Object.keys((await import('../src/lib/easeCurve.ts')).EASE_BEZIER).length);
+    fireEvent.click(screen.getByTestId('ease-lib-easeOutBounce'));
+    const last = t.edits.at(-1) as { scale: { keys: { ease?: unknown }[] } };
+    expect(last.scale.keys[1].ease).toBe('easeOutBounce');
+  });
+  it('đường cong không phải bezier: Lưu và Chia sẻ tắt kèm chú thích; bezier thì Lưu bật', async () => {
+    await mount({ scale: anim('easeOutBounce') });
+    fireEvent.click(screen.getByTestId('graph-library'));
+    expect(screen.getByTestId('ease-lib-save')).toBeDisabled();
+    expect(screen.getByTestId('ease-lib-save')).toHaveAttribute('title');
+    expect(screen.getByTestId('preset-share-easing')).toBeDisabled();
+    cleanup();
+    await mount({ scale: anim({ cubicBezier: [0.2, 0.1, 0.3, 1] }) });
+    fireEvent.click(screen.getByTestId('graph-library'));
+    expect(screen.getByTestId('ease-lib-save')).not.toBeDisabled();
   });
 });

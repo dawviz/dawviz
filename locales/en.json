@@ -2270,6 +2270,7 @@
   "web.graph.save": "Save this curve",
   "web.graph.curveName": "Curve",
   "web.graph.saved": "Saved",
+  "web.graph.bezierOnly": "Only a curve made of a cubic-bezier can be saved or shared; this one (elastic, bounce, hold…) cannot",
   "web.graph.builtin": "Built-in",
   "web.graph.removeSaved": "Remove {name}",
   "web.graph.in": "In",

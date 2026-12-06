@@ -2270,6 +2270,7 @@
   "web.graph.save": "Lưu đường cong này",
   "web.graph.curveName": "Đường cong",
   "web.graph.saved": "Đã lưu",
+  "web.graph.bezierOnly": "Chỉ đường cong dạng cubic-bezier mới lưu hoặc chia sẻ được; kiểu này (elastic, bounce, giữ…) thì không",
   "web.graph.builtin": "Dựng sẵn",
   "web.graph.removeSaved": "Bỏ {name}",
   "web.graph.in": "Vào",
