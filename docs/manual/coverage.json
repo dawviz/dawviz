@@ -73,11 +73,11 @@
         "locales/en.json#web.comp.styleApplied",
         "locales/en.json#web.preset.paste"
       ],
-      "uiHash": "21725e9de9ff",
-      "viHash": "8c1c6fec739d",
-      "enHash": "11f21a3aed4a",
+      "uiHash": "7421bd605ab1",
+      "viHash": "1bf0cb542ab2",
+      "enHash": "6fd7355010dc",
       "coverHashes": {
-        "apps/web/src/components/Transport.tsx": "ab467e0eadc9",
+        "apps/web/src/components/Transport.tsx": "5f139cb3183c",
         "apps/web/src/components/VideoStyles.tsx": "6e14eabc9b38",
         "apps/web/src/components/AudioPanel.tsx": "11547f9d52e7",
         "apps/web/src/components/TrackPanel.tsx": "417598d0f8bf",
@@ -142,8 +142,8 @@
         "locales/en.json#web.psd."
       ],
       "uiHash": "7e92dd7bafb2",
-      "viHash": "9bc1c86f99bc",
-      "enHash": "c7b2a2553196",
+      "viHash": "dbbc2b502014",
+      "enHash": "869395397d8b",
       "coverHashes": {
         "apps/web/src/components/Editor.tsx": "427bb5330482",
         "apps/web/src/components/EditorOverlay.tsx": "eec8ac98bf1f",
