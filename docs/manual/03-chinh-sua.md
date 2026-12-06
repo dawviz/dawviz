@@ -251,6 +251,17 @@ Bên trái là cột lớp, bên phải là thước thời gian và các thanh.
 - **Kéo thước** để tua. Vạch phát bám vào mép thanh và phase; giữ Alt để tắt.
 - **Xem keyframe của một lớp:** nhấp đúp vào thanh, bấm nút ◆ ở dòng của lớp, chọn lớp rồi nhấn Enter, hoặc bấm **Keyframe** ở đầu bảng bên phải. Bấm Esc để quay về timeline lớp.
 
+**Keyframe của nhiều lớp ngay trên timeline lớp** (như After Effects, không cần mở từng lớp):
+
+- **Mở dòng thuộc tính:** bấm mũi tên cạnh tên lớp để hiện các thuộc tính đang animate của lớp đó ngay bên dưới. Mở được nhiều lớp cùng lúc. Phím U mở hoặc gập các lớp đang chọn (chưa chọn lớp nào thì mọi lớp có hoạt hình). Khi hàng lớp gập lại, các hình thoi nhỏ ở đáy thanh cho biết mọi thời điểm có keyframe.
+- **Chọn keyframe:** bấm một hình thoi; Shift hoặc Ctrl + bấm để chọn thêm, kể cả ở lớp khác. Kéo trên chỗ trống của làn để chọn bằng khung qua nhiều lớp. Bấm tên một dòng để chọn mọi keyframe của dòng đó.
+- **Dời:** kéo một hình thoi đang chọn, mọi keyframe đang chọn ở mọi lớp dời cùng nhau. Keyframe bám vào vạch phát, phách, phase, mép thanh và keyframe khác; giữ Alt để tắt. Alt+← / Alt+→ dời 1/30 giây (thêm Shift: 1 giây). Keyframe đặt theo nhịp (ô nhịp, phách) vẫn giữ mốc nhịp sau khi dời.
+- **Xoá, sao chép, dán:** Delete xoá keyframe đang chọn. Ctrl+C sao chép, Ctrl+V dán tại vạch phát: bản sao từ nhiều lớp dán về đúng các lớp đó; bản sao từ một lớp dán vào các lớp đang chọn.
+- **Theo nhạc và biểu thức:** dòng gắn nhạc hiện thanh liền ghi nguồn (ví dụ "♪ beat.phase"), dòng biểu thức ghi "ƒx". Nhấp đúp thanh đó để sửa ở mục **Keyframe** bên phải.
+- **♪ Gắn nhạc nhanh:** nút ♪ ở cuối mỗi dòng (và ở mỗi dòng của tầng keyframe) gắn nhanh một kiểu chạy theo nhạc cho thuộc tính đó.
+- **Mở chi tiết:** nhấp đúp một hình thoi để mở tầng keyframe của lớp đó với đúng keyframe ấy đang chọn.
+- Mỗi lần kéo, xoá hay dán là một bước hoàn tác. Lớp đã khoá không sửa được keyframe.
+
 Hàng **Tất cả lớp** ở cuối cột lớp ẩn/hiện hoặc khoá/mở khoá mọi lớp cùng lúc.
 
 ### Tầng 2: keyframe

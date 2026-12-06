@@ -62,7 +62,12 @@ test('moveKeys: dời nhiều keyframe, sắp lại, trả đúng chỉ số m�
   assert.deepEqual(two.idx, [1, 2]);
   assert.equal((moveKeys(a, [3], 50, 10, TEMPO).anim.keys[3].at as { sec: number }).sec, 10);
   const music = moveKeys({ keys: [{ at: { beat: 2 }, value: 1 }] }, [0], 0.25, 10, TEMPO);
-  assert.deepEqual(music.anim.keys[0].at, { sec: 1.25 }, 'mốc theo nhạc bị dời thành mốc giây');
+  assert.deepEqual(music.anim.keys[0].at, { beat: 2.5 }, 'mốc theo nhạc giữ loại mốc khi dời (120 bpm: 0,25 s = 0,5 phách)');
+  const mix: KeyAnimation = { keys: [{ at: { sec: 0 }, value: 0 }, { at: { beat: 2 }, value: 1 }, { at: { tick: 960 }, value: 2 }, { at: { bar: 2, beat: 1 }, value: 3 }] };
+  const mv = moveKeys(mix, [1, 2, 3], 0.5, 10, TEMPO); // dời cả ba mốc nhạc thêm 0,5 s = 1 phách
+  assert.deepEqual(mv.anim.keys.map((k) => k.at), [{ sec: 0 }, { tick: 1920 }, { beat: 3 }, { bar: 2, beat: 2 }]);
+  assert.deepEqual(mv.idx, [1, 2, 3]);
+  assert.deepEqual(moveKeys(mix, [0], 0.4, 10, TEMPO).anim.keys[0].at, { sec: 0.4 }, 'mốc giây giữ giây');
   assert.equal(clampShift([1, 3], -5, 10), -1);
   assert.equal(clampShift([1, 3], 20, 10), 7);
   assert.equal(clampShift([1, 3], 0.5, 10), 0.5);
