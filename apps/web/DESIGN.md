@@ -365,6 +365,10 @@ Nâng cao: mục **Bài** gập phần thân thành một `details` + `.disclosu
 
 Chỉ hiện với lớp chữ cũ (`canOfferToTextBox`): một `.btn` (`btn-ghost` có viền `line`) rộng hết cột, dưới hàng bốn nút sắp xếp. Chuyển được: chú thích khi rê kể phần không giữ được. Không chuyển được: nút tắt và một dòng lý do `text-xs text-muted` ngay dưới (nối bằng `aria-describedby`), vì nút tắt không hiện chú thích khi rê ở mọi trình duyệt. Kiểu theo dòng của Ô chữ không có component riêng: các dòng là mục **Dòng n** trong ô chọn chỗ chữ của mục Chữ (`TextPanel`).
 
+### Nhân bản và vệt (`CloneSection`, T-164, 0.17.0)
+
+Mục inspector riêng của lớp, **chỉ ở Nâng cao**, đứng sau mục Hiệu ứng. Hai ô tick ("Nhân bản lớp", "Vệt") bật/tắt từng phần; bật thì các dòng thông số hiện ngay dưới ô tick. Mọi dòng số dùng lưới `nhãn | ↺ | ô` như mục Hiệu ứng, ô số nào animate được có nút ♪ (`QuickMusicButton`) cuối cột nhãn; số bản, số cột/hàng, số vệt và số ngẫu nhiên là số nguyên, không có ♪. Kiểu xếp (Lưới/Vòng/Hàng) là `OptionField` dạng nhóm nút; Thứ tự trễ là `OptionField` thả xuống. Lớp đang làm mặt nạ hoặc hạt xuất phát từ nốt: một dòng `text-xs text-muted` báo tình huống và mọi ô tắt. Vượt trần 256 lần vẽ thêm: một dòng báo cùng kiểu, không chặn.
+
 ### Nhóm thiết lập (`FieldSection` trong `WidgetSettings.tsx`, D-71)
 
 Tiêu đề con trong mục Thiết lập: kẻ `line` 1 px phía trên, chữ 12 px `font-medium` `fg`, mũi tên gấp như `InspectorSection` (nhớ theo `<loại widget>.<nhóm>` bằng `sectionState`). Điều khiển của cả nhóm đứng bên phải tiêu đề: ô tick (bool) hoặc `Select` gọn rộng theo lựa chọn dài nhất (không cắt chữ; tên nhóm xuống dòng nếu chật; danh sách có giá trị Tắt), kèm ↺. Nhóm tắt hoặc không còn ô hiện: chỉ còn dòng tiêu đề, không mũi tên. Khai báo ở `WIDGET_SECTIONS` (`lib/widgetFields.ts`); Timeline keyframe dùng cùng nhóm.

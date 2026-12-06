@@ -771,6 +771,8 @@ export function App() {
     animEdit: (edits, key) => erun((d) => Cmds.editWidgetAnimation(d, edits, key)),
     motion: (id, v, key) => erun((d) => Cmds.setWidgetMotion(d, id, v, key)),
     effects: (id, v, key) => erun((d) => Cmds.setWidgetEffects(d, id, v, key)),
+    clone: (id, v, key) => erun((d) => Cmds.setWidgetClone(d, id, v, key)),
+    echo: (id, v, key) => erun((d) => Cmds.setWidgetEcho(d, id, v, key)),
     visibility: (id, v, key) => erun((d) => Cmds.setWidgetVisibility(d, id, v, key)),
     phases: (list, key) => run((d) => Cmds.setPhases(d, list, key)),
     trackRanges: (id, ranges) => erun((d) => Cmds.setWidgetTrackRanges(d, id, ranges)),

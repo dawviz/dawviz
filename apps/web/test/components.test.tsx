@@ -21,6 +21,7 @@ import { DeviceLatency } from '../src/components/DeviceLatency.tsx';
 import { BackgroundSection } from '../src/components/BackgroundSection.tsx';
 import { CameraSection } from '../src/components/CameraSection.tsx';
 import { EffectsSection } from '../src/components/EffectsSection.tsx';
+import { CloneSection } from '../src/components/CloneSection.tsx';
 import { DrawToolbar, DEFAULT_DRAW_OPTS, type DrawTool } from '../src/components/DrawLayer.tsx';
 import { summarize, addProfile, DEFAULT_DEVICE_PREFS, serializeProfile, type DevicePrefs } from '../src/lib/latencyCalibration.ts';
 import type { Calibration, CalStatus } from '../src/lib/calibrationRunner.ts';
@@ -1371,6 +1372,42 @@ describe('Hiệu ứng lớp (T-34a)', () => {
     fireEvent.click(screen.getAllByTestId('effects-reflect').at(-1)!); expect(c2.at(-1)![0]).toBeNull();
   });
   it('trình duyệt không vẽ được bộ lọc: hiện lời báo', () => { mount(undefined, false); expect(screen.getByTestId('effects-unsupported').textContent).toMatch(/(cannot draw blur|không vẽ được làm mờ)/); });
+});
+
+describe('Nhân bản và vệt (D-81 phần B, T-164)', () => {
+  const W0 = { id: 's', type: 'SHAPE', zIndex: 1, visible: true, layout: { x: 0, y: 0, width: 100, height: 100, rotation: 0, anchor: { x: 0.5, y: 0.5 } }, trackMappingMode: 'ALL', assignedTrackIndices: [], properties: { kind: 'RECT' } };
+  const mount = (extra: object = {}, isMatte = false) => {
+    const calls: { clone: [unknown, string | undefined][]; echo: [unknown, string | undefined][]; anim: [string, unknown][] } = { clone: [], echo: [], anim: [] };
+    wrap(<CloneSection n={6} widget={{ ...W0, ...extra } as never} isMatte={isMatte} onClone={(v, k) => calls.clone.push([v, k])} onEcho={(v, k) => calls.echo.push([v, k])} onAnimate={(p, a) => calls.anim.push([p, a])} />);
+    return calls;
+  };
+  const clone = { mode: 'GRID', count: 6, cols: 3, rows: 2, gapX: 20, gapY: 20, radius: 200, startAngle: 0, orient: true, offsetX: 80, offsetY: 0, rotate: 0, scale: 100, stagger: { sec: 0, order: 'INDEX', seed: 1 }, opacityEnd: 1, scaleEnd: 1, includeOriginal: true };
+  it('chưa nhân bản: chỉ hai ô tick; bật Nhân bản gửi mặc định, bật Vệt gửi mặc định', () => {
+    const c = mount();
+    expect(screen.queryByTestId('clone-gapX')).toBeNull();
+    fireEvent.click(screen.getByTestId('clone-on')); expect(c.clone.at(-1)![0]).toMatchObject({ mode: 'GRID', cols: 3, rows: 2, stagger: { order: 'INDEX' } });
+    fireEvent.click(screen.getByTestId('echo-on')); expect(c.echo.at(-1)![0]).toEqual({ count: 4, interval: 0.08, decay: 0.6, front: false });
+  });
+  it('Lưới: ô Số cột, Khe ngang (có ô nhập và ♪); đổi kiểu sang Vòng hiện Bán kính và Xoay bản theo vòng; gõ giá trị gửi đủ bộ với khoá ô', () => {
+    const c = mount({ clone });
+    typeIn(screen.getByTestId('clone-gapX') as HTMLElement, '40'); expect(c.clone.at(-1)).toEqual([{ ...clone, gapX: 40 }, 'gapX']);
+    expect(screen.getByTestId('qm-clone.gapX')).toBeTruthy();
+    expect(screen.queryByTestId('qm-clone.cols')).toBeNull(); // số bản không animate
+    const radial = mount({ clone: { ...clone, mode: 'RADIAL' } });
+    expect(screen.getByTestId('clone-radius')).toBeTruthy(); expect(screen.getByTestId('clone-orient')).toBeTruthy();
+    typeIn(screen.getAllByTestId('clone-opacityEnd').at(-1) as HTMLElement, '25'); expect(radial.clone.at(-1)![0]).toMatchObject({ opacityEnd: 0.25 });
+  });
+  it('thứ tự trễ Ngẫu nhiên hiện ô Số ngẫu nhiên; vệt: gõ Độ mờ dần theo %, tắt vệt gửi null', () => {
+    mount({ clone: { ...clone, stagger: { sec: 0.2, order: 'RANDOM', seed: 5 } } });
+    expect(screen.getByTestId('clone-stagger-seed')).toBeTruthy();
+    const c = mount({ echo: { count: 4, interval: 0.08, decay: 0.6, front: false } });
+    typeIn(screen.getAllByTestId('echo-decay').at(-1) as HTMLElement, '30'); expect(c.echo.at(-1)).toEqual([{ count: 4, interval: 0.08, decay: 0.3, front: false }, 'decay']);
+    fireEvent.click(screen.getAllByTestId('echo-on').at(-1)!); expect(c.echo.at(-1)![0]).toBeNull();
+  });
+  it('lớp làm mặt nạ hoặc hạt theo nốt: lời báo và ô tắt', () => {
+    mount({}, true); expect(screen.getByTestId('clone-is-matte')).toBeTruthy(); expect((screen.getByTestId('clone-on') as HTMLInputElement).disabled).toBe(true);
+    mount({ type: 'PARTICLES', properties: { originX: 'NOTE' } }); expect(screen.getByTestId('clone-particles').textContent).toMatch(/(cannot be cloned|không nhân bản được)/);
+  });
 });
 
 describe('Cỡ khung kiểu After Effects', () => {

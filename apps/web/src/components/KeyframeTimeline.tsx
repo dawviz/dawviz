@@ -61,7 +61,7 @@ const modeOf = (anims: (Animation | undefined)[]): Mode => (anims.some((a) => a 
 export function KeyframeTimeline({ widget, tempoMap, duration, playback, locked, sel, onSel, onAnimate, onAnimateMany, gesture, tree, onTree, onTreeReset }: KeyframeTimelineProps) {
   const { i18n } = useI18n();
   const animate = widget.animate ?? {};
-  const rows = useMemo(() => timelineRows(widget.type, animate), [widget.type, animate]);
+  const rows = useMemo(() => timelineRows(widget.type, animate, { clone: widget.clone, echo: widget.echo }), [widget.type, animate, widget.clone, widget.echo]);
   const label = (r: RowDef) => (i18n.has(r.labelKey) ? i18n.t(r.labelKey) : r.id);
   const used = Object.keys(animate).length;
   const [onlyAnimated, setOnlyAnimated] = useState(false);

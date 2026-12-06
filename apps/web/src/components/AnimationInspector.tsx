@@ -61,7 +61,7 @@ export interface AnimationInspectorProps {
 /** Có gì để hiện không (để cột Thiết lập biết có đánh số thêm một mục hay không). */
 export function hasInspectorTarget(widget: WidgetSpec, sel: KeySel): boolean {
   if (sel.keys.some((r) => { const p = parseKeyRef(r); const a = p && widget.animate?.[p.path]; return !!a && isKeyAnim(a) && a.keys.length > p!.i; })) return true;
-  return !!sel.row && timelineRows(widget.type, widget.animate).some((r) => r.id === sel.row);
+  return !!sel.row && timelineRows(widget.type, widget.animate, widget).some((r) => r.id === sel.row);
 }
 
 export function AnimationInspector({ n, widget, sel, tempoMap, locked, getTime, onAnimate, onAnimateMany, onSel, gesture, lanes = [], exprEnv }: AnimationInspectorProps) {
@@ -72,7 +72,7 @@ export function AnimationInspector({ n, widget, sel, tempoMap, locked, getTime, 
   const anim = (p: string): KeyAnimation | null => { const a = widget.animate?.[p]; return a && isKeyAnim(a) ? a : null; };
   /** Gom mọi thay đổi của một thao tác thành MỘT lệnh (một bước hoàn tác, lib/commands.ts editWidgetAnimation). */
   const many = (fn: (put: (p: string, v: Animation | null) => void) => void, key?: string) => { const ch: Record<string, Animation | null> = {}; fn((p, v) => { ch[p] = v; }); if (Object.keys(ch).length) onAnimateMany(ch, key); };
-  const rows = timelineRows(widget.type, widget.animate);
+  const rows = timelineRows(widget.type, widget.animate, widget);
   const rowName = (path: string) => { const r = rowOfPath(rows, path); return r && i18n.has(r.labelKey) ? i18n.t(r.labelKey) : label(byPath.get(path)!); };
   const deselect = <button type="button" className="btn-ghost shrink-0" onClick={() => onSel(NO_SEL)} title={`${i18n.t('web.keyinsp.deselect')} (Esc)`} data-testid="keyinsp-deselect">{i18n.t('web.keyinsp.deselect')}</button>;
 

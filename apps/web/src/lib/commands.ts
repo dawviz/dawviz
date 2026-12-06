@@ -1,7 +1,7 @@
 // Tài liệu có hoàn tác và các lệnh (T-07, Technical Design §6.4). Hàm dựng lệnh nhận `doc` hiện tại để lấy giá trị "trước";
 // trả null khi không có gì đổi (không ghi mục lịch sử rỗng). `redo`/`undo` là hàm thuần trên Doc bất biến.
 import type { Animation, TrackRange, BrightnessConfig, CompSpec, NoteNaming, WidgetMotion, NoteStyle, KeyboardStyle, PianoRollProps, Phase, SceneDocument, TextRef, TextStyleSet, WidgetLayout, WidgetSpec, WidgetVisibility } from '@dawviz/render-core';
-import { ASPECTS, BLEND_MODES, isNeutralEffects, type CameraSpec, type WidgetEffects, DEFAULT_BACKGROUND, MATTE_MODES, hasMotion, matteCandidates, widgetDefaults, notationInkFor, type BackgroundImageSpec, type BlendMode, type WidgetMatte } from '@dawviz/render-core';
+import { ASPECTS, BLEND_MODES, isNeutralEffects, type CameraSpec, type WidgetEffects, DEFAULT_BACKGROUND, MATTE_MODES, hasMotion, matteCandidates, widgetDefaults, notationInkFor, type BackgroundImageSpec, type BlendMode, type WidgetMatte, type WidgetClone, type WidgetEcho } from '@dawviz/render-core';
 import type { Command } from './store.ts';
 import { clampOffsetMs } from './audioMap.ts';
 import { sceneForStyle, videoStyleBase, videoStyleKeyboard, withTrackOverrides } from './videoScenes.ts';
@@ -273,7 +273,7 @@ export const widgetResetProps = (scene: SceneDocument, w: WidgetSpec): Record<st
   return props;
 };
 /** Khoá hoạt hình thuộc về bố cục/độ đục/hiệu ứng lớp: "Đặt lại cả widget" giữ lại; mọi khoá khác là hoạt hình của thuộc tính riêng của loại widget. */
-const keepsOnReset = (k: string) => k.startsWith('layout.') || k.startsWith('effects.') || k.startsWith('matte.') || k === 'opacity' || k === 'scale';
+const keepsOnReset = (k: string) => k.startsWith('layout.') || k.startsWith('effects.') || k.startsWith('matte.') || k.startsWith('clone.') || k.startsWith('echo.') || k === 'opacity' || k === 'scale';
 /** Widget đã ở mặc định của loại (thuộc tính bằng mặc định và không còn hoạt hình thuộc tính): nút "Đặt lại cả widget" tắt. */
 export const widgetAtDefaults = (scene: SceneDocument, w: WidgetSpec): boolean =>
   same(w.properties, widgetResetProps(scene, w)) && !Object.keys(w.animate ?? {}).some((k) => !keepsOnReset(k));
@@ -521,6 +521,20 @@ export const setWidgetEffects = (d: Doc, widgetId: string, next: WidgetEffects |
   const get = (x: Doc): WidgetEffects | null => x.scene.widgets.find((q) => q.id === widgetId)!.effects ?? null;
   const set = (x: Doc, v: WidgetEffects | null) => withWidget(x, widgetId, (q) => { const { effects: _e, ...rest } = q; return v ? { ...rest, effects: v } : rest; });
   return slice(d, 'setWidgetEffects', 'web.cmd.effects', get, set, next && !isNeutralEffects(next) ? next : null, key ? `effects:${widgetId}:${key}` : undefined, { widget: widgetId });
+};
+/** Đặt nhân bản cả lớp (0.17.0, D-81 phần B); `null` = bỏ. `key` gộp các lần chỉnh liên tiếp một ô thành một bước hoàn tác. */
+export const setWidgetClone = (d: Doc, widgetId: string, next: WidgetClone | null, key?: string): Cmd | null => {
+  if (!d.scene.widgets.some((x) => x.id === widgetId)) return null;
+  const get = (x: Doc): WidgetClone | null => x.scene.widgets.find((q) => q.id === widgetId)!.clone ?? null;
+  const set = (x: Doc, v: WidgetClone | null) => withWidget(x, widgetId, (q) => { const { clone: _c, ...rest } = q; return v ? { ...rest, clone: v } : rest; });
+  return slice(d, 'setWidgetClone', 'web.cmd.clone', get, set, next, key ? `clone:${widgetId}:${key}` : undefined, { widget: widgetId });
+};
+/** Đặt vệt (Echo/Ghost trail, 0.17.0) của lớp; `null` = bỏ. */
+export const setWidgetEcho = (d: Doc, widgetId: string, next: WidgetEcho | null, key?: string): Cmd | null => {
+  if (!d.scene.widgets.some((x) => x.id === widgetId)) return null;
+  const get = (x: Doc): WidgetEcho | null => x.scene.widgets.find((q) => q.id === widgetId)!.echo ?? null;
+  const set = (x: Doc, v: WidgetEcho | null) => withWidget(x, widgetId, (q) => { const { echo: _e, ...rest } = q; return v ? { ...rest, echo: v } : rest; });
+  return slice(d, 'setWidgetEcho', 'web.cmd.echo', get, set, next, key ? `echo:${widgetId}:${key}` : undefined, { widget: widgetId });
 };
 /** Đặt danh sách phase của bài (đã sắp theo `start`, tên không rỗng). Rỗng = bỏ hết. */
 export const setPhases = (d: Doc, phases: Phase[], key?: string): Cmd | null =>

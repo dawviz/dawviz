@@ -27,7 +27,7 @@ const TRANSFORM: { id: string; labelKey: string; paths: string[]; legacy?: boole
   { id: 'layout.height', labelKey: 'web.timeline.row.height', paths: ['layout.height'], legacy: true },
 ];
 /** Nhóm thuộc tính widget theo thứ tự hiện trong Timeline (kiểu nhóm thả xuống của After Effects). */
-export const PROP_GROUPS = ['playhead', 'keyboard', 'grid', 'notes', 'glow', 'colour', 'frame', 'timing', 'animator', 'text', 'general'] as const;
+export const PROP_GROUPS = ['playhead', 'keyboard', 'grid', 'notes', 'glow', 'colour', 'frame', 'timing', 'animator', 'text', 'general', 'clone'] as const;
 export type PropGroup = typeof PROP_GROUPS[number];
 /** Nhóm của một đường dẫn thuộc tính: theo tiền tố (keyboard.*, grid.*, animator.*…) rồi theo từ khoá ở tên cuối (glow, color, alpha, sec/ms…). */
 export function propGroup(path: string): PropGroup {
@@ -35,6 +35,7 @@ export function propGroup(path: string): PropGroup {
   if (head === 'keyboard') return 'keyboard';
   if (head === 'grid') return 'grid';
   if (head === 'animator') return 'animator';
+  if (head === 'clone' || head === 'echo') return 'clone'; // nhân bản và vệt (0.17.0)
   if (/^playhead/i.test(last)) return 'playhead';
   if (/glow|aura/i.test(last)) return 'glow';
   if (head === 'noteStyle') return /opacity|colo/i.test(last) ? 'colour' : 'notes';
@@ -46,9 +47,10 @@ export function propGroup(path: string): PropGroup {
 }
 const IN_TRANSFORM = new Set(TRANSFORM.flatMap((r) => r.paths));
 
-/** Dòng của một loại widget theo thứ tự hiện; `animate` để quyết định có hiện dòng Rộng/Cao (chỉ khi đã animate). */
-export function timelineRows(type: WidgetType, animate: Readonly<Record<string, Animation>> = {}): RowDef[] {
-  const fields = animFields(type), by = new Map(fields.map((f) => [f.path, f]));
+/** Dòng của một loại widget theo thứ tự hiện; `animate` để quyết định có hiện dòng Rộng/Cao (chỉ khi đã animate). `has`: lớp có nhân bản/vệt
+ *  (0.17.0) thì mới có dòng `clone.*`/`echo.*` (hoặc khi đường dẫn đó đã animate), để Timeline của lớp thường không dài thêm. */
+export function timelineRows(type: WidgetType, animate: Readonly<Record<string, Animation>> = {}, has: { clone?: unknown; echo?: unknown } = {}): RowDef[] {
+  const fields = animFields(type).filter((f) => animate[f.path] || !(f.path.startsWith('clone.') ? !has.clone : f.path.startsWith('echo.') ? !has.echo : false)), by = new Map(fields.map((f) => [f.path, f]));
   const out: RowDef[] = [];
   for (const r of TRANSFORM) {
     if (!r.paths.every((p) => by.has(p))) continue;

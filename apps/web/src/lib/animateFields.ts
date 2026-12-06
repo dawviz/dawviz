@@ -1,7 +1,7 @@
 // Logic thuần của mục "Hoạt hình" (T-22): danh sách thuộc tính animate được của một widget (nhãn, giới hạn, giá trị tĩnh hiện tại),
 // tạo hoạt hình mới và sửa từng keyframe. Không DOM; test ở animateFields.test.ts.
 import type { I18n } from '@dawviz/i18n';
-import { BIND_SOURCES, bindLaneId, laneBindSource, animatablePaths, isBinding, isKeyAnim, type AnimKind, type Animation, type Binding, type BindSource, type Key, type KeyAnimation, type KeyValue, type WidgetSpec, type WidgetType } from '@dawviz/render-core';
+import { BIND_SOURCES, CLONE_ANIM_PATHS, cloneBaseValue, bindLaneId, laneBindSource, animatablePaths, isBinding, isKeyAnim, type AnimKind, type Animation, type Binding, type BindSource, type Key, type KeyAnimation, type KeyValue, type WidgetSpec, type WidgetType } from '@dawviz/render-core';
 import { WIDGET_FIELDS } from './widgetFields.ts';
 
 /** `bool`/`choice` animate theo bậc (giữ rồi đổi tại keyframe). */
@@ -49,6 +49,7 @@ export function animFields(type: WidgetType): AnimField[] {
   const shown = (path: string, kind: PathKind) => type === 'PIANO_ROLL' || (kind !== 'bool' && kind !== 'choice') || fields.some((x) => x.path.join('.') === path);
   return [...animatablePaths(type)].filter(([path, kind]) => shown(path, kind)).map(([path, kind]) => {
     if (LAYOUT[path]) return { path, kind, ...LAYOUT[path] };
+    if (path in CLONE_ANIM_PATHS) { const [min, max] = CLONE_ANIM_PATHS[path]; return { path, kind, labelKey: `web.${path.startsWith('echo.') ? path : `clone.${path.slice(6)}`}`, min, max, step: max <= 4 ? 0.05 : 1 }; } // nhân bản/vệt (0.17.0)
     if (type === 'PIANO_ROLL') return { path, kind, labelKey: `web.anim.pr.${path}`, ...(PIANO_NUM[path] ?? { min: 0, max: 1, step: 1 }), ...(PIANO_CHOICES[path] ? { options: PIANO_CHOICES[path], optionPrefix: 'web.style.mode.' } : {}) };
     const f = fields.find((x) => x.path.join('.') === path);
     return { path, kind, labelKey: f ? `web.ws.${f.label}` : '', min: f?.num?.min ?? -100000, max: f?.num?.max ?? 100000, step: f?.num?.step ?? 1, range: f?.num?.range,
@@ -57,8 +58,9 @@ export function animFields(type: WidgetType): AnimField[] {
 }
 const getIn = (o: unknown, path: readonly string[]): unknown => { let v = o; for (const k of path) { if (typeof v !== 'object' || v === null) return undefined; v = (v as Record<string, unknown>)[k]; } return v; };
 /** Giá trị tĩnh hiện tại của thuộc tính (điểm xuất phát của hoạt hình mới). */
-export function staticValue(w: Pick<WidgetSpec, 'layout' | 'properties'>, path: string): KeyValue {
+export function staticValue(w: Pick<WidgetSpec, 'layout' | 'properties'> & Partial<Pick<WidgetSpec, 'clone' | 'echo'>>, path: string): KeyValue {
   if (path === 'opacity') return 1;
+  if (path in CLONE_ANIM_PATHS) return cloneBaseValue(w, path); // nhân bản/vệt (0.17.0): giá trị tĩnh của lớp (chưa có thì mặc định)
   if (path === 'scale') return 100; // % (100 = nguyên cỡ)
   const v = path.startsWith('layout.') ? getIn(w.layout, [path.slice(7)]) : getIn(w.properties, path.split('.'));
   if (v === '' && (path === 'auraColor' || path === 'ringColor')) return String(getIn(w.properties, ['activeColor']) ?? '#ffb347'); // '' = theo màu từng nét: keyframe cần một màu cụ thể để đi từ đó
