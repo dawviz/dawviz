@@ -161,8 +161,8 @@ A keyframe's shape tells how the value moves on to the next one: a diamond is ev
 When you select keyframes, the **Keyframe** section appears first in the right column:
 
 - **Time** and **Value** (when one keyframe is selected).
-- **Curve into this keyframe**: a graph with time across and value up. Drag the two round handles to shape how the value arrives at this keyframe (slow then fast, overshoot and settle…). The four fields **x1, y1, x2, y2** below take exact numbers. The first keyframe has nothing before it, so its curve can't be shaped.
-- **Curve**: pick a ready-made curve (even, overshoot, bounce, spring…).
+- **Curve into this keyframe**: a graph with time across and value up. Drag the two round handles to shape how the value arrives at this keyframe (slow then fast, overshoot and settle…). An even curve has two handles too, on the diagonal at 1/3 and 2/3, the same as in the Timeline's Graph view. A named curve that is not a bezier (bounce, elastic, steps…) shows dashed handles: they sit on the closest bezier, and dragging one turns the curve into a custom bezier. A "hold" curve has no handles. The four fields **x1, y1, x2, y2** below take exact numbers. The first keyframe has nothing before it, so its curve can't be shaped.
+- **Curve**: pick a ready-made curve (even, overshoot, bounce, spring…). Each entry shows a small thumbnail of the curve next to its name, as in the **Easing library**.
 - **Between keyframes**: smooth to the next, hold then jump, or soft curve.
 - **After the last keyframe**: stay, repeat, back and forth, or repeat and keep adding.
 
@@ -174,7 +174,7 @@ Select several keyframes and change a field to change all of them; a field where
 
 The **List / Graph** switch at the right of the Timeline title bar changes the view. **Graph** draws the curve of the selected row (Position has two lines: x solid, y dashed):
 
-- **Value**: the vertical axis is the value over time. Drag a square to move a keyframe in time and change its value at once; hold Shift while dragging to move in one direction only. Keyframes snap to the playhead, beats, other keyframes, each frame and round numbers; hold Alt to place freely. Select a keyframe to show the round handles of the segments on both sides; drag a handle to shape that segment.
+- **Value**: the vertical axis is the value over time. Drag a square to move a keyframe in time and change its value at once; hold Shift while dragging to move in one direction only. Keyframes snap to the playhead, beats, other keyframes, each frame and round numbers; hold Alt to place freely. Select a keyframe to show the round handles of the segments on both sides; drag a handle to shape that segment. An even segment has two handles too (at 1/3 and 2/3 of the segment, on the straight line). A segment with a named curve that is not a bezier (bounce, elastic…) shows hollow dashed handles with a tooltip: they sit on the closest bezier, and dragging one turns the segment into a custom bezier. A "hold" segment has no handles.
 - **Speed**: the vertical axis is how fast the value changes (per second). Drag a handle sideways to change the influence, up or down to change the velocity.
 - **Acceleration**: how fast the speed itself changes. For looking only; switch back to **Value** or **Speed** to edit.
 - **Properties**: tick more rows to draw them on the same graph. Each line has its own stroke (solid, dashed, dotted…) and its name at the right edge. You can select and drag keyframes on any line.
