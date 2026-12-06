@@ -4,8 +4,8 @@ doc_title: "Danh mục hiệu ứng chuyển động và đường cong nội su
 section: "20. Hoà trộn và tổng hợp lớp"
 path: "20. Hoà trộn và tổng hợp lớp"
 chunk: 20-hoa-tron-va-tong-hop-lop.md
-source_lines: 317-326
-source_sha1: 2e1c7ae1d4
+source_lines: 319-328
+source_sha1: 2ac0546f50
 ids: []
 ---
 ## 20. Hoà trộn và tổng hợp lớp

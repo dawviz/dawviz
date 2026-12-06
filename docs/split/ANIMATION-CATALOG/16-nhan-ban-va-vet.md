@@ -4,8 +4,8 @@ doc_title: "Danh mục hiệu ứng chuyển động và đường cong nội su
 section: "16. Nhân bản và vệt"
 path: "16. Nhân bản và vệt"
 chunk: 16-nhan-ban-va-vet.md
-source_lines: 252-260
-source_sha1: 2e1c7ae1d4
+source_lines: 254-262
+source_sha1: 2ac0546f50
 ids: []
 ---
 ## 16. Nhân bản và vệt

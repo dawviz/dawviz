@@ -4,8 +4,8 @@ doc_title: "Danh mục hiệu ứng chuyển động và đường cong nội su
 section: "4. Nội suy không gian và kiểu giá trị"
 path: "4. Nội suy không gian và kiểu giá trị"
 chunk: 4-noi-suy-khong-gian-va-kieu-gia-tri.md
-source_lines: 79-91
-source_sha1: 2e1c7ae1d4
+source_lines: 81-93
+source_sha1: 2ac0546f50
 ids: [AD-11]
 ---
 ## 4. Nội suy không gian và kiểu giá trị

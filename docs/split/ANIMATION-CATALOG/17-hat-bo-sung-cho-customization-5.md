@@ -4,8 +4,8 @@ doc_title: "Danh mục hiệu ứng chuyển động và đường cong nội su
 section: "17. Hạt (bổ sung cho CUSTOMIZATION §5)"
 path: "17. Hạt (bổ sung cho CUSTOMIZATION §5)"
 chunk: 17-hat-bo-sung-cho-customization-5.md
-source_lines: 261-286
-source_sha1: 2e1c7ae1d4
+source_lines: 263-288
+source_sha1: 2ac0546f50
 ids: [REQ-STORAGE-05]
 ---
 ## 17. Hạt (bổ sung cho CUSTOMIZATION §5)

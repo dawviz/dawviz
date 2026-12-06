@@ -4,8 +4,8 @@ doc_title: "Danh mục hiệu ứng chuyển động và đường cong nội su
 section: "9. Chuyển động \"có vật lý\" (cảm giác tự nhiên)"
 path: "9. Chuyển động \"có vật lý\" (cảm giác tự nhiên)"
 chunk: 9-chuyen-dong-co-vat-ly-cam-giac-tu-nhien.md
-source_lines: 153-164
-source_sha1: 2e1c7ae1d4
+source_lines: 155-166
+source_sha1: 2ac0546f50
 ids: []
 ---
 ## 9. Chuyển động "có vật lý" (cảm giác tự nhiên)

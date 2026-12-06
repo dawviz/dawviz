@@ -4,8 +4,8 @@ doc_title: "Danh mục hiệu ứng chuyển động và đường cong nội su
 section: "13. Chữ (text)"
 path: "13. Chữ (text)"
 chunk: 13-chu-text.md
-source_lines: 211-223
-source_sha1: 2e1c7ae1d4
+source_lines: 213-225
+source_sha1: 2ac0546f50
 ids: [D-66]
 ---
 ## 13. Chữ (text)

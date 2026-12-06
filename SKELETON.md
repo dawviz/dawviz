@@ -209,8 +209,12 @@ dawviz/
 │     │  │  ├─ frameWatchdog.ts
 │     │  │  ├─ graphEditor.test.ts
 │     │  │  ├─ graphEditor.ts
+│     │  │  ├─ graphOps.test.ts
+│     │  │  ├─ graphOps.ts
 │     │  │  ├─ historyLabels.test.ts
 │     │  │  ├─ historyLabels.ts
+│     │  │  ├─ keyTime.test.ts
+│     │  │  ├─ keyTime.ts
 │     │  │  ├─ latencyCalibration.test.ts
 │     │  │  ├─ latencyCalibration.ts
 │     │  │  ├─ layerKeys.test.ts
@@ -2702,7 +2706,7 @@ Graph Editor cơ bản (T-33, ANIMATION-CATALOG §3, DESIGN.md "Graph Editor"): 
 
 ```text
 interface GraphEditorProps
-function GraphEditor({ widget, tempoMap, duration, playback, locked, sel, onSel, onAnimateMany, gesture }: GraphEditorProps)
+function GraphEditor({ widget, tempoMap, duration, playback, locked, sel, onSel, onAnimateMany, gesture, sample }: GraphEditorProps)
 ```
 
 #### `apps/web/src/components/HistoryMenu.tsx`
@@ -4015,6 +4019,31 @@ function applyEase(a: KeyAnimation, tempoMap: readonly TempoPoint[], idx: readon
 function easeOfKeys(a: KeyAnimation, tempoMap: readonly TempoPoint[], idx: readonly number[]): EaseSpec | 'linear' | 'mixed' | undefined   // Easing chung của các đoạn kết thúc ở `idx` (để sao chép): một giá trị nếu giống nhau, 'mixed' nếu khác, undef…
 ```
 
+#### `apps/web/src/lib/graphOps.ts`
+
+Thao tác của Graph Editor đầy đủ (T-33 bản 1.1, ANIMATION-CATALOG §3, DESIGN.md "Graph Editor"): chuẩn hoá khung nhìn, nhãn đường cong ở mép
+
+```text
+function normRange(samples: readonly [number, number][], extra: readonly number[] = []): [number, number]   // Tầm riêng của một đường cong để co về 0–1: min/max của mẫu và điểm thêm (giá trị keyframe, tay cầm). Đường ph…
+const toNorm = (v: number, r: readonly [number, number]) =>
+const fromNorm = (n: number, r: readonly [number, number]) =>
+function spreadLabels(ys: readonly number[], gap: number, top: number, bottom: number): number[]   // Nhãn ở mép phải: giữ thứ tự theo y, đẩy xa nhau tối thiểu `gap` px và nằm trong [top, bottom]. Trả y mới theo…
+function keysInRect(pts: readonly { ref: string; x: number; y: number }[], x0: number, y0: number, x1: number, y1: number): string[]   // Keyframe nằm trong khung chữ nhật (toạ độ màn hình) của khung kéo chọn.
+function isAligned(kv: KeyVelocity, tol = 0.02): boolean   // Keyframe "thẳng hàng": có cả hai phía và vận tốc vào ≈ vận tốc ra (sai số tương đối `tol`, tối thiểu 0,001 đơ…
+const DEFAULT_INFLUENCE   // Ảnh hưởng mặc định khi tay cầm còn dính vào keyframe (đoạn đều: ảnh hưởng 0, vận tốc không đặt được): 1/3 như…
+function flattenKeys(a: KeyAnimation, tempoMap: readonly TempoPoint[], idx: readonly number[]): KeyAnimation   // Flatten: vận tốc vào và ra của các keyframe `idx` = 0 (giữ ảnh hưởng; tay cầm đang dính keyframe thì tách ra …
+function alignKeys(a: KeyAnimation, tempoMap: readonly TempoPoint[], idx: readonly number[]): KeyAnimation   // Align: vận tốc vào = ra = trung bình hai phía (giữ ảnh hưởng). Một phía là đoạn không đổi giá trị (không có v…
+function followHandle(before: KeyAnimation, after: KeyAnimation, tempoMap: readonly TempoPoint[], key: number, side: 'in' | 'out', broken = false): KeyAnimation   // Tay cầm liên kết: sau khi kéo tay cầm phía `side` của keyframe `key` (`before` → `after`), nếu trước đó keyfr…
+function setInterp(a: KeyAnimation, idx: readonly number[], mode: InterpMode): KeyAnimation   // Cách đi (đoạn đi RA khỏi keyframe) cho nhiều keyframe: `linear` bỏ trường `interp`.
+function interpOfKeys(a: KeyAnimation, idx: readonly number[]): InterpMode | 'mixed' | undefined   // Cách đi chung của các keyframe `idx`: một giá trị, 'mixed' nếu khác nhau, undefined nếu rỗng.
+function scaleFactor(anchor: number, from: number, to: number, minSpan = 1 / 30): number   // Hệ số co giãn khi kéo mép `from` tới `to` quanh mốc `anchor`; kẹp để khoảng không ngắn hơn `minSpan` và không…
+function scaleKeys(a: KeyAnimation, idx: readonly number[], anchor: number, factor: number, duration: number, tempoMap: readonly TempoPoint[]):    // Co giãn thời gian các keyframe `idx` quanh `anchor` theo hệ số `factor` (kẹp trong [0, duration]); keyframe g…
+function trackAccel(ct: CompiledTrack, t: number): number   // Gia tốc (đơn vị/giây²) tại t: sai phân bậc hai NẰM TRONG đoạn chứa t (không vắt qua keyframe, nơi đạo hàm gãy…
+function sampleAccel(a: KeyAnimation, tempoMap: readonly TempoPoint[], t0: number, t1: number, n: number): [number, number][]   // Lấy mẫu gia tốc trên [t0, t1] (n + 1 điểm).
+function bakeSpan(clips: readonly { from: number; to: number }[], duration: number): [number, number]   // Khoảng Bake: khoảng hiển thị của lớp (từ đầu thanh sớm nhất tới cuối thanh muộn nhất), không có thanh thì cả …
+function bakePath(kind: AnimKind, sample: (t: number) => KeyValue | undefined, span: readonly [number, number], tempoMap: readonly TempoPoint[], tolerancePct = DEFAULT_BAKE.tolerancePct): BakeResult | null   // Bake một đường dẫn: lấy mẫu `sample(t)` (animationSampler của Render Core) mỗi khung 1/30 s trên [from, to] r…
+```
+
 #### `apps/web/src/lib/historyLabels.ts`
 
 Nhãn danh sách lịch sử (T-07 bước 2b). Dựng LÚC HIỂN THỊ từ loại lệnh + tham số + giá trị trước/sau, qua locales/,
@@ -4024,6 +4053,15 @@ interface LabelCtx
 function describeCommand(cmd: Cmd, c: LabelCtx): string
 interface HistoryItem
 function historyItems(h: Pick<History<unknown>, 'timeline' | 'position'>, label: (i: number) => string, origin: string): HistoryItem[]   // Dòng danh sách từ dòng thời gian: mới nhất trước, mốc đầu ở cuối.
+```
+
+#### `apps/web/src/lib/keyTime.ts`
+
+Đổi mốc keyframe GIỮ LOẠI MỐC (một nơi dùng chung: timeline lớp, Timeline keyframe, Graph Editor). Giây giữ giây; beat/tick/ô nhịp.phách giữ
+
+```text
+function retime(at: KeyTime, sec: number, tempoMap: readonly TempoPoint[], grid?: BarGrid): KeyTime   // Mốc mới tại `sec` cùng loại với `at`: giây giữ giây, beat giữ beat, tick giữ tick (làm tròn), ô nhịp.phách gi…
+function sortByTime(keys: readonly Key[], tempoMap: readonly TempoPoint[], grid: BarGrid = buildBarGrid(tempoMap as TempoPoint[])): Key[]   // Sắp keyframe theo thời điểm thật (mốc nhạc đổi qua tempo map), ổn định; mốc hỏng xuống cuối.
 ```
 
 #### `apps/web/src/lib/latencyCalibration.ts`
@@ -4075,8 +4113,6 @@ interface AnimLine   // Một dòng thuộc tính đang animate của lớp: key
 function animLines(w: Pick<WidgetSpec, 'type' | 'animate'>, tempoMap: readonly TempoPoint[]): AnimLine[]   // Dòng đang animate của một lớp, theo thứ tự của Timeline keyframe (Biến đổi trước, rồi nhóm thuộc tính).
 const hasAnim = (w: Pick<WidgetSpec, 'animate'>) =>   // Có hoạt hình nào không (keyframe, binding hay biểu thức): hàng lớp có nút mở rộng.
 function summaryTimes(w: Pick<WidgetSpec, 'animate'>, tempoMap: readonly TempoPoint[]): number[]   // Mọi thời điểm có keyframe của lớp (đã sắp; cách nhau ≤ SAME_TIME tính là một): keyframe tóm tắt trên thanh kh…
-function retime(at: KeyTime, sec: number, tempoMap: readonly TempoPoint[], grid?: BarGrid): KeyTime   // Mốc mới tại `sec` cùng loại với `at`: giây giữ giây, beat giữ beat, tick giữ tick, ô nhịp.phách giữ ô nhịp.ph…
-function moveKeysKeep(a: KeyAnimation, idx: readonly number[], dt: number, duration: number, tempoMap: readonly TempoPoint[], grid: BarGrid = buildBarGrid(tempoMap as TempoPoint[])):    // Dời keyframe `idx` của một hoạt hình thêm `dt` giây (kẹp trong [0, duration]), GIỮ loại mốc (khác moveKeys củ…
 type LayerEdits   // Thay đổi hoạt hình theo lớp (một lệnh editWidgetAnimation cho mọi lớp: một bước hoàn tác).
 function refTimes(widgets: readonly WidgetSpec[], refs: readonly string[], tempoMap: readonly TempoPoint[]): number[]   // Giây của các keyframe đang chọn (mốc hỏng: NaN).
 function liveRefs(widgets: readonly WidgetSpec[], refs: readonly string[], skip: ReadonlySet<string> = new Set()): string[]   // Chỉ giữ keyframe còn tồn tại (sau hoàn tác, xoá thuộc tính…) và thuộc lớp không bị khoá (`skip`).
@@ -4981,7 +5017,7 @@ function keySecs(a: KeyAnimation, tempoMap: readonly TempoPoint[]): number[]   /
 function valueAt(a: KeyAnimation, t: number, tempoMap: readonly TempoPoint[]): KeyValue   // Giá trị của hoạt hình keyframe tại `t` (đúng như Render Core vẽ).
 function beatTimes(tempoMap: readonly TempoPoint[], duration: number): number[]   // Mốc phách (giây) trong [0, duration]: đích bắt dính theo nhạc. Tối đa 20 000 mốc.
 function snapTime(t: number, targets: readonly number[], pps: number, tolPx = SNAP_PX):    // Bắt dính: đích gần nhất trong SNAP_PX px (theo thu phóng hiện tại); không có thì giữ nguyên.
-function moveKeys(a: KeyAnimation, idx: readonly number[], dt: number, duration: number, tempoMap: readonly TempoPoint[]):    // Dời các keyframe `idx` của một hoạt hình thêm `dt` giây (kẹp trong [0, duration]). Mốc theo nhạc bị dời trở t…
+function moveKeys(a: KeyAnimation, idx: readonly number[], dt: number, duration: number, tempoMap: readonly TempoPoint[], grid: BarGrid = buildBarGrid(tempoMap as TempoPoint[])):    // Dời các keyframe `idx` của một hoạt hình thêm `dt` giây (kẹp trong [0, duration]). GIỮ loại mốc (giây giữ giâ…
 function clampShift(times: readonly number[], dt: number, duration: number): number   // Khoảng dời hợp lệ: kẹp `dt` để không keyframe nào ra ngoài [0, duration].
 function removeKeys(a: KeyAnimation, idx: readonly number[]): KeyAnimation | null   // Bỏ nhiều keyframe; hết keyframe thì null (bỏ cả hoạt hình).
 const keyRef = (path: string, i: number) =>   // Vùng chọn keyframe: khoá `đường dẫn#chỉ số`.
@@ -5395,7 +5431,9 @@ type SpectrumOut
 - `apps/web/src/lib/flip.test.ts`
 - `apps/web/src/lib/frameWatchdog.test.ts`
 - `apps/web/src/lib/graphEditor.test.ts`
+- `apps/web/src/lib/graphOps.test.ts`
 - `apps/web/src/lib/historyLabels.test.ts`
+- `apps/web/src/lib/keyTime.test.ts`
 - `apps/web/src/lib/latencyCalibration.test.ts`
 - `apps/web/src/lib/layerKeys.test.ts`
 - `apps/web/src/lib/layerName.test.ts`
@@ -5535,4 +5573,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2577 ký hiệu công khai -->
+<!-- 11 thư mục src, 2595 ký hiệu công khai -->

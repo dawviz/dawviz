@@ -154,7 +154,7 @@ Press the stopwatch again to stop animating that property (its keyframes are rem
 - **Jump to a keyframe:** drag on the time ruler and the playhead snaps to keyframes (the small marks on the ruler); hold Alt to scrub freely.
 - **Look closer:** hold Ctrl and scroll over the Timeline, or use zoom in, zoom out and **Fit the whole song** at the top corner.
 
-A keyframe's shape tells how the value moves on to the next one: a diamond is even, a square is hold then jump, a circle is a soft curve. Selected keyframes are highlighted. A small dot under a keyframe means it is anchored to the music (beat, bar); dragging it turns it into a time in seconds.
+A keyframe's shape tells how the value moves on to the next one: a diamond is even, a square is hold then jump, a circle is a soft curve. Selected keyframes are highlighted. A small dot under a keyframe means it is anchored to the music (beat, bar); dragging or nudging it (Alt+arrow too) keeps it anchored to the music; it does not turn into seconds.
 
 ### Shaping the curve
 
@@ -176,11 +176,20 @@ The **List / Graph** switch at the right of the Timeline title bar changes the v
 
 - **Value**: the vertical axis is the value over time. Drag a square to move a keyframe in time and change its value at once; hold Shift while dragging to move in one direction only. Keyframes snap to the playhead, beats, other keyframes, each frame and round numbers; hold Alt to place freely. Select a keyframe to show the round handles of the segments on both sides; drag a handle to shape that segment.
 - **Speed**: the vertical axis is how fast the value changes (per second). Drag a handle sideways to change the influence, up or down to change the velocity.
+- **Acceleration**: how fast the speed itself changes. For looking only; switch back to **Value** or **Speed** to edit.
+- **Properties**: tick more rows to draw them on the same graph. Each line has its own stroke (solid, dashed, dotted…) and its name at the right edge. You can select and drag keyframes on any line.
+- **Normalise**: stretches each line to fill 0–100% of its own range, so lines with very different numbers can be compared. Dragging still writes the real value.
+- **Before edit**: shows the curve as it was before your last change, faint and dashed. While you drag, it always shows.
+- **Flatten**: sets the in and out velocity of the selected keyframes to 0 (the value eases in and out). **Align**: makes in and out velocity the same, so the curve passes smoothly through the keyframe.
+- Handles of an aligned keyframe move together: drag one and the other follows. Turn on **Break handles**, or hold Ctrl (⌘ on Mac) while dragging, to move one handle on its own.
+- **Between keyframes**: sets how all selected keyframes go on to the next one (smooth to the next, hold then jump, soft curve).
+- Drag on an empty part of the graph to draw a box and select every keyframe inside it (hold Shift to add to the selection). With two or more keyframes selected, a dashed box appears around them: drag its left or right edge to stretch or squeeze them in time. The other edge stays put; hold Ctrl (⌘) to stretch around the playhead. The edge snaps like a keyframe (Alt for free). Keyframes placed on beats or bars stay on beats or bars.
+- **Bake to keyframes**: shows when the selected row follows the music or uses an expression. It turns the row into real keyframes (one sample per frame over the time the layer is visible), keeping only the keyframes needed. If that would be more than 256, the tolerance is raised and a note says by how much.
 - **In / Out**: with one keyframe selected, two pairs of boxes on the right take the **velocity** (units per second) and **influence** (%) of the incoming and outgoing segments. A linear segment has 0% influence: set an influence first so the handle moves away from the keyframe and can be dragged.
 - **Copy easing / Paste easing**: copy the curve leading into the selected keyframe, then paste it on other keyframes.
 - **Easing library**: pick a curve with a thumbnail to apply it to the selected keyframes. **Save this curve** adds the selected keyframe's curve to **Saved** (kept on this computer). **Share as preset…** in the library downloads the selected keyframe's curve as a `.dawviz-preset.zip` pack (with the curve graph as its preview picture while **Include a preview image** is ticked); the recipient opens it with the **Add preset from file** button and the curve lands in **Saved**.
 
-Scroll to move along time, Ctrl+scroll to zoom around the pointer, and **Fit the curves** to see everything again. Delete, Ctrl+A and Esc work as in the list; Left/Right on a keyframe moves it one frame (add Shift: one second), Up/Down changes its value. Colour properties have no graph; use the list. Several properties on one graph comes in version 1.1.
+Scroll to move along time, Ctrl+scroll to zoom around the pointer, and **Fit the curves** to see everything again. Delete, Ctrl+A and Esc work as in the list; Left/Right on a keyframe moves it one frame (add Shift: one second), Up/Down changes its value. Colour properties have no graph; use the list.
 
 ### Following the music
 
