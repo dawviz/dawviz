@@ -4,7 +4,7 @@
 
 Thẻ **Dựng** là nơi làm việc chính: xem video sẽ ra sao, chọn phong cách video, nạp âm thanh, chọn track nào hiện (trang này), rồi sắp xếp lớp, Timeline và keyframe ([trang kế](03-chinh-sua.md)). Hai thẻ **Xem trước** và **Chỉnh sửa** của các bản trước đã gộp thành thẻ này.
 
-Bố cục: cột **Phong cách video** bên trái, khung video ở giữa, bảng **Thuộc tính** bên phải, **Timeline** ở dưới khung. **Cơ bản** vẫn mở với Timeline đóng: dưới khung là thanh phát lớn, **Hàng cảnh** và lưới track; bấm **Ctrl+J** để mở Timeline. **Nâng cao** mở sẵn Timeline. Mỗi chế độ nhớ bố cục panel riêng. Kéo, chọn và sửa widget ngay trên khung dùng được ở cả hai chế độ (Ctrl+Z hoàn tác). Chưa chọn widget nào thì bảng Thuộc tính mở đầu bằng mục **Bài** và **Track**, rồi tới các mục của khung (kích thước, camera, nền…). Chưa mở dự án thì ô thả tệp lớn nằm ở giữa.
+Bố cục: cột **Phong cách video** bên trái, khung video ở giữa, bảng **Thuộc tính** bên phải, **Timeline** ở dưới khung. **Cơ bản** vẫn mở với Timeline đóng: dưới khung là thanh phát lớn, **Hàng cảnh** và lưới track; bấm **Ctrl+J** để mở Timeline. **Nâng cao** mở sẵn Timeline. Mỗi chế độ nhớ bố cục panel riêng. Kéo, chọn và sửa widget ngay trên khung dùng được ở cả hai chế độ (Ctrl+Z hoàn tác). Ở Cơ bản, khung sạch: chỉ widget đang rê chuột hoặc đang chọn có viền; Nâng cao vẽ viền mờ cho mọi widget. Chưa chọn widget nào thì bảng Thuộc tính mở đầu bằng mục **Bài** và **Track**, rồi tới các mục của khung (kích thước, camera, nền…). Chưa mở dự án thì chỉ có ô thả tệp lớn ở giữa, các cột và Timeline hiện khi đã mở dự án.
 
 ## Đổi cỡ và thu gọn panel
 

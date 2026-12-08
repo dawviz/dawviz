@@ -205,11 +205,11 @@ export function EditorOverlay({ scene, cssWidth, selected, locked, onSelect, onL
           if (hit) onEditPoints!(hit.id);
         }}>
         <g fill="none" stroke="rgb(var(--guide))" vectorEffect="non-scaling-stroke">
-          {/* Khung mờ của mọi widget: widget chưa có dữ liệu vẫn thấy chỗ của nó ở Edit Mode (SRS 3.4). */}
+          {/* Cơ bản: sân khấu sạch (D-57), chỉ viền widget đang rê chuột và widget đang chọn. Nâng cao: khung chờ của mọi widget. */}
           {/* Khung chờ: chấm mảnh, nhạt; rê chuột thì nét liền. Widget khoá: nét liền rất nhạt, không bao giờ nổi khi rê. */}
-          {framed.filter((w) => w.visible && !selected.includes(w.id)).map((w) => {
+          {framed.filter((w) => w.visible && !selected.includes(w.id) && (advanced || (w.id === hover && !active))).map((w) => {
             const hot = w.id === hover && !active, lk = locked.has(w.id);
-            return <rect key={w.id} transform={transform(w.layout)} width={w.layout.width} height={w.layout.height}
+            return <rect key={w.id} data-testid="idle-outline" transform={transform(w.layout)} width={w.layout.width} height={w.layout.height}
               strokeOpacity={hot ? 0.9 : lk ? 0.2 : 0.3} strokeWidth={hot ? 1.5 : 1} strokeDasharray={hot || lk ? undefined : '1 3'} strokeLinecap="round" vectorEffect="non-scaling-stroke" pointerEvents="none" />;
           })}
           {box && <rect x={box.x} y={box.y} width={box.width} height={box.height} fill="rgb(var(--guide))" fillOpacity={0.08} strokeDasharray="3 3" vectorEffect="non-scaling-stroke" pointerEvents="none" data-testid="marquee" />}
