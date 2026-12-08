@@ -73,7 +73,7 @@
         "locales/en.json#web.comp.styleApplied",
         "locales/en.json#web.preset.paste"
       ],
-      "uiHash": "259c0ffc6524",
+      "uiHash": "5e0b9141f4b7",
       "viHash": "41047e89eda1",
       "enHash": "f00bc4cdad29",
       "coverHashes": {
@@ -81,7 +81,7 @@
         "apps/web/src/components/VideoStyles.tsx": "6e7280f91d00",
         "apps/web/src/components/AudioPanel.tsx": "11547f9d52e7",
         "apps/web/src/components/TrackPanel.tsx": "417598d0f8bf",
-        "apps/web/src/components/Stage.tsx": "73b3b8218481",
+        "apps/web/src/components/Stage.tsx": "223fa9527f73",
         "locales/en.json#web.audio.": "833abe622053",
         "locales/en.json#web.track": "c29d40bbda6a",
         "locales/en.json#web.brightness.": "0cf9c6022fb9",
