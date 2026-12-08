@@ -5,7 +5,7 @@ section: "7. Yêu cầu tương ứng (đã đưa vào SRS v1.1)"
 path: "7. Yêu cầu tương ứng (đã đưa vào SRS v1.1)"
 chunk: 7-yeu-cau-tuong-ung-da-dua-vao-srs-v1-1.md
 source_lines: 199-207
-source_sha1: 114f126a79
+source_sha1: 929867faa0
 ids: [NFR-SEC-05, NFR-SEC-06, NFR-SEC-07, OI-17, REQ-GRAPHICS-13]
 ---
 ## 7. Yêu cầu tương ứng (đã đưa vào SRS v1.1)

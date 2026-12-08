@@ -1,7 +1,7 @@
 // Logic thuần của mục "Hoạt hình" (T-22): danh sách thuộc tính animate được của một widget (nhãn, giới hạn, giá trị tĩnh hiện tại),
 // tạo hoạt hình mới và sửa từng keyframe. Không DOM; test ở animateFields.test.ts.
 import type { I18n } from '@dawviz/i18n';
-import { BIND_SOURCES, CLONE_ANIM_PATHS, cloneBaseValue, bindLaneId, laneBindSource, animatablePaths, elKindsFor, elNeutral, elPropKind, isElPath, parseElPath, MAX_EL_SELECT, type ElKind, type ElProp, isBinding, isKeyAnim, type AnimKind, type Animation, type Binding, type BindSource, type Key, type KeyAnimation, type KeyValue, type WidgetSpec, type WidgetType } from '@dawviz/render-core';
+import { BIND_SOURCES, CLONE_ANIM_PATHS, cloneBaseValue, bindLaneId, laneBindSource, animatablePaths, elKindsFor, elNeutral, elPropKind, isElPath, parseElPath, MAX_EL_SELECT, type ElKind, type ElProp, isBinding, isExpr, isKeyAnim, type AnimKind, type Animation, type Binding, type BindSource, type Key, type KeyAnimation, type KeyValue, type WidgetSpec, type WidgetType } from '@dawviz/render-core';
 import { WIDGET_FIELDS } from './widgetFields.ts';
 
 /** `bool`/`choice` animate theo bậc (giữ rồi đổi tại keyframe). */
@@ -164,4 +164,19 @@ export function removeKey(a: KeyAnimation, i: number): KeyAnimation | null { con
 /** Mô tả mốc của keyframe không phải giây (chỉ đọc trong giao diện). */
 export function keyTimeText(at: Key['at']): string { return 'sec' in at ? '' : 'tick' in at ? `tick ${at.tick}` : 'bar' in at ? `bar ${at.bar}.${at.beat ?? 1}` : `beat ${at.beat}`; }
 export const isKeyAnimation = (a: Animation): a is KeyAnimation => isKeyAnim(a);
+/**
+ * Hoạt hình mới khi đổi "cách thay đổi" của một thuộc tính (`stagger` do người gọi gắn lại). Keyframe → Biểu thức GIỮ keyframe trong hoạt hình
+ * (cho `valueAt()`/`loop()`), Biểu thức → Keyframe lấy lại đúng chúng. Trường hợp khác: `fresh()`.
+ */
+export function switchAnimMode(prev: Animation | undefined, mode: 'keys' | 'bind' | 'expr', fresh: () => Animation): Animation {
+  if (prev && mode === 'expr') {
+    if (isExpr(prev)) return prev;
+    if (isKeyAnim(prev)) { const { stagger: _s, ...track } = prev; return { ...fresh(), ...track }; }
+  }
+  if (prev && mode === 'keys' && isExpr(prev) && prev.keys?.length) {
+    const { expr: _e, stagger: _s, ...track } = prev;
+    return track as KeyAnimation;
+  }
+  return fresh();
+}
 export const SOURCES = BIND_SOURCES;

@@ -14,7 +14,7 @@ import { barPosAt, hudOf, shown } from './hud.ts';
 import { isLaneId, laneUnit } from './glow.ts';
 import { frameAt, u8ToDb } from './audioFeatures.ts';
 import { poolBands, smoothedBands } from './spectrum.ts';
-import { compileTrack, sampleTrack, mixColor, type CompiledTrack, type Key, type KeyTime, type KeyValue, type LoopMode, type TrackSpec } from './keyframes.ts';
+import { compileTrack, sampleTrack, mixColor, type CompiledTrack, type Key, type KeyTime, type KeyValue, type LoopMode, type TrackSpec, type ValueKind } from './keyframes.ts';
 import { DEFAULT_NOTE_STYLE, sanitizeStyle, type NoteStyle } from './style.ts';
 import { EASINGS, interpolate, parseEase, type EaseSpec } from './motion.ts';
 import { ExprError, colorToHex, compile, isFiniteValue, type Budget, type Compiled, type ExprErrorCode } from '@dawviz/expr';
@@ -46,14 +46,15 @@ export const isBindSource = (s: unknown): s is BindSource => typeof s === 'strin
 /** Giá trị = `to[0]` khi nguồn ở `from[0]`, `to[1]` khi ở `from[1]`, nội suy (kẹp ngoài biên) qua `ease`. `to` là hai số hoặc hai màu `#rrggbb`. */
 export interface Binding { bind: BindSource; from: [number, number]; to: [number, number] | [string, string]; ease?: EaseSpec }
 export type KeyAnimation = TrackSpec;
-/** Biểu thức (T-29, AD-13): `{ expr: "0.5 + note.velocity / 127" }`, ngôn ngữ của @dawviz/expr. */
-export interface ExprAnimation { expr: string }
+/** Biểu thức (T-29, AD-13): `{ expr: "0.5 + note.velocity / 127" }`, ngôn ngữ của @dawviz/expr. `keys`/`kind`/`loop` là keyframe của CHÍNH
+ *  thuộc tính, giữ lại cho `valueAt()`/`loop()` đọc và để chuyển lại chế độ Keyframe không mất; biểu thức vẫn là thứ quyết định giá trị. */
+export interface ExprAnimation { expr: string; keys?: Key[]; kind?: ValueKind; loop?: LoopMode }
 /** `stagger` chỉ có ở hoạt hình của khoá `el:` (D-66): mỗi phần tử lấy mẫu lệch thời gian theo thứ tự trong bộ chọn. */
 export type Animation = (KeyAnimation | Binding | ExprAnimation) & { stagger?: ElStagger };
 export const isBinding = (a: Animation): a is Binding => 'bind' in a;
 export const isExpr = (a: Animation): a is ExprAnimation => typeof (a as ExprAnimation).expr === 'string';
 /** Hoạt hình bằng keyframe (không phải binding hay biểu thức). */
-export const isKeyAnim = (a: Animation | null | undefined): a is KeyAnimation => !!a && Array.isArray((a as KeyAnimation).keys);
+export const isKeyAnim = (a: Animation | null | undefined): a is KeyAnimation => !!a && !isExpr(a) && Array.isArray((a as KeyAnimation).keys);
 
 // ───────────── biểu thức (T-29, T-30) ─────────────
 /** Biến đọc được trong biểu thức (danh sách trắng, EXPRESSIONS §3.2): bản chụp số của dữ liệu nhạc tại t, không có đối tượng nào của ứng dụng. */
@@ -203,9 +204,9 @@ export function sanitizeAnimate(S: Sanitizer, v: unknown, path: string, type: Wi
     const stagger = raw.stagger === undefined ? undefined : !isElPath(key0) ? (S.warn(`${p}.stagger`, raw.stagger, 'lệch thời gian chỉ dùng cho khoá el:; bỏ'), undefined) : sanitizeStagger(S, raw.stagger, `${p}.stagger`);
     const okVal = (x: unknown): boolean => (kind === 'number' ? finite(x) : kind === 'color' ? typeof x === 'string' && HEX.test(x)
       : kind === 'bool' ? typeof x === 'boolean' : typeof x === 'string' && x.length <= MAX_CHOICE_LEN);
-    if (Array.isArray(raw.keys)) {
+    const readTrack = (list: unknown[]): KeyAnimation | null => {
       const keys: Key[] = [];
-      raw.keys.slice(0, MAX_ANIM_KEYS).forEach((k, i) => {
+      list.slice(0, MAX_ANIM_KEYS).forEach((k, i) => {
         const at = isObj(k) ? cleanKeyTime(k.at) : null;
         if (!isObj(k) || !at || !okVal(k.value)) { S.warn(`${p}.keys[${i}]`, k, 'keyframe không hợp lệ; bỏ'); return; }
         const key: Key = { at, value: k.value as KeyValue };
@@ -213,14 +214,23 @@ export function sanitizeAnimate(S: Sanitizer, v: unknown, path: string, type: Wi
         if (k.interp === 'hold' || k.interp === 'smooth' || k.interp === 'linear') key.interp = k.interp;
         keys.push(key);
       });
-      if (raw.keys.length > MAX_ANIM_KEYS) S.warn(`${p}.keys`, raw.keys.length, `quá ${MAX_ANIM_KEYS} keyframe; cắt bớt`);
-      if (!keys.length) { S.warn(p, raw, 'không có keyframe hợp lệ; bỏ'); continue; }
+      if (list.length > MAX_ANIM_KEYS) S.warn(`${p}.keys`, list.length, `quá ${MAX_ANIM_KEYS} keyframe; cắt bớt`);
+      if (!keys.length) return null;
       const a: KeyAnimation = { keys, ...(kind === 'color' ? { kind: 'color' as const } : isDiscreteKind(kind) ? { kind: 'discrete' as const } : {}) };
       if (raw.loop === 'CYCLE' || raw.loop === 'PINGPONG' || raw.loop === 'OFFSET') a.loop = raw.loop as LoopMode;
+      return a;
+    };
+    if (typeof raw.expr === 'string') { // biểu thức đứng trước: `keys` đi kèm là keyframe cho valueAt()/loop()
+      const track = Array.isArray(raw.keys) ? readTrack(raw.keys) : null;
+      try { compileExpr(raw.expr, kind); out[key] = { expr: raw.expr, ...track, ...(stagger ? { stagger } : {}) }; }
+      catch (e) {
+        S.warn(`${p}.expr`, raw.expr.slice(0, 80), e instanceof ExprError ? `biểu thức lỗi (${e.code}, ký tự ${e.pos}): ${e.message}; bỏ` : 'biểu thức lỗi; bỏ');
+        if (track) out[key] = stagger ? { ...track, stagger } : track; // không mất keyframe vì biểu thức hỏng
+      }
+    } else if (Array.isArray(raw.keys)) {
+      const a = readTrack(raw.keys);
+      if (!a) { S.warn(p, raw, 'không có keyframe hợp lệ; bỏ'); continue; }
       out[key] = stagger ? { ...a, stagger } : a;
-    } else if (typeof raw.expr === 'string') {
-      try { compileExpr(raw.expr, kind); out[key] = stagger ? { expr: raw.expr, stagger } : { expr: raw.expr }; }
-      catch (e) { S.warn(`${p}.expr`, raw.expr.slice(0, 80), e instanceof ExprError ? `biểu thức lỗi (${e.code}, ký tự ${e.pos}): ${e.message}; bỏ` : 'biểu thức lỗi; bỏ'); }
     } else if (typeof raw.bind === 'string') {
       if (isDiscreteKind(kind)) { S.warn(p, raw, 'thuộc tính theo bậc chỉ nhận keyframe, không gắn theo nhạc; bỏ'); continue; }
       const from = raw.from, to = raw.to;
@@ -368,10 +378,19 @@ function exprValue(a: ExprAnimation, kind: AnimKind, c: BindCtx, w: WidgetSpec, 
   if (!hit || hit.kind !== kind) { let comp: Compiled | null = null; try { comp = compileExpr(a.expr, kind); } catch { /* preset đã kiểm; dữ liệu sửa tay lỗi: dùng giá trị tĩnh */ } hit = { kind, c: comp }; exprCache.set(a, hit); }
   if (!hit.c) { c.onExprIssue?.({ widgetId: w.id, path, code: 'ERR_EXPR_COMPILE' }); return base; }
   const tm = c.ast.tempoMap;
+  // valueAt()/loop(): keyframe của chính thuộc tính. Không có (hoặc không phải số) → giá trị tĩnh. `mode` (loop) lặp cả sau keyframe cuối lẫn trước keyframe đầu.
+  const ownKeys = (t: number, mode?: LoopMode): number => {
+    const still = typeof base === 'number' ? base : 0;
+    if (!a.keys?.length) return still;
+    const ct = trackOf(a as ExprAnimation & KeyAnimation, kind, tm);
+    if (!ct.times.length) return still;
+    const v = sampleTrack(mode ? { ...ct, loop: mode } : ct, t, !!mode);
+    return typeof v === 'number' ? v : still;
+  };
   try {
     const v = hit.c.evaluate({
       get: exprVars(c, w, base, path, el), seed: strHash(`${w.id}/${path}`),
-      valueAt: () => (typeof base === 'number' ? base : 0), loop: () => (typeof base === 'number' ? base : 0),
+      valueAt: (s) => ownKeys(s), loop: (mode) => ownKeys(c.t, mode.toUpperCase() as LoopMode),
       beatsToSec: (b) => keyTimeSec({ beat: b }, { tempoMap: tm }), secToBeats: (s) => secToBeatsOf(tm, s),
     }, c.budget);
     if (!isFiniteValue(v)) { c.onExprIssue?.({ widgetId: w.id, path, code: 'ERR_EXPR_VALUE' }); return base; }
@@ -394,9 +413,13 @@ function animValue(a: Animation, kind: AnimKind, c: BindCtx, w: WidgetSpec, path
     if (kind === 'color') return mixColor(a.to[0] as string, a.to[1] as string, k);
     return (a.to[0] as number) + ((a.to[1] as number) - (a.to[0] as number)) * k;
   }
+  return sampleTrack(trackOf(a, kind, c.ast.tempoMap), c.t);
+}
+/** Track đã biên dịch của một hoạt hình keyframe (đệm theo đối tượng hoạt hình và tempo map). */
+function trackOf(a: KeyAnimation, kind: AnimKind, tm: UnifiedProjectAST['tempoMap']): CompiledTrack {
   let hit = trackCache.get(a);
-  if (!hit || hit.tm !== c.ast.tempoMap) { hit = { tm: c.ast.tempoMap, ct: compileTrack(isDiscreteKind(kind) && a.kind !== 'discrete' ? { ...a, kind: 'discrete' } : a, { tempoMap: c.ast.tempoMap }) }; trackCache.set(a, hit); }
-  return sampleTrack(hit.ct, c.t);
+  if (!hit || hit.tm !== tm) { hit = { tm, ct: compileTrack(isDiscreteKind(kind) && a.kind !== 'discrete' ? { ...a, kind: 'discrete' } : a, { tempoMap: tm }) }; trackCache.set(a, hit); }
+  return hit.ct;
 }
 
 /**

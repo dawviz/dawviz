@@ -10,7 +10,7 @@ import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { Gesture } from '../lib/storeReact.ts';
 import { radioKeys, radioTab } from '../lib/a11y.ts';
 import { formatClock } from '../lib/timeFormat.ts';
-import { animFields, bindSourcesFor, elField, elPathFrom, keyTimeText, newBinding, newKeyAnimation, setKey, sourceLabel, staticValue, withSource, type AnimField, type ElScope, type LaneChoice } from '../lib/animateFields.ts';
+import { animFields, bindSourcesFor, elField, elPathFrom, keyTimeText, newBinding, newKeyAnimation, switchAnimMode, setKey, sourceLabel, staticValue, withSource, type AnimField, type ElScope, type LaneChoice } from '../lib/animateFields.ts';
 import { DEFAULT_BEZIER, EASE_OPTIONS, common, displayBezier, easeName, sameEase, type Bezier } from '../lib/easeCurve.ts';
 import { groupRefs, keyRef, keySecs, parseKeyRef, removeKeys } from '../lib/timeline.ts';
 import { InspectorSection, ResetButton } from './Inspector.tsx';
@@ -218,7 +218,7 @@ export function AnimationInspector({ n, widget, sel, tempoMap, locked, getTime, 
     }
     if (!mode && used + row.paths.length > 24) return;
     // đổi cách thay đổi giữ lệch thời gian của khoá phần tử
-    many((put) => { row.fields.forEach((f) => { const st = widget.animate?.[f.path]?.stagger; put(f.path, { ...fresh(f.path, f, m), ...(st ? { stagger: st } : {}) }); }); });
+    many((put) => { row.fields.forEach((f) => { const prev = widget.animate?.[f.path], st = prev?.stagger; put(f.path, { ...switchAnimMode(prev, m, () => fresh(f.path, f, m)), ...(st ? { stagger: st } : {}) }); }); });
   };
   return (
     <InspectorSection n={n} id="keyframe" title={i18n.t('web.keyinsp.title')}>
@@ -273,7 +273,7 @@ export function AnimationInspector({ n, widget, sel, tempoMap, locked, getTime, 
         );
       })()}
       {mode === 'expr' && row.fields.map((f, j) => { const ex = anims[j]; return ex && isExpr(ex)
-        ? <ExprEditor key={f.path} f={f} source={ex.expr} name={row.paths.length > 1 ? label(f) : rname} disabled={locked} layers={exprEnv?.layers}
+        ? <ExprEditor key={f.path} f={f} source={ex.expr} name={row.paths.length > 1 ? label(f) : rname} disabled={locked} layers={exprEnv?.layers} keyCount={ex.keys?.length}
             cycle={exprEnv?.cycle && ((src) => exprEnv.cycle!(f.path, src))} onChange={(v) => onAnimate(f.path, { ...ex, expr: v }, `expr${f.path}`)} />
         : null; })}
       {mode === 'expr' && !row.el && (() => { // khoá phần tử: giá trị theo từng phần tử, không Bake thành keyframe của cả widget

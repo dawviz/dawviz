@@ -104,15 +104,15 @@ export function compileTrack(spec: TrackSpec, ctx: TimeCtx): CompiledTrack {
 }
 
 const upper = (a: readonly number[], t: number) => { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] <= t) lo = m + 1; else hi = m; } return lo; };
-/** Giá trị tại t. Track rỗng → 0 (hoặc `#000000` với màu). */
-export function sampleTrack(ct: CompiledTrack, t: number): KeyValue {
+/** Giá trị tại t. Track rỗng → 0 (hoặc `#000000` với màu). `loopBefore`: khi lặp, ngoại suy cả TRƯỚC keyframe đầu (hàm `loop()` của biểu thức). */
+export function sampleTrack(ct: CompiledTrack, t: number, loopBefore = false): KeyValue {
   const n = ct.times.length;
   if (n === 0) return ct.kind === 'color' ? '#000000' : 0;
   const t0 = ct.times[0], t1 = ct.times[n - 1], T = t1 - t0;
   let tt = Number.isFinite(t) ? t : 0, offset = 0;
-  if (ct.loop !== 'NONE' && T > 0 && tt > t1) {
+  if (ct.loop !== 'NONE' && T > 0 && (tt > t1 || (loopBefore && tt < t0))) {
     const cycles = Math.floor((tt - t0) / T), m = (tt - t0) - cycles * T;
-    if (ct.loop === 'PINGPONG') { const m2 = (tt - t0) % (2 * T); tt = t0 + (m2 <= T ? m2 : 2 * T - m2); }
+    if (ct.loop === 'PINGPONG') { const m2 = (((tt - t0) % (2 * T)) + 2 * T) % (2 * T); tt = t0 + (m2 <= T ? m2 : 2 * T - m2); }
     else { tt = t0 + m; if (ct.loop === 'OFFSET' && ct.kind !== 'color' && ct.kind !== 'discrete') offset = cycles * ((ct.values[n - 1] as number) - (ct.values[0] as number)); }
   }
   const i = upper(ct.times, tt) - 1;
