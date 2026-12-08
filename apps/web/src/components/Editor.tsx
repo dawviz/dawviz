@@ -292,7 +292,8 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
   const goUp = (depth: number) => { const back = compPath[depth]; onCompPath(compPath.slice(0, depth)); setSelected(back ? [back] : []); setKeysOpen(false); };
 
   const panels = usePanelLayout(advanced), { r } = panels;
-  const hasLeft = !!left && !!derived0 && !!ast;
+  const hasProj = !!derived0 && !!ast; // chưa có dự án: chỉ còn màn trống ở giữa, không vẽ cột Phong cách, Thuộc tính, Timeline (không đổi bố cục đã lưu)
+  const hasLeft = !!left && hasProj;
   const lastTlReq = useRef(timelineRequest ?? 0);
   useEffect(() => { if ((timelineRequest ?? 0) !== lastTlReq.current) { lastTlReq.current = timelineRequest ?? 0; panels.setOpen('timeline', true); } }, [timelineRequest]); // eslint-disable-line react-hooks/exhaustive-deps
   const scrollerRef = useRef<HTMLDivElement>(null), stageRef = useRef<HTMLDivElement>(null), barRef = useRef<HTMLDivElement>(null);
@@ -561,7 +562,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
 
   return (
     <div ref={panels.ref} style={vars} data-testid="editor" onKeyDown={onKeys}
-      className={`grid h-full min-h-0 max-lg:content-start max-lg:overflow-y-auto lg:grid-rows-[minmax(0,1fr)_var(--ed-t)] ${hasLeft ? 'lg:grid-cols-[var(--ed-l)_minmax(0,1fr)_var(--ed-r)]' : 'lg:grid-cols-[minmax(0,1fr)_var(--ed-r)]'}`}>
+      className={`grid h-full min-h-0 max-lg:content-start max-lg:overflow-y-auto ${!hasProj ? 'lg:grid-cols-[minmax(0,1fr)] lg:grid-rows-1' : `lg:grid-rows-[minmax(0,1fr)_var(--ed-t)] ${hasLeft ? 'lg:grid-cols-[var(--ed-l)_minmax(0,1fr)_var(--ed-r)]' : 'lg:grid-cols-[minmax(0,1fr)_var(--ed-r)]'}`}`}>
       <span className="sr-only" role="status" aria-live="polite">{say}</span>
       {askUncompose && (
         <ConfirmDialog title={i18n.t('web.comp.uncomposeAskTitle')} message={i18n.t('web.comp.uncomposeAsk', { name: name(askUncompose) })} confirmLabel={i18n.t('web.comp.uncomposeAskOk')} cancelLabel={i18n.t('web.confirm.cancel')} testId="uncompose-confirm"
@@ -638,7 +639,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
         )}
       </div>
 
-      <div className={`relative max-lg:order-3 lg:row-span-2 lg:row-start-1 lg:min-h-0 ${hasLeft ? 'lg:col-start-3' : 'lg:col-start-2'}`}>
+      {hasProj && <div className={`relative max-lg:order-3 lg:row-span-2 lg:row-start-1 lg:min-h-0 ${hasLeft ? 'lg:col-start-3' : 'lg:col-start-2'}`}>
       {!r.open.props ? (
         <Rail side="right" label={i18n.t('web.editor.properties')} title={keyHint(i18n.t('web.panel.open', { name: i18n.t('web.editor.properties') }), 'Ctrl+Alt+B')} onOpen={() => panels.setOpen('props', true)} testId="rail-props" />
       ) : <>
@@ -662,9 +663,9 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
         value={r.props} min={PANEL_LIMITS.props[0]} max={PANEL_LIMITS.props[1]} onResize={(v) => panels.resize('props', v)} onReset={() => panels.reset('props')}
         onToggle={() => panels.setOpen('props', false)} className="left-0 max-lg:hidden" testId="split-props" />
       </>}
-      </div>
+      </div>}
 
-      <div className={`relative min-w-0 max-lg:order-2 lg:min-h-0 lg:row-start-2 ${hasLeft ? 'lg:col-start-2' : 'lg:col-start-1'} ${r.open.timeline ? 'max-lg:h-96' : ''}`}>
+      {hasProj && <div className={`relative min-w-0 max-lg:order-2 lg:min-h-0 lg:row-start-2 ${hasLeft ? 'lg:col-start-2' : 'lg:col-start-1'} ${r.open.timeline ? 'max-lg:h-96' : ''}`}>
         {r.open.timeline && (
           <Splitter axis="y" grow={-1} label={i18n.t('web.panel.resize', { name: i18n.t('web.timeline.title') })} title={i18n.t('web.panel.resizeHint')} controls="editor-timeline"
             value={r.timeline} min={PANEL_LIMITS.timeline[0]} max={PANEL_LIMITS.timeline[1]} onResize={(v) => panels.resize('timeline', v)} onReset={() => panels.reset('timeline')}
@@ -694,7 +695,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
           )}
         </TimelinePanel>
         {nameErr && <p role="alert" className="absolute bottom-2 left-2 z-40 max-w-sm border border-warning/60 bg-surface px-2 py-1.5 text-xs leading-snug text-fg" data-testid="layer-name-error">{nameErr}</p>}
-      </div>
+      </div>}
     </div>
   );
 }
