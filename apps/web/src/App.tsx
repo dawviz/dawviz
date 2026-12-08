@@ -5,7 +5,7 @@
 // nên thành phần này không vẽ lại mỗi khung hình. Không có logic vẽ ở đây: khung hình = renderFrame của Render Core.
 import { Fragment, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
 import { LayoutGroup, MotionConfig } from 'framer-motion';
-import { MAX_FLAT_WIDGETS, cloneCompTree, type CompProps, type CompSpec, renderFrame, type RenderCtx, flatCount, flattenScene, compOf, validCompPath, visibilityAlpha, usesChordPlaceholder, widgetDefaults, DEFAULT_BRIGHTNESS, DEFAULT_KEYBOARD_STYLE, defaultStyleConfig, sanitizeBrightness, buildIndex, buildSceneHud, type AudioFeatures, type Derived, type SceneDocument, type BrightnessConfig, type NoteStyle, type StyleConfig, type KeyboardStyle, type UnifiedProjectAST, type WidgetSpec, DEFAULT_TEXT_STYLES, createWidget, duplicateWidget } from '@dawviz/render-core';
+import { MAX_FLAT_WIDGETS, cloneCompTree, type CompProps, type CompSpec, renderFrame, type RenderCtx, flatCount, flattenScene, compOf, compView, resolveCompPath, COMP_SEP, validCompPath, usesChordPlaceholder, widgetDefaults, DEFAULT_BRIGHTNESS, DEFAULT_KEYBOARD_STYLE, defaultStyleConfig, sanitizeBrightness, buildIndex, buildSceneHud, type AudioFeatures, type Derived, type SceneDocument, type BrightnessConfig, type NoteStyle, type StyleConfig, type KeyboardStyle, type UnifiedProjectAST, type WidgetSpec, DEFAULT_TEXT_STYLES, createWidget, duplicateWidget } from '@dawviz/render-core';
 import type { ParseWarning } from '@dawviz/parser';
 import { useI18n } from './i18n/I18nProvider.tsx';
 import { LanguageSelect } from './components/LanguageSelect.tsx';
@@ -576,27 +576,61 @@ export function App() {
     setWorking((w) => { const n = { ...w }; if (sameEdit(tileId, cur, orig)) delete n[tileId]; else n[tileId] = cur; return n; });
   };
   const takeWorking = (tile: string) => { const w = working[tile]; if (w) setWorking((x) => { const n = { ...x }; delete n[tile]; return n; }); return w; };
-  // Precomp tại vạch phát (D-69): scene gốc có lớp COMP đang hiện ở vạch phát thì ô phong cách/preset áp vào nội dung precomp trên cùng đó,
-  // không thay cả scene. Không có precomp nào ở vạch phát thì áp cả scene như trước.
-  const compAtPlayhead = (): { comp: string; name: string } | null => {
-    const sc = store.get().scene; if (!sc.comps) return null;
-    const t = playback.get().t, dur = index?.duration ?? 0;
-    const hit = sc.widgets.map((w, i) => ({ w, i })).filter(({ w }) => compOf(w) && w.visible && visibilityAlpha(w.visibility, t, dur) > 0)
-      .sort((a, b) => a.w.zIndex - b.w.zIndex || a.i - b.i).at(-1)?.w;
-    const c = hit && compOf(hit); const spec = c && sc.comps[c.comp];
-    return c && spec ? { comp: c.comp, name: hit!.name ?? spec.name } : null;
+  // Đích của ô phong cách (T-168, D-86 mục 5; thay D-69 mục 6): đúng một lớp COMP đang chọn ở Editor (mọi độ sâu) là cảnh được áp; không thì cả bài.
+  const [selIds, setSelIds] = useState<string[]>([]), [selReset, setSelReset] = useState(0);
+  const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const target = useMemo(() => {
+    if (selIds.length !== 1) return null;
+    const path = selIds[0].split(COMP_SEP), parents = path.slice(0, -1);
+    if (resolveCompPath(doc.scene, parents).length !== parents.length) return null;
+    const w = compView(doc.scene, parents).widgets.find((x) => x.id === path[path.length - 1]), c = w && compOf(w), spec = c && doc.scene.comps?.[c.comp];
+    if (!w || !c || !spec) return null;
+    const rs = w.visibility?.ranges ?? [{ from: 0, to: null }], end = Math.max(duration, 0);
+    const from = Math.min(...rs.map((r) => r.from)), to = rs.some((r) => r.to == null) ? end : Math.max(...rs.map((r) => r.to as number));
+    return { path, layerId: selIds[0], compId: c.comp, name: w.name ?? spec.name, from, to: Math.max(from, to) };
+  }, [selIds, doc.scene, duration]);
+  const rootScenes = useMemo(() => doc.scene.widgets.filter((w) => compOf(w)).length, [doc.scene.widgets]);
+  // Nội dung comp trước mỗi lần áp (chỉ trong phiên, không lưu): "Quay về preset trước (<tên>)".
+  const [compHist, setCompHist] = useState<Record<string, { applied?: string; prev?: { name: string; content: Cmds.CompContent } }>>({});
+  const srcFor = (tile: string): SceneDocument | undefined => VIDEO_STYLES.includes(tile)
+    ? sceneForStyle(tile, { base: videoStyleBase(tile), tracks: pianoOf(store.get().scene)?.properties.noteStyle.tracks ?? {} }, {}) : userPresets.find((x) => x.id === tile)?.scene;
+  const tileName = (tile: string) => (VIDEO_STYLES.includes(tile) ? i18n.t(`web.style.video.${tile}`) : userPresets.find((x) => x.id === tile)?.name ?? tile);
+  const applyToTarget = (t: NonNullable<typeof target>, src: SceneDocument, label: string) => {
+    const d = store.get(), r = Cmds.applySceneToLayerComp(d, t.path, src); if (!r) return;
+    const before = Cmds.compContentOf(d, t.compId);
+    store.dispatch(r.cmd); // lớp dùng chung comp thì đã có bản sao riêng trong cùng một bước hoàn tác
+    setCompHist((h) => ({ ...h, [r.comp]: { applied: label, prev: before ? { name: h[t.compId]?.applied ?? i18n.t('web.target.original'), content: before } : undefined } }));
+    say(i18n.t('web.comp.styleApplied', { name: t.name }));
   };
-  const applyToComp = (src: SceneDocument): boolean => {
-    if (livePath.length === 0) return false; // chỉ khi đã mở một precomp trong Editor; không thì ô phong cách thay cả scene (preset toàn precomp từng không đổi được)
-    const at = compAtPlayhead(); if (!at) return false;
-    run((d) => Cmds.applySceneToComp(d, at.comp, src)); say(i18n.t('web.comp.styleApplied', { name: at.name }));
-    return true;
+  const revertTarget = () => {
+    const t = target, h = t && compHist[t.compId]; if (!t || !h?.prev) return;
+    const cmd = Cmds.restoreCompContent(store.get(), t.compId, h.prev.content, t.name); if (!cmd) return;
+    store.dispatch(cmd);
+    setCompHist((x) => ({ ...x, [t.compId]: { applied: h.prev!.name } }));
   };
+  // Áp cho cả bài: từ 2 cảnh trở lên thì hỏi một lần (agent điều khiển thì không có người để hỏi).
+  const [askWhole, setAskWhole] = useState<{ name: string; n: number; go(): void } | null>(null);
+  const gateWhole = (name: string, go: () => void) => { if (rootScenes >= 2 && !agent) setAskWhole({ name, n: rootScenes, go }); else go(); };
+  // Xem thử khi rê chuột/tiêu điểm vào ô: dựng scene trên bản sao, không đụng tài liệu.
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const previewScene = useMemo(() => {
+    if (!previewId) return null;
+    const src = srcFor(previewId); if (!src) return null;
+    if (target) { const r = Cmds.applySceneToLayerComp(doc, target.path, src); return r ? r.cmd.redo(doc).scene : null; }
+    if (previewId === tileId) return null;
+    const cmd = VIDEO_STYLES.includes(previewId) ? Cmds.setVideoStyle(doc, previewId) : Cmds.loadPreset(doc, src);
+    return cmd ? cmd.redo(doc).scene : null;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [previewId, doc, target, userPresets]);
+  const previewDraw = useMemo(() => (previewScene ? withoutDisabledExprs(previewScene, exprOffMap) : null), [previewScene, exprOffMap]);
   const pickVideoStyle = (id: string) => {
-    if (applyToComp(sceneForStyle(id, { base: videoStyleBase(id), tracks: pianoOf(store.get().scene)?.properties.noteStyle.tracks ?? {} }, {}))) return;
+    const src = srcFor(id); setPreviewId(null);
+    if (target) { if (src) applyToTarget(target, src, tileName(id)); return; }
     if (id === tileId) return;
-    stashCurrent(); setActiveUser(null);
-    store.dispatch(Cmds.setVideoStyle(store.get(), id, takeWorking(id)));
+    gateWhole(tileName(id), () => {
+      stashCurrent(); setActiveUser(null);
+      store.dispatch(Cmds.setVideoStyle(store.get(), id, takeWorking(id)));
+    });
   };
   const pickNotePreset = (id: string) => run((d) => Cmds.applyNotePreset(d, noteStylePreset(id), id));
 
@@ -605,17 +639,17 @@ export function App() {
     try {
       if (/\.zip$/i.test(file.name)) { await openPresetPack(file, ask); return; }
       const r = await readPresetFile(file);
-      stashCurrent();
       const added = addUserPreset(userPresets, r.scene.presetName || r.fileName.replace(/\.json$/i, ''), r.scene);
-      setUserPresets(added.list); setActiveUser(added.preset.id);
-      run((d) => Cmds.loadPreset(d, added.preset.scene));
+      // T-168: cùng quy tắc với ô phong cách. Có đích thì chỉ cảnh đó đổi; không thì cả bài (từ 2 cảnh phải xác nhận; huỷ thì preset vẫn nằm trong danh sách).
+      if (target) { setUserPresets(added.list); applyToTarget(target, added.preset.scene, added.preset.name); }
+      else { setUserPresets(added.list); gateWhole(added.preset.name, () => { stashCurrent(); setActiveUser(added.preset.id); run((d) => Cmds.loadPreset(d, added.preset.scene)); }); }
       setPresetProblems(r.warnings.map((w) => describeProblem(i18n, 'warning', w.code, w.message, w.details as Record<string, unknown>)));
       setPresetOpened(r.scene.presetName || r.fileName);
     } catch (e) {
       const f = e as { code?: string; message?: string; details?: Record<string, unknown> };
       setPresetProblems([describeProblem(i18n, 'error', f.code?.startsWith('ERR_') ? f.code : 'ERR_PRESET_INVALID', f.message, f.details)]); setPresetOpened(null);
     }
-  }, [run, i18n, userPresets, tileId, working]);
+  }, [run, i18n, userPresets, tileId, working, target, rootScenes]);
   // Gói .dawviz-preset.zip (T-24): tài nguyên vào phiên trước, rồi áp theo loại; luôn ghi "chưa kiểm duyệt".
   const [pendingCollection, setPendingCollection] = useState<{ plan: ReturnType<typeof planCollectionImport>; warn: Problem[]; name: string } | null>(null);
   const finishCollection = (plan: ReturnType<typeof planCollectionImport>, choices: Record<string, 'overwrite' | 'rename'>, name: string) => {
@@ -671,11 +705,10 @@ export function App() {
     if (r.missingAssets.length) warn.push(describeProblem(i18n, 'warning', 'WARN_PRESET_ASSET_MISSING', undefined, { count: r.missingAssets.length }));
     const p = r.payload;
     if (p.kind === 'scene') {
-      stashCurrent();
       const added = addUserPreset(userPresets, r.info.name, { ...p.scene, presetName: r.info.name, author: r.info.author });
-      setUserPresets(added.list); setActiveUser(added.preset.id);
-      run((d) => Cmds.loadPreset(d, added.preset.scene));
-      setPresetProblems(warn); setPresetOpened(null); setPresetStatus(i18n.t('web.preset.openedUnreviewed', { name: r.info.name }));
+      const done = () => { setPresetProblems(warn); setPresetOpened(null); setPresetStatus(i18n.t('web.preset.openedUnreviewed', { name: r.info.name })); };
+      if (target) { setUserPresets(added.list); applyToTarget(target, added.preset.scene, r.info.name); done(); } // T-168: đang chọn một cảnh thì chỉ cảnh đó đổi
+      else { stashCurrent(); setUserPresets(added.list); setActiveUser(added.preset.id); run((d) => Cmds.loadPreset(d, added.preset.scene)); done(); } // hộp xem trước gói đã là bước xác nhận
     } else if (p.kind === 'note-style') {
       prun((d) => { const pr = Cmds.pianoOf(d.scene); return pr ? Cmds.applyNotePreset(d, { ...pr.properties.noteStyle.base, ...p.style }) : null; });
       setPresetProblems([]); setPresetOpened(null); setPresetStatus(i18n.t('web.preset.noteStyleApplied', { name: r.info.name }));
@@ -707,11 +740,14 @@ export function App() {
   const [presetStatus, setPresetStatus] = useState<string | null>(null);
   const onPickUserPreset = (id: string) => {
     const pr = userPresets.find((x) => x.id === id); if (!pr) return;
-    if (applyToComp(pr.scene)) return;
+    setPreviewId(null);
+    if (target) { applyToTarget(target, pr.scene, pr.name); return; }
     if (id === tileId) return;
-    stashCurrent(); setActiveUser(id); setPresetProblems([]); setPresetOpened(null);
-    const w = takeWorking(id);
-    run((d) => Cmds.loadPreset(d, pr.scene, w));
+    gateWhole(pr.name, () => {
+      stashCurrent(); setActiveUser(id); setPresetProblems([]); setPresetOpened(null);
+      const w = takeWorking(id);
+      run((d) => Cmds.loadPreset(d, pr.scene, w));
+    });
   };
   const onRevert = (id: string) => {
     setWorking((w) => { const n = { ...w }; delete n[id]; return n; });
@@ -977,7 +1013,8 @@ export function App() {
             <Rail side="left" label={i18n.t('web.styles.title')} title={pvHint(i18n.t('web.styles.title'), false, 'Ctrl+B')} onOpen={() => pv.setOpen('layers', true)} testId="rail-styles" />
           ) : <>
             <aside id="preview-styles" className="relative h-full min-h-0 border-b border-line bg-surface max-lg:max-h-60 max-lg:overflow-y-auto lg:overflow-hidden lg:border-b-0 lg:border-r">
-              <VideoStyles value={doc.videoStyle} edited={tileEdited} onPick={pickVideoStyle} thumb={(id) => allThumbs[id]} onOpenLibrary={() => setTab('library')}
+              <VideoStyles value={doc.videoStyle} edited={tileEdited} onPick={pickVideoStyle} thumb={(id) => allThumbs[id]} onOpenLibrary={() => setTab('library')} onPreview={setPreviewId}
+                scope={{ scenes: rootScenes, target: target ? { name: target.name, span: `${mmss(target.from)}\u2013${mmss(target.to)}`, onWhole: () => { setSelIds([]); setSelReset((n) => n + 1); }, revert: compHist[target.compId]?.prev ? { name: compHist[target.compId]!.prev!.name, onRevert: revertTarget } : undefined } : null }}
                 headerAction={<PanelCollapse label={pvHint(i18n.t('web.styles.title'), true, 'Ctrl+B')} icon={<PanelLeft className="h-3.5 w-3.5" />} onClick={() => pv.setOpen('layers', false)} testId="collapse-styles" />}
                 presets={{ items: userPresets.map(({ id, name }) => ({ id, name })), active: userActiveId, dirty: Object.keys(working).filter((k) => k !== tileId), onPick: onPickUserPreset, onAddFile: (f) => void onOpenPreset(f),
                   onDownload: onDownloadTile, onDuplicate, onRevert, onDelete: onDeleteUserPreset, problems: [], status: presetOpened ? i18n.t('web.preset.opened', { name: presetOpened }) : presetStatus ?? undefined,
@@ -998,8 +1035,8 @@ export function App() {
         </div>
         {loaded && derived && renderAst && (
           <div ref={stageRef} className={aboveStage ? 'mt-4' : ''}>
-            <Stage onAspect={(a) => run((d) => Cmds.setAspect(d, a))} scene={drawScene} exprOff={{ count: exprOffMap.size, onEnable: exprOff.onEnable }} derived={derived} ast={renderAst} playback={playback} proof={ui.proofFrame} width={stageWidth} fonts={fonts}
-              styleName={styleLabel}>
+            <Stage onAspect={(a) => run((d) => Cmds.setAspect(d, a))} scene={previewDraw ?? drawScene} exprOff={{ count: exprOffMap.size, onEnable: exprOff.onEnable }} derived={derived} ast={renderAst} playback={playback} proof={ui.proofFrame} width={stageWidth} fonts={fonts}
+              styleName={styleLabel} preview={previewDraw && previewId ? { label: i18n.t('web.target.preview', { name: tileName(previewId) }) } : undefined}>
               <Transport playback={playback} duration={playDuration} offsetMs={offsetMs} ast={renderAst} wave={audio && peaks ? { peaks, durationSec: audio.durationSec } : null} />
             </Stage>
           </div>
@@ -1090,7 +1127,7 @@ export function App() {
       <main className="min-h-0 flex-1">
         <div role="tabpanel" id="panel-preview" aria-labelledby="tab-preview" hidden={tab !== 'preview'} className="h-full">{preview}</div>
         <div role="tabpanel" id="panel-editor" aria-labelledby="tab-editor" hidden={tab !== 'editor'} className="h-full">
-          <Editor proof={ui.proofFrame} holdStage={ui.holdStage} holdStageTimeline={ui.holdStageTimeline} styleName={styleLabel} scene={edoc.scene} root={scene} compPath={livePath} onCompPath={setCompPath} flatFull={flatFull} derived={derived} ast={renderAst} playback={playback} fonts={fonts} exprOff={exprOff} advanced={advanced} actions={editorActions} active={tab === 'editor'}
+          <Editor proof={ui.proofFrame} holdStage={ui.holdStage} holdStageTimeline={ui.holdStageTimeline} styleName={styleLabel} scene={edoc.scene} root={scene} compPath={livePath} onCompPath={setCompPath} onSelectionChange={setSelIds} selectionReset={selReset} flatFull={flatFull} derived={derived} ast={renderAst} playback={playback} fonts={fonts} exprOff={exprOff} advanced={advanced} actions={editorActions} active={tab === 'editor'}
             layoutRef={edoc.layoutRef} trackLocks={trackLocks} onLockTrack={onLockTrack} trackEdit={trackEdit}
             widgetSections={(w, n, lk) => (w.type === 'PIANO_ROLL' ? [w.id === epiano?.id ? lookSection(n) : null, settingsSection(w, n + (w.id === epiano?.id ? 1 : 0), lk)] : hasWidgetSettings(w.type) ? [settingsSection(w, n, lk), textSection(w, n + 1, lk)] : [textSection(w, n, lk)])}
             transport={loaded ? <Transport compact playback={playback} duration={playDuration} offsetMs={offsetMs} ast={renderAst} wave={audio && peaks ? { peaks, durationSec: audio.durationSec } : null} /> : undefined} />
@@ -1140,7 +1177,12 @@ export function App() {
         cancelLabel={i18n.t('web.preset.deleteCancel')} confirmLabel={i18n.t('web.preset.deleteOk')}
         onCancel={() => setConfirmDelete(null)} onConfirm={() => { deleteUserPreset(pr.id); setConfirmDelete(null); }} />
     ) : null; })()}
-    {pendingPack && <PackPreviewDialog data={pendingPack} onApply={confirmPack} onCancel={cancelPack} />}
+    {askWhole && (
+      <ConfirmDialog testId="whole-style-confirm" title={i18n.t('web.target.confirmTitle', { n: askWhole.n })} message={i18n.t('web.target.confirmMsg', { n: askWhole.n, name: askWhole.name })}
+        cancelLabel={i18n.t('web.preset.deleteCancel')} confirmLabel={i18n.t('web.target.confirmOk')}
+        onCancel={() => setAskWhole(null)} onConfirm={() => { const g = askWhole.go; setAskWhole(null); g(); }} />
+    )}
+    {pendingPack && <PackPreviewDialog data={pendingPack} destination={pendingPack.kind === 'scene' ? (target ? target.name : rootScenes > 0 ? i18n.t('web.target.whole', { n: rootScenes }) : i18n.t('web.target.wholeOnly')) : undefined} onApply={confirmPack} onCancel={cancelPack} />}
     {/* REQ-UI-13: lần đầu mở app thì hỏi Cơ bản hay Nâng cao (nhớ theo trình duyệt, không hỏi lại). Esc = Cơ bản. Không hỏi khi agent điều khiển (?agent=1). */}
     {!agent && !ui.modeChosen && <ConfirmDialog testId="mode-choice" title={i18n.t('web.modeChoice.title')} message={i18n.t('web.modeChoice.message')}
       cancelLabel={i18n.t('web.modeChoice.basic')} confirmLabel={i18n.t('web.modeChoice.advanced')}

@@ -156,6 +156,10 @@ interface Props {
   /** Precomp đang mở: id các lớp COMP từ gốc vào trong; [] = gốc. */
   compPath: string[];
   onCompPath(path: string[]): void;
+  /** Lớp đang chọn (id đầy đủ từ gốc: `<lớp COMP>/…/<lớp>`), báo mỗi lần đổi: thẻ Xem trước dùng làm đích của ô phong cách (T-168, D-86). */
+  onSelectionChange?(fullIds: string[]): void;
+  /** Tăng lên thì bỏ chọn mọi lớp (nút "Áp cho cả bài"). */
+  selectionReset?: number;
   /** Tăng mỗi lần một lệnh bị chặn vì vượt trần số lớp sau khi trải precomp. */
   flatFull?: number;
   derived: Derived | null; ast: UnifiedProjectAST | null; playback: Playback; fonts: FontsStatus;
@@ -195,12 +199,15 @@ export function useWidgetNames(widgets: readonly WidgetSpec[]): (id: string) => 
   }, [widgets, i18n]);
 }
 
-export function Editor({ proof = true, holdStage = true, holdStageTimeline = false, styleName, scene, root, compPath, onCompPath, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props) {
+export function Editor({ proof = true, holdStage = true, holdStageTimeline = false, styleName, scene, root, compPath, onCompPath, onSelectionChange, selectionReset = 0, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props) {
   const { i18n } = useI18n();
   const [selected, setSelected] = useState<string[]>([]);
   const [locked, setLocked] = useState<ReadonlySet<string>>(new Set());
   const name = useWidgetNames(scene.widgets);
   const live = selected.filter((id) => scene.widgets.some((w) => w.id === id)); // widget mất đi (mở preset khác, đổi precomp) thì bỏ khỏi chọn
+  const sig = live.join('\u0000'), pfx = compPath.length ? compPath.join(COMP_SEP) + COMP_SEP : '';
+  useEffect(() => { onSelectionChange?.(sig ? sig.split('\u0000').map((id) => pfx + id) : []); }, [sig, pfx]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (selectionReset) setSelected([]); }, [selectionReset]);
   // Khoá chỉ chặn chỉnh trên khung và timeline; widget khoá vẫn chọn được để xem số và mở khoá.
   const toggleLock = (id: string) => setLocked((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   // Ô khoá tổng: còn lớp chưa khoá thì khoá hết, đã khoá hết thì mở hết (cùng quy tắc với ô mắt).

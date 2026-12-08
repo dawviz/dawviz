@@ -194,6 +194,7 @@ export function describeCommand(cmd: Cmd, c: LabelCtx): string {
     case 'splitLayer': return i18n.t('web.hist.splitLayer', { widget });
     case 'precompose': return i18n.t('web.hist.precompose', { name: String(p.name ?? ''), n: Number(p.n ?? 1) });
     case 'renameComp': return i18n.t('web.hist.renameComp', { name: String(p.name ?? '') });
+    case 'restoreCompContent': return i18n.t('web.hist.styleRevert', { name: String(p.name ?? '') });
     case 'applySceneToComp': return i18n.t('web.hist.styleToComp', { name: String(p.name ?? '') });
     case 'patchTextRef': return i18n.t('web.hist.text', { widget });
     case 'setTextStyles': return i18n.t(p.kind === 'save' ? 'web.hist.textStyleSave' : p.kind === 'library' ? 'web.hist.textStyleLibrary' : 'web.hist.textStyleUpdate', { widget });

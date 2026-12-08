@@ -290,7 +290,7 @@ Precomp gom nhiều lớp thành một lớp, như precomp của After Effects. 
 - **Tốc độ:** ô **Tốc độ** (%) ở bảng bên phải khi chọn lớp precomp. 200% chạy nội dung nhanh gấp đôi, 50% chậm một nửa. Chỉ keyframe và lúc hiện của các lớp bên trong bị co giãn; nốt, nhịp và hợp âm vẫn theo bài.
 - **Gỡ precomp:** chọn lớp precomp rồi bấm **Gỡ precomp** ở bảng bên phải (hoặc Ctrl+Shift+G). Các lớp bên trong về lại timeline đang mở, đúng chỗ trên khung và đúng lúc hiện. Keyframe, chuyển động, tỉ lệ và hiện dần/ẩn dần của chính lớp precomp không chuyển sang được; khi lớp precomp có những thứ này, ứng dụng hỏi xác nhận trước (bấm **Vẫn gỡ** để làm, **Huỷ** hoặc Esc để thôi; vẫn hoàn tác được bằng Ctrl+Z) và không báo thêm sau đó. Không có thì gỡ ngay, không hỏi.
 - Tổng số lớp khi mở hết các precomp tối đa là 512. Vượt quá thì ứng dụng báo và không làm.
-- Ở thẻ Xem trước, khi đã mở một precomp (nhấp đúp) và vạch phát nằm trong nó, bấm một ô **Phong cách video** sẽ áp phong cách đó vào precomp ấy, không thay cả video. Nếu Piano Roll nằm trong precomp, phần chỉnh màu theo track ở thẻ Xem trước chỉnh Piano Roll của precomp đang hiện ở vạch phát. Xem [Xem trước](02-xem-truoc.md).
+- Chọn một lớp precomp ở đây thì ở thẻ Xem trước, khối **Áp cho** nhận nó làm đích: bấm một ô **Phong cách video** sẽ áp phong cách đó vào riêng precomp ấy, không thay cả video (bỏ chọn thì áp cho cả bài). Nếu Piano Roll nằm trong precomp, phần chỉnh màu theo track ở thẻ Xem trước chỉnh Piano Roll của precomp đang hiện ở vạch phát. Xem [Xem trước](02-xem-truoc.md).
 
 ## Chọn màu và bảng màu
 

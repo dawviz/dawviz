@@ -2703,7 +2703,7 @@ Thẻ Editor (T-68, UI-DIRECTION 5.3 mục 3, SRS 5.3 Edit Mode): bố cục wid
 ```text
 interface EditorActions
 function useWidgetNames(widgets: readonly WidgetSpec[]): (id: string) => string   // Tên hiển thị của widget: tên loại theo ngôn ngữ, đánh số khi có nhiều widget cùng loại.
-function Editor({ proof = true, holdStage = true, holdStageTimeline = false, styleName, scene, root, compPath, onCompPath, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props)
+function Editor({ proof = true, holdStage = true, holdStageTimeline = false, styleName, scene, root, compPath, onCompPath, onSelectionChange, selectionReset = 0, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props)
 function AddMenu({ onAdd, onText, onPsd }: { onAdd(type: WidgetType): void; onText(): void; onPsd(f: File): void })
 ```
 
@@ -2977,7 +2977,7 @@ Hộp "xem trước khi áp" gói preset (T-31): mở gói bằng ô dấu cộn
 
 ```text
 interface PackPreviewData
-function PackPreviewDialog({ data, onApply, onCancel }: { data: PackPreviewData; onApply(): void; onCancel(): void })
+function PackPreviewDialog({ data, onApply, onCancel, destination }: { data: PackPreviewData; onApply(): void; onCancel(): void; /** Gói scene: nơi sẽ áp (tên cảnh đang chọn hoặc "Cả bài (n cảnh)", T-168). */ destination?: string })
 ```
 
 #### `apps/web/src/components/PalettePanel.tsx`
@@ -3121,7 +3121,7 @@ Sân khấu (UI-DIRECTION 5.3, hướng E): khung video do Render Core vẽ, đ�
 interface ExprOff   // Biểu thức lỗi đã tắt trong phiên (T-30, lib/exprGuard.ts): số lượng + nút bật lại.
 function LiveCanvas({ scene, derived, ast, playback, fonts = 'ready', exprOff }: Pick<Props, 'scene' | 'derived' | 'ast' | 'playback' | 'fonts' | 'exprOff'>)   // Canvas tự theo dõi `t`: chỉ phần này vẽ lại mỗi khung hình.
 const Crop = ({ className }: { className: string }) =>
-function Stage({ scene, derived, ast, playback, styleName, proof, width, fonts, exprOff, onAspect, children }: Props)
+function Stage({ scene, derived, ast, playback, styleName, proof, width, fonts, exprOff, onAspect, children, preview }: Props)
 ```
 
 #### `apps/web/src/components/StatusIcon.tsx`
@@ -3242,7 +3242,8 @@ Cột "Video styles" / "Phong cách video" (UI-DIRECTION 5.3): chọn phong các
 re-export { VIDEO_STYLES, videoStyleBase }
 function isEdited(id: string, base: NoteStyle): boolean   // Kiểu nốt hiện tại còn đúng như phong cách đã chọn không (để hiện "đã chỉnh").
 interface UserPresets   // Cột phong cách + preset của người dùng. Mỗi ô (dựng sẵn hay của người dùng) giữ bản chỉnh dở của riêng nó khi…
-function VideoStyles({ value, edited, onPick, thumb, presets, headerAction, onOpenLibrary }: { value: string; edited: boolean; onPick(id: string): void; thumb?(id: string): string | undefined; presets?: UserPresets; /** Nút ở cuối hàng tiêu đề (vd. thu gọn cột). */ headerAction?: ReactNode; /** Lối "Xem thêm trong Thư viện →" (UI-DIRECTION 8.5). */ onOpenLibrary?(): void })   // `edited`: ô đang chọn đã được chỉnh so với bản gốc.
+interface ApplyScope   // Đích của ô phong cách (T-168, D-86): một precomp đang chọn ở Editor, hoặc cả bài (`target` = null).
+function VideoStyles({ value, edited, onPick, thumb, presets, headerAction, onOpenLibrary, scope, onPreview }: { value: string; edited: boolean; onPick(id: string): void; /** Đích áp (vắng = cả bài, không hiện khối "Áp cho"). */ scope?: ApplyScope; /** Rê chuột / tiêu điểm vào một ô: xem thử trên sân khấu; rời thì null. */ onPreview?(id: string | null): void; thumb?(id: string): string | undefined; presets?: UserPresets; /** Nút ở cuối hàng tiêu đề (vd. thu gọn cột). */ headerAction?: ReactNode; /** Lối "Xem thêm trong Thư viện →" (UI-DIRECTION 8.5). */ onOpenLibrary?(): void })   // `edited`: ô đang chọn đã được chỉnh so với bản gốc.
 ```
 
 #### `apps/web/src/components/WidgetSettings.tsx`
@@ -3666,6 +3667,11 @@ type LayerEdit   // Loại thao tác trên timeline lớp (tên lệnh và nhãn
 const setLayers = (d: Doc, kind: LayerEdit, next: { widgets: WidgetSpec[]; comps?: Record<string, CompSpec>; layoutRef?: Doc['layoutRef']; propsRef?: Doc['propsRef'] }, mergeKey?: string, params?: Cmd['params']) =>   // Thay danh sách lớp (và sổ comp, mốc ↺ nếu có) trong MỘT lệnh: dời/cắt mép/tách thanh, gom precomp (lib/layerT…
 const renameComp = (d: Doc, comp: string, name: string) =>   // Đổi tên một precomp (tên comp và tên các lớp COMP đang trỏ tới nó ở cùng khung nhìn không đổi theo: lớp có tê…
 const applySceneToComp = (d: Doc, comp: string, src: SceneDocument) =>   // Áp một scene dựng sẵn (phong cách video, preset) vào nội dung của precomp `comp` (thẻ Xem trước, D-69: precom…
+const compRefCount = (scene: SceneDocument, comp: string) =>   // Số lớp COMP (mọi độ sâu: gốc và trong mọi precomp) đang trỏ tới comp `comp`.
+const applySceneToLayerComp = (d: Doc, layerPath: readonly string[], src: SceneDocument) =>   // Áp scene `src` cho precomp mà lớp COMP ở `layerPath` (id lớp từ gốc vào trong, lớp cuối là lớp COMP) đang trỏ…
+interface CompContent   // Nội dung một precomp (widget + mốc ↺ của chúng) để nhớ lại trước khi áp preset và quay về sau đó (T-168).
+const compContentOf = (d: Doc, comp: string) =>
+const restoreCompContent = (d: Doc, comp: string, content: CompContent, name = '') =>   // Đặt lại nội dung precomp `comp` về bản đã nhớ (`compContentOf`): "Quay về preset trước". Một bước hoàn tác.
 function handEdited(d: Doc): boolean   // Chỉnh tay (kiểu nốt hoặc bố cục) có bị mất nếu đổi sang phong cách khác không? Dùng để hiện thông báo nhỏ sau…
 function initialDoc(videoStyle: string, saved: { style?: Partial<{ base: Partial<NoteStyle>; tracks: Record<string, Partial<NoteStyle>> }>; keyboard?: Partial<KeyboardStyle> } = {}): Doc   // Tài liệu ban đầu từ thiết lập đã lưu (localStorage): phong cách video, kiểu nốt, ghi đè theo track, bàn phím …
 ```
@@ -5650,4 +5656,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2634 ký hiệu công khai -->
+<!-- 11 thư mục src, 2640 ký hiệu công khai -->

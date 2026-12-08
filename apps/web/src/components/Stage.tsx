@@ -27,6 +27,8 @@ interface Props {
   onAspect?(aspect: string): void;
   /** Thanh phát, đặt ngay dưới khung. */
   children?: ReactNode;
+  /** Đang xem thử một phong cách chưa áp (T-168): nhãn ở góc khung + viền nét đứt 1 px. Nằm ngoài video xuất. */
+  preview?: { label: string };
 }
 
 /** Canvas tự theo dõi `t`: chỉ phần này vẽ lại mỗi khung hình. */
@@ -63,10 +65,17 @@ export const Crop = ({ className }: { className: string }) => (
   <svg viewBox="0 0 16 16" className={`absolute h-4 w-4 text-faint ${className}`} aria-hidden fill="none" stroke="currentColor" strokeWidth="1"><path d="M0 8h7M8 0v7" /></svg>
 );
 
-export function Stage({ scene, derived, ast, playback, styleName, proof, width, fonts, exprOff, onAspect, children }: Props) {
+export function Stage({ scene, derived, ast, playback, styleName, proof, width, fonts, exprOff, onAspect, children, preview }: Props) {
   const { i18n } = useI18n();
   const { designWidth: w, designHeight: h, aspectRatio } = scene.canvas;
-  const canvas = <LiveCanvas scene={scene} derived={derived} ast={ast} playback={playback} fonts={fonts} exprOff={exprOff} />;
+  const live = <LiveCanvas scene={scene} derived={derived} ast={ast} playback={playback} fonts={fonts} exprOff={exprOff} />;
+  const canvas = !preview ? live : (
+    <div className="relative">
+      {live}
+      <span aria-hidden className="pointer-events-none absolute inset-0 border border-dashed border-fg" data-testid="stage-preview-outline" />
+      <span role="status" data-testid="stage-preview" className="pointer-events-none absolute left-0 top-0 max-w-full truncate bg-fg px-2 py-1 text-xs font-bold text-page">{preview.label}</span>
+    </div>
+  );
   const bar = children && <div style={{ gridColumn: 1 }}>{children}</div>;
   if (!proof) {
     return (

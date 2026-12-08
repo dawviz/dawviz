@@ -53,9 +53,15 @@ export interface UserPresets {
   problems: Problem[];
   status?: string;
 }
+/** Đích của ô phong cách (T-168, D-86): một precomp đang chọn ở Editor, hoặc cả bài (`target` = null). */
+export interface ApplyScope {
+  /** Số cảnh (lớp COMP ở gốc) của cả bài. */
+  scenes: number;
+  target: { name: string; span: string; /** Có thì hiện "Quay về preset trước (<tên>)". */ revert?: { name: string; onRevert(): void }; onWhole(): void } | null;
+}
 const act = 'flex h-6 w-6 items-center justify-center border border-control bg-page text-fg hover:border-line-strong';
 /** `edited`: ô đang chọn đã được chỉnh so với bản gốc. */
-export function VideoStyles({ value, edited, onPick, thumb, presets, headerAction, onOpenLibrary }: { value: string; edited: boolean; onPick(id: string): void; thumb?(id: string): string | undefined; presets?: UserPresets; /** Nút ở cuối hàng tiêu đề (vd. thu gọn cột). */ headerAction?: ReactNode; /** Lối "Xem thêm trong Thư viện →" (UI-DIRECTION 8.5). */ onOpenLibrary?(): void }) {
+export function VideoStyles({ value, edited, onPick, thumb, presets, headerAction, onOpenLibrary, scope, onPreview }: { value: string; edited: boolean; onPick(id: string): void; /** Đích áp (vắng = cả bài, không hiện khối "Áp cho"). */ scope?: ApplyScope; /** Rê chuột / tiêu điểm vào một ô: xem thử trên sân khấu; rời thì null. */ onPreview?(id: string | null): void; thumb?(id: string): string | undefined; presets?: UserPresets; /** Nút ở cuối hàng tiêu đề (vd. thu gọn cột). */ headerAction?: ReactNode; /** Lối "Xem thêm trong Thư viện →" (UI-DIRECTION 8.5). */ onOpenLibrary?(): void }) {
   const { i18n } = useI18n();
   const input = useRef<HTMLInputElement>(null);
   const users = presets?.items ?? [];
@@ -66,6 +72,7 @@ export function VideoStyles({ value, edited, onPick, thumb, presets, headerActio
     return (
       <li key={id} role="none" className="group relative" data-testid={removable ? `user-preset-${id}` : undefined}>
         <button type="button" role="radio" aria-checked={on} tabIndex={radioTab(on, id === first, selected !== undefined)} onClick={pick}
+          onMouseEnter={() => onPreview?.(id)} onMouseLeave={() => onPreview?.(null)} onFocus={() => onPreview?.(id)} onBlur={() => onPreview?.(null)}
           className={`relative flex w-full flex-col gap-1.5 py-2 pl-4 pr-3 text-left text-sm ${on ? 'bg-fg font-bold text-page' : 'text-fg hover:bg-raised'}`}>
           {on && <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-accent" />}
           {src && <img src={src} alt="" aria-hidden width={thumbW} data-testid={`style-thumb-${id}`} className={`block aspect-video w-full border object-cover ${on ? 'border-page' : 'border-line-strong'}`} />}
@@ -94,6 +101,21 @@ export function VideoStyles({ value, edited, onPick, thumb, presets, headerActio
         <h2 id="styles-h" className="min-w-0 break-words text-sm font-bold uppercase leading-tight tracking-[0.08em] text-fg">{i18n.t('web.styles.title')}</h2>
         {headerAction}
       </div>
+      {scope && (
+        <div className="space-y-0.5 border-b border-line pb-2 pl-4 pr-3" data-testid="apply-scope">
+          <p className="text-xs text-muted">{i18n.t('web.target.label')}</p>
+          <p className="flex min-w-0 items-baseline gap-2 text-sm font-bold text-fg" data-testid="apply-scope-name">
+            {scope.target ? <><span className="truncate">{scope.target.name}</span><span className="shrink-0 text-xs font-normal tabular-nums text-muted">{scope.target.span}</span></>
+              : <span className="truncate">{scope.scenes > 0 ? i18n.t('web.target.whole', { n: scope.scenes }) : i18n.t('web.target.wholeOnly')}</span>}
+          </p>
+          {scope.target && (
+            <div className="flex flex-col items-start gap-0.5 pt-0.5">
+              <button type="button" className="text-left text-xs text-fg underline underline-offset-2 hover:decoration-2" onClick={scope.target.onWhole} data-testid="apply-whole">{i18n.t('web.target.wholeAll')}</button>
+              {scope.target.revert && <button type="button" className="text-left text-xs text-fg underline underline-offset-2 hover:decoration-2" onClick={scope.target.revert.onRevert} data-testid="apply-revert">{i18n.t('web.target.revert', { name: scope.target.revert.name })}</button>}
+            </div>
+          )}
+        </div>
+      )}
       <ul role="radiogroup" aria-labelledby="styles-h" data-testid="video-styles" onKeyDown={radioKeys} className="min-h-[9rem] flex-1 overflow-y-auto overscroll-contain border-b border-line pr-2 [scrollbar-gutter:stable]">
         {VIDEO_STYLES.map((id) => tile(id, i18n.t(`web.style.video.${id}`), () => onPick(id), id === selected, id === selected ? edited : dirty.has(id), false))}
         {users.map((u) => tile(u.id, u.name, () => presets!.onPick(u.id), u.id === selected, u.id === selected ? edited : dirty.has(u.id), true))}

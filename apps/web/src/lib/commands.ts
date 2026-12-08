@@ -1,7 +1,7 @@
 // Tài liệu có hoàn tác và các lệnh (T-07, Technical Design §6.4). Hàm dựng lệnh nhận `doc` hiện tại để lấy giá trị "trước";
 // trả null khi không có gì đổi (không ghi mục lịch sử rỗng). `redo`/`undo` là hàm thuần trên Doc bất biến.
 import type { Animation, TrackRange, BrightnessConfig, CompSpec, NoteNaming, WidgetMotion, NoteStyle, KeyboardStyle, PianoRollProps, Phase, SceneDocument, TextRef, TextStyleSet, WidgetLayout, WidgetSpec, WidgetVisibility } from '@dawviz/render-core';
-import { ASPECTS, BLEND_MODES, isNeutralEffects, type CameraSpec, type WidgetEffects, DEFAULT_BACKGROUND, MATTE_MODES, hasMotion, matteCandidates, widgetDefaults, notationInkFor, type BackgroundImageSpec, type BlendMode, type WidgetMatte, type WidgetClone, type WidgetEcho } from '@dawviz/render-core';
+import { ASPECTS, BLEND_MODES, isNeutralEffects, type CameraSpec, type WidgetEffects, DEFAULT_BACKGROUND, MATTE_MODES, hasMotion, matteCandidates, compOf, resolveCompPath, cloneCompTree, widgetDefaults, notationInkFor, type BackgroundImageSpec, type BlendMode, type WidgetMatte, type WidgetClone, type WidgetEcho } from '@dawviz/render-core';
 import type { Command } from './store.ts';
 import { clampOffsetMs } from './audioMap.ts';
 import { sceneForStyle, videoStyleBase, videoStyleKeyboard, withTrackOverrides } from './videoScenes.ts';
@@ -639,6 +639,60 @@ export const applySceneToComp = (d: Doc, comp: string, src: SceneDocument): Cmd 
     propsRef: { ...strip(d.propsRef), ...Object.fromEntries(widgets.map((w) => [pre + w.id, w.properties as Record<string, unknown>])) },
   };
   return slice(d, 'applySceneToComp', 'web.cmd.styleToComp', get, set, after, undefined, { comp, name: spec.name });
+};
+
+/** Số lớp COMP (mọi độ sâu: gốc và trong mọi precomp) đang trỏ tới comp `comp`. */
+export const compRefCount = (scene: SceneDocument, comp: string): number =>
+  [scene.widgets, ...Object.values(scene.comps ?? {}).map((c) => c.widgets)].reduce((n, ws) => n + ws.filter((w) => compOf(w)?.comp === comp).length, 0);
+
+/**
+ * Áp scene `src` cho precomp mà lớp COMP ở `layerPath` (id lớp từ gốc vào trong, lớp cuối là lớp COMP) đang trỏ tới (T-168, D-86 mục 5).
+ * Comp đó còn được lớp COMP khác dùng thì lớp này được một bản sao độc lập (cloneCompTree, như Ctrl+D) rồi mới áp: sao chép + áp là MỘT bước hoàn tác.
+ * `copied` cho biết có tách bản sao không; `comp` là id comp đã nhận nội dung. Trả null khi đường dẫn sai hoặc không có gì đổi.
+ */
+export const applySceneToLayerComp = (d: Doc, layerPath: readonly string[], src: SceneDocument): { cmd: Cmd; comp: string; copied: boolean } | null => {
+  const parents = layerPath.slice(0, -1), id = layerPath[layerPath.length - 1];
+  const frames = resolveCompPath(d.scene, parents);
+  if (id === undefined || frames.length !== parents.length) return null;
+  const layer = (frames.length ? frames[frames.length - 1].spec.widgets : d.scene.widgets).find((w) => w.id === id), c = layer && compOf(layer);
+  if (!c || !d.scene.comps?.[c.comp]) return null;
+  let d1 = d, comp = c.comp, copied = false;
+  if (compRefCount(d.scene, comp) > 1) {
+    const k = cloneCompTree(d.scene, comp);
+    if (k) {
+      const retarget = (ws: WidgetSpec[]) => ws.map((w) => (w.id === id ? ({ ...w, properties: { ...(w.properties as object), comp: k.root } } as WidgetSpec) : w));
+      const comps: Record<string, CompSpec> = { ...d.scene.comps, ...k.comps };
+      let scene: SceneDocument = { ...d.scene, comps };
+      if (!frames.length) scene = { ...scene, widgets: retarget(d.scene.widgets) };
+      else { const pc = frames[frames.length - 1].comp; comps[pc] = { ...comps[pc], widgets: retarget(comps[pc].widgets) }; }
+      d1 = { ...d, scene }; comp = k.root; copied = true;
+    }
+  }
+  const inner = applySceneToComp(d1, comp, src);
+  if (!inner) return null;
+  if (!copied) return { cmd: inner, comp, copied };
+  type V = Pick<Doc, 'videoStyle' | 'scene' | 'layoutRef' | 'propsRef'>;
+  const pick = (x: Doc): V => ({ videoStyle: x.videoStyle, scene: x.scene, layoutRef: x.layoutRef, propsRef: x.propsRef });
+  const cmd = slice(d, inner.type, inner.label, pick, (x, v) => ({ ...x, ...v }), pick(inner.redo(d1)), undefined, inner.params);
+  return cmd && { cmd, comp, copied };
+};
+
+/** Nội dung một precomp (widget + mốc ↺ của chúng) để nhớ lại trước khi áp preset và quay về sau đó (T-168). */
+export interface CompContent { widgets: WidgetSpec[]; layoutRef: Doc['layoutRef']; propsRef: Doc['propsRef'] }
+export const compContentOf = (d: Doc, comp: string): CompContent | null => {
+  const spec = d.scene.comps?.[comp]; if (!spec) return null;
+  const pre = `${comp}/`, only = <V,>(r: Record<string, V>) => Object.fromEntries(Object.entries(r).filter(([k]) => k.startsWith(pre)));
+  return { widgets: spec.widgets, layoutRef: only(d.layoutRef), propsRef: only(d.propsRef) };
+};
+/** Đặt lại nội dung precomp `comp` về bản đã nhớ (`compContentOf`): "Quay về preset trước". Một bước hoàn tác. */
+export const restoreCompContent = (d: Doc, comp: string, content: CompContent, name = ''): Cmd | null => {
+  const spec = d.scene.comps?.[comp]; if (!spec) return null;
+  const pre = `${comp}/`, strip = <V,>(r: Record<string, V>) => Object.fromEntries(Object.entries(r).filter(([k]) => !k.startsWith(pre)));
+  type V = { videoStyle: string; widgets: WidgetSpec[]; layoutRef: Doc['layoutRef']; propsRef: Doc['propsRef'] };
+  const get = (x: Doc): V => ({ videoStyle: x.videoStyle, widgets: x.scene.comps?.[comp]?.widgets ?? [], layoutRef: x.layoutRef, propsRef: x.propsRef });
+  const set = (x: Doc, v: V): Doc => ({ ...x, videoStyle: v.videoStyle, layoutRef: v.layoutRef, propsRef: v.propsRef, scene: { ...x.scene, comps: { ...x.scene.comps, [comp]: { ...x.scene.comps![comp], widgets: v.widgets } } } });
+  const after: V = { videoStyle: CUSTOM_STYLE, widgets: content.widgets, layoutRef: { ...strip(d.layoutRef), ...content.layoutRef }, propsRef: { ...strip(d.propsRef), ...content.propsRef } };
+  return slice(d, 'restoreCompContent', 'web.cmd.styleRevert', get, set, after, undefined, { comp, name });
 };
 
 /** Chỉnh tay (kiểu nốt hoặc bố cục) có bị mất nếu đổi sang phong cách khác không? Dùng để hiện thông báo nhỏ sau khi đổi. */
