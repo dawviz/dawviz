@@ -293,19 +293,19 @@ export function sceneGroup(layers: readonly WidgetSpec[], duration: number): str
 
 /**
  * Cắt mỗi lớp trong `ids` tại mọi mốc của `times` nằm hẳn trong một thanh của nó, bằng chính `splitLayer` của Ctrl+K (lớp COMP giữ cùng comp,
- * keyframe ở lại phần của mình). `copies` = id các lớp mới sinh ra (phần sau mỗi chỗ cắt).
+ * keyframe ở lại phần của mình). `copies` = id các lớp mới sinh ra (phần sau mỗi chỗ cắt); `origin` = lớp gốc của từng bản sao (để chép `layoutRef`/`propsRef` như Ctrl+K).
  */
-export function splitAtTimes(scene: SceneDocument, ids: readonly string[], times: readonly number[], duration: number): { widgets: WidgetSpec[]; copies: string[] } {
+export function splitAtTimes(scene: SceneDocument, ids: readonly string[], times: readonly number[], duration: number): { widgets: WidgetSpec[]; copies: string[]; origin: Record<string, string> } {
   const ts = [...new Set(times.filter(Number.isFinite).map(r6))].sort((a, b) => a - b);
-  let sc = scene; const copies: string[] = [];
+  let sc = scene; const copies: string[] = [], origin: Record<string, string> = {};
   for (const id of ids) {
     let cur = id;
     for (const t of ts) {
       const r = splitLayer(sc, cur, t, duration); if (!r) continue;
-      sc = { ...sc, widgets: r.widgets }; copies.push(r.copy.id); cur = r.copy.id;
+      sc = { ...sc, widgets: r.widgets }; copies.push(r.copy.id); origin[r.copy.id] = id; cur = r.copy.id;
     }
   }
-  return { widgets: sc.widgets, copies };
+  return { widgets: sc.widgets, copies, origin };
 }
 
 /** Bước của lưới nhạc cho "Cắt mỗi…": `n` phách hoặc `n` ô nhịp. */

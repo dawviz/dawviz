@@ -31,7 +31,7 @@ import { AlignBottom, AlignHCenter, AlignLeft, AlignRight, AlignTop, AlignVCente
 import { isTextEntry } from '../lib/a11y.ts';
 import { layerOrder, parentCandidates, type AnimEdit, type Doc, type LayerEdit } from '../lib/commands.ts';
 import { refKey } from '../lib/compLens.ts';
-import { clipsOf, newCompName, precompose, splitLayer, uncompose } from '../lib/layerTimeline.ts';
+import { clipsOf, newCompName, precompose, splitAtTimes, splitLayer, uncompose } from '../lib/layerTimeline.ts';
 import { formatClock } from '../lib/timeFormat.ts';
 import { LayerTimeline, type TrackEdit } from './LayerTimeline.tsx';
 import { createPortal } from 'react-dom';
@@ -160,6 +160,10 @@ interface Props {
   onSelectionChange?(fullIds: string[]): void;
   /** Tăng lên thì bỏ chọn mọi lớp (nút "Áp cho cả bài"). */
   selectionReset?: number;
+  /** Yêu cầu chọn lớp từ ngoài (dải Cảnh ở thẻ Xem trước, thả ô phong cách): `ids` đầy đủ từ gốc, [] = bỏ chọn; `seq` tăng mỗi lần. Lớp ở khung nhìn khác thì Editor mở khung đó. */
+  selectRequest?: { ids: string[]; seq: number };
+  /** Thả ô phong cách lên thanh precomp: `fullId` là id đầy đủ từ gốc của lớp COMP. */
+  onDropPreset?(fullId: string, payload: string): void;
   /** Tăng mỗi lần một lệnh bị chặn vì vượt trần số lớp sau khi trải precomp. */
   flatFull?: number;
   derived: Derived | null; ast: UnifiedProjectAST | null; playback: Playback; fonts: FontsStatus;
@@ -199,7 +203,7 @@ export function useWidgetNames(widgets: readonly WidgetSpec[]): (id: string) => 
   }, [widgets, i18n]);
 }
 
-export function Editor({ proof = true, holdStage = true, holdStageTimeline = false, styleName, scene, root, compPath, onCompPath, onSelectionChange, selectionReset = 0, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props) {
+export function Editor({ proof = true, holdStage = true, holdStageTimeline = false, styleName, scene, root, compPath, onCompPath, onSelectionChange, selectionReset = 0, selectRequest, onDropPreset, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props) {
   const { i18n } = useI18n();
   const [selected, setSelected] = useState<string[]>([]);
   const [locked, setLocked] = useState<ReadonlySet<string>>(new Set());
@@ -208,6 +212,13 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
   const sig = live.join('\u0000'), pfx = compPath.length ? compPath.join(COMP_SEP) + COMP_SEP : '';
   useEffect(() => { onSelectionChange?.(sig ? sig.split('\u0000').map((id) => pfx + id) : []); }, [sig, pfx]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (selectionReset) setSelected([]); }, [selectionReset]);
+  useEffect(() => {
+    if (!selectRequest?.seq) return;
+    const parts = selectRequest.ids.map((id) => id.split(COMP_SEP)), parent = parts[0]?.slice(0, -1) ?? compPath;
+    if (parts.some((p) => p.slice(0, -1).join(COMP_SEP) !== parent.join(COMP_SEP))) return;
+    if (parent.join(COMP_SEP) !== compPath.join(COMP_SEP)) onCompPath(parent);
+    setSelected(parts.map((p) => p[p.length - 1]));
+  }, [selectRequest?.seq]); // eslint-disable-line react-hooks/exhaustive-deps
   // Khoá chỉ chặn chỉnh trên khung và timeline; widget khoá vẫn chọn được để xem số và mở khoá.
   const toggleLock = (id: string) => setLocked((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
   // Ô khoá tổng: còn lớp chưa khoá thì khoá hết, đã khoá hết thì mở hết (cùng quy tắc với ô mắt).
@@ -319,6 +330,17 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
   const [tlNote, setTlNote] = useState('');
   const note = (msg: string) => { setTlNote(msg); setSay(msg); };
   useEffect(() => { if (flatFull) note(i18n.t('web.comp.tooMany', { max: MAX_FLAT_WIDGETS })); }, [flatFull]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Cắt mỗi… và Cảnh từ phase: cắt các lớp `ids` tại nhiều mốc, chép layoutRef/propsRef cho bản sao như Ctrl+K, chọn các bản sao, MỘT bước hoàn tác.
+  const splitAt = (ids: string[], times: number[]) => {
+    const v = actions.view(), free = ids.filter((id) => !locked.has(id));
+    const r = splitAtTimes(v.scene, free, times, duration);
+    if (!r.copies.length) { note(i18n.t('web.layers.splitNone')); return; }
+    const lr = { ...v.layoutRef }, pr = { ...v.propsRef };
+    for (const c of r.copies) { const o = r.origin[c]; if (v.layoutRef[o]) lr[c] = v.layoutRef[o]; if (v.propsRef[o]) pr[c] = v.propsRef[o]; }
+    actions.layers('splitLayer', { widgets: r.widgets, layoutRef: lr, propsRef: pr });
+    setSelected(r.copies); setTlNote('');
+    setSay(i18n.t('web.layers.splitManyDone', { n: r.copies.length }));
+  };
   const splitSel = () => {
     const t = playback.get().t, ids = live.filter((id) => !locked.has(id));
     if (!ids.length) return;
@@ -603,7 +625,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
             <LayerTimeline scene={scene} order={order} duration={duration} tempoMap={ast.tempoMap} playback={playback} phases={root.phases ?? []} onPhases={actions.phases} onTrackRanges={actions.trackRanges}
               selected={live} onSelect={setSelected} locked={locked} onLock={toggleLock} onLockAll={lockAll} name={name} onVisible={actions.visible} onAllVisible={actions.allVisible} onPaint={paintLayers}
               onMoveLayer={move} onLayers={(kind, next, key) => actions.layers(kind, next, key)} onOpenKeys={openKeys} onOpenComp={openComp}
-              onOpenKey={(id, s) => { openKeys(id); setKeySel({ id, sel: s }); }} onAnimEdit={actions.animEdit} onSplit={splitSel} onPrecompose={precomposeSel}
+              onOpenKey={(id, s) => { openKeys(id); setKeySel({ id, sel: s }); }} onAnimEdit={actions.animEdit} onSplit={splitSel} onSplitAt={splitAt} onDropPreset={onDropPreset ? (id, pl) => onDropPreset(prefix + id, pl) : undefined} onPrecompose={precomposeSel}
               bounds={bounds} music={music} markers={ast.meta.markers} trackLocks={trackLocks} onLockTrack={onLockTrack} trackEdit={trackEdit} tree={r.tree} onTree={(v) => panels.resize('tree', v)} onTreeReset={() => panels.reset('tree')} gesture={gestureCtx} addMenu={<AddMenu onAdd={addWidget} onText={() => setTextDlg(true)} onPsd={setPsdFile} />}
               editing={editing} onEdit={setEditing}
               renameInput={(id) => <LayerNameInput initial={scene.widgets.find((w) => w.id === id)?.name ?? name(id)} label={i18n.t('web.editor.nameLabel')} onCommit={(v) => commitName(id, v)} onCancel={() => setEditing(null)} />} />

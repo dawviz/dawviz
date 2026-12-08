@@ -25,6 +25,7 @@ test('splitAtTimes: cắt tại mọi mốc nằm hẳn trong thanh; lớp COMP 
   const a = compLayer('a', [{ from: 2, to: 10 }]);
   const r = splitAtTimes(sc([a]), ['a'], [0, 2, 4, 6, 6, 10, 12], 30);
   assert.equal(r.copies.length, 2);
+  assert.deepEqual(r.copies.map((c) => r.origin[c]), ['a', 'a']); // mọi bản sao truy về lớp gốc (chép layoutRef/propsRef)
   assert.deepEqual(r.widgets.map((w) => w.visibility!.ranges[0]).sort((x, y) => x.from - y.from), [{ from: 2, to: 4 }, { from: 4, to: 6 }, { from: 6, to: 10 }]);
   assert.ok(r.widgets.every((w) => (w as unknown as { comp: { ref: string } }).comp.ref === 'c1'));
   assert.equal(splitAtTimes(sc([a]), ['a'], [0, 2, 10], 30).copies.length, 0);
