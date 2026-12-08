@@ -27,6 +27,7 @@ export * from './audioFeatures.ts';
 export * from './spectrum.ts';
 export * from './noteEnvelope.ts';
 export * from './vectorscope.ts';
+export * from './keyHall.ts';
 export * from './musicAnalysis.ts';
 export * from './background.ts';
 export * from './particles.ts';

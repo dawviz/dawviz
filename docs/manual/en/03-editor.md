@@ -205,6 +205,18 @@ Its settings are split into the groups **Style**, **Colour** and **Frame**:
 
 Two new placeholders work in any text: `{correlation}` (the left/right correlation over the last 400 ms, from −1 to 1: 1 is mono, 0 is two unrelated channels or silence, −1 is out of phase) and `{width}` (the stereo width from 0 to 1: 0 is mono, 0.5 is one channel only, 1 is out of phase), both with two decimals; see [Placeholders](08-placeholders.md).
 
+## Key hall
+
+The **Key hall** widget draws one column per piano key. A column rises when its note sounds, higher for a stronger note, and sinks after the note ends. Smaller, fainter copies recede towards one point behind it, giving a sense of depth. It only needs the project's notes, not audio. When two notes share a key, the stronger one sets the height and colour.
+
+- **Pitch range:** **Fit notes** uses the range of notes in the song, **Custom** lets you set the **Lowest note (MIDI)** and **Highest note (MIDI)**.
+- **Bars:** **Bar width**, **Mirror up and down** (columns grow both ways from the middle line), **Outlines only**. In Advanced: **Quiet height** (0 draws nothing for a silent key).
+- **Colour:** **Colour by** **Track**, **Pitch**, **Velocity** or **One colour**. With Pitch and Velocity the colour runs from **Colour** to **Second colour**. **Top cap colour** is the small bar on top of each column (untick it to turn it off). In Advanced: **Opacity**, **Glow** (front copy only).
+- **Depth:** **Copies in depth** (1 is flat, up to 24), **Size of each next copy**, **Vanishing point, across** and **Vanishing point, down** (0 is the left or top edge, 1 the right or bottom edge), **Fade with distance**.
+- **Response** (Advanced): **Attack** and **Release** set how fast columns rise and fall.
+
+To use only some tracks, turn on Advanced and pick them under Tracks.
+
 ## Key
 
 When no widget is selected, the **Key** section lets you pick the song's key note (C to B). With a key set, `{bass}` shows the **scale degree** of the bass note (1, ♭2, 2, … 7); without one it shows note names.

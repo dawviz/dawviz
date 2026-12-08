@@ -113,6 +113,11 @@ const CASES: Case[] = [
   { type: 'STEMS', prop: 'playheadColor', values: ['#ff0000', '#00ff00'], hidden: [{ playhead: false }], shown: { playhead: true } },
   { type: 'STEMS', prop: 'playheadWidth', values: NUM(1, 4), hidden: [{ playhead: false }, { playheadColor: '' }], shown: { playhead: true, playheadColor: '#ff3d8b' } },
   { type: 'NOTE_GRID', prop: 'polyTemplate', values: ['A {poly}', 'B {poly}'], hidden: [{ showPolyphony: false }], shown: { showPolyphony: true } },
+  // Hành lang phím (T-142)
+  ...(['pitchMin', 'pitchMax'] as const).map((prop): Case => ({ type: 'KEY_HALL', prop, values: prop === 'pitchMin' ? NUM(40, 55) : NUM(80, 90), hidden: [{ pitchRangeMode: 'FIT_CONTENT' }], shown: { pitchRangeMode: 'CUSTOM' } })),
+  { type: 'KEY_HALL', prop: 'color', values: ['#ff0000', '#00ff00'], hidden: [{ colorMode: 'TRACK', minLen: 0 }], shown: { colorMode: 'SOLID' } },
+  { type: 'KEY_HALL', prop: 'colorB', values: ['#ff0000', '#00ff00'], hidden: [{ colorMode: 'TRACK' }, { colorMode: 'SOLID' }], shown: { colorMode: 'PITCH' } },
+  ...(['depthScale', 'vanishX', 'vanishY', 'depthFade'] as const).map((prop): Case => ({ type: 'KEY_HALL', prop, values: NUM(0.6, 0.9), hidden: [{ copiesZ: 1 }], shown: { copiesZ: 4 } })),
   // Vòng quãng năm: màu phát sáng chỉ dùng khi có phát sáng
   { type: 'PITCH_WHEEL', prop: 'glowColor', values: ['#ff0000', '#00ff00'], hidden: [{ glow: 0 }], shown: { glow: 0.5 } },
 ];

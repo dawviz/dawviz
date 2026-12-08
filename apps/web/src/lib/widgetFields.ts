@@ -2,7 +2,7 @@
 // `WidgetSettings` vẽ điều khiển, nút ↺ và dấu "đã chỉnh nâng cao" từ chính bảng này, nên thêm một thiết lập mới là tự có ↺
 // (test `widgetFields.test.ts` bắt thiết lập có trong mặc định mà thiếu trong bảng). Hàm thuần, không DOM.
 import { NOTE_TRANSITION_CHOICES, type WidgetSpec, type WidgetType } from '@dawviz/render-core';
-import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, KARAOKE_SOURCES, TEXT_PATHS, EASING_NAMES, PEAK_STYLES, SPECTRUM_SHAPES, SPECTRUM_STYLES, SPRITE_FITS, VECTORSCOPE_STYLES, NOTE_COLUMNS, SEG_COLOR_MODES, SPECTRUM_SOURCES } from '@dawviz/render-core';
+import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, KARAOKE_SOURCES, TEXT_PATHS, EASING_NAMES, PEAK_STYLES, SPECTRUM_SHAPES, SPECTRUM_STYLES, SPRITE_FITS, VECTORSCOPE_STYLES, KEY_HALL_COLOR_MODES, NOTE_COLUMNS, SEG_COLOR_MODES, SPECTRUM_SOURCES } from '@dawviz/render-core';
 import { DEFAULT_KEYBOARD_STYLE, DEFAULT_ROLL_GRID, KEYBOARD_SCALES, KEYBOARD_SHAPES, KEY_LABEL_MODES, PLAYHEAD_HITS, PLAYHEAD_STYLES, widgetDefaults } from '@dawviz/render-core';
 
 type Obj = Record<string, unknown>;
@@ -85,6 +85,8 @@ const spSprite = (P: Obj) => spSpriteStyle(P) && !!P.sprite;
 const spGradient = (P: Obj) => ['BARS', 'DOTS', 'METER'].includes(spStyle(P));
 /** Kiểu đọc mức theo sàn/trần dB. */
 const spLevels = (P: Obj) => spBands(P) || spStyle(P) === 'METER';
+/** Hành lang phím: có nhân bản lùi về điểm tụ. */
+const khDeep = (P: Obj) => Number(P.copiesZ) > 1;
 const ta = (P: Obj) => (P.animator ?? {}) as Obj;
 const taOn = (P: Obj) => !!ta(P).enabled;
 const taCustom = (P: Obj) => taOn(P) && ta(P).effect === 'custom';
@@ -222,6 +224,29 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
     L(['glow'], 'num', 'vsGlow', { adv: true, num: { min: 0, max: 1, step: 0.05 } }),
     L(['frame'], 'check', 'vsFrame', { adv: true }),
     L(['crosshair'], 'check', 'vsCrosshair', { adv: true }),
+  ],
+  // Hành lang phím (T-142). Ô không có tác dụng thì ẩn (D-72): màu một khi theo track mà không có cột lặng; màu hai khi không phải dải; điểm tụ khi chỉ một bản.
+  KEY_HALL: [
+    L(['pitchRangeMode'], 'choice', 'dtRange', { options: ['FIT_CONTENT', 'CUSTOM'], prefix: 'web.ws.dtRange.' }),
+    L(['pitchMin'], 'num', 'dtPitchMin', { when: (P) => P.pitchRangeMode === 'CUSTOM', num: { min: 0, max: 127, step: 1 } }),
+    L(['pitchMax'], 'num', 'dtPitchMax', { when: (P) => P.pitchRangeMode === 'CUSTOM', num: { min: 0, max: 127, step: 1 } }),
+    L(['barWidth'], 'num', 'spBarWidth', { num: { min: 0.1, max: 1, step: 0.05 } }),
+    L(['minLen'], 'num', 'spMinLen', { adv: true, num: { min: 0, max: 100, step: 1, range: [0, 20] } }),
+    L(['mirrorY'], 'check', 'khMirrorY'),
+    L(['wireframe'], 'check', 'khWireframe'),
+    L(['colorMode'], 'choice', 'khColorMode', { options: KEY_HALL_COLOR_MODES, prefix: 'web.ws.khColorMode.', testId: 'ws-kh-color-mode' }),
+    L(['color'], 'color', 'vsColor', { when: (P) => P.colorMode !== 'TRACK' || Number(P.minLen) > 0 }),
+    L(['colorB'], 'color', 'khColorB', { when: (P) => P.colorMode === 'PITCH' || P.colorMode === 'VELOCITY' }),
+    L(['topColor'], 'colorOpt', 'khTopColor'),
+    L(['opacity'], 'num', 'spOpacity', { adv: true, num: { min: 0, max: 1, step: 0.05 } }),
+    L(['glow'], 'num', 'spGlow', { adv: true, num: { min: 0, max: 1, step: 0.05 } }),
+    L(['copiesZ'], 'num', 'khCopiesZ', { num: { min: 1, max: 24, step: 1 } }),
+    L(['depthScale'], 'num', 'khDepthScale', { when: khDeep, num: { min: 0.5, max: 0.98, step: 0.01 } }),
+    L(['vanishX'], 'num', 'khVanishX', { when: khDeep, num: { min: 0, max: 1, step: 0.01 } }),
+    L(['vanishY'], 'num', 'khVanishY', { when: khDeep, num: { min: 0, max: 1, step: 0.01 } }),
+    L(['depthFade'], 'num', 'khDepthFade', { when: khDeep, num: { min: 0, max: 1, step: 0.05 } }),
+    L(['attackMs'], 'num', 'spAttack', { adv: true, num: { min: 0, max: 1000, step: 5, range: [0, 300] } }),
+    L(['releaseMs'], 'num', 'spRelease', { adv: true, num: { min: 0, max: 3000, step: 10, range: [0, 1000] } }),
   ],
   PARTICLES: [
     L(['perNote'], 'num', 'ptPerNote', { when: (P) => P.originX !== 'AMBIENT', num: { min: 1, max: 24, step: 1 } }),
@@ -686,6 +711,13 @@ export const WIDGET_SECTIONS: Readonly<Partial<Record<WidgetType, readonly Secti
     SEC('colour', ['color', 'lineWidth', 'opacity', 'glow']),
     SEC('frame', ['frame', 'crosshair']),
   ],
+  KEY_HALL: [
+    SEC('range', ['pitchRangeMode', 'pitchMin', 'pitchMax']),
+    SEC('columns', ['barWidth', 'minLen', 'mirrorY', 'wireframe']),
+    SEC('colour', ['colorMode', 'color', 'colorB', 'topColor', 'opacity', 'glow']),
+    SEC('depth', ['copiesZ', 'depthScale', 'vanishX', 'vanishY', 'depthFade']),
+    SEC('response', ['attackMs', 'releaseMs']),
+  ],
   AUDIO_SPECTRUM: [
     SEC('style', ['style', 'source', 'noteColumns', 'bars', 'scale', 'scopeMs']),
     SEC('geometry', ['shape', 'angle', 'length', 'radius', 'outerRadius', 'turns', 'startAngle', 'thickness', 'mirror', 'reverse']),
@@ -880,6 +912,6 @@ export function advancedEdited(widget: Pick<WidgetSpec, 'type' | 'trackMappingMo
   return adv || (widget.type !== 'TEXT' && widget.type !== 'NOTATION' && usesTracks(widget.type, P) && widget.trackMappingMode === 'MANUAL');
 }
 /** Widget đọc số liệu từ các track nên có mục chọn track (Ô chữ ở Cơ bản, còn lại ở Nâng cao). */
-export const TRACK_WIDGETS: readonly string[] = ['TEXT', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'CHORD_DETECTION', 'PARTICLES', 'NOTATION', 'KEY_SCALE', 'VELOCITY', 'PITCH_WHEEL', 'DRUM_PAD', 'AUTOMATION', 'PANEL', 'DEGREE', 'NOTE_GRID', 'STEMS', 'SHAPE', 'IMAGE'];
+export const TRACK_WIDGETS: readonly string[] = ['TEXT', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'CHORD_DETECTION', 'PARTICLES', 'NOTATION', 'KEY_SCALE', 'VELOCITY', 'PITCH_WHEEL', 'DRUM_PAD', 'AUTOMATION', 'PANEL', 'DEGREE', 'NOTE_GRID', 'STEMS', 'SHAPE', 'IMAGE', 'KEY_HALL'];
 /** Widget có đọc track với thiết lập đang chọn không: Phổ tần chỉ đọc track khi nguồn là Nốt (T-141). */
 export const usesTracks = (type: WidgetType, P: Obj): boolean => TRACK_WIDGETS.includes(type) || (type === 'AUDIO_SPECTRUM' && spNotes(P));
