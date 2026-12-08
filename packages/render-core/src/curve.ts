@@ -38,7 +38,7 @@ export interface CurveProps extends Pick<ShapeProps, 'fill' | 'stroke' | 'trim' 
   breatheSource: (typeof CURVE_BREATHE_SOURCES)[number];
 }
 export const DEFAULT_CURVE: Readonly<CurveProps> = Object.freeze({
-  equation: 'HARMONOGRAPH', c1: 5, c2: 3, c3: 0.5, c4: 0.3, samples: 1600, source: 'FIXED', morphMs: 300,
+  equation: 'HARMONOGRAPH', c1: 5, c2: 3, c3: 0.5, c4: 0.3, samples: 3200, source: 'FIXED', morphMs: 300,
   fill: { color: '', gradient: null }, stroke: { ...DEFAULT_SHAPE.stroke, width: 2, color: '#7fd4ff', dash: [0, 0] },
   trim: { ...DEFAULT_SHAPE.trim }, glow: 0.5, glowColor: '', glowRadius: 18,
   dashSpeed: 0, rotateSpeed: 0, breathe: 0.3, breatheSource: 'BEAT',
