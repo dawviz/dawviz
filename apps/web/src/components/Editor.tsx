@@ -27,7 +27,7 @@ import { InspectorSection, ResetButton, TickField } from './Inspector.tsx';
 import { SearchEmpty, SettingsSearchBox } from './SettingsSearch.tsx';
 import { NumberField } from './NumberField.tsx';
 import { canvasFilterSupported } from '../lib/canvasFilter.ts';
-import { AlignBottom, AlignHCenter, AlignLeft, AlignRight, AlignTop, AlignVCenter, Diamond, DistributeH, DistributeV, Duplicate, LayerDown, LayerUp, Lock, PanelRight, Plus, Precomp, PrecompRelease, ToBack, ToFront, Trash } from './Icons.tsx';
+import { AlignBottom, AlignHCenter, AlignLeft, AlignRight, AlignTop, AlignVCenter, Diamond, DistributeH, DistributeV, Duplicate, LayerDown, LayerUp, Lock, PanelLeft, PanelRight, Plus, Precomp, PrecompRelease, ToBack, ToFront, Trash } from './Icons.tsx';
 import { isTextEntry } from '../lib/a11y.ts';
 import { layerOrder, parentCandidates, type AnimEdit, type Doc, type LayerEdit } from '../lib/commands.ts';
 import { refKey } from '../lib/compLens.ts';
@@ -64,7 +64,7 @@ import { TimelinePanel, type TimelineView } from './TimelinePanel.tsx';
 import { KeyframeTimeline, NO_SEL, type KeySel } from './KeyframeTimeline.tsx';
 import { usePanelLayout, usePanelShortcuts } from '../lib/usePanelLayout.ts';
 import { PanelCollapse, Rail } from './PanelChrome.tsx';
-import { PANEL_LIMITS, stageReserve } from '../lib/panelLayout.ts';
+import { PANEL_LIMITS, PROFILES, stageReserve } from '../lib/panelLayout.ts';
 import { useElementWidth } from '../lib/useElementWidth.ts';
 import { KeySection, MotionSection, NamingSection } from './TimeSections.tsx';
 // Graph Editor (T-33): chỉ nạp khi người dùng chuyển Timeline sang chế độ Đồ thị.
@@ -170,8 +170,24 @@ interface Props {
   /** Biểu thức lỗi đã tắt trong phiên (T-30): khung vẽ bỏ chúng như Xem trước/Xuất; thẻ báo có nút bật lại. */
   exprOff?: { disabled: DisabledExprs; onEnable(): void };
   advanced: boolean; actions: EditorActions;
-  /** Thanh phát (dùng chung với Preview), đặt ngay dưới khung. */
+  /** Thanh phát gọn: hiện dưới khung khi Timeline MỞ (Timeline đã có hàng Cảnh và hàng nhạc). */
   transport?: ReactNode;
+  /** Thanh phát lớn (có sóng âm): hiện dưới khung, bề rộng bằng khung, khi Timeline ĐÓNG. */
+  bigTransport?: ReactNode;
+  /** Phần dưới thanh phát lớn, chỉ khi Timeline đóng (T-169): dải Cảnh và lưới track. */
+  belowStage?: ReactNode;
+  /** Cột trái Phong cách video (T-169, Ctrl+B; thu gọn còn Rail). Editor lo khung, Rail, tay kéo; nội dung do nơi gọi dựng, nhận nút thu gọn để đặt vào đầu cột. */
+  left?: { title: string; render(collapse: ReactNode): ReactNode };
+  /** Các mục của bảng Thuộc tính khi KHÔNG chọn widget nào, hiện trước các mục của Editor (Bài, Track… như thẻ Xem trước cũ): `count` mục, đánh số từ `n`. */
+  idleSections?: { count: number; render(n: number): ReactNode[] };
+  /** Phần trên khung khi đã mở dự án (thiếu MIDI, cần schema, thông báo). */
+  above?: ReactNode;
+  /** Thay dòng "mở dự án trước" khi chưa có dự án: vùng thả tệp lớn và các bảng đi kèm. */
+  emptyState?: ReactNode;
+  /** Xem thử khi rê ô phong cách: vẽ `scene` này thay khung đang sửa, kèm nhãn; `atTime` (giây) vẽ đúng thời điểm đó. */
+  preview?: { scene: SceneDocument; label: string; atTime?: number };
+  /** Tăng lên thì mở Timeline (dải Cảnh mở một cảnh khi Timeline đóng). */
+  timelineRequest?: number;
   /** Thẻ đang mở (để đo lại bề rộng khi hiện). */
   active: boolean;
   /** Mục thêm của bảng Thuộc tính cho widget đang chọn (vd. Hình thức của Piano Roll), đánh số tiếp từ `n`. */
@@ -186,6 +202,9 @@ interface Props {
   /** Chỉnh track trên làn Nhạc của timeline (T-127): cùng Doc và lệnh với danh sách Track ở Xem trước. */
   trackEdit?: TrackEdit;
 }
+
+/** Khung của thẻ Dựng vẽ KHÔNG có camera (T-34c): khung chọn, tay nắm và đường gióng nằm đúng chỗ widget; video xuất có camera. */
+const stripCamera = (s: SceneDocument): SceneDocument => { if (!s.canvas.camera) return s; const { camera: _c, ...canvas } = s.canvas; return { ...s, canvas }; };
 
 /** Tên hiển thị của widget: tên loại theo ngôn ngữ, đánh số khi có nhiều widget cùng loại. */
 export function useWidgetNames(widgets: readonly WidgetSpec[]): (id: string) => string {
@@ -203,7 +222,7 @@ export function useWidgetNames(widgets: readonly WidgetSpec[]): (id: string) => 
   }, [widgets, i18n]);
 }
 
-export function Editor({ proof = true, holdStage = true, holdStageTimeline = false, styleName, scene, root, compPath, onCompPath, onSelectionChange, selectionReset = 0, selectRequest, onDropPreset, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props) {
+export function Editor({ proof = true, holdStage = true, holdStageTimeline = false, styleName, scene, root, compPath, onCompPath, onSelectionChange, selectionReset = 0, selectRequest, onDropPreset, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, bigTransport, belowStage, left, idleSections, above, emptyState, preview, timelineRequest, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props) {
   const { i18n } = useI18n();
   const [selected, setSelected] = useState<string[]>([]);
   const [locked, setLocked] = useState<ReadonlySet<string>>(new Set());
@@ -257,7 +276,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
     return out;
   }, [derived0, prefix]);
   // Khung của thẻ Chỉnh sửa vẽ KHÔNG có camera (T-34c): khung chọn, tay nắm và đường gióng nằm đúng chỗ widget; Xem trước và video xuất có camera.
-  const liveScene = useMemo(() => { const s = withoutDisabledExprs(scene, exprOff?.disabled ?? NO_DISABLED, prefix); if (!s.canvas.camera) return s; const { camera: _c, ...canvas } = s.canvas; return { ...s, canvas }; }, [scene, exprOff?.disabled, prefix]);
+  const liveScene = useMemo(() => stripCamera(withoutDisabledExprs(scene, exprOff?.disabled ?? NO_DISABLED, prefix)), [scene, exprOff?.disabled, prefix]);
   const duration = derived?.index.duration ?? 0;
   const bounds = useMemo(() => {
     const f = frames.at(-1); if (!f) return null;
@@ -273,13 +292,17 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
   const goUp = (depth: number) => { const back = compPath[depth]; onCompPath(compPath.slice(0, depth)); setSelected(back ? [back] : []); setKeysOpen(false); };
 
   const panels = usePanelLayout(advanced), { r } = panels;
+  const hasLeft = !!left && !!derived0 && !!ast;
+  const lastTlReq = useRef(timelineRequest ?? 0);
+  useEffect(() => { if ((timelineRequest ?? 0) !== lastTlReq.current) { lastTlReq.current = timelineRequest ?? 0; panels.setOpen('timeline', true); } }, [timelineRequest]); // eslint-disable-line react-hooks/exhaustive-deps
   const scrollerRef = useRef<HTMLDivElement>(null), stageRef = useRef<HTMLDivElement>(null), barRef = useRef<HTMLDivElement>(null);
   // Thanh công cụ ở đầu sân khấu thu gọn khi hẹp hơn mức này (px): chỉ hiện công cụ và tỉ lệ đang chọn, rê chuột/focus/bấm thì bung.
   const barCompact = useElementWidth(barRef, !!(derived && ast)) < BAR_COMPACT_BELOW;
   // Giữ cỡ khung khi kéo rộng bảng thuộc tính: tính như thể bảng còn ở bề rộng mặc định; phần dư cuộn ngang trong vùng giữa (tuỳ chọn ở Cài đặt).
   // Tương tự cho Timeline/keyframe kéo cao: coi như còn ở chiều cao mặc định; phần dư cuộn dọc trong vùng giữa. Hai tuỳ chọn độc lập.
   const { w: reserve, h: reserveH } = stageReserve(r, { props: holdStage, timeline: holdStageTimeline });
-  const width = useStageWidth(scrollerRef, stageRef, { aspect: scene.canvas.designWidth / scene.canvas.designHeight, chrome: STAGE_CHROME.editor + 48 + 2 * PASTEBOARD, extra: 2 * PASTEBOARD, active: active && !!derived, reserve, reserveH, wrap: false });
+  const reserveL = hasLeft && holdStage ? Math.max(0, r.layers - PROFILES.build.defaults.layers) : 0; // cột trái kéo rộng hơn mặc định cũng không thu nhỏ khung
+  const width = useStageWidth(scrollerRef, stageRef, { aspect: scene.canvas.designWidth / scene.canvas.designHeight, chrome: STAGE_CHROME.editor + 48 + 2 * PASTEBOARD, extra: 2 * PASTEBOARD, active: active && !!derived, reserve: reserve + reserveL, reserveH, wrap: false });
 
   // Danh sách lớp: trên cùng trước (zIndex giảm dần; cùng zIndex thì đứng sau trong tài liệu được vẽ sau, nên đứng trước ở đây).
   const order = useMemo(() => layerOrder(scene), [scene]);
@@ -483,7 +506,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
   // Dưới 1024 px các khối xếp dọc như trước; thanh chia ẩn đi.
   const keyHint = (label: string, keys: string) => `${label} (${keys})`;
   // Ctrl/⌘+Alt+B: Thiết lập · Ctrl/⌘+J: Timeline (như VS Code). Chỉ khi thẻ Editor đang mở và không gõ chữ.
-  usePanelShortcuts(panels, active, true, false);
+  usePanelShortcuts(panels, active && !!derived0 && !!ast, true, hasLeft);
   // Sửa bố cục từ khung hoặc ô số (D-64, như After Effects): thuộc tính đang có keyframe thì đặt/sửa keyframe tại vạch phát;
   // đang chạy theo nhạc thì bỏ qua (không sửa được trên khung); đứng yên thì đổi bố cục tĩnh như cũ. Một lệnh mỗi lần → một bước hoàn tác cho cả lần kéo.
   const liveCtx = useMemo<LiveCtx | null>(() => (derived && ast ? { ast, derived, playback } : null), [ast, derived, playback]);
@@ -530,14 +553,15 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
   const onKeySel = (s: KeySel) => { if (single) setKeySel({ id: single.id, sel: s }); };
   const [tlView, setTlViewRaw] = useState<TimelineView>(readTlView);
   const setTlView = (v: TimelineView) => { setTlViewRaw(v); try { localStorage.setItem(TL_VIEW_KEY, v); } catch { /* chặn lưu: chỉ nhớ trong phiên */ } };
-  const vars = { '--ed-r': `${r.props}px`, '--ed-t': `${r.timeline}px` } as React.CSSProperties;
+  const vars = { '--ed-l': `${r.layers}px`, '--ed-r': `${r.props}px`, '--ed-t': `${r.timeline}px` } as React.CSSProperties;
+  const previewScene = useMemo(() => (preview ? stripCamera(withoutDisabledExprs(preview.scene, exprOff?.disabled ?? NO_DISABLED)) : null), [preview?.scene, exprOff?.disabled]); // eslint-disable-line react-hooks/exhaustive-deps
   const crumbs = [{ label: i18n.t('web.comp.root'), onClick: compPath.length || keysOpen ? () => goUp(0) : undefined },
     ...frames.map((f, k) => ({ label: compName(f), onClick: k < frames.length - 1 || keysOpen ? () => (k < frames.length - 1 ? goUp(k + 1) : setKeysOpen(false)) : undefined })),
     ...(keysOpen && single ? [{ label: i18n.t('web.layers.keysOf', { name: name(single.id) }) }] : [])];
 
   return (
     <div ref={panels.ref} style={vars} data-testid="editor" onKeyDown={onKeys}
-      className="grid h-full min-h-0 max-lg:content-start max-lg:overflow-y-auto lg:grid-cols-[minmax(0,1fr)_var(--ed-r)] lg:grid-rows-[minmax(0,1fr)_var(--ed-t)]">
+      className={`grid h-full min-h-0 max-lg:content-start max-lg:overflow-y-auto lg:grid-rows-[minmax(0,1fr)_var(--ed-t)] ${hasLeft ? 'lg:grid-cols-[var(--ed-l)_minmax(0,1fr)_var(--ed-r)]' : 'lg:grid-cols-[minmax(0,1fr)_var(--ed-r)]'}`}>
       <span className="sr-only" role="status" aria-live="polite">{say}</span>
       {askUncompose && (
         <ConfirmDialog title={i18n.t('web.comp.uncomposeAskTitle')} message={i18n.t('web.comp.uncomposeAsk', { name: name(askUncompose) })} confirmLabel={i18n.t('web.comp.uncomposeAskOk')} cancelLabel={i18n.t('web.confirm.cancel')} testId="uncompose-confirm"
@@ -546,8 +570,24 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
       {psdFile && <PsdDialog fileName={psdFile.name} onImport={(m) => importPsd(psdFile, m)} onClose={() => setPsdFile(null)} />}
       {textDlg && <TextDialog scene={scene} fontsReady={fonts === 'ready'} onPick={addTemplate} onClose={() => setTextDlg(false)} />}
 
-      <div ref={scrollerRef} className="relative min-h-0 min-w-0 overflow-y-auto bg-page p-3 max-lg:order-1 max-lg:h-[75svh] lg:col-start-1 lg:row-start-1 lg:p-6"
-        onPointerDown={(e) => { if (live.length && !(e.target as HTMLElement).closest('figure, button, [role="radiogroup"], input, select, [data-testid="editor-transport"]')) setSelected([]); }}>
+      {hasLeft && left && (
+        <div className="relative max-lg:order-2 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:min-h-0">
+          {!r.open.layers ? (
+            <Rail side="left" label={left.title} title={keyHint(i18n.t('web.panel.open', { name: left.title }), 'Ctrl+B')} onOpen={() => panels.setOpen('layers', true)} testId="rail-styles" />
+          ) : <>
+            <aside id="build-styles" className="relative h-full min-h-0 border-b border-line bg-surface max-lg:max-h-60 max-lg:overflow-y-auto lg:overflow-hidden lg:border-b-0 lg:border-r" data-testid="build-styles">
+              {left.render(<PanelCollapse label={keyHint(i18n.t('web.panel.collapse', { name: left.title }), 'Ctrl+B')} icon={<PanelLeft className="h-3.5 w-3.5" />} onClick={() => panels.setOpen('layers', false)} testId="collapse-styles" />)}
+            </aside>
+            <Splitter axis="x" grow={1} label={i18n.t('web.panel.resize', { name: left.title })} title={i18n.t('web.panel.resizeHint')} controls="build-styles"
+              value={r.layers} min={PROFILES.build.limits.layers[0]} max={PROFILES.build.limits.layers[1]} onResize={(v) => panels.resize('layers', v)} onReset={() => panels.reset('layers')}
+              onToggle={() => panels.setOpen('layers', false)} className="right-0 translate-x-1/2 max-lg:hidden" testId="split-styles" />
+          </>}
+        </div>
+      )}
+
+      <div ref={scrollerRef} className={`relative min-h-0 min-w-0 overflow-y-auto bg-page p-3 max-lg:order-1 max-lg:h-[75svh] lg:row-start-1 lg:p-6 ${hasLeft ? 'lg:col-start-2' : 'lg:col-start-1'}`}
+        onPointerDown={(e) => { if (live.length && !(e.target as HTMLElement).closest('figure, button, [role="radiogroup"], input, select, [data-keep-selection]')) setSelected([]); }}>
+        {above && derived && ast && <div className="mb-4 space-y-4">{above}</div>}
         {derived && ast ? (
           <>
           <div ref={stageRef} className="mx-auto grid gap-y-2" style={{ width: width + 2 * PASTEBOARD, gridTemplateColumns: `${width + 2 * PASTEBOARD}px` }}>
@@ -567,7 +607,13 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
                   <Crop className="-left-5 -top-5" /><Crop className="-right-5 -top-5 -scale-x-100" />
                   <Crop className="-bottom-5 -left-5 -scale-y-100" /><Crop className="-bottom-5 -right-5 -scale-100" />
                 </>}
-                <LiveCanvas scene={liveScene} derived={derived} ast={ast} playback={playback} fonts={fonts} exprOff={exprOff && { count: exprOff.disabled.size, onEnable: exprOff.onEnable }} />
+                <LiveCanvas scene={previewScene ?? liveScene} derived={derived} ast={ast} playback={playback} fonts={fonts} exprOff={exprOff && { count: exprOff.disabled.size, onEnable: exprOff.onEnable }} atTime={preview?.atTime} />
+                {preview && previewScene && (
+                  <>
+                    <span aria-hidden className="pointer-events-none absolute inset-0 border border-dashed border-fg" data-testid="stage-preview-outline" />
+                    <span role="status" data-testid="stage-preview" className="pointer-events-none absolute left-0 top-0 max-w-full truncate bg-fg px-2 py-1 text-xs font-bold text-page">{preview.label}</span>
+                  </>
+                )}
                 <LiveOverlay ctx={liveCtx!} scene={scene} cssWidth={width} selected={live} locked={locked} onSelect={setSelected} onLayouts={editLayouts} name={name} advanced={advanced} onEditPoints={editPointsOf} />
                 {(tool !== 'select' || pointEditW) && (
                   <DrawLayer scene={scene} cssWidth={width} tool={tool} opts={drawOpts} target={drawTarget} editing={pointEditW} onExitEdit={() => setPointEdit(null)} onShapeDone={() => setTool('select')}
@@ -580,14 +626,19 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
             <p id="editor-keys" className="sr-only">{i18n.t(advanced ? 'web.editor.keysAdv' : 'web.editor.keys')}</p>
           </div>
           {/* Thanh phát gọn trải hết bề rộng vùng sân khấu (phác thảo editor-*.webp), không bó theo khung video: khung nhỏ vẫn đủ chỗ cho thanh tua. */}
-          {transport && <div className="mt-2 border-y border-line" data-testid="editor-transport">{transport}</div>}
+          {r.open.timeline
+            ? transport && <div className="mt-2 border-y border-line" data-keep-selection data-testid="editor-transport">{transport}</div>
+            : <>
+              {bigTransport && <div className="mx-auto mt-3" style={{ width }} data-keep-selection data-testid="build-transport">{bigTransport}</div>}
+              {belowStage && <div className="mt-4" data-keep-selection data-testid="build-below">{belowStage}</div>}
+            </>}
           </>
         ) : (
-          <p className="flex h-full min-h-32 items-center justify-center px-4 text-center text-sm text-muted" data-testid="editor-empty">{i18n.t('web.editor.empty')}</p>
+          emptyState ?? <p className="flex h-full min-h-32 items-center justify-center px-4 text-center text-sm text-muted" data-testid="editor-empty">{i18n.t('web.editor.empty')}</p>
         )}
       </div>
 
-      <div className="relative max-lg:order-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:min-h-0">
+      <div className={`relative max-lg:order-3 lg:row-span-2 lg:row-start-1 lg:min-h-0 ${hasLeft ? 'lg:col-start-3' : 'lg:col-start-2'}`}>
       {!r.open.props ? (
         <Rail side="right" label={i18n.t('web.editor.properties')} title={keyHint(i18n.t('web.panel.open', { name: i18n.t('web.editor.properties') }), 'Ctrl+Alt+B')} onOpen={() => panels.setOpen('props', true)} testId="rail-props" />
       ) : <>
@@ -598,7 +649,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
         </div>
         <SettingsSearchBox />
         <div className="relative min-h-0 flex-1 overflow-y-auto max-lg:flex-none max-lg:overflow-visible">
-        <Properties background={background} scene={scene} selected={live} locked={locked} name={name} advanced={advanced} actions={actions} onLock={toggleLock} order={order} move={move} widgetSections={widgetSections} onPick={(id) => setSelected([id])} layoutRef={layoutRef}
+        <Properties idleSections={idleSections} background={background} scene={scene} selected={live} locked={locked} name={name} advanced={advanced} actions={actions} onLock={toggleLock} order={order} move={move} widgetSections={widgetSections} onPick={(id) => setSelected([id])} layoutRef={layoutRef}
           onDuplicate={duplicateSel} onRemove={removeSel} onDeselect={deselect} live={liveCtx} editLayouts={editLayouts} onOpenComp={openComp} onOpenKeys={openKeys} inComp={frames.length > 0} onUncompose={uncomposeSel} onPrecompose={precomposeSel} compSpeed={(w) => Math.round((compOf(w)?.speed ?? 1) * frameA * 100)} onCompSpeed={setCompSpeed}
           keyInspector={single && ast && keysOpen && hasInspectorTarget(single, keySel) ? (n) => (
             <AnimationInspector n={n} widget={single} sel={keySel} tempoMap={ast.tempoMap} locked={locked.has(single.id)} getTime={() => playback.get().t} lanes={lanes}
@@ -613,7 +664,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
       </>}
       </div>
 
-      <div className={`relative min-w-0 max-lg:order-2 lg:min-h-0 lg:col-start-1 lg:row-start-2 ${r.open.timeline ? 'max-lg:h-96' : ''}`}>
+      <div className={`relative min-w-0 max-lg:order-2 lg:min-h-0 lg:row-start-2 ${hasLeft ? 'lg:col-start-2' : 'lg:col-start-1'} ${r.open.timeline ? 'max-lg:h-96' : ''}`}>
         {r.open.timeline && (
           <Splitter axis="y" grow={-1} label={i18n.t('web.panel.resize', { name: i18n.t('web.timeline.title') })} title={i18n.t('web.panel.resizeHint')} controls="editor-timeline"
             value={r.timeline} min={PANEL_LIMITS.timeline[0]} max={PANEL_LIMITS.timeline[1]} onResize={(v) => panels.resize('timeline', v)} onReset={() => panels.reset('timeline')}
@@ -733,7 +784,7 @@ function AlignSection({ n, items, frame, onLayouts, locked }: { n: number; items
 
 const btn = 'flex min-h-[var(--hit)] items-center gap-1.5 rounded border border-control bg-raised px-2.5 text-xs font-medium text-fg transition hover:border-line-strong disabled:cursor-not-allowed disabled:opacity-50';
 
-function Properties({ background, scene, selected, locked, name, advanced, actions, onLock, order, move, widgetSections, onPick, layoutRef, onDuplicate, onRemove, onDeselect, keyInspector, live, editLayouts, onOpenComp, onOpenKeys, inComp, onUncompose, onPrecompose, compSpeed, onCompSpeed }: { onUncompose(): void; onPrecompose(): void; compSpeed(w: WidgetSpec): number; onCompSpeed(id: string, pct: number): void; keyInspector?(n: number): ReactNode; live: LiveCtx | null; editLayouts(p: Patches): void; onDeselect(): void; background?: BackgroundState; onOpenComp(id: string): void; onOpenKeys(id: string): void; inComp: boolean; onDuplicate(): void; onRemove(): void; layoutRef?: Record<string, WidgetLayout>; onPick(id: string): void; scene: SceneDocument; selected: string[]; locked: ReadonlySet<string>; name(id: string): string; advanced: boolean; actions: EditorActions; onLock(id: string): void; order: string[]; move(id: string, to: number): void; widgetSections?: Props['widgetSections'] }) {
+function Properties({ idleSections, background, scene, selected, locked, name, advanced, actions, onLock, order, move, widgetSections, onPick, layoutRef, onDuplicate, onRemove, onDeselect, keyInspector, live, editLayouts, onOpenComp, onOpenKeys, inComp, onUncompose, onPrecompose, compSpeed, onCompSpeed }: { idleSections?: Props['idleSections']; onUncompose(): void; onPrecompose(): void; compSpeed(w: WidgetSpec): number; onCompSpeed(id: string, pct: number): void; keyInspector?(n: number): ReactNode; live: LiveCtx | null; editLayouts(p: Patches): void; onDeselect(): void; background?: BackgroundState; onOpenComp(id: string): void; onOpenKeys(id: string): void; inComp: boolean; onDuplicate(): void; onRemove(): void; layoutRef?: Record<string, WidgetLayout>; onPick(id: string): void; scene: SceneDocument; selected: string[]; locked: ReadonlySet<string>; name(id: string): string; advanced: boolean; actions: EditorActions; onLock(id: string): void; order: string[]; move(id: string, to: number): void; widgetSections?: Props['widgetSections'] }) {
   const { i18n } = useI18n();
   const ws = selected.map((id) => scene.widgets.find((w) => w.id === id)!).filter(Boolean);
   const { designWidth: W, designHeight: H } = scene.canvas;
@@ -761,10 +812,11 @@ function Properties({ background, scene, selected, locked, name, advanced, actio
   const piano = scene.widgets.find((x) => x.type === 'PIANO_ROLL');
   if (!ws.length) {
     // Số mục đếm liền nhau theo mục thật sự hiện (Khung chỉ có ở Nâng cao, Ảnh nền khi có). Phase nay nằm trên Timeline (làn Phase, D-69).
-    let n = 0;
+    let n = idleSections?.count ?? 0;
     const next = () => ++n;
     return (
     <>
+      {idleSections?.render(1)}
       <InspectorSection n={next()} id="selection" title={i18n.t('web.editor.selection')}>
         <p className="text-xs leading-snug text-muted" data-testid="editor-noselection">{i18n.t(inComp ? 'web.comp.noSelection' : 'web.editor.noSelection')}</p>
         {/* Hình thức nốt chỉ còn ở Editor (D-57): lối tắt chọn Piano Roll để người mới không phải đoán. */}

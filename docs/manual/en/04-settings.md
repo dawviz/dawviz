@@ -5,7 +5,7 @@
 ## App appearance
 
 - **Light or dark:** Light, Dark, or Match system (follows your computer's setting). The moon/sun button at the top switches quickly too.
-- **Accent colour:** the colour of the open tab, the played part, the bar beside the selected item and the outline of the selected widget in the Editor tab. Buttons that are on and ticked boxes use inverted text colours, not the accent colour. There are four: **Signal red** (the default), **Studio orange**, **Brass** and **Riso pink**. If you chose Print red before, the app switches it to Signal red.
+- **Accent colour:** the colour of the open tab, the played part, the bar beside the selected item and the outline of the selected widget in the Studio tab. Buttons that are on and ticked boxes use inverted text colours, not the accent colour. There are four: **Signal red** (the default), **Studio orange**, **Brass** and **Riso pink**. If you chose Print red before, the app switches it to Signal red.
 - **Open DAW Visualizer 1.0 (old interface):** opens version 1.0. The two versions keep separate sessions; to move a project between them, use **Save project pack**, then **Open project pack** in the other one.
 - **Basic or Advanced:** the first time you open the app a dialog asks you to pick one; later, switch with the **Basic · Advanced** control in the top bar. The **Search settings…** box at the top of the right panel finds a setting in either mode (see the [Contents](README.md)).
 
@@ -13,15 +13,15 @@ These change the app only. The colours in the video come from the video style.
 
 ## Stage
 
-**Print-proof frame (crop marks around the frames):** adds crop marks at the four corners of the preview, the Editor frame, the Settings sheet and the file drop zone, plus a size label on the preview, like a print proof. Off removes them everywhere. They are never part of the exported video.
+**Print-proof frame (crop marks around the frames):** adds crop marks at the four corners of the preview, the Studio frame, the Settings sheet and the file drop zone, plus a size label on the preview, like a print proof. Off removes them everywhere. They are never part of the exported video.
 
-**Editor: keep the frame size when the properties panel is widened:** on (default), widening the Properties panel in the Editor tab does not shrink the frame; what no longer fits scrolls sideways in the middle area. Off makes the frame shrink to the space left.
+**Studio: keep the frame size when the properties panel is widened:** on (default), widening the Properties panel or the Video styles column in the Studio tab does not shrink the frame; what no longer fits scrolls sideways in the middle area. Off makes the frame shrink to the space left.
 
-**Editor: keep the frame size when the timeline and keyframe panel are made taller:** on, making the Timeline or the keyframe panel in the Editor tab taller does not shrink the frame; what no longer fits scrolls vertically in the stage area. Off (default) makes the frame shrink to the space left. The two keep-frame-size boxes are independent. (0.15.0)
+**Studio: keep the frame size when the timeline and keyframe panel are made taller:** on, making the Timeline or the keyframe panel in the Studio tab taller does not shrink the frame; what no longer fits scrolls vertically in the stage area. Off (default) makes the frame shrink to the space left. The two keep-frame-size boxes are independent. (0.15.0)
 
 ## Device latency
 
-Sound always reaches you a little late through speakers or headphones, and the browser can only guess how late. If the picture in Preview doesn't line up with the sound (common with wireless headphones), measure the offset of the device you are using.
+Sound always reaches you a little late through speakers or headphones, and the browser can only guess how late. If the picture in the Studio tab doesn't line up with the sound (common with wireless headphones), measure the offset of the device you are using.
 
 - Choose **Measure**, put on the device you listen with, then **tap the big button (or press Space) on beat 3 of every bar**. The test plays at 110 BPM for four bars, each being kick, kick, a snare sound on beat 3, then a rest. Tapping on the kicks too is fine; the app only uses the tap closest to beat 3.
 - The result is the median of the four measurements, and at least three must be valid. If your taps differ by more than 30 ms, the app warns that the result may be off and suggests measuring again.
@@ -47,7 +47,7 @@ The app saves your work in this browser about half a second after your last chan
 
 A preset is a `.json` file that stores how the video is laid out: style, widget positions, note look, text styles. It never contains your project or audio, so it's safe to share.
 
-Presets live in the **Video styles** column of the Preview tab, below Paper and Dark, not in Settings.
+Presets live in the **Video styles** column of the Studio tab, below Paper and Dark, not in Settings.
 
 - **Add preset from file** (dashed button): pick a preset `.json` file (or a `.dawviz-preset.zip` pack, see below). It becomes a new tile, is applied to the open song and is remembered in this browser. You can undo it. For a `.dawviz-preset.zip` pack the app asks first with the **Open preset pack** box (see below). Pictures and fonts in a pack that you already have (same content) are reused instead of added twice; the app tells you.
 - **Paste preset** (below the Add preset from file button): paste a preset's JSON text directly (for example one an AI chatbot wrote, see [Using an AI agent](11-ai-agent.md)) and press **Add preset**. Same result as picking a file; Ctrl+Enter adds it, Esc closes the box.

@@ -4,7 +4,7 @@
  "docs": {
   "BRD.md": {
    "title": "TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)",
-   "sha1": "92a2a787a1",
+   "sha1": "963388a2c3",
    "chunks": [
     {
      "n": 0,
@@ -342,7 +342,7 @@
      "path": [
       "7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)"
      ],
-     "chars": 57642,
+     "chars": 58144,
      "lines": [
       210,
       305
@@ -5003,7 +5003,7 @@
   },
   "UI-DIRECTION.md": {
    "title": "Định hướng hình ảnh: khung preview và giao diện web",
-   "sha1": "ee8e1096c6",
+   "sha1": "46b1c2955e",
    "chunks": [
     {
      "n": 0,
@@ -5483,10 +5483,10 @@
       "8. Thiết kế lại cho 1.1 (D-82)",
       "8.9 Không gian Dựng và timeline lồng cấp (D-86, 2026-12-08)"
      ],
-     "chars": 1316,
+     "chars": 2288,
      "lines": [
       557,
-      566
+      568
      ],
      "ids": [
       "D-86"

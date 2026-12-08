@@ -12,8 +12,8 @@
         "locales/en.json#web.number."
       ],
       "uiHash": "ec7d3963f0d7",
-      "viHash": "22876376afba",
-      "enHash": "1b4750710950",
+      "viHash": "701068644020",
+      "enHash": "bbf924dd4008",
       "coverHashes": {
         "apps/web/src/lib/numberInput.ts": "8e27c53523c3",
         "apps/web/src/components/NumberField.tsx": "9f47a24167db",
@@ -37,8 +37,8 @@
         "locales/en.json#web.schema."
       ],
       "uiHash": "fa274432a1e0",
-      "viHash": "8bfb48bccfe4",
-      "enHash": "c93a50395a67",
+      "viHash": "41abd7e24b43",
+      "enHash": "4542b242cd9b",
       "coverHashes": {
         "apps/web/src/components/FileDrop.tsx": "9df891640dbc",
         "apps/web/src/components/MissingMidiPanel.tsx": "6955b65c5cb1",
@@ -73,9 +73,9 @@
         "locales/en.json#web.comp.styleApplied",
         "locales/en.json#web.preset.paste"
       ],
-      "uiHash": "7455076354ef",
-      "viHash": "8bc5a54f89a7",
-      "enHash": "b7b84c38131b",
+      "uiHash": "1f066d08e965",
+      "viHash": "5d680c4fd9ff",
+      "enHash": "def504162234",
       "coverHashes": {
         "apps/web/src/components/Transport.tsx": "6b686b283fec",
         "apps/web/src/components/VideoStyles.tsx": "0ba2ff1cadfb",
@@ -91,7 +91,7 @@
         "apps/web/src/components/TempoPanel.tsx": "47ca1d09e517",
         "locales/en.json#web.tempo.": "019df55f4650",
         "apps/web/src/components/PanelChrome.tsx": "c223c6acc992",
-        "apps/web/src/lib/usePanelLayout.ts": "e1beba1e17ec",
+        "apps/web/src/lib/usePanelLayout.ts": "78a441965b2b",
         "locales/en.json#web.comp.styleApplied": "7d2037f36791",
         "locales/en.json#web.preset.paste": "e4f2c646718c"
       }
@@ -141,11 +141,11 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "1a778c1d1b80",
-      "viHash": "573e9e3aec59",
-      "enHash": "8123728294e8",
+      "uiHash": "962aed23239d",
+      "viHash": "a70c7b4a0a7e",
+      "enHash": "8a9ea28760e7",
       "coverHashes": {
-        "apps/web/src/components/Editor.tsx": "4aa899e6c101",
+        "apps/web/src/components/Editor.tsx": "49e61262ea4a",
         "apps/web/src/components/EditorOverlay.tsx": "eec8ac98bf1f",
         "apps/web/src/components/StylePanel.tsx": "d6252b450f7f",
         "locales/en.json#web.editor.": "3ff214199405",
@@ -167,7 +167,7 @@
         "locales/en.json#web.page.": "f8c609802e31",
         "apps/web/src/components/Splitter.tsx": "5327119161cf",
         "apps/web/src/components/TimelinePanel.tsx": "f475679c20f0",
-        "apps/web/src/lib/panelLayout.ts": "0838b626f0d3",
+        "apps/web/src/lib/panelLayout.ts": "7a76461e0e01",
         "locales/en.json#web.panel.": "b0c8bed5d17f",
         "locales/en.json#web.section.": "8001c069c069",
         "apps/web/src/components/PanelChrome.tsx": "c223c6acc992",
@@ -208,8 +208,8 @@
         "locales/en.json#web.share."
       ],
       "uiHash": "fa7410fd11e1",
-      "viHash": "bbf8670d43a8",
-      "enHash": "3a13879d503b",
+      "viHash": "04a078b5a38a",
+      "enHash": "22a8ddc8bfb3",
       "coverHashes": {
         "apps/web/src/components/ThemeSelect.tsx": "79ae7e9ae1e2",
         "apps/web/src/components/VideoStyles.tsx": "0ba2ff1cadfb",
@@ -242,15 +242,15 @@
         "apps/web/src/components/LayerTimeline.tsx",
         "apps/web/src/components/DrawLayer.tsx"
       ],
-      "uiHash": "179dc332d79b",
-      "viHash": "e93f6d376a59",
-      "enHash": "d5b809043c16",
+      "uiHash": "69107473407d",
+      "viHash": "b1b4f4c0f2c9",
+      "enHash": "00486123a27d",
       "coverHashes": {
         "apps/web/src/lib/transportKeys.ts": "3c74099d457e",
         "apps/web/src/lib/undoKeys.ts": "07c2c99f5cf4",
         "apps/web/src/components/EditorOverlay.tsx": "eec8ac98bf1f",
         "apps/web/src/lib/numberInput.ts": "8e27c53523c3",
-        "apps/web/src/components/Editor.tsx": "4aa899e6c101",
+        "apps/web/src/components/Editor.tsx": "49e61262ea4a",
         "apps/web/src/components/KeyframeTimeline.tsx": "77292229e434",
         "apps/web/src/components/Splitter.tsx": "5327119161cf",
         "apps/web/src/components/LayerTimeline.tsx": "1be23fd628d3",
@@ -266,8 +266,8 @@
         "apps/web/src/lib/pngSequence.ts"
       ],
       "uiHash": "5e458e19ee6e",
-      "viHash": "4a4ca665e5ea",
-      "enHash": "5d021797eb33",
+      "viHash": "d7f3cce7db5a",
+      "enHash": "977374f01940",
       "coverHashes": {
         "apps/web/src/components/ExportDialog.tsx": "415f7bcd8a48",
         "locales/en.json#web.export": "f9c2e010fe45",
@@ -283,8 +283,8 @@
         "locales/en.json#web.sample"
       ],
       "uiHash": "dabaec0b4447",
-      "viHash": "383a3a73c203",
-      "enHash": "30037d85e1ae",
+      "viHash": "051a3f33f85d",
+      "enHash": "fb7010105bc2",
       "coverHashes": {
         "apps/web/src/lib/exportDiagnostics.ts": "b740749c40ff",
         "locales/en.json#web.export.diagnose": "495dccd042ca",
@@ -301,8 +301,8 @@
         "locales/en.json#web.tonic."
       ],
       "uiHash": "cea37883ebc6",
-      "viHash": "298b4afac64d",
-      "enHash": "b0f20a61863e",
+      "viHash": "06fac0bc2139",
+      "enHash": "81560fe4d845",
       "coverHashes": {
         "apps/web/src/components/WidgetSettings.tsx": "b3e71443331f",
         "locales/en.json#web.ws.": "2e62bb3d1dd6",
@@ -321,8 +321,8 @@
         "locales/en.json#web.export.notationPending"
       ],
       "uiHash": "c92d82f8fad4",
-      "viHash": "fa0b7c2dc6c0",
-      "enHash": "fe5c3719a664",
+      "viHash": "a0df902c8912",
+      "enHash": "7da9937cfb12",
       "coverHashes": {
         "apps/web/src/lib/notation/useNotation.ts": "6433a217b793",
         "packages/render-core/src/notation/widget.ts": "b511b04f556d",
@@ -362,8 +362,8 @@
         "packages/render-core/src/parenting.ts"
       ],
       "uiHash": "02fbcb09b39c",
-      "viHash": "c1fb86015443",
-      "enHash": "cb1533de6d41",
+      "viHash": "010aeeaba641",
+      "enHash": "c3fa1b61365d",
       "coverHashes": {
         "packages/render-core/src/insight.ts": "50c9d0a4c4bc",
         "packages/render-core/src/naming.ts": "9a90045d7e7c",
@@ -400,13 +400,13 @@
         "locales/en.json#web.agent.",
         "plugins/dawviz/skills/dawviz/SKILL.md"
       ],
-      "uiHash": "6029dcf8a365",
-      "viHash": "f75c377c59f6",
-      "enHash": "d7e20f619709",
+      "uiHash": "ace8130f1a12",
+      "viHash": "6390a02eaff7",
+      "enHash": "45dd92ad8e97",
       "coverHashes": {
-        "apps/web/src/lib/agentApi.ts": "885ac53dbf77",
+        "apps/web/src/lib/agentApi.ts": "27ea04b56a07",
         "locales/en.json#web.agent.": "f45a58e74448",
-        "plugins/dawviz/skills/dawviz/SKILL.md": "fc3169af89e0"
+        "plugins/dawviz/skills/dawviz/SKILL.md": "ab69fd173009"
       }
     },
     "12-thu-vien": {
@@ -417,8 +417,8 @@
         "locales/en.json#web.library."
       ],
       "uiHash": "893ced6bbeaf",
-      "viHash": "3d9a71349872",
-      "enHash": "df266d8cf123",
+      "viHash": "81ed3fa374a4",
+      "enHash": "d0de35293917",
       "coverHashes": {
         "apps/web/src/components/LibraryPanel.tsx": "9b433e83d0df",
         "locales/en.json#web.library.": "0ec792d915ec"

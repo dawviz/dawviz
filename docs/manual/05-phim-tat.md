@@ -22,7 +22,7 @@ Khi đang gõ trong một ô nhập, các phím này dùng cho ô đó.
 
 Trong ô vị trí nhạc và ô thời gian của thanh phát: Enter để tua tới chỗ đã gõ, Esc để thôi. Chưa gõ gì thì Enter hay nhấp ra ngoài không tua.
 
-## Thẻ Chỉnh sửa
+## Thẻ Dựng: sân khấu, lớp và timeline
 
 | Phím | Việc |
 |---|---|
@@ -57,13 +57,13 @@ Trong ô vị trí nhạc và ô thời gian của thanh phát: Enter để tua 
 | Giữ Shift khi vẽ Chữ nhật / Elip | Hình vuông / hình tròn |
 | Nhấp đúp một lớp Đường tự do | Sửa điểm (Alt khi kéo tay nắm: chỉ một bên; Delete xoá điểm; Esc thoát) |
 
-## Panel (thẻ Chỉnh sửa và Xem trước)
+## Panel (thẻ Dựng)
 
 | Phím | Việc |
 |---|---|
-| Ctrl+B | Thu gọn hoặc mở cột Phong cách video (thẻ Xem trước) |
+| Ctrl+B | Thu gọn hoặc mở cột Phong cách video |
 | Ctrl+Alt+B | Thu gọn hoặc mở cột phải (Thuộc tính widget / Bảng chỉnh) |
-| Ctrl+J | Thu gọn hoặc mở Timeline (thẻ Chỉnh sửa) |
+| Ctrl+J | Thu gọn hoặc mở Timeline (Cơ bản mở với Timeline đóng) |
 | Mũi tên (trên đường ranh panel) | Đổi cỡ panel (Shift: bước lớn hơn) |
 | Enter (trên đường ranh panel) | Thu gọn panel |
 | Nhấp đúp đường ranh panel | Về cỡ mặc định |
@@ -86,7 +86,7 @@ Khi Timeline đang có focus (bấm vào nó trước):
 | Alt+`[` / Alt+`]` | Cắt đầu / cuối thanh tại vạch phát |
 | Alt+Trái / Alt+Phải | Dời lớp đang chọn một khung (thêm Shift: một giây); trên mốc phase: dời phase |
 | Lên / Xuống | Chọn lớp trên / dưới |
-| Alt+Lên / Alt+Xuống (trên tay nắm track ở làn Nhạc) | Đổi thứ tự track (như ở thẻ Xem trước) |
+| Alt+Lên / Alt+Xuống (trên tay nắm track ở làn Nhạc) | Đổi thứ tự track (như ở mục Track của bảng Thuộc tính) |
 | Delete (trên mốc phase) | Xoá phase |
 | U | Mở / gập dòng thuộc tính đang animate của lớp đang chọn (chưa chọn: mọi lớp có hoạt hình) |
 | Bấm / Shift + bấm hình thoi | Chọn keyframe / chọn thêm (cả ở lớp khác) |
@@ -154,7 +154,7 @@ Khi Timeline đang có focus (bấm vào nó trước):
 |---|---|
 | Nhấn ô của một lớp ở mục Lớp rồi kéo lên/xuống | Đánh dấu (hoặc bỏ) mọi lớp kéo qua |
 
-## Track (thẻ Xem trước)
+## Track (thẻ Dựng)
 
 | Phím | Việc |
 |---|---|

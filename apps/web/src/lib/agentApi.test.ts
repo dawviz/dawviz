@@ -61,3 +61,10 @@ test('createAgentApi: undo/redo trả lịch sử của host sau thao tác (khô
   assert.deepEqual(await api.undo(), { canUndo: false, canRedo: true });
   assert.deepEqual(await api.redo(), { canUndo: true, canRedo: false, undoLabel: 'x' });
 });
+
+test('createAgentApi: setTab nhận "build" và coi "preview"/"editor" (tên cũ của hai thẻ đã gộp, T-169) là "build"', async () => {
+  const seen: string[] = [];
+  const api = createAgentApi(() => ({ setTab: (t: string) => { seen.push(t); } }) as unknown as AgentHost);
+  for (const t of ['build', 'preview', 'editor', 'library', 'settings'] as const) await api.setTab(t);
+  assert.deepEqual(seen, ['build', 'build', 'build', 'library', 'settings']);
+});

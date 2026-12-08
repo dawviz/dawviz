@@ -72,7 +72,7 @@ for (const name of names) {
     await pg.locator('[data-testid="pack-input"]').setInputFiles(path.join(tmp, name + '.zip')); await pg.waitForTimeout(5000);
     if (!(await body()).includes('BigProject4')) throw new Error('Pack không mở ra dự án');
   });
-  await step('nạp .als', async () => { await pg.locator('#tab-preview').click(); await pg.locator('[data-testid="file-input"]').first().setInputFiles(als); await pg.waitForTimeout(3000); return (await body()).includes('Demo') ? 'thấy Demo' : 'không thấy tên'; });
+  await step('nạp .als', async () => { await pg.locator('#tab-build').click(); await pg.locator('[data-testid="file-input"]').first().setInputFiles(als); await pg.waitForTimeout(3000); return (await body()).includes('Demo') ? 'thấy Demo' : 'không thấy tên'; });
   await b.close();
 }
 fs.rmSync(tmp, { recursive: true, force: true });

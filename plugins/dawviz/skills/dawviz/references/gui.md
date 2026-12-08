@@ -8,7 +8,7 @@ Button names are shown in English / Vietnamese (the app follows the browser lang
 |---|---|---|
 | Load the DAW project | **Open file** / **Mở tệp** (opens the file dialog: the user picks the file) | `file-input` (the hidden `<input type=file>`) |
 | Basic / Advanced controls | **Basic · Advanced** / **Cơ bản · Nâng cao** | `mode-switch` |
-| Tabs | **Preview · Editor · Library · Settings** / **Xem trước · Chỉnh sửa · Thư viện · Cài đặt** | `#tab-preview`, `#tab-editor`, `#tab-library`, `#tab-settings` |
+| Tabs | **Studio · Library · Settings** / **Dựng · Thư viện · Cài đặt** (Studio = the old Preview and Editor tabs merged) | `#tab-build`, `#tab-library`, `#tab-settings` |
 | Undo / redo | **Undo** / **Hoàn tác**, **Redo** / **Làm lại** (Ctrl+Z, Ctrl+Shift+Z); below 1536 px wide only the curved-arrow icons show (names stay in `aria-label`) | `undo-button`, `redo-button` |
 | Export | **Export video** / **Xuất video** (solid ink button; outline only while no project is open) | opens `export-dialog` |
 
@@ -16,9 +16,13 @@ With `?agent=1` a banner under the top bar says an agent can control the window 
 
 **Reset buttons (↺):** every setting row is `label | ↺ | field`. The ↺ is always there: dimmed, disabled and hidden from the accessibility tree (`reset-off`) while the value is the preset's, bright and clickable (`reset`) once changed. Alt + click on the row also resets. **Follow the music quickly** (music-note icon button, `qm-<property path>`) opens a menu above everything (`qm-<recipe>` items, `qm-remove`).
 
-The right-hand panel of Preview and Editor starts with **Find a setting… / Tìm thiết lập…** (`settings-search`): typing keeps only the matching sections and fields, Advanced ones included.
+The right-hand panel of the Studio tab starts with **Find a setting… / Tìm thiết lập…** (`settings-search`): typing keeps only the matching sections and fields, Advanced ones included.
 
-## Preview tab
+## Studio tab (`#tab-build`; the old Preview and Editor tabs, merged 2026-12-08, T-169)
+
+One workspace: **Video styles** column on the left (Ctrl+B), frame in the middle, **Widget properties** on the right (Ctrl+Alt+B), **Timeline** under the frame (Ctrl+J). **Basic** opens with the Timeline closed: the big transport (`build-transport`, waveform), the scene strip and the track grid (`build-below`) sit under the frame. **Advanced** opens with the Timeline open: compact transport (`editor-transport`), no scene strip. Each mode keeps its own panel layout. With no widget selected the properties panel starts with the Song and Tracks sections (the old Preview inspector), then the frame/camera/key sections; editing on the frame is allowed in both modes. Hovering a style tile previews it on the frame (`stage-preview`). Without a project the big drop zone (`file-drop`) takes the frame area.
+
+### Video styles, song and tracks
 
 - **Video styles / Phong cách video** column (`video-styles`, each tile is a `role=radio`): click a tile to apply a style. The block above the list (`apply-scope`, label **Apply to / Áp cho**) names the target: a tile applies to the one precomp layer selected in the Editor (any depth), otherwise to the whole video (`apply-whole` clears the selection; `apply-revert` goes back to the previous preset of that precomp). Hovering or focusing a tile only previews it on the stage (`stage-preview`). Tiles are draggable (MIME `text/x-dawviz-preset`, `style:<id>` / `user:<id>`): dropping one on a precomp bar applies it to that scene. With 2 or more non-overlapping scenes a strip `scene-strip` sits under the transport, one bar per scene `scene-strip-<layer id>` (click = select, click again = clear, double-click or `scene-strip-open-<id>` opens it in the Editor tab). Over 2 or more scenes the whole-video apply asks first in `whole-style-confirm` (not when `?agent=1`: `pickStyle` applies at once). The list scrolls on its own; under it **More in the Library → / Xem thêm trong Thư viện →** (`open-library`) switches to the Library tab. Deleting one of your presets (trash on the tile, `preset-delete-<id>`) asks first in the dialog `preset-delete-confirm`: **Delete / Xoá** (its test id ends in -ok) or **Keep / Giữ lại** (ends in -cancel); it cannot be undone.
 - **Add preset from file / Thêm preset từ tệp** (`preset-add`): pick a `.json` preset or `.dawviz-preset.zip`. A one-preset `.zip` first opens the **Open preset pack / Mở gói preset** dialog (`pack-preview`: `pack-preview-name`, `-author`, `-license`, `-kind`, `-assets`, optional `pack-preview-image`, warnings `pack-preview-reused` / `-samename` / `-missing`); nothing changes until **Apply / Áp dụng** (`pack-preview-apply`); **Cancel / Huỷ** (`pack-preview-cancel`, or Esc) changes nothing and adds no undo step. `.json` presets and `window.dawviz.addPreset` apply directly, with no dialog.
@@ -29,7 +33,7 @@ The right-hand panel of Preview and Editor starts with **Find a setting… / Tì
 - The frame can shrink to about 200 px wide (was 280) so a 9:16 frame still shrinks when the Timeline or properties panel is widened.
 - Transport under the frame: to start (Home), back / forward **one bar** (5 s if the project has no bars), play/pause (`play`, Space), loop (`loop`); musical position `transport-pos` (shows `036.2.1` = bar.beat.quarter; type the same `bar.beat.quarter` (quarter = 1–4) such as `12.3` / `12.3.2`, or `+=2` / `-=1.2` + Enter to jump by bars; also in the compact Editor transport), current time `transport-time` (type a time + Enter to jump; focusing without typing never seeks), length `transport-duration`; the **Seek / Tua** slider covers the 56 px note barcode. In the Editor tab the transport is one compact row across the stage area.
 
-## Editor tab
+### Layers, timeline and keyframes
 
 - Frame in the middle (drag widgets; arrows nudge), **Widget properties / Thuộc tính widget** on the right (`editor-props`), **Timeline & keyframes / Timeline và keyframe** under the frame (`timeline-panel`, breadcrumb `timeline-crumbs`).
 - Settings > Stage: checkboxes `proof-toggle`, `hold-stage-toggle` (keep frame size when the properties panel is widened, default on), `hold-stage-timeline-toggle` (keep frame size when the timeline / keyframe panel is made taller; stage area scrolls vertically, default off). UI-only prefs, not in presets.
@@ -74,5 +78,5 @@ Pick **Video / PNG**, the size (720p, 1080p, 4K, or **Custom… / Tuỳ chỉnh�
 
 1. Open DAW Visualizer → **Open file** → choose the project. Optional: **Load audio** in the **Song** section.
 2. **Paste preset** in the **Video styles** column → paste the JSON → **Add preset**.
-3. Look at it in **Editor** (Timeline shows when each layer appears). Tell me any warning under **Video styles**.
+3. Look at it in **Studio** (open the Timeline with Ctrl+J to see when each layer appears). Tell me any warning under **Video styles**.
 4. **Export video** → **Start export** → **Save file**.

@@ -4,7 +4,7 @@ Chữ trong video có thể tự đổi theo bài nhạc. Bạn gõ tên của s
 
 ## Thêm một ô chữ
 
-1. Mở thẻ **Chỉnh sửa**, bấm **Thêm** ở góc trên bên trái Timeline, chọn **Ô chữ**.
+1. Mở thẻ **Dựng**, mở Timeline (Ctrl+J), bấm **Thêm** ở góc trên bên trái Timeline, chọn **Ô chữ**.
 2. Ô chữ mới nằm giữa khung. Gõ nội dung vào ô **Nội dung** ở mục **Thiết lập**. Nhấn Enter để xuống dòng; bấm ra ngoài ô để áp.
 3. Kiểu chữ, màu, viền, bóng… chỉnh ở mục **Chữ** như mọi chữ khác. Mục **Giá trị trong chữ** cho phép chỉ phần số liệu có kiểu khác phần còn lại.
 
@@ -35,7 +35,7 @@ Chữ của widget có sẵn vẫn như cũ. Ở chế độ **Nâng cao**, ô c
 | `{chord}` | tên hợp âm đang đọc được; trống nếu không có |
 | `{notes}` | mọi nốt đang vang, từ thấp lên cao, ví dụ `C4 E4 G4` |
 | `{rhythm}` | khoảng cách giữa các lần có nốt vang lên gần nhất, tính bằng **móc kép** (một phần mười sáu ô nhịp 4/4), ví dụ `3 3 2`. Nốt lệch lưới hiện số lẻ (`2.5`) |
-| `{bass}` | nốt thấp nhất của từng lần vang gần nhất: bậc so với **nốt chủ** (`1 1 4 ♭2`) khi đã đặt nốt chủ ở Editor, không thì tên nốt (`C2 C2 F2`) |
+| `{bass}` | nốt thấp nhất của từng lần vang gần nhất: bậc so với **nốt chủ** (`1 1 4 ♭2`) khi đã đặt nốt chủ ở thẻ Dựng, không thì tên nốt (`C2 C2 F2`) |
 | `{lengths}` | độ dài của các nốt gần nhất theo **phân số nốt đen**, ví dụ `1/2 1/8 3/2` |
 | `{pitch_classes}` | tên các nốt đang vang, không kèm quãng tám, thấp đến cao: `C E G` |
 | `{played}`, `{total}` | số nốt đã phát, tổng số nốt |
@@ -59,13 +59,13 @@ Chữ của widget có sẵn vẫn như cũ. Ở chế độ **Nâng cao**, ô c
 
 `{tempo}` là tên cũ của `{bpm}`: vẫn dùng được và cho đúng cùng kết quả, nhưng ứng dụng không gợi ý nữa.
 
-Số liệu tính theo các track đang hiện (xem [thẻ Xem trước](02-xem-truoc.md) để ẩn hoặc solo track). Muốn một widget chỉ đọc vài track, chọn ở mục **Track** trong **Thiết lập** của nó: **Chọn track** rồi bấm vào các track cần. Bấm giữ rồi kéo qua nhiều dòng để chọn hoặc bỏ nhanh (cả lần kéo là một bước hoàn tác); **Chọn tất cả** và **Bỏ chọn tất cả** ở đầu danh sách. Nút ↺ cạnh chữ **Track** (hoặc Alt+nhấp vào chữ đó) đưa về **Mọi track đang hiện**. Ô chữ có mục này ở chế độ Cơ bản; bộ đếm nốt, nốt đang phát và hợp âm có ở Nâng cao.
+Số liệu tính theo các track đang hiện (xem [thẻ Dựng](02-xem-truoc.md) để ẩn hoặc solo track). Muốn một widget chỉ đọc vài track, chọn ở mục **Track** trong **Thiết lập** của nó: **Chọn track** rồi bấm vào các track cần. Bấm giữ rồi kéo qua nhiều dòng để chọn hoặc bỏ nhanh (cả lần kéo là một bước hoàn tác); **Chọn tất cả** và **Bỏ chọn tất cả** ở đầu danh sách. Nút ↺ cạnh chữ **Track** (hoặc Alt+nhấp vào chữ đó) đưa về **Mọi track đang hiện**. Ô chữ có mục này ở chế độ Cơ bản; bộ đếm nốt, nốt đang phát và hợp âm có ở Nâng cao.
 
 Tên nốt và hợp âm trong các chỗ giữ (`{notes}`, `{chord}`, `{bass}`, `{pitch_classes}`, `{name}`) theo **Cách ghi tên nốt** của cả dự án. Các [widget phân tích](10-phan-tich.md) có tên riêng: Giọng (`{key}`, `{scale}`, `{confidence}`), Tên đoạn (`{section}`, `{next}`, `{next_in}`, `{section_no}`, `{section_elapsed}`), dòng số nốt đang vang của Lưới nốt (`{poly}`). Đoạn và giọng cũng có tên chung ở bảng trên, nên Ô chữ hiện được cùng nội dung với hai widget đó.
 
 Một số widget có thêm tên riêng và chúng được ưu tiên hơn tên chung: nốt đang phát có `{name}`, `{velocity}`, `{track}`, `{pitch}`; thanh tiến độ có `{elapsed}`, `{total}`, `{remaining}`, `{pct}` theo thời gian của bài (ở đó `{total}` là độ dài bài, không phải số nốt).
 
-Giọng của `{key}`, `{degree}`, `{next_degree}`: lấy nốt chủ đã đặt ở Editor; chưa đặt thì tự nhận trong 16 giây gần nhất. Với `{degree}` và `{next_degree}`, giọng được nhận lúc hợp âm vào và giữ nguyên tới hết hợp âm, nên bậc trùng với Vòng cao độ và widget Bậc hợp âm.
+Giọng của `{key}`, `{degree}`, `{next_degree}`: lấy nốt chủ đã đặt ở thẻ Dựng; chưa đặt thì tự nhận trong 16 giây gần nhất. Với `{degree}` và `{next_degree}`, giọng được nhận lúc hợp âm vào và giữ nguyên tới hết hợp âm, nên bậc trùng với Vòng cao độ và widget Bậc hợp âm.
 
 `{chord}`, `{degree}` cho cùng tên hợp âm với widget Hợp âm (chế độ Nốt giữ) và Vòng cao độ khi đọc cùng các track; chọn track khác nhau thì tên có thể khác.
 

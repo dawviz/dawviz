@@ -14,7 +14,7 @@ export interface AgentStatus {
   busy: boolean;
   project: { name: string; duration: number; tracks: { id: string; name: string; notes: number }[] } | null;
   audio: { name: string; duration: number } | null;
-  tab: 'preview' | 'editor' | 'library' | 'settings';
+  tab: 'build' | 'library' | 'settings';
   t: number; playing: boolean;
   videoStyle: string;
   styles: string[];
@@ -107,7 +107,8 @@ export function createAgentApi(host: () => AgentHost) {
     pickPreset: async (id: string) => { host().pickPreset(id); return host().status(); },
     seek: async (t: number) => { host().seek(t); return host().status().t; },
     play: async () => { host().play(); }, pause: async () => { host().pause(); },
-    setTab: async (tab: AgentStatus['tab']) => { host().setTab(tab); },
+    // 'preview' và 'editor' là tên cũ của hai thẻ đã gộp (T-169): vẫn nhận, đổi thành 'build'.
+    setTab: async (tab: AgentStatus['tab'] | 'preview' | 'editor') => { host().setTab(tab === 'preview' || tab === 'editor' ? 'build' : tab); },
     undo: async () => host().undo(), redo: async () => host().redo(),
     /** Ảnh PNG của khung tại `t` (giây), data URL; để agent tự nhìn kết quả. */
     frame: async (t?: number, width = 960) => { await new Promise((r) => setTimeout(r, 60)); await waitIdle(); return host().frame(t ?? host().status().t, Math.max(64, Math.min(3840, Math.round(width)))); },

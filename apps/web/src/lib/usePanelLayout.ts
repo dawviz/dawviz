@@ -1,11 +1,20 @@
-// Trạng thái bố cục panel (thẻ Editor và thẻ Xem trước): đọc/ghi localStorage (lib/prefs.ts), đo vùng của thẻ để kẹp cỡ theo cửa sổ (lib/panelLayout.ts).
-// Phím tắt dùng chung (như VS Code): Ctrl/⌘+B cột trái, Ctrl/⌘+Alt+B cột phải, Ctrl/⌘+J Timeline (chỉ thẻ Editor).
+// Trạng thái bố cục panel của thẻ Dựng (T-169): đọc/ghi localStorage (lib/prefs.ts) riêng cho từng chế độ Cơ bản/Nâng cao, đo vùng của thẻ để kẹp cỡ theo cửa sổ (lib/panelLayout.ts).
+// Khoá cũ `editorPanels` / `previewPanels` (hai thẻ trước khi gộp) không còn đọc làm bố cục; chỉ lấy cỡ cột của `editorPanels` làm khởi điểm. Khoá lạ hoặc hỏng bị bỏ qua.
+// Phím tắt dùng chung (như VS Code): Ctrl/⌘+B cột Phong cách video, Ctrl/⌘+Alt+B cột Thuộc tính, Ctrl/⌘+J Timeline.
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { loadPref, savePref } from './prefs.ts';
 import { isTextEntry } from './a11y.ts';
 import { PROFILES, parseLayout, resetSize, resolveLayout, setSize, toggle, type CollapsibleId, type PanelId, type PanelLayout, type Profile, type Resolved } from './panelLayout.ts';
 
-const PREF = { editor: 'editorPanels', preview: 'previewPanels' } as const;
+const PREF = { basic: 'buildPanelsBasic', advanced: 'buildPanelsAdvanced' } as const;
+const LEGACY = 'editorPanels';
+const modeKey = (advanced: boolean) => (advanced ? 'advanced' : 'basic') as 'basic' | 'advanced';
+/** Bố cục của một chế độ: đã lưu thì dùng; chưa thì lấy cỡ từ khoá cũ, Timeline mặc định mở ở Nâng cao và đóng ở Cơ bản. */
+function loadMode(advanced: boolean, pf: Profile): PanelLayout {
+  const own = loadPref<Record<string, unknown>>(PREF[modeKey(advanced)], {});
+  const raw = Object.keys(own).length ? own : { size: loadPref<Record<string, unknown>>(LEGACY, {}).size };
+  return parseLayout(raw, pf, advanced);
+}
 
 export interface PanelLayoutApi {
   ref: RefObject<HTMLDivElement>;
@@ -17,10 +26,12 @@ export interface PanelLayoutApi {
   setOpen(id: CollapsibleId, open: boolean): void;
 }
 
-export function usePanelLayout(advanced: boolean, which: 'editor' | 'preview' = 'editor'): PanelLayoutApi {
-  const pf = PROFILES[which];
-  const [layout, setLayout] = useState<PanelLayout>(() => parseLayout(loadPref(PREF[which], {}), pf));
-  useEffect(() => { savePref(PREF[which], layout); }, [layout, which]);
+export function usePanelLayout(advanced: boolean): PanelLayoutApi {
+  const pf = PROFILES.build, mode = modeKey(advanced);
+  const [layouts, setLayouts] = useState<Record<'basic' | 'advanced', PanelLayout>>(() => ({ basic: loadMode(false, pf), advanced: loadMode(true, pf) }));
+  const layout = layouts[mode];
+  useEffect(() => { savePref(PREF[mode], layout); }, [layout, mode]);
+  const update = useCallback((f: (l: PanelLayout) => PanelLayout) => setLayouts((ls) => ({ ...ls, [mode]: f(ls[mode]) })), [mode]);
   const ref = useRef<HTMLDivElement>(null);
   const [view, setView] = useState({ width: 0, height: 0 });
   useEffect(() => {
@@ -31,14 +42,13 @@ export function usePanelLayout(advanced: boolean, which: 'editor' | 'preview' = 
   }, []);
   // Chưa đo được (jsdom, thẻ đang ẩn): coi như rộng vô hạn, giữ đúng cỡ đã lưu.
   const r = resolveLayout(layout, view.width > 0 ? view : { width: 1e6, height: 1e6 }, advanced, pf);
-  const resize = useCallback((id: PanelId, px: number) => setLayout((l) => setSize(l, id, px, pf)), [pf]);
-  const reset = useCallback((id: PanelId) => setLayout((l) => resetSize(l, id, pf)), [pf]);
-  const setOpen = useCallback((id: CollapsibleId, open: boolean) => setLayout((l) => toggle(l, id, open)), []);
+  const resize = useCallback((id: PanelId, px: number) => update((l) => setSize(l, id, px, pf)), [update, pf]);
+  const reset = useCallback((id: PanelId) => update((l) => resetSize(l, id, pf)), [update, pf]);
+  const setOpen = useCallback((id: CollapsibleId, open: boolean) => update((l) => toggle(l, id, open)), [update]);
   return { ref, layout, r, profile: pf, resize, reset, setOpen };
 }
 
-/** Phím tắt thu gọn/mở panel khi thẻ đang mở và không gõ chữ. `timeline` = có panel Timeline (thẻ Editor); `left` = có cột trái (Ctrl/⌘+B;
- *  thẻ Editor không còn cột Lớp từ D-69: cột lớp nằm trong Timeline). */
+/** Phím tắt thu gọn/mở panel khi thẻ đang mở và không gõ chữ. `timeline` = có panel Timeline (thẻ Dựng); `left` = có cột trái (Ctrl/⌘+B, cột Phong cách video). */
 export function usePanelShortcuts(panels: PanelLayoutApi, active: boolean, timeline: boolean, left = true): void {
   const live = useRef(panels); live.current = panels;
   useEffect(() => {

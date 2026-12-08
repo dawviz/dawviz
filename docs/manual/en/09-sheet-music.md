@@ -1,10 +1,10 @@
 # Sheet music
 
-The **Sheet music** widget writes the notes of your project as a two-staff score (treble and bass clef), like printed music. While the song plays, the sounding notes light up and grow, and played notes change colour. The exported video looks exactly like the Preview.
+The **Sheet music** widget writes the notes of your project as a two-staff score (treble and bass clef), like printed music. While the song plays, the sounding notes light up and grow, and played notes change colour. The exported video looks exactly like the Studio tab.
 
 ## Add sheet music
 
-1. Open the **Editor** tab, press **Add** at the top left of the Timeline and choose **Sheet music**.
+1. Open the **Studio** tab, open the Timeline (Ctrl+J), press **Add** at the top left of the Timeline and choose **Sheet music**.
 2. The app writes the score from the notes of your tracks. This takes from under a second to a few seconds depending on the song; meanwhile **Settings** shows "Writing the sheet music…".
 3. When it is done, **Settings** shows the number of pages, bars and the key (for example "64 pages, 128 bars, key A minor"). If something needs your attention, a yellow line below explains it.
 
@@ -75,4 +75,4 @@ Settings at the start of the list (music font, bars per line, bar number size, s
 
 ## Exporting video
 
-The score in the video matches the Preview exactly. If the sheet music is still being written, the Export video dialog says "The sheet music is still being written" and waits before **Start export** can be pressed.
+The score in the video matches the Studio tab exactly. If the sheet music is still being written, the Export video dialog says "The sheet music is still being written" and waits before **Start export** can be pressed.

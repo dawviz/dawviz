@@ -17,11 +17,11 @@
         },
         {
           "src": "docs/manual/02-xem-truoc.md",
-          "title": "Thẻ Xem trước"
+          "title": "Dựng: xem, phong cách và bài"
         },
         {
           "src": "docs/manual/03-chinh-sua.md",
-          "title": "Thẻ Chỉnh sửa"
+          "title": "Dựng: lớp, timeline và keyframe"
         },
         {
           "src": "docs/manual/04-cai-dat.md",
@@ -74,11 +74,11 @@
         },
         {
           "src": "docs/manual/en/02-preview.md",
-          "title": "The Preview tab"
+          "title": "Studio: preview, styles and song"
         },
         {
           "src": "docs/manual/en/03-editor.md",
-          "title": "The Editor tab"
+          "title": "Studio: layers, timeline and keyframes"
         },
         {
           "src": "docs/manual/en/04-settings.md",

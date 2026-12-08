@@ -1,5 +1,5 @@
 // Kiểm trợ năng tự động (M5, G8): axe-core (WCAG 2.0/2.1/2.2 mức A–AA, gồm vùng bấm 24 px `target-size`) trên ứng dụng thật (Vite dev + Chromium),
-// ở thẻ Xem trước, Chỉnh sửa (widget đang chọn, Timeline mở), Thư viện (danh mục cùng origin của dev server, một thẻ đang chọn), Cài đặt, hộp thoại Xuất video, menu Thêm, menu Lịch sử, hộp thoại Chữ và Photoshop, mẫu Chia sẻ preset; theme tối và sáng. Kèm một vòng phím Tab:
+// ở thẻ Dựng (Timeline đóng như Cơ bản mở sẵn; rồi widget đang chọn, Timeline mở), Thư viện (danh mục cùng origin của dev server, một thẻ đang chọn), Cài đặt, hộp thoại Xuất video, menu Thêm, menu Lịch sử, hộp thoại Chữ và Photoshop, mẫu Chia sẻ preset; theme tối và sáng. Kèm một vòng phím Tab:
 // mỗi điểm dừng phải có vòng focus nhìn thấy. Không phải mã ứng dụng, không vào bản build.
 // node scripts/a11y/run.mjs [tệp dự án] [--json]   (thoát mã 1 nếu có vi phạm mức serious/critical, hoặc điểm dừng Tab không thấy focus)
 import { chromium } from 'playwright-core';
@@ -16,7 +16,7 @@ const vite = spawn(path.join(root, 'node_modules/.bin/vite'), ['--port', String(
 process.on('exit', () => vite.kill());
 await new Promise((ok) => { vite.stdout.on('data', (d) => { if (String(d).includes('Local')) ok(); }); setTimeout(ok, 20000); });
 
-const b = await chromium.launch();
+const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const results = [];
 const audit = async (pg, state) => {
   await pg.addScriptTag({ content: axeSource });
@@ -52,13 +52,13 @@ for (const theme of ['dark', 'light']) {
   await pg.goto(`http://localhost:${PORT}/`, { timeout: 120000 });
   await pg.locator('[data-testid="file-input"]').first().setInputFiles(file);
   await pg.waitForTimeout(2500);
-  await audit(pg, `${theme} · Xem trước`);
-  if (theme === 'dark') await tabWalk(pg, `${theme} · Xem trước`);
-  await pg.locator('#tab-editor').click(); await pg.waitForTimeout(500);
-  await pg.locator('li[data-layer] button[aria-pressed]').first().click(); await pg.waitForTimeout(300);
+  await audit(pg, `${theme} · Dựng (Timeline đóng)`);
+  if (theme === 'dark') await tabWalk(pg, `${theme} · Dựng (Timeline đóng)`);
+  await pg.locator('#tab-build').click(); await pg.waitForTimeout(500);
   if (!(await pg.locator('[data-testid="timeline-panel"][data-open]').count())) await pg.locator('[data-testid="timeline-toggle"]').click();
   await pg.waitForTimeout(300);
-  await audit(pg, `${theme} · Chỉnh sửa`);
+  await pg.locator('li[data-layer] button[aria-pressed]').first().click(); await pg.waitForTimeout(300);
+  await audit(pg, `${theme} · Dựng (Timeline mở)`);
   // Menu và hộp thoại của Editor (T-87 mục 10): menu Thêm, menu Lịch sử, hộp thoại Chữ, hộp thoại ảnh Photoshop.
   await pg.locator('[data-testid="layers-add"]').click(); await pg.locator('[data-testid="add-menu"]').waitFor();
   await audit(pg, `${theme} · Menu Thêm`);
@@ -77,7 +77,7 @@ for (const theme of ['dark', 'light']) {
   await audit(pg, `${theme} · Thư viện`);
   await pg.locator('#tab-settings').click(); await pg.waitForTimeout(500);
   await audit(pg, `${theme} · Cài đặt`);
-  await pg.locator('#tab-preview').click(); await pg.waitForTimeout(300);
+  await pg.locator('#tab-build').click(); await pg.waitForTimeout(300);
   await pg.locator('[data-testid="preset-share"]').first().click(); await pg.locator('[data-testid="preset-share-form"]').waitFor();
   await pg.waitForTimeout(400); // chờ hiệu ứng mở (phóng dần) xong: đo giữa chừng cho vùng bấm 23,9 px giả
   await audit(pg, `${theme} · Chia sẻ preset`);

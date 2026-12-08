@@ -1,6 +1,6 @@
 # Analysis widgets
 
-Besides the Piano roll and the text widgets, the Editor has twelve widgets that show what is going on in the song. Add them with **Add** at the top left of the Timeline; adjust them in the widget's **Settings**.
+Besides the Piano roll and the text widgets, the Studio tab has twelve widgets that show what is going on in the song. Add them with **Add** at the top left of the Timeline; adjust them in the widget's **Settings**.
 
 | Widget | Shows |
 |---|---|
@@ -24,7 +24,7 @@ These two, with the Note grid, build an analysis board. A ready example: the `an
 
 **Panel frame.** In **Settings**: **Number**, **Title**, **Number colour**; turn on the tick box in the **Frame** group title, then set **Frame colour**, **Frame width**, **Fill colour** and **Fill opacity**. The bottom row has up to six columns (**Column 1** to **Column 6**), each with a **Label** and a **Value**; **Value** accepts [placeholders](08-placeholders.md), for example `{bpm}`. A column with both boxes empty is not shown. The **Hand-drawn** group makes the frame and fill wave slightly as if drawn by hand (see [Hand-drawn](03-editor.md#hand-drawn)).
 
-**Chord degrees.** The key comes from the tonic you set in the Editor; if none is set, the widget finds the key in **Look-back window (s)**. Settings:
+**Chord degrees.** The key comes from the tonic you set in the Studio tab; if none is set, the widget finds the key in **Look-back window (s)**. Settings:
 
 - **Bars shown** and **Playhead position**.
 - **One chord per**: **Bar**, **Half bar**, **Beat** or **Every change**. Per bar keeps blocks tidy, so busy music does not break into slivers.
@@ -85,7 +85,7 @@ In the Pitch wheel's **Settings**:
 
 ## Where the data comes from
 
-- **Section name** uses the project's markers: Reaper (`MARKER` and regions), Ableton (Locators), DAWproject (Markers), MIDI (Marker). With no markers the widget uses the **Phases** you set in the Editor when no widget is selected.
+- **Section name** uses the project's markers: Reaper (`MARKER` and regions), Ableton (Locators), DAWproject (Markers), MIDI (Marker). With no markers the widget uses the **Phases** you set in the Studio tab when no widget is selected.
 - **Lyrics** come from MIDI (Lyric events, or karaoke-style Text events from a `.kar`). A new line starts at `/` or `\`, after a long pause, or when a line gets too long. With no lyrics the widget shows nothing.
 - **Automation** comes from Reaper volume and pan envelopes, Ableton track volume and pan automation, and DAWproject Points. FL Studio gives channel volume and pan. In a MIDI file, every Control Change (Mod Wheel, Expression, Sustain, Cutoff…) and Pitch Bend becomes its own lane, named like "Mod Wheel (CC1)" or "Pitch Bend". In the widget's **Settings**, the **Lane** box lists the project's lanes by name; a lane the project lacks is kept and marked "not in this project". A track without that lane draws nothing. The same lanes work in **Follow the music** (source "Lane: …") to drive any widget's property.
 - **Drum pads** takes only tracks with notes on MIDI channel 10 or a name with "Drums"; set **Tracks** to "All tracks" to include others.
@@ -108,17 +108,17 @@ Leave it on "Default" to keep the names as before.
 - The text in these widgets is a template with placeholders, as in [Inserting live values into text](08-placeholders.md). For example Key uses `{key}`, `{scale}`, `{confidence}`; Section name uses `{section}`, `{next}`, `{next_in}`, `{section_no}`, `{section_elapsed}`; the Note grid's notes-sounding line uses `{poly}`.
 - Level placeholders (`{level}`…) need an audio file; with no audio they show "—".
 - The words "major" and "minor" in the Key widget are text you can edit (Advanced), so you can change them to your own language.
-- Preview and the exported video are identical: these widgets depend only on the moment being shown.
+- The Studio frame and the exported video are identical: these widgets depend only on the moment being shown.
 
 ## Motion for every widget
 
-Not only the analysis widgets: **every widget** (Piano roll, text, spectrum, particles, sheet music…) has a **Motion** section when you select it in the Editor.
+Not only the analysis widgets: **every widget** (Piano roll, text, spectrum, particles, sheet music…) has a **Motion** section when you select it in the Studio tab.
 
 - **Entrance** runs at the start of each of the widget's display ranges (the widget's bars on the Timeline, see [Display range](03-editor.md#display-range)); a widget with no range runs it at the start of the song. Pick a style (fade, slide from the left/right/top/bottom, pop, zoom, drop, spin, bounce in, overshoot and settle, spring, wind up then slide in, or a mask reveal: wipe left to right, right to left, top to bottom, bottom to top, clock wipe, iris) and a length in seconds.
 - **Exit** runs just before the end of the display range, with the same styles. Bounce, overshoot, spring and the mask reveals play in reverse on exit (a wipe from left to right closes from right to left); bounce, overshoot, spring and wind up have their own curve, so they ignore the easing field.
 - **Repeating**: breathe, float, sway, pulse on the beat, blink, wobble, wiggle, side to side, shake (fades out), squash and stretch, bouncing ball. Adjust **Strength** and **Repeat every** (in beats or seconds). Counted in beats, it stays on the beat when the tempo changes.
 
-You can combine them: for example the entrance "Slide from the left" with the repeating "Pulse on the beat" on the same widget. Scaling and rotation happen around the widget's **anchor point**. Preview and the exported video are identical.
+You can combine them: for example the entrance "Slide from the left" with the repeating "Pulse on the beat" on the same widget. Scaling and rotation happen around the widget's **anchor point**. The Studio frame and the exported video are identical.
 
 ## Per-note animation
 
@@ -126,7 +126,7 @@ The Piano roll also has **Note animation** under **Settings**: each note goes th
 
 ## Animate properties
 
-To make a property **change over time or with the music** instead of staying still, use the keyframe level of the **Timeline & keyframes** panel at the bottom of the Editor tab: double-click the widget's bar in the Timeline, or press **Keyframes** at the top of the right-hand panel. Any number or colour can be animated. The **Transform** group has **Position** (X and Y on one row, one keyframe for both), **Scale** (percent, 100 is full size; grows or shrinks the whole widget around its anchor), **Rotation** and **Opacity**. The remaining properties (every number or colour field in the widget's **Settings**) are collected into collapsible groups: a widget whose **Settings** has groups (for example Sheet music: **Score**, **Colour**, **Zoom on play**, **Glow**, **Aura**…) uses those same groups; other widgets are grouped by kind: **Playhead**, **Keyboard**, **Grid**, **Notes**, **Glow**, **Colour**, **Frame**, **Timing**, **Text animator**, **Text**, **General**. Older presets that animate Width/Height show those two rows as well.
+To make a property **change over time or with the music** instead of staying still, use the keyframe level of the **Timeline & keyframes** panel at the bottom of the Studio tab (Ctrl+J opens it): double-click the widget's bar in the Timeline, or press **Keyframes** at the top of the right-hand panel. Any number or colour can be animated. The **Transform** group has **Position** (X and Y on one row, one keyframe for both), **Scale** (percent, 100 is full size; grows or shrinks the whole widget around its anchor), **Rotation** and **Opacity**. The remaining properties (every number or colour field in the widget's **Settings**) are collected into collapsible groups: a widget whose **Settings** has groups (for example Sheet music: **Score**, **Colour**, **Zoom on play**, **Glow**, **Aura**…) uses those same groups; other widgets are grouped by kind: **Playhead**, **Keyboard**, **Grid**, **Notes**, **Glow**, **Colour**, **Frame**, **Timing**, **Text animator**, **Text**, **General**. Older presets that animate Width/Height show those two rows as well.
 
 ### Setting keyframes
 
@@ -197,7 +197,7 @@ Click a property's name on the Timeline (not a keyframe), then choose **Follow t
 
 **Quick music link:** next to every number and colour box in **Settings**, and at the end of every property row on the Timeline, there is a music-note button (♪). Click it and pick a ready-made recipe instead of choosing a source and ranges yourself: **Run with the song progress** (for example **Trim end** of a Shape layer becomes a progress ring or bar), **Pulse on the beat** (jumps up at each beat, then settles), **Flash when a note hits**, **Follow the loudness**, **Follow the bass**, **Sway every 2 seconds**; colour boxes also get **Change colour every beat** and **Change colour every bar** (four colours around the colour wheel, starting from the current one). The result is an ordinary animation you can refine on the Timeline; a box that is already animated shows the music-note button on a dark background and the list adds **Stop animating**. Ctrl+Z undoes it.
 
-The value always stays inside the property's valid range: pushing past a limit stops at the limit instead of breaking the picture. Different properties run independently, and Preview is identical to the exported video. Sheet music accepts only position, size, rotation, scale and opacity (changing sheet-music properties means rewriting the score).
+The value always stays inside the property's valid range: pushing past a limit stops at the limit instead of breaking the picture. Different properties run independently, and the Studio frame is identical to the exported video. Sheet music accepts only position, size, rotation, scale and opacity (changing sheet-music properties means rewriting the score).
 
 ### Expressions
 
@@ -218,7 +218,7 @@ Data you can read: `t` (seconds), `beat.phase`, `bar.phase`, `beat.index`, `bar.
 
 **Convert to keyframes:** under the expression box, choose **Every frame** (sample every video frame; set **Frames per second**) or **By beat** (set **Samples per beat**; keys are stored in beats so they stay on the music if the tempo changes), set **Leave out within (%)**, then press **Convert to keyframes**. The app works out the expression over the whole song, keeps only the keyframes needed so the curve stays within that tolerance, and replaces the expression with them in one step (Ctrl+Z undoes it). Each property holds at most 256 keyframes: if more are needed the tolerance is raised and the message says the new value. Use it to keep editing by hand on the Timeline or to share a preset without expressions. Open a project first, and the expression has to be valid.
 
-A mistake turns the box red and says what is wrong and at which character; the expression is only saved when it is valid (Enter or leaving the box). Randomness is the same on every play, so Preview matches the exported video exactly. If an expression gives an unusable number (for example dividing by 0), the property uses its set value, and the app turns that expression off for this session: a strip appears along the top of the video frame ("Faulty expressions turned off…"), and Preview, Editor and the exported video all use the set value. Your project and presets are not changed. Press **Turn back on** to try them all again; editing that expression turns it back on by itself; opening another project clears the list. Choices and text can't use expressions.
+A mistake turns the box red and says what is wrong and at which character; the expression is only saved when it is valid (Enter or leaving the box). Randomness is the same on every play, so the Studio frame matches the exported video exactly. If an expression gives an unusable number (for example dividing by 0), the property uses its set value, and the app turns that expression off for this session: a strip appears along the top of the video frame ("Faulty expressions turned off…"), and the Studio frame and the exported video all use the set value. Your project and presets are not changed. Press **Turn back on** to try them all again; editing that expression turns it back on by itself; opening another project clears the list. Choices and text can't use expressions.
 
 ### Elements inside a layer
 

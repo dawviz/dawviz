@@ -59,7 +59,7 @@ Chi tiết và giới hạn: [Mở dự án](docs/manual/01-mo-du-an.md).
 ## Dùng thế nào
 
 1. **Mở** tệp dự án. Chưa có sẵn? Bấm **Thử với dự án mẫu**.
-2. **Chọn phong cách** ở thẻ Xem trước, hoặc tự sắp xếp widget ở thẻ Chỉnh sửa. Nạp bản mix để các widget âm thanh chạy.
+2. **Chọn phong cách** ở cột bên trái của thẻ Dựng, hoặc tự sắp xếp widget ngay trên khung và Timeline. Nạp bản mix để các widget âm thanh chạy.
 3. **Xuất video**: chọn kích thước, tỉ lệ (16:9, 9:16, 1:1…) và định dạng.
 
 Mới dùng? Đọc [hướng dẫn sử dụng](https://dawviz.github.io/dawviz/).
@@ -68,14 +68,14 @@ Mới dùng? Đọc [hướng dẫn sử dụng](https://dawviz.github.io/dawviz
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/preview-dark.webp" />
-  <img alt="Thẻ Xem trước" src="docs/images/readme/preview-light.webp" width="100%" />
+  <img alt="Thẻ Dựng: phong cách video và bài" src="docs/images/readme/preview-light.webp" width="100%" />
 </picture>
 
 <table>
   <tr>
     <td width="50%"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/editor-dark.webp" />
-  <img alt="Thẻ Chỉnh sửa: lớp, timeline và keyframe" src="docs/images/readme/editor-light.webp" width="100%" />
+  <img alt="Thẻ Dựng: lớp, timeline và keyframe" src="docs/images/readme/editor-light.webp" width="100%" />
 </picture><br /><sub><b>Chỉnh sửa:</b> lớp, timeline và keyframe</sub></td>
     <td width="50%"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/library-dark.webp" />

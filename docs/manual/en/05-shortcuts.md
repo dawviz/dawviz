@@ -22,7 +22,7 @@ While you're typing in a field, these keys go to the field.
 
 In the transport's musical position and current time boxes: Enter jumps to what you typed, Esc cancels. If you have not typed anything, Enter or clicking away does not jump.
 
-## Editor tab
+## Studio tab: frame, layers and timeline
 
 | Keys | What it does |
 |---|---|
@@ -57,13 +57,13 @@ In the transport's musical position and current time boxes: Enter jumps to what 
 | Hold Shift while drawing a Rectangle / Ellipse | Square / circle |
 | Double-click a Free path layer | Edit points (Alt while dragging a handle: one side only; Delete removes a point; Esc leaves) |
 
-## Panels (Editor and Preview tabs)
+## Panels (Studio tab)
 
 | Key | Action |
 |---|---|
-| Ctrl+B | Collapse or open the Video styles column (Preview tab) |
+| Ctrl+B | Collapse or open the Video styles column |
 | Ctrl+Alt+B | Collapse or open the right column (Widget properties / Inspector) |
-| Ctrl+J | Collapse or open the Timeline (Editor tab) |
+| Ctrl+J | Collapse or open the Timeline (Basic opens with the Timeline closed) |
 | Arrows (on a panel border) | Resize the panel (Shift: bigger steps) |
 | Enter (on a panel border) | Collapse the panel |
 | Double-click a panel border | Back to the default size |
@@ -86,7 +86,7 @@ When the Timeline has focus (click it first):
 | Alt+`[` / Alt+`]` | Trim the start / end at the playhead |
 | Alt+Left / Alt+Right | Move the selected layers one frame (add Shift: one second); on a phase marker: move the phase |
 | Up / Down | Select the layer above / below |
-| Alt+Up / Alt+Down (on a track handle in the Music lanes) | Reorder tracks (as on the Preview tab) |
+| Alt+Up / Alt+Down (on a track handle in the Music lanes) | Reorder tracks (as in the Tracks section of the Properties panel) |
 | Delete (on a phase marker) | Remove the phase |
 | U | Show / hide the animated property rows of the selected layers (none selected: every animated layer) |
 | Click / Shift-click a diamond | Select a keyframe / add it (on other layers too) |
@@ -154,7 +154,7 @@ When the Timeline has focus (click it first):
 |---|---|
 | Press a layer's box under Layers and drag up/down | Tick (or untick) every layer you pass |
 
-## Tracks (Preview tab)
+## Tracks (Studio tab)
 
 | Keys | What it does |
 |---|---|

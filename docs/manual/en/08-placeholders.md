@@ -4,7 +4,7 @@ Text in the video can change with the music. Type the name of a value in curly b
 
 ## Add a text box
 
-1. Open the **Editor** tab, press **Add** at the top left of the Timeline and choose **Text box**.
+1. Open the **Studio** tab, open the Timeline (Ctrl+J), press **Add** at the top left of the Timeline and choose **Text box**.
 2. The new box appears in the middle of the frame. Type in the **Text** field under **Settings**. Press Enter for a new line; click outside the field to apply.
 3. Font, colour, outline, shadow and so on are in the **Text** section like any other text. **Values in the text** lets the numbers have a different look from the rest.
 
@@ -35,7 +35,7 @@ Built-in widgets look the same as before. In **Advanced** mode, the text of ever
 | `{chord}` | the chord being read; empty when there is none |
 | `{notes}` | every note sounding now, low to high, like `C4 E4 G4` |
 | `{rhythm}` | gaps between the most recent note onsets, in **sixteenth notes** (a sixteenth of a 4/4 bar), like `3 3 2`. Notes off the grid show a decimal (`2.5`) |
-| `{bass}` | the lowest note of each recent onset: the degree against the **key note** (`1 1 4 ♭2`) when you set the key in the Editor, otherwise note names (`C2 C2 F2`) |
+| `{bass}` | the lowest note of each recent onset: the degree against the **key note** (`1 1 4 ♭2`) when you set the key in the Studio tab, otherwise note names (`C2 C2 F2`) |
 | `{lengths}` | lengths of the most recent notes as **fractions of a quarter note**, like `1/2 1/8 3/2` |
 | `{pitch_classes}` | names of the notes sounding now, without octave, low to high: `C E G` |
 | `{played}`, `{total}` | notes played so far, all notes |
@@ -59,13 +59,13 @@ Built-in widgets look the same as before. In **Advanced** mode, the text of ever
 
 `{tempo}` is the old name of `{bpm}`: it still works and gives exactly the same result, but the app no longer suggests it.
 
-Values follow the tracks that are showing (see the [Preview tab](02-preview.md) to hide or solo tracks). To make one widget read only some tracks, use **Tracks** in its **Settings**: **Choose** and click the tracks you want. Press and hold, then drag over several rows to select or clear them quickly (the whole drag is one undo step); **Select all** and **Clear all** sit above the list. The ↺ button beside **Tracks** (or Alt+click on that word) goes back to **All showing**. The text box has it in Basic mode; the note counter, live notes and chord have it in Advanced.
+Values follow the tracks that are showing (see the [Studio tab](02-preview.md) to hide or solo tracks). To make one widget read only some tracks, use **Tracks** in its **Settings**: **Choose** and click the tracks you want. Press and hold, then drag over several rows to select or clear them quickly (the whole drag is one undo step); **Select all** and **Clear all** sit above the list. The ↺ button beside **Tracks** (or Alt+click on that word) goes back to **All showing**. The text box has it in Basic mode; the note counter, live notes and chord have it in Advanced.
 
 Note and chord names in the placeholders (`{notes}`, `{chord}`, `{bass}`, `{pitch_classes}`, `{name}`) follow the project-wide **Note names** setting. The [analysis widgets](10-analysis-widgets.md) have names of their own: Key (`{key}`, `{scale}`, `{confidence}`), Section name (`{section}`, `{next}`, `{next_in}`, `{section_no}`, `{section_elapsed}`), the Note grid's notes-sounding line (`{poly}`). Sections and key also have general names in the table above, so a text box can show the same as those two widgets.
 
 Some widgets have names of their own, and those win over the general ones: live notes has `{name}`, `{velocity}`, `{track}`, `{pitch}`; the progress bar has `{elapsed}`, `{total}`, `{remaining}`, `{pct}` for the song's time (there `{total}` is the song length, not the note count).
 
-The key behind `{key}`, `{degree}` and `{next_degree}` is the tonic you set in the Editor; if none is set, it is found from the last 16 seconds. For `{degree}` and `{next_degree}` the key is found when the chord starts and stays the same until the chord ends, so the degree matches the Pitch wheel and the Chord degrees widget.
+The key behind `{key}`, `{degree}` and `{next_degree}` is the tonic you set in the Studio tab; if none is set, it is found from the last 16 seconds. For `{degree}` and `{next_degree}` the key is found when the chord starts and stays the same until the chord ends, so the degree matches the Pitch wheel and the Chord degrees widget.
 
 `{chord}` and `{degree}` give the same chord name as the Chord widget (Held mode) and the Pitch wheel when they read the same tracks; with different tracks the names can differ.
 

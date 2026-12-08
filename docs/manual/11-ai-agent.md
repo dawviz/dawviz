@@ -11,8 +11,8 @@ Từ bản 1.1 skill còn mô tả cách điều khiển Graph Editor, ô Áp ch
 ## Cách 1: chỉ trò chuyện
 
 1. Kể cho AI về bài (độ dài, các đoạn và lúc bắt đầu, tên track) và video bạn muốn (dọc 9:16, ngang 16:9, vuông).
-2. AI trả về một khối JSON. Ở thẻ **Xem trước**, cột **Phong cách video**, bấm **Dán preset**, dán khối đó vào ô, bấm **Thêm preset**.
-3. Có cảnh báo dưới cột thì gửi lại cho AI để nó sửa. Xem lại ở thẻ **Chỉnh sửa** rồi **Xuất video**.
+2. AI trả về một khối JSON. Ở thẻ **Dựng**, cột **Phong cách video**, bấm **Dán preset**, dán khối đó vào ô, bấm **Thêm preset**.
+3. Có cảnh báo dưới cột thì gửi lại cho AI để nó sửa. Xem lại ở thẻ **Dựng** (Ctrl+J mở Timeline) rồi **Xuất video**.
 
 ## Cách 2: AI điều khiển trình duyệt (ví dụ Claude in Chrome)
 

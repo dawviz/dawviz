@@ -19,7 +19,7 @@ const checked = () => radios().findIndex((r) => r.getAttribute('aria-checked') =
 /** Ô số thay thanh trượt (D-57): đọc giá trị dạng số, đặt bằng gõ + Enter. */
 /** Mục Hình thức chỉ còn ở Editor khi chọn Piano Roll (D-57): mở thẻ Editor và chọn Piano Roll nếu chưa thấy mục đó. */
 function toLook() {
-  const tab = screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ });
+  const tab = screen.getByRole('tab', { name: /Studio|Dựng/ });
   if (tab.getAttribute('aria-selected') !== 'true') fireEvent.click(tab);
   if (screen.getByTestId('editor-props').querySelector('[data-testid="style-panel"]')) return;
   const open = screen.queryByTestId('editor-open-look');
@@ -46,11 +46,12 @@ async function pick(name: string) {
   const input = screen.getAllByTestId('file-input')[0];
   await act(async () => { fireEvent.change(input, { target: { files: [new File(['x'], name)] } }); });
   await screen.findByTestId('video-styles');
-  await waitFor(() => expect(screen.getByTestId('inspector')).toBeInTheDocument());
+  await waitFor(() => expect(screen.getByTestId('editor-props')).toBeInTheDocument());
 }
 
 // Hộp chọn chế độ lần đầu (T-60) đã trả lời: các test khác không bị hộp thoại đè lên. Test riêng của hộp này xoá cờ.
-beforeEach(() => { localStorage.clear(); localStorage.setItem('dawviz.prefs.v1.ui', JSON.stringify({ modeChosen: true })); });
+// Cơ bản mặc định đóng Timeline (T-169); phần lớn test dưới đây làm việc trên Timeline nên mở sẵn bằng bố cục đã lưu. Test riêng về mặc định xoá khoá này.
+beforeEach(() => { localStorage.clear(); localStorage.setItem('dawviz.prefs.v1.ui', JSON.stringify({ modeChosen: true })); localStorage.setItem('dawviz.prefs.v1.buildPanelsBasic', JSON.stringify({ collapsed: { timeline: false } })); });
 
 describe('hoàn tác trong ứng dụng (T-07)', () => {
   it('đổi phong cách video rồi Ctrl+Z trở về kiểu cũ; Ctrl+Shift+Z và Ctrl+Y làm lại', async () => {
@@ -455,7 +456,7 @@ describe('khoảng hiển thị và phase (T-81)', () => {
   const rect = (el: HTMLElement) => { el.getBoundingClientRect = () => ({ left: 0, right: 200, width: 200, top: 0, bottom: 20, height: 20, x: 0, y: 0, toJSON() {} }); };
   it('D-69: không còn mục Khoảng hiển thị ở Thuộc tính, số mục liền nhau; hiện dần kéo bằng tay nắm trên thanh, một bước hoàn tác', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     fireEvent.click(layerBtn(/Piano roll/));
     expect(screen.queryByTestId('vis-ranges')).toBeNull();
     expect(screen.queryByTestId('vis-limit')).toBeNull();
@@ -476,7 +477,7 @@ describe('khoảng hiển thị và phase (T-81)', () => {
   it('T-52: kéo mốc giữa hai đoạn track trên timeline dời cả hai đầu, một bước hoàn tác', async () => {
     localStorage.setItem('dawviz.prefs.v1.ui', JSON.stringify({ mode: 'advanced', modeChosen: true, more: {} }));
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     fireEvent.click(layerBtn(/Chord|Hợp âm/));
     fireEvent.click(await screen.findByTestId('track-range-add'));
     fireEvent.click(await screen.findByTestId('track-range-add'));
@@ -494,7 +495,7 @@ describe('khoảng hiển thị và phase (T-81)', () => {
   });
   it('nốt chủ: chọn một nốt, hoàn tác về chưa đặt', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     const sel = screen.getByTestId('tonic-select') as HTMLSelectElement; expect(sel.value).toBe('');
     fireEvent.change(sel, { target: { value: '7' } });
     await waitFor(() => expect((screen.getByTestId('tonic-select') as HTMLSelectElement).value).toBe('7'));
@@ -503,7 +504,7 @@ describe('khoảng hiển thị và phase (T-81)', () => {
   });
   it('phase trên làn Phase của Timeline (D-69): thêm tại vạch phát, đặt tên, dời bằng Alt+→, xoá bằng Delete; hoàn tác', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     expect(screen.queryByTestId('phase-0')).toBeNull();
     expect(screen.queryByTestId('phase-list')).toBeNull(); // không còn mục Phase ở bảng Thuộc tính
     fireEvent.click(screen.getByTestId('phase-add'));
@@ -527,7 +528,7 @@ describe('thẻ Editor (T-68)', () => {
   const layerBtn = (re: RegExp) => [...screen.getByTestId('layers').querySelectorAll<HTMLButtonElement>('button[aria-pressed]')].find((b) => re.test(b.textContent ?? '') && !b.getAttribute('aria-label'))!;
   it('chọn từ Lớp, gõ Y ra ngoài khung → cảnh báo + "Đưa vào khung"; một bước hoàn tác mỗi lần', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     expect(screen.getByTestId('editor-noselection')).toBeInTheDocument();
     fireEvent.click(layerBtn(/Piano roll/));
     const y = screen.getByRole('spinbutton', { name: /^(Y position|Vị trí Y)$/ }) as HTMLInputElement;
@@ -540,7 +541,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('khoá ở Lớp: vẫn chọn được, ô số bị khoá, có nút Mở khoá; điểm neo chỉ hiện ở Nâng cao', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     fireEvent.click(screen.getByRole('button', { name: /^(Lock|Khoá) Piano roll$/ }));
     fireEvent.click(layerBtn(/Piano roll/));
     expect(screen.getByTestId('editor-locked')).toBeInTheDocument();
@@ -553,7 +554,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('thứ tự lớp: nút lên/xuống một bậc, Ctrl+Shift+] lên trên cùng, Alt+↓ trên dòng Lớp, kéo thả dòng; mỗi lần một bước hoàn tác', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     const names = () => [...screen.getByTestId('layers').querySelectorAll('li')].map((li) => li.querySelector('button')!.textContent);
     const start = names();
     const last = start.at(-1)!;
@@ -581,7 +582,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('Lớp: mỗi dòng có tay nắm 6 chấm; hàng đầu có mắt (hiện hết trước rồi ẩn hết, hoàn tác được) và khoá tổng', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     const rows = screen.getByTestId('layers').querySelectorAll('li');
     expect(screen.getAllByTestId('layer-grip').length).toBe(rows.length);
     const hidden = () => screen.getByTestId('layers').querySelectorAll('.line-through').length;
@@ -597,7 +598,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('tên widget ở đầu bảng, mục 01 là "Vị trí và kích thước"; ↺ ở X/Y/W/H và Góc chỉ hiện khi đã đổi, đưa về bố cục của phong cách', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     fireEvent.click(layerBtn(/Piano roll/));
     expect(screen.getByTestId('editor-selected').textContent).toMatch(/Piano roll/);
     expect(screen.getByTestId('section-transform').textContent).toMatch(/Position and size|Vị trí và kích thước/);
@@ -617,7 +618,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('lớp đã khoá đứng yên trong danh sách: không có tay nắm, không kéo được, nút và phím đổi thứ tự không có tác dụng', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     const names = () => [...screen.getByTestId('layers').querySelectorAll('li')].map((li) => li.querySelector('button')!.textContent);
     const start = names(), last = start.at(-1)!;
     fireEvent.click(screen.getByRole('button', { name: new RegExp(`^(Lock|Khoá) ${last}$`) }));
@@ -633,7 +634,7 @@ describe('thẻ Editor (T-68)', () => {
   it('neo X/Y có nút ↺ riêng, chỉ hiện khi lệch tâm, đưa đúng trục đó về 50%', async () => {
     await openProject();
     fireEvent.click(screen.getByRole('radio', { name: /Advanced|Nâng cao/ }));
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     fireEvent.click(layerBtn(/Piano roll/));
     const ax = () => screen.getByRole('spinbutton', { name: /^(Anchor X|Neo X)$/ });
     const resetX = () => screen.queryByRole('button', { name: /(Anchor X|Neo X).*50%/ });
@@ -646,9 +647,9 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('Hình thức chỉ ở Editor (D-57): Preview không có; chưa chọn gì thì có lối tắt chọn Piano Roll; mục Hình thức đứng ngay sau Vị trí', async () => {
     await openProject();
-    expect(screen.getByTestId('inspector').querySelector('[data-testid="style-panel"]')).toBeNull();
-    expect(screen.getByTestId('inspector').querySelector('[data-testid="section-look"]')).toBeNull();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    expect(screen.getByTestId('editor-props').querySelector('[data-testid="style-panel"]')).toBeNull();
+    expect(screen.getByTestId('editor-props').querySelector('[data-testid="section-look"]')).toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     fireEvent.click(screen.getByTestId('editor-open-look'));
     const props = screen.getByTestId('editor-props');
     const ids = [...props.querySelectorAll('section')].map((x) => x.getAttribute('data-testid'));
@@ -660,7 +661,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('T-68: thêm widget từ menu (được chọn ngay), nhân bản Ctrl+D, xoá bằng Delete, hoàn tác trả lại; mục Thiết lập và Chữ đứng sau Vị trí', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     const count = () => screen.getByTestId('layers').querySelectorAll('li').length;
     const n0 = count();
     addText('CHORD_DETECTION');
@@ -678,7 +679,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('T-53: thêm Phổ tần: có mục Thiết lập; đổi sang Tròn thì hiện Bán kính và ẩn Góc; hoàn tác trả lại hình thẳng', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     fireEvent.click(screen.getByTestId('layers-add'));
     fireEvent.click(screen.getByRole('menuitem', { name: /^(Spectrum|Phổ tần)$/ }));
     await waitFor(() => expect(screen.getByTestId('editor-selected').textContent).toMatch(/(Spectrum|Phổ tần)/));
@@ -693,7 +694,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('T-20: thêm Hạt: có mục Thiết lập, đổi màu sang Một màu thì hiện ô màu; hoàn tác', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     fireEvent.click(screen.getByTestId('layers-add'));
     fireEvent.click(screen.getByRole('menuitem', { name: /^(Particles|Hạt)$/ }));
     await waitFor(() => expect(screen.getByTestId('editor-selected').textContent).toMatch(/(Particles|Hạt)/));
@@ -708,7 +709,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('Timeline keyframe: bật đồng hồ, thêm keyframe tại vạch phát, chỉnh đường cong ở Inspector, xoá bằng Delete; hoàn tác được', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     addText();
     await waitFor(() => expect(screen.getByTestId('editor-selected').textContent).toMatch(/(Text box|Ô chữ)/));
     // D-69: Timeline mở sẵn ở timeline lớp (tầng 1); nút Keyframe ở bảng Thuộc tính mở tầng 2 của lớp đang chọn.
@@ -754,7 +755,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('Timeline: chọn hàng thuộc tính để đổi sang Theo nhạc ở Inspector, làn hiện thanh Theo nhạc; bỏ hoạt hình, hoàn tác', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     addText();
     await waitFor(() => expect(screen.getByTestId('editor-selected').textContent).toMatch(/(Text box|Ô chữ)/));
     fireEvent.click(screen.getByTestId('props-open-keys'));
@@ -770,7 +771,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('Timeline: nhấn ◆ rồi kéo qua các dòng khác đặt keyframe tại vạch phát cho cả dòng đi qua, một bước hoàn tác', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     addText();
     await waitFor(() => expect(screen.getByTestId('editor-selected').textContent).toMatch(/(Text box|Ô chữ)/));
     fireEvent.click(screen.getByTestId('props-open-keys'));
@@ -792,29 +793,57 @@ describe('thẻ Editor (T-68)', () => {
     await waitFor(() => expect(document.querySelector('[data-lane="position"]')).toHaveAttribute('data-mode', 'none'));
     for (const id of ['scale', 'opacity']) expect(document.querySelector(`[data-lane="${id}"]`)).toHaveAttribute('data-mode', 'none');
   });
-  it('Panel Xem trước: Ctrl+B thu gọn Phong cách video, Ctrl+Alt+B thu gọn inspector; dải mỏng mở lại', async () => {
+  it('Panel thẻ Dựng (T-169): Ctrl+B thu gọn Phong cách video, Ctrl+Alt+B thu gọn Thuộc tính; dải mỏng mở lại', async () => {
     await openProject();
     expect(screen.getByTestId('video-styles')).toBeInTheDocument();
     fireEvent.keyDown(document.body, { key: 'b', code: 'KeyB', ctrlKey: true });
     await waitFor(() => expect(screen.getByTestId('rail-styles')).toBeInTheDocument());
     expect(screen.queryByTestId('video-styles')).toBeNull();
     fireEvent.keyDown(document.body, { key: 'b', code: 'KeyB', ctrlKey: true, altKey: true });
-    await waitFor(() => expect(screen.getByTestId('rail-inspector')).toBeInTheDocument());
-    expect(screen.queryByTestId('inspector')).toBeNull();
-    fireEvent.click(screen.getByTestId('rail-styles')); fireEvent.click(screen.getByTestId('rail-inspector'));
-    await waitFor(() => expect(screen.getByTestId('inspector')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByTestId('rail-props')).toBeInTheDocument());
+    expect(screen.queryByTestId('editor-props')).toBeNull();
+    fireEvent.click(screen.getByTestId('rail-styles')); fireEvent.click(screen.getByTestId('rail-props'));
+    await waitFor(() => expect(screen.getByTestId('editor-props')).toBeInTheDocument());
     expect(screen.getByTestId('video-styles')).toBeInTheDocument();
   });
-  it('Panel Editor (D-69): Timeline mở sẵn và chứa cột lớp; Ctrl+J đóng/mở; Ctrl+Alt+B thu gọn Thiết lập; không còn cột Lớp riêng', async () => {
+  it('thẻ Dựng (T-169): một thẻ thay Xem trước và Chỉnh sửa; Cơ bản mở với Timeline đóng (thanh phát lớn + dải Cảnh), Ctrl+J mở Timeline (thanh phát gọn, không dải Cảnh)', async () => {
+    localStorage.removeItem('dawviz.prefs.v1.buildPanelsBasic');
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    expect(screen.getAllByRole('tab').map((t) => t.id)).toEqual(['tab-build', 'tab-library', 'tab-settings']);
+    expect(screen.getByRole('tab', { name: /Studio|Dựng/ })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByTestId('timeline-panel')).not.toHaveAttribute('data-open');
+    expect(screen.getByTestId('build-transport')).toBeInTheDocument();
+    expect(screen.getByTestId('build-below')).toBeInTheDocument(); // dải Cảnh (chỉ vẽ khi có cảnh) và lưới track
+    expect(screen.queryByTestId('editor-transport')).toBeNull();
+    // Chưa chọn widget: mục Bài và Track của thẻ Xem trước cũ đứng trước mục của Editor.
+    const secs = [...screen.getByTestId('editor-props').querySelectorAll('[data-testid^="section-"]')].map((e) => e.getAttribute('data-testid'));
+    expect(secs.filter((x) => ['section-song', 'section-tracks', 'section-selection'].includes(x!))).toEqual(['section-song', 'section-tracks', 'section-selection']);
+    fireEvent.keyDown(document.body, { key: 'j', code: 'KeyJ', ctrlKey: true });
+    await waitFor(() => expect(screen.getByTestId('timeline-panel')).toHaveAttribute('data-open'));
+    expect(screen.getByTestId('editor-transport')).toBeInTheDocument();
+    expect(screen.queryByTestId('build-transport')).toBeNull();
+    expect(screen.queryByTestId('build-below')).toBeNull();
+  });
+  it('thẻ Dựng (T-169): Nâng cao mở Timeline sẵn; mỗi chế độ giữ bố cục riêng', async () => {
+    localStorage.removeItem('dawviz.prefs.v1.buildPanelsBasic');
+    localStorage.setItem('dawviz.prefs.v1.ui', JSON.stringify({ mode: 'advanced', modeChosen: true, more: {} }));
+    await openProject();
+    expect(screen.getByTestId('timeline-panel')).toHaveAttribute('data-open');
+    fireEvent.keyDown(document.body, { key: 'j', code: 'KeyJ', ctrlKey: true });
+    await waitFor(() => expect(screen.getByTestId('timeline-panel')).not.toHaveAttribute('data-open'));
+    fireEvent.click(screen.getByRole('radio', { name: /Basic|Cơ bản/ }));
+    await waitFor(() => expect(screen.getByTestId('build-transport')).toBeInTheDocument()); // Cơ bản: Timeline đóng sẵn
+    expect(JSON.parse(localStorage.getItem('dawviz.prefs.v1.buildPanelsAdvanced')!).collapsed.timeline).toBe(true);
+    expect(JSON.parse(localStorage.getItem('dawviz.prefs.v1.buildPanelsBasic')!).collapsed.timeline).toBe(true);
+  });
+  it('Panel Timeline (D-69): mở sẵn và chứa cột lớp; Ctrl+J đóng/mở; Ctrl+Alt+B thu gọn Thuộc tính; không còn cột Lớp riêng', async () => {
+    await openProject();
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     expect(screen.getByTestId('timeline-panel')).toHaveAttribute('data-open');
     expect(within(screen.getByTestId('timeline-panel')).getByTestId('layers')).toBeInTheDocument();
     expect(screen.queryByTestId('rail-layers')).toBeNull();
     fireEvent.keyDown(document.body, { key: 'j', code: 'KeyJ', ctrlKey: true });
     await waitFor(() => expect(screen.getByTestId('timeline-panel')).not.toHaveAttribute('data-open'));
-    fireEvent.keyDown(document.body, { key: 'b', code: 'KeyB', ctrlKey: true }); // Editor: Ctrl+B không còn panel nào để thu gọn
-    expect(screen.queryByTestId('rail-layers')).toBeNull();
     fireEvent.keyDown(document.body, { key: 'b', code: 'KeyB', ctrlKey: true, altKey: true });
     await waitFor(() => expect(screen.getByTestId('rail-props')).toBeInTheDocument());
     fireEvent.click(screen.getByTestId('rail-props'));
@@ -823,7 +852,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('T-73: thêm Ô chữ, gõ { hiện gợi ý chỗ giữ, bấm gợi ý điền {tên}; Enter ở ô nhiều dòng không áp, rời ô mới áp (một bước hoàn tác)', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     addText();
     const box = within(screen.getByTestId('widget-settings')).getByRole('textbox') as HTMLTextAreaElement;
     expect(box.tagName).toBe('TEXTAREA');
@@ -841,7 +870,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('T-73: nút {bpm}/{title} dưới ô chữ chèn tên tại con trỏ trong một bước hoàn tác', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     addText();
     const quick = screen.getByTestId('placeholder-quick');
     expect(quick.textContent).toBe('{bpm}{title}');
@@ -853,7 +882,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('T-73: Ô chữ chọn track riêng (Cơ bản): Chọn track hiện danh sách; bấm một dòng, Bỏ chọn/Chọn tất cả, kéo qua nhiều dòng là MỘT bước hoàn tác', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     addText();
     const boxes = () => within(screen.getByTestId('widget-tracks')).queryAllByRole('checkbox');
     const on = () => boxes().map((b) => b.getAttribute('aria-checked') === 'true');
@@ -879,7 +908,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('đổi tên lớp: nhấp đúp (hoặc F2) → Enter áp, là một bước hoàn tác; trùng tên lớp khác → giữ tên cũ và báo; Esc bỏ; để trống → về tên theo loại', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     const names = () => [...screen.getByTestId('layers').querySelectorAll('li')].map((li) => li.textContent?.trim());
     const first = () => screen.getByTestId('layers').querySelectorAll<HTMLButtonElement>('li button[aria-pressed]:not([data-paint])')[0];
     const second = () => screen.getByTestId('layers').querySelectorAll<HTMLButtonElement>('li button[aria-pressed]:not([data-paint])')[1];
@@ -911,7 +940,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('Thiết lập: mọi điều khiển có ↺ khi khác bộ dựng sẵn; bấm ↺ hoặc Alt+nhấp nhãn khôi phục, mỗi lần là MỘT bước hoàn tác; nhãn của dòng chưa đổi không bị Alt+nhấp làm gì', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     fireEvent.click(screen.getByTestId('layers-add'));
     fireEvent.click(screen.getByRole('menuitem', { name: /^(Progress bar|Thanh tiến độ)$/ }));
     const box = () => within(screen.getByTestId('widget-settings'));
@@ -950,7 +979,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('↺ phủ các ô ngoài Thiết lập (1): Bắt dính và Hiện trong video; Alt+nhấp nhãn cũng khôi phục', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     fireEvent.click(layerBtn(/Time|Thời gian/));
     const props = () => within(screen.getByTestId('editor-props'));
     const tick = (re: RegExp) => props().getByRole('checkbox', { name: re }) as HTMLInputElement;
@@ -970,7 +999,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('↺ phủ các ô ngoài Thiết lập (2): Căn lề của mục Chữ, ô tick Bàn phím của hình thức nốt', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     fireEvent.click(screen.getByTestId('layers-add'));
     fireEvent.click(screen.getByRole('menuitem', { name: /^(Progress bar|Thanh tiến độ)$/ }));
     const align = () => within(screen.getByTestId('text-align'));
@@ -994,7 +1023,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('mốc ↺ của widget mới là mặc định của loại; Ô chữ: Chọn track có ↺ về "Mọi track đang hiện"', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     addText();
     const picker = () => within(screen.getByTestId('widget-tracks'));
     expect(picker().queryAllByTestId('reset')).toHaveLength(0);
@@ -1005,7 +1034,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('timeline lớp (D-69): Ctrl+K tách lớp tại vạch phát, Ctrl+G gom thành precomp, nhấp đúp mở precomp, Esc quay ra; hoàn tác từng bước', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     const rows = () => [...screen.getByTestId('layers').querySelectorAll('li')];
     const n0 = rows().length;
     fireEvent.click(layerBtn(/Piano roll/));
@@ -1032,7 +1061,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('timeline lớp: kéo mép cuối thanh để cắt, kéo giữa thanh để dời; mỗi lần kéo là một bước hoàn tác', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     fireEvent.click(layerBtn(/Piano roll/));
     const bar = () => document.querySelector<HTMLElement>('[data-clip][aria-pressed="true"]')!;
     const label = () => bar().getAttribute('aria-label') ?? '';
@@ -1058,12 +1087,12 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('Video styles (T-168, D-86): đích là lớp precomp đang chọn ở Editor; không chọn thì cả bài; xem thử không đổi tài liệu; quay về preset trước', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     fireEvent.click(layerBtn(/Piano roll/));
     fireEvent.keyDown(screen.getByTestId('layer-timeline'), { key: 'g', code: 'KeyG', ctrlKey: true });
     await waitFor(() => expect(screen.getByTestId('layers').textContent).toMatch(/Precomp 1/));
     fireEvent.click(layerBtn(/Precomp 1/)); // chọn đúng lớp precomp
-    fireEvent.click(screen.getByRole('tab', { name: /Preview|Xem trước/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     await waitFor(() => expect(screen.getByTestId('apply-scope-name').textContent).toMatch(/Precomp 1/));
     const other = () => radios().find((r) => r.getAttribute('aria-checked') !== 'true')!;
     // Rê chuột vào ô: xem thử trên sân khấu, không thêm bước hoàn tác.
@@ -1087,7 +1116,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('precomp (D-69): tốc độ %, gỡ precomp (Ctrl+Shift+G) đưa lớp về lại; làn Nhạc mở/đóng; mỗi bước hoàn tác được', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     const rows = () => [...screen.getByTestId('layers').querySelectorAll('li')];
     const n0 = rows().length;
     fireEvent.click(screen.getByTestId('music-toggle'));
@@ -1109,7 +1138,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('làn Nhạc (T-127): đổi thứ tự, màu, mắt và S của track ngay trên Timeline, cùng lệnh với Xem trước; mỗi bước hoàn tác được', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     fireEvent.click(screen.getByTestId('music-toggle'));
     const ids = () => [...document.querySelectorAll<HTMLElement>('[data-music-track]')].map((e) => e.dataset.musicTrack);
     await waitFor(() => expect(ids()).toEqual(['t0', 't1']));
@@ -1122,9 +1151,9 @@ describe('thẻ Editor (T-68)', () => {
     await waitFor(() => expect(ids()).toEqual(['t1', 't0']));
     expect(undoBtn().title).toMatch(/(Move|Dời|Chuyển).*Lead/);
     // Xem trước đổi theo (cùng Doc): thẻ Track xếp Lead trước.
-    fireEvent.click(screen.getByRole('tab', { name: /Preview|Xem trước/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     expect([...document.querySelectorAll<HTMLElement>('[data-track-row]')].map((e) => e.dataset.trackRow)).toEqual(['t1', 't0']);
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     ctrlZ(); await waitFor(() => expect(ids()).toEqual(['t0', 't1']));
     // Alt+↓ trên tay nắm: cùng lệnh, một bước
     fireEvent.keyDown(screen.getByTestId('music-grip-t0'), { key: 'ArrowDown', altKey: true });
@@ -1154,7 +1183,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('làn Nhạc: hàng Tất cả track (mắt, S, khoá) và kéo chuột qua cột mắt/khoá; mỗi cử chỉ một bước hoàn tác', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     fireEvent.click(screen.getByTestId('music-toggle'));
     await waitFor(() => expect(screen.getByTestId('music-row-all')).toBeInTheDocument());
     const eyes = () => ['t0', 't1'].map((id) => screen.getByTestId(`music-hide-${id}`).getAttribute('aria-pressed') === 'true');
@@ -1186,7 +1215,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('hộp thoại Chữ (D-78): menu Thêm chỉ còn một mục Chữ; rê chuột đổi ảnh xem trước; Esc không thêm gì; bấm một lần thêm mẫu, ↺ về mẫu, hoàn tác một bước', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     const layers = () => screen.getByTestId('layers').querySelectorAll('li').length, n0 = layers();
     fireEvent.click(screen.getByTestId('layers-add'));
     const items = screen.getAllByRole('menuitem').map((b) => b.textContent);
@@ -1221,12 +1250,12 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('Dán preset theo quy tắc ô phong cách (T-168): có cảnh đang chọn thì áp vào cảnh đó; không chọn mà từ 2 cảnh thì hỏi, huỷ vẫn giữ preset trong danh sách', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     fireEvent.click(layerBtn(/Piano roll/));
     fireEvent.keyDown(screen.getByTestId('layer-timeline'), { key: 'g', code: 'KeyG', ctrlKey: true });
     await waitFor(() => expect(screen.getByTestId('layers').textContent).toMatch(/Precomp 1/));
     fireEvent.click(layerBtn(/Precomp 1/));
-    fireEvent.click(screen.getByRole('tab', { name: /Preview|Xem trước/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     await waitFor(() => expect(screen.getByTestId('apply-scope-name').textContent).toMatch(/Precomp 1/));
     const paste = async (name: string) => {
       fireEvent.click(screen.getByTestId('preset-paste-open'));
@@ -1239,11 +1268,11 @@ describe('thẻ Editor (T-68)', () => {
     await waitFor(() => expect(undoBtn().title).toMatch(/(Apply style to precomp|Áp phong cách vào precomp) Precomp 1/));
     // Hai cảnh ở gốc, không chọn cảnh nào: hỏi trước khi thay.
     fireEvent.click(screen.getByTestId('apply-whole'));
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     fireEvent.click(layerBtn(/Precomp 1/));
     fireEvent.keyDown(screen.getByTestId('layer-timeline'), { key: 'd', code: 'KeyD', ctrlKey: true });
     await waitFor(() => expect(screen.getByTestId('layers').textContent).toMatch(/Precomp 2/));
-    fireEvent.click(screen.getByRole('tab', { name: /Preview|Xem trước/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     fireEvent.click(screen.getByTestId('apply-whole'));
     const t0 = undoBtn().title;
     await paste('Dán cả bài');
@@ -1254,7 +1283,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('chọn nhiều lớp: Ctrl+A; kéo trên tên lớp chọn một dãy', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     const btns = () => [...screen.getByTestId('layers').querySelectorAll<HTMLButtonElement>('li button[aria-pressed]:not([data-paint])')];
     const picked = () => btns().map((b) => b.getAttribute('aria-pressed') === 'true');
     expect(picked().some(Boolean)).toBe(false);
@@ -1273,7 +1302,7 @@ describe('thẻ Editor (T-68)', () => {
   });
   it('T-68: chọn nhiều widget có mục Căn chỉnh; căn trái đưa mọi widget về cùng mép', async () => {
     await openProject();
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
     fireEvent.click(layerBtn(/Chord|Hợp âm/));
     fireEvent.click(layerBtn(/Time|Thời gian/), { shiftKey: true });
     fireEvent.click(screen.getByTestId('align-left'));
@@ -1320,7 +1349,7 @@ describe('Hộp chọn chế độ lần đầu (T-60, REQ-UI-13)', () => {
   });
   it('tìm thiết lập ở inspector Xem trước: mục không khớp bị ẩn, không gì khớp thì báo; Esc xoá ô tìm', async () => {
     await openProject();
-    const insp = screen.getByTestId('inspector'), box = within(insp).getByTestId('settings-search');
+    const insp = screen.getByTestId('editor-props'), box = within(insp).getByTestId('settings-search');
     fireEvent.change(box, { target: { value: 'zzqq' } });
     expect(screen.getByTestId('section-song')).not.toBeVisible();
     expect(screen.getByTestId('section-tracks')).not.toBeVisible();
