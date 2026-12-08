@@ -21,7 +21,7 @@ import { clickIsKeyboard } from '../lib/paintDrag.ts';
 import { formatClock } from '../lib/timeFormat.ts';
 import { DRAG_SLOP, ROW_H, barTicks, beatTimes, clampPps, fitPps, rulerLabel, rulerStep, rulerTicks, snapTime, xToTime, zoomAround } from '../lib/timeline.ts';
 import { dragTrackRangeEdge } from '../lib/trackRanges.ts';
-import { clipEdges, clipsOf, gridTimes, lengthTargets, markersToPhases, moveLayers, sceneGroup, setFade, splitAtTimes, trimLayer, trimMany, type Clip, type GridStep } from '../lib/layerTimeline.ts';
+import { clipEdges, clipsOf, gridTimes, lengthTargets, markersToPhases, moveLayers, sceneBands, sceneGroup, setFade, splitAtTimes, trimLayer, trimMany, type Clip, type GridStep } from '../lib/layerTimeline.ts';
 import type { AnimEdit, LayerEdit } from '../lib/commands.ts';
 import { animLines, copyLayerKeys, hasAnim, keysInRect, layerClipboard, layerKeyRef, liveRefs, parseLayerKeyRef, pasteLayerKeys, removeLayerKeys, shiftLayerKeys, summaryTimes, type AnimLine, type KeyLine, type LayerEdits } from '../lib/layerKeys.ts';
 import { sourceLabel } from '../lib/animateFields.ts';
@@ -51,6 +51,8 @@ const MUSIC_H = 20;
 const RULER_H = 36;
 /** Độ cao một dòng thuộc tính đang animate dưới hàng lớp (px, như hàng của tầng keyframe). */
 const SUB_H = ROW_H;
+/** Chiều cao tối thiểu của hàng Cảnh khi có cảnh chồng nhau (hai nửa, mỗi nửa ≥ 17 px). */
+const SCENE_SPLIT_H = 40;
 
 export interface LayerTimelineProps {
   /** Khung nhìn đang mở (gốc hoặc một precomp, lib/compLens.ts): mốc thời gian theo toàn bài. */
@@ -199,7 +201,11 @@ export function LayerTimeline(props: LayerTimelineProps) {
   const sceneIds = sceneGroup(layers, duration);
   const sceneSet: ReadonlySet<string> | null = sceneIds.length && !apart ? new Set(sceneIds) : null;
   const sceneTop = head;
-  if (sceneIds.length) bodyH += rowH; // hàng đầu luôn có chỗ: hàng Cảnh, hoặc (khi Tách hàng) dải có nút Gộp hàng
+  // Cảnh chồng nhau ở chỗ chuyển cảnh nằm xen kẽ nửa trên / nửa dưới của hàng gộp; khi có thì hàng cao thêm để mỗi nửa vẫn đọc được tên.
+  const bands = sceneSet ? sceneBands(layers, sceneIds, duration) : {};
+  const sceneH = Object.keys(bands).length ? Math.max(rowH, SCENE_SPLIT_H) : rowH;
+  const sceneNo = new Map(sceneIds.map((id, k) => [id, k + 1])); // số thứ tự theo thời gian, hiện ở hàng riêng khi Tách hàng
+  if (sceneIds.length) bodyH += sceneSet ? sceneH : rowH; // hàng đầu luôn có chỗ: hàng Cảnh, hoặc (khi Tách hàng) dải có nút Gộp hàng
   for (const w of layers) {
     if (sceneSet?.has(w.id)) { rowsLayout.push({ w, lines: [], top: sceneTop }); continue; }
     const lines = expanded.has(w.id) ? linesOf(w) : []; rowsLayout.push({ w, lines, top: head + bodyH }); bodyH += rowH + lines.length * SUB_H;
@@ -846,18 +852,22 @@ export function LayerTimeline(props: LayerTimelineProps) {
                 {sceneSet && (() => {
                   const on = sceneIds.some((id) => sel.has(id));
                   return (
-                    <li data-testid="scene-row" className={`relative flex items-center gap-1 border-b border-r border-line/70 pl-2 pr-1 ${on ? 'row-inv bg-fg text-page' : ''}`} style={{ height: rowH }}>
+                    <li data-testid="scene-row" className={`relative flex items-center gap-1 border-b border-r border-line/70 pl-2 pr-1 ${on ? 'row-inv bg-fg text-page' : ''}`} style={{ height: sceneH }}>
                       {on && <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-accent" />}
                       <Precomp className={`ml-4 h-3.5 w-3.5 shrink-0 ${on ? 'text-page' : 'text-muted'}`} />
-                      <span className={`min-w-0 flex-1 truncate text-sm ${on ? 'font-bold text-page' : 'text-muted'}`}>{i18n.t('web.scene.row')}</span>
-                      <span className={`text-[11px] tabular-nums ${on ? 'text-page' : 'text-muted'}`}>{i18n.number(sceneIds.length)}</span>
+                      <button type="button" onClick={() => onSelect(sceneIds)} title={i18n.t('web.scene.selectAll')} data-testid="scene-select-all"
+                        className={`flex min-h-[var(--hit)] min-w-0 flex-1 items-center gap-1 text-left text-sm ${on ? 'font-bold text-page' : 'text-muted hover:text-fg'}`}>
+                        <span className="min-w-0 flex-1 truncate">{i18n.t('web.scene.row')}</span>
+                        <span className="text-[11px] tabular-nums">{i18n.number(sceneIds.length)}</span>
+                      </button>
                       <button type="button" className="tog w-auto px-1.5 text-[11px]" aria-pressed={false} onClick={() => setApart(true)} title={i18n.t('web.scene.apartHint')} data-testid="scene-row-toggle">{i18n.t('web.scene.apart')}</button>
                     </li>
                   );
                 })()}
                 {!sceneSet && sceneIds.length > 0 && (
                   <li className="flex items-center gap-1 border-b border-r border-line/70 pl-2 pr-1" style={{ height: rowH }} data-testid="scene-rows-apart">
-                    <span className="min-w-0 flex-1 truncate text-[11px] text-muted">{i18n.t('web.scene.row')} · {i18n.number(sceneIds.length)}</span>
+                    <button type="button" onClick={() => onSelect(sceneIds)} title={i18n.t('web.scene.selectAll')} data-testid="scene-select-all"
+                      className="min-h-[var(--hit)] min-w-0 flex-1 truncate text-left text-[11px] text-muted hover:text-fg">{i18n.t('web.scene.row')} · {i18n.number(sceneIds.length)}</button>
                     <button type="button" className="tog w-auto px-1.5 text-[11px]" aria-pressed={true} onClick={() => setApart(false)} title={i18n.t('web.scene.mergeHint')} data-testid="scene-row-toggle">{i18n.t('web.scene.merge')}</button>
                   </li>
                 )}
@@ -871,6 +881,8 @@ export function LayerTimeline(props: LayerTimelineProps) {
                     <li data-layer={w.id} data-locked={lk || undefined} {...rowDrag(i)}
                       className={`group relative flex items-center gap-1 border-b border-r border-line/70 pl-1 pr-1 ${on ? 'row-inv bg-fg text-page' : 'hover:bg-raised'}`} style={{ height: rowH }}>
                       {on && <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-accent" />}
+                      {/* Tách hàng: hàng cảnh nằm đúng chỗ của nó trong chồng lớp; vạch 1 px bên trái + số thứ tự theo thời gian để tìm lại. */}
+                      {sceneNo.has(w.id) && !on && <span aria-hidden className="absolute inset-y-0 left-0 w-px bg-line-strong" data-testid={`scene-mark-${w.id}`} />}
                       {drop?.i === i && <span aria-hidden className={`pointer-events-none absolute inset-x-1 h-0.5 bg-focus ${drop.after ? '-bottom-px' : '-top-px'}`} data-testid="layer-drop" />}
                       {lk ? <span aria-hidden className="w-4 shrink-0" />
                         : <span draggable aria-hidden className={`grid h-6 w-4 shrink-0 cursor-grab place-items-center active:cursor-grabbing ${on ? 'text-page' : 'text-faint hover:text-fg'}`} data-testid="layer-grip" title={i18n.t('web.editor.layerDrag', { name: name(w.id) })}
@@ -894,6 +906,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
                           }}
                           onClick={(e) => { if (dragged.current) return; const add = e.shiftKey || e.metaKey || e.ctrlKey; if (!add && keySelRaw.length) setKeySel([]); onSelect(add ? (on ? selected.filter((x) => x !== w.id) : [...selected, w.id]) : [w.id]); }}
                           className={`flex min-h-[var(--hit)] min-w-0 flex-1 items-center py-1 text-left text-sm ${on ? 'font-bold text-page' : 'text-muted hover:text-fg'}`}>
+                          {sceneNo.has(w.id) && <span className={`mr-1.5 shrink-0 text-[11px] tabular-nums ${on ? 'text-page' : 'text-faint'}`} title={i18n.t('web.scene.no', { n: sceneNo.get(w.id)! })} data-testid={`scene-no-${w.id}`}>{sceneNo.get(w.id)}</span>}
                           <span className={`truncate ${w.visible ? '' : on ? 'line-through decoration-page/60' : 'line-through decoration-faint'}`}>{name(w.id)}</span>
                         </button>
                       )}
@@ -976,9 +989,10 @@ export function LayerTimeline(props: LayerTimelineProps) {
               )}
               {music && musicOpen && <MusicLanes chords={music.chords} rows={trackRows} pps={pps} left={view.left} width={Math.max(0, view.w - tree)} top={2 * ROW_H} duration={duration} skip={allRow ? 1 : 0} />}
               {sceneSet && (
-                <div className="absolute inset-x-0 border-b border-line/70" style={{ top: sceneTop, height: rowH }} data-lane="scene" data-testid="scene-row-lane">
+                <div className="absolute inset-x-0 border-b border-line/70" style={{ top: sceneTop, height: sceneH }} data-lane="scene" data-testid="scene-row-lane">
                   {rowsLayout.filter(({ w }) => sceneSet.has(w.id)).map(({ w }) => (
                     <Bars key={w.id} w={w} name={name(w.id)} pps={pps} duration={duration} tempoMap={tempoMap} on={sel.has(w.id)} locked={locked.has(w.id)} rowH={rowH} ranges={false}
+                      box={bands[w.id] === 'top' ? { top: 3, bottom: sceneH / 2 + 1 } : bands[w.id] === 'bottom' ? { top: sceneH / 2 + 1, bottom: 3 } : undefined}
                       onDown={(e, c) => startClip(e, w, c)} onOpen={() => open(w.id)} dropOn={dropOver === w.id} onPresetOver={(on) => setDropOver((cur) => (on ? w.id : cur === w.id ? null : cur))} onPreset={props.onDropPreset ? (pl) => { setDropOver(null); props.onDropPreset!(w.id, pl); } : undefined} />
                   ))}
                 </div>
@@ -1062,8 +1076,10 @@ function SplitEveryMenu({ disabled, onPick }: { disabled: boolean; onPick(step: 
 }
 
 /** Các thanh của một lớp + vạch keyframe trên thanh. Mép thanh (EDGE px) là chỗ nắm để cắt. */
-const Bars = memo(function Bars({ w, name, pps, duration, tempoMap, on, locked, rowH, ranges, onDown, onOpen, dropOn, onPresetOver, onPreset }: {
+const Bars = memo(function Bars({ w, name, pps, duration, tempoMap, on, locked, rowH, ranges, box, onDown, onOpen, dropOn, onPresetOver, onPreset }: {
   w: WidgetSpec; name: string; pps: number; duration: number; tempoMap: readonly TempoPoint[]; on: boolean; locked: boolean; rowH: number; ranges: boolean;
+  /** Vị trí dọc trong làn (px từ trên, từ dưới): nửa trên / nửa dưới của hàng Cảnh khi cảnh chồng nhau. Không có = cả hàng. */
+  box?: { top: number; bottom: number };
   onDown(e: RPointerEvent<HTMLElement>, c: Clip): void; onOpen(): void;
   /** Thả ô phong cách lên thanh precomp (T-168): `dropOn` = đang kéo qua (viền nét đứt màu `text`, không dùng màu nhấn). */
   dropOn: boolean; onPresetOver(on: boolean): void; onPreset?(payload: string): void;
@@ -1088,8 +1104,8 @@ const Bars = memo(function Bars({ w, name, pps, duration, tempoMap, on, locked, 
               onDrop: (e: DragEvent<HTMLElement>) => { if (!carriesPreset(e)) return; e.preventDefault(); const pl = e.dataTransfer.getData(PRESET_MIME); onPresetOver(false); if (pl) onPreset(pl); },
             } : {})}
             data-drop={dropOn || undefined}
-            className={`group absolute top-1 flex items-center overflow-clip rounded-sm border text-left text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-focus ${w.visible ? '' : 'opacity-50'} ${on ? 'border-line-strong bg-raised font-bold text-fg ring-1 ring-line-strong' : 'border-control bg-raised text-muted hover:border-line-strong'} ${locked ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'}`}
-            style={{ left: PAD + c.from * pps, width: clipW, bottom: ranges ? RANGE_H + 4 : 4 }}>
+            className={`group absolute flex items-center overflow-clip rounded-sm border text-left text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-focus ${w.visible ? '' : 'opacity-50'} ${on ? 'border-line-strong bg-raised font-bold text-fg ring-1 ring-line-strong' : 'border-control bg-raised text-muted hover:border-line-strong'} ${locked ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'}`}
+            style={{ left: PAD + c.from * pps, width: clipW, top: box?.top ?? 4, bottom: box?.bottom ?? (ranges ? RANGE_H + 4 : 4) }}>
             {dropOn && <span aria-hidden className="pointer-events-none absolute inset-0 z-10 border-2 border-dashed border-fg" data-testid="drop-outline" />}
             {!locked && <span aria-hidden className="absolute inset-y-0 left-0 w-1.5 cursor-ew-resize group-hover:bg-control/60" />}
             {!locked && <span aria-hidden className="absolute inset-y-0 right-0 w-1.5 cursor-ew-resize group-hover:bg-control/60" />}

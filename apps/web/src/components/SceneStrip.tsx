@@ -55,6 +55,7 @@ export function SceneStrip({ widgets, duration, selected, onSelect, onOpen, onDr
   };
   return (
     <div ref={box} role="group" aria-label={i18n.t('web.scene.strip')} className="relative mt-2 h-8 border border-line bg-surface" data-testid="scene-strip">
+      {/* Cảnh chồng ngắn ở chỗ chuyển cảnh: ô sau (theo thời gian) vẽ sau nên phủ đuôi ô trước; nền đặc để chữ không đè nhau. */}
       {ids.map((id) => {
         const lw = byId.get(id); if (!lw) return null;
         const on = cur === id, label = name(lw);
@@ -70,7 +71,7 @@ export function SceneStrip({ widgets, duration, selected, onSelect, onOpen, onDr
                   onDragLeave: () => setOver((o) => (o === id ? null : o)),
                   onDrop: (e: DragEvent<HTMLElement>) => { if (!carriesPreset(e)) return; e.preventDefault(); setOver(null); const pl = e.dataTransfer.getData(PRESET_MIME); if (pl) onDropPreset(id, pl); },
                 } : {})}
-                className={`relative flex h-full w-full items-center overflow-hidden border-r border-line px-1.5 text-left text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-focus ${on ? 'bg-fg font-bold text-page' : 'text-fg hover:bg-raised'}`}>
+                className={`relative flex h-full w-full items-center overflow-hidden border-r border-line px-1.5 text-left text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-focus ${on ? 'bg-fg font-bold text-page' : 'bg-surface text-fg hover:bg-raised'}`}>
                 {on && <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-accent" />}
                 {over === id && <span aria-hidden className="pointer-events-none absolute inset-0 border-2 border-dashed border-fg" data-testid="drop-outline" />}
                 <span className="min-w-0 truncate pl-1">{label}</span>

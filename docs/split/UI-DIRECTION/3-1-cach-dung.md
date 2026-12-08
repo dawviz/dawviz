@@ -5,7 +5,7 @@ section: "3.1 Cách dùng"
 path: "3. Bộ prompt sinh ảnh giao diện web > 3.1 Cách dùng"
 chunk: 3-1-cach-dung.md
 source_lines: 82-88
-source_sha1: b8a1ebdf6e
+source_sha1: ab5026ac49
 ids: []
 ---
 ### 3.1 Cách dùng

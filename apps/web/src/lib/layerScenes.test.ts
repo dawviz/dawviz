@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SCENE_SCHEMA_VERSION, sanitizeScene, type SceneDocument, type WidgetSpec } from '@dawviz/render-core';
-import { gridTimes, previewAtTime, sceneGroup, splitAtTimes } from './layerTimeline.ts';
+import { gridTimes, previewAtTime, sceneBands, sceneGroup, splitAtTimes } from './layerTimeline.ts';
 
 const tm = [{ tick: 0, bpm: 120, timeSeconds: 0, timeSigNumerator: 4, timeSigDenominator: 4 }] as never;
 const base = sanitizeScene({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [] }).scene;
@@ -19,6 +19,22 @@ test('sceneGroup: precomp không chồng nhau được gộp; lớp chồng than
   assert.deepEqual(sceneGroup([a, full], 100), []);
   assert.deepEqual(sceneGroup([a, text('t')], 100), []);
   assert.deepEqual(sceneGroup([], 100), []);
+});
+
+test('sceneGroup: chồng ngắn ở chỗ chuyển cảnh vẫn là cảnh; chồng từ nửa thanh ngắn hơn, nằm trong nhau hay ba thanh cùng chồng thì bị loại', () => {
+  const a = compLayer('a', [{ from: 0, to: 10 }]), b = compLayer('b', [{ from: 8, to: 20 }]), c = compLayer('c', [{ from: 18, to: 30 }]);
+  assert.deepEqual(sceneGroup([c, a, b], 100), ['a', 'b', 'c']); // chồng 2 s ở mỗi chỗ chuyển
+  const inside = compLayer('i', [{ from: 2, to: 6 }]);
+  assert.deepEqual(sceneGroup([a, b, inside], 100), ['a', 'b']);
+  const three = compLayer('x', [{ from: 9, to: 19 }]); // chồng ngắn với a nhưng lại nằm đúng chỗ a và b đang chồng → ba thanh cùng lúc
+  assert.deepEqual(sceneGroup([a, b, c, three], 100), ['a', 'b', 'c']);
+});
+
+test('sceneBands: lớp chồng nhau xen kẽ nửa trên / nửa dưới; lớp không chồng ai cao cả hàng', () => {
+  const a = compLayer('a', [{ from: 0, to: 10 }]), b = compLayer('b', [{ from: 8, to: 20 }]), c = compLayer('c', [{ from: 18, to: 30 }]), d = compLayer('d', [{ from: 40, to: 50 }]);
+  const ids = sceneGroup([a, b, c, d], 100);
+  assert.deepEqual(ids, ['a', 'b', 'c', 'd']);
+  assert.deepEqual(sceneBands([a, b, c, d], ids, 100), { a: 'top', b: 'bottom', c: 'top' });
 });
 
 test('splitAtTimes: cắt tại mọi mốc nằm hẳn trong thanh; lớp COMP giữ cùng comp; mốc ngoài hoặc trùng mép bỏ qua', () => {

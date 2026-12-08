@@ -53,6 +53,35 @@ describe('Hàng Cảnh (T-167)', () => {
     expect(screen.getByTestId('scene-row').className).toMatch(/row-inv/);
   });
 
+  it('Tách hàng: hàng cảnh giữ đúng thứ tự chồng lớp, có số thứ tự theo thời gian và vạch đánh dấu; bấm "Cảnh" chọn mọi cảnh', () => {
+    const widgets = [comp('s3', 20, 30), text('t'), comp('s1', 0, 10), comp('s2', 10, 20)];
+    const sc = { ...sanitizeScene({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [] }).scene, widgets };
+    const s = setup({ scene: sc, order: ['s3', 't', 's1', 's2'] });
+    fireEvent.click(screen.getByTestId('scene-select-all'));
+    expect(s.onSelect).toHaveBeenLastCalledWith(['s1', 's2', 's3']); // theo thời gian
+    fireEvent.click(screen.getByTestId('scene-row-toggle'));
+    const rows = [...screen.getByTestId('layers').querySelectorAll<HTMLElement>('[data-layer]')].map((r) => r.dataset.layer);
+    expect(rows).toEqual(['s3', 't', 's1', 's2']); // thứ tự chồng thật, không xếp lại
+    expect(screen.getByTestId('scene-no-s3')).toHaveTextContent('3');
+    expect(screen.getByTestId('scene-no-s1')).toHaveTextContent('1');
+    expect(screen.getByTestId('scene-mark-s2')).toBeInTheDocument();
+    expect(screen.queryByTestId('scene-no-t')).toBeNull();
+    fireEvent.click(screen.getByTestId('scene-select-all'));
+    expect(s.onSelect).toHaveBeenLastCalledWith(['s1', 's2', 's3']);
+  });
+
+  it('cảnh chồng ngắn ở chỗ chuyển cảnh vẫn vào hàng Cảnh, nằm xen kẽ nửa trên / nửa dưới của hàng cao hơn', () => {
+    const widgets = [comp('s1', 0, 10), comp('s2', 8, 20), comp('s3', 30, 40), text('t')];
+    const sc = { ...sanitizeScene({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [] }).scene, widgets };
+    setup({ scene: sc, order: ['s1', 's2', 's3', 't'] });
+    expect(screen.getByTestId('scene-row')).toHaveTextContent('3');
+    const lane = screen.getByTestId('scene-row-lane');
+    expect(parseFloat(lane.style.height)).toBeGreaterThanOrEqual(40);
+    const bar = (id: string) => lane.querySelector<HTMLElement>(`[data-clip-of="${id}"]`)!;
+    expect(parseFloat(bar('s1').style.top)).toBeLessThan(parseFloat(bar('s2').style.top));
+    expect(bar('s3').style.top).toBe('4px'); // không chồng ai: cả hàng
+  });
+
   it('không gộp khi các precomp chồng nhau hoặc chỉ có một', () => {
     const widgets = [comp('s1', 0, 10), comp('s2', 5, 20), text('t')];
     const sc = { ...sanitizeScene({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [] }).scene, widgets };
