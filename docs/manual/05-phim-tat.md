@@ -38,7 +38,11 @@ Trong ô vị trí nhạc và ô thời gian của thanh phát: Enter để tua 
 | F2 | Đổi tên lớp đang chọn |
 | Alt+nhấp (Option+nhấp trên Mac) vào nhãn của một thiết lập | Khôi phục thiết lập đó về giá trị gốc (khi nó đã đổi) |
 | Kéo trên chỗ trống | Chọn bằng khung (giữ Shift hoặc Ctrl/⌘ để cộng thêm) |
-| Shift + bấm, hoặc Ctrl/⌘ + bấm | Chọn thêm widget (bấm lại widget đã chọn thì bỏ chọn) |
+| Shift + bấm, hoặc Ctrl/⌘ + bấm (trên khung video) | Chọn thêm widget (bấm lại widget đã chọn thì bỏ chọn) |
+| Shift + bấm (tên hoặc thanh lớp ở Timeline) | Chọn cả dãy lớp từ lớp bấm gần nhất tới lớp này |
+| Ctrl/⌘ + bấm (tên hoặc thanh lớp ở Timeline) | Thêm hoặc bớt một lớp |
+| Ctrl/⌘ + Shift + bấm (tên hoặc thanh lớp ở Timeline) | Cộng cả dãy vào vùng chọn |
+| Shift+Enter, Shift+Space (trên tên lớp ở Timeline) | Chọn cả dãy lớp tới lớp này |
 | Ctrl+] / Ctrl+[ | Lên một bậc / xuống một bậc |
 | Ctrl+Shift+] / Ctrl+Shift+[ | Lên trên cùng / xuống dưới cùng |
 | Alt+Lên / Alt+Xuống (trên tên lớp ở Timeline) | Đổi thứ tự lớp |

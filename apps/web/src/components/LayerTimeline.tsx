@@ -21,7 +21,7 @@ import { clickIsKeyboard } from '../lib/paintDrag.ts';
 import { formatClock } from '../lib/timeFormat.ts';
 import { DRAG_SLOP, ROW_H, barTicks, beatTimes, clampPps, fitPps, rulerLabel, rulerStep, rulerTicks, snapTime, xToTime, zoomAround } from '../lib/timeline.ts';
 import { dragTrackRangeEdge } from '../lib/trackRanges.ts';
-import { clipEdges, clipsOf, gridTimes, lengthTargets, markersToPhases, moveLayers, sceneBands, sceneGroup, setFade, splitAtTimes, trimLayer, trimMany, type Clip, type GridStep } from '../lib/layerTimeline.ts';
+import { clipEdges, clipsOf, gridTimes, lengthTargets, markersToPhases, moveLayers, pickLayers, sceneBands, sceneGroup, setFade, splitAtTimes, trimLayer, trimMany, type Clip, type GridStep } from '../lib/layerTimeline.ts';
 import type { AnimEdit, LayerEdit } from '../lib/commands.ts';
 import { animLines, copyLayerKeys, hasAnim, keysInRect, layerClipboard, layerKeyRef, liveRefs, parseLayerKeyRef, pasteLayerKeys, removeLayerKeys, shiftLayerKeys, summaryTimes, type AnimLine, type KeyLine, type LayerEdits } from '../lib/layerKeys.ts';
 import { sourceLabel } from '../lib/animateFields.ts';
@@ -214,6 +214,14 @@ export function LayerTimeline(props: LayerTimelineProps) {
     const lines = expanded.has(w.id) ? linesOf(w) : []; rowsLayout.push({ w, lines, top: head + bodyH }); bodyH += rowH + lines.length * SUB_H;
   }
   const topOf = new Map(rowsLayout.map((r) => [r.w.id, r.top]));
+  // Chọn lớp (cột tên, thanh lớp): Shift chọn dãy theo thứ tự hàng đang hiện (hàng Cảnh gộp ở đầu, theo thời gian), Ctrl/⌘ thêm/bớt một lớp.
+  const anchor = useRef<string | null>(null);
+  const pickLayer = (id: string, e: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }): string[] => {
+    const rows = sceneSet ? [...sceneIds, ...layers.filter((w) => !sceneSet.has(w.id)).map((w) => w.id)] : layers.map((w) => w.id);
+    const r = pickLayers(rows, selected, anchor.current, id, { shift: e.shiftKey, toggle: e.ctrlKey || e.metaKey });
+    anchor.current = r.anchor;
+    return r.selected;
+  };
   // Dòng có keyframe của lớp không khoá (đích của khung chọn).
   const keyLines: KeyLine[] = rowsLayout.flatMap((r) => (locked.has(r.w.id) ? [] : r.lines.flatMap((l, k) => (l.mode === 'keys' ? [{ layer: r.w.id, top: r.top + rowH + k * SUB_H, height: SUB_H, vkeys: l.vkeys }] : []))));
 
@@ -368,7 +376,8 @@ export function LayerTimeline(props: LayerTimelineProps) {
     if (e.button !== 0) return;
     e.stopPropagation();
     const add = e.shiftKey || e.ctrlKey || e.metaKey;
-    const nextSel = add ? (sel.has(w.id) ? selected.filter((x) => x !== w.id) : [...selected, w.id]) : sel.has(w.id) ? selected : [w.id];
+    const picked = pickLayer(w.id, e);
+    const nextSel = !add && sel.has(w.id) ? selected : picked; // bấm thường lên lớp đang chọn: giữ cả vùng chọn để kéo dời
     if (nextSel.join() !== selected.join()) onSelect(nextSel);
     if (!add && keySelRaw.length) setKeySel([]);
     if (locked.has(w.id) || add) return;
@@ -630,6 +639,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
       stop();
       const cur = layers.findIndex((w) => w.id === selected[selected.length - 1]);
       const j = cur < 0 ? 0 : Math.min(layers.length - 1, Math.max(0, cur + (e.key === 'ArrowUp' ? -1 : 1)));
+      anchor.current = layers[j].id;
       onSelect([layers[j].id]);
       requestAnimationFrame(() => scroller.current?.querySelector<HTMLElement>(`[data-clip-of="${CSS.escape(layers[j].id)}"]`)?.focus());
       return;
@@ -702,7 +712,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
     const move = (m: PointerEvent) => {
       const id = idAt(m.clientX, m.clientY), to = id ? orderRef.current.indexOf(id) : -1;
       if (to < 0 || (to === from && !dragged.current)) return;
-      if (!dragged.current) { dragged.current = true; document.body.style.userSelect = 'none'; }
+      if (!dragged.current) { dragged.current = true; document.body.style.userSelect = 'none'; if (!e.shiftKey) anchor.current = startId; }
       onSelect([...new Set([...baseSel, ...orderRef.current.slice(Math.min(from, to), Math.max(from, to) + 1)])]);
     };
     const done = () => {
@@ -916,11 +926,12 @@ export function LayerTimeline(props: LayerTimelineProps) {
                         <button type="button" aria-pressed={on} onDoubleClick={() => props.onEdit(w.id)} onPointerDown={(e) => startNameSelect(e, w.id)}
                           onKeyDown={(e) => {
                             if (e.key === 'F2') { e.preventDefault(); e.stopPropagation(); props.onEdit(w.id); return; }
+                            if (e.shiftKey && !e.altKey && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); onSelect(pickLayer(w.id, e)); return; } // chặn "Enter mở keyframe" của Timeline
                             if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
                             e.preventDefault(); e.stopPropagation(); props.onMoveLayer(w.id, i + (e.key === 'ArrowUp' ? -1 : 1));
                             requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-layer="${CSS.escape(w.id)}"] button[aria-pressed]`)?.focus());
                           }}
-                          onClick={(e) => { if (dragged.current) return; const add = e.shiftKey || e.metaKey || e.ctrlKey; if (!add && keySelRaw.length) setKeySel([]); onSelect(add ? (on ? selected.filter((x) => x !== w.id) : [...selected, w.id]) : [w.id]); }}
+                          onClick={(e) => { if (dragged.current) return; if (!(e.shiftKey || e.metaKey || e.ctrlKey) && keySelRaw.length) setKeySel([]); onSelect(pickLayer(w.id, e)); }}
                           className={`flex min-h-[var(--hit)] min-w-0 flex-1 items-center py-1 text-left text-sm ${on ? 'font-bold text-page' : 'text-muted hover:text-fg'}`}>
                           {sceneNo.has(w.id) && <span className={`mr-1.5 shrink-0 text-[11px] tabular-nums ${on ? 'text-page' : 'text-faint'}`} title={i18n.t('web.scene.no', { n: sceneNo.get(w.id)! })} data-testid={`scene-no-${w.id}`}>{sceneNo.get(w.id)}</span>}
                           <span className={`truncate ${w.visible ? '' : on ? 'line-through decoration-page/60' : 'line-through decoration-faint'}`}>{name(w.id)}</span>

@@ -20,7 +20,8 @@ Màn hình có bốn phần: cột **Phong cách video** bên trái, khung video
 ## Chọn widget
 
 - Bấm vào widget trên khung, bấm tên nó ở cột lớp của Timeline, hoặc bấm thanh của nó trên Timeline. Widget đang chọn có khung nét đứt màu nhấn trên khung video.
-- Giữ Shift (hoặc Ctrl/⌘) khi bấm để chọn thêm widget khác.
+- Ở **Timeline** (tên lớp hoặc thanh lớp): **Shift + bấm** chọn cả dãy lớp, từ lớp bạn bấm gần nhất (không giữ Shift) tới lớp vừa bấm, theo thứ tự các hàng đang thấy; vùng chọn cũ được thay bằng dãy này. **Ctrl/⌘ + bấm** thêm hoặc bớt đúng một lớp. **Ctrl/⌘ + Shift + bấm** cộng cả dãy vào những lớp đang chọn. Khi hàng **Cảnh** đang gộp, các cảnh được tính ở đầu danh sách, theo thời gian. Bằng bàn phím: bấm Tab tới tên lớp rồi Shift+Enter hoặc Shift+Space (sau khi bấm chuột thì Space vẫn là phát/dừng).
+- Trên **khung video**: giữ Shift (hoặc Ctrl/⌘) khi bấm để thêm hoặc bớt một widget. Khung không có thứ tự hàng nên Shift ở đây không chọn dãy.
 - Bấm giữ trên tên một lớp rồi kéo lên hoặc xuống để chọn cả dãy lớp đi qua. Giữ Shift khi bắt đầu kéo để cộng thêm vào những lớp đang chọn.
 - Ctrl+A (⌘A trên Mac) chọn mọi lớp.
 - Kéo chuột trên chỗ trống của khung để vẽ một khung chọn: mọi widget chạm khung đó đều được chọn. Giữ Shift để cộng thêm vào những widget đang chọn.
