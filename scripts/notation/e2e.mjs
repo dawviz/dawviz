@@ -36,7 +36,8 @@ try {
   await page.goto(`http://localhost:${PORT}/`, { timeout: 120000 });
   await page.locator('[data-testid="file-input"]').first().setInputFiles(file);
   await page.waitForTimeout(2500);
-  await page.locator('#tab-editor').click();
+  await page.locator('#tab-build').click();
+  if (!(await page.locator('[data-testid="timeline-panel"][data-open]').count())) await page.locator('[data-testid="timeline-toggle"]').click(); // Cơ bản mở với Timeline đóng
   await page.locator('[data-testid="layers-add"]').click();
   await page.locator('[data-testid="add-NOTATION"]').click();
   const status = page.locator('[data-testid="notation-status"]');
@@ -53,8 +54,8 @@ try {
     if (process.env.AURA_SHAPE) await page.getByRole('radio', { name: { SMOOTH: 'Thở', FLASH: 'Loé', BLINK: 'Bật tắt' }[process.env.AURA_SHAPE] }).click().catch(async () => page.getByRole('button', { name: { SMOOTH: 'Thở', FLASH: 'Loé', BLINK: 'Bật tắt' }[process.env.AURA_SHAPE] }).click());
   }
   await page.screenshot({ path: `${OUT}e2e/editor-added${TAG}.png` });
-  // về thẻ Xem trước, phát vài giây rồi chụp
-  await page.locator('#tab-preview').click();
+  // đóng Timeline (thanh phát lớn), phát vài giây rồi chụp
+  await page.locator('[data-testid="timeline-toggle"]').click();
   await page.waitForTimeout(500);
   await page.locator('button[aria-keyshortcuts="Space"]').first().click();
   for (let i = 0; i < 3; i++) { await page.waitForTimeout(Number(playSec) * 1000 / 3); await page.locator('canvas').first().screenshot({ path: `${OUT}e2e/play${TAG}-${i}.png` }); }

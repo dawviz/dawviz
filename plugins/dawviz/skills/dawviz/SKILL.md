@@ -37,7 +37,7 @@ Give the user the preset in one ```json block, then these steps (use their langu
 
 1. Open DAW Visualizer and press **Open file** to load the project (and add the mixed audio in **Song** if they have it).
 2. In the **Video styles** column, press **Paste preset**, paste the JSON, press **Add preset**. Warnings appear under the column; send them back to you if there are any.
-3. Check it in the **Editor** tab (the Timeline shows each layer's bars), then press **Export video**.
+3. Check it in the **Studio** tab (press Ctrl+J to open the Timeline, which shows each layer's bars), then press **Export video**.
 
 ## 4. Path B: browser
 
