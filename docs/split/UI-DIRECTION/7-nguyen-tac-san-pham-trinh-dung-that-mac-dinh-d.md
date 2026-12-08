@@ -5,7 +5,7 @@ section: "7. Nguyên tắc sản phẩm: trình dựng thật, mặc định đ�
 path: "7. Nguyên tắc sản phẩm: trình dựng thật, mặc định đơn giản (D-54)"
 chunk: 7-nguyen-tac-san-pham-trinh-dung-that-mac-dinh-d.md
 source_lines: 428-439
-source_sha1: a3bb46b996
+source_sha1: ee8e1096c6
 ids: [D-15, D-54, REQ-GRAPHICS-03, REQ-GRAPHICS-15, REQ-UI-13, REQ-WIDGET-07]
 ---
 ## 7. Nguyên tắc sản phẩm: trình dựng thật, mặc định đơn giản (D-54)

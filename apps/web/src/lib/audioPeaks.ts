@@ -81,3 +81,15 @@ export function placePeaks(base: Float32Array, audioDur: number, offsetSec: numb
   }
   return { data: out, peak: r.peak };
 }
+
+/**
+ * Đường bao biên độ 0..1 của sóng âm cho đường sin trên thanh tua (D-86 mục 1): đặt tệp lên trục `spanSec` giây (độ dài mã vạch, không phải độ dài phát)
+ * với `offsetSec`, mỗi cột = max(|min|, |max|) chia cho đỉnh toàn tệp. Không có tiếng (đỉnh 0) hoặc dữ liệu rỗng thì trả mảng rỗng. Thuần, tất định.
+ */
+export function envelopeForSpan(base: Float32Array, audioDur: number, offsetSec: number, spanSec: number, cols: number): Float32Array {
+  const p = placePeaks(base, audioDur, offsetSec, spanSec, cols);
+  if (!(p.peak > 0)) return new Float32Array(0);
+  const n = p.data.length / 2, out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = Math.min(1, Math.max(Math.abs(p.data[2 * i]), Math.abs(p.data[2 * i + 1])) / p.peak);
+  return out;
+}

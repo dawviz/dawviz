@@ -4,8 +4,8 @@ doc_title: "Định hướng hình ảnh: khung preview và giao diện web"
 section: "8.8 Màn khởi đầu (chưa có dự án)"
 path: "8. Thiết kế lại cho 1.1 (D-82) > 8.8 Màn khởi đầu (chưa có dự án)"
 chunk: 8-8-man-khoi-dau-chua-co-du-an.md
-source_lines: 553-554
-source_sha1: a3bb46b996
+source_lines: 553-556
+source_sha1: ee8e1096c6
 ids: []
 ---
 ### 8.8 Màn khởi đầu (chưa có dự án)

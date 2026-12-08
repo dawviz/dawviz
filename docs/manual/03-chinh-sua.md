@@ -230,6 +230,11 @@ Panel **Timeline và keyframe** dưới khung có hai tầng. Thanh tiêu đề 
 
 Bên trái là cột lớp, bên phải là thước thời gian và các thanh. Mỗi thanh là một khoảng thời gian lớp đó hiện trong video. Lớp hiện suốt bài có một thanh dài hết bài.
 
+- **Thước hai dòng:** dòng trên là vị trí nhạc (số ô nhịp, phóng to thì hiện cả phách như `12.3`, theo tempo của bài), dòng dưới là thời gian.
+- **Phase và Nhạc luôn ở trên:** hàng Phase và hàng Nhạc (mã vạch) dính dưới thước khi cuộn danh sách lớp; mở Nhạc ra thì chỉ hàng tóm tắt dính, các hàng track cuộn cùng lớp.
+- **Vào precomp thì tự phóng tới đó:** mở một precomp, Timeline thu phóng và cuộn tới đoạn lớp COMP hiện, chừa khoảng trống hai bên. Thoát (Esc hoặc thanh đường dẫn) thì trả lại mức thu phóng và vị trí cũ.
+- **Nút › trên thanh:** thanh của lớp COMP có nút › ở đầu phải để mở precomp (cũng như nhấp đúp thanh hoặc nút › ở cột lớp).
+
 - **Dời thanh:** kéo giữa thanh. Mọi lớp đang chọn cùng dời. Keyframe của lớp đi theo thanh, nên chuyển động vẫn bắt đầu đúng lúc lớp xuất hiện.
 - **Cắt mép:** kéo mép đầu hoặc mép cuối thanh. Keyframe đứng yên. Kéo mép cuối tới hết bài thì lớp hiện tới hết bài. Đang chọn nhiều lớp thì mép cùng phía của mọi lớp đang chọn dời theo cùng một khoảng.
 - **Hiện dần / ẩn dần:** kéo ô vuông nhỏ ở góc trên đầu hoặc cuối thanh (hiện khi rê chuột hoặc khi lớp đang chọn).

@@ -10,7 +10,7 @@ Like the Editor tab: drag the border between the **Video styles** column, the vi
 
 ## Playback
 
-The transport sits under the preview.
+The transport sits under the preview. The thin wave line on the scrub bar appears only when audio is loaded and follows the loudness of the audio.
 
 | Button | What it does |
 |---|---|

@@ -1,6 +1,6 @@
 // Logic thuần của panel Timeline và keyframe (UI-DIRECTION 5.3, DESIGN.md "Timeline"): đổi toạ độ ↔ thời gian, thước, thu phóng quanh con trỏ,
 // bắt dính, di chuyển/xoá nhiều keyframe, chọn bằng hộp, đi tới keyframe trước/sau. Không DOM; test ở timeline.test.ts.
-import { buildBarGrid, type BarGrid, MAX_ANIMATIONS, MAX_ANIM_KEYS, animKindOf, compileTrack, isBinding, isKeyAnim, keyTimeSec, sampleTrack, type Key, type KeyAnimation, type KeyValue, type TempoPoint, type TimeCtx, type WidgetSpec } from '@dawviz/render-core';
+import { barPosAt, barStartSec, buildBarGrid, gridLinesIn, type BarGrid, MAX_ANIMATIONS, MAX_ANIM_KEYS, animKindOf, compileTrack, isBinding, isKeyAnim, keyTimeSec, sampleTrack, type Key, type KeyAnimation, type KeyValue, type TempoPoint, type TimeCtx, type WidgetSpec } from '@dawviz/render-core';
 import { retime, sortByTime } from './keyTime.ts';
 
 /** Chiều cao một hàng thuộc tính và hàng thước (px). Hàng = vùng bấm tối thiểu 24 px (DESIGN.md, 24-Pixel Hit Rule). */
@@ -213,4 +213,26 @@ export function pasteIntoWidget(w: Pick<WidgetSpec, 'type' | 'animate'>, clip: K
     if (budget <= 0) return false;
     budget--; fresh.add(p); return true;
   }, MAX_ANIM_KEYS, time);
+}
+
+/** Một nhãn vị trí nhạc trên thước: thời điểm (giây) và chữ ("12" cho đầu ô nhịp, "12.3" cho phách lẻ). */
+export interface BarTick { t: number; label: string; bar: number; beat: number }
+/** Bước ô nhịp có thể chọn cho thước (1, 2, 4, 8…): nhãn không chồng nhau. */
+const BAR_STEPS = [1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 1024];
+/**
+ * Nhãn vị trí nhạc cho cửa sổ [from, to] giây ở `pps` px/giây, theo tempo và nhịp của bài (D-86).
+ * Phách cách nhau ≥ `beatPx` (40) thì mỗi phách một nhãn ("bar.beat"); không thì mỗi `step` ô nhịp một nhãn, chọn step để nhãn cách ≥ `minPx`.
+ */
+export function barTicks(grid: BarGrid, from: number, to: number, pps: number, minPx = 56, beatPx = 40): BarTick[] {
+  if (!(to >= from) || !(pps > 0) || to < 0) return [];
+  const f = Math.max(0, from), b0 = barPosAt(grid, f), barSec = barStartSec(grid, b0.bar) - barStartSec(grid, b0.bar - 1);
+  const beatSec = barSec / Math.max(1, b0.num);
+  if (beatSec * pps >= beatPx) return gridLinesIn(grid, f, to, true, 2000).map((g) => ({ t: g.sec, bar: g.bar, beat: g.beat, label: g.beat === 1 ? String(g.bar) : `${g.bar}.${g.beat}` }));
+  const step = BAR_STEPS.find((s) => s * barSec * pps >= minPx) ?? BAR_STEPS[BAR_STEPS.length - 1];
+  const out: BarTick[] = [], last = barPosAt(grid, to).bar - 1;
+  for (let i = Math.floor((b0.bar - 1) / step) * step; i <= last && out.length < 2000; i += step) {
+    const t = barStartSec(grid, i);
+    if (t >= f - 1e-9 || i === 0) out.push({ t, bar: i + 1, beat: 1, label: String(i + 1) });
+  }
+  return out;
 }

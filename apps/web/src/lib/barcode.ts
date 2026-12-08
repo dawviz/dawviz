@@ -114,8 +114,8 @@ export const SINE_WAVELENGTH = 28;
 
 /**
  * Điểm đường sin mảnh của thanh tua (8.7 mục 4), dạng phẳng [x0, y0, x1, y1, ...] mỗi 1 px. Biên độ lấy từ `envelope` (0..1, độ dài bất kỳ, nội suy
- * tuyến tính): mặc định truyền `density` của mã vạch, vì mật độ nốt luôn có sẵn (kể cả khi chưa gắn âm thanh), còn sóng âm cần `audioPeaks` đã giải mã.
- * Có sóng âm thì truyền đỉnh của nó làm `envelope`, cùng hàm. Biên độ có sàn `minAmp` để đường không biến mất ở đoạn im.
+ * tuyến tính): truyền đường bao đỉnh của sóng âm đã nạp (`envelopeForSpan`, D-86 mục 1). Không có âm thanh thì không gọi hàm này (không dùng mật độ nốt thay thế).
+ * Biên độ có sàn `minAmp` để đường không biến mất ở đoạn im.
  */
 export function sinePoints(envelope: ArrayLike<number>, width: number, height: number, minAmp = 0.12): Float32Array {
   const w = Math.max(0, Math.floor(width));

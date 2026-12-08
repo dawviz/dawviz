@@ -2586,7 +2586,7 @@ Mã vạch nốt (D-82/D-84, UI-DIRECTION 8.5 và 8.7 mục 2): canvas 2D, vạc
 
 ```text
 interface BarcodeProps
-function Barcode({ ast, trackId, shown, shownKey, played, height = 16, dim = false, sine = false, pitch = 2, range, className }: BarcodeProps)
+function Barcode({ ast, trackId, shown, shownKey, played, height = 16, dim = false, sine = false, envelope, pitch = 2, range, className }: BarcodeProps)
 function PlayingBarcode({ playback, ...rest }: Omit<BarcodeProps, 'played'> & { playback: Playback })   // Mã vạch nối với kho phát: chỉ component này vẽ lại mỗi khung (chọn `t / duration`, T-70).
 ```
 
@@ -3451,6 +3451,7 @@ function createPeaksAccumulator(): PeaksAccumulator   // Cộng dồn (min, max)
 function reducePeaks(base: Float32Array, columns: number):    // Rút gọn mức cơ sở về `columns` cột: min/max theo nhóm ô, không nội suy. Trả cả đỉnh tuyệt đối để chuẩn hoá kh…
 function peaksPath(p: { data: Float32Array; peak: number }, height: number): string   // Đường SVG (các vạch dọc) cho viewBox rộng `cols`, cao `height`, tâm ở giữa. Chuẩn hoá theo đỉnh; im lặng hoàn…
 function placePeaks(base: Float32Array, audioDur: number, offsetSec: number, duration: number, cols: number):    // Sóng âm đặt lên trục thời gian của dự án: tệp dài `audioDur` giây, bắt đầu ở `offsetSec` (âm thì phần trước m…
+function envelopeForSpan(base: Float32Array, audioDur: number, offsetSec: number, spanSec: number, cols: number): Float32Array   // Đường bao biên độ 0..1 của sóng âm cho đường sin trên thanh tua (D-86 mục 1): đặt tệp lên trục `spanSec` giây…
 ```
 
 #### `apps/web/src/lib/audioWorkers.ts`
@@ -5109,6 +5110,8 @@ interface PasteTime   // Tempo map (+ lưới ô nhịp) của dự án để d�
 function pasteKeys(animate: Readonly<Record<string, KeyAnimation | undefined>>, clip: KeyClip, t: number, duration: number, allowed: (path: string) => boolean, maxKeys = 256, time: PasteTime = {}):    // Dán tại `t` (keyframe sớm nhất của bản sao rơi vào `t`, các keyframe khác giữ khoảng cách). Chỉ dán vào đường…
 const keyClipboard
 function pasteIntoWidget(w: Pick<WidgetSpec, 'type' | 'animate'>, clip: KeyClip, t: number, duration: number, time: PasteTime = {})   // Dán vào một widget: chỉ đường dẫn loại widget nhận, không đè binding, không vượt trần số hoạt hình.
+interface BarTick   // Một nhãn vị trí nhạc trên thước: thời điểm (giây) và chữ ("12" cho đầu ô nhịp, "12.3" cho phách lẻ).
+function barTicks(grid: BarGrid, from: number, to: number, pps: number, minPx = 56, beatPx = 40): BarTick[]   // Nhãn vị trí nhạc cho cửa sổ [from, to] giây ở `pps` px/giây, theo tempo và nhịp của bài (D-86). Phách cách nh…
 ```
 
 #### `apps/web/src/lib/timelineRows.ts`
@@ -5653,4 +5656,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2637 ký hiệu công khai -->
+<!-- 11 thư mục src, 2640 ký hiệu công khai -->

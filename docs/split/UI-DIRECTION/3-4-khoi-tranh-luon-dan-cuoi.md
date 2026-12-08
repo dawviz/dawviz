@@ -5,7 +5,7 @@ section: "3.4 Khối tránh (luôn dán cuối)"
 path: "3. Bộ prompt sinh ảnh giao diện web > 3.4 Khối tránh (luôn dán cuối)"
 chunk: 3-4-khoi-tranh-luon-dan-cuoi.md
 source_lines: 135-139
-source_sha1: a3bb46b996
+source_sha1: ee8e1096c6
 ids: []
 ---
 ### 3.4 Khối tránh (luôn dán cuối)

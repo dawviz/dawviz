@@ -8,12 +8,12 @@ import { parseTimeInput } from '../lib/timeText.ts';
 import { parseBarPosInput } from '../lib/barPosText.ts';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { usePlayback, usePlaybackLoop, type Playback } from '../lib/playback.ts';
-import { peaksPath, placePeaks } from '../lib/audioPeaks.ts';
+import { envelopeForSpan, peaksPath, placePeaks } from '../lib/audioPeaks.ts';
 import { formatClock } from '../lib/timeFormat.ts';
 import { Back, Forward, Pause, Play, Repeat, ToStart } from './Icons.tsx';
 import { Barcode } from './Barcode.tsx';
 
-const STEP = 5, WAVE_COLS = 600, WAVE_H = 40;
+const STEP = 5, WAVE_COLS = 600, ENV_COLS = 400, WAVE_H = 40;
 export interface WaveData { peaks: Float32Array; durationSec: number }
 const btn = 'relative grid h-8 w-8 shrink-0 place-items-center border border-control text-fg hover:border-line-strong';
 
@@ -35,6 +35,9 @@ export function Transport({ playback, duration, wave, offsetMs = 0, ast, compact
   const grid = useMemo(() => (ast ? buildBarGrid(ast.tempoMap, ast.meta.internalPPQ || 960) : null), [ast]);
   const markers = useMemo(() => (ast?.meta.markers ?? []).filter((m) => m.timeSeconds >= 0 && m.timeSeconds < duration), [ast, duration]);
   const path = useMemo(() => (wave && duration > 0 ? peaksPath(placePeaks(wave.peaks, wave.durationSec, offsetMs / 1000, duration, WAVE_COLS), WAVE_H) : ''), [wave, duration, offsetMs]);
+  // Đường bao âm thanh cho đường sin của mã vạch: căn theo độ dài bài (phần mã vạch phủ), dịch theo offset; không có âm thanh = không có sin (D-86).
+  const spanSec = ast?.meta.totalDurationSeconds ?? 0;
+  const envelope = useMemo(() => (wave && spanSec > 0 ? envelopeForSpan(wave.peaks, wave.durationSec, offsetMs / 1000, spanSec, ENV_COLS) : undefined), [wave, offsetMs, spanSec]);
   const pct = duration > 0 ? Math.min(100, (t / duration) * 100) : 0;
   const pos = grid ? barPosAt(grid, t) : null;
   // Lùi: về đầu ô đang phát (nếu đã vào ô quá 0,25 s) hoặc về ô trước; tới: đầu ô sau. Không có lưới ô nhịp thì ±5 giây.
@@ -64,7 +67,7 @@ export function Transport({ playback, duration, wave, offsetMs = 0, ast, compact
       {/* Mã vạch nốt của cả bài (+ sin ở thanh lớn); rộng theo độ dài dự án trong độ dài phát (âm thanh có thể dài hơn). */}
       {ast && duration > 0 && (
         <div className="pointer-events-none absolute inset-y-0 left-0 py-0.5" style={{ width: `${Math.min(100, (ast.meta.totalDurationSeconds / duration) * 100)}%` }}>
-          <Barcode ast={ast} played={ast.meta.totalDurationSeconds > 0 ? Math.min(1, t / ast.meta.totalDurationSeconds) : 0} height={barcodeH} pitch={pitch} sine={sine} />
+          <Barcode ast={ast} played={ast.meta.totalDurationSeconds > 0 ? Math.min(1, t / ast.meta.totalDurationSeconds) : 0} height={barcodeH} pitch={pitch} sine={sine} envelope={envelope} />
         </div>
       )}
       {!ast && path && (
