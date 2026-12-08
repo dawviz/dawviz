@@ -430,7 +430,7 @@ Nguồn: `docs/design/VIZ-REFERENCE.md` · [thứ tự đọc](docs/split/VIZ-RE
 - [4. Hiệu ứng chung của vizz.fm đối chiếu với ta](docs/split/VIZ-REFERENCE/4-hieu-ung-chung-cua-vizz-fm-doi-chieu-voi-ta.md) · 0.9k
 - [5. Ràng buộc tất định](docs/split/VIZ-REFERENCE/5-rang-buoc-tat-dinh.md) · 0.7k
 - [6. Đề xuất lộ trình](docs/split/VIZ-REFERENCE/6-de-xuat-lo-trinh.md) · 1.0k
-- [7. Đặc tả mẫu và task (chốt vào kế hoạch 2026-11-29)](docs/split/VIZ-REFERENCE/7-dac-ta-mau-va-task-chot-vao-ke-hoach-2026-11-2.md) · 4.4k
+- [7. Đặc tả mẫu và task (chốt vào kế hoạch 2026-11-29)](docs/split/VIZ-REFERENCE/7-dac-ta-mau-va-task-chot-vao-ke-hoach-2026-11-2.md) · 4.5k
 
 ### VISUAL-LAYERS.md — Lớp đồ hoạ: nạp PSD, hình học, phát sáng theo nhạc **[ĐỀ XUẤT, chưa chốt]**
 

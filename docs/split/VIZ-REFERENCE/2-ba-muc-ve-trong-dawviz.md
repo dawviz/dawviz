@@ -5,7 +5,7 @@ section: "2. Ba mức vẽ trong DawViz"
 path: "2. Ba mức vẽ trong DawViz"
 chunk: 2-ba-muc-ve-trong-dawviz.md
 source_lines: 19-28
-source_sha1: 7b09201f99
+source_sha1: 039b36d8f1
 ids: [D-47]
 ---
 ## 2. Ba mức vẽ trong DawViz

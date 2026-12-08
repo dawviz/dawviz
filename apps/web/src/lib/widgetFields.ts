@@ -3,6 +3,7 @@
 // (test `widgetFields.test.ts` bắt thiết lập có trong mặc định mà thiếu trong bảng). Hàm thuần, không DOM.
 import { NOTE_TRANSITION_CHOICES, type WidgetSpec, type WidgetType } from '@dawviz/render-core';
 import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, KARAOKE_SOURCES, TEXT_PATHS, EASING_NAMES, PEAK_STYLES, SPECTRUM_SHAPES, SPECTRUM_STYLES, SPRITE_FITS, VECTORSCOPE_STYLES, KEY_HALL_COLOR_MODES, NOTE_COLUMNS, SEG_COLOR_MODES, SPECTRUM_SOURCES } from '@dawviz/render-core';
+import { CURVE_BREATHE_SOURCES, CURVE_CHORD_EQUATIONS, CURVE_EQUATIONS, CURVE_PARAMS, CURVE_SOURCES, curveUsesChord, type CurveEquation, type CurveParam } from '@dawviz/render-core';
 import { DEFAULT_KEYBOARD_STYLE, DEFAULT_ROLL_GRID, KEYBOARD_SCALES, KEYBOARD_SHAPES, KEY_LABEL_MODES, PLAYHEAD_HITS, PLAYHEAD_STYLES, widgetDefaults } from '@dawviz/render-core';
 
 type Obj = Record<string, unknown>;
@@ -27,6 +28,8 @@ export interface FieldDef {
   prefix?: string;
   /** Lựa chọn hiện đúng giá trị (tên kỹ thuật như tên easing), không dịch qua `prefix`. */
   raw?: boolean;
+  /** Nhãn đổi theo thiết lập đang chọn (khoá con của `web.ws.*`); vắng = `label`. */
+  labelFor?: (P: Obj) => string;
   /** kind 'select': thêm các lane automation của dự án đang mở (T-66) vào `options`, gọi theo tên lane. */
   lanes?: boolean;
   /** kind 'select': thêm các lớp Hình của cảnh (chữ theo đường, T-35) vào `options`, gọi theo tên lớp. */
@@ -53,6 +56,30 @@ const roughFields = (on: (P: Obj) => boolean = () => true): FieldDef[] => [
   L(['roughSeed'], 'num', 'ntSeed', { adv: true, when: (P) => on(P) && Number(P.rough) > 0, num: { min: 0, max: 999999, step: 1 } }),
 ];
 const ROUGH_SEC = ['rough', 'boilFps', 'roughSeed'];
+/** Tô và nét của lớp Hình, dùng chung với Đường cong (T-143). */
+const paintFields = (): FieldDef[] => [
+    L(['fill', 'color'], 'colorOpt', 'shFill', { when: (P) => P.kind !== 'LINE' }),
+    L(['stroke', 'color'], 'colorOpt', 'shStroke'),
+    L(['stroke', 'width'], 'num', 'shStrokeWidth', { num: { min: 0, max: 200, step: 0.5, range: [0, 40] } }),
+    L(['stroke', 'cap'], 'choice', 'shCap', { adv: true, when: (P) => Number((P.stroke as { width?: number })?.width) > 0, options: ['butt', 'round', 'square'], prefix: 'web.ws.shCap.' }),
+    L(['stroke', 'join'], 'choice', 'shJoin', { adv: true, when: (P) => Number((P.stroke as { width?: number })?.width) > 0, options: ['miter', 'round', 'bevel'], prefix: 'web.ws.shJoin.' }),
+    // Dời nét đứt (0.16.0): chỉ hiện khi nét đứt (mẫu nét đứt đặt qua preset/AI agent); animate cho nét chạy dọc đường.
+    L(['stroke', 'dashOffset'], 'num', 'shDashOffset', { when: dashOn, num: { min: -100000, max: 100000, step: 1, range: [-200, 200] } }),
+];
+const trimGlowFields = (): FieldDef[] => [
+    L(['trim', 'start'], 'num', 'shTrimStart', { num: { min: 0, max: 1, step: 0.01 } }),
+    L(['trim', 'end'], 'num', 'shTrimEnd', { num: { min: 0, max: 1, step: 0.01 } }),
+    L(['trim', 'offset'], 'num', 'shTrimOffset', { adv: true, num: { min: -1, max: 1, step: 0.01 } }),
+    L(['glow'], 'num', 'shGlow', { num: { min: 0, max: 1, step: 0.05 } }),
+    L(['glowColor'], 'colorOpt', 'shGlowColor', { adv: true, when: (P) => Number(P.glow) > 0 }),
+    L(['glowRadius'], 'num', 'shGlowRadius', { when: (P) => Number(P.glow) > 0, num: { min: 0, max: 200, step: 1, range: [0, 80] } }),
+];
+/** Nét đứt đang có tác dụng: có nét và mẫu có số > 0. */
+const dashOn = (P: Obj) => { const s = P.stroke as { width?: number; dash?: number[] } | undefined; return Number(s?.width) > 0 && !!s?.dash?.some((v) => v > 0); };
+/** Đường cong: nhãn ô c1…c4 theo phương trình; ô phương trình không dùng thì ẩn (D-72). */
+const cvParam = (k: CurveParam, num: NonNullable<FieldDef['num']>): FieldDef => L([k], 'num', `cv.${k}`, {
+  when: (P) => CURVE_PARAMS[P.equation as CurveEquation]?.includes(k), labelFor: (P) => `cv.${String(P.equation)}.${k}`, num });
+const cvChordable = (P: Obj) => CURVE_CHORD_EQUATIONS.includes(P.equation as CurveEquation);
 /** Kiểu của Phổ tần (vắng = Cột). */
 const spStyle = (P: Obj) => String(P.style ?? 'BARS');
 /** Lưới nốt: quanh vạch phát, hàng theo cao độ, hình chấm (vuông/tròn). */
@@ -247,6 +274,25 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
     L(['depthFade'], 'num', 'khDepthFade', { when: khDeep, num: { min: 0, max: 1, step: 0.05 } }),
     L(['attackMs'], 'num', 'spAttack', { adv: true, num: { min: 0, max: 1000, step: 5, range: [0, 300] } }),
     L(['releaseMs'], 'num', 'spRelease', { adv: true, num: { min: 0, max: 3000, step: 10, range: [0, 1000] } }),
+  ],
+  // Đường cong (T-143).
+  CURVE: [
+    L(['equation'], 'select', 'cvEquation', { options: CURVE_EQUATIONS, prefix: 'web.ws.cvEquation.', testId: 'ws-cv-equation' }),
+    L(['source'], 'choice', 'cvSource', { when: cvChordable, options: CURVE_SOURCES, prefix: 'web.ws.cvSource.', testId: 'ws-cv-source' }),
+    L(['morphMs'], 'num', 'cvMorph', { when: curveUsesChord, num: { min: 0, max: 5000, step: 10, range: [0, 2000] } }),
+    cvParam('c1', { min: 0.1, max: 24, step: 0.1, range: [1, 12] }),
+    cvParam('c2', { min: 0.1, max: 24, step: 0.1, range: [1, 12] }),
+    cvParam('c3', { min: 0, max: 1, step: 0.01 }),
+    cvParam('c4', { min: 0, max: 1, step: 0.01 }),
+    L(['samples'], 'num', 'cvSamples', { adv: true, num: { min: 64, max: 4000, step: 1 } }),
+    L(['rotateSpeed'], 'num', 'cvRotate', { num: { min: -360, max: 360, step: 1, range: [-90, 90] } }),
+    L(['breathe'], 'num', 'cvBreathe', { num: { min: 0, max: 1, step: 0.05 } }),
+    L(['breatheSource'], 'choice', 'cvBreatheSource', { when: (P) => Number(P.breathe) > 0, options: CURVE_BREATHE_SOURCES, prefix: 'web.ws.cvBreatheSource.' }),
+    ...paintFields(),
+    L(['stroke', 'dash', '0'], 'num', 'cvDash', { when: (P) => Number((P.stroke as { width?: number })?.width) > 0, num: { min: 0, max: 1000, step: 1, range: [0, 60] } }),
+    L(['stroke', 'dash', '1'], 'num', 'cvGap', { when: (P) => Number((P.stroke as { width?: number })?.width) > 0, num: { min: 0, max: 1000, step: 1, range: [0, 60] } }),
+    L(['dashSpeed'], 'num', 'cvDashSpeed', { when: dashOn, num: { min: -2000, max: 2000, step: 1, range: [-200, 200] } }),
+    ...trimGlowFields(),
   ],
   PARTICLES: [
     L(['perNote'], 'num', 'ptPerNote', { when: (P) => P.originX !== 'AMBIENT', num: { min: 1, max: 24, step: 1 } }),
@@ -543,19 +589,8 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
     L(['innerRatio'], 'num', 'shInnerRatio', { when: (P) => P.kind === 'STAR', num: { min: 0.05, max: 0.95, step: 0.05 } }),
     L(['radius'], 'num', 'shRadius', { when: (P) => P.kind === 'RECT', num: { min: 0, max: 2000, step: 1, range: [0, 200] } }),
     L(['corner'], 'num', 'shCorner', { when: (P) => P.kind === 'POLYGON' || P.kind === 'STAR' || P.kind === 'PATH', num: { min: 0, max: 2000, step: 1, range: [0, 100] } }),
-    L(['fill', 'color'], 'colorOpt', 'shFill', { when: (P) => P.kind !== 'LINE' }),
-    L(['stroke', 'color'], 'colorOpt', 'shStroke'),
-    L(['stroke', 'width'], 'num', 'shStrokeWidth', { num: { min: 0, max: 200, step: 0.5, range: [0, 40] } }),
-    L(['stroke', 'cap'], 'choice', 'shCap', { adv: true, when: (P) => Number((P.stroke as { width?: number })?.width) > 0, options: ['butt', 'round', 'square'], prefix: 'web.ws.shCap.' }),
-    L(['stroke', 'join'], 'choice', 'shJoin', { adv: true, when: (P) => Number((P.stroke as { width?: number })?.width) > 0, options: ['miter', 'round', 'bevel'], prefix: 'web.ws.shJoin.' }),
-    // Dời nét đứt (0.16.0): chỉ hiện khi nét đứt (mẫu nét đứt đặt qua preset/AI agent); animate cho nét chạy dọc đường.
-    L(['stroke', 'dashOffset'], 'num', 'shDashOffset', { when: (P) => { const s = P.stroke as { width?: number; dash?: unknown[] } | undefined; return Number(s?.width) > 0 && Array.isArray(s?.dash) && s.dash.length > 0; }, num: { min: -100000, max: 100000, step: 1, range: [-200, 200] } }),
-    L(['trim', 'start'], 'num', 'shTrimStart', { num: { min: 0, max: 1, step: 0.01 } }),
-    L(['trim', 'end'], 'num', 'shTrimEnd', { num: { min: 0, max: 1, step: 0.01 } }),
-    L(['trim', 'offset'], 'num', 'shTrimOffset', { adv: true, num: { min: -1, max: 1, step: 0.01 } }),
-    L(['glow'], 'num', 'shGlow', { num: { min: 0, max: 1, step: 0.05 } }),
-    L(['glowColor'], 'colorOpt', 'shGlowColor', { adv: true, when: (P) => Number(P.glow) > 0 }),
-    L(['glowRadius'], 'num', 'shGlowRadius', { when: (P) => Number(P.glow) > 0, num: { min: 0, max: 200, step: 1, range: [0, 80] } }),
+    ...paintFields(),
+    ...trimGlowFields(),
     L(['repeat'], 'choice', 'shRepeat', { options: ['NONE', 'GRID', 'RADIAL', 'REPEATER'], prefix: 'web.ws.shRepeat.' }),
     L(['cols'], 'num', 'shCols', { when: (P) => P.repeat === 'GRID', num: { min: 1, max: 32, step: 1 } }),
     L(['rows'], 'num', 'shRows', { when: (P) => P.repeat === 'GRID', num: { min: 1, max: 32, step: 1 } }),
@@ -784,6 +819,13 @@ export const WIDGET_SECTIONS: Readonly<Partial<Record<WidgetType, readonly Secti
     ...LINES.map((k) => SEC(`line${k[0].toUpperCase()}${k.slice(1)}`, [`lines.${k}.enabled`, `lines.${k}.template`], { head: `lines.${k}.enabled` })),
     SEC('format', ['decimals', 'lineHeight']),
   ],
+  CURVE: [
+    SEC('curve', ['equation', 'source', 'morphMs', 'c1', 'c2', 'c3', 'c4', 'samples']),
+    SEC('response', ['rotateSpeed', 'breathe', 'breatheSource']),
+    SEC('paint', ['fill.color', 'stroke.color', 'stroke.width', 'stroke.cap', 'stroke.join', 'stroke.dash.0', 'stroke.dash.1', 'stroke.dashOffset', 'dashSpeed']),
+    SEC('trim', ['trim.start', 'trim.end', 'trim.offset']),
+    SEC('glow', ['glow', 'glowColor', 'glowRadius']),
+  ],
   SHAPE: [
     SEC('shape', ['kind', 'sides', 'innerRatio', 'radius', 'corner']),
     SEC('paint', ['fill.color', 'stroke.color', 'stroke.width', 'stroke.cap', 'stroke.join', 'stroke.dashOffset']),
@@ -913,5 +955,5 @@ export function advancedEdited(widget: Pick<WidgetSpec, 'type' | 'trackMappingMo
 }
 /** Widget đọc số liệu từ các track nên có mục chọn track (Ô chữ ở Cơ bản, còn lại ở Nâng cao). */
 export const TRACK_WIDGETS: readonly string[] = ['TEXT', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'CHORD_DETECTION', 'PARTICLES', 'NOTATION', 'KEY_SCALE', 'VELOCITY', 'PITCH_WHEEL', 'DRUM_PAD', 'AUTOMATION', 'PANEL', 'DEGREE', 'NOTE_GRID', 'STEMS', 'SHAPE', 'IMAGE', 'KEY_HALL'];
-/** Widget có đọc track với thiết lập đang chọn không: Phổ tần chỉ đọc track khi nguồn là Nốt (T-141). */
-export const usesTracks = (type: WidgetType, P: Obj): boolean => TRACK_WIDGETS.includes(type) || (type === 'AUDIO_SPECTRUM' && spNotes(P));
+/** Widget có đọc track với thiết lập đang chọn không: Phổ tần chỉ đọc track khi nguồn là Nốt (T-141), Đường cong khi nguồn là Hợp âm (T-143). */
+export const usesTracks = (type: WidgetType, P: Obj): boolean => TRACK_WIDGETS.includes(type) || (type === 'AUDIO_SPECTRUM' && spNotes(P)) || (type === 'CURVE' && curveUsesChord(P));

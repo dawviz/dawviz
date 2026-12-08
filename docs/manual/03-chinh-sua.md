@@ -215,6 +215,16 @@ Widget **Hành lang phím** vẽ mỗi phím đàn một cột. Nốt vang thì 
 
 Muốn chỉ lấy một số track thì mở Nâng cao và chọn ở phần Track.
 
+## Đường cong
+
+Widget **Đường cong** vẽ một đường hình học và luôn co đường cho vừa khung của widget.
+
+- **Đường cong:** **Phương trình** có **Hoa hồng**, **Lissajous**, **Harmonograph**, **Hypotrochoid**, **Epitrochoid**, **Xoắn ốc**, **Con bướm**, **Nút xuyến**. Các ô bên dưới đổi tên theo phương trình (ví dụ **Số cánh**, **Tần số ngang**, **Khoảng cách bút**); ô nào phương trình không dùng thì ẩn. Ở Nâng cao: **Số điểm** (nhiều điểm thì đường mịn hơn).
+- **Hình theo** (chỉ Hoa hồng, Lissajous, Harmonograph): **Thiết lập** vẽ theo các ô số; **Hợp âm** đổi hình theo hợp âm đang vang. Hoa hồng có số cánh bằng số tên nốt khác nhau; Lissajous và Harmonograph lấy hai tần số từ quãng của hai nốt đầu tiên trên nốt trầm. **Thời gian chuyển hình (ms)** chỉnh đường biến sang hình mới nhanh hay chậm. Lúc im lặng, hình gần nhất được giữ lại; trước nốt đầu tiên, đường vẽ theo các ô số. Muốn chỉ lấy một số track thì mở Nâng cao và chọn ở phần Track.
+- **Phản hồi:** **Xoay (°/giây)**, **Độ co giãn** và **Co giãn theo** **Phách** (nở ra ở đầu mỗi phách) hoặc **Độ to** (cần có âm thanh).
+- **Tô và nét:** màu tô, màu và độ dày nét, **Độ dài vạch đứt** và **Khoảng giữa vạch** (cả hai bằng 0 là nét liền), **Tốc độ nét đứt** cho nét chạy dọc đường.
+- **Cắt nét** và **Phát sáng:** giống lớp Hình. Cho cắt nét chạy theo thời gian thì đường hiện dần như đang được vẽ.
+
 ## Nốt chủ
 
 Khi không chọn widget nào, mục **Nốt chủ** cho bạn chọn nốt chủ của bài (C đến B). Có nốt chủ thì số liệu `{bass}` hiện **bậc** của nốt bass (1, ♭2, 2, … 7); chưa đặt thì hiện tên nốt.

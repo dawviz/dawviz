@@ -59,7 +59,7 @@
       "author": "DAW Visualizer",
       "license": "Apache-2.0",
       "bytes": 6494,
-      "sha256": "ef96eaa3256ae3ed45fb1d13530c9ec960aac27802ab462617968328fed3d3f0",
+      "sha256": "55f6f7d69b16bc054462c1c576eb5dd82e051f93a8e43e8f465251ec46982111",
       "aspect": "16:9",
       "trust": "community"
     },
@@ -70,7 +70,7 @@
       "author": "DAW Visualizer",
       "license": "Apache-2.0",
       "bytes": 5006,
-      "sha256": "5fa191e90408616615ddcb759f1c07ceb68c4f0fe7bf664d1db824091d573a34",
+      "sha256": "59927e0a462888945face8465c4a35f694eab90ef046b0e70786774ec48b98ed",
       "aspect": "1:1",
       "trust": "community"
     }

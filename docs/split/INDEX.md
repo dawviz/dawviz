@@ -317,7 +317,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [4. Hiệu ứng chung của vizz.fm đối chiếu với ta](VIZ-REFERENCE/4-hieu-ung-chung-cua-vizz-fm-doi-chieu-voi-ta.md) · 881 ký tự
 - [5. Ràng buộc tất định](VIZ-REFERENCE/5-rang-buoc-tat-dinh.md) · 725 ký tự
 - [6. Đề xuất lộ trình](VIZ-REFERENCE/6-de-xuat-lo-trinh.md) · 996 ký tự
-- [7. Đặc tả mẫu và task (chốt vào kế hoạch 2026-11-29)](VIZ-REFERENCE/7-dac-ta-mau-va-task-chot-vao-ke-hoach-2026-11-2.md) · 4435 ký tự
+- [7. Đặc tả mẫu và task (chốt vào kế hoạch 2026-11-29)](VIZ-REFERENCE/7-dac-ta-mau-va-task-chot-vao-ke-hoach-2026-11-2.md) · 4504 ký tự
 
 ## VISUAL-LAYERS.md — Lớp đồ hoạ: nạp PSD, hình học, phát sáng theo nhạc **[ĐỀ XUẤT, chưa chốt]**
 

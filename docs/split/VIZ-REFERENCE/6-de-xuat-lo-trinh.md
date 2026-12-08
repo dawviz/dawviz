@@ -5,7 +5,7 @@ section: "6. Đề xuất lộ trình"
 path: "6. Đề xuất lộ trình"
 chunk: 6-de-xuat-lo-trinh.md
 source_lines: 71-82
-source_sha1: 7b09201f99
+source_sha1: 039b36d8f1
 ids: [D-47]
 ---
 ## 6. Đề xuất lộ trình

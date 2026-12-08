@@ -5864,7 +5864,7 @@
   },
   "VIZ-REFERENCE.md": {
    "title": "Tham khảo vizz.fm: mẫu visualizer 3D và cách đưa vào DawViz **[ĐỀ XUẤT, chưa chốt]**",
-   "sha1": "7b09201f99",
+   "sha1": "039b36d8f1",
    "chunks": [
     {
      "n": 0,
@@ -5981,7 +5981,7 @@
      "path": [
       "7. Đặc tả mẫu và task (chốt vào kế hoạch 2026-11-29)"
      ],
-     "chars": 4435,
+     "chars": 4504,
      "lines": [
       83,
       110

@@ -5,7 +5,7 @@ section: "4. Hiệu ứng chung của vizz.fm đối chiếu với ta"
 path: "4. Hiệu ứng chung của vizz.fm đối chiếu với ta"
 chunk: 4-hieu-ung-chung-cua-vizz-fm-doi-chieu-voi-ta.md
 source_lines: 49-62
-source_sha1: 7b09201f99
+source_sha1: 039b36d8f1
 ids: [D-47]
 ---
 ## 4. Hiệu ứng chung của vizz.fm đối chiếu với ta
