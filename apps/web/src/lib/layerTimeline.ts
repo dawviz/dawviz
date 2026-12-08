@@ -1,7 +1,7 @@
 // Timeline lớp (tầng 1, D-69, T-112): mỗi lớp (widget) là một hàng, mỗi khoảng hiển thị là một thanh. Phép thuần trên danh sách widget của khung
 // nhìn đang mở (lib/compLens.ts): dời thanh (keyframe đi theo, như After Effects), cắt mép (keyframe đứng yên), tách lớp tại vạch phát (Ctrl+K: thành
 // hai lớp, mỗi lớp giữ keyframe riêng), gom các lớp đang chọn thành precomp. Không DOM; test ở layerTimeline.test.ts.
-import { COMP_SEP, DEFAULT_ANCHOR, isCompLocalSpan, withCompSpan, MAX_FADE, MAX_PHASES, MAX_PHASE_NAME, MAX_RANGES, apply, compOf, compTimeMap, deltaMatrix, invertTime, isKeyAnim, mapWidgetTime, newWidgetId, normalizeAngle, shiftWidgetTime, widgetMatrix, widgetNameKey, type CompSpec, type Phase, type SceneDocument, type TimeMap, type TimeRange, type TempoPoint, type WidgetSpec, type WidgetVisibility } from '@dawviz/render-core';
+import { buildBarGrid, gridLinesIn, COMP_SEP, DEFAULT_ANCHOR, isCompLocalSpan, withCompSpan, MAX_FADE, MAX_PHASES, MAX_PHASE_NAME, MAX_RANGES, apply, compOf, compTimeMap, deltaMatrix, invertTime, isKeyAnim, mapWidgetTime, newWidgetId, normalizeAngle, shiftWidgetTime, widgetMatrix, widgetNameKey, type CompSpec, type Phase, type SceneDocument, type TimeMap, type TimeRange, type TempoPoint, type WidgetSpec, type WidgetVisibility } from '@dawviz/render-core';
 import { layerOrder } from './commands.ts';
 import { keySecs } from './timeline.ts';
 
@@ -262,4 +262,58 @@ export function markersToPhases(markers: readonly { name: string; timeSeconds: n
     if (out.length >= MAX_PHASES) break;
   }
   return out;
+}
+
+// ── Hàng Cảnh và cắt theo lưới (D-86 mục 3, 6; T-167) ──
+
+/** Phần của [0, duration] mà các thanh phủ (hợp, không đếm chồng hai lần), tính theo giây. */
+function coveredSec(clips: readonly Clip[], duration: number): number {
+  const spans = clips.map((c) => [Math.max(0, c.from), Math.min(duration, c.to)] as const).filter(([a, b]) => b > a).sort((p, q) => p[0] - q[0]);
+  let total = 0, end = -Infinity;
+  for (const [a, b] of spans) { if (b <= end) continue; total += b - Math.max(a, end); end = b; }
+  return total;
+}
+const overlaps = (a: Clip, b: Clip) => a.from < b.to - 1e-6 && b.from < a.to - 1e-6;
+/**
+ * Nhóm "Cảnh": các lớp precomp (COMP) của khung nhìn đang mở mà mỗi lớp phủ dưới 90 % bài và các thanh không chồng nhau, nên gộp được vào MỘT hàng.
+ * Duyệt theo đầu thanh sớm nhất; lớp có thanh chồng lên thanh của lớp đã nhận thì bị loại. Có từ 2 lớp mới thành nhóm, ngược lại trả [].
+ */
+export function sceneGroup(layers: readonly WidgetSpec[], duration: number): string[] {
+  if (!(duration > 0)) return [];
+  const cands = layers.filter((w) => compOf(w)).map((w) => ({ id: w.id, clips: clipsOf(w, duration) }))
+    .filter((c) => c.clips.length > 0 && coveredSec(c.clips, duration) < 0.9 * duration)
+    .sort((a, b) => Math.min(...a.clips.map((c) => c.from)) - Math.min(...b.clips.map((c) => c.from)));
+  const taken: Clip[] = [], ids: string[] = [];
+  for (const c of cands) {
+    if (c.clips.some((x) => taken.some((y) => overlaps(x, y)))) continue;
+    taken.push(...c.clips); ids.push(c.id);
+  }
+  return ids.length >= 2 ? ids : [];
+}
+
+/**
+ * Cắt mỗi lớp trong `ids` tại mọi mốc của `times` nằm hẳn trong một thanh của nó, bằng chính `splitLayer` của Ctrl+K (lớp COMP giữ cùng comp,
+ * keyframe ở lại phần của mình). `copies` = id các lớp mới sinh ra (phần sau mỗi chỗ cắt).
+ */
+export function splitAtTimes(scene: SceneDocument, ids: readonly string[], times: readonly number[], duration: number): { widgets: WidgetSpec[]; copies: string[] } {
+  const ts = [...new Set(times.filter(Number.isFinite).map(r6))].sort((a, b) => a - b);
+  let sc = scene; const copies: string[] = [];
+  for (const id of ids) {
+    let cur = id;
+    for (const t of ts) {
+      const r = splitLayer(sc, cur, t, duration); if (!r) continue;
+      sc = { ...sc, widgets: r.widgets }; copies.push(r.copy.id); cur = r.copy.id;
+    }
+  }
+  return { widgets: sc.widgets, copies };
+}
+
+/** Bước của lưới nhạc cho "Cắt mỗi…": `n` phách hoặc `n` ô nhịp. */
+export interface GridStep { unit: 'beat' | 'bar'; n: number }
+/** Mốc lưới (giây) trong [0, duration] theo tempo/nhịp của bài: mỗi `n` phách (đếm từ phách đầu bài) hoặc mỗi `n` ô nhịp (đếm từ ô 1). Gồm cả mốc 0. */
+export function gridTimes(tempoMap: readonly TempoPoint[], duration: number, step: GridStep): number[] {
+  const g = buildBarGrid(tempoMap as TempoPoint[]), n = Math.max(1, Math.round(step.n));
+  const lines = gridLinesIn(g, 0, duration, step.unit === 'beat', 20000);
+  const picked = step.unit === 'beat' ? lines.filter((_, i) => i % n === 0) : lines.filter((l) => (l.bar - 1) % n === 0);
+  return picked.map((l) => r6(l.sec));
 }

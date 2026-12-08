@@ -224,6 +224,7 @@ dawviz/
 │     │  │  ├─ layerKeys.ts
 │     │  │  ├─ layerName.test.ts
 │     │  │  ├─ layerName.ts
+│     │  │  ├─ layerScenes.test.ts
 │     │  │  ├─ layerTimeline.test.ts
 │     │  │  ├─ layerTimeline.ts
 │     │  │  ├─ library.test.ts
@@ -364,6 +365,7 @@ dawviz/
 │     │  ├─ optionField.test.tsx
 │     │  ├─ packPreviewDialog.test.tsx
 │     │  ├─ pianoRollLook.test.tsx
+│     │  ├─ sceneRow.test.tsx
 │     │  ├─ setup.ts
 │     │  ├─ sharePreset.test.tsx
 │     │  ├─ spectrumPathPicker.test.tsx
@@ -4227,6 +4229,10 @@ function trimMany(widgets: readonly WidgetSpec[], ids: readonly string[], primar
 function setFade(w: WidgetSpec, which: 'in' | 'out', sec: number, duration: number): WidgetSpec   // Đặt thời gian hiện dần (`in`) hoặc ẩn dần (`out`) của lớp, giây; kẹp 0..MAX_FADE và không dài hơn thanh ngắn …
 function uncompose(scene: SceneDocument, layerId: string, duration: number):    // Gỡ precomp (ngược của gom): thay lớp COMP `layerId` bằng các lớp bên trong comp của nó, đúng chỗ trong thứ tự…
 function markersToPhases(markers: readonly { name: string; timeSeconds: number }[], duration: number): Phase[]   // Phase từ marker của dự án (T-52, REQ-GRAPHICS-14): mỗi marker một phase cùng tên, bắt đầu tại thời điểm của m…
+function sceneGroup(layers: readonly WidgetSpec[], duration: number): string[]   // Nhóm "Cảnh": các lớp precomp (COMP) của khung nhìn đang mở mà mỗi lớp phủ dưới 90 % bài và các thanh không ch…
+function splitAtTimes(scene: SceneDocument, ids: readonly string[], times: readonly number[], duration: number):    // Cắt mỗi lớp trong `ids` tại mọi mốc của `times` nằm hẳn trong một thanh của nó, bằng chính `splitLayer` của C…
+interface GridStep   // Bước của lưới nhạc cho "Cắt mỗi…": `n` phách hoặc `n` ô nhịp.
+function gridTimes(tempoMap: readonly TempoPoint[], duration: number, step: GridStep): number[]   // Mốc lưới (giây) trong [0, duration] theo tempo/nhịp của bài: mỗi `n` phách (đếm từ phách đầu bài) hoặc mỗi `n…
 ```
 
 #### `apps/web/src/lib/library.ts`
@@ -5512,6 +5518,7 @@ type SpectrumOut
 - `apps/web/src/lib/latencyCalibration.test.ts`
 - `apps/web/src/lib/layerKeys.test.ts`
 - `apps/web/src/lib/layerName.test.ts`
+- `apps/web/src/lib/layerScenes.test.ts`
 - `apps/web/src/lib/layerTimeline.test.ts`
 - `apps/web/src/lib/library.test.ts`
 - `apps/web/src/lib/masterClock.test.ts`
@@ -5576,6 +5583,7 @@ type SpectrumOut
 - `apps/web/test/optionField.test.tsx`
 - `apps/web/test/packPreviewDialog.test.tsx`
 - `apps/web/test/pianoRollLook.test.tsx`
+- `apps/web/test/sceneRow.test.tsx`
 - `apps/web/test/sharePreset.test.tsx`
 - `apps/web/test/spectrumPathPicker.test.tsx`
 - `apps/web/test/textStyles.test.tsx`
@@ -5650,4 +5658,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2634 ký hiệu công khai -->
+<!-- 11 thư mục src, 2638 ký hiệu công khai -->

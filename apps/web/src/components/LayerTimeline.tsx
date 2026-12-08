@@ -9,6 +9,7 @@
 // Nhiều lớp (T-23): mũi tên cạnh tên lớp (hoặc phím U với các lớp đang chọn) mở các dòng thuộc tính đang animate ngay dưới hàng lớp; keyframe là hình
 // thoi chọn được xuyên lớp (nhấp, Shift/Ctrl thêm, kéo khung trên chỗ trống), kéo để dời mọi keyframe đang chọn trong một bước hoàn tác (bắt dính như
 // thanh), Delete xoá, Ctrl+C/V sao chép/dán tại vạch phát, Alt+←/→ dời; nhấp đúp mở tầng 2 của lớp đó. Phép thuần ở lib/layerKeys.ts.
+import { createPortal } from 'react-dom';
 import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { PlayingBarcode } from './Barcode.tsx';
 import { buildBarGrid, MAX_PHASES, MAX_PHASE_NAME, compOf, isKeyAnim, type Animation, type ChordSeg, type NoteStyle, type Phase, type ProjectTrack, type SceneDocument, type TempoPoint, type TrackIndex, type TrackRange, type WidgetSpec } from '@dawviz/render-core';
@@ -20,7 +21,7 @@ import { clickIsKeyboard } from '../lib/paintDrag.ts';
 import { formatClock } from '../lib/timeFormat.ts';
 import { DRAG_SLOP, ROW_H, barTicks, beatTimes, clampPps, fitPps, rulerLabel, rulerStep, rulerTicks, snapTime, xToTime, zoomAround } from '../lib/timeline.ts';
 import { dragTrackRangeEdge } from '../lib/trackRanges.ts';
-import { clipEdges, clipsOf, lengthTargets, markersToPhases, moveLayers, setFade, trimLayer, trimMany, type Clip } from '../lib/layerTimeline.ts';
+import { clipEdges, clipsOf, gridTimes, lengthTargets, markersToPhases, moveLayers, sceneGroup, setFade, splitAtTimes, trimLayer, trimMany, type Clip, type GridStep } from '../lib/layerTimeline.ts';
 import type { AnimEdit, LayerEdit } from '../lib/commands.ts';
 import { animLines, copyLayerKeys, hasAnim, keysInRect, layerClipboard, layerKeyRef, liveRefs, parseLayerKeyRef, pasteLayerKeys, removeLayerKeys, shiftLayerKeys, summaryTimes, type AnimLine, type KeyLine, type LayerEdits } from '../lib/layerKeys.ts';
 import { sourceLabel } from '../lib/animateFields.ts';
@@ -28,6 +29,7 @@ import { rowLabel, type VKey } from '../lib/timelineRows.ts';
 import { QuickMusicButton } from './QuickMusic.tsx';
 import { PANEL_LIMITS } from '../lib/panelLayout.ts';
 import { useFlip } from '../lib/useFlip.ts';
+import { useMenuPlacement } from '../lib/useMenuPlacement.ts';
 import { ColorField } from './ColorField.tsx';
 import { isShown, type TrackView } from './TrackPanel.tsx';
 import { Splitter } from './Splitter.tsx';
@@ -186,7 +188,16 @@ export function LayerTimeline(props: LayerTimelineProps) {
   // Vị trí dọc của từng lớp (toạ độ trong vùng làn): hàng lớp, rồi khi mở rộng thêm một dòng SUB_H cho mỗi thuộc tính đang animate.
   const rowsLayout: { w: WidgetSpec; lines: AnimLine[]; top: number }[] = [];
   let bodyH = 0;
-  for (const w of layers) { const lines = expanded.has(w.id) ? linesOf(w) : []; rowsLayout.push({ w, lines, top: head + bodyH }); bodyH += rowH + lines.length * SUB_H; }
+  // Hàng Cảnh (D-86 mục 3): các precomp không chồng nhau dùng chung MỘT hàng ở đầu danh sách lớp; mỗi thành viên có `top` của hàng đó và không có dòng animate.
+  const [apart, setApart] = useState(false); // "Tách hàng": mỗi cảnh một hàng như thường (giữ trong phiên làm việc của Timeline)
+  const sceneIds = sceneGroup(layers, duration);
+  const sceneSet: ReadonlySet<string> | null = sceneIds.length && !apart ? new Set(sceneIds) : null;
+  const sceneTop = head;
+  if (sceneIds.length) bodyH += rowH; // hàng đầu luôn có chỗ: hàng Cảnh, hoặc (khi Tách hàng) dải có nút Gộp hàng
+  for (const w of layers) {
+    if (sceneSet?.has(w.id)) { rowsLayout.push({ w, lines: [], top: sceneTop }); continue; }
+    const lines = expanded.has(w.id) ? linesOf(w) : []; rowsLayout.push({ w, lines, top: head + bodyH }); bodyH += rowH + lines.length * SUB_H;
+  }
   const topOf = new Map(rowsLayout.map((r) => [r.w.id, r.top]));
   // Dòng có keyframe của lớp không khoá (đích của khung chọn).
   const keyLines: KeyLine[] = rowsLayout.flatMap((r) => (locked.has(r.w.id) ? [] : r.lines.flatMap((l, k) => (l.mode === 'keys' ? [{ layer: r.w.id, top: r.top + rowH + k * SUB_H, height: SUB_H, vkeys: l.vkeys }] : []))));
@@ -418,6 +429,18 @@ export function LayerTimeline(props: LayerTimelineProps) {
 
   // ── thao tác bàn phím trên lớp đang chọn ──
   const movable = selected.filter((id) => byId.has(id) && !locked.has(id));
+  // Cắt mỗi… (D-86 mục 6): các lớp đang chọn bị cắt tại mọi mốc lưới nhạc nằm trong thanh; MỘT bước hoàn tác.
+  const splitEvery = (step: GridStep) => {
+    if (!movable.length) return;
+    const r = splitAtTimes(scene, movable, gridTimes(tempoMap, duration, step), duration);
+    if (r.copies.length) onLayers('splitLayer', { widgets: r.widgets });
+  };
+  // Cảnh từ phase: mọi lớp precomp chưa khoá bị cắt tại mỗi mốc phase nằm trong chúng, để mỗi phase bắt đầu một cảnh.
+  const compIds = layers.filter((w) => compOf(w) && !locked.has(w.id)).map((w) => w.id);
+  const scenesFromPhases = () => {
+    const r = splitAtTimes(scene, compIds, phases.map((p) => p.start), duration);
+    if (r.copies.length) onLayers('splitLayer', { widgets: r.widgets });
+  };
   const nudge = (dt: number) => { if (movable.length) onLayers('moveClips', { widgets: moveLayers(scene.widgets, movable, dt, tempoMap).widgets }); };
 
   // ── keyframe nhiều lớp: mọi thay đổi của một thao tác là MỘT lệnh (một bước hoàn tác) ──
@@ -685,6 +708,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
             <div className="sticky left-0 z-40 flex shrink-0 items-center gap-0.5 border-b border-r border-line bg-surface pl-1 pr-1.5" style={{ width: tree }} role="group" aria-label={i18n.t('web.editor.layersHead')} data-testid="layers-head">
               <span className="min-w-0 flex-1">{props.addMenu}</span>
               <button type="button" className="tog" onClick={props.onSplit} disabled={!movable.length} aria-label={i18n.t('web.layers.split')} title={`${i18n.t('web.layers.split')} (Ctrl+K)`} data-testid="layers-split"><Scissors className="h-3.5 w-3.5" /></button>
+              <SplitEveryMenu disabled={!movable.length} onPick={splitEvery} />
               <button type="button" className="tog" onClick={props.onPrecompose} disabled={!movable.length} aria-label={i18n.t('web.layers.precompose')} title={`${i18n.t('web.layers.precompose')} (Ctrl+G)`} data-testid="layers-precompose"><Precomp className="h-3.5 w-3.5" /></button>
               <span className="mx-0.5 h-4 w-px bg-line" aria-hidden />
               <button type="button" className="tog" onClick={() => zoomBy(1 / 1.5)} disabled={zoom === null} aria-label={i18n.t('web.timeline.zoomOut')} title={i18n.t('web.timeline.zoomHint', { name: i18n.t('web.timeline.zoomOut') })} data-testid="layers-zoom-out"><ZoomOut className="h-3.5 w-3.5" /></button>
@@ -726,6 +750,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
                   <button type="button" className="tog" onClick={() => onPhases(markersToPhases(props.markers!, duration))} aria-label={i18n.t('web.phase.fromMarkers')}
                     title={i18n.t(phases.length ? 'web.phase.fromMarkersReplace' : 'web.phase.fromMarkersHint', { n: props.markers.length })} data-testid="phase-from-markers"><Download className="h-3.5 w-3.5" /></button>
                 )}
+                <button type="button" className="tog" disabled={!phases.length || !compIds.length} onClick={scenesFromPhases} aria-label={i18n.t('web.phase.scenes')} title={i18n.t('web.phase.scenesHint')} data-testid="scenes-from-phases"><Scissors className="h-3.5 w-3.5" /></button>
                 <button type="button" className="tog" disabled={phases.length >= MAX_PHASES} onClick={() => addPhase(playback.get().t)} aria-label={i18n.t('web.phase.addHere')} title={i18n.t('web.phase.addHere')} data-testid="phase-add"><Plus className="h-3.5 w-3.5" /></button>
               </div>
               {music && (
@@ -808,7 +833,26 @@ export function LayerTimeline(props: LayerTimelineProps) {
                 </>
               )}
               <ul aria-label={i18n.t('web.editor.layers')} data-testid="layers">
+                {sceneSet && (() => {
+                  const on = sceneIds.some((id) => sel.has(id));
+                  return (
+                    <li data-testid="scene-row" className={`relative flex items-center gap-1 border-b border-r border-line/70 pl-2 pr-1 ${on ? 'row-inv bg-fg text-page' : ''}`} style={{ height: rowH }}>
+                      {on && <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-accent" />}
+                      <Precomp className={`ml-4 h-3.5 w-3.5 shrink-0 ${on ? 'text-page' : 'text-muted'}`} />
+                      <span className={`min-w-0 flex-1 truncate text-sm ${on ? 'font-bold text-page' : 'text-muted'}`}>{i18n.t('web.scene.row')}</span>
+                      <span className={`text-[11px] tabular-nums ${on ? 'text-page' : 'text-muted'}`}>{i18n.number(sceneIds.length)}</span>
+                      <button type="button" className="tog w-auto px-1.5 text-[11px]" aria-pressed={false} onClick={() => setApart(true)} title={i18n.t('web.scene.apartHint')} data-testid="scene-row-toggle">{i18n.t('web.scene.apart')}</button>
+                    </li>
+                  );
+                })()}
+                {!sceneSet && sceneIds.length > 0 && (
+                  <li className="flex items-center gap-1 border-b border-r border-line/70 pl-2 pr-1" style={{ height: rowH }} data-testid="scene-rows-apart">
+                    <span className="min-w-0 flex-1 truncate text-[11px] text-muted">{i18n.t('web.scene.row')} · {i18n.number(sceneIds.length)}</span>
+                    <button type="button" className="tog w-auto px-1.5 text-[11px]" aria-pressed={true} onClick={() => setApart(false)} title={i18n.t('web.scene.mergeHint')} data-testid="scene-row-toggle">{i18n.t('web.scene.merge')}</button>
+                  </li>
+                )}
                 {rowsLayout.map(({ w, lines, top }, i) => {
+                  if (sceneSet?.has(w.id)) return null;
                   const on = sel.has(w.id), lk = locked.has(w.id), comp = compOf(w), keyed = Object.values(w.animate ?? {}).some(isKeyAnim);
                   const animd = hasAnim(w), isOpen = expanded.has(w.id), subY = top + rowH, subH = lines.length * SUB_H;
                   const subShown = subY + subH >= vWin.from && subY <= vWin.to; // chỉ dựng nhãn dòng đang thấy (bài nhiều lớp)
@@ -921,13 +965,21 @@ export function LayerTimeline(props: LayerTimelineProps) {
                 </div>
               )}
               {music && musicOpen && <MusicLanes chords={music.chords} rows={trackRows} pps={pps} left={view.left} width={Math.max(0, view.w - tree)} top={2 * ROW_H} duration={duration} skip={allRow ? 1 : 0} />}
-              {rowsLayout.map(({ w, top }) => (
+              {sceneSet && (
+                <div className="absolute inset-x-0 border-b border-line/70" style={{ top: sceneTop, height: rowH }} data-lane="scene" data-testid="scene-row-lane">
+                  {rowsLayout.filter(({ w }) => sceneSet.has(w.id)).map(({ w }) => (
+                    <Bars key={w.id} w={w} name={name(w.id)} pps={pps} duration={duration} tempoMap={tempoMap} on={sel.has(w.id)} locked={locked.has(w.id)} rowH={rowH} ranges={false}
+                      onDown={(e, c) => startClip(e, w, c)} onOpen={() => open(w.id)} />
+                  ))}
+                </div>
+              )}
+              {rowsLayout.map(({ w, top }) => (sceneSet?.has(w.id) ? null : (
                 <div key={w.id} className={`absolute inset-x-0 border-b border-line/70 ${sel.has(w.id) ? 'bg-raised/60' : ''}`} style={{ top, height: rowH }} data-lane={w.id}>
                   <Bars w={w} name={name(w.id)} pps={pps} duration={duration} tempoMap={tempoMap} on={sel.has(w.id)} locked={locked.has(w.id)} rowH={rowH} ranges={!props.bounds && !!w.trackRanges?.length}
                     onDown={(e, c) => startClip(e, w, c)} onOpen={() => open(w.id)} />
                   {!props.bounds && !!w.trackRanges?.length && <RangeStrip w={w} pps={pps} duration={duration} on={sel.has(w.id)} locked={locked.has(w.id)} editable={!!props.onTrackRanges} onDown={(e, i, edge) => startRange(e, w, i, edge)} onKey={(e, i, edge) => nudgeRange(e, w, i, edge)} />}
                 </div>
-              ))}
+              )))}
               {rowsLayout.map(({ w, lines, top }) => lines.map((l, k) => {
                 const y = top + rowH + k * SUB_H;
                 if (y + SUB_H < vWin.from || y > vWin.to) return null;
@@ -964,6 +1016,39 @@ function gaps(bounds: readonly { from: number; to: number }[], duration: number)
   for (const b of [...bounds].sort((a, c) => a.from - c.from)) { if (b.from > at) out.push({ from: at, to: Math.min(duration, b.from) }); at = Math.max(at, b.to); }
   if (at < duration) out.push({ from: at, to: duration });
   return out.filter((g) => g.to > g.from);
+}
+
+/** Các bước của menu "Cắt mỗi…" (D-86 mục 6). */
+const SPLIT_STEPS: { key: string; step: GridStep }[] = [
+  { key: 'beat1', step: { unit: 'beat', n: 1 } }, { key: 'beat2', step: { unit: 'beat', n: 2 } },
+  { key: 'bar1', step: { unit: 'bar', n: 1 } }, { key: 'bar2', step: { unit: 'bar', n: 2 } }, { key: 'bar4', step: { unit: 'bar', n: 4 } },
+];
+/** Menu "Cắt mỗi…" cạnh nút kéo cắt: mẫu menu của DESIGN.md (portal + `fixed` + useMenuPlacement), vuông góc, không bóng. */
+function SplitEveryMenu({ disabled, onPick }: { disabled: boolean; onPick(step: GridStep): void }) {
+  const { i18n } = useI18n();
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLSpanElement>(null), menuEl = useRef<HTMLDivElement>(null);
+  const place = useMenuPlacement(open, menuEl, { anchor: box, fixed: true });
+  const items = () => [...(menuEl.current?.querySelectorAll<HTMLButtonElement>('[role=menuitem]') ?? [])];
+  useEffect(() => { if (disabled) setOpen(false); }, [disabled]);
+  return (
+    <span ref={box} className="relative inline-block" onBlur={(e) => { const to = e.relatedTarget as Node | null; if (!box.current?.contains(to) && !menuEl.current?.contains(to)) setOpen(false); }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false); box.current?.querySelector<HTMLButtonElement>('button')?.focus(); }
+        if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && open) { e.preventDefault(); const l = items(), i = l.indexOf(document.activeElement as HTMLButtonElement); l[(i + (e.key === 'ArrowDown' ? 1 : -1) + l.length) % l.length]?.focus(); }
+      }}>
+      <button type="button" className="tog" disabled={disabled} aria-haspopup="menu" aria-expanded={open} aria-label={i18n.t('web.layers.splitEvery')} title={i18n.t('web.layers.splitEvery')}
+        onClick={() => { setOpen((o) => !o); requestAnimationFrame(() => items()[0]?.focus()); }} data-testid="layers-split-every"><ChevronRight className="h-3 w-3 rotate-90" /></button>
+      {open && createPortal(
+        <div ref={menuEl} role="menu" aria-label={i18n.t('web.layers.splitEvery')} style={place.style ?? { position: 'fixed', visibility: 'hidden' }} className="z-50 min-w-[10rem] overflow-y-auto border border-line-strong bg-surface py-1" data-testid="split-every-menu">
+          {SPLIT_STEPS.map(({ key, step }) => (
+            <button key={key} type="button" role="menuitem" className="block w-full px-3 py-1.5 text-left text-xs text-fg hover:bg-raised focus:bg-raised focus:outline-none"
+              onClick={() => { setOpen(false); onPick(step); }} data-testid={`split-every-${key}`}>{i18n.t(`web.layers.splitEvery.${key}`)}</button>
+          ))}
+        </div>,
+        document.body)}
+    </span>
+  );
 }
 
 /** Các thanh của một lớp + vạch keyframe trên thanh. Mép thanh (EDGE px) là chỗ nắm để cắt. */
