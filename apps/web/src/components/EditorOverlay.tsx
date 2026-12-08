@@ -3,10 +3,11 @@
 // Render Core nên không bao giờ vào video xuất. Lớp chỉnh sửa dùng token `guide` (D-55); riêng khung chọn của widget đang chọn
 // (và khung bao nhóm) là nét đứt màu nhấn (vai trò "vạch chọn", T-160 finish review).
 // Mọi thay đổi đi qua `onLayouts` (một lệnh hoàn tác cho cả cử chỉ, lib/commands.ts patchLayouts).
-import { useContext, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useContext, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent } from 'react';
 import { oppositeCorner, rotateAbout, rotateGroup, rotatedBounds, snap, snapAngle, toWidgetLocal, type Guide, type SceneDocument, type Spacing, type WidgetLayout } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { GestureContext } from '../lib/storeReact.ts';
+import { isContextClick } from '../lib/contextMenu.ts';
 import { HANDLES, hasCanvasFrame, hitTest, marqueeHits, pointerAngle, resizeShared, round, setAnchor, sharedEdges, snapEdge, snapResize, toCanvas, type Handle, type SharedEdge } from '../lib/editorGeometry.ts';
 
 type Patches = Record<string, Partial<WidgetLayout>>;
@@ -24,6 +25,8 @@ interface Props {
   advanced: boolean;
   /** Nhấp đúp một lớp: vào chế độ sửa điểm (lớp Hình vẽ bằng Bút/Cọ, T-135). Editor quyết định lớp nào sửa được. */
   onEditPoints?(id: string): void;
+  /** Chuột phải lên lớp (T-138); `id` null = trên tay nắm: menu cho vùng đang chọn. */
+  onLayerMenu?(id: string | null, at: { x: number; y: number }, from: HTMLElement): void;
 }
 
 type Drag =
@@ -48,7 +51,7 @@ const frac = (h: Handle): [number, number] => [h.includes('w') ? 0 : h.includes(
 /** Neo hút về 9 điểm chuẩn (góc, cạnh giữa, tâm) khi cách dưới ngưỡng; Alt tắt. */
 const snapFrac = (v: number, th: number) => { for (const k of [0, 0.5, 1]) if (Math.abs(v - k) <= th) return k; return v; };
 
-export function EditorOverlay({ scene, cssWidth, selected, locked, onSelect, onLayouts, name, advanced, onEditPoints }: Props) {
+export function EditorOverlay({ scene, cssWidth, selected, locked, onSelect, onLayouts, name, advanced, onEditPoints, onLayerMenu }: Props) {
   const { i18n } = useI18n();
   const gesture = useContext(GestureContext);
   const svg = useRef<SVGSVGElement>(null);
@@ -76,7 +79,7 @@ export function EditorOverlay({ scene, cssWidth, selected, locked, onSelect, onL
   };
 
   const onDown = (e: PointerEvent<SVGSVGElement>) => {
-    if (e.button !== 0) return;
+    if (e.button !== 0 || isContextClick(e)) return;
     const p = toPt(e), t = e.target as Element;
     const handle = t.getAttribute('data-handle') as Handle | 'rotate' | 'anchor' | null;
     e.preventDefault();
@@ -173,6 +176,16 @@ export function EditorOverlay({ scene, cssWidth, selected, locked, onSelect, onL
     if (!wasMarquee) gesture.end();
   };
 
+  // Chuột phải: lớp trên cùng dưới con trỏ (lớp khoá chỉ khi không có lớp mở khoá nào, để mở khoá được). Chỗ trống giữ menu của trình duyệt.
+  const onContextMenu = (e: ReactMouseEvent<HTMLDivElement>) => {
+    if (!onLayerMenu) return;
+    const onHandle = sel.length > 0 && !!(e.target as Element).getAttribute('data-handle');
+    const p = toPt(e), hit = onHandle ? null : hitTest(framed, p, locked) ?? hitTest(framed, p);
+    if (!hit && !onHandle) return;
+    e.preventDefault();
+    onLayerMenu(hit?.id ?? null, { x: e.clientX, y: e.clientY }, e.currentTarget);
+  };
+
   // Bàn phím: mũi tên dịch 1 pt (Shift 10 pt), Esc bỏ chọn. Các lần bấm liên tiếp gộp thành một bước (MERGE_WINDOW_MS của store).
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Escape' && selected.length) { e.preventDefault(); onSelect([]); return; }
@@ -194,7 +207,7 @@ export function EditorOverlay({ scene, cssWidth, selected, locked, onSelect, onL
   const chipAt = single ? rotatedBounds(single.layout) : groupBox;
 
   return (
-    <div className="absolute inset-0 outline-none" tabIndex={0} role="group" aria-label={i18n.t('web.editor.canvas')} aria-describedby="editor-keys" onKeyDown={onKey} data-testid="editor-overlay">
+    <div className="absolute inset-0 outline-none" tabIndex={0} role="group" aria-label={i18n.t('web.editor.canvas')} aria-describedby="editor-keys" onKeyDown={onKey} onContextMenu={onContextMenu} data-testid="editor-overlay">
       <svg ref={svg} viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full touch-none select-none overflow-visible"
         style={{ cursor: active === 'move' ? 'move' : active === 'rotate' ? 'grabbing' : hover ? 'move' : 'default' }}
         onPointerDown={onDown} onPointerMove={onMove} onPointerUp={end} onPointerCancel={end} onPointerLeave={() => { if (!drag.current) setHover(null); }}

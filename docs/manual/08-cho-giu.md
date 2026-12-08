@@ -12,6 +12,8 @@ Ví dụ gõ `{title} - {bpm} BPM` ra `Demo Song - 120 BPM`.
 
 Dưới ô chữ có nút `{bpm}` và `{title}`: bấm một lần là chèn tên đó vào chỗ con trỏ. Hoặc gõ `{` thì ứng dụng gợi ý tên các số liệu; bấm một tên để điền.
 
+Muốn có sẵn chữ, chọn **Chữ…** ở menu **Thêm**: ngoài các mẫu quen thuộc có **Tên đoạn** (`{section}`), **Đếm ngược tới đoạn kế tiếp** (`→ {next_section}  {next_section_in:m:ss}`), **Giọng trưởng hay thứ** (`{key} {scale}`) và **Giọng kèm độ tin cậy** (thêm dòng `{key_confidence}`).
+
 ## Ở các widget có sẵn
 
 Chữ của widget có sẵn vẫn như cũ. Ở chế độ **Nâng cao**, ô chữ của từng dòng (tên bài, nghệ sĩ, nhãn đồng hồ, chữ "không hợp âm", mẫu của bộ đếm nốt, nốt đang phát, hợp âm, thanh tiến độ) đều sửa được và dùng được mọi số liệu dưới đây.

@@ -30,12 +30,22 @@ The screen has four parts: the **Video styles** column on the left, the frame in
 ## Add, duplicate, delete
 
 - **Add:** click **Add** at the top left of the Timeline and pick a widget type; each type has a small preview picture (the widget drawn with sample data, appearing a moment after the menu opens; **Notation** shows a few sample bars and takes a little longer the first time, and **Image** shows a picture-frame icon because there is no picture yet). The new widget sits in the middle of the frame, on top of the other layers, and is selected.
-- **Add text:** the first item of the **Add** menu is **Text…**. It opens the **Add text** dialog with two groups: **Text boxes** filled in with [placeholders](08-placeholders.md) (empty box, title and artist, note count, time, tempo, key, chord name) and **Text with its own drawing** (time with progress bar, notes playing, chord with note line, lyrics, section name, bar and beat, key with confidence, tempo with curve). Hover a template to see a preview, click once to add it. Esc closes the dialog without adding anything. For a text box from a template, ↺ puts the text back the way it was when added.
+- **Add text:** the first item of the **Add** menu is **Text…**. It opens the **Add text** dialog with two groups: **Text boxes** filled in with [placeholders](08-placeholders.md) (empty box, title and artist, note count, time, tempo, key, chord name, section name, countdown to the next section, key with major or minor, key with confidence) and **Text with its own drawing** (time with progress bar, notes playing, chord with note line, lyrics, section name, bar and beat, key with confidence, tempo with curve). Hover a template to see a preview, click once to add it. Esc closes the dialog without adding anything. For a text box from a template, ↺ puts the text back the way it was when added.
 - **Convert to text box:** select an old text layer (title and artist, note counter, tempo, key, section name) and click **Convert to text box** in **Arrange**. The layer is replaced by a text box in the same place, with the same size, display range and motion; each line keeps its text style; the text uses general [placeholders](08-placeholders.md) so it shows the same. Hover the button to see what is not kept (for example the flash on tempo changes). Types with their own drawing (progress bar, beat dots, note line, sung/unsung lyrics, tempo curve) have the button turned off with a reason line below it. Ctrl+Z brings the old layer back.
 - **Duplicate:** the duplicate button in **Arrange**, or Ctrl+D (⌘D on Mac). The copy is moved down a little so you can see it.
 - **Delete:** the bin button, or the Delete key. Locked widgets can't be deleted.
 
 All three can be undone with Ctrl+Z.
+
+## Right-click menu
+
+Right-click a layer to open its menu: on the layer name or bar in the Timeline, or on the widget in the video frame. On a Mac you can also Ctrl-click. With the keyboard: press the Menu key or Shift+F10 while on a layer name, a layer bar, or on the video frame or Timeline with a layer selected.
+
+- Right-clicking a layer that is not selected selects only that layer. Right-clicking a selected layer keeps the whole selection, and the command applies to all of it.
+- Items: **Duplicate**, **Delete**, **Split at the playhead**, **Precompose**, **Release precomp**, **Convert to text box**, **Bring to front**, **Bring forward**, **Send backward**, **Send to back**, **Hide in video** / **Show in video**, **Lock** / **Unlock**. Shortcuts are shown next to the items.
+- A dimmed item can't be used right now. **Release precomp**, **Convert to text box** and the four ordering items need exactly one layer. A locked layer can't be changed: only **Unlock** is left.
+- In the menu: ↑ / ↓ move between items, Enter runs one, Esc closes.
+- Right-clicking where there is no layer still shows the browser's own menu.
 
 ## Frame ratio
 

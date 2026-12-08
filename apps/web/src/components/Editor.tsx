@@ -34,6 +34,8 @@ import { refKey } from '../lib/compLens.ts';
 import { clipsOf, newCompName, precompose, splitAtTimes, splitLayer, uncompose } from '../lib/layerTimeline.ts';
 import { formatClock } from '../lib/timeFormat.ts';
 import { LayerTimeline, type TrackEdit } from './LayerTimeline.tsx';
+import { LayerMenu, type LayerMenuItem } from './LayerMenu.tsx';
+import { isMenuKey } from '../lib/contextMenu.ts';
 import { createPortal } from 'react-dom';
 import { ConfirmDialog } from './ConfirmDialog.tsx';
 import { useMenuPlacement } from '../lib/useMenuPlacement.ts';
@@ -465,7 +467,57 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
   const pointEditW = pointEdit && drawTarget?.id === pointEdit ? drawTarget : null; // bỏ chọn hoặc lớp không còn sửa được: tự thoát
   const pickTool = (t: DrawTool) => { setPointEdit(null); setTool(t); };
   const editPointsOf = (id: string) => { const w = scene.widgets.find((x) => x.id === id); if (w && canAppendTo(w) && !locked.has(id)) { setSelected([id]); setTool('select'); setPointEdit(id); } };
+  // ── menu chuột phải cho lớp (T-138) ──
+  // Chuột phải lên lớp chưa chọn thì chọn riêng nó; lên lớp đang chọn thì giữ vùng chọn. Mục gọi đúng lệnh của nút/phím tắt, cùng luật khoá lớp.
+  const [ctxMenu, setCtxMenu] = useState<{ seq: number; at: { x: number; y: number }; from: HTMLElement } | null>(null);
+  const ctxSeq = useRef(0);
+  const openLayerMenu = (id: string | null, at: { x: number; y: number }, from: HTMLElement) => {
+    if (id && !live.includes(id)) setSelected([id]);
+    setCtxMenu({ seq: ++ctxSeq.current, at, from });
+  };
+  useEffect(() => { if (ctxMenu && (!active || !live.length)) setCtxMenu(null); }, [ctxMenu, active, live.length]);
+  const ctxBack = () => (ctxMenu?.from.isConnected ? ctxMenu.from : document.querySelector<HTMLElement>('[data-testid="layer-timeline"]') ?? document.querySelector<HTMLElement>('[data-testid="editor-overlay"]'));
+  // Phím Menu / Shift+F10: ở hàng tên, thanh lớp, hoặc khung video và Timeline khi đang chọn lớp. Chỗ khác giữ menu của trình duyệt.
+  const menuByKey = (e: KeyboardEvent<HTMLDivElement>): boolean => {
+    const el = e.target as HTMLElement;
+    const row = el.closest<HTMLElement>('li[data-layer], [data-clip-of], [data-ctx-layer]');
+    const id = row?.dataset.layer ?? row?.dataset.clipOf ?? row?.dataset.ctxLayer ?? null;
+    if (!id && !(live.length && el.matches('[data-testid="editor-overlay"], [data-testid="layer-timeline"]'))) return false;
+    // Neo menu: khung chọn trên video, hoặc tên lớp trên Timeline, hoặc chính phần tử đang có tiêu điểm.
+    const mark = id ? el : el.dataset.testid === 'editor-overlay' ? el.querySelector('[data-testid="sel-frame"]') ?? el : el.querySelector(`li[data-layer="${CSS.escape(live[0])}"]`) ?? el;
+    const b = mark.getBoundingClientRect();
+    e.preventDefault();
+    openLayerMenu(id, { x: b.left + Math.min(24, b.width / 2), y: id ? b.bottom : b.top + Math.min(24, b.height / 2) }, el);
+    return true;
+  };
+  const layerMenuItems = (): LayerMenuItem[] => {
+    const free = live.filter((id) => !locked.has(id)), none = !free.length;
+    const w = single, lk = !!w && locked.has(w.id), zi = w ? order.indexOf(w.id) : -1;
+    const conv = w && canOfferToTextBox(w.type) ? toTextBox(w, scene) : null;
+    const anyShown = scene.widgets.some((x) => free.includes(x.id) && x.visible);
+    const allLocked = live.every((id) => locked.has(id));
+    const orderItem = (id: string, key: string, to: number, keys: string, atEnd: boolean, sep?: boolean): LayerMenuItem =>
+      ({ id, label: i18n.t(key), keys, sep, disabled: !w || lk || atEnd, run: () => { if (w) move(w.id, to); } });
+    return [
+      { id: 'duplicate', label: i18n.t('web.editor.duplicate'), keys: 'Ctrl+D', disabled: none, run: duplicateSel },
+      { id: 'remove', label: i18n.t('web.editor.remove'), keys: 'Delete', disabled: none, run: removeSel },
+      { id: 'split', label: i18n.t('web.ctx.split'), keys: 'Ctrl+K', disabled: none, sep: true, run: splitSel },
+      { id: 'precompose', label: i18n.t('web.ctx.precompose'), keys: 'Ctrl+G', disabled: none, run: precomposeSel },
+      { id: 'uncompose', label: i18n.t('web.comp.uncompose'), keys: 'Ctrl+Shift+G', disabled: !w || lk || !compOf(w), run: uncomposeSel },
+      { id: 'to-text', label: i18n.t('web.toText.button'), disabled: !conv?.ok || lk, why: conv && !conv.ok ? i18n.t(`web.toText.reason.${conv.reason}`) : undefined, run: () => { if (w) actions.toTextBox(w.id); } },
+      orderItem('front', 'web.editor.toFront', 0, 'Ctrl+Shift+]', zi === 0, true),
+      orderItem('up', 'web.editor.layerUp', zi - 1, 'Ctrl+]', zi === 0),
+      orderItem('down', 'web.editor.layerDown', zi + 1, 'Ctrl+[', zi === order.length - 1),
+      orderItem('back', 'web.editor.toBack', order.length - 1, 'Ctrl+Shift+[', zi === order.length - 1),
+      { id: 'visible', label: i18n.t(none || anyShown ? 'web.ctx.hide' : 'web.ctx.show'), disabled: none, sep: true, run: () => {
+        if (free.length === 1) { actions.visible(free[0], !anyShown); return; }
+        gestureCtx?.begin(); for (const id of free) actions.paintVisible(id, !anyShown); gestureCtx?.end(); // một bước hoàn tác
+      } },
+      { id: 'lock', label: i18n.t(allLocked ? 'web.ctx.unlock' : 'web.ctx.lock'), run: () => setLocked((s) => { const n = new Set(s); for (const id of live) if (allLocked) n.delete(id); else n.add(id); return n; }) },
+    ];
+  };
   const onKeys = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (isMenuKey(e) && !isTextEntry(e.target) && menuByKey(e)) return;
     if (!e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey && !isTextEntry(e.target)) {
       const t = DRAW_TOOLS.find((x) => TOOL_KEYS[x] === e.key.toUpperCase());
       if (t) { e.preventDefault(); pickTool(t); return; }
@@ -570,6 +622,10 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
         <ConfirmDialog title={i18n.t('web.comp.uncomposeAskTitle')} message={i18n.t('web.comp.uncomposeAsk', { name: name(askUncompose) })} confirmLabel={i18n.t('web.comp.uncomposeAskOk')} cancelLabel={i18n.t('web.confirm.cancel')} testId="uncompose-confirm"
           onCancel={() => setAskUncompose(null)} onConfirm={() => { const id = askUncompose; setAskUncompose(null); doUncompose(id); }} />
       )}
+      {ctxMenu && active && live.length > 0 && (
+        <LayerMenu key={ctxMenu.seq} at={ctxMenu.at} label={single ? i18n.t('web.ctx.label', { name: name(single.id) }) : i18n.t('web.ctx.labelMany', { n: live.length })}
+          items={layerMenuItems()} back={ctxBack} onClose={() => setCtxMenu(null)} />
+      )}
       {psdFile && <PsdDialog fileName={psdFile.name} onImport={(m) => importPsd(psdFile, m)} onClose={() => setPsdFile(null)} />}
       {textDlg && <TextDialog scene={scene} fontsReady={fonts === 'ready'} onPick={addTemplate} onClose={() => setTextDlg(false)} />}
 
@@ -617,7 +673,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
                     <span role="status" data-testid="stage-preview" className="pointer-events-none absolute left-0 top-0 max-w-full truncate bg-fg px-2 py-1 text-xs font-bold text-page">{preview.label}</span>
                   </>
                 )}
-                <LiveOverlay ctx={liveCtx!} scene={scene} cssWidth={width} selected={live} locked={locked} onSelect={setSelected} onLayouts={editLayouts} name={name} advanced={advanced} onEditPoints={editPointsOf} />
+                <LiveOverlay ctx={liveCtx!} scene={scene} cssWidth={width} selected={live} locked={locked} onSelect={setSelected} onLayouts={editLayouts} name={name} advanced={advanced} onEditPoints={editPointsOf} onLayerMenu={openLayerMenu} />
                 {(tool !== 'select' || pointEditW) && (
                   <DrawLayer scene={scene} cssWidth={width} tool={tool} opts={drawOpts} target={drawTarget} editing={pointEditW} onExitEdit={() => setPointEdit(null)} onShapeDone={() => setTool('select')}
                     onCreate={(_kind, box, props) => { const id = actions.add('SHAPE', props as Record<string, unknown>, box); setSelected([id]); }}
@@ -681,7 +737,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
               onMoveLayer={move} onLayers={(kind, next, key) => actions.layers(kind, next, key)} onOpenKeys={openKeys} onOpenComp={openComp}
               onOpenKey={(id, s) => { openKeys(id); setKeySel({ id, sel: s }); }} onAnimEdit={actions.animEdit} onSplit={splitSel} onSplitAt={splitAt} onDropPreset={onDropPreset ? (id, pl) => onDropPreset(prefix + id, pl) : undefined} onDropStyleAt={compPath.length ? undefined : onDropStyleAt} onPrecompose={precomposeSel}
               bounds={bounds} music={music} markers={ast.meta.markers} trackLocks={trackLocks} onLockTrack={onLockTrack} trackEdit={trackEdit} tree={r.tree} onTree={(v) => panels.resize('tree', v)} onTreeReset={() => panels.reset('tree')} gesture={gestureCtx} addMenu={<AddMenu onAdd={addWidget} onText={() => setTextDlg(true)} onPsd={setPsdFile} />}
-              editing={editing} onEdit={setEditing}
+              editing={editing} onEdit={setEditing} onLayerMenu={openLayerMenu}
               renameInput={(id) => <LayerNameInput initial={scene.widgets.find((w) => w.id === id)?.name ?? name(id)} label={i18n.t('web.editor.nameLabel')} onCommit={(v) => commitName(id, v)} onCancel={() => setEditing(null)} />} />
           )}
           {keysOpen && single && ast && tlView === 'graph' && (

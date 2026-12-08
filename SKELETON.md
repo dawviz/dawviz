@@ -78,6 +78,7 @@ dawviz/
 │     │  │  ├─ KeyframeTimeline.tsx
 │     │  │  ├─ LaneScroll.tsx
 │     │  │  ├─ LanguageSelect.tsx
+│     │  │  ├─ LayerMenu.tsx
 │     │  │  ├─ LayerTimeline.tsx
 │     │  │  ├─ LibraryPanel.tsx
 │     │  │  ├─ LiveLayout.tsx
@@ -171,6 +172,7 @@ dawviz/
 │     │  │  ├─ color.ts
 │     │  │  ├─ commands.ts
 │     │  │  ├─ compLens.ts
+│     │  │  ├─ contextMenu.ts
 │     │  │  ├─ csp.test.ts
 │     │  │  ├─ csp.ts
 │     │  │  ├─ designRules.test.ts
@@ -363,6 +365,7 @@ dawviz/
 │     │  ├─ exprOff.test.tsx
 │     │  ├─ frameTimeout.test.tsx
 │     │  ├─ graphHandles.test.tsx
+│     │  ├─ layerMenu.test.tsx
 │     │  ├─ layerRangeSelect.test.tsx
 │     │  ├─ layerTimelineKeys.test.tsx
 │     │  ├─ library.test.tsx
@@ -2791,7 +2794,7 @@ function AddMenu({ onAdd, onText, onPsd }: { onAdd(type: WidgetType): void; onTe
 Lớp tương tác của Editor (T-68, SRS 5.3 Edit Mode, REQ-GRAPHICS-02/03): khung chọn, 8 tay nắm co giãn, tay nắm xoay,
 
 ```text
-function EditorOverlay({ scene, cssWidth, selected, locked, onSelect, onLayouts, name, advanced, onEditPoints }: Props)
+function EditorOverlay({ scene, cssWidth, selected, locked, onSelect, onLayouts, name, advanced, onEditPoints, onLayerMenu }: Props)
 ```
 
 #### `apps/web/src/components/EffectsSection.tsx`
@@ -2969,6 +2972,15 @@ function useLaneWheel(scroller: React.RefObject<HTMLDivElement>, treeW: () => nu
 
 ```text
 function LanguageSelect()
+```
+
+#### `apps/web/src/components/LayerMenu.tsx`
+
+Menu chuột phải cho lớp (T-138): portal + `position: fixed` tại chỗ bấm, đặt bằng `useMenuPlacement` (placeMenu). Chỉ là khung: Editor quyết định mục
+
+```text
+interface LayerMenuItem
+function LayerMenu({ at, label, items, back, onClose }: { at: { x: number; y: number }; label: string; items: readonly LayerMenuItem[]; /** Nơi nhận lại tiêu điểm (hỏi lúc đóng: phần tử cũ có thể đã bị xoá). */ back(): HTMLElement | null; onClose(): void; })
 ```
 
 #### `apps/web/src/components/LayerTimeline.tsx`
@@ -3785,6 +3797,15 @@ function viewDoc(d: Doc, path: CompPath): Doc   // Doc như Editor thấy khi m�
 function putView(d: Doc, path: CompPath, v: Doc): Doc   // Ghi khung nhìn đã sửa về Doc thật.
 function liftCmd(cmd: Cmd | null, path: CompPath): Cmd | null   // Lệnh dựng trên khung nhìn của `path` → lệnh trên Doc thật. Khoá gộp mang theo đường dẫn (kéo cùng ô ở hai com…
 function pianoPathAt(scene: SceneDocument, t: number): string[]   // Đường dẫn tới Piano Roll mà thẻ Xem trước chỉnh nhanh (D-69): Piano Roll ở gốc thì `[]`; không có thì precomp…
+```
+
+#### `apps/web/src/lib/contextMenu.ts`
+
+Menu chuột phải cho lớp (T-138): hai phép nhận biết thuần, dùng chung cho Timeline lớp và khung video.
+
+```text
+const isContextClick = (e: { button?: number; ctrlKey?: boolean }, mac = isMac()) =>   // macOS: Ctrl + nút trái là bấm phải (mở menu), không phải thao tác chọn. ⌘ mới là bật/tắt vùng chọn.
+const isMenuKey = (e: { key: string; shiftKey: boolean; ctrlKey: boolean; metaKey: boolean; altKey: boolean }) =>   // Phím Menu hoặc Shift+F10 (trên macOS trình duyệt không tự phát `contextmenu` cho hai phím này).
 ```
 
 #### `apps/web/src/lib/csp.ts`
@@ -4652,9 +4673,9 @@ async function packPreviewPng(payload: PresetPayload, src: PackPreviewSource = {
 Kéo để bật/tắt nhanh (như cột mắt/khoá của After Effects), dùng chung cho danh sách Track và danh sách Lớp của Editor.
 
 ```text
-interface PaintOptions   // Kéo để bật/tắt nhanh (như cột mắt/khoá của After Effects), dùng chung cho danh sách Track và danh sách Lớp củ…
+interface PaintOptions
 const clickIsKeyboard = (e: { detail: number }) =>   // Nút chỉ nên xử lý onClick khi đến từ bàn phím; chuột/cảm ứng đã xử lý ở pointerdown.
-function startPaintDrag(e: { button: number; isPrimary: boolean; target: EventTarget; clientX: number; clientY: number }, o: PaintOptions): void
+function startPaintDrag(e: { button: number; isPrimary: boolean; target: EventTarget; clientX: number; clientY: number; ctrlKey?: boolean }, o: PaintOptions): void
 ```
 
 #### `apps/web/src/lib/palette.ts`
@@ -5701,6 +5722,7 @@ type SpectrumOut
 - `apps/web/test/exprOff.test.tsx`
 - `apps/web/test/frameTimeout.test.tsx`
 - `apps/web/test/graphHandles.test.tsx`
+- `apps/web/test/layerMenu.test.tsx`
 - `apps/web/test/layerRangeSelect.test.tsx`
 - `apps/web/test/layerTimelineKeys.test.tsx`
 - `apps/web/test/library.test.tsx`
@@ -5788,4 +5810,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2706 ký hiệu công khai -->
+<!-- 11 thư mục src, 2710 ký hiệu công khai -->

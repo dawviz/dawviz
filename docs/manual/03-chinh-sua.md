@@ -30,12 +30,22 @@ Màn hình có bốn phần: cột **Phong cách video** bên trái, khung video
 ## Thêm, nhân bản, xoá
 
 - **Thêm:** bấm **Thêm** ở góc trên bên trái Timeline rồi chọn loại widget; mỗi loại có ảnh nhỏ xem trước (widget vẽ với dữ liệu mẫu, hiện dần sau khi mở menu; **Bản nhạc** vẽ vài ô nhịp mẫu, hiện chậm hơn một chút lần đầu, còn **Ảnh** là biểu tượng khung ảnh vì chưa có ảnh nào). Widget mới nằm giữa khung, trên cùng các lớp, và được chọn sẵn.
-- **Thêm chữ:** mục đầu tiên của menu **Thêm** là **Chữ…**. Nó mở hộp thoại **Thêm chữ** gồm hai nhóm: **Ô chữ** điền sẵn chữ có [chỗ giữ](08-cho-giu.md) (ô trống, tên bài và nghệ sĩ, đếm nốt, thời gian, tempo, giọng, tên hợp âm) và **Chữ có phần vẽ riêng** (thời gian có thanh tiến độ, nốt đang phát, hợp âm và dòng nốt, lời bài hát, tên đoạn, ô nhịp và phách, giọng và độ tin cậy, tempo có đường cong). Rê chuột lên một mẫu để xem ảnh trước, bấm một lần là thêm. Esc đóng hộp thoại mà không thêm gì. Với Ô chữ theo mẫu, nút ↺ đưa chữ về như lúc vừa thêm.
+- **Thêm chữ:** mục đầu tiên của menu **Thêm** là **Chữ…**. Nó mở hộp thoại **Thêm chữ** gồm hai nhóm: **Ô chữ** điền sẵn chữ có [chỗ giữ](08-cho-giu.md) (ô trống, tên bài và nghệ sĩ, đếm nốt, thời gian, tempo, giọng, tên hợp âm, tên đoạn, đếm ngược tới đoạn kế tiếp, giọng trưởng hay thứ, giọng kèm độ tin cậy) và **Chữ có phần vẽ riêng** (thời gian có thanh tiến độ, nốt đang phát, hợp âm và dòng nốt, lời bài hát, tên đoạn, ô nhịp và phách, giọng và độ tin cậy, tempo có đường cong). Rê chuột lên một mẫu để xem ảnh trước, bấm một lần là thêm. Esc đóng hộp thoại mà không thêm gì. Với Ô chữ theo mẫu, nút ↺ đưa chữ về như lúc vừa thêm.
 - **Chuyển thành Ô chữ:** chọn một lớp chữ cũ (tên bài và nghệ sĩ, bộ đếm nốt, tempo, giọng, tên đoạn) rồi bấm **Chuyển thành Ô chữ** ở mục **Sắp xếp**. Lớp được thay bằng một Ô chữ cùng chỗ, cùng cỡ, cùng khoảng hiển thị và chuyển động; mỗi dòng giữ kiểu chữ của nó; chữ dùng [chỗ giữ](08-cho-giu.md) chung nên hiện như cũ. Rê chuột lên nút để xem phần nào không giữ được (ví dụ nền sáng khi tempo đổi). Loại có phần vẽ riêng (thanh tiến độ, chấm nhịp, dòng nốt, lời đã hát/chưa hát, đường cong tempo) thì nút bị tắt và có dòng lý do bên dưới. Ctrl+Z trả lớp cũ.
 - **Nhân bản:** nút nhân bản ở mục **Sắp xếp**, hoặc Ctrl+D (⌘D trên Mac). Bản sao dời xuống một chút để bạn thấy nó.
 - **Xoá:** nút thùng rác, hoặc phím Delete. Widget đang khoá không xoá được.
 
 Cả ba việc đều hoàn tác được bằng Ctrl+Z.
+
+## Menu chuột phải
+
+Bấm chuột phải lên một lớp để mở menu của nó: ở tên lớp hoặc thanh lớp trên Timeline, hoặc ngay trên widget ở khung video. Trên Mac có thể giữ Ctrl rồi bấm. Bằng bàn phím: bấm phím Menu hoặc Shift+F10 khi đang ở tên lớp, thanh lớp, khung video hoặc Timeline có lớp đang chọn.
+
+- Bấm lên lớp chưa chọn thì chỉ lớp đó được chọn. Bấm lên một lớp đang chọn thì cả vùng chọn được giữ và lệnh áp cho cả vùng.
+- Các mục: **Nhân bản**, **Xoá**, **Tách tại vạch phát**, **Gom precomp**, **Gỡ precomp**, **Chuyển thành Ô chữ**, **Đưa lên trên cùng**, **Lên một bậc**, **Xuống một bậc**, **Đưa xuống dưới cùng**, **Ẩn trong video** / **Hiện trong video**, **Khoá** / **Mở khoá**. Phím tắt ghi cạnh mục.
+- Mục mờ là mục không dùng được lúc này. **Gỡ precomp**, **Chuyển thành Ô chữ** và bốn mục thứ tự chỉ dùng khi chọn một lớp. Lớp đã khoá không đổi được: chỉ còn **Mở khoá**.
+- Trong menu: ↑ / ↓ để chọn mục, Enter để làm, Esc để đóng.
+- Bấm chuột phải vào chỗ không có lớp thì vẫn là menu của trình duyệt.
 
 ## Tỉ lệ khung
 

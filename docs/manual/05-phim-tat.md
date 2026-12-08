@@ -36,6 +36,8 @@ Trong ô vị trí nhạc và ô thời gian của thanh phát: Enter để tua 
 | Ctrl+D | Nhân bản widget đang chọn (lớp precomp thành một bản độc lập; lớp đã khoá không nhân bản) |
 | Ctrl+A (⌘A) | Chọn tất cả các lớp |
 | F2 | Đổi tên lớp đang chọn |
+| Chuột phải lên lớp (Mac: cả Ctrl + bấm), phím Menu, Shift+F10 | Mở menu của lớp |
+| ↑ / ↓, Enter, Esc (trong menu của lớp) | Chọn mục, làm, đóng |
 | Alt+nhấp (Option+nhấp trên Mac) vào nhãn của một thiết lập | Khôi phục thiết lập đó về giá trị gốc (khi nó đã đổi) |
 | Kéo trên chỗ trống | Chọn bằng khung (giữ Shift hoặc Ctrl/⌘ để cộng thêm) |
 | Shift + bấm, hoặc Ctrl/⌘ + bấm (trên khung video) | Chọn thêm widget (bấm lại widget đã chọn thì bỏ chọn) |

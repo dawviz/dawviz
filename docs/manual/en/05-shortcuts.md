@@ -36,6 +36,8 @@ In the transport's musical position and current time boxes: Enter jumps to what 
 | Ctrl+D | Duplicate the selected widgets (a precomp layer becomes an independent copy; locked layers are not copied) |
 | Ctrl+A (⌘A) | Select all layers |
 | F2 | Rename the selected layer |
+| Right-click a layer (Mac: also Ctrl-click), Menu key, Shift+F10 | Open the layer menu |
+| ↑ / ↓, Enter, Esc (in the layer menu) | Move between items, run, close |
 | Alt+click (Option+click on Mac) on a setting's label | Reset that setting to its original value (when it has been changed) |
 | Drag on an empty spot | Select with a box (hold Shift or Ctrl/⌘ to add) |
 | Shift-click or Ctrl/⌘-click (on the video frame) | Add a widget to the selection (click a selected widget again to remove it) |
