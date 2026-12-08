@@ -5,7 +5,7 @@ section: "3.7 Khung bố cục chung (từ vòng 1, dùng cho vòng 2)"
 path: "3. Bộ prompt sinh ảnh giao diện web > 3.7 Khung bố cục chung (từ vòng 1, dùng cho vòng 2)"
 chunk: 3-7-khung-bo-cuc-chung-tu-vong-1-dung-cho-vong-2.md
 source_lines: 162-179
-source_sha1: 9d22b0ca0e
+source_sha1: ee8e1096c6
 ids: [D-69, REQ-UI-13]
 ---
 ### 3.7 Khung bố cục chung (từ vòng 1, dùng cho vòng 2)

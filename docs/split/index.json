@@ -4,7 +4,7 @@
  "docs": {
   "BRD.md": {
    "title": "TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)",
-   "sha1": "2e6669177d",
+   "sha1": "6ac052489e",
    "chunks": [
     {
      "n": 0,
@@ -342,10 +342,10 @@
      "path": [
       "7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)"
      ],
-     "chars": 54319,
+     "chars": 57622,
      "lines": [
       210,
-      304
+      305
      ],
      "ids": [
       "AD-07",
@@ -441,6 +441,7 @@
       "D-83",
       "D-84",
       "D-85",
+      "D-86",
       "KPI-04",
       "NFR-ACC-02",
       "NFR-SEC-01",
@@ -464,6 +465,7 @@
       "REQ-GRAPHICS-17",
       "REQ-GRAPHICS-18",
       "REQ-GRAPHICS-19",
+      "REQ-PARSER-07",
       "REQ-UI-10",
       "REQ-UI-13",
       "REQ-UI-14",
@@ -491,8 +493,8 @@
      ],
      "chars": 4423,
      "lines": [
-      305,
-      319
+      306,
+      320
      ],
      "ids": [
       "D-01",
@@ -5001,7 +5003,7 @@
   },
   "UI-DIRECTION.md": {
    "title": "Định hướng hình ảnh: khung preview và giao diện web",
-   "sha1": "9d22b0ca0e",
+   "sha1": "ee8e1096c6",
    "chunks": [
     {
      "n": 0,
@@ -5469,9 +5471,26 @@
      "chars": 621,
      "lines": [
       553,
-      554
+      556
      ],
      "ids": []
+    },
+    {
+     "n": 26,
+     "file": "UI-DIRECTION/8-9-khong-gian-dung-va-timeline-long-cap-d-86-20.md",
+     "title": "8.9 Không gian Dựng và timeline lồng cấp (D-86, 2026-12-08)",
+     "path": [
+      "8. Thiết kế lại cho 1.1 (D-82)",
+      "8.9 Không gian Dựng và timeline lồng cấp (D-86, 2026-12-08)"
+     ],
+     "chars": 1316,
+     "lines": [
+      557,
+      566
+     ],
+     "ids": [
+      "D-86"
+     ]
     }
    ]
   },
@@ -9685,6 +9704,11 @@
    "TECHNICAL-DESIGN/5-7-primitive-chu-va-nap-phong-t-69-srs-req-widg.md",
    "UI-DIRECTION/8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md"
   ],
+  "D-86": [
+   "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
+   "UI-DIRECTION/8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md",
+   "UI-DIRECTION/8-9-khong-gian-dung-va-timeline-long-cap-d-86-20.md"
+  ],
   "NFR-ACC-02": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
    "SRS/3-2-cau-truc-du-lieu-chuan-hoa-unified-ast-d-08.md",
@@ -9762,6 +9786,16 @@
    "SRS/req-graphics-19-o-chu-nguoi-dung-them-va-cho-giu.md",
    "SRS/req-widget-03-event-counter.md",
    "TECHNICAL-DESIGN/5-10-cho-giu-trong-chu-va-o-chu-t-73-srs-req-gra.md"
+  ],
+  "REQ-PARSER-07": [
+   "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
+   "SRS/lich-su-phien-ban.md",
+   "SRS/req-parser-01-ableton-live-als.md",
+   "SRS/req-parser-04-standard-midi-file-mid-format-0-1.md",
+   "SRS/req-parser-07-tempo-khong-doan-ngam-va-ghi-de-d.md",
+   "SRS/5-3-yeu-cau-giao-dien.md",
+   "TECHNICAL-DESIGN/6-2-6-canh-bao-lech-do-dai.md",
+   "SPIKE-2-PARSER/5-trang-thai-hien-tai-tai-lieu-v1-1.md"
   ],
   "REQ-UI-13": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
@@ -10104,15 +10138,6 @@
    "SRS/1-gioi-thieu-muc-tieu-he-thong.md",
    "SRS/req-parser-06-ableton-live-pack-alp.md",
    "SRS/phu-luc-b-ghi-chu-ra-soat.md"
-  ],
-  "REQ-PARSER-07": [
-   "SRS/lich-su-phien-ban.md",
-   "SRS/req-parser-01-ableton-live-als.md",
-   "SRS/req-parser-04-standard-midi-file-mid-format-0-1.md",
-   "SRS/req-parser-07-tempo-khong-doan-ngam-va-ghi-de-d.md",
-   "SRS/5-3-yeu-cau-giao-dien.md",
-   "TECHNICAL-DESIGN/6-2-6-canh-bao-lech-do-dai.md",
-   "SPIKE-2-PARSER/5-trang-thai-hien-tai-tai-lieu-v1-1.md"
   ],
   "REQ-RPP-07": [
    "SRS/lich-su-phien-ban.md",
@@ -11249,9 +11274,6 @@
   "ERR_EXPR_CYCLE": [
    "EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md",
    "EXPRESSIONS/3-ngon-ngu-bieu-thuc-ad-13.md"
-  ],
-  "D-86": [
-   "UI-DIRECTION/8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md"
   ],
   "REQ-FMT-01": [
    "PARSER-SRS/2-dinh-dang-ho-tro.md",

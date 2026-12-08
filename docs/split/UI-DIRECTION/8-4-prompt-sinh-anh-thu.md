@@ -5,7 +5,7 @@ section: "8.4 Prompt sinh ảnh thử"
 path: "8. Thiết kế lại cho 1.1 (D-82) > 8.4 Prompt sinh ảnh thử"
 chunk: 8-4-prompt-sinh-anh-thu.md
 source_lines: 476-478
-source_sha1: 9d22b0ca0e
+source_sha1: ee8e1096c6
 ids: []
 ---
 ### 8.4 Prompt sinh ảnh thử

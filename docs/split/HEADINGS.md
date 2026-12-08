@@ -564,6 +564,8 @@
     - [8.7 Bốn việc còn mở: kết quả đo và quyết định (2026-12-01)](UI-DIRECTION/8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md#87-bốn-việc-còn-mở-kết-quả-đo-và-quyết-định-2026-12-01)
 - [8.8 Màn khởi đầu (chưa có dự án)](UI-DIRECTION/8-8-man-khoi-dau-chua-co-du-an.md)
     - [8.8 Màn khởi đầu (chưa có dự án)](UI-DIRECTION/8-8-man-khoi-dau-chua-co-du-an.md#88-màn-khởi-đầu-chưa-có-dự-án)
+- [8.9 Không gian Dựng và timeline lồng cấp (D-86, 2026-12-08)](UI-DIRECTION/8-9-khong-gian-dung-va-timeline-long-cap-d-86-20.md)
+    - [8.9 Không gian Dựng và timeline lồng cấp (D-86, 2026-12-08)](UI-DIRECTION/8-9-khong-gian-dung-va-timeline-long-cap-d-86-20.md#89-không-gian-dựng-và-timeline-lồng-cấp-d-86-2026-12-08)
 
 ## FIREFOX-FONT-SLOWDOWN.md
 

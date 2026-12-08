@@ -5,7 +5,7 @@ section: "8.7 Bốn việc còn mở: kết quả đo và quyết định (2026-
 path: "8. Thiết kế lại cho 1.1 (D-82) > 8.7 Bốn việc còn mở: kết quả đo và quyết định (2026-12-01)"
 chunk: 8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md
 source_lines: 516-552
-source_sha1: 9d22b0ca0e
+source_sha1: ee8e1096c6
 ids: [D-84, D-86]
 ---
 ### 8.7 Bốn việc còn mở: kết quả đo và quyết định (2026-12-01)
