@@ -141,9 +141,9 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "da737e90f47e",
-      "viHash": "a70c7b4a0a7e",
-      "enHash": "8a9ea28760e7",
+      "uiHash": "89679ad7a943",
+      "viHash": "ac4227dcb13e",
+      "enHash": "f0c48f35e436",
       "coverHashes": {
         "apps/web/src/components/Editor.tsx": "ce8301b5c6c5",
         "apps/web/src/components/EditorOverlay.tsx": "50b3187b2f3c",
@@ -177,8 +177,8 @@
         "packages/render-core/src/image.ts": "314b9694a52b",
         "apps/web/src/lib/sessionAssets.ts": "cc64f6455dfe",
         "locales/en.json#web.asset.": "d82a77f8e5eb",
-        "apps/web/src/components/LayerTimeline.tsx": "1be23fd628d3",
-        "apps/web/src/lib/layerTimeline.ts": "1e5baa3dc9c7",
+        "apps/web/src/components/LayerTimeline.tsx": "b6ecfde6e7f3",
+        "apps/web/src/lib/layerTimeline.ts": "5cfdaf28b5fb",
         "locales/en.json#web.layers.": "b570495f99b1",
         "locales/en.json#web.comp.": "e1706abf8437",
         "apps/web/src/components/DrawLayer.tsx": "ba1e9c0714d6",
@@ -242,7 +242,7 @@
         "apps/web/src/components/LayerTimeline.tsx",
         "apps/web/src/components/DrawLayer.tsx"
       ],
-      "uiHash": "b82470c25f43",
+      "uiHash": "212e00b902b8",
       "viHash": "b1b4f4c0f2c9",
       "enHash": "00486123a27d",
       "coverHashes": {
@@ -253,7 +253,7 @@
         "apps/web/src/components/Editor.tsx": "ce8301b5c6c5",
         "apps/web/src/components/KeyframeTimeline.tsx": "77292229e434",
         "apps/web/src/components/Splitter.tsx": "5327119161cf",
-        "apps/web/src/components/LayerTimeline.tsx": "1be23fd628d3",
+        "apps/web/src/components/LayerTimeline.tsx": "b6ecfde6e7f3",
         "apps/web/src/components/DrawLayer.tsx": "ba1e9c0714d6"
       }
     },

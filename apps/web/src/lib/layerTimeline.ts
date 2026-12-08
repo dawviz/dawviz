@@ -274,9 +274,15 @@ function coveredSec(clips: readonly Clip[], duration: number): number {
   return total;
 }
 const overlaps = (a: Clip, b: Clip) => a.from < b.to - 1e-6 && b.from < a.to - 1e-6;
+/** Chồng ngắn ở chỗ chuyển cảnh: phần chồng dưới một nửa thanh ngắn hơn thì vẫn coi là hai cảnh nối nhau (không phải hai lớp chạy song song). */
+export const SCENE_OVERLAP_MAX = 0.5;
+const overlapSec = (a: Clip, b: Clip) => Math.max(0, Math.min(a.to, b.to) - Math.max(a.from, b.from));
+const isTransition = (a: Clip, b: Clip) => overlapSec(a, b) < SCENE_OVERLAP_MAX * Math.min(a.to - a.from, b.to - b.from);
 /**
- * Nhóm "Cảnh": các lớp precomp (COMP) của khung nhìn đang mở mà mỗi lớp phủ dưới 90 % bài và các thanh không chồng nhau, nên gộp được vào MỘT hàng.
- * Duyệt theo đầu thanh sớm nhất; lớp có thanh chồng lên thanh của lớp đã nhận thì bị loại. Có từ 2 lớp mới thành nhóm, ngược lại trả [].
+ * Nhóm "Cảnh": các lớp precomp (COMP) của khung nhìn đang mở mà mỗi lớp phủ dưới 90 % bài và nối nhau theo thời gian, nên gộp được vào MỘT hàng.
+ * Duyệt theo đầu thanh sớm nhất. Lớp được nhận khi mọi chỗ chồng với thanh đã nhận là chồng ngắn ở chỗ chuyển cảnh (`SCENE_OVERLAP_MAX`)
+ * và không có điểm nào ba thanh cùng chồng (hàng gộp chỉ chia được hai nửa). Kết quả theo thứ tự thời gian; có từ 2 lớp mới thành nhóm, ngược lại trả [].
+ * Chỉ là cách xem: thứ tự vẽ (chồng lớp) vẫn là thứ tự trong `widgets`.
  */
 export function sceneGroup(layers: readonly WidgetSpec[], duration: number): string[] {
   if (!(duration > 0)) return [];
@@ -285,10 +291,31 @@ export function sceneGroup(layers: readonly WidgetSpec[], duration: number): str
     .sort((a, b) => Math.min(...a.clips.map((c) => c.from)) - Math.min(...b.clips.map((c) => c.from)));
   const taken: Clip[] = [], ids: string[] = [];
   for (const c of cands) {
-    if (c.clips.some((x) => taken.some((y) => overlaps(x, y)))) continue;
+    const ok = c.clips.every((x) => {
+      const hit = taken.filter((y) => overlaps(x, y));
+      return hit.every((y) => isTransition(x, y)) && !hit.some((y, i) => hit.some((z, j) => j > i && overlaps(y, z) && overlaps({ ...x, from: Math.max(y.from, z.from), to: Math.min(y.to, z.to) }, x)));
+    });
+    if (!ok || c.clips.some((x, i) => c.clips.some((y, j) => j > i && overlaps(x, y)))) continue;
     taken.push(...c.clips); ids.push(c.id);
   }
   return ids.length >= 2 ? ids : [];
+}
+
+/**
+ * Nửa hàng của từng thành viên hàng Cảnh: lớp chồng với lớp khác ở chỗ chuyển cảnh nằm xen kẽ nửa trên / nửa dưới để thấy cả hai thanh
+ * và cả hai mép; lớp không chồng với ai không có mục (cao cả hàng). `ids` theo thứ tự của `sceneGroup`.
+ */
+export function sceneBands(layers: readonly WidgetSpec[], ids: readonly string[], duration: number): Record<string, 'top' | 'bottom'> {
+  const clips = new Map(layers.filter((w) => ids.includes(w.id)).map((w) => [w.id, clipsOf(w, duration)]));
+  const band: Record<string, 'top' | 'bottom'> = {};
+  ids.forEach((id, k) => {
+    const mine = clips.get(id) ?? [];
+    const prev = ids.slice(0, k).filter((p) => (clips.get(p) ?? []).some((y) => mine.some((x) => overlaps(x, y)))).pop();
+    if (prev === undefined) return;
+    band[prev] ??= 'top';
+    band[id] = band[prev] === 'top' ? 'bottom' : 'top';
+  });
+  return band;
 }
 
 /**

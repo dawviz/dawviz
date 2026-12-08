@@ -5,7 +5,7 @@ section: "6. Việc tiếp theo đề xuất"
 path: "6. Việc tiếp theo đề xuất"
 chunk: 6-viec-tiep-theo-de-xuat.md
 source_lines: 421-427
-source_sha1: b8a1ebdf6e
+source_sha1: ab5026ac49
 ids: [D-57, REQ-EXPORT-00, REQ-UI-06, REQ-UI-07, REQ-UI-13, REQ-UI-15]
 ---
 ## 6. Việc tiếp theo đề xuất

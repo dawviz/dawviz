@@ -5,7 +5,7 @@ section: "8.3 Các bước (T-160)"
 path: "8. Thiết kế lại cho 1.1 (D-82) > 8.3 Các bước (T-160)"
 chunk: 8-3-cac-buoc-t-160.md
 source_lines: 466-475
-source_sha1: b8a1ebdf6e
+source_sha1: ab5026ac49
 ids: [D-59, D-82]
 ---
 ### 8.3 Các bước (T-160)

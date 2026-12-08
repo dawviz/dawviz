@@ -5,7 +5,7 @@ section: "5.3 Cấu trúc giao diện: D + A + E (D-53, đã chốt 2026-11-13)"
 path: "5. Theme giao diện chỉ đổi màu (D-52) > 5.3 Cấu trúc giao diện: D + A + E (D-53, đã chốt 2026-11-13)"
 chunk: 5-3-cau-truc-giao-dien-d-a-e-d-53-da-chot-2026-1.md
 source_lines: 335-357
-source_sha1: b8a1ebdf6e
+source_sha1: ab5026ac49
 ids: [D-53, D-57, D-64, D-69, REQ-UI-13, REQ-UI-15]
 ---
 ### 5.3 Cấu trúc giao diện: D + A + E (D-53, đã chốt 2026-11-13)
