@@ -15,7 +15,7 @@ Màn hình có bốn phần: cột **Phong cách video** bên trái, khung video
 - **Thu nhỏ khung:** khung xem trước thu nhỏ được tới khoảng 200 px chiều rộng (trước đây dừng ở 280 px), nên khung dọc 9:16 vẫn thu lại được khi bạn mở rộng Timeline hoặc Thuộc tính widget.
 - **Tìm thiết lập:** gõ vào ô **Tìm thiết lập…** ở đầu Thuộc tính widget để chỉ giữ các mục và ô có tên khớp, kể cả ô Nâng cao khi đang ở Cơ bản; mục đang gấp tự mở khi có kết quả (xem [Mục lục](README.md)). Esc xoá chữ.
 - **Nhóm trong Thiết lập:** thiết lập của nhiều widget được chia thành nhóm có tên (ví dụ **Đường tempo**, **Chớp theo phách**, **Quầng**, **Vạch phát**); bấm tên nhóm để gấp hoặc mở, máy nhớ theo từng loại widget. Nhóm có ô tick hoặc danh sách ở bên phải tên nhóm là công tắc của cả nhóm: tắt (hoặc chọn **Tắt**/**Không**) thì các ô trong nhóm ẩn đi, giá trị vẫn giữ. Ô mà giá trị 0 đã có nghĩa là tắt (như **Phát sáng**) không có công tắc riêng; các ô phụ của nó chỉ hiện khi giá trị lớn hơn 0. Ô không có tác dụng với lựa chọn đang có thì ẩn hẳn (ví dụ **Bán kính vòng** khi Phổ tần đang ở hình Thẳng); chọn lại là ô hiện ra, giá trị vẫn giữ. Ô đang có keyframe luôn hiện. Timeline keyframe dùng cùng các nhóm này.
-- Cỡ và trạng thái các panel được nhớ trong trình duyệt này. Màn hình hẹp hơn 1024 điểm thì các panel xếp dọc như cũ.
+- Cỡ và trạng thái các panel được nhớ trong trình duyệt này. Màn hình hẹp hơn 1024 điểm thì các panel xếp dọc: khung video và thanh phát, rồi Timeline, Thuộc tính, Phong cách video; cuộn trang để xem tiếp.
 
 ## Chọn widget
 

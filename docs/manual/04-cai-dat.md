@@ -15,9 +15,9 @@ Hai mục này chỉ đổi giao diện của ứng dụng. Màu trong video do 
 
 **Khung bản in thử (dấu cắt quanh các khung):** bật để có dấu cắt ở bốn góc quanh khung xem trước, khung ở thẻ Dựng, tờ Cài đặt và ô thả tệp, kèm dòng ghi kích thước trên khung xem trước, giống bản in thử. Tắt thì mất ở mọi nơi. Những thứ này không bao giờ có trong video xuất ra.
 
-**Dựng: giữ cỡ khung khi kéo rộng bảng thuộc tính:** bật (mặc định) thì kéo rộng bảng Thuộc tính hoặc cột Phong cách video ở thẻ Dựng không làm khung nhỏ lại; phần vượt ra ngoài thì cuộn ngang ở vùng giữa. Tắt thì khung thu nhỏ theo chỗ còn lại.
+**Giữ cỡ khung khi kéo rộng cột Thuộc tính:** bật (mặc định) thì kéo rộng bảng Thuộc tính hoặc cột Phong cách video ở thẻ Dựng không làm khung nhỏ lại; phần vượt ra ngoài thì cuộn ngang ở vùng giữa. Tắt thì khung thu nhỏ theo chỗ còn lại.
 
-**Dựng: giữ cỡ khung khi kéo cao timeline và keyframe:** bật thì kéo cao Timeline hoặc bảng keyframe ở thẻ Dựng không làm khung nhỏ lại; phần vượt ra ngoài thì cuộn dọc ở vùng sân khấu. Tắt (mặc định) thì khung thu nhỏ theo chỗ còn lại. Hai ô giữ cỡ khung bật tắt độc lập. (0.15.0)
+**Giữ cỡ khung khi kéo cao Timeline:** bật thì kéo cao Timeline hoặc bảng keyframe ở thẻ Dựng không làm khung nhỏ lại; phần vượt ra ngoài thì cuộn dọc ở vùng sân khấu. Tắt (mặc định) thì khung thu nhỏ theo chỗ còn lại. Hai ô giữ cỡ khung bật tắt độc lập. (0.15.0)
 
 ## Độ trễ thiết bị
 

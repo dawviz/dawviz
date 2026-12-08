@@ -15,9 +15,9 @@ These change the app only. The colours in the video come from the video style.
 
 **Print-proof frame (crop marks around the frames):** adds crop marks at the four corners of the preview, the Studio frame, the Settings sheet and the file drop zone, plus a size label on the preview, like a print proof. Off removes them everywhere. They are never part of the exported video.
 
-**Studio: keep the frame size when the properties panel is widened:** on (default), widening the Properties panel or the Video styles column in the Studio tab does not shrink the frame; what no longer fits scrolls sideways in the middle area. Off makes the frame shrink to the space left.
+**Keep the frame size when the Properties column is widened:** on (default), widening the Properties panel or the Video styles column in the Studio tab does not shrink the frame; what no longer fits scrolls sideways in the middle area. Off makes the frame shrink to the space left.
 
-**Studio: keep the frame size when the timeline and keyframe panel are made taller:** on, making the Timeline or the keyframe panel in the Studio tab taller does not shrink the frame; what no longer fits scrolls vertically in the stage area. Off (default) makes the frame shrink to the space left. The two keep-frame-size boxes are independent. (0.15.0)
+**Keep the frame size when the Timeline is made taller:** on, making the Timeline or the keyframe panel in the Studio tab taller does not shrink the frame; what no longer fits scrolls vertically in the stage area. Off (default) makes the frame shrink to the space left. The two keep-frame-size boxes are independent. (0.15.0)
 
 ## Device latency
 

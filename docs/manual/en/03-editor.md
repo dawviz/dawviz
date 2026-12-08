@@ -15,7 +15,7 @@ The screen has four parts: the **Video styles** column on the left, the frame in
 - **Shrinking the frame:** the video frame can shrink to about 200 px wide (it used to stop at 280 px), so a vertical 9:16 frame still gets smaller when you widen the Timeline or Widget properties.
 - **Find a setting:** type in the **Find a setting…** box at the top of Widget properties to keep only the sections and boxes whose names match, Advanced ones included while in Basic mode; folded sections open when they have a match (see [Contents](README.md)). Esc clears the text.
 - **Groups in Settings:** the settings of many widgets are split into named groups (for example **Tempo curve**, **Beat flash**, **Aura**, **Playhead**); click a group name to fold or unfold it, remembered per widget type. A tick box or list to the right of a group name switches the whole group: turn it off (or choose **Off**/**None**) and the boxes in the group hide, keeping their values. A box where 0 already means off (such as **Glow**) has no separate switch; its extra boxes show only when the value is above 0. A box that has no effect with the current choice is hidden altogether (for example **Circle radius** while the Spectrum is a Line); choose again and it returns with its value. A box with keyframes always shows. The keyframe Timeline uses the same groups.
-- Panel sizes and states are remembered in this browser. On screens narrower than 1024 points the panels stack as before.
+- Panel sizes and states are remembered in this browser. On screens narrower than 1024 points the panels stack: the video frame and transport, then the Timeline, Properties and Video styles; scroll the page for the rest.
 
 ## Selecting
 

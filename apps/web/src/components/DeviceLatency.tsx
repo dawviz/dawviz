@@ -83,7 +83,7 @@ export function DeviceLatency({ prefs, onChange, makeCalibration = () => createC
   return (
     <div className="space-y-3" data-testid="device-latency">
       <div className="flex items-center gap-2">
-        <label className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted">
+        <label className="flex min-w-0 max-w-md flex-1 items-center gap-2 text-xs text-muted">
           <span className="shrink-0">{i18n.t('web.latency.device')}</span>
           <Select wrapClassName="min-w-0 flex-1" className="truncate" value={prefs.activeId ?? ''} disabled={running} data-testid="device-select"
             onChange={(e) => onChange({ ...prefs, activeId: e.target.value || null })}>

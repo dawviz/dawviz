@@ -305,7 +305,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
   // Tương tự cho Timeline/keyframe kéo cao: coi như còn ở chiều cao mặc định; phần dư cuộn dọc trong vùng giữa. Hai tuỳ chọn độc lập.
   const { w: reserve, h: reserveH } = stageReserve(r, { props: holdStage, timeline: holdStageTimeline });
   const reserveL = hasLeft && holdStage ? Math.max(0, r.layers - PROFILES.build.defaults.layers) : 0; // cột trái kéo rộng hơn mặc định cũng không thu nhỏ khung
-  const width = useStageWidth(scrollerRef, stageRef, { aspect: scene.canvas.designWidth / scene.canvas.designHeight, chrome: STAGE_CHROME.editor + 48 + 2 * PASTEBOARD, extra: 2 * PASTEBOARD, active: active && !!derived, reserve: reserve + reserveL, reserveH, wrap: false });
+  const width = useStageWidth(scrollerRef, stageRef, { aspect: scene.canvas.designWidth / scene.canvas.designHeight, chrome: STAGE_CHROME.editor + 48 + 2 * PASTEBOARD, extra: 2 * PASTEBOARD, active: active && !!derived, reserve: reserve + reserveL, reserveH, wrap: false, stackedH: true });
 
   // Danh sách lớp: trên cùng trước (zIndex giảm dần; cùng zIndex thì đứng sau trong tài liệu được vẽ sau, nên đứng trước ở đây).
   const order = useMemo(() => layerOrder(scene), [scene]);
@@ -564,7 +564,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
 
   return (
     <div ref={panels.ref} style={vars} data-testid="editor" onKeyDown={onKeys}
-      className={`grid h-full min-h-0 max-lg:content-start max-lg:overflow-y-auto ${!hasProj ? 'lg:grid-cols-[minmax(0,1fr)] lg:grid-rows-1' : `lg:grid-rows-[minmax(0,1fr)_var(--ed-t)] ${hasLeft ? 'lg:grid-cols-[var(--ed-l)_minmax(0,1fr)_var(--ed-r)]' : 'lg:grid-cols-[minmax(0,1fr)_var(--ed-r)]'}`}`}>
+      className={`h-full min-h-0 max-lg:flex max-lg:flex-col max-lg:overflow-y-auto lg:grid ${!hasProj ? 'lg:grid-cols-[minmax(0,1fr)] lg:grid-rows-1' : `lg:grid-rows-[minmax(0,1fr)_var(--ed-t)] ${hasLeft ? 'lg:grid-cols-[var(--ed-l)_minmax(0,1fr)_var(--ed-r)]' : 'lg:grid-cols-[minmax(0,1fr)_var(--ed-r)]'}`}`}>
       <span className="sr-only" role="status" aria-live="polite">{say}</span>
       {askUncompose && (
         <ConfirmDialog title={i18n.t('web.comp.uncomposeAskTitle')} message={i18n.t('web.comp.uncomposeAsk', { name: name(askUncompose) })} confirmLabel={i18n.t('web.comp.uncomposeAskOk')} cancelLabel={i18n.t('web.confirm.cancel')} testId="uncompose-confirm"
@@ -574,7 +574,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
       {textDlg && <TextDialog scene={scene} fontsReady={fonts === 'ready'} onPick={addTemplate} onClose={() => setTextDlg(false)} />}
 
       {hasLeft && left && (
-        <div className="relative max-lg:order-2 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:min-h-0">
+        <div className="relative max-lg:order-4 max-lg:shrink-0 lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:min-h-0">
           {!r.open.layers ? (
             <Rail side="left" label={left.title} title={keyHint(i18n.t('web.panel.open', { name: left.title }), 'Ctrl+B')} onOpen={() => panels.setOpen('layers', true)} testId="rail-styles" />
           ) : <>
@@ -588,7 +588,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
         </div>
       )}
 
-      <div ref={scrollerRef} className={`relative min-h-0 min-w-0 overflow-y-auto bg-page p-3 max-lg:order-1 max-lg:h-[75svh] lg:row-start-1 lg:p-6 ${hasLeft ? 'lg:col-start-2' : 'lg:col-start-1'}`}
+      <div ref={scrollerRef} className={`relative min-h-0 min-w-0 overflow-y-auto bg-page p-3 max-lg:order-1 max-lg:shrink-0 max-lg:px-5 ${derived ? 'max-lg:h-auto max-lg:overflow-visible' : 'max-lg:h-[75svh]'} lg:row-start-1 lg:p-6 ${hasLeft ? 'lg:col-start-2' : 'lg:col-start-1'}`}
         onPointerDown={(e) => { if (live.length && !(e.target as HTMLElement).closest('figure, button, [role="radiogroup"], input, select, [data-keep-selection]')) setSelected([]); }}>
         {above && derived && ast && <div className="mb-4 space-y-4">{above}</div>}
         {derived && ast ? (
@@ -641,7 +641,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
         )}
       </div>
 
-      {hasProj && <div className={`relative max-lg:order-3 lg:row-span-2 lg:row-start-1 lg:min-h-0 ${hasLeft ? 'lg:col-start-3' : 'lg:col-start-2'}`}>
+      {hasProj && <div className={`relative max-lg:order-3 max-lg:shrink-0 lg:row-span-2 lg:row-start-1 lg:min-h-0 ${hasLeft ? 'lg:col-start-3' : 'lg:col-start-2'}`}>
       {!r.open.props ? (
         <Rail side="right" label={i18n.t('web.editor.properties')} title={keyHint(i18n.t('web.panel.open', { name: i18n.t('web.editor.properties') }), 'Ctrl+Alt+B')} onOpen={() => panels.setOpen('props', true)} testId="rail-props" />
       ) : <>
@@ -667,7 +667,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
       </>}
       </div>}
 
-      {hasProj && <div className={`relative min-w-0 max-lg:order-2 lg:min-h-0 lg:row-start-2 ${hasLeft ? 'lg:col-start-2' : 'lg:col-start-1'} ${r.open.timeline ? 'max-lg:h-96' : ''}`}>
+      {hasProj && <div className={`relative min-w-0 max-lg:order-2 max-lg:shrink-0 lg:min-h-0 lg:row-start-2 ${hasLeft ? 'lg:col-start-2' : 'lg:col-start-1'} ${r.open.timeline ? 'max-lg:h-96' : ''}`}>
         {r.open.timeline && (
           <Splitter axis="y" grow={-1} label={i18n.t('web.panel.resize', { name: i18n.t('web.timeline.title') })} title={i18n.t('web.panel.resizeHint')} controls="editor-timeline"
             value={r.timeline} min={PANEL_LIMITS.timeline[0]} max={PANEL_LIMITS.timeline[1]} onResize={(v) => panels.resize('timeline', v)} onReset={() => panels.reset('timeline')}
