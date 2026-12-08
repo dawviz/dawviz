@@ -5,7 +5,7 @@ section: "8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01)"
 path: "8. Thiết kế lại cho 1.1 (D-82) > 8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01)"
 chunk: 8-5-huong-da-chon-datamatics-chot-2026-12-01.md
 source_lines: 479-512
-source_sha1: ab5026ac49
+source_sha1: 24224c9020
 ids: [D-51, D-52]
 ---
 ### 8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01)

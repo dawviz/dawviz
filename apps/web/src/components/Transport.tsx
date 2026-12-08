@@ -2,7 +2,8 @@
 // nút Phát là nút duy nhất tô đặc (nền mực, biểu tượng màu nền); Lặp bật = đảo nền + chấm nhấn 4 px. Vị trí nhạc `036.2.1` 24 px đậm,
 // thời gian 12 px; cả hai gõ được để tua (SeekField: `12.3`, `+=2`; `1:30`, `+=10`); thanh tua cao 56 px: lớp sóng âm (sau này là mã vạch nốt), phần đã phát tô màu nhấn, đầu phát 2 px màu mực có mũi tên;
 // hàng nhãn đoạn bài (marker của dự án) bên dưới. Theo dõi kho đồng hồ trực tiếp nên chỉ thanh này vẽ lại mỗi khung hình.
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type DragEvent } from 'react';
+import { PRESET_MIME, carriesPreset } from '../lib/presetDrag.ts';
 import { barPosAt, barStartSec, buildBarGrid, type UnifiedProjectAST } from '@dawviz/render-core';
 import { parseTimeInput } from '../lib/timeText.ts';
 import { parseBarPosInput } from '../lib/barPosText.ts';
@@ -22,7 +23,7 @@ export function musicPos(p: { bar: number; beat: number; beatPhase: number }): s
   return `${String(p.bar).padStart(3, '0')}.${p.beat}.${Math.min(4, Math.floor(p.beatPhase * 4) + 1)}`;
 }
 
-export function Transport({ playback, duration, wave, offsetMs = 0, ast, compact = false }: { playback: Playback; duration: number; wave?: WaveData | null; offsetMs?: number; /** Có thì lùi/tới theo ô nhịp, hiện vị trí nhạc và nhãn đoạn bài. */ ast?: UnifiedProjectAST | null; /** Thanh gọn một hàng cho thẻ Chỉnh sửa (phác thảo editor-*.webp): nút, thời gian, thanh tua mã vạch 20 px, độ dài, lặp. */ compact?: boolean }) {
+export function Transport({ playback, duration, wave, offsetMs = 0, ast, compact = false, onDropStyleAt }: { playback: Playback; duration: number; wave?: WaveData | null; offsetMs?: number; /** Thả ô phong cách lên thanh tua (D-87): `t` = giây tại điểm thả. */ onDropStyleAt?(t: number, payload: string): void; /** Có thì lùi/tới theo ô nhịp, hiện vị trí nhạc và nhãn đoạn bài. */ ast?: UnifiedProjectAST | null; /** Thanh gọn một hàng cho thẻ Chỉnh sửa (phác thảo editor-*.webp): nút, thời gian, thanh tua mã vạch 20 px, độ dài, lặp. */ compact?: boolean }) {
   const { i18n } = useI18n();
   const t = usePlayback(playback, (s) => s.t);
   const playing = usePlayback(playback, (s) => s.playing);
@@ -58,8 +59,15 @@ export function Transport({ playback, duration, wave, offsetMs = 0, ast, compact
     <SeekField shown={musicPos(pos)} minChars={9} label={i18n.t('web.seekBar')} testId="transport-pos" onSeek={(v) => playback.seek(v)}
       parse={(s) => parseBarPosInput(s, grid, t, duration)} className={cls} />
   );
+  const [dropAt, setDropAt] = useState<number | null>(null);
+  const dropT = (e: DragEvent<HTMLElement>) => { const r = e.currentTarget.getBoundingClientRect(); return r.width > 0 ? Math.min(duration, Math.max(0, (e.clientX - r.left) / r.width * duration)) : 0; };
+  const dropProps = onDropStyleAt ? {
+    onDragOver: (e: DragEvent<HTMLElement>) => { if (!carriesPreset(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; setDropAt(dropT(e)); },
+    onDragLeave: () => setDropAt(null),
+    onDrop: (e: DragEvent<HTMLElement>) => { if (!carriesPreset(e)) return; e.preventDefault(); setDropAt(null); const pl = e.dataTransfer.getData(PRESET_MIME); if (pl) onDropStyleAt(dropT(e), pl); },
+  } : {};
   const scrub = (h: string, barcodeH: number, pitch: number, sine: boolean) => (
-    <div className={`tp-scrub relative ${h} border border-control has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus`}>
+    <div {...dropProps} className={`tp-scrub relative ${h} border border-control has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus`}>
       {loop && duration > 0 && (
         <span aria-hidden data-testid="loop-region" className="pointer-events-none absolute inset-y-0 bg-accent/10"
           style={{ left: `${(loop.start / duration) * 100}%`, width: `${((loop.end - loop.start) / duration) * 100}%` }} />
@@ -78,6 +86,7 @@ export function Transport({ playback, duration, wave, offsetMs = 0, ast, compact
         </svg>
       )}
       {!ast && !path && <span aria-hidden className="pointer-events-none absolute inset-y-0 left-0 bg-accent/15" style={{ width: `${pct}%` }} data-testid="scrub-played" />}
+      {dropAt !== null && duration > 0 && <span aria-hidden className="pointer-events-none absolute inset-y-0 z-10 border-l-2 border-dashed border-fg" style={{ left: `${(dropAt / duration) * 100}%` }} data-testid="style-drop-at" />}
       <span aria-hidden className="tp-head pointer-events-none absolute -bottom-1 -top-2 w-0.5 -translate-x-px bg-fg" style={{ left: `${pct}%` }} />
       <input aria-label={i18n.t('web.seek')} aria-valuetext={formatClock(t)} type="range" min={0} max={duration} step={0.01} value={t}
         onChange={(e) => playback.seek(Number(e.target.value))} className="tp-range absolute inset-0 m-0 h-full w-full" />

@@ -288,6 +288,7 @@ Còn lại (chưa làm): xem "Quyết định đã chốt" bên dưới; mục K
 | T-168 | ✅ **D-86 mục 5 và 7:** "Áp cho" rõ ràng theo cảnh đang chọn (thay D-69 mục 6), xem thử khi rê, kéo ô phong cách thả lên cảnh, tách comp dùng chung trước khi áp, Quay về preset trước; hàng Cảnh thu gọn ở thẻ Xem trước. | Xong: Áp cho + xem thử khi rê (PR #190); thả ô phong cách lên cảnh, dải Cảnh (PR #192).
 | T-169 | ✅ **D-86 mục 7:** gộp Xem trước + Chỉnh sửa thành thẻ Dựng (en Studio, `#tab-build`); Cơ bản mở Timeline đóng, Nâng cao mở; `setTab('preview'|'editor')` là bí danh của `'build'` (PR #195). |
 | T-170 | ⬜ **D-86 mục 8 (để sau):** chuyển cảnh tại điểm cắt; khớp độ dài precomp (vùng vào/ra); chế độ chỉ có âm thanh. Cần chủ dự án chốt bản. |
+| T-171 | ✅ **Xong 2026-12-08. D-87:** kéo ô phong cách video/preset vào chỗ trống của Timeline gốc (và nền dải Cảnh) → hộp thoại Đặt vào đoạn bài (chọn phase có sẵn hoặc Phase mới với Từ/Đến) → thêm phase + lớp precomp mang phong cách đó trong một bước hoàn tác. |
 
 ## 5. Đánh giá khả thi: làm hết trong 1 tuần với AI Agent?
 

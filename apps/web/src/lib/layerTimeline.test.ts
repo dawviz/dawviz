@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SCENE_SCHEMA_VERSION, compView, flattenScene, sanitizeScene, shiftWidgetTime, type SceneDocument, type WidgetSpec } from '@dawviz/render-core';
-import { clipAt, clipsOf, lengthTargets, markersToPhases, moveLayers, newCompName, precompose, setFade, splitLayer, trimLayer, trimMany, uncompose } from './layerTimeline.ts';
+import { clipAt, clipsOf, insertPhase, phaseSpans, sceneLayerFor, lengthTargets, markersToPhases, moveLayers, newCompName, precompose, setFade, splitLayer, trimLayer, trimMany, uncompose } from './layerTimeline.ts';
 import { compAt, liftCmd, putView, refKey, viewDoc } from './compLens.ts';
 import { createStore } from './store.ts';
 import * as C from './commands.ts';
@@ -231,4 +231,39 @@ test('applySceneToLayerComp (T-168): comp dùng chung thì lớp này được b
   assert.deepEqual(d4.scene.comps!.k.widgets, inner);
   assert.deepEqual(back.undo(d4).scene, d3.scene);
   assert.equal(C.restoreCompContent(d4, 'nope', before), null);
+});
+
+test('insertPhase (D-87): mốc đầu + mốc ranh giới giữ tên phase cũ; mốc bên trong bị bỏ; trùng chỗ thì đổi tên; khoảng rỗng → null', () => {
+  assert.deepEqual(insertPhase([], 'Intro', 0, 20, 100, 'Phase 2'), [{ name: 'Intro', start: 0 }, { name: 'Phase 2', start: 20 }]);
+  assert.deepEqual(insertPhase([], 'Outro', 80, 100, 100, 'x'), [{ name: 'Outro', start: 80 }]); // tới cuối bài: không cần mốc ranh giới
+  const ps = [{ name: 'A', start: 0 }, { name: 'B', start: 30 }, { name: 'C', start: 60 }];
+  assert.deepEqual(insertPhase(ps, 'Drop', 20, 45, 100, 'x'), [{ name: 'A', start: 0 }, { name: 'Drop', start: 20 }, { name: 'B', start: 45 }, { name: 'C', start: 60 }]);
+  assert.deepEqual(insertPhase(ps, 'New', 30, 60, 100, 'x'), [{ name: 'A', start: 0 }, { name: 'New', start: 30 }, { name: 'C', start: 60 }]);
+  assert.equal(insertPhase(ps, 'N', 10, 10, 100, 'x'), null);
+  assert.equal(insertPhase(ps, '  ', 10, 20, 100, 'x'), null);
+  assert.deepEqual(phaseSpans(ps, 100), [{ name: 'A', from: 0, to: 30 }, { name: 'B', from: 30, to: 60 }, { name: 'C', from: 60, to: 100 }]);
+});
+
+test('addStyleScene (D-87): comp mới mang phong cách, lớp COMP phủ đúng khoảng, đặt trên các cảnh đang có, phase đổi cùng; một bước hoàn tác', () => {
+  const compLayer = (id: string, comp: string, z: number): WidgetSpec => ({ ...text(id, { zIndex: z }), type: 'COMP', properties: { comp, start: 0 } as never, visibility: { ranges: [{ from: 0, to: 10 }], fadeIn: 0, fadeOut: 0 } });
+  const d0: C.Doc = { ...C.initialDoc('default'), scene: sc([text('hud', { zIndex: 9 }), compLayer('S1', 'k', 3), text('bg', { zIndex: 0 })], { k: { name: 'K', widgets: [text('a')] } }) };
+  const src = C.initialDoc('default').scene;
+  const r = C.addStyleScene(d0, src, { name: 'Drop', from: 20, to: 40, phases: [{ name: 'Drop', start: 20 }] })!;
+  const d1 = r.cmd.redo(d0);
+  const L = d1.scene.widgets.find((w) => w.id === r.layerId)!;
+  assert.equal(L.type, 'COMP'); assert.equal(L.name, 'Drop'); assert.equal(L.zIndex, 3);
+  assert.deepEqual(clipsOf(L, 100).map((c) => [c.from, c.to]), [[20, 40]]);
+  assert.deepEqual(L.properties, { comp: r.comp, start: 0 });
+  assert.deepEqual(d1.scene.widgets.map((w) => w.id), ['hud', 'S1', r.layerId, 'bg']); // ngay sau cảnh đang có
+  assert.deepEqual(d1.scene.comps![r.comp].widgets.map((w) => w.id), src.widgets.filter((w) => w.type !== 'COMP').map((w) => w.id));
+  assert.deepEqual(d1.scene.phases, [{ name: 'Drop', start: 20 }]);
+  assert.ok(Object.keys(d1.layoutRef).some((k) => k.startsWith(`${r.comp}/`)));
+  assert.deepEqual(r.cmd.undo(d1).scene, d0.scene);
+  // Chưa có cảnh: lên trên cùng.
+  const bare: C.Doc = { ...d0, scene: sc([text('hud', { zIndex: 9 }), text('bg', { zIndex: 0 })]) };
+  const r2 = C.addStyleScene(bare, src, { name: 'Intro', from: 0, to: 10 })!, d2 = r2.cmd.redo(bare);
+  assert.equal(C.layerOrder(d2.scene)[0], r2.layerId);
+  assert.equal(C.addStyleScene(bare, src, { name: 'x', from: 5, to: 5 }), null);
+  assert.equal(sceneLayerFor(d1.scene.widgets, 20, 40, 100), r.layerId);
+  assert.equal(sceneLayerFor(d1.scene.widgets, 20, 41, 100), null);
 });
