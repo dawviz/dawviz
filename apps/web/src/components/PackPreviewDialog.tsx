@@ -37,7 +37,7 @@ export function PackPreviewDialog({ data, onApply, onCancel, destination }: { da
         <h2 id="pack-preview-title" className="text-sm font-bold">{i18n.t('web.pack.title')}</h2>
         {data.previewUrl && (
           <figure className="space-y-1 bg-tray p-2">
-            <img src={data.previewUrl} alt={i18n.t('web.pack.previewAlt', { name: info.name })} className="mx-auto block max-h-48 w-auto max-w-full border border-line-strong" data-testid="pack-preview-image" />
+            <img src={data.previewUrl} decoding="async" alt={i18n.t('web.pack.previewAlt', { name: info.name })} className="mx-auto block max-h-48 w-auto max-w-full border border-line-strong" data-testid="pack-preview-image" />
             <figcaption className="text-center text-xs text-muted" data-testid="pack-preview-caption">{i18n.t(data.embedded ? 'web.pack.previewEmbedded' : 'web.pack.previewBuilt')}</figcaption>
           </figure>
         )}

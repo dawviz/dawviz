@@ -77,7 +77,7 @@ export function VideoStyles({ value, edited, onPick, thumb, presets, headerActio
           onMouseEnter={() => onPreview?.(id)} onMouseLeave={() => onPreview?.(null)} onFocus={() => onPreview?.(id)} onBlur={() => onPreview?.(null)}
           className={`relative flex w-full flex-col gap-1.5 py-2 pl-4 pr-3 text-left text-sm ${on ? 'bg-fg font-bold text-page' : 'text-fg hover:bg-raised'}`}>
           {on && <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-accent" />}
-          {src && <img src={src} alt="" aria-hidden draggable={false} width={thumbW} data-testid={`style-thumb-${id}`} className={`block aspect-video w-full border object-cover ${on ? 'border-page' : 'border-line-strong'}`} />}
+          {src && <img src={src} alt="" aria-hidden draggable={false} loading="lazy" decoding="async" width={thumbW} data-testid={`style-thumb-${id}`} className={`block aspect-video w-full border object-cover ${on ? 'border-page' : 'border-line-strong'}`} />}
           <span className="flex w-full items-baseline justify-between gap-2">
             <span className="truncate">{label}</span>
             {isEdited && <span className={`shrink-0 text-xs font-normal ${on ? 'text-page' : 'text-muted'}`} data-testid={`edited-${id}`}>{i18n.t('web.styles.edited')}</span>}

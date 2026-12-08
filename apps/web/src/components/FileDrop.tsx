@@ -81,7 +81,8 @@ export function FileDrop({ onPick, busy, compact = false, slim = false, onSample
           className={`group relative flex min-h-[23rem] cursor-pointer flex-col items-center px-6 pb-20 pt-12 text-center focus:outline-none focus-visible:ring-2 focus-visible:ring-focus ${over ? 'border border-dashed border-accent bg-accent/10' : 'border border-dashed border-control hover:border-line-strong'}`}>
           <UploadIcon className={`mb-3.5 h-7 w-7 ${over ? 'text-accent' : 'text-fg'} ${busy ? 'motion-safe:animate-pulse' : ''}`} />
           <p className="mb-3.5 text-[15px] font-bold text-fg">{busy ? i18n.t('web.drop.busy') : i18n.t('web.drop.title')}</p>
-          <p className="mb-2 max-w-xl text-sm text-muted">{i18n.t('web.drop.hint')}</p>
+          {/* Danh sách định dạng đã hiện ở dòng trên khung (aria-hidden): đoạn đầy đủ chỉ cho trình đọc màn hình (D-59: không đoạn giải thích trên giao diện). */}
+          <p className="sr-only">{i18n.t('web.drop.hint')}</p>
           <p className="max-w-xl text-sm text-muted">{i18n.t('web.drop.fl')}</p>
           <div aria-hidden className="absolute inset-x-6 bottom-3 text-center">
             <div className="barcode-empty h-[22px]" />

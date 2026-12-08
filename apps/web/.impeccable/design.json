@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-02T11:18:39.442Z",
+  "generatedAt": "2026-12-08T11:42:47.000Z",
   "title": "Design System: DAW Visualizer (apps/web)",
   "extensions": {
     "colorMeta": {
@@ -593,7 +593,7 @@
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "Vị trí nhạc 036.2.1 ở thanh phát (24 px đậm, số đều); chỉ một chỗ."
+        "purpose": "Vị trí nhạc 036.2.1 ở thanh phát (24 px đậm, số đều); chỉ một chỗ, cỡ lớn nhất của giao diện."
       },
       "headline": {
         "displayName": "Headline",
@@ -601,15 +601,15 @@
       },
       "title": {
         "displayName": "Title",
-        "purpose": "Tên ứng dụng, tiêu đề mục và panel in hoa giãn 0,08 em (13 px đậm); tiêu đề hộp thoại cùng cỡ không in hoa."
+        "purpose": "Tên ứng dụng, tiêu đề mục và panel in hoa giãn 0,08 em (12 px đậm, D-84); tiêu đề hộp thoại và tên thẻ preset cùng cỡ nhưng không in hoa."
       },
       "body": {
         "displayName": "Body",
-        "purpose": "Chữ chính, tên lớp và track, giá trị, ô nhập (12 px / 18 px)."
+        "purpose": "Chữ chính, tên lớp và track, giá trị, ô nhập (12 px / 18 px, JetBrains Mono)."
       },
       "label": {
         "displayName": "Label",
-        "purpose": "Nhãn inspector, nút, đơn vị, thước Timeline (11 px, giãn -0,02 em)."
+        "purpose": "Nhãn inspector, nút, đơn vị, thước Timeline (11 px / 16 px, giãn -0,02 em)."
       }
     },
     "rounded": [
@@ -626,7 +626,7 @@
       {
         "name": "md",
         "value": "2px",
-        "purpose": "Mặc định: ô nhập .field, nút ghost, menu; lg cũng 2 px."
+        "purpose": "Mặc định/md/lg: ô nhập .field, nút ghost, menu."
       }
     ],
     "spacing": [
@@ -641,7 +641,8 @@
       },
       {
         "name": "panel-x",
-        "value": "16px"
+        "value": "16px",
+        "purpose": "Lề ngang panel."
       },
       {
         "name": "row",
@@ -649,7 +650,8 @@
       },
       {
         "name": "top-bar",
-        "value": "48px"
+        "value": "48px",
+        "purpose": "Chiều cao thanh trên."
       },
       {
         "name": "control",
@@ -662,7 +664,12 @@
       {
         "name": "instant",
         "value": "transition-none",
-        "purpose": ".btn và .seg-btn đổi trạng thái tức thì (Instant-State Rule)."
+        "purpose": ".btn, .seg-btn và .tog đổi trạng thái tức thì (Instant-State Rule); chọn, bật, hover không dùng easing mềm."
+      },
+      {
+        "name": "default",
+        "value": "80ms",
+        "purpose": "transitionDuration.DEFAULT trong tailwind.config.js: `transition` không ghi thời lượng là 80 ms; mũi tên gấp 75-80 ms, hàng trượt 90 ms; trần 90 ms (lib/designRules.test.ts quét mã nguồn)."
       },
       {
         "name": "reduced-motion",
@@ -723,73 +730,81 @@
       "name": "Nút",
       "kind": "button",
       "refersTo": "button",
-      "description": "Nút thường: viền mực 60 %, không bo góc, hover viền đậm.",
+      "description": "Nút thường (.btn): cao 28 px, viền line-control, không bo góc, đổi trạng thái tức thì; hover viền đậm.",
       "html": "<button class=\"ds-btn\">Mở tệp</button>",
-      "css": ".ds-btn{display:inline-flex;align-items:center;height:28px;padding:0 10px;border:1px solid #8E8E8E;background:transparent;color:#E0E0E0;font:11px/16px \"JetBrains Mono\",ui-monospace,monospace;letter-spacing:-0.02em;border-radius:0}.ds-btn:hover{border-color:#E0E0E0}.ds-btn:focus-visible{outline:2px solid #FF3B30;outline-offset:2px}"
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid rgb(var(--line-control));background:transparent;color:rgb(var(--text));white-space:nowrap;cursor:pointer;border-radius:0;font:11px/16px \"JetBrains Mono\",ui-monospace,monospace;letter-spacing:-0.02em}.ds-btn:hover{border-color:rgb(var(--line-strong))}.ds-btn:focus-visible{outline:2px solid rgb(var(--focus));outline-offset:2px}.ds-btn:disabled{opacity:.4;cursor:not-allowed}.ds-btn:disabled:hover{border-color:rgb(var(--line-control))}"
     },
     {
       "name": "Nút chính",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "Nút chính nền mực đặc (Xuất video, Cài); hover thêm vòng line-strong cách 2 px, không làm nhạt nền.",
+      "description": "Nút chính nền mực đặc (.btn-primary: Xuất video, Cài), mỗi hộp thoại một nút; hover thêm vòng line-strong cách 2 px, không làm nhạt nền, không bao giờ nền nhấn.",
       "html": "<button class=\"ds-btn ds-btn-primary\">Xuất video</button>",
-      "css": ".ds-btn{display:inline-flex;align-items:center;height:28px;padding:0 10px;border:1px solid #8E8E8E;background:transparent;color:#E0E0E0;font:11px/16px \"JetBrains Mono\",ui-monospace,monospace;letter-spacing:-0.02em;border-radius:0}.ds-btn:hover{border-color:#E0E0E0}.ds-btn:focus-visible{outline:2px solid #FF3B30;outline-offset:2px}.ds-btn-primary{background:#E0E0E0;border-color:#E0E0E0;color:#121212;font-weight:700}.ds-btn-primary:hover{box-shadow:0 0 0 2px #121212,0 0 0 3px #E0E0E0}"
+      "css": ".ds-btn{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border:1px solid rgb(var(--line-control));background:transparent;color:rgb(var(--text));white-space:nowrap;cursor:pointer;border-radius:0;font:11px/16px \"JetBrains Mono\",ui-monospace,monospace;letter-spacing:-0.02em}.ds-btn:hover{border-color:rgb(var(--line-strong))}.ds-btn:focus-visible{outline:2px solid rgb(var(--focus));outline-offset:2px}.ds-btn:disabled{opacity:.4;cursor:not-allowed}.ds-btn:disabled:hover{border-color:rgb(var(--line-control))}.ds-btn-primary{background:rgb(var(--text));border-color:rgb(var(--text));color:rgb(var(--bg));font-weight:700}.ds-btn-primary:hover{border-color:rgb(var(--text));box-shadow:0 0 0 2px rgb(var(--bg)),0 0 0 3px rgb(var(--line-strong))}.ds-btn-primary:disabled,.ds-btn-primary:disabled:hover{background:transparent;border-color:rgb(var(--line-control));color:rgb(var(--text));font-weight:400;box-shadow:none}"
     },
     {
-      "name": "Nút chọn chia đoạn",
+      "name": "Nút bật/tắt (.tog)",
+      "kind": "button",
+      "refersTo": "toggle-on",
+      "description": "Nút bật/tắt nhỏ (S, mắt) 24 px vuông, bo 1 px; hover nền nổi, đang bật đảo nền (nền mực, chữ màu nền), hover không ghi đè trạng thái bật.",
+      "html": "<div class=\"ds-togs\"><button class=\"ds-tog\" aria-pressed=\"false\" aria-label=\"Solo\">S</button><button class=\"ds-tog\" aria-pressed=\"true\" aria-label=\"Solo\">S</button></div>",
+      "css": ".ds-togs{display:inline-flex;gap:8px}.ds-tog{display:grid;place-items:center;width:24px;height:24px;padding:0;border:0;border-radius:1px;background:transparent;color:rgb(var(--text-muted));cursor:pointer;font:11px/16px \"JetBrains Mono\",ui-monospace,monospace;letter-spacing:-0.02em}.ds-tog:hover{background:rgb(var(--surface-raised));color:rgb(var(--text))}.ds-tog:focus-visible{outline:2px solid rgb(var(--focus));outline-offset:2px}.ds-tog[aria-pressed=\"true\"],.ds-tog[aria-pressed=\"true\"]:hover{background:rgb(var(--text));color:rgb(var(--bg));font-weight:600}"
+    },
+    {
+      "name": "Nút chọn chia đoạn (.seg)",
       "kind": "custom",
       "refersTo": "segment-selected",
-      "description": "Các ô liền viền 1 px; ô đang chọn đảo nền (nền mực, chữ màu nền).",
+      "description": "Các ô liền viền 1 px, không bo; ô đang chọn đảo nền (nền mực, chữ màu nền, đậm), hover không ghi đè ô đang chọn.",
       "html": "<div class=\"ds-seg\" role=\"radiogroup\"><button role=\"radio\" aria-checked=\"true\">Cơ bản</button><button role=\"radio\" aria-checked=\"false\">Nâng cao</button></div>",
-      "css": ".ds-seg{display:inline-flex;border:1px solid #8E8E8E;font:11px/16px \"JetBrains Mono\",ui-monospace,monospace;letter-spacing:-0.02em}.ds-seg button{padding:4px 10px;background:transparent;border:0;color:#9A9A9A;cursor:pointer}.ds-seg button+button{border-left:1px solid #8E8E8E}.ds-seg button:hover{color:#E0E0E0}.ds-seg button[aria-checked=\"true\"]{background:#E0E0E0;color:#121212;font-weight:700}.ds-seg button:focus-visible{outline:2px solid #FF3B30;outline-offset:2px}"
+      "css": ".ds-seg{display:inline-flex;border:1px solid rgb(var(--line-control));font:11px/16px \"JetBrains Mono\",ui-monospace,monospace;letter-spacing:-0.02em}.ds-seg button{min-width:0;padding:4px 10px;background:transparent;border:0;border-radius:0;color:rgb(var(--text-muted));cursor:pointer;font:inherit;letter-spacing:inherit}.ds-seg button+button{border-left:1px solid rgb(var(--line-control))}.ds-seg button:hover{color:rgb(var(--text))}.ds-seg button:focus-visible{outline:2px solid rgb(var(--focus));outline-offset:2px}.ds-seg button[aria-checked=\"true\"],.ds-seg button[aria-checked=\"true\"]:hover{background:rgb(var(--text));color:rgb(var(--bg));font-weight:700}"
     },
     {
-      "name": "Thẻ trên thanh trên",
-      "kind": "nav",
-      "refersTo": "tab-active",
-      "description": "Thẻ cao 48 px; đang mở chữ đậm kèm gạch dưới 2 px màu nhấn.",
-      "html": "<nav class=\"ds-tabs\"><a class=\"on\">Xem trước</a><a>Chỉnh sửa</a><a>Thư viện</a><a>Cài đặt</a></nav>",
-      "css": ".ds-tabs{display:flex;height:48px;border-bottom:1px solid #505050;font:12px/18px \"JetBrains Mono\",ui-monospace,monospace}.ds-tabs a{display:flex;align-items:center;padding:0 14px;margin-bottom:-1px;color:#9A9A9A;border-bottom:2px solid transparent;cursor:pointer}.ds-tabs a:hover{color:#E0E0E0}.ds-tabs a.on{color:#E0E0E0;font-weight:700;border-bottom-color:#FF3B30}"
+      "name": "Ô nhập (.field)",
+      "kind": "input",
+      "refersTo": "input-number",
+      "description": "Ô nhập: nền nổi nhẹ, viền line-control, bo 2 px, cao tối thiểu 24 px (--hit); số đều căn phải; hover viền đậm.",
+      "html": "<input class=\"ds-field\" value=\"120\" aria-label=\"BPM\" />",
+      "css": ".ds-field{box-sizing:border-box;width:72px;min-height:24px;padding:0 6px;background:rgb(var(--surface-raised));border:1px solid rgb(var(--line-control));border-radius:2px;color:rgb(var(--text));text-align:right;font:12px/18px \"JetBrains Mono\",ui-monospace,monospace;font-variant-numeric:tabular-nums}.ds-field:hover{border-color:rgb(var(--line-strong))}.ds-field:focus-visible{outline:2px solid rgb(var(--focus));outline-offset:2px}.ds-field::placeholder{color:rgb(var(--text-faint));opacity:1}"
     },
     {
       "name": "Mục danh sách đang chọn",
       "kind": "custom",
       "refersTo": "list-item-selected",
-      "description": "Đảo nền cộng vạch nhấn 4 px sát mép trái (danh mục Thư viện, phong cách video).",
-      "html": "<ul class=\"ds-list\"><li class=\"on\"><span>Tất cả</span><span>13</span></li><li><span>Kiểu nốt</span><span>5</span></li></ul>",
-      "css": ".ds-list{list-style:none;margin:0;padding:0;width:240px;font:12px/18px \"JetBrains Mono\",ui-monospace,monospace;color:#E0E0E0}.ds-list li{position:relative;display:flex;justify-content:space-between;height:32px;align-items:center;padding:0 16px;cursor:pointer}.ds-list li:hover{background:#1C1C1C}.ds-list li.on{background:#E0E0E0;color:#121212;font-weight:700}.ds-list li.on::before{content:\"\";position:absolute;inset:0 auto 0 0;width:4px;background:#FF3B30}"
+      "description": "Đảo nền cộng vạch accent 4 px sát mép trái (danh mục Thư viện, danh sách phong cách video, hàng lớp); số đếm căn phải; hover chỉ nền nổi ở mục chưa chọn.",
+      "html": "<ul class=\"ds-list\"><li class=\"on\" aria-selected=\"true\"><span>Tất cả</span><span>13</span></li><li><span>Kiểu nốt</span><span>5</span></li></ul>",
+      "css": ".ds-list{list-style:none;margin:0;padding:0;width:240px;color:rgb(var(--text));font:12px/18px \"JetBrains Mono\",ui-monospace,monospace}.ds-list li{position:relative;display:flex;justify-content:space-between;align-items:center;height:32px;padding:0 16px;cursor:pointer;font-variant-numeric:tabular-nums}.ds-list li:hover{background:rgb(var(--surface-raised))}.ds-list li:focus-visible{outline:2px solid rgb(var(--focus));outline-offset:-2px}.ds-list li.on,.ds-list li.on:hover{background:rgb(var(--text));color:rgb(var(--bg));font-weight:700}.ds-list li.on::before{content:\"\";position:absolute;inset:0 auto 0 0;width:4px;background:rgb(var(--accent))}"
     },
     {
-      "name": "Ô số",
-      "kind": "input",
-      "refersTo": "input-number",
-      "description": "Ô số: nền nổi nhẹ, viền điều khiển, số đều căn phải, cao 24 px.",
-      "html": "<input class=\"ds-num\" value=\"120\" />",
-      "css": ".ds-num{height:24px;width:72px;padding:0 6px;background:#1C1C1C;border:1px solid #8E8E8E;border-radius:2px;color:#E0E0E0;text-align:right;font:12px \"JetBrains Mono\",ui-monospace,monospace;font-variant-numeric:tabular-nums}.ds-num:hover{border-color:#E0E0E0}.ds-num:focus-visible{outline:2px solid #FF3B30;outline-offset:2px}"
-    },
-    {
-      "name": "Thẻ preset (Thư viện)",
-      "kind": "card",
-      "refersTo": "dialog",
-      "description": "Thẻ viền 1 px, không bo, không bóng; dấu vân tay mã vạch ở đầu, mã danh mục và giấy phép, tên, chân thẻ có nút.",
-      "html": "<div class=\"ds-card\"><div class=\"ds-fp\" aria-hidden=\"true\"></div><div class=\"ds-meta\"><span>NS-001</span><span>Apache-2.0</span></div><b>Flat</b><div class=\"ds-foot\"><span>356 B</span><button class=\"ds-b\">Áp vào dự án</button></div></div>",
-      "css": ".ds-card{width:224px;border:1px solid #505050;color:#E0E0E0;font:11px/16px \"JetBrains Mono\",ui-monospace,monospace;display:flex;flex-direction:column;gap:6px;padding:8px 12px}.ds-card:hover{background:#1C1C1C}.ds-card b{font-size:12px}.ds-fp{height:18px;background:repeating-linear-gradient(90deg,#E0E0E0 0 1px,transparent 1px 4px)}.ds-meta,.ds-foot{display:flex;justify-content:space-between;align-items:center;color:#9A9A9A}.ds-b{height:24px;padding:0 8px;border:1px solid #8E8E8E;background:transparent;color:#E0E0E0;font:inherit;border-radius:0}.ds-b:hover{border-color:#E0E0E0}"
+      "name": "Tiêu đề mục đánh số",
+      "kind": "custom",
+      "refersTo": "title",
+      "description": "Tiêu đề mục inspector (InspectorSection): số mục text-muted đứng trước, tên in hoa đậm giãn 0,08 em, kẻ dưới line 1 px; gấp được.",
+      "html": "<button class=\"ds-sec\" aria-expanded=\"true\"><span class=\"ds-n\">01</span><span>BÀI</span></button>",
+      "css": ".ds-sec{display:flex;align-items:center;gap:8px;width:240px;min-height:24px;padding:0 16px;border:0;border-bottom:1px solid rgb(var(--line));background:transparent;color:rgb(var(--text));cursor:pointer;text-align:left;font:700 12px/18px \"JetBrains Mono\",ui-monospace,monospace;letter-spacing:0.08em;text-transform:uppercase}.ds-sec .ds-n{color:rgb(var(--text-muted));font-weight:400;font-variant-numeric:tabular-nums}.ds-sec:hover{background:rgb(var(--surface-raised))}.ds-sec:focus-visible{outline:2px solid rgb(var(--focus));outline-offset:-2px}"
     },
     {
       "name": "Mã vạch nốt",
       "kind": "custom",
       "refersTo": "keyframe",
-      "description": "Nét riêng: vạch dọc 1 px mực, phần đã phát (bên trái đầu phát) màu nhấn; aria-hidden. Bản mẫu dùng CSS thay cho canvas.",
+      "description": "Trang trí duy nhất của giao diện: vạch dọc 1 px mực theo nốt thật; phần đã phát (bên trái đầu phát) màu accent; đầu phát là vạch mực 2 px; aria-hidden kèm số nốt bằng chữ. Bản mẫu dùng CSS thay cho canvas.",
       "html": "<div class=\"ds-bc\" aria-hidden=\"true\"><i></i></div>",
-      "css": ".ds-bc{position:relative;width:240px;height:40px;background:repeating-linear-gradient(90deg,#E0E0E0 0 1px,transparent 1px 3px);border:1px solid #8E8E8E}.ds-bc i{position:absolute;inset:0 auto 0 0;width:40%;background:repeating-linear-gradient(90deg,#FF3B30 0 1px,#121212 1px 3px)}.ds-bc i::after{content:\"\";position:absolute;right:-1px;top:0;bottom:0;width:2px;background:#E0E0E0}"
+      "css": ".ds-bc{position:relative;width:240px;height:40px;background:repeating-linear-gradient(90deg,rgb(var(--text)) 0 1px,transparent 1px 3px);border:1px solid rgb(var(--line-control))}.ds-bc i{position:absolute;inset:0 auto 0 0;width:40%;background:repeating-linear-gradient(90deg,rgb(var(--accent)) 0 1px,rgb(var(--bg)) 1px 3px)}.ds-bc i::after{content:\"\";position:absolute;right:-1px;top:0;bottom:0;width:2px;background:rgb(var(--text))}"
     },
     {
       "name": "Hộp thoại",
       "kind": "custom",
       "refersTo": "dialog",
-      "description": "Hộp viền line-strong 1 px, không bo, không bóng; một nút chính nền mực.",
+      "description": "Hộp viền line-strong 1 px, không bo, không bóng; tiêu đề 12 px đậm không in hoa; đúng một nút chính nền mực.",
       "html": "<div class=\"ds-dlg\" role=\"alertdialog\"><h2>Bạn muốn bắt đầu thế nào?</h2><p>Cơ bản chỉ hiện những thiết lập hay dùng.</p><div class=\"ds-act\"><button class=\"ds-x\">Tôi mới dùng</button><button class=\"ds-x ds-p\">Tôi biết phần mềm dựng video</button></div></div>",
-      "css": ".ds-dlg{width:320px;box-sizing:border-box;padding:20px;background:#121212;border:1px solid #E0E0E0;color:#E0E0E0;font:12px/18px \"JetBrains Mono\",ui-monospace,monospace}.ds-dlg h2{margin:0 0 12px;font-size:12px;font-weight:700}.ds-dlg p{margin:0 0 12px;color:#9A9A9A}.ds-act{display:flex;gap:8px;justify-content:flex-end}.ds-x{height:28px;padding:0 10px;border:1px solid #8E8E8E;background:transparent;color:#E0E0E0;font:11px \"JetBrains Mono\",ui-monospace,monospace;border-radius:0}.ds-x:hover{border-color:#E0E0E0}.ds-x:focus-visible{outline:2px solid #FF3B30;outline-offset:2px}.ds-p{background:#E0E0E0;border-color:#E0E0E0;color:#121212;font-weight:700}"
+      "css": ".ds-dlg{box-sizing:border-box;width:320px;padding:20px;background:rgb(var(--bg));border:1px solid rgb(var(--line-strong));color:rgb(var(--text));font:12px/18px \"JetBrains Mono\",ui-monospace,monospace}.ds-dlg h2{margin:0 0 12px;font-size:12px;font-weight:700}.ds-dlg p{margin:0 0 12px;color:rgb(var(--text-muted))}.ds-act{display:flex;gap:8px;justify-content:flex-end}.ds-x{height:28px;padding:0 10px;border:1px solid rgb(var(--line-control));background:transparent;color:rgb(var(--text));border-radius:0;cursor:pointer;font:11px/16px \"JetBrains Mono\",ui-monospace,monospace;letter-spacing:-0.02em}.ds-x:hover{border-color:rgb(var(--line-strong))}.ds-x:focus-visible{outline:2px solid rgb(var(--focus));outline-offset:2px}.ds-p{background:rgb(var(--text));border-color:rgb(var(--text));color:rgb(var(--bg));font-weight:700}.ds-p:hover{box-shadow:0 0 0 2px rgb(var(--bg)),0 0 0 3px rgb(var(--line-strong))}"
+    },
+    {
+      "name": "Thẻ trên thanh trên",
+      "kind": "nav",
+      "refersTo": "tab-active",
+      "description": "Thẻ cao 48 px (Dựng, Thư viện, Cài đặt); đang mở chữ đậm kèm gạch dưới 2 px accent.",
+      "html": "<nav class=\"ds-tabs\"><a class=\"on\" tabindex=\"0\">Dựng</a><a tabindex=\"0\">Thư viện</a><a tabindex=\"0\">Cài đặt</a></nav>",
+      "css": ".ds-tabs{display:flex;height:48px;border-bottom:1px solid rgb(var(--line));font:12px/18px \"JetBrains Mono\",ui-monospace,monospace}.ds-tabs a{display:flex;align-items:center;padding:0 14px;margin-bottom:-1px;color:rgb(var(--text-muted));border-bottom:2px solid transparent;cursor:pointer}.ds-tabs a:hover{color:rgb(var(--text))}.ds-tabs a:focus-visible{outline:2px solid rgb(var(--focus));outline-offset:-2px}.ds-tabs a.on{color:rgb(var(--text));font-weight:700;border-bottom-color:rgb(var(--accent))}"
     }
   ],
   "narrative": {
@@ -861,12 +876,12 @@
       },
       {
         "name": "The Stage-First Rule",
-        "body": "Khung preview là vùng lớn nhất và sáng nhất màn hình ở thẻ Xem trước; không vùng giao diện nào tranh chỗ với nó.",
+        "body": "Khung preview là vùng lớn nhất và sáng nhất màn hình ở thẻ Dựng; không vùng giao diện nào tranh chỗ với nó.",
         "section": "layout"
       },
       {
         "name": "The Stage-Keeps-Its-Floor Rule",
-        "body": "Ở Editor, panel nhường chỗ trước sân khấu: khi cửa sổ hẹp hoặc thấp, cột lớn hơn co trước (không dưới giới hạn của nó) và Timeline thấp bớt, để sân khấu luôn còn tối thiểu 360 × 180 px (`STAGE_MIN`). Riêng bề rộng của chính khung xem trước (`STAGE_MIN_WIDTH` ở `lib/useStageWidth.ts`) có sàn 200 px để khung dọc 9:16 thu nhỏ được. Cỡ người dùng đã lưu không bị ghi đè.",
+        "body": "Ở thẻ Dựng, panel nhường chỗ trước sân khấu: khi cửa sổ hẹp hoặc thấp, cột lớn hơn co trước (không dưới giới hạn của nó) và Timeline thấp bớt, để sân khấu luôn còn tối thiểu 360 × 180 px (`STAGE_MIN`). Riêng bề rộng của chính khung xem trước (`STAGE_MIN_WIDTH` ở `lib/useStageWidth.ts`) có sàn 200 px để khung dọc 9:16 thu nhỏ được. Cỡ người dùng đã lưu không bị ghi đè.",
         "section": "layout"
       },
       {
@@ -919,7 +934,7 @@
       "**Do** đặt khoá (lock) chỉ ở danh sách lớp của Editor; dòng track ở Xem trước có tay nắm kéo, ô màu, mắt, `S`, số nốt.",
       "**Do** cho panel mới của Editor đổi cỡ bằng `Splitter` và thu gọn được; dùng `lib/panelLayout.ts` cho giới hạn, không tự đặt cỡ cố định.",
       "**Do** để mục inspector mới đi qua `InspectorSection` (đánh số, gấp được); đừng tự vẽ tiêu đề mục.",
-      "**Do** vẽ lớp chỉnh sửa của Editor (khung chọn, tay nắm, đường gióng, dấu khoảng cách đều) bằng một màu `guide` trên nền trắng của tay nắm; chip số đo trên khung nền trắng, chữ `#1C1C1A`, viền `guide`. Đường gióng nét liền; khung chờ của widget là chấm mảnh nhạt. Lớp này nằm trong bàn đệm quanh khung và không bao giờ vào canvas (T-68)."
+      "**Do** vẽ lớp chỉnh sửa của Editor (tay nắm, đường gióng, dấu khoảng cách đều, khung chờ, khung kéo chọn) bằng màu `guide` trên nền trắng của tay nắm; riêng **khung chọn** của widget đang chọn và khung bao nhóm là nét đứt 4/3 màu `accent` (vai trò vạch chọn; T-160 finish review); chip số đo trên khung nền trắng, chữ `#1C1C1A`, viền `guide`. Đường gióng nét liền; khung chờ của widget là chấm mảnh nhạt. Lớp này nằm trong bàn đệm quanh khung và không bao giờ vào canvas (T-68)."
     ],
     "donts": [
       "**Don't** quay lại giao diện khung cũ: nền xanh đen với màu nhấn xanh dương điện tử, gradient, kính mờ, phát sáng, thẻ bo góc có bóng xếp lưới đều, nút viên thuốc ở mọi nơi (UI-DIRECTION mục 2). Bản 1.0 (Inter, nút chính màu nhấn) đã có ở `/app/1.0/`; không thêm công tắc giao diện cũ vào ứng dụng (D-83).",
@@ -933,7 +948,7 @@
       "**Don't** tô màu nhấn cho vạch phát (vạch phát là mực, chỉ phần đã phát bên trái nó được tô `accent`), đường cong easing hay keyframe chưa chọn; không phát sáng keyframe.",
       "**Don't** để phím Delete/Ctrl+A trong Timeline lọt ra Editor (xoá hay chọn widget).",
       "**Don't** làm nhạt nền nhấn khi hover (`accent/90`): chữ trắng trên Đồng sáng chỉ còn 4,39:1.",
-      "**Don't** thêm easing mềm hay chuyển động dài vào đổi trạng thái; đổi tức thì hoặc ≤ 90 ms (xem chỗ lệch ở phần báo cáo của lần viết lại này).",
+      "**Don't** thêm easing mềm hay chuyển động dài vào đổi trạng thái; đổi tức thì hoặc ≤ 90 ms: `transition` không ghi thời lượng là 80 ms (`transitionDuration.DEFAULT` trong `tailwind.config.js`), mũi tên gấp 75–80 ms, hàng trượt 90 ms; `lib/designRules.test.ts` kiểm bằng quét mã nguồn.",
       "**Don't** dùng tên, bài hát hay nhận diện của kênh tham chiếu trong preset \"Bản in\".",
       "**Don't** dùng ảnh thử AI trong UI-DIRECTION mục 4 hoặc ảnh phác thảo `docs/design/images/datamatics/` như ảnh chụp sản phẩm hay như bản vẽ chi tiết phải chép theo; ảnh phác thảo nền trắng còn dùng đỏ cũ `#D92B21`."
     ]

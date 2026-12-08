@@ -138,7 +138,7 @@ function EntryThumb({ entry, deps, on, ast, pkey, alt, onScene, big = false }: {
 export function TrustBadge({ entry }: { entry: Pick<LibraryEntry, 'trust'> }) {
   const { i18n } = useI18n();
   const cls = entry.trust === 'official' ? 'border-fg font-bold text-fg' : entry.trust === 'reviewed' ? 'border-line-control text-fg' : 'border-line text-muted';
-  return <span className={`inline-flex h-4 items-center border px-1 text-[10px] uppercase leading-none tracking-[0.06em] ${cls}`} title={i18n.t(`web.library.trustHint.${entry.trust}`)} data-testid={`library-trust-${entry.trust}`}>{i18n.t(`web.library.trust.${entry.trust}`)}</span>;
+  return <span className={`inline-flex h-4 items-center border px-1 text-xs uppercase leading-none tracking-[0.06em] ${cls}`} title={i18n.t(`web.library.trustHint.${entry.trust}`)} data-testid={`library-trust-${entry.trust}`}>{i18n.t(`web.library.trust.${entry.trust}`)}</span>;
 }
 
 export interface LibraryPanelProps {
