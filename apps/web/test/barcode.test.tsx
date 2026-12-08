@@ -56,8 +56,19 @@ describe('Barcode', () => {
     document.documentElement.removeAttribute('data-palette');
   });
   it('dim làm mờ, sine vẽ thêm nét', () => {
-    const { getByTestId } = render(<Barcode ast={ast} played={0.5} dim sine />);
+    const { getByTestId } = render(<Barcode ast={ast} played={0.5} dim sine envelope={[0.2, 1, 0.5]} />);
     expect(getByTestId('barcode').className).toContain('opacity-30');
     expect(log.base).toContain('stroke');
+  });
+  it('D-86: sine không có envelope (chưa có âm thanh) thì không vẽ sin, không lấy mật độ nốt thay', () => {
+    const { getByTestId } = render(<Barcode ast={ast} played={0.5} sine />);
+    expect(getByTestId('barcode')).toHaveAttribute('data-sine', 'off');
+    expect(log.base).not.toContain('stroke');
+    render(<Barcode ast={ast} sine envelope={[]} />);
+    expect(log.base).not.toContain('stroke');
+  });
+  it('D-86: có envelope và sine thì bật', () => {
+    const { getByTestId } = render(<Barcode ast={ast} sine envelope={[0.5, 0.8]} />);
+    expect(getByTestId('barcode')).toHaveAttribute('data-sine', 'on');
   });
 });

@@ -1,6 +1,6 @@
 # Chỉ mục UI-DIRECTION.md — Định hướng hình ảnh: khung preview và giao diện web
 
-nguồn: `UI-DIRECTION.md` (sha1 a3bb46b996)
+nguồn: `UI-DIRECTION.md` (sha1 9d22b0ca0e)
 
 | # | Mục | File | Ký tự | ID |
 |---|---|---|---|---|
@@ -28,5 +28,5 @@ nguồn: `UI-DIRECTION.md` (sha1 a3bb46b996)
 | 21 | 8. Thiết kế lại cho 1.1 (D-82) > 8.4 Prompt sinh ảnh thử | [8-4-prompt-sinh-anh-thu.md](8-4-prompt-sinh-anh-thu.md) | 605 |  |
 | 22 | 8. Thiết kế lại cho 1.1 (D-82) > 8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01) | [8-5-huong-da-chon-datamatics-chot-2026-12-01.md](8-5-huong-da-chon-datamatics-chot-2026-12-01.md) | 3592 | D-51, D-52 |
 | 23 | 8. Thiết kế lại cho 1.1 (D-82) > 8.6 Giao diện 1.0 (D-83) | [8-6-giao-dien-1-0-d-83.md](8-6-giao-dien-1-0-d-83.md) | 469 | D-52, D-83 |
-| 24 | 8. Thiết kế lại cho 1.1 (D-82) > 8.7 Bốn việc còn mở: kết quả đo và quyết định (2026-12-01) | [8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md](8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md) | 4219 | D-84 |
+| 24 | 8. Thiết kế lại cho 1.1 (D-82) > 8.7 Bốn việc còn mở: kết quả đo và quyết định (2026-12-01) | [8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md](8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md) | 4343 | D-84, D-86 |
 | 25 | 8. Thiết kế lại cho 1.1 (D-82) > 8.8 Màn khởi đầu (chưa có dự án) | [8-8-man-khoi-dau-chua-co-du-an.md](8-8-man-khoi-dau-chua-co-du-an.md) | 621 |  |
