@@ -11,14 +11,14 @@
 // thanh), Delete xoá, Ctrl+C/V sao chép/dán tại vạch phát, Alt+←/→ dời; nhấp đúp mở tầng 2 của lớp đó. Phép thuần ở lib/layerKeys.ts.
 import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { PlayingBarcode } from './Barcode.tsx';
-import { MAX_PHASES, MAX_PHASE_NAME, compOf, isKeyAnim, type Animation, type ChordSeg, type NoteStyle, type Phase, type ProjectTrack, type SceneDocument, type TempoPoint, type TrackIndex, type TrackRange, type WidgetSpec } from '@dawviz/render-core';
+import { buildBarGrid, MAX_PHASES, MAX_PHASE_NAME, compOf, isKeyAnim, type Animation, type ChordSeg, type NoteStyle, type Phase, type ProjectTrack, type SceneDocument, type TempoPoint, type TrackIndex, type TrackRange, type WidgetSpec } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { Playback } from '../lib/playback.ts';
 import type { Gesture } from '../lib/storeReact.ts';
 import { isTextEntry } from '../lib/a11y.ts';
 import { clickIsKeyboard } from '../lib/paintDrag.ts';
 import { formatClock } from '../lib/timeFormat.ts';
-import { DRAG_SLOP, ROW_H, RULER_H, beatTimes, clampPps, fitPps, rulerLabel, rulerStep, rulerTicks, snapTime, xToTime, zoomAround } from '../lib/timeline.ts';
+import { DRAG_SLOP, ROW_H, barTicks, beatTimes, clampPps, fitPps, rulerLabel, rulerStep, rulerTicks, snapTime, xToTime, zoomAround } from '../lib/timeline.ts';
 import { dragTrackRangeEdge } from '../lib/trackRanges.ts';
 import { clipEdges, clipsOf, lengthTargets, markersToPhases, moveLayers, setFade, trimLayer, trimMany, type Clip } from '../lib/layerTimeline.ts';
 import type { AnimEdit, LayerEdit } from '../lib/commands.ts';
@@ -44,6 +44,8 @@ const LAYER_MIME = 'text/x-dawviz-layer';
 const TRACK_MIME = 'text/x-dawviz-track';
 /** Độ cao một làn tham chiếu nhạc (px). */
 const MUSIC_H = 20;
+/** Thước hai dòng (D-86): vị trí nhạc (ô nhịp) ở trên, thời gian ở dưới. */
+const RULER_H = 36;
 /** Độ cao một dòng thuộc tính đang animate dưới hàng lớp (px, như hàng của tầng keyframe). */
 const SUB_H = ROW_H;
 
@@ -217,7 +219,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
     const left = Math.floor(Math.max(0, view.left - PAD) / q) * q;
     return { from: Math.min(duration, left / pps), to: Math.min(duration, (left + vis + q) / pps) };
   }, [view.left, view.w, tree, pps, duration]);
-  const live = useRef({ pps, fit, tree, rowH, head, topOf, keySel, keyLines }); live.current = { pps, fit, tree, rowH, head, topOf, keySel, keyLines };
+  const live = useRef({ pps, fit, tree, rowH, head, topOf, keySel, keyLines, laneW }); live.current = { pps, fit, tree, rowH, head, topOf, keySel, keyLines, laneW };
   // Phần đang thấy để chỉ vẽ dòng và hình thoi trong đó (bài dài, nhiều lớp). Chưa đo được (0) thì vẽ hết.
   const keyWin = view.w > 0 ? { from: musicView.from - 16 / pps, to: musicView.to + 16 / pps } : { from: -Infinity, to: Infinity };
   const vWin = view.h > 0 ? { from: view.top - RULER_H - 4 * SUB_H, to: view.top - RULER_H + view.h + 4 * SUB_H } : { from: -Infinity, to: Infinity };
@@ -228,6 +230,24 @@ export function LayerTimeline(props: LayerTimelineProps) {
     setZoom(z.pps <= L.fit * 1.0001 ? null : z.pps);
     requestAnimationFrame(() => { el.scrollLeft = z.scrollLeft; });
   };
+  // Vào precomp (D-86): thu phóng để khoảng [min từ, max tới] của lớp COMP (cộng 20 % mỗi bên) vừa làn; thoát thì trả lại mức thu phóng và vị trí cuộn cũ của tầng đó.
+  const boundsKey = props.bounds?.length ? `${Math.min(...props.bounds.map((b) => b.from))}|${Math.max(...props.bounds.map((b) => b.to))}` : '';
+  const zoomStack = useRef<{ key: string; zoom: number | null; left: number }[]>([]);
+  const zoomNow = useRef<number | null>(null); zoomNow.current = zoom;
+  useEffect(() => {
+    const el = scroller.current; if (!el) return;
+    const st = zoomStack.current, L = live.current;
+    const smooth = typeof matchMedia === 'function' && !matchMedia('(prefers-reduced-motion: reduce)').matches ? 'smooth' : 'auto';
+    const go = (z: number | null, left: number) => { setZoom(z); requestAnimationFrame(() => { if (typeof el.scrollTo === 'function') el.scrollTo({ left, behavior: smooth }); else el.scrollLeft = left; }); };
+    if (!boundsKey) { const first = st[0]; st.length = 0; if (first) go(first.zoom, first.left); return; }
+    const back = st.findIndex((e) => e.key === boundsKey);
+    if (back >= 0) { const e = st[back + 1]; st.length = back + 1; if (e) go(e.zoom, e.left); return; }
+    const [a, b] = boundsKey.split('|').map(Number), pad = (b - a) * 0.2, span = b - a + 2 * pad;
+    if (!(span > 0)) return;
+    st.push({ key: boundsKey, zoom: zoomNow.current, left: el.scrollLeft });
+    const target = clampPps((L.laneW - PAD) / span, L.fit);
+    go(target <= L.fit * 1.0001 ? null : target, Math.max(0, (a - pad) * target));
+  }, [boundsKey]);
   const rows = (d: number) => setRowH((h) => Math.min(ROW_MAX, Math.max(ROW_MIN, h + d * ROW_STEP)));
   // Cuộn thường trên làn: sang trái/phải khi đã phóng to (Shift: lên/xuống); thanh cuộn ngang bắt đầu ở vạch cột tên.
   useLaneWheel(scroller, () => live.current.tree);
@@ -647,6 +667,8 @@ export function LayerTimeline(props: LayerTimelineProps) {
   const step = rulerStep(pps), from = view.left / pps - step, to = (view.left + laneW + tree) / pps + step;
   const ticks = rulerTicks(Math.max(0, from), Math.min(duration, to), step);
   const minor = pps * step / 4 >= 10 ? rulerTicks(Math.max(0, from), Math.min(duration, to), step / 4).filter((t) => !ticks.includes(t)) : [];
+  const grid = useMemo(() => buildBarGrid(tempoMap as TempoPoint[]), [tempoMap]);
+  const bars = barTicks(grid, Math.max(0, from), Math.min(duration, to), pps);
   const height = RULER_H + head + bodyH;
   const hiddenN = layers.filter((w) => !w.visible).length, lockedN = layers.filter((w) => locked.has(w.id)).length;
   const allLocked = lockedN === layers.length && layers.length > 0;
@@ -675,8 +697,14 @@ export function LayerTimeline(props: LayerTimelineProps) {
               {minor.map((t) => <span key={`m${t}`} className="absolute bottom-0 h-1.5 w-px bg-line" style={{ left: PAD + t * pps }} />)}
               {ticks.map((t) => (
                 <span key={t} className="absolute bottom-0 flex h-full items-end" style={{ left: PAD + t * pps }}>
-                  <span className="h-2.5 w-px bg-control" />
-                  <span className="absolute bottom-2.5 left-1 whitespace-nowrap text-[11px] tabular-nums text-muted">{rulerLabel(t, step)}</span>
+                  <span className="h-1.5 w-px bg-control" />
+                  <span className="absolute bottom-1 left-1 whitespace-nowrap text-[11px] tabular-nums text-muted" data-testid="ruler-time">{rulerLabel(t, step)}</span>
+                </span>
+              ))}
+              {bars.map((b) => (
+                <span key={`b${b.t}`} className="absolute top-0 flex h-[18px] items-start" style={{ left: PAD + b.t * pps }}>
+                  <span className={`w-px bg-control ${b.beat === 1 ? 'h-full' : 'h-2'}`} />
+                  <span className={`absolute left-1 top-0.5 whitespace-nowrap text-[11px] leading-[14px] tabular-nums ${b.beat === 1 ? 'font-bold text-fg' : 'text-muted'}`} data-testid="ruler-bar">{b.label}</span>
                 </span>
               ))}
               <PlayheadHead playback={playback} pps={pps} />
@@ -690,7 +718,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
           <div className="relative flex flex-1">
             {/* Cột lớp: dính trái. Hàng đầu là làn Phase. */}
             <div className="sticky left-0 z-20 shrink-0 bg-surface after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-line" style={{ width: tree }} onPointerDown={props.onPaint}>
-              <div className="flex items-center gap-1 border-b border-r border-line bg-page/40 pl-2 pr-1" style={{ height: ROW_H }} data-testid="phase-head">
+              <div className="sticky z-10 flex items-center gap-1 border-b border-r border-line bg-surface pl-2 pr-1" style={{ height: ROW_H, top: RULER_H }} data-testid="phase-head">
                 <Flag className="h-3.5 w-3.5 shrink-0 text-faint" />
                 <span className="min-w-0 flex-1 truncate text-xs font-semibold text-fg">{i18n.t('web.phase.title')}</span>
                 {phases.length > 0 && <span className="text-[11px] tabular-nums text-muted">{i18n.number(phases.length)}</span>}
@@ -702,7 +730,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
               </div>
               {music && (
                 <>
-                  <div className="flex items-center border-b border-r border-line bg-page/40" style={{ height: ROW_H }}>
+                  <div className="sticky z-10 flex items-center border-b border-r border-line bg-surface" style={{ height: ROW_H, top: RULER_H + ROW_H }} data-testid="music-head">
                     <button type="button" aria-expanded={musicOpen} className="flex h-full min-w-0 flex-1 items-center gap-1.5 px-2 text-left text-xs font-semibold text-fg hover:bg-raised" onClick={() => setMusicOpen((o) => !o)} data-testid="music-toggle"
                       title={i18n.t('web.layers.musicHint')}>
                       <ChevronRight className={`h-3 w-3 shrink-0 text-faint transition-transform duration-75 ${musicOpen ? 'rotate-90' : ''}`} />
@@ -860,7 +888,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
             {/* Làn: phase rồi một làn mỗi lớp. Nhấp chỗ trống bỏ chọn; nhấp đúp làn phase thêm phase. */}
             <div ref={lanesRef} className="relative shrink-0 touch-none" style={{ width: contentW, height: head + bodyH, ['--tl-tree' as string]: `${tree}px` }} data-testid="layer-lanes"
               onPointerDown={startLanes}>
-              <div className="absolute inset-x-0 top-0 border-b border-line bg-page/40" style={{ height: ROW_H }} data-testid="phase-lane"
+              <div className="sticky z-[15] w-full border-b border-line bg-surface" style={{ height: ROW_H, top: RULER_H }} data-testid="phase-lane"
                 onDoubleClick={(e) => { if (e.target !== e.currentTarget) return; const r = e.currentTarget.getBoundingClientRect(); addPhase(xToTime(e.clientX - r.left - PAD, pps, duration)); }}>
                 {phases.map((p, k) => {
                   const end = phases[k + 1]?.start ?? duration, x = PAD + p.start * pps;
@@ -882,7 +910,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
                 })}
               </div>
               {music && (
-                <div aria-hidden className="absolute inset-x-0 border-b border-line bg-page/40" style={{ top: ROW_H, height: ROW_H }}>
+                <div aria-hidden className="sticky z-[15] w-full border-b border-line bg-surface" style={{ top: RULER_H + ROW_H, height: ROW_H }} data-testid="music-lane">
                   {/* Mã vạch nốt của cả bài trong làn Nhạc (Datamatics, UI-DIRECTION 8.5): chỉ track đang hiện. */}
                   {/* Chỉ vẽ đoạn đang thấy: canvas cả bài × mức phóng vượt giới hạn trình duyệt và làm trắng cả trang khi phóng to Timeline. */}
                   {musicView.to > musicView.from && (
@@ -950,13 +978,15 @@ const Bars = memo(function Bars({ w, name, pps, duration, tempoMap, on, locked, 
   return (
     <>
       {clips.map((c, k) => {
+        const clipW = Math.max(4, (c.to - c.from) * pps), openLabel = i18n.t('web.layers.openComp', { name });
         const label = i18n.t('web.layers.clip', { name, from: formatClock(c.from), to: c.open ? i18n.t('web.layers.toEnd') : formatClock(c.to) });
         return (
-          <button key={c.i} type="button" data-clip-of={w.id} data-clip={c.i} tabIndex={k === 0 ? 0 : -1} aria-pressed={on} aria-label={label}
+          <Fragment key={c.i}>
+          <button type="button" data-clip-of={w.id} data-clip={c.i} tabIndex={k === 0 ? 0 : -1} aria-pressed={on} aria-label={label}
             title={`${label}${locked ? '' : ` — ${i18n.t(comp ? 'web.layers.clipHintComp' : 'web.layers.clipHint')}`}`}
             onPointerDown={(e) => onDown(e, c)} onDoubleClick={(e) => { e.stopPropagation(); onOpen(); }}
             className={`group absolute top-1 flex items-center overflow-clip rounded-sm border text-left text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-focus ${w.visible ? '' : 'opacity-50'} ${on ? 'border-line-strong bg-raised font-bold text-fg ring-1 ring-line-strong' : 'border-control bg-raised text-muted hover:border-line-strong'} ${locked ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'}`}
-            style={{ left: PAD + c.from * pps, width: Math.max(4, (c.to - c.from) * pps), bottom: ranges ? RANGE_H + 4 : 4 }}>
+            style={{ left: PAD + c.from * pps, width: clipW, bottom: ranges ? RANGE_H + 4 : 4 }}>
             {!locked && <span aria-hidden className="absolute inset-y-0 left-0 w-1.5 cursor-ew-resize group-hover:bg-control/60" />}
             {!locked && <span aria-hidden className="absolute inset-y-0 right-0 w-1.5 cursor-ew-resize group-hover:bg-control/60" />}
             {/* Hiện dần / ẩn dần (như Premiere): dốc mờ ở hai đầu thanh, tay nắm vuông nhỏ ở góc trên kéo để đổi. */}
@@ -978,6 +1008,15 @@ const Bars = memo(function Bars({ w, name, pps, duration, tempoMap, on, locked, 
               <span key={t} aria-hidden className="pointer-events-none absolute bottom-0.5 h-1.5 w-1.5 -translate-x-1/2 rotate-45 bg-muted" style={{ left: (t - c.from) * pps }} />
             ))}
           </button>
+          {comp && clipW >= 44 && (
+            <button type="button" tabIndex={-1} aria-label={openLabel} title={openLabel} data-testid={`bar-open-${w.id}`}
+              className={`absolute top-1 z-[1] grid w-5 place-items-center border-l border-control text-fg outline-none hover:bg-fg hover:text-page focus-visible:ring-2 focus-visible:ring-focus ${w.visible ? '' : 'opacity-50'}`}
+              style={{ left: PAD + c.from * pps + clipW - 20, bottom: ranges ? RANGE_H + 4 : 4 }}
+              onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onOpen(); }}>
+              <ChevronRight className="h-3 w-3" />
+            </button>
+          )}
+          </Fragment>
         );
       })}
     </>

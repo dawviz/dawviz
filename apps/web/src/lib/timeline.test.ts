@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { buildBarGrid } from '@dawviz/render-core';
 import type { KeyAnimation, TempoPoint } from '@dawviz/render-core';
 import {
   MAX_PPS, beatTimes, clampPps, clampShift, fitPps, groupRefs, keyAt, keyRef, keySecs, keysInBox, moveKeys, nextKey, parseKeyRef, prevKey,
-  laneWheel, removeKeys, rulerLabel, rulerStep, rulerTicks, snapTime, timeToX, valueAt, xToTime, zoomAround,
+  barTicks, laneWheel, removeKeys, rulerLabel, rulerStep, rulerTicks, snapTime, timeToX, valueAt, xToTime, zoomAround,
 } from './timeline.ts';
 
 const TEMPO: TempoPoint[] = [{ tick: 0, timeSeconds: 0, bpm: 120, timeSigNumerator: 4, timeSigDenominator: 4 }]; // 1 phách = 0,5 s
@@ -176,4 +177,18 @@ test('dán keyframe giữ loại mốc: beat/tick/ô nhịp.phách vẫn là m�
   const r3 = pasteKeys({ a: { keys: [{ at: { sec: 7 }, value: 0 }] } }, { kind: {}, keys: [{ path: 'a', dt: 0, key: { at: { beat: 0 }, value: 1 } }] } as never, 6, 20, () => true, 256, { tempoMap: TM });
   assert.deepEqual(r3.changes.a.keys.map((k) => k.value), [1, 0]);
   assert.deepEqual(r3.refs, ['a#0']);
+});
+
+test('barTicks: thu nhỏ → bước ô nhịp không chồng; phóng to → bar.beat; theo tempo', () => {
+  const g = buildBarGrid(TEMPO); // 120 bpm 4/4: 1 ô = 2 s
+  const far = barTicks(g, 0, 100, 5); // 10 px/ô → bước 8 ô (80 px)
+  assert.deepEqual(far.slice(0, 3).map((x) => x.label), ['1', '9', '17']);
+  assert.ok(far.every((x, i) => i === 0 || (x.t - far[i - 1].t) * 5 >= 56));
+  const near = barTicks(g, 0, 4, 100); // phách 0,5 s = 50 px
+  assert.deepEqual(near.slice(0, 5).map((x) => x.label), ['1', '1.2', '1.3', '1.4', '2']);
+  assert.equal(near[4].t, 2);
+  const fast: TempoPoint[] = [{ ...TEMPO[0] }, { tick: 3840, timeSeconds: 2, bpm: 240, timeSigNumerator: 4, timeSigDenominator: 4 }]; // ô 2 dài 1 s
+  const gf = buildBarGrid(fast);
+  assert.deepEqual(barTicks(gf, 0, 3, 100).filter((x) => x.beat === 1).map((x) => [x.label, x.t]), [['1', 0], ['2', 2], ['3', 3]]);
+  assert.deepEqual(barTicks(g, 5, 1, 10), []);
 });

@@ -232,6 +232,11 @@ The **Timeline & keyframes** panel under the frame has two levels. Its title bar
 
 The layer column is on the left, the time ruler and the bars on the right. Each bar is a stretch of time when that layer is in the video. A layer shown for the whole song has one bar from start to end.
 
+- **Two-line ruler:** the top line is the musical position (bar number; zoomed in it also shows the beat, like `12.3`, following the song's tempo), the bottom line is time.
+- **Phase and Music stay on top:** the Phase row and the Music (barcode) row stick under the ruler while you scroll the layer list. With Music expanded only its summary row sticks; the track rows scroll with the layers.
+- **Entering a precomp zooms to it:** when you open a precomp, the Timeline zooms and scrolls to where the COMP layer shows, with some margin on both sides. Leaving (Esc or the breadcrumb) restores your previous zoom and scroll.
+- **› on the bar:** a COMP layer's bar has a › button at its right end that opens the precomp (like double-clicking the bar or the › in the layer column).
+
 - **Move a bar:** drag the middle of it. Every selected layer moves together. The layer's keyframes move with the bar, so its animation still starts when the layer appears.
 - **Trim:** drag the start or end edge of a bar. Keyframes stay where they are. Drag the end to the end of the song to show the layer until the end. With several layers selected, the same edge of every selected layer moves by the same amount.
 - **Fade in / fade out:** drag the small squares at the top corners of a bar (they show on hover or when the layer is selected).
