@@ -5,7 +5,7 @@ section: "8.1 Quyết định và phạm vi"
 path: "8. Thiết kế lại cho 1.1 (D-82) > 8.1 Quyết định và phạm vi"
 chunk: 8-1-quyet-dinh-va-pham-vi.md
 source_lines: 442-451
-source_sha1: 46b1c2955e
+source_sha1: b8a1ebdf6e
 ids: [D-48, D-49, D-51, D-52, D-53, D-54, D-57, D-59, D-82]
 ---
 ### 8.1 Quyết định và phạm vi

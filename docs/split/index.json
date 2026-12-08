@@ -5003,7 +5003,7 @@
   },
   "UI-DIRECTION.md": {
    "title": "Định hướng hình ảnh: khung preview và giao diện web",
-   "sha1": "46b1c2955e",
+   "sha1": "b8a1ebdf6e",
    "chunks": [
     {
      "n": 0,
@@ -5483,7 +5483,7 @@
       "8. Thiết kế lại cho 1.1 (D-82)",
       "8.9 Không gian Dựng và timeline lồng cấp (D-86, 2026-12-08)"
      ],
-     "chars": 2288,
+     "chars": 2368,
      "lines": [
       557,
       568

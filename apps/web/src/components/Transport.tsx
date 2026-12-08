@@ -64,7 +64,7 @@ export function Transport({ playback, duration, wave, offsetMs = 0, ast, compact
         <span aria-hidden data-testid="loop-region" className="pointer-events-none absolute inset-y-0 bg-accent/10"
           style={{ left: `${(loop.start / duration) * 100}%`, width: `${((loop.end - loop.start) / duration) * 100}%` }} />
       )}
-      {/* Mã vạch nốt của cả bài (+ sin ở thanh lớn); rộng theo độ dài dự án trong độ dài phát (âm thanh có thể dài hơn). */}
+      {/* Mã vạch nốt của cả bài (+ sin khi đã nạp âm thanh); rộng theo độ dài dự án trong độ dài phát (âm thanh có thể dài hơn). */}
       {ast && duration > 0 && (
         <div className="pointer-events-none absolute inset-y-0 left-0 py-0.5" style={{ width: `${Math.min(100, (ast.meta.totalDurationSeconds / duration) * 100)}%` }}>
           <Barcode ast={ast} played={ast.meta.totalDurationSeconds > 0 ? Math.min(1, t / ast.meta.totalDurationSeconds) : 0} height={barcodeH} pitch={pitch} sine={sine} envelope={envelope} />
@@ -93,9 +93,9 @@ export function Transport({ playback, duration, wave, offsetMs = 0, ast, compact
         <button type="button" onClick={() => playback.toggle()} aria-label={label} aria-keyshortcuts="Space" title={hint(label, 'web.key.space')}
           className="grid h-7 w-8 shrink-0 place-items-center border border-fg bg-fg text-page" data-testid="play">{playing ? <Pause /> : <Play />}</button>
         <button type="button" className={ib} onClick={() => stepBar(1)} aria-label={fwdLabel} title={fwdLabel}><Forward /></button>
-        {posField('py-0.5 text-sm font-bold text-fg')}
+        {posField('py-0.5 text-base font-bold leading-none text-fg')}
         {clock}
-        <div className="tpc-scrub min-w-[4rem] flex-1">{scrub('h-6', 20, 2, false)}</div>
+        <div className="tpc-scrub min-w-[4rem] flex-1">{scrub('h-6', 20, 2, true)}</div>
         <span className="shrink-0 whitespace-nowrap text-sm tabular-nums text-muted" data-testid="transport-duration">{formatClock(duration)}</span>
         <button type="button" className={`${ib} tp-loop relative`} aria-pressed={looping} aria-label={i18n.t('web.loop')} title={loopLabel}
           onClick={() => playback.setLoop(looping ? null : 'all')} data-testid="loop"><Repeat /></button>

@@ -28,7 +28,7 @@ You can type into the musical position too: `12` is the start of bar 12, `12.3` 
 
 If you click either box while the song plays, the number keeps running until you press a key. Clicking away without typing leaves playback where it is; nothing jumps back. Once you have typed, press Enter or click away to jump.
 
-The seek bar draws the notes of the whole song as thin bars: where the bars are dense, many notes play. The played part turns the accent colour. If the project has markers (song sections), their names show under the seek bar. When the frame is narrow (for example the vertical 9:16 frame), the current time and song length move under the buttons. With the Timeline open the transport is a single compact row across the whole stage area (the same buttons, a small musical position and the seek bar, without section names) to leave more room for the frame and the Timeline.
+The seek bar draws the notes of the whole song as thin bars: where the bars are dense, many notes play. The played part turns the accent colour. If the project has markers (song sections), their names show under the seek bar. When the frame is narrow (for example the vertical 9:16 frame), the current time and song length move under the buttons. With the Timeline open the transport is a single compact row across the whole stage area (the same buttons, the musical position in larger type than the time, and the seek bar with its thin wave line when audio is loaded, without section names) to leave more room for the frame and the Timeline.
 
 ## Video styles
 
