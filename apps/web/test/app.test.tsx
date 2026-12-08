@@ -836,6 +836,21 @@ describe('thẻ Editor (T-68)', () => {
     expect(JSON.parse(localStorage.getItem('dawviz.prefs.v1.buildPanelsAdvanced')!).collapsed.timeline).toBe(true);
     expect(JSON.parse(localStorage.getItem('dawviz.prefs.v1.buildPanelsBasic')!).collapsed.timeline).toBe(true);
   });
+  it('thẻ Dựng chưa có dự án (UI-DIRECTION 8.8): chỉ màn trống ở giữa, không vẽ cột Phong cách, Thuộc tính, Timeline; có dự án thì hiện đủ', async () => {
+    render(<I18nProvider><App /></I18nProvider>);
+    expect(screen.getByTestId('file-drop')).toBeInTheDocument();
+    for (const id of ['editor-props', 'timeline-panel', 'video-styles', 'rail-styles', 'rail-props']) expect(screen.queryByTestId(id)).toBeNull();
+    expect(localStorage.getItem('dawviz.prefs.v1.buildPanelsBasic')).not.toContain('"props":true');
+    await pick('song.rpp');
+    expect(screen.getByTestId('editor-props')).toBeInTheDocument();
+    expect(screen.getByTestId('timeline-panel')).toBeInTheDocument();
+  });
+  it('sân khấu sạch (D-57): Cơ bản không vẽ khung chờ của widget chưa chọn, Nâng cao có', async () => {
+    await openProject();
+    expect(document.querySelectorAll('[data-testid="idle-outline"]').length).toBe(0);
+    fireEvent.click(screen.getByRole('radio', { name: /Advanced|Nâng cao/ }));
+    await waitFor(() => expect(document.querySelectorAll('[data-testid="idle-outline"]').length).toBeGreaterThan(0));
+  });
   it('Panel Timeline (D-69): mở sẵn và chứa cột lớp; Ctrl+J đóng/mở; Ctrl+Alt+B thu gọn Thuộc tính; không còn cột Lớp riêng', async () => {
     await openProject();
     fireEvent.click(screen.getByRole('tab', { name: /Studio|Dựng/ }));
