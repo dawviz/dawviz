@@ -29,6 +29,7 @@ import { rowLabel, type VKey } from '../lib/timelineRows.ts';
 import { QuickMusicButton } from './QuickMusic.tsx';
 import { PANEL_LIMITS } from '../lib/panelLayout.ts';
 import { useFlip } from '../lib/useFlip.ts';
+import { PRESET_MIME, carriesPreset } from '../lib/presetDrag.ts';
 import { useMenuPlacement } from '../lib/useMenuPlacement.ts';
 import { ColorField } from './ColorField.tsx';
 import { isShown, type TrackView } from './TrackPanel.tsx';
@@ -82,6 +83,10 @@ export interface LayerTimelineProps {
   onAnimEdit?(edits: Record<string, AnimEdit>, key?: string): void;
   onOpenComp(id: string): void;
   onSplit(): void;
+  /** Cắt các lớp `ids` tại các mốc `times` (Cắt mỗi…, Cảnh từ phase) kèm chép `layoutRef`/`propsRef` như Ctrl+K; một bước hoàn tác. Vắng: tự thay widget qua `onLayers`. */
+  onSplitAt?(ids: string[], times: number[]): void;
+  /** Thả một ô phong cách (`PRESET_MIME`, giá trị `style:<id>` / `user:<id>`) lên thanh của lớp precomp `layerId`. Vắng: thanh không nhận thả. */
+  onDropPreset?(layerId: string, payload: string): void;
   onPrecompose(): void;
   /** Đang ở trong precomp: các khoảng (thời gian toàn bài) mà lớp precomp đang hiện; ngoài đó làm mờ. */
   bounds: { from: number; to: number }[] | null;
@@ -189,6 +194,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
   const rowsLayout: { w: WidgetSpec; lines: AnimLine[]; top: number }[] = [];
   let bodyH = 0;
   // Hàng Cảnh (D-86 mục 3): các precomp không chồng nhau dùng chung MỘT hàng ở đầu danh sách lớp; mỗi thành viên có `top` của hàng đó và không có dòng animate.
+  const [dropOver, setDropOver] = useState<string | null>(null); // thanh precomp đang có ô phong cách kéo qua (viền nét đứt)
   const [apart, setApart] = useState(false); // "Tách hàng": mỗi cảnh một hàng như thường (giữ trong phiên làm việc của Timeline)
   const sceneIds = sceneGroup(layers, duration);
   const sceneSet: ReadonlySet<string> | null = sceneIds.length && !apart ? new Set(sceneIds) : null;
@@ -432,13 +438,17 @@ export function LayerTimeline(props: LayerTimelineProps) {
   // Cắt mỗi… (D-86 mục 6): các lớp đang chọn bị cắt tại mọi mốc lưới nhạc nằm trong thanh; MỘT bước hoàn tác.
   const splitEvery = (step: GridStep) => {
     if (!movable.length) return;
-    const r = splitAtTimes(scene, movable, gridTimes(tempoMap, duration, step), duration);
+    const times = gridTimes(tempoMap, duration, step);
+    if (props.onSplitAt) { props.onSplitAt(movable, times); return; }
+    const r = splitAtTimes(scene, movable, times, duration);
     if (r.copies.length) onLayers('splitLayer', { widgets: r.widgets });
   };
   // Cảnh từ phase: mọi lớp precomp chưa khoá bị cắt tại mỗi mốc phase nằm trong chúng, để mỗi phase bắt đầu một cảnh.
   const compIds = layers.filter((w) => compOf(w) && !locked.has(w.id)).map((w) => w.id);
   const scenesFromPhases = () => {
-    const r = splitAtTimes(scene, compIds, phases.map((p) => p.start), duration);
+    const times = phases.map((p) => p.start);
+    if (props.onSplitAt) { props.onSplitAt(compIds, times); return; }
+    const r = splitAtTimes(scene, compIds, times, duration);
     if (r.copies.length) onLayers('splitLayer', { widgets: r.widgets });
   };
   const nudge = (dt: number) => { if (movable.length) onLayers('moveClips', { widgets: moveLayers(scene.widgets, movable, dt, tempoMap).widgets }); };
@@ -969,14 +979,14 @@ export function LayerTimeline(props: LayerTimelineProps) {
                 <div className="absolute inset-x-0 border-b border-line/70" style={{ top: sceneTop, height: rowH }} data-lane="scene" data-testid="scene-row-lane">
                   {rowsLayout.filter(({ w }) => sceneSet.has(w.id)).map(({ w }) => (
                     <Bars key={w.id} w={w} name={name(w.id)} pps={pps} duration={duration} tempoMap={tempoMap} on={sel.has(w.id)} locked={locked.has(w.id)} rowH={rowH} ranges={false}
-                      onDown={(e, c) => startClip(e, w, c)} onOpen={() => open(w.id)} />
+                      onDown={(e, c) => startClip(e, w, c)} onOpen={() => open(w.id)} dropOn={dropOver === w.id} onPresetOver={(on) => setDropOver((cur) => (on ? w.id : cur === w.id ? null : cur))} onPreset={props.onDropPreset ? (pl) => { setDropOver(null); props.onDropPreset!(w.id, pl); } : undefined} />
                   ))}
                 </div>
               )}
               {rowsLayout.map(({ w, top }) => (sceneSet?.has(w.id) ? null : (
                 <div key={w.id} className={`absolute inset-x-0 border-b border-line/70 ${sel.has(w.id) ? 'bg-raised/60' : ''}`} style={{ top, height: rowH }} data-lane={w.id}>
                   <Bars w={w} name={name(w.id)} pps={pps} duration={duration} tempoMap={tempoMap} on={sel.has(w.id)} locked={locked.has(w.id)} rowH={rowH} ranges={!props.bounds && !!w.trackRanges?.length}
-                    onDown={(e, c) => startClip(e, w, c)} onOpen={() => open(w.id)} />
+                    onDown={(e, c) => startClip(e, w, c)} onOpen={() => open(w.id)} dropOn={dropOver === w.id} onPresetOver={(on) => setDropOver((cur) => (on ? w.id : cur === w.id ? null : cur))} onPreset={props.onDropPreset ? (pl) => { setDropOver(null); props.onDropPreset!(w.id, pl); } : undefined} />
                   {!props.bounds && !!w.trackRanges?.length && <RangeStrip w={w} pps={pps} duration={duration} on={sel.has(w.id)} locked={locked.has(w.id)} editable={!!props.onTrackRanges} onDown={(e, i, edge) => startRange(e, w, i, edge)} onKey={(e, i, edge) => nudgeRange(e, w, i, edge)} />}
                 </div>
               )))}
@@ -1052,9 +1062,11 @@ function SplitEveryMenu({ disabled, onPick }: { disabled: boolean; onPick(step: 
 }
 
 /** Các thanh của một lớp + vạch keyframe trên thanh. Mép thanh (EDGE px) là chỗ nắm để cắt. */
-const Bars = memo(function Bars({ w, name, pps, duration, tempoMap, on, locked, rowH, ranges, onDown, onOpen }: {
+const Bars = memo(function Bars({ w, name, pps, duration, tempoMap, on, locked, rowH, ranges, onDown, onOpen, dropOn, onPresetOver, onPreset }: {
   w: WidgetSpec; name: string; pps: number; duration: number; tempoMap: readonly TempoPoint[]; on: boolean; locked: boolean; rowH: number; ranges: boolean;
   onDown(e: RPointerEvent<HTMLElement>, c: Clip): void; onOpen(): void;
+  /** Thả ô phong cách lên thanh precomp (T-168): `dropOn` = đang kéo qua (viền nét đứt màu `text`, không dùng màu nhấn). */
+  dropOn: boolean; onPresetOver(on: boolean): void; onPreset?(payload: string): void;
 }) {
   const { i18n } = useI18n();
   const clips = clipsOf(w, duration), comp = compOf(w), fadeIn = w.visibility?.fadeIn ?? 0, fadeOut = w.visibility?.fadeOut ?? 0;
@@ -1070,8 +1082,15 @@ const Bars = memo(function Bars({ w, name, pps, duration, tempoMap, on, locked, 
           <button type="button" data-clip-of={w.id} data-clip={c.i} tabIndex={k === 0 ? 0 : -1} aria-pressed={on} aria-label={label}
             title={`${label}${locked ? '' : ` — ${i18n.t(comp ? 'web.layers.clipHintComp' : 'web.layers.clipHint')}`}`}
             onPointerDown={(e) => onDown(e, c)} onDoubleClick={(e) => { e.stopPropagation(); onOpen(); }}
+            {...(comp && onPreset ? {
+              onDragOver: (e: DragEvent<HTMLElement>) => { if (!carriesPreset(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; if (!dropOn) onPresetOver(true); },
+              onDragLeave: () => onPresetOver(false),
+              onDrop: (e: DragEvent<HTMLElement>) => { if (!carriesPreset(e)) return; e.preventDefault(); const pl = e.dataTransfer.getData(PRESET_MIME); onPresetOver(false); if (pl) onPreset(pl); },
+            } : {})}
+            data-drop={dropOn || undefined}
             className={`group absolute top-1 flex items-center overflow-clip rounded-sm border text-left text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-focus ${w.visible ? '' : 'opacity-50'} ${on ? 'border-line-strong bg-raised font-bold text-fg ring-1 ring-line-strong' : 'border-control bg-raised text-muted hover:border-line-strong'} ${locked ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'}`}
             style={{ left: PAD + c.from * pps, width: clipW, bottom: ranges ? RANGE_H + 4 : 4 }}>
+            {dropOn && <span aria-hidden className="pointer-events-none absolute inset-0 z-10 border-2 border-dashed border-fg" data-testid="drop-outline" />}
             {!locked && <span aria-hidden className="absolute inset-y-0 left-0 w-1.5 cursor-ew-resize group-hover:bg-control/60" />}
             {!locked && <span aria-hidden className="absolute inset-y-0 right-0 w-1.5 cursor-ew-resize group-hover:bg-control/60" />}
             {/* Hiện dần / ẩn dần (như Premiere): dốc mờ ở hai đầu thanh, tay nắm vuông nhỏ ở góc trên kéo để đổi. */}

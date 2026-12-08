@@ -1,5 +1,6 @@
 // Cột "Video styles" / "Phong cách video" (UI-DIRECTION 5.3): chọn phong cách của KHUNG VIDEO, không phải theme app (D-52).
 // "Paper" (D-51) là phong cách mặc định; các bộ kiểu nốt dựng sẵn của Render Core đứng sau. Mỗi mục có ảnh thu nhỏ do Render Core vẽ (lib/thumbnails.ts).
+import { PRESET_MIME, presetPayload } from '../lib/presetDrag.ts';
 import type { ReactNode } from 'react';
 import { useRef, useState } from 'react';
 import { PRESET_LICENSES } from '../lib/presetPack.ts';
@@ -72,10 +73,11 @@ export function VideoStyles({ value, edited, onPick, thumb, presets, headerActio
     return (
       <li key={id} role="none" className="group relative" data-testid={removable ? `user-preset-${id}` : undefined}>
         <button type="button" role="radio" aria-checked={on} tabIndex={radioTab(on, id === first, selected !== undefined)} onClick={pick}
+          draggable onDragStart={(e) => { e.dataTransfer.setData(PRESET_MIME, presetPayload(removable ? 'user' : 'style', id)); e.dataTransfer.effectAllowed = 'copy'; onPreview?.(null); }} data-tile={id}
           onMouseEnter={() => onPreview?.(id)} onMouseLeave={() => onPreview?.(null)} onFocus={() => onPreview?.(id)} onBlur={() => onPreview?.(null)}
           className={`relative flex w-full flex-col gap-1.5 py-2 pl-4 pr-3 text-left text-sm ${on ? 'bg-fg font-bold text-page' : 'text-fg hover:bg-raised'}`}>
           {on && <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-accent" />}
-          {src && <img src={src} alt="" aria-hidden width={thumbW} data-testid={`style-thumb-${id}`} className={`block aspect-video w-full border object-cover ${on ? 'border-page' : 'border-line-strong'}`} />}
+          {src && <img src={src} alt="" aria-hidden draggable={false} width={thumbW} data-testid={`style-thumb-${id}`} className={`block aspect-video w-full border object-cover ${on ? 'border-page' : 'border-line-strong'}`} />}
           <span className="flex w-full items-baseline justify-between gap-2">
             <span className="truncate">{label}</span>
             {isEdited && <span className={`shrink-0 text-xs font-normal ${on ? 'text-page' : 'text-muted'}`} data-testid={`edited-${id}`}>{i18n.t('web.styles.edited')}</span>}

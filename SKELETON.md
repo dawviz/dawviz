@@ -93,6 +93,7 @@ dawviz/
 │     │  │  ├─ PsdDialog.tsx
 │     │  │  ├─ QuickMusic.tsx
 │     │  │  ├─ SceneCanvas.tsx
+│     │  │  ├─ SceneStrip.tsx
 │     │  │  ├─ SchemaPanel.tsx
 │     │  │  ├─ Select.tsx
 │     │  │  ├─ SessionSettings.tsx
@@ -260,6 +261,8 @@ dawviz/
 │     │  │  ├─ pngSequence.ts
 │     │  │  ├─ prefs.test.ts
 │     │  │  ├─ prefs.ts
+│     │  │  ├─ presetDrag.test.ts
+│     │  │  ├─ presetDrag.ts
 │     │  │  ├─ presetFile.test.ts
 │     │  │  ├─ presetFile.ts
 │     │  │  ├─ presetPack.test.ts
@@ -366,6 +369,7 @@ dawviz/
 │     │  ├─ packPreviewDialog.test.tsx
 │     │  ├─ pianoRollLook.test.tsx
 │     │  ├─ sceneRow.test.tsx
+│     │  ├─ sceneStrip.test.tsx
 │     │  ├─ setup.ts
 │     │  ├─ sharePreset.test.tsx
 │     │  ├─ spectrumPathPicker.test.tsx
@@ -2705,7 +2709,7 @@ Thẻ Editor (T-68, UI-DIRECTION 5.3 mục 3, SRS 5.3 Edit Mode): bố cục wid
 ```text
 interface EditorActions
 function useWidgetNames(widgets: readonly WidgetSpec[]): (id: string) => string   // Tên hiển thị của widget: tên loại theo ngôn ngữ, đánh số khi có nhiều widget cùng loại.
-function Editor({ proof = true, holdStage = true, holdStageTimeline = false, styleName, scene, root, compPath, onCompPath, onSelectionChange, selectionReset = 0, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props)
+function Editor({ proof = true, holdStage = true, holdStageTimeline = false, styleName, scene, root, compPath, onCompPath, onSelectionChange, selectionReset = 0, selectRequest, onDropPreset, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props)
 function AddMenu({ onAdd, onText, onPsd }: { onAdd(type: WidgetType): void; onText(): void; onPsd(f: File): void })
 ```
 
@@ -3031,6 +3035,15 @@ Canvas xem trước: chỉ lo kích thước điểm ảnh/DPR và gọi renderF
 
 ```text
 function SceneCanvas({ scene, derived, ast, t, blocked = false, onFrameTime }: { scene: SceneDocument; derived: Derived; ast: UnifiedProjectAST; t: number; blocked?: boolean; /** Thời gian thật (ms) của lần vẽ vừa xong, cho watchdog Xem trước (T-30, lib/frameWatchdog.ts). Đo ở đây, không ở Render Core (phải tất định). */ onFrameTime?(ms: number): void })   // `blocked`: phông chưa nạp xong nên không vẽ khung (không vẽ khung có chữ bằng phông dự phòng).
+```
+
+#### `apps/web/src/components/SceneStrip.tsx`
+
+Dải Cảnh ở thẻ Xem trước (D-86 mục 3, T-167/T-168): một hàng dưới thanh phát, vẽ các cảnh của timeline gốc (nhóm `sceneGroup`) đúng chỗ của chúng trên cả bài.
+
+```text
+interface SceneStripProps
+function SceneStrip({ widgets, duration, selected, onSelect, onOpen, onDropPreset, name }: SceneStripProps)
 ```
 
 #### `apps/web/src/components/SchemaPanel.tsx`
@@ -4701,6 +4714,18 @@ function loadPref<T extends object>(name: string, fallback: T): T
 function savePref(name: string, value: unknown): void
 ```
 
+#### `apps/web/src/lib/presetDrag.ts`
+
+Kéo ô phong cách / preset của tôi (VideoStyles) thả lên thanh cảnh (Timeline lớp, dải Cảnh ở thẻ Xem trước): D-86 mục 5, T-168/T-167.
+
+```text
+const PRESET_MIME   // Loại dữ liệu kéo của một ô phong cách; giá trị là `style:<id>` (phong cách dựng sẵn) hoặc `user:<id>` (preset…
+type PresetKind
+const presetPayload = (kind: PresetKind, id: string) =>
+function parsePresetPayload(s: string): 
+const carriesPreset = (e: { dataTransfer: Pick<DataTransfer, 'types'> | null }) =>   // Sự kiện kéo đang mang một ô phong cách (dùng ở dragover, khi chưa đọc được dữ liệu).
+```
+
 #### `apps/web/src/lib/presetFile.ts`
 
 Mở/lưu preset .json (T-07, REQ-STORAGE-02, NFR-SEC-04). Phần kiểm lược đồ nằm ở Render Core (`sanitizeScene`);
@@ -5542,6 +5567,7 @@ type SpectrumOut
 - `apps/web/src/lib/playback.test.ts`
 - `apps/web/src/lib/pngSequence.test.ts`
 - `apps/web/src/lib/prefs.test.ts`
+- `apps/web/src/lib/presetDrag.test.ts`
 - `apps/web/src/lib/presetFile.test.ts`
 - `apps/web/src/lib/presetPack.test.ts`
 - `apps/web/src/lib/presetPackAssets.test.ts`
@@ -5590,6 +5616,7 @@ type SpectrumOut
 - `apps/web/test/packPreviewDialog.test.tsx`
 - `apps/web/test/pianoRollLook.test.tsx`
 - `apps/web/test/sceneRow.test.tsx`
+- `apps/web/test/sceneStrip.test.tsx`
 - `apps/web/test/sharePreset.test.tsx`
 - `apps/web/test/spectrumPathPicker.test.tsx`
 - `apps/web/test/textStyles.test.tsx`
@@ -5664,4 +5691,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2644 ký hiệu công khai -->
+<!-- 11 thư mục src, 2651 ký hiệu công khai -->

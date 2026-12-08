@@ -86,3 +86,31 @@ describe('Cắt mỗi… và Cảnh từ phase (T-167)', () => {
     expect(ws.filter((w) => w.type === 'COMP')).toHaveLength(4); // chỉ s1 bị cắt tại 5; 0 và 10 trùng mép
   });
 });
+
+describe('Thả ô phong cách và onSplitAt (T-168)', () => {
+  const dt = (pl: string) => ({ types: ['text/x-dawviz-preset'], getData: () => pl, dropEffect: '' });
+  it('thả lên thanh precomp trong hàng Cảnh gọi onDropPreset với lớp đó; hiện viền nét đứt khi kéo qua; lớp thường không nhận', () => {
+    const onDropPreset = vi.fn();
+    setup({ onDropPreset });
+    const bar = screen.getByTestId('scene-row-lane').querySelector<HTMLElement>('[data-clip-of="s2"]')!;
+    fireEvent.dragOver(bar, { dataTransfer: dt('style:x') });
+    expect(screen.getByTestId('drop-outline')).toBeInTheDocument();
+    fireEvent.drop(bar, { dataTransfer: dt('user:u1') });
+    expect(onDropPreset).toHaveBeenCalledWith('s2', 'user:u1');
+    expect(screen.queryByTestId('drop-outline')).toBeNull();
+    const plain = document.querySelector<HTMLElement>('[data-clip-of="t"]')!;
+    fireEvent.drop(plain, { dataTransfer: dt('user:u1') });
+    expect(onDropPreset).toHaveBeenCalledTimes(1);
+  });
+
+  it('có onSplitAt thì Cắt mỗi… và Cảnh từ phase đi qua nó (Editor chép layoutRef/propsRef), không tự gọi onLayers', () => {
+    const onSplitAt = vi.fn();
+    const s = setup({ onSplitAt, selected: ['s1'], phases: [{ name: 'A', start: 5 }] });
+    fireEvent.click(screen.getByTestId('layers-split-every')); fireEvent.click(screen.getByTestId('split-every-bar2'));
+    expect(onSplitAt).toHaveBeenLastCalledWith(['s1'], expect.arrayContaining([0, 4, 8]));
+    fireEvent.click(screen.getByTestId('scenes-from-phases'));
+    expect(onSplitAt).toHaveBeenLastCalledWith(['s1', 's2', 's3'], [5]);
+    expect(s.onLayers).not.toHaveBeenCalled();
+  });
+});
+

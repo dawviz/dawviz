@@ -28,6 +28,8 @@ import { bytesOf, downloadBytes, packOf, sessionFromPack, snapshotOf, type Sessi
 import { PACK_LIMITS, PackError } from './lib/projectPack.ts';
 import { Crop, Stage } from './components/Stage.tsx';
 import { Transport } from './components/Transport.tsx';
+import { SceneStrip } from './components/SceneStrip.tsx';
+import { parsePresetPayload } from './lib/presetDrag.ts';
 import { TrackPanel, TrackLayoutBar, DEFAULT_TRACK_LAYOUT, isShown, type TrackLayout } from './components/TrackPanel.tsx';
 import { PalettePanel } from './components/PalettePanel.tsx';
 import { ADVANCED_STYLE_KEYS, StylePanel } from './components/StylePanel.tsx';
@@ -579,16 +581,20 @@ export function App() {
   // Đích của ô phong cách (T-168, D-86 mục 5; thay D-69 mục 6): đúng một lớp COMP đang chọn ở Editor (mọi độ sâu) là cảnh được áp; không thì cả bài.
   const [selIds, setSelIds] = useState<string[]>([]), [selReset, setSelReset] = useState(0);
   const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-  const target = useMemo(() => {
-    if (selIds.length !== 1) return null;
-    const path = selIds[0].split(COMP_SEP), parents = path.slice(0, -1);
+  const targetFor = (ids: readonly string[]) => {
+    if (ids.length !== 1) return null;
+    const path = ids[0].split(COMP_SEP), parents = path.slice(0, -1);
     if (resolveCompPath(doc.scene, parents).length !== parents.length) return null;
     const w = compView(doc.scene, parents).widgets.find((x) => x.id === path[path.length - 1]), c = w && compOf(w), spec = c && doc.scene.comps?.[c.comp];
     if (!w || !c || !spec) return null;
     const rs = w.visibility?.ranges ?? [{ from: 0, to: null }], end = Math.max(duration, 0);
     const from = Math.min(...rs.map((r) => r.from)), to = rs.some((r) => r.to == null) ? end : Math.max(...rs.map((r) => r.to as number));
-    return { path, layerId: selIds[0], compId: c.comp, name: w.name ?? spec.name, from, to: Math.max(from, to) };
-  }, [selIds, doc.scene, duration]);
+    return { path, layerId: ids[0], compId: c.comp, name: w.name ?? spec.name, from, to: Math.max(from, to) };
+  };
+  const target = useMemo(() => targetFor(selIds), [selIds, doc.scene, duration]); // eslint-disable-line react-hooks/exhaustive-deps
+  // Yêu cầu chọn lớp từ dải Cảnh và thao tác thả ô phong cách (Editor đổi vùng chọn; từ đó `selIds` và khối "Áp cho" theo).
+  const [selReq, setSelReq] = useState<{ ids: string[]; seq: number }>({ ids: [], seq: 0 });
+  const requestSelect = (ids: string[]) => setSelReq((r) => ({ ids, seq: r.seq + 1 }));
   const rootScenes = useMemo(() => doc.scene.widgets.filter((w) => compOf(w)).length, [doc.scene.widgets]);
   // Nội dung comp trước mỗi lần áp (chỉ trong phiên, không lưu): "Quay về preset trước (<tên>)".
   const [compHist, setCompHist] = useState<Record<string, { applied?: string; prev?: { name: string; content: Cmds.CompContent } }>>({});
@@ -601,6 +607,12 @@ export function App() {
     store.dispatch(r.cmd); // lớp dùng chung comp thì đã có bản sao riêng trong cùng một bước hoàn tác
     setCompHist((h) => ({ ...h, [r.comp]: { applied: label, prev: before ? { name: h[t.compId]?.applied ?? i18n.t('web.target.original'), content: before } : undefined } }));
     say(i18n.t('web.comp.styleApplied', { name: t.name }));
+  };
+  // Thả ô phong cách lên một cảnh: áp vào đúng comp của lớp đó (như bấm ô khi lớp ấy là đích), rồi chọn lớp để "Áp cho" hiện nó. Một bước hoàn tác.
+  const dropPreset = (fullId: string, payload: string) => {
+    const p = parsePresetPayload(payload), t = targetFor([fullId]); if (!p || !t) return;
+    const src = srcFor(p.id); if (!src) return;
+    setPreviewId(null); applyToTarget(t, src, tileName(p.id)); requestSelect([fullId]);
   };
   const revertTarget = () => {
     const t = target, h = t && compHist[t.compId]; if (!t || !h?.prev) return;
@@ -1041,6 +1053,10 @@ export function App() {
             </Stage>
           </div>
         )}
+        {loaded && derived && (
+          <SceneStrip widgets={doc.scene.widgets} duration={playDuration} selected={selIds} onSelect={requestSelect} onDropPreset={dropPreset}
+            onOpen={(id) => { setCompPath([id]); setTab('editor'); }} name={(w) => w.name ?? doc.scene.comps?.[compOf(w)?.comp ?? '']?.name ?? w.id} />
+        )}
         {trackProps && trackLayout.mode === 'grid' && (
           <section aria-label={i18n.t('web.section.tracks')} className="mt-6"><TrackPanel {...trackProps} /></section>
         )}
@@ -1127,7 +1143,7 @@ export function App() {
       <main className="min-h-0 flex-1">
         <div role="tabpanel" id="panel-preview" aria-labelledby="tab-preview" hidden={tab !== 'preview'} className="h-full">{preview}</div>
         <div role="tabpanel" id="panel-editor" aria-labelledby="tab-editor" hidden={tab !== 'editor'} className="h-full">
-          <Editor proof={ui.proofFrame} holdStage={ui.holdStage} holdStageTimeline={ui.holdStageTimeline} styleName={styleLabel} scene={edoc.scene} root={scene} compPath={livePath} onCompPath={setCompPath} onSelectionChange={setSelIds} selectionReset={selReset} flatFull={flatFull} derived={derived} ast={renderAst} playback={playback} fonts={fonts} exprOff={exprOff} advanced={advanced} actions={editorActions} active={tab === 'editor'}
+          <Editor proof={ui.proofFrame} holdStage={ui.holdStage} holdStageTimeline={ui.holdStageTimeline} styleName={styleLabel} scene={edoc.scene} root={scene} compPath={livePath} onCompPath={setCompPath} onSelectionChange={setSelIds} selectionReset={selReset} selectRequest={selReq} onDropPreset={dropPreset} flatFull={flatFull} derived={derived} ast={renderAst} playback={playback} fonts={fonts} exprOff={exprOff} advanced={advanced} actions={editorActions} active={tab === 'editor'}
             layoutRef={edoc.layoutRef} trackLocks={trackLocks} onLockTrack={onLockTrack} trackEdit={trackEdit}
             widgetSections={(w, n, lk) => (w.type === 'PIANO_ROLL' ? [w.id === epiano?.id ? lookSection(n) : null, settingsSection(w, n + (w.id === epiano?.id ? 1 : 0), lk)] : hasWidgetSettings(w.type) ? [settingsSection(w, n, lk), textSection(w, n + 1, lk)] : [textSection(w, n, lk)])}
             transport={loaded ? <Transport compact playback={playback} duration={playDuration} offsetMs={offsetMs} ast={renderAst} wave={audio && peaks ? { peaks, durationSec: audio.durationSec } : null} /> : undefined} />
