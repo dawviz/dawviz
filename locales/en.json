@@ -2493,6 +2493,8 @@
   "web.expr.const.TAU": "2π ≈ 6.28318 (one full turn in radians)",
   "web.expr.noLayer": "No layer called {name}; it reads as 0.",
   "web.expr.cycle": "This reads a layer that reads this layer back. Inside that loop the layer's set value is used, and the expression is turned off when it plays.",
+  "web.expr.keys": "Keyframes kept: {n}. valueAt() and loop() read them.",
+  "web.expr.keysKept": "Keyframes kept: {n}. They come back when you choose Keyframes.",
   "web.expr.bake.title": "Convert to keyframes",
   "web.expr.bake.sample": "Sample",
   "web.expr.bake.frame": "Every frame",

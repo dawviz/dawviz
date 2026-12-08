@@ -122,3 +122,31 @@ describe('Bake (T-29)', () => {
     expect(screen.getByTestId('keyinsp-bake-run')).toBeDisabled();
   });
 });
+
+describe('Keyframe ↔ Biểu thức (T-29)', () => {
+  const keys = [{ at: { sec: 0 }, value: 0 }, { at: { sec: 2 }, value: 1 }];
+  const show = (animate: Animation) => {
+    const widget: WidgetSpec = { ...createWidget(defaultScene('16:9'), 'TEXT'), animate: { opacity: animate } };
+    const row = timelineRows('TEXT', widget.animate).find((r) => r.paths.includes('opacity'))!;
+    const many = vi.fn();
+    render(<I18nProvider><AnimationInspector n={1} widget={widget} sel={{ keys: [], row: row.id }} tempoMap={[]} locked={false} getTime={() => 0}
+      onAnimate={vi.fn()} onAnimateMany={many} onSel={vi.fn()} gesture={{ begin() {}, end() {} }} /></I18nProvider>);
+    return many;
+  };
+  it('chuyển sang Biểu thức giữ keyframe trong một lệnh', () => {
+    const many = show({ keys, loop: 'CYCLE' });
+    fireEvent.click(screen.getByTestId('keyinsp-mode-expr'));
+    expect(many).toHaveBeenCalledTimes(1);
+    expect(many.mock.calls[0][0].opacity).toMatchObject({ keys, loop: 'CYCLE', expr: expect.any(String) });
+  });
+  it('trình soạn cho biết số keyframe; chọn Keyframe lấy lại đúng chúng', () => {
+    const many = show({ expr: 'valueAt(t)', keys, loop: 'CYCLE' } as Animation);
+    expect(screen.getByTestId('keyinsp-expr-keys').textContent).toContain('2');
+    fireEvent.click(screen.getByTestId('keyinsp-mode-keys'));
+    expect(many.mock.calls[0][0].opacity).toEqual({ keys, loop: 'CYCLE' });
+  });
+  it('không có keyframe thì không có dòng đó', () => {
+    show({ expr: '0.5' } as Animation);
+    expect(screen.queryByTestId('keyinsp-expr-keys')).toBeNull();
+  });
+});

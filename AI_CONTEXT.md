@@ -329,7 +329,7 @@ Nguồn: `docs/design/ANIMATION-CATALOG.md` · [thứ tự đọc](docs/split/AN
 Nguồn: `docs/design/EXPRESSIONS.md` · [thứ tự đọc](docs/split/EXPRESSIONS/_index.md)
 
 - [Biểu thức người dùng, mô hình bảo mật và kiểm duyệt cộng đồng (mở đầu)](docs/split/EXPRESSIONS/bieu-thuc-nguoi-dung-mo-hinh-bao-mat-va-kiem-duy.md) · 0.8k
-- [0. Trạng thái cài đặt (2026-11-22)](docs/split/EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md) · 4.2k
+- [0. Trạng thái cài đặt (2026-11-22)](docs/split/EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md) · 4.4k
 - [1. Nguyên tắc nền](docs/split/EXPRESSIONS/1-nguyen-tac-nen.md) · 0.7k
 - [2. "Mã độc" ở đây là gì](docs/split/EXPRESSIONS/2-ma-doc-o-day-la-gi.md) · 3.0k
 - [3. Ngôn ngữ biểu thức (AD-13)](docs/split/EXPRESSIONS/3-ngon-ngu-bieu-thuc-ad-13.md) · 3.6k

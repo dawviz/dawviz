@@ -1712,7 +1712,7 @@ function mixColor(a: string, b: string, k: number): string   // Nội suy màu t
 const mixAngle = (a: number, b: number, k: number) =>   // Nội suy góc (độ) theo đường ngắn nhất, kết quả trong (−180, 180] cộng với góc đầu (không bó lại: giữ liên tục…
 interface CompiledTrack   // ───────────── biên dịch và lấy mẫu ─────────────
 function compileTrack(spec: TrackSpec, ctx: TimeCtx): CompiledTrack
-function sampleTrack(ct: CompiledTrack, t: number): KeyValue   // Giá trị tại t. Track rỗng → 0 (hoặc `#000000` với màu).
+function sampleTrack(ct: CompiledTrack, t: number, loopBefore = false): KeyValue   // Giá trị tại t. Track rỗng → 0 (hoặc `#000000` với màu). `loopBefore`: khi lặp, ngoại suy cả TRƯỚC keyframe đầ…
 function trackSpeed(ct: CompiledTrack, t: number, dt = 1 / 240): number   // Tốc độ thay đổi (đơn vị/giây) tại t, sai phân trung tâm: dữ liệu cho đồ thị tốc độ (speed graph) của Graph Ed…
 ```
 
@@ -2821,7 +2821,7 @@ Trình soạn biểu thức (T-29, EXPRESSIONS §3, DESIGN.md "Trình soạn bi�
 
 ```text
 interface ExprEditorProps
-function ExprEditor({ f, source, name, disabled, layers = [], cycle, onChange }: ExprEditorProps)
+function ExprEditor({ f, source, name, disabled, layers = [], cycle, keyCount = 0, onChange }: ExprEditorProps)
 function BakePanel({ disabled, reason, onBake }: { disabled: boolean; reason?: string; onBake(o: BakeOptions): void })   // Khối "Chuyển thành keyframe" (Bake) dưới các ô biểu thức của một dòng.
 ```
 
@@ -3437,6 +3437,7 @@ const setKey = (a: KeyAnimation, i: number, patch: Partial<Key>) =>
 function removeKey(a: KeyAnimation, i: number): KeyAnimation | null   // Bỏ keyframe thứ i; hết keyframe thì trả null (bỏ cả hoạt hình).
 function keyTimeText(at: Key['at']): string   // Mô tả mốc của keyframe không phải giây (chỉ đọc trong giao diện).
 const isKeyAnimation = (a: Animation) =>
+function switchAnimMode(prev: Animation | undefined, mode: 'keys' | 'bind' | 'expr', fresh: () => Animation): Animation   // Hoạt hình mới khi đổi "cách thay đổi" của một thuộc tính (`stagger` do người gọi gắn lại). Keyframe → Biểu th…
 const SOURCES
 ```
 
@@ -5810,4 +5811,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2710 ký hiệu công khai -->
+<!-- 11 thư mục src, 2711 ký hiệu công khai -->

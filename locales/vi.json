@@ -2493,6 +2493,8 @@
   "web.expr.const.TAU": "2π ≈ 6,28318 (một vòng tròn tính bằng radian)",
   "web.expr.noLayer": "Không có lớp tên {name}; giá trị đọc ra là 0.",
   "web.expr.cycle": "Biểu thức đọc một lớp mà lớp đó lại đọc lớp này. Trong vòng đó dùng giá trị đang đặt của lớp, và biểu thức bị tắt khi phát.",
+  "web.expr.keys": "Đang giữ {n} keyframe cho valueAt() và loop() đọc.",
+  "web.expr.keysKept": "Đang giữ {n} keyframe, trở lại khi chọn Keyframe.",
   "web.expr.bake.title": "Chuyển thành keyframe",
   "web.expr.bake.sample": "Lấy mẫu",
   "web.expr.bake.frame": "Theo khung",

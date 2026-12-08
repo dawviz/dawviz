@@ -25,10 +25,12 @@ export interface ExprEditorProps {
   layers?: readonly LayerChoice[];
   /** Văn bản này có tạo vòng phụ thuộc `layer.*` không (cảnh báo, không chặn lưu). */
   cycle?(src: string): boolean;
+  /** Số keyframe của chính thuộc tính đang giữ cùng biểu thức (cho `valueAt()`/`loop()`). */
+  keyCount?: number;
   onChange(v: string): void;
 }
 
-export function ExprEditor({ f, source, name, disabled, layers = [], cycle, onChange }: ExprEditorProps) {
+export function ExprEditor({ f, source, name, disabled, layers = [], cycle, keyCount = 0, onChange }: ExprEditorProps) {
   const { i18n } = useI18n();
   const [text, setText] = useState(source);
   const [caret, setCaret] = useState(0);
@@ -124,6 +126,7 @@ export function ExprEditor({ f, source, name, disabled, layers = [], cycle, onCh
         {err && <Info className="mt-px h-3 w-3 shrink-0" />}
         <span>{err ? i18n.t('web.anim.expr.error', { message: i18n.t(`errors.${err.code}`), pos: err.pos + 1 }) : i18n.t('web.anim.expr.ok')}</span>
       </p>
+      {keyCount > 0 && <p className="text-[11px] leading-snug text-muted" data-testid="keyinsp-expr-keys">{i18n.t(f.kind === 'number' ? 'web.expr.keys' : 'web.expr.keysKept', { n: keyCount })}</p>}
       {!err && missing.length > 0 && <p className="flex items-start gap-1 text-[11px] leading-snug text-warning" data-testid="keyinsp-expr-nolayer"><Info className="mt-px h-3 w-3 shrink-0" /><span>{i18n.t('web.expr.noLayer', { name: missing.join(', ') })}</span></p>}
       {loops && <p className="flex items-start gap-1 text-[11px] leading-snug text-warning" data-testid="keyinsp-expr-cycle"><Info className="mt-px h-3 w-3 shrink-0" /><span>{i18n.t('web.expr.cycle')}</span></p>}
     </div>

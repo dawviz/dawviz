@@ -1,7 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ADDABLE_WIDGETS, createWidget, defaultScene, sanitizeScene, SCENE_SCHEMA_VERSION } from '@dawviz/render-core';
-import { addKey, animFields, keyTimeText, newBinding, newKeyAnimation, removeKey, setKey, sortKeys, staticValue, withSource, SOURCES, SOURCE_RANGE } from './animateFields.ts';
+import { addKey, animFields, keyTimeText, newBinding, newKeyAnimation, removeKey, setKey, sortKeys, staticValue, switchAnimMode, withSource, SOURCES, SOURCE_RANGE } from './animateFields.ts';
+import { createStore } from './store.ts';
+import * as C from './commands.ts';
 
 const base = defaultScene('16:9');
 test('animFields: bố cục, độ đục rồi thuộc tính của widget; có nhãn và giới hạn; mọi loại widget', () => {
@@ -38,4 +40,20 @@ test('keyframe: thêm theo thứ tự thời gian, trùng mốc thì thay, sửa
   assert.equal(removeKey({ keys: [{ at: { sec: 0 }, value: 1 }] }, 0), null); assert.equal(removeKey(a, 1)!.keys.length, 2);
   assert.equal(keyTimeText({ beat: 4 }), 'beat 4'); assert.equal(keyTimeText({ bar: 3 }), 'bar 3.1'); assert.equal(keyTimeText({ tick: 5 }), 'tick 5'); assert.equal(keyTimeText({ sec: 1 }), '');
   assert.deepEqual(sortKeys([{ at: { beat: 1 }, value: 1 }, { at: { sec: 5 }, value: 2 }, { at: { sec: 1 }, value: 3 }]).map((k) => k.value), [3, 2, 1]);
+});
+
+test('switchAnimMode: Keyframe → Biểu thức giữ keyframe, chuyển lại lấy đúng chúng (một bước hoàn tác)', () => {
+  const keys = [{ at: { sec: 1 }, value: 0.2 }, { at: { sec: 2 }, value: 1 }];
+  const w = { ...createWidget(base, 'TEXT'), animate: { opacity: { keys, loop: 'PINGPONG' as const } } };
+  const e = switchAnimMode(w.animate.opacity, 'expr', () => ({ expr: '1' }));
+  assert.deepEqual(e, { expr: '1', keys, loop: 'PINGPONG' });
+  assert.equal(switchAnimMode(e, 'expr', () => ({ expr: '2' })), e);
+  assert.deepEqual(switchAnimMode(e, 'keys', () => assert.fail()), { keys, loop: 'PINGPONG' });
+  assert.deepEqual(switchAnimMode({ expr: '1' }, 'keys', () => ({ keys: [] })), { keys: [] });
+  const doc: C.Doc = { ...C.initialDoc('default'), scene: { ...base, widgets: [w] } };
+  const store = createStore(doc);
+  store.dispatch(C.editWidgetAnimation(store.get(), { [w.id]: { animate: { opacity: e } } }));
+  assert.deepEqual(store.get().scene.widgets[0].animate!.opacity, e);
+  store.undo();
+  assert.deepEqual(store.get().scene, doc.scene);
 });
