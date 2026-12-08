@@ -1,7 +1,7 @@
 // Timeline lớp (tầng 1, D-69, T-112): mỗi lớp (widget) là một hàng, mỗi khoảng hiển thị là một thanh. Phép thuần trên danh sách widget của khung
 // nhìn đang mở (lib/compLens.ts): dời thanh (keyframe đi theo, như After Effects), cắt mép (keyframe đứng yên), tách lớp tại vạch phát (Ctrl+K: thành
 // hai lớp, mỗi lớp giữ keyframe riêng), gom các lớp đang chọn thành precomp. Không DOM; test ở layerTimeline.test.ts.
-import { buildBarGrid, gridLinesIn, COMP_SEP, DEFAULT_ANCHOR, isCompLocalSpan, withCompSpan, MAX_FADE, MAX_PHASES, MAX_PHASE_NAME, MAX_RANGES, apply, compOf, compTimeMap, deltaMatrix, invertTime, isKeyAnim, mapWidgetTime, newWidgetId, normalizeAngle, shiftWidgetTime, widgetMatrix, widgetNameKey, type CompSpec, type Phase, type SceneDocument, type TimeMap, type TimeRange, type TempoPoint, type WidgetSpec, type WidgetVisibility } from '@dawviz/render-core';
+import { buildBarGrid, gridLinesIn, COMP_SEP, DEFAULT_ANCHOR, isCompLocalSpan, withCompSpan, MAX_FADE, MAX_PHASES, MAX_PHASE_NAME, MAX_RANGES, apply, compOf, compTimeMap, deltaMatrix, invertTime, isExpr, isKeyAnim, mapWidgetTime, newWidgetId, normalizeAngle, shiftWidgetTime, widgetMatrix, widgetNameKey, type CompSpec, type Phase, type SceneDocument, type TimeMap, type TimeRange, type TempoPoint, type WidgetSpec, type WidgetVisibility } from '@dawviz/render-core';
 import { layerOrder } from './commands.ts';
 import { keySecs } from './timeline.ts';
 
@@ -23,9 +23,9 @@ export const clipAt = (w: Pick<WidgetSpec, 'visibility'>, t: number, duration: n
 function earliest(w: WidgetSpec, tempoMap: readonly TempoPoint[]): number {
   let m = Math.min(...(w.visibility ?? ALWAYS).ranges.map((r) => r.from));
   for (const a of Object.values(w.animate ?? {})) {
-    if (!isKeyAnim(a)) continue;
-    const secs = a.keys.filter((k) => 'sec' in k.at);
-    if (secs.length) m = Math.min(m, ...keySecs({ ...a, keys: secs }, tempoMap));
+    if (!isKeyAnim(a) && !isExpr(a)) continue; // biểu thức giữ keyframe cho valueAt()/loop(): cũng dời theo lớp
+    const secs = (a.keys ?? []).filter((k) => 'sec' in k.at);
+    if (secs.length) m = Math.min(m, ...keySecs({ keys: secs }, tempoMap));
   }
   const c = compOf(w); if (c) m = Math.min(m, Math.max(0, c.start)); // comp bắt đầu trước 0 vẫn được; chỉ không đẩy thêm
   return m;

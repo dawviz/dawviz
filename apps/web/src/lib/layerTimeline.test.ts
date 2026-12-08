@@ -31,6 +31,8 @@ test('moveLayers: keyframe đi theo thanh; kẹp không cho mốc nào sang trư
   assert.equal(moveLayers([a], ['a'], -10, tm).dt, -2, 'đầu thanh dừng ở 0');
   const early = text('e', { visibility: vis(2, 6), animate: { opacity: op(1) } });
   assert.equal(moveLayers([early], ['e'], -10, tm).dt, -1, 'keyframe sớm hơn thanh cũng không sang trước 0');
+  const ex = text('x', { visibility: vis(2, 6), animate: { opacity: { expr: 'valueAt(t)', ...op(1) } } });
+  assert.equal(moveLayers([ex], ['x'], -10, tm).dt, -1, 'keyframe giữ cùng biểu thức cũng tính');
   const whole = moveLayers([b], ['b'], 4, tm).widgets[0];
   assert.deepEqual(whole.visibility!.ranges, [{ from: 4, to: null }]);
   assert.equal(moveLayers([b], ['b'], -4, tm).dt, 0);

@@ -141,7 +141,7 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "bfb53fc82ab1",
+      "uiHash": "6d61f9fd3ef1",
       "viHash": "ceea96a0f052",
       "enHash": "bc9811076df1",
       "coverHashes": {
@@ -178,7 +178,7 @@
         "apps/web/src/lib/sessionAssets.ts": "cc64f6455dfe",
         "locales/en.json#web.asset.": "d82a77f8e5eb",
         "apps/web/src/components/LayerTimeline.tsx": "69e4163a579f",
-        "apps/web/src/lib/layerTimeline.ts": "b64f2b90a7bf",
+        "apps/web/src/lib/layerTimeline.ts": "d72bea6be369",
         "locales/en.json#web.layers.": "b570495f99b1",
         "locales/en.json#web.comp.": "e1706abf8437",
         "apps/web/src/components/DrawLayer.tsx": "ba1e9c0714d6",
@@ -361,9 +361,9 @@
         "apps/web/src/lib/animateFields.ts",
         "packages/render-core/src/parenting.ts"
       ],
-      "uiHash": "02fbcb09b39c",
-      "viHash": "010aeeaba641",
-      "enHash": "c3fa1b61365d",
+      "uiHash": "6218985e3ce1",
+      "viHash": "946c55e321ed",
+      "enHash": "c657f544a771",
       "coverHashes": {
         "packages/render-core/src/insight.ts": "50c9d0a4c4bc",
         "packages/render-core/src/naming.ts": "9a90045d7e7c",
@@ -374,10 +374,10 @@
         "packages/render-core/src/noteTransition.ts": "5861171c0629",
         "locales/en.json#web.motion.": "94c102d691fc",
         "locales/en.json#web.ws.pianoTransition": "4881ec22dccb",
-        "packages/render-core/src/animation.ts": "5ea00b147835",
+        "packages/render-core/src/animation.ts": "b9aaae877222",
         "locales/en.json#web.anim.": "b96346c0dec8",
         "apps/web/src/components/KeyframeTimeline.tsx": "77292229e434",
-        "apps/web/src/components/AnimationInspector.tsx": "3c1a70fcc794",
+        "apps/web/src/components/AnimationInspector.tsx": "a9f2917b8209",
         "apps/web/src/components/EaseGraph.tsx": "ceffc02ec93c",
         "locales/en.json#web.timeline.": "151a20ca8483",
         "locales/en.json#web.keyinsp.": "bbe4eec1a38d",
@@ -388,7 +388,7 @@
         "apps/web/src/components/TimelinePanel.tsx": "f475679c20f0",
         "locales/en.json#web.graph.": "11a88c684f77",
         "apps/web/src/components/DiscreteValue.tsx": "df1fbdcba939",
-        "apps/web/src/lib/animateFields.ts": "ef5c09c35fe1",
+        "apps/web/src/lib/animateFields.ts": "34d5da8eed2c",
         "packages/render-core/src/parenting.ts": "bb2d8ca6371a"
       }
     },

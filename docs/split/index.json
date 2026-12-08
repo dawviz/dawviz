@@ -4664,7 +4664,7 @@
   },
   "EXPRESSIONS.md": {
    "title": "Biểu thức người dùng, mô hình bảo mật và kiểm duyệt cộng đồng",
-   "sha1": "114f126a79",
+   "sha1": "929867faa0",
    "chunks": [
     {
      "n": 0,
@@ -4696,7 +4696,7 @@
      "path": [
       "0. Trạng thái cài đặt (2026-11-22)"
      ],
-     "chars": 4197,
+     "chars": 4426,
      "lines": [
       5,
       13
