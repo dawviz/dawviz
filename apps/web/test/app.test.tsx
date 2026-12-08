@@ -1056,26 +1056,34 @@ describe('thẻ Editor (T-68)', () => {
     ctrlZ(); await waitFor(() => expect(label()).toBe(trimmed)); // cả lần kéo dời là một bước
     ctrlZ(); await waitFor(() => expect(label()).toMatch(/(the end|hết bài)/));
   });
-  it('Video styles (D-69): chỉ khi đã mở precomp thì ô phong cách áp vào precomp đó; chưa mở thì thay cả scene', async () => {
+  it('Video styles (T-168, D-86): đích là lớp precomp đang chọn ở Editor; không chọn thì cả bài; xem thử không đổi tài liệu; quay về preset trước', async () => {
     await openProject();
     fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
     fireEvent.click(layerBtn(/Piano roll/));
     fireEvent.keyDown(screen.getByTestId('layer-timeline'), { key: 'g', code: 'KeyG', ctrlKey: true });
     await waitFor(() => expect(screen.getByTestId('layers').textContent).toMatch(/Precomp 1/));
-    const compBar = document.querySelector<HTMLElement>('[data-clip][aria-pressed="true"]')!;
-    // Chưa mở precomp (dù vạch phát nằm trong nó): ô phong cách thay cả scene, nên preset toàn precomp vẫn đổi được.
+    fireEvent.click(layerBtn(/Precomp 1/)); // chọn đúng lớp precomp
     fireEvent.click(screen.getByRole('tab', { name: /Preview|Xem trước/ }));
-    fireEvent.click(radios().find((r) => r.getAttribute('aria-checked') !== 'true')!);
-    await waitFor(() => expect(undoBtn().title).toMatch(/Video style|Phong cách video/));
-    expect(undoBtn().title).not.toMatch(/precomp/i);
-    ctrlZ(); await waitFor(() => expect(undoBtn().title).toMatch(/Precompose|Gom/));
-    // Đã mở precomp: áp vào precomp đó, không thay cả scene.
-    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
-    fireEvent.doubleClick(document.querySelector<HTMLElement>('[data-clip][aria-pressed="true"]') ?? compBar);
-    await waitFor(() => expect(screen.getByTestId('stage-comp').textContent).toMatch(/Precomp 1/));
-    fireEvent.click(screen.getByRole('tab', { name: /Preview|Xem trước/ }));
-    fireEvent.click(radios().find((r) => r.getAttribute('aria-checked') !== 'true')!);
+    await waitFor(() => expect(screen.getByTestId('apply-scope-name').textContent).toMatch(/Precomp 1/));
+    const other = () => radios().find((r) => r.getAttribute('aria-checked') !== 'true')!;
+    // Rê chuột vào ô: xem thử trên sân khấu, không thêm bước hoàn tác.
+    const title0 = undoBtn().title;
+    fireEvent.mouseEnter(other());
+    await waitFor(() => expect(screen.getByTestId('stage-preview')).toBeTruthy());
+    expect(undoBtn().title).toBe(title0);
+    fireEvent.mouseLeave(other());
+    await waitFor(() => expect(screen.queryByTestId('stage-preview')).toBeNull());
+    // Bấm ô: áp vào precomp đang chọn.
+    fireEvent.click(other());
     await waitFor(() => expect(undoBtn().title).toMatch(/(Apply style to precomp|Áp phong cách vào precomp) Precomp 1/));
+    await waitFor(() => expect(screen.getByTestId('apply-revert')).toBeTruthy());
+    fireEvent.click(screen.getByTestId('apply-revert'));
+    await waitFor(() => expect(undoBtn().title).toMatch(/(Revert preset on precomp|Quay về preset trước của precomp) Precomp 1/));
+    // "Áp cho cả bài": bỏ chọn; 1 cảnh thì áp thẳng, thay cả scene.
+    fireEvent.click(screen.getByTestId('apply-whole'));
+    await waitFor(() => expect(screen.getByTestId('apply-scope-name').textContent).toMatch(/Cả bài|Whole video/));
+    fireEvent.click(other());
+    await waitFor(() => expect(undoBtn().title).toMatch(/Video style|Phong cách video/));
   });
   it('precomp (D-69): tốc độ %, gỡ precomp (Ctrl+Shift+G) đưa lớp về lại; làn Nhạc mở/đóng; mỗi bước hoàn tác được', async () => {
     await openProject();
