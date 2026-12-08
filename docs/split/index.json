@@ -5003,7 +5003,7 @@
   },
   "UI-DIRECTION.md": {
    "title": "Định hướng hình ảnh: khung preview và giao diện web",
-   "sha1": "b42302aee0",
+   "sha1": "ee8e1096c6",
    "chunks": [
     {
      "n": 0,
@@ -5450,13 +5450,14 @@
       "8. Thiết kế lại cho 1.1 (D-82)",
       "8.7 Bốn việc còn mở: kết quả đo và quyết định (2026-12-01)"
      ],
-     "chars": 4219,
+     "chars": 4343,
      "lines": [
       516,
       552
      ],
      "ids": [
-      "D-84"
+      "D-84",
+      "D-86"
      ]
     },
     {
@@ -9705,6 +9706,7 @@
   ],
   "D-86": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
+   "UI-DIRECTION/8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md",
    "UI-DIRECTION/8-9-khong-gian-dung-va-timeline-long-cap-d-86-20.md"
   ],
   "NFR-ACC-02": [

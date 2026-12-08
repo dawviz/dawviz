@@ -275,7 +275,7 @@ Sinh tự động bởi `split_doc.py`. Không sửa tay; sửa file nguồn r�
 - [8.4 Prompt sinh ảnh thử](UI-DIRECTION/8-4-prompt-sinh-anh-thu.md) · 605 ký tự
 - [8.5 Hướng đã chọn: Datamatics (chốt 2026-12-01)](UI-DIRECTION/8-5-huong-da-chon-datamatics-chot-2026-12-01.md) · 3592 ký tự
 - [8.6 Giao diện 1.0 (D-83)](UI-DIRECTION/8-6-giao-dien-1-0-d-83.md) · 469 ký tự
-- [8.7 Bốn việc còn mở: kết quả đo và quyết định (2026-12-01)](UI-DIRECTION/8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md) · 4219 ký tự
+- [8.7 Bốn việc còn mở: kết quả đo và quyết định (2026-12-01)](UI-DIRECTION/8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md) · 4343 ký tự
 - [8.8 Màn khởi đầu (chưa có dự án)](UI-DIRECTION/8-8-man-khoi-dau-chua-co-du-an.md) · 621 ký tự
 - [8.9 Không gian Dựng và timeline lồng cấp (D-86, 2026-12-08)](UI-DIRECTION/8-9-khong-gian-dung-va-timeline-long-cap-d-86-20.md) · 1316 ký tự
 

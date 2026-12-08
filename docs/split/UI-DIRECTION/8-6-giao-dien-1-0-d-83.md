@@ -5,7 +5,7 @@ section: "8.6 Giao diện 1.0 (D-83)"
 path: "8. Thiết kế lại cho 1.1 (D-82) > 8.6 Giao diện 1.0 (D-83)"
 chunk: 8-6-giao-dien-1-0-d-83.md
 source_lines: 513-515
-source_sha1: b42302aee0
+source_sha1: ee8e1096c6
 ids: [D-52, D-83]
 ---
 ### 8.6 Giao diện 1.0 (D-83)

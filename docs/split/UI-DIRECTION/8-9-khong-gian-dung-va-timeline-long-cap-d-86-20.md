@@ -5,7 +5,7 @@ section: "8.9 Không gian Dựng và timeline lồng cấp (D-86, 2026-12-08)"
 path: "8. Thiết kế lại cho 1.1 (D-82) > 8.9 Không gian Dựng và timeline lồng cấp (D-86, 2026-12-08)"
 chunk: 8-9-khong-gian-dung-va-timeline-long-cap-d-86-20.md
 source_lines: 557-566
-source_sha1: b42302aee0
+source_sha1: ee8e1096c6
 ids: [D-86]
 ---
 ### 8.9 Không gian Dựng và timeline lồng cấp (D-86, 2026-12-08)

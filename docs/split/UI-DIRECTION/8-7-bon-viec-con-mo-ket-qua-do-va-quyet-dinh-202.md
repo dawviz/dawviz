@@ -5,8 +5,8 @@ section: "8.7 Bốn việc còn mở: kết quả đo và quyết định (2026-
 path: "8. Thiết kế lại cho 1.1 (D-82) > 8.7 Bốn việc còn mở: kết quả đo và quyết định (2026-12-01)"
 chunk: 8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md
 source_lines: 516-552
-source_sha1: b42302aee0
-ids: [D-84]
+source_sha1: ee8e1096c6
+ids: [D-84, D-86]
 ---
 ### 8.7 Bốn việc còn mở: kết quả đo và quyết định (2026-12-01)
 
@@ -43,4 +43,4 @@ Quyết định: **canvas 2D**, không dùng SVG hay DOM. Mã vạch tĩnh đư�
 
 Các cặp còn lại đều đạt: mực `#E0E0E0` 14,19 và chữ phụ `#9A9A9A` 6,66 trên nền tối; mực `#141414` 16,44, chữ phụ `#5E5E5E` 5,78 (5,09 trên khay) trên nền sáng; nguy hiểm `#FF8A80` 8,21 (tối) và `#951A12` 7,70 (sáng); viền ô nhập 60 % mực 5,43 (tối) và 4,49 (sáng, đạt 3:1 cho điều khiển); đường gióng `#008C9E` 4,00 trên trắng và 4,68 trên nền tối. Màu nhấn không đặt chữ trên khay (khay chỉ chứa khung video và lớp phủ), nên mức 4,21–4,30 trên khay chỉ cần đạt 3:1 cho vạch phát, đường viền và tay nắm. Đỏ tín hiệu và nguy hiểm vẫn phải phân biệt bằng biểu tượng cảnh báo (quy tắc Danger-Is-Not-Accent). T-160 (b) chạy lại phép kiểm bằng bộ kiểm tự động của T-48 trên token thật.
 
-**4. Thanh phát nền trắng.** Đã vẽ đủ cho cả hai nền (ảnh `preview-light.webp`, `preview-dark.webp`): năm nút 32 px viền 1 px (về đầu, lùi một ô nhịp, phát, tiến một ô nhịp, lặp), nút Phát là nút duy nhất tô đặc (nền mực, biểu tượng màu nền), nút Lặp khi bật đảo nền và có chấm nhấn 4 px; vị trí nhạc `036.2.1` 24 px đậm và `1:35 / 2:34` 12 px; thanh tua mã vạch cao 56 px có đường sin, đầu phát 2 px có mũi tên nhỏ, phần đã phát tô nhấn, nhãn đoạn bài có vạch 1 px. Viền nút dùng 60 % mực để đạt 3:1; vòng focus 2 px màu nhấn.
+**4. Thanh phát nền trắng.** Đã vẽ đủ cho cả hai nền (ảnh `preview-light.webp`, `preview-dark.webp`): năm nút 32 px viền 1 px (về đầu, lùi một ô nhịp, phát, tiến một ô nhịp, lặp), nút Phát là nút duy nhất tô đặc (nền mực, biểu tượng màu nền), nút Lặp khi bật đảo nền và có chấm nhấn 4 px; vị trí nhạc `036.2.1` 24 px đậm và `1:35 / 2:34` 12 px; thanh tua mã vạch cao 56 px có đường sin mảnh chỉ khi đã nạp âm thanh (biên độ theo đỉnh của sóng âm, dời theo offset âm thanh; chưa có âm thanh thì không vẽ, D-86), đầu phát 2 px có mũi tên nhỏ, phần đã phát tô nhấn, nhãn đoạn bài có vạch 1 px. Viền nút dùng 60 % mực để đạt 3:1; vòng focus 2 px màu nhấn.
