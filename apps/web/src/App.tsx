@@ -3,7 +3,7 @@
 // Giữ trạng thái tệp đã nạp. Mọi thay đổi người dùng làm (kiểu nốt, ghi đè theo track, phong cách video, độ sáng, ẩn/solo/thứ tự track,
 // bố cục widget, mở preset) nằm trong store có hoàn tác (lib/store.ts, T-07). Đồng hồ phát nằm ở kho riêng (lib/playback.ts)
 // nên thành phần này không vẽ lại mỗi khung hình. Không có logic vẽ ở đây: khung hình = renderFrame của Render Core.
-import { Fragment, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import { Fragment, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { LayoutGroup, MotionConfig } from 'framer-motion';
 import { MAX_FLAT_WIDGETS, cloneCompTree, type CompProps, type CompSpec, renderFrame, type RenderCtx, flatCount, flattenScene, compOf, compView, resolveCompPath, COMP_SEP, validCompPath, usesChordPlaceholder, widgetDefaults, DEFAULT_BRIGHTNESS, DEFAULT_KEYBOARD_STYLE, defaultStyleConfig, sanitizeBrightness, buildIndex, buildSceneHud, type AudioFeatures, type Derived, type SceneDocument, type BrightnessConfig, type NoteStyle, type StyleConfig, type KeyboardStyle, type UnifiedProjectAST, type WidgetSpec, DEFAULT_TEXT_STYLES, createWidget, duplicateWidget } from '@dawviz/render-core';
 import type { ParseWarning } from '@dawviz/parser';
@@ -26,7 +26,7 @@ import { applyWorkspace, toWorkspaceJson } from './lib/docSnapshot.ts';
 import { styleUseCounts } from './lib/textStyles.ts';
 import { bytesOf, downloadBytes, packOf, sessionFromPack, snapshotOf, type SessionData, type SessionParts } from './lib/session.ts';
 import { PACK_LIMITS, PackError } from './lib/projectPack.ts';
-import { Crop, Stage } from './components/Stage.tsx';
+import { Crop } from './components/Stage.tsx';
 import { Transport } from './components/Transport.tsx';
 import { SceneStrip } from './components/SceneStrip.tsx';
 import { parsePresetPayload } from './lib/presetDrag.ts';
@@ -67,11 +67,7 @@ import { sceneHasNotation } from './lib/notation/sceneNotation.ts';
 import { notationClient } from './lib/notation/notationWorker.ts';
 import { NotationStatusContext, useNotation } from './lib/notation/useNotation.ts';
 import { Facts, InspectorSection } from './components/Inspector.tsx';
-import { PanelLeft, PanelRight } from './components/Icons.tsx';
 import { LibraryPanel } from './components/LibraryPanel.tsx';
-import { PanelCollapse, Rail } from './components/PanelChrome.tsx';
-import { Splitter } from './components/Splitter.tsx';
-import { usePanelLayout, usePanelShortcuts } from './lib/usePanelLayout.ts';
 import { HistoryMenu } from './components/HistoryMenu.tsx';
 import { Editor, useWidgetNames, type EditorActions } from './components/Editor.tsx';
 import { describeCommand, historyItems, type LabelCtx } from './lib/historyLabels.ts';
@@ -84,7 +80,6 @@ import { SearchEmpty, SettingsSearchBox, SettingsSearchContext } from './compone
 import { createPlayback, usePlayback } from './lib/playback.ts';
 import { radioKeys, radioTab } from './lib/a11y.ts';
 import { bindTransportKeys } from './lib/transportKeys.ts';
-import { STAGE_CHROME, useStageWidth } from './lib/useStageWidth.ts';
 import { formatClock } from './lib/timeFormat.ts';
 import { describeProblem, type Problem } from './lib/problems.ts';
 import { createLatestGate, ParseFailure } from './lib/parserClient.ts';
@@ -104,8 +99,8 @@ import { referencedAssets } from './lib/sessionAssets.ts';
 import { createScratch } from './lib/scratchCanvas.ts';
 
 interface Loaded { name: string; ast: UnifiedProjectAST; warnings: ParseWarning[]; format: string; ms: number }
-type Tab = 'preview' | 'editor' | 'library' | 'settings';
-const TABS: readonly Tab[] = ['preview', 'editor', 'library', 'settings'];
+type Tab = 'build' | 'library' | 'settings';
+const TABS: readonly Tab[] = ['build', 'library', 'settings'];
 
 /** Bố cục danh sách track mặc định (đích của ↺ ở thanh bố cục). */
 const TRACK_LAYOUT_DEFAULT: TrackLayout = { ...DEFAULT_TRACK_LAYOUT, mode: 'list' };
@@ -172,7 +167,7 @@ export function App() {
   const [device, setDevice] = usePref<DevicePrefs>('deviceLatency', DEFAULT_DEVICE_PREFS, sanitizeDevicePrefs);
   useEffect(() => { if (VIDEO_STYLES.includes(doc.videoStyle)) setUi((u) => (u.videoStyle === doc.videoStyle ? u : { ...u, videoStyle: doc.videoStyle })); }, [doc.videoStyle, setUi]);
   const [theme, setTheme] = useTheme();
-  const [tab, setTab] = useState<Tab>('preview');
+  const [tab, setTab] = useState<Tab>('build');
   const [exporting, setExporting] = useState(false);
   const advanced = ui.mode === 'advanced';
   // Tìm thiết lập (T-60): câu tìm dùng chung inspector Xem trước và bảng Thuộc tính Editor; không lưu.
@@ -385,7 +380,7 @@ export function App() {
       else store.reset({ ...store.get(), audioOffsetMs: 0, brightness: Object.fromEntries(r.ast.tracks.map((t) => [t.id, { ...DEFAULT_BRIGHTNESS } as BrightnessConfig])), order: r.ast.tracks.map((t) => t.id), hidden: r.ast.tracks.filter((t) => !t.isVisible).map((t) => t.id), solo: [] });
       setTrackLocks(new Set());
       playback.reset(r.ast.meta.totalDurationSeconds);
-      setTab('preview');
+      setTab('build');
     } catch (e) {
       if (!gate.isLatest(ticket)) return false;
       // Nạp lỗi khi đang mở một dự án: giữ dự án đó (không mất ẩn/hiện, solo, thứ tự), chỉ báo lỗi phía trên sân khấu.
@@ -899,15 +894,6 @@ export function App() {
     return tempoSource === 'user' ? i18n.t('web.song.tempo.user', { tempo: txt }) : txt;
   })();
 
-  // Chiều rộng khung xem trước theo chỗ còn lại thật trong vùng cuộn giữa (lib/useStageWidth.ts).
-  const scrollerRef = useRef<HTMLDivElement>(null), stageRef = useRef<HTMLDivElement>(null);
-  const pv = usePanelLayout(advanced, 'preview');
-  usePanelShortcuts(pv, tab === 'preview' && !!loaded, false);
-  const stageWidth = useStageWidth(scrollerRef, stageRef, {
-    aspect: scene.canvas.designWidth / scene.canvas.designHeight,
-    chrome: ui.proofFrame ? STAGE_CHROME.proof : STAGE_CHROME.plain, extra: 0, active: !!loaded,
-  });
-  const aboveStage = !!(midi && midiLevel) || problems.length > 0;
   const styleLabel = doc.videoStyle === CUSTOM_STYLE ? scene.presetName : `${i18n.t(`web.style.video.${doc.videoStyle}`)}${styleEdited ? ` (${i18n.t('web.styles.edited')})` : ''}`;
 
   // Inspector của Preview: Bài, Track (D-57). Mục Hình thức chỉ còn ở bảng Thuộc tính của Editor khi chọn Piano Roll
@@ -1015,79 +1001,44 @@ export function App() {
   } : { song: () => null, tracks: () => null };
   const sectionOrder = ['song', 'tracks'] as const;
 
-  // `relative` ở cả ba vùng cuộn: phần tử sr-only (position: absolute) bên trong phải neo vào vùng cuộn của nó,
-  // nếu không nó thoát ra ngoài, làm cả trang cuộn theo và đẩy thanh trên đi.
-  // Cột Phong cách video và inspector đổi cỡ/thu gọn được như ở Editor (D-64, lib/panelLayout.ts profile 'preview'); Ctrl+B / Ctrl+Alt+B.
-  const pvHint = (name: string, open: boolean, keys: string) => `${i18n.t(open ? 'web.panel.collapse' : 'web.panel.open', { name })} (${keys})`;
-  const preview = (
-    <div ref={pv.ref} style={{ '--pv-l': `${pv.r.layers}px`, '--pv-r': `${pv.r.props}px` } as CSSProperties}
-      className={`grid h-full min-h-0 max-lg:content-start max-lg:overflow-y-auto ${loaded ? 'lg:grid-cols-[var(--pv-l)_minmax(0,1fr)_var(--pv-r)]' : ''}`}>
-      {loaded && (
-        <div className="relative max-lg:order-2 lg:min-h-0">
-          {!pv.r.open.layers ? (
-            <Rail side="left" label={i18n.t('web.styles.title')} title={pvHint(i18n.t('web.styles.title'), false, 'Ctrl+B')} onOpen={() => pv.setOpen('layers', true)} testId="rail-styles" />
-          ) : <>
-            <aside id="preview-styles" className="relative h-full min-h-0 border-b border-line bg-surface max-lg:max-h-60 max-lg:overflow-y-auto lg:overflow-hidden lg:border-b-0 lg:border-r">
-              <VideoStyles value={doc.videoStyle} edited={tileEdited} onPick={pickVideoStyle} thumb={(id) => allThumbs[id]} onOpenLibrary={() => setTab('library')} onPreview={setPreviewId}
-                scope={{ scenes: rootScenes, target: target ? { name: target.name, span: `${mmss(target.from)}\u2013${mmss(target.to)}`, onWhole: () => { setSelIds([]); setSelReset((n) => n + 1); }, revert: compHist[target.compId]?.prev ? { name: compHist[target.compId]!.prev!.name, onRevert: revertTarget } : undefined } : null }}
-                headerAction={<PanelCollapse label={pvHint(i18n.t('web.styles.title'), true, 'Ctrl+B')} icon={<PanelLeft className="h-3.5 w-3.5" />} onClick={() => pv.setOpen('layers', false)} testId="collapse-styles" />}
-                presets={{ items: userPresets.map(({ id, name }) => ({ id, name })), active: userActiveId, dirty: Object.keys(working).filter((k) => k !== tileId), onPick: onPickUserPreset, onAddFile: (f) => void onOpenPreset(f),
-                  onDownload: onDownloadTile, onDuplicate, onRevert, onDelete: onDeleteUserPreset, problems: [], status: presetOpened ? i18n.t('web.preset.opened', { name: presetOpened }) : presetStatus ?? undefined,
-                  onShare: onSharePreset, onExportCollection, pendingCollection: pendingCollection ? { conflicts: pendingCollection.plan.conflicts.map((c) => c.name) } : null, onResolveCollection: (c: Record<string, 'overwrite' | 'rename'>) => { if (pendingCollection) finishCollection(pendingCollection.plan, c, pendingCollection.name); }, onCancelCollection: () => setPendingCollection(null), shareName: (activeUser ? userPresets.find((u) => u.id === activeUser)?.name : undefined) ?? i18n.t(`web.style.video.${doc.videoStyle}`) }} />
-            </aside>
-            <Splitter axis="x" grow={1} label={i18n.t('web.panel.resize', { name: i18n.t('web.styles.title') })} title={i18n.t('web.panel.resizeHint')} controls="preview-styles"
-              value={pv.r.layers} min={pv.profile.limits.layers[0]} max={pv.profile.limits.layers[1]} onResize={(v) => pv.resize('layers', v)} onReset={() => pv.reset('layers')}
-              onToggle={() => pv.setOpen('layers', false)} className="right-0 translate-x-1/2 max-lg:hidden" testId="split-styles" />
-          </>}
-        </div>
-      )}
-      <div ref={scrollerRef} className={`relative min-h-0 min-w-0 overflow-y-auto bg-tray p-3 max-lg:order-1 max-lg:h-[75svh] lg:p-6 ${loaded ? 'lg:col-start-2' : ''}`}>
-        <div className={`space-y-4 ${loaded ? '' : 'mx-auto max-w-[740px] pt-10'}`}>
-          {midi && midiLevel && <MissingMidiPanel info={midi} level={midiLevel} busy={busy} onAdd={addMidi} />}
-          {needsSchema && source && <SchemaPanel schemas={schemas} busy={busy} onAdd={(schema) => reparse({ schemas: [...schemas, { name: String((schema as { name?: unknown; id?: unknown }).name ?? (schema as { id?: unknown }).id ?? 'schema').slice(0, 60), schema }] })} onRemove={(i) => reparse({ schemas: schemas.filter((_, k) => k !== i) })} />}
-          {!loaded && <FileDrop proof={ui.proofFrame} onPick={onPick} busy={busy} slim={!!(midi && midiLevel)} onSample={onSample} />}
-          <Notices problems={problems} basic={!advanced} />
-        </div>
-        {loaded && derived && renderAst && (
-          <div ref={stageRef} className={aboveStage ? 'mt-4' : ''}>
-            <Stage onAspect={(a) => run((d) => Cmds.setAspect(d, a))} scene={previewDraw ?? drawScene} exprOff={{ count: exprOffMap.size, onEnable: exprOff.onEnable }} derived={derived} ast={renderAst} playback={playback} proof={ui.proofFrame} width={stageWidth} fonts={fonts}
-              styleName={styleLabel} preview={previewDraw && previewId ? { label: i18n.t(previewAt === undefined ? 'web.target.preview' : 'web.target.previewAt', { name: tileName(previewId), time: mmss(previewAt ?? 0) }), atTime: previewAt } : undefined}>
-              <Transport playback={playback} duration={playDuration} offsetMs={offsetMs} ast={renderAst} wave={audio && peaks ? { peaks, durationSec: audio.durationSec } : null} />
-            </Stage>
-          </div>
-        )}
-        {loaded && derived && (
-          <SceneStrip widgets={doc.scene.widgets} duration={playDuration} selected={selIds} onSelect={requestSelect} playback={playback} onDropPreset={dropPreset}
-            onOpen={(id) => { setCompPath([id]); setTab('editor'); }} name={(w) => w.name ?? doc.scene.comps?.[compOf(w)?.comp ?? '']?.name ?? w.id} />
-        )}
-        {trackProps && trackLayout.mode === 'grid' && (
-          <section aria-label={i18n.t('web.section.tracks')} className="mt-6"><TrackPanel {...trackProps} /></section>
-        )}
-      </div>
-      {loaded && trackProps && (
-        <div className="relative max-lg:order-3 lg:min-h-0">
-          {!pv.r.open.props ? (
-            <Rail side="right" label={i18n.t('web.inspector')} title={pvHint(i18n.t('web.inspector'), false, 'Ctrl+Alt+B')} onOpen={() => pv.setOpen('props', true)} testId="rail-inspector" />
-          ) : <>
-            <aside id="preview-inspector" aria-label={i18n.t('web.inspector')} className="relative flex h-full min-h-0 flex-col border-t border-line bg-surface max-lg:h-auto max-lg:overflow-visible lg:border-l lg:border-t-0" data-testid="inspector">
-              <div className="flex h-8 shrink-0 items-center justify-between gap-2 border-b border-line pl-4 pr-2">
-                <h2 className="truncate text-sm font-bold uppercase tracking-[0.08em] text-fg">{i18n.t('web.inspector')}</h2>
-                <PanelCollapse label={pvHint(i18n.t('web.inspector'), true, 'Ctrl+Alt+B')} icon={<PanelRight className="h-3.5 w-3.5" />} onClick={() => pv.setOpen('props', false)} testId="collapse-inspector" />
-              </div>
-              <SettingsSearchBox />
-              <div className="relative min-h-0 flex-1 overflow-y-auto max-lg:flex-none max-lg:overflow-visible">
-                {sectionOrder.map((id, i) => sections[id](i + 1))}
-                <SearchEmpty />
-              </div>
-            </aside>
-            <Splitter axis="x" grow={-1} label={i18n.t('web.panel.resize', { name: i18n.t('web.inspector') })} title={i18n.t('web.panel.resizeHint')} controls="preview-inspector"
-              value={pv.r.props} min={pv.profile.limits.props[0]} max={pv.profile.limits.props[1]} onResize={(v) => pv.resize('props', v)} onReset={() => pv.reset('props')}
-              onToggle={() => pv.setOpen('props', false)} className="left-0 max-lg:hidden" testId="split-inspector" />
-          </>}
-        </div>
-      )}
-    </div>
+  // Thẻ Dựng (T-169, D-86 mục 7): Editor là khung chung; các mảnh của thẻ Xem trước cũ đi vào qua `left`, `idleSections`, `above`, `emptyState`, `bigTransport`, `belowStage`, `preview`.
+  const [tlReq, setTlReq] = useState(0);
+  const notices = (
+    <>
+      {midi && midiLevel && <MissingMidiPanel info={midi} level={midiLevel} busy={busy} onAdd={addMidi} />}
+      {needsSchema && source && <SchemaPanel schemas={schemas} busy={busy} onAdd={(schema) => reparse({ schemas: [...schemas, { name: String((schema as { name?: unknown; id?: unknown }).name ?? (schema as { id?: unknown }).id ?? 'schema').slice(0, 60), schema }] })} onRemove={(i) => reparse({ schemas: schemas.filter((_, k) => k !== i) })} />}
+    </>
   );
+  const hasNotices = !!(midi && midiLevel) || !!(needsSchema && source) || problems.length > 0;
+  const buildAbove = loaded && hasNotices ? <>{notices}<Notices problems={problems} basic={!advanced} /></> : undefined;
+  const buildEmpty = !loaded ? (
+    <div className="mx-auto max-w-[740px] space-y-4 pt-10">
+      {notices}
+      <FileDrop proof={ui.proofFrame} onPick={onPick} busy={busy} slim={!!(midi && midiLevel)} onSample={onSample} />
+      <Notices problems={problems} basic={!advanced} />
+    </div>
+  ) : undefined;
+  const buildLeft = loaded ? {
+    title: i18n.t('web.styles.title'),
+    render: (collapse: ReactNode) => (
+      <VideoStyles value={doc.videoStyle} edited={tileEdited} onPick={pickVideoStyle} thumb={(id) => allThumbs[id]} onOpenLibrary={() => setTab('library')} onPreview={setPreviewId}
+        scope={{ scenes: rootScenes, target: target ? { name: target.name, span: `${mmss(target.from)}\u2013${mmss(target.to)}`, onWhole: () => { setSelIds([]); setSelReset((n) => n + 1); }, revert: compHist[target.compId]?.prev ? { name: compHist[target.compId]!.prev!.name, onRevert: revertTarget } : undefined } : null }}
+        headerAction={collapse}
+        presets={{ items: userPresets.map(({ id, name }) => ({ id, name })), active: userActiveId, dirty: Object.keys(working).filter((k) => k !== tileId), onPick: onPickUserPreset, onAddFile: (f) => void onOpenPreset(f),
+          onDownload: onDownloadTile, onDuplicate, onRevert, onDelete: onDeleteUserPreset, problems: [], status: presetOpened ? i18n.t('web.preset.opened', { name: presetOpened }) : presetStatus ?? undefined,
+          onShare: onSharePreset, onExportCollection, pendingCollection: pendingCollection ? { conflicts: pendingCollection.plan.conflicts.map((c) => c.name) } : null, onResolveCollection: (c: Record<string, 'overwrite' | 'rename'>) => { if (pendingCollection) finishCollection(pendingCollection.plan, c, pendingCollection.name); }, onCancelCollection: () => setPendingCollection(null), shareName: (activeUser ? userPresets.find((u) => u.id === activeUser)?.name : undefined) ?? i18n.t(`web.style.video.${doc.videoStyle}`) }} />
+    ),
+  } : undefined;
+  const buildIdle = trackProps ? { count: sectionOrder.length, render: (n: number) => sectionOrder.map((id, i) => sections[id](n + i)) } : undefined;
+  const buildBelow = loaded && derived ? (
+    <>
+      <SceneStrip widgets={doc.scene.widgets} duration={playDuration} selected={selIds} onSelect={requestSelect} playback={playback} onDropPreset={dropPreset}
+        onOpen={(id) => { setCompPath([id]); setTlReq((n) => n + 1); }} name={(w) => w.name ?? doc.scene.comps?.[compOf(w)?.comp ?? '']?.name ?? w.id} />
+      {trackProps && trackLayout.mode === 'grid' && (
+        <section aria-label={i18n.t('web.section.tracks')} className="mt-6"><TrackPanel {...trackProps} /></section>
+      )}
+    </>
+  ) : undefined;
 
   // ── API cho AI agent (`?agent=1`, lib/agentApi.ts): host đọc trạng thái mới nhất qua ref; xuất video qua hộp thoại Xuất ở chế độ tự động. ──
   const agent = useMemo(() => typeof location !== 'undefined' && agentEnabled(location.search), []);
@@ -1144,19 +1095,22 @@ export function App() {
         history={history} shortcuts={shortcuts} onUndo={doUndo} onRedo={doRedo} onJump={doJump} stepLabel={stepLabel} announce={announce}
         file={<FileDrop onPick={onPick} busy={busy} compact />} theme={<ThemeToggle pref={theme} onChange={setTheme} />} />
       <main className="min-h-0 flex-1">
-        <div role="tabpanel" id="panel-preview" aria-labelledby="tab-preview" hidden={tab !== 'preview'} className="h-full">{preview}</div>
-        <div role="tabpanel" id="panel-editor" aria-labelledby="tab-editor" hidden={tab !== 'editor'} className="h-full">
-          <Editor proof={ui.proofFrame} holdStage={ui.holdStage} holdStageTimeline={ui.holdStageTimeline} styleName={styleLabel} scene={edoc.scene} root={scene} compPath={livePath} onCompPath={setCompPath} onSelectionChange={setSelIds} selectionReset={selReset} selectRequest={selReq} onDropPreset={dropPreset} flatFull={flatFull} derived={derived} ast={renderAst} playback={playback} fonts={fonts} exprOff={exprOff} advanced={advanced} actions={editorActions} active={tab === 'editor'}
+        <div role="tabpanel" id="panel-build" aria-labelledby="tab-build" hidden={tab !== 'build'} className="h-full">
+          <Editor proof={ui.proofFrame} holdStage={ui.holdStage} holdStageTimeline={ui.holdStageTimeline} styleName={styleLabel} scene={edoc.scene} root={scene} compPath={livePath} onCompPath={setCompPath} onSelectionChange={setSelIds} selectionReset={selReset} selectRequest={selReq} onDropPreset={dropPreset} flatFull={flatFull} derived={derived} ast={renderAst} playback={playback} fonts={fonts} exprOff={exprOff} advanced={advanced} actions={editorActions} active={tab === 'build'}
             layoutRef={edoc.layoutRef} trackLocks={trackLocks} onLockTrack={onLockTrack} trackEdit={trackEdit}
+            left={buildLeft} idleSections={buildIdle} above={buildAbove} emptyState={buildEmpty} timelineRequest={tlReq}
+            preview={previewDraw && previewId ? { scene: previewDraw, label: i18n.t(previewAt === undefined ? 'web.target.preview' : 'web.target.previewAt', { name: tileName(previewId), time: mmss(previewAt ?? 0) }), atTime: previewAt } : undefined}
             widgetSections={(w, n, lk) => (w.type === 'PIANO_ROLL' ? [w.id === epiano?.id ? lookSection(n) : null, settingsSection(w, n + (w.id === epiano?.id ? 1 : 0), lk)] : hasWidgetSettings(w.type) ? [settingsSection(w, n, lk), textSection(w, n + 1, lk)] : [textSection(w, n, lk)])}
-            transport={loaded ? <Transport compact playback={playback} duration={playDuration} offsetMs={offsetMs} ast={renderAst} wave={audio && peaks ? { peaks, durationSec: audio.durationSec } : null} /> : undefined} />
+            transport={loaded ? <Transport compact playback={playback} duration={playDuration} offsetMs={offsetMs} ast={renderAst} wave={audio && peaks ? { peaks, durationSec: audio.durationSec } : null} /> : undefined}
+            bigTransport={loaded ? <Transport playback={playback} duration={playDuration} offsetMs={offsetMs} ast={renderAst} wave={audio && peaks ? { peaks, durationSec: audio.durationSec } : null} /> : undefined}
+            belowStage={buildBelow} />
         </div>
         <div role="tabpanel" id="panel-library" aria-labelledby="tab-library" hidden={tab !== 'library'} className="h-full">
           <LibraryPanel active={tab === 'library'} ast={loaded?.ast} pkey={pkey} userPresets={userPresets} onUserPresets={setUserPresets}
-            onApply={(id) => { onPickUserPreset(id); setTab('preview'); }}
-            onApplyNoteStyle={(st) => { run((d) => Cmds.patchNoteStyle(d, { ...DEFAULT_NOTE_STYLE, ...st })); setTab('preview'); }}
-            onApplyPayload={(payload, name) => { void applyPresetPack({ info: { name, author: '', license: '', description: '' }, payload, assets: [], warnings: [], missingAssets: [] }).catch(reportPackError); setTab('preview'); }}
-            assets={libraryAssets} onBackground={(f) => { void onBackground(f); setTab('preview'); }} loadSampleAst={loadSampleAst} />
+            onApply={(id) => { onPickUserPreset(id); setTab('build'); }}
+            onApplyNoteStyle={(st) => { run((d) => Cmds.patchNoteStyle(d, { ...DEFAULT_NOTE_STYLE, ...st })); setTab('build'); }}
+            onApplyPayload={(payload, name) => { void applyPresetPack({ info: { name, author: '', license: '', description: '' }, payload, assets: [], warnings: [], missingAssets: [] }).catch(reportPackError); setTab('build'); }}
+            assets={libraryAssets} onBackground={(f) => { void onBackground(f); setTab('build'); }} loadSampleAst={loadSampleAst} />
         </div>
         <div role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" hidden={tab !== 'settings'} className="h-full overflow-y-auto bg-page">
           <div className="relative mx-auto max-w-3xl lg:my-8" data-testid="settings-sheet">
@@ -1224,9 +1178,6 @@ function TopBar({ tab, onTab, fileName, onExport, mode, onMode, file, theme, his
     const next = TABS[Math.max(0, Math.min(TABS.length - 1, Math.abs(d) === 99 ? (d > 0 ? TABS.length - 1 : 0) : TABS.indexOf(tab) + d))];
     onTab(next); document.getElementById(`tab-${next}`)?.focus();
   };
-  // Chưa có dự án (UI-DIRECTION 8.8): thẻ Chỉnh sửa có chú thích "mở dự án trước". KHÔNG làm mờ thẻ/công tắc còn bấm được:
-  // chữ mờ 40 % dưới tương phản AA (WCAG 1.4.3 chỉ miễn cho điều khiển bị tắt); thẻ không chọn vốn đã là màu muted.
-  const dimTab = (t: Tab) => !fileName && t === 'editor' && tab !== t;
   return (
     <header className="flex min-h-12 shrink-0 flex-wrap items-stretch gap-x-4 border-b border-line bg-page px-4">
       <h1 className="flex h-12 shrink-0 items-center text-sm font-bold uppercase leading-none tracking-[0.08em] text-fg">{i18n.t('web.title')}</h1>
@@ -1237,7 +1188,6 @@ function TopBar({ tab, onTab, fileName, onExport, mode, onMode, file, theme, his
         {TABS.map((t) => (
           <button key={t} id={`tab-${t}`} type="button" role="tab" aria-selected={tab === t} aria-controls={`panel-${t}`} tabIndex={tab === t ? 0 : -1}
             onClick={() => onTab(t)} onKeyDown={onKey}
-            title={dimTab(t) ? i18n.t('web.editor.empty') : undefined}
             className={`-mb-px flex items-center border-b-2 px-3.5 text-sm ${tab === t ? 'border-accent font-bold text-fg' : 'border-transparent text-muted hover:text-fg'}`}>
             {i18n.t(`web.tab.${t}`)}
           </button>
