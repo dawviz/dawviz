@@ -2,7 +2,7 @@
 // `WidgetSettings` vẽ điều khiển, nút ↺ và dấu "đã chỉnh nâng cao" từ chính bảng này, nên thêm một thiết lập mới là tự có ↺
 // (test `widgetFields.test.ts` bắt thiết lập có trong mặc định mà thiếu trong bảng). Hàm thuần, không DOM.
 import { NOTE_TRANSITION_CHOICES, type WidgetSpec, type WidgetType } from '@dawviz/render-core';
-import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, KARAOKE_SOURCES, TEXT_PATHS, EASING_NAMES, PEAK_STYLES, SPECTRUM_SHAPES, SPECTRUM_STYLES, SPRITE_FITS, VECTORSCOPE_STYLES } from '@dawviz/render-core';
+import { ANIM_EFFECTS, ANIM_ORDERS, ANIM_UNITS, DEFAULT_TEXT_ANIMATOR, KARAOKE_SOURCES, TEXT_PATHS, EASING_NAMES, PEAK_STYLES, SPECTRUM_SHAPES, SPECTRUM_STYLES, SPRITE_FITS, VECTORSCOPE_STYLES, NOTE_COLUMNS, SEG_COLOR_MODES, SPECTRUM_SOURCES } from '@dawviz/render-core';
 import { DEFAULT_KEYBOARD_STYLE, DEFAULT_ROLL_GRID, KEYBOARD_SCALES, KEYBOARD_SHAPES, KEY_LABEL_MODES, PLAYHEAD_HITS, PLAYHEAD_STYLES, widgetDefaults } from '@dawviz/render-core';
 
 type Obj = Record<string, unknown>;
@@ -72,13 +72,19 @@ const spOnLine = (P: Obj) => spStyle(P) === 'METER' || (P.shape ?? 'LINE') === '
 /** Xoắn ốc (T-53, 1.1): bán kính ngoài, số vòng; bán kính trong và góc bắt đầu dùng chung với hình Tròn. */
 const spOnSpiral = (P: Obj) => P.shape === 'SPIRAL' && spStyle(P) !== 'METER';
 const spRound = (P: Obj) => spOnCircle(P) || spOnSpiral(P);
-/** Sprite cột: chỉ thân cột của kiểu Cột và Sóng âm cả bài. */
-const spSpriteStyle = (P: Obj) => spStyle(P) === 'BARS' || spStyle(P) === 'WAVEFORM';
+/** Cột LED (T-141): chỉ kiểu Cột; bật khi số ô > 0. */
+const segOn = (P: Obj) => spStyle(P) === 'BARS' && Number(P.segments) > 0;
+const segRows = (P: Obj) => segOn(P) && P.segColorMode === 'ROWS';
+/** Nguồn nốt (T-141): chỉ kiểu đọc mức theo cột; khi đó số cột, thang, dải Hz và mức dB không dùng. */
+const spNotes = (P: Obj) => spectral(P) && P.source === 'NOTES';
+const spBands = (P: Obj) => spectral(P) && !spNotes(P);
+/** Sprite cột: chỉ thân cột của kiểu Cột (không chia ô) và Sóng âm cả bài. */
+const spSpriteStyle = (P: Obj) => (spStyle(P) === 'BARS' && !segOn(P)) || spStyle(P) === 'WAVEFORM';
 const spSprite = (P: Obj) => spSpriteStyle(P) && !!P.sprite;
 /** Kiểu tô theo dải màu hai đầu (Vùng, Đường, Dao động ký, Sóng âm chỉ dùng một màu). */
 const spGradient = (P: Obj) => ['BARS', 'DOTS', 'METER'].includes(spStyle(P));
 /** Kiểu đọc mức theo sàn/trần dB. */
-const spLevels = (P: Obj) => spectral(P) || spStyle(P) === 'METER';
+const spLevels = (P: Obj) => spBands(P) || spStyle(P) === 'METER';
 const ta = (P: Obj) => (P.animator ?? {}) as Obj;
 const taOn = (P: Obj) => !!ta(P).enabled;
 const taCustom = (P: Obj) => taOn(P) && ta(P).effect === 'custom';
@@ -158,8 +164,10 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
   // mỗi điều kiện có test trong packages/render-core/test/inert-props.test.ts (đổi giá trị không đổi chuỗi hình).
   AUDIO_SPECTRUM: [
     L(['style'], 'select', 'spStyle', { options: SPECTRUM_STYLES, prefix: 'web.ws.spStyle.', testId: 'ws-sp-style' }),
-    L(['bars'], 'num', 'spBars', { when: (P) => spStyle(P) !== 'OSCILLOSCOPE' && spStyle(P) !== 'METER', num: { min: 8, max: 256, step: 1 } }),
-    L(['scale'], 'choice', 'spScale', { adv: true, when: spectral, options: ['LOG', 'LINEAR', 'MEL'], prefix: 'web.ws.spScale.' }),
+    L(['source'], 'choice', 'spSource', { when: spectral, options: SPECTRUM_SOURCES, prefix: 'web.ws.spSource.', testId: 'ws-sp-source' }),
+    L(['noteColumns'], 'choice', 'spNoteColumns', { when: spNotes, options: NOTE_COLUMNS, prefix: 'web.ws.spNoteColumns.' }),
+    L(['bars'], 'num', 'spBars', { when: (P) => spStyle(P) !== 'OSCILLOSCOPE' && spStyle(P) !== 'METER' && !spNotes(P), num: { min: 8, max: 256, step: 1 } }),
+    L(['scale'], 'choice', 'spScale', { adv: true, when: spBands, options: ['LOG', 'LINEAR', 'MEL'], prefix: 'web.ws.spScale.' }),
     L(['scopeMs'], 'num', 'spScopeMs', { when: (P) => spStyle(P) === 'OSCILLOSCOPE', num: { min: 5, max: 500, step: 1, range: [5, 100] } }),
     L(['shape'], 'choice', 'spShape', { when: (P) => spStyle(P) !== 'METER', options: SPECTRUM_SHAPES, prefix: 'web.ws.shape.', testId: 'ws-sp-shape' }),
     L(['angle'], 'num', 'spAngle', { when: spOnLine, num: { min: -360, max: 360, step: 1, range: [-180, 180] } }),
@@ -173,9 +181,11 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
     L(['reverse'], 'check', 'spReverse', { adv: true, when: spectral }),
     L(['barWidth'], 'num', 'spBarWidth', { adv: true, when: (P) => spStyle(P) !== 'AREA' && spStyle(P) !== 'METER', num: { min: 0.1, max: 1, step: 0.05 } }),
     L(['roundness'], 'num', 'spRoundness', { adv: true, when: (P) => ['BARS', 'WAVEFORM', 'METER'].includes(spStyle(P)) && !spSprite(P), num: { min: 0, max: 1, step: 0.05 } }),
+    L(['segments'], 'num', 'spSegments', { when: (P) => spStyle(P) === 'BARS', num: { min: 0, max: 64, step: 1, range: [0, 32] } }),
+    L(['segmentGap'], 'num', 'spSegmentGap', { when: segOn, num: { min: 0, max: 0.9, step: 0.05 } }),
     L(['sprite'], 'asset', 'spSprite', { when: spSpriteStyle, testId: 'ws-sp-sprite' }),
     L(['spriteFit'], 'choice', 'spSpriteFit', { when: spSprite, options: SPRITE_FITS, prefix: 'web.ws.spSpriteFit.', testId: 'ws-sp-sprite-fit' }),
-    L(['minLen'], 'num', 'spMinLen', { adv: true, when: (P) => spStyle(P) !== 'OSCILLOSCOPE' && spStyle(P) !== 'METER', num: { min: 0, max: 100, step: 1, range: [0, 20] } }),
+    L(['minLen'], 'num', 'spMinLen', { adv: true, when: (P) => spStyle(P) !== 'OSCILLOSCOPE' && spStyle(P) !== 'METER' && !segOn(P), num: { min: 0, max: 100, step: 1, range: [0, 20] } }),
     L(['peakCap'], 'check', 'spPeakCap', { when: (P) => spStyle(P) === 'BARS' || spStyle(P) === 'DOTS' }),
     L(['capFall'], 'num', 'spCapFall', { adv: true, when: peakOn, num: { min: 0.05, max: 10, step: 0.05, range: [0.1, 3] } }),
     L(['peakStyle'], 'choice', 'spPeakStyle', { when: peakOn, options: PEAK_STYLES, prefix: 'web.ws.spPeakStyle.' }),
@@ -183,17 +193,22 @@ export const WIDGET_FIELDS: Readonly<Partial<Record<WidgetType, readonly FieldDe
     L(['peakGravity'], 'num', 'spPeakGravity', { adv: true, when: peakOn, num: { min: 0, max: 20, step: 0.1, range: [0, 8] } }),
     L(['peakColor'], 'colorOpt', 'spPeakColor', { adv: true, when: peakOn }),
     L(['color'], 'color', 'spColor'),
-    L(['colorMode'], 'choice', 'spColorMode', { adv: true, when: spGradient, options: ['SOLID', 'GRADIENT'], prefix: 'web.ws.colorMode.' }),
-    L(['colorB'], 'color', 'spColorB', { adv: true, when: (P) => spGradient(P) && P.colorMode === 'GRADIENT' }),
+    L(['segColorMode'], 'choice', 'spSegColorMode', { when: segOn, options: SEG_COLOR_MODES, prefix: 'web.ws.spSegColorMode.' }),
+    L(['segMid'], 'colorOpt', 'spSegMid', { when: segRows }),
+    L(['segTop'], 'color', 'spSegTop', { when: segRows }),
+    L(['colorMode'], 'choice', 'spColorMode', { adv: true, when: (P) => spGradient(P) && !segRows(P), options: ['SOLID', 'GRADIENT'], prefix: 'web.ws.colorMode.' }),
+    L(['colorB'], 'color', 'spColorB', { adv: true, when: (P) => spGradient(P) && !segRows(P) && P.colorMode === 'GRADIENT' }),
     L(['playedColor'], 'color', 'spPlayed', { when: (P) => spStyle(P) === 'WAVEFORM' || spStyle(P) === 'METER' }),
     L(['opacity'], 'num', 'spOpacity', { adv: true, num: { min: 0, max: 1, step: 0.05 } }),
     L(['glow'], 'num', 'spGlow', { adv: true, num: { min: 0, max: 1, step: 0.05 } }),
     L(['attackMs'], 'num', 'spAttack', { adv: true, when: spectral, num: { min: 0, max: 1000, step: 5, range: [0, 300] } }),
-    L(['releaseMs'], 'num', 'spRelease', { adv: true, when: spectral, num: { min: 0, max: 3000, step: 10, range: [0, 1000] } }),
+    L(['releaseMs'], 'num', 'spRelease', { adv: true, when: (P) => spectral(P) && !(Number(P.barFall) > 0), num: { min: 0, max: 3000, step: 10, range: [0, 1000] } }),
+    L(['barFall'], 'num', 'spBarFall', { adv: true, when: spectral, num: { min: 0, max: 10, step: 0.05, range: [0, 3] } }),
+    L(['barGravity'], 'num', 'spBarGravity', { adv: true, when: (P) => spectral(P) && Number(P.barFall) > 0, num: { min: 0, max: 20, step: 0.1, range: [0, 8] } }),
     L(['floorDb'], 'num', 'spFloorDb', { adv: true, when: spLevels, num: { min: -80, max: -10, step: 1 } }),
     L(['ceilDb'], 'num', 'spCeilDb', { adv: true, when: spLevels, num: { min: -60, max: 0, step: 1 } }),
-    L(['minHz'], 'num', 'spMinHz', { adv: true, when: spectral, num: { min: 20, max: 20000, step: 10, range: [20, 2000] } }),
-    L(['maxHz'], 'num', 'spMaxHz', { adv: true, when: spectral, num: { min: 20, max: 20000, step: 100, range: [1000, 20000] } }),
+    L(['minHz'], 'num', 'spMinHz', { adv: true, when: spBands, num: { min: 20, max: 20000, step: 10, range: [20, 2000] } }),
+    L(['maxHz'], 'num', 'spMaxHz', { adv: true, when: spBands, num: { min: 20, max: 20000, step: 100, range: [1000, 20000] } }),
     ...roughFields((P) => spStyle(P) === 'LINE' || spStyle(P) === 'OSCILLOSCOPE'),
   ],
   // Vectorscope (T-105): kiểu, độ dài vệt, độ khuếch đại, màu; khung và trục ở Nâng cao. Mọi ô đều có tác dụng với cả hai kiểu (trừ độ dày: chấm = đường kính).
@@ -672,12 +687,12 @@ export const WIDGET_SECTIONS: Readonly<Partial<Record<WidgetType, readonly Secti
     SEC('frame', ['frame', 'crosshair']),
   ],
   AUDIO_SPECTRUM: [
-    SEC('style', ['style', 'bars', 'scale', 'scopeMs']),
+    SEC('style', ['style', 'source', 'noteColumns', 'bars', 'scale', 'scopeMs']),
     SEC('geometry', ['shape', 'angle', 'length', 'radius', 'outerRadius', 'turns', 'startAngle', 'thickness', 'mirror', 'reverse']),
-    SEC('columns', ['barWidth', 'roundness', 'minLen', 'sprite', 'spriteFit']),
+    SEC('columns', ['barWidth', 'roundness', 'minLen', 'segments', 'segmentGap', 'sprite', 'spriteFit']),
     SEC('peaks', ['peakCap', 'capFall', 'peakStyle', 'peakHold', 'peakGravity', 'peakColor'], { head: 'peakCap' }),
-    SEC('colour', ['color', 'colorMode', 'colorB', 'playedColor', 'opacity', 'glow']),
-    SEC('response', ['attackMs', 'releaseMs', 'floorDb', 'ceilDb', 'minHz', 'maxHz']),
+    SEC('colour', ['color', 'segColorMode', 'segMid', 'segTop', 'colorMode', 'colorB', 'playedColor', 'opacity', 'glow']),
+    SEC('response', ['attackMs', 'releaseMs', 'barFall', 'barGravity', 'floorDb', 'ceilDb', 'minHz', 'maxHz']),
     SEC('rough', ROUGH_SEC),
   ],
   PIANO_ROLL: [
@@ -862,7 +877,9 @@ export function resetPatch(f: FieldDef, P: Obj, R: Obj): Obj {
 /** Có thiết lập nâng cao nào của widget khác mốc không (không tính điều kiện hiện, để chấm báo "đã chỉnh nâng cao" không phụ thuộc trạng thái ẩn). */
 export function advancedEdited(widget: Pick<WidgetSpec, 'type' | 'trackMappingMode'>, P: Obj, R: Obj | undefined): boolean {
   const adv = (WIDGET_FIELDS[widget.type] ?? []).some((f) => f.adv && fieldChanged(f, P, R));
-  return adv || (widget.type !== 'TEXT' && widget.type !== 'NOTATION' && TRACK_WIDGETS.includes(widget.type) && widget.trackMappingMode === 'MANUAL');
+  return adv || (widget.type !== 'TEXT' && widget.type !== 'NOTATION' && usesTracks(widget.type, P) && widget.trackMappingMode === 'MANUAL');
 }
 /** Widget đọc số liệu từ các track nên có mục chọn track (Ô chữ ở Cơ bản, còn lại ở Nâng cao). */
 export const TRACK_WIDGETS: readonly string[] = ['TEXT', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'CHORD_DETECTION', 'PARTICLES', 'NOTATION', 'KEY_SCALE', 'VELOCITY', 'PITCH_WHEEL', 'DRUM_PAD', 'AUTOMATION', 'PANEL', 'DEGREE', 'NOTE_GRID', 'STEMS', 'SHAPE', 'IMAGE'];
+/** Widget có đọc track với thiết lập đang chọn không: Phổ tần chỉ đọc track khi nguồn là Nốt (T-141). */
+export const usesTracks = (type: WidgetType, P: Obj): boolean => TRACK_WIDGETS.includes(type) || (type === 'AUDIO_SPECTRUM' && spNotes(P));

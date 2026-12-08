@@ -12,7 +12,7 @@ import { clickIsKeyboard, startPaintDrag } from '../lib/paintDrag.ts';
 import { GestureContext } from '../lib/storeReact.ts';
 import { animFields, laneLabel, type LaneChoice } from '../lib/animateFields.ts';
 import { QuickMusicButton } from './QuickMusic.tsx';
-import { TRACK_WIDGETS, fieldChanged, fieldGroups, getIn, hasWidgetFields, resetPatch, sectionOn, setIn, withNestedDefaults, type FieldDef, type FieldGroup } from '../lib/widgetFields.ts';
+import { usesTracks, fieldChanged, fieldGroups, getIn, hasWidgetFields, resetPatch, sectionOn, setIn, withNestedDefaults, type FieldDef, type FieldGroup } from '../lib/widgetFields.ts';
 import { useSectionOpen } from '../lib/sectionState.ts';
 import { ChevronRight, Close, Plus, RotateReset } from './Icons.tsx';
 import { TimeField } from './TimeField.tsx';
@@ -73,7 +73,7 @@ export function WidgetSettings({ widget, advanced, disabled, reference, onProps,
   const { query } = useSettingsSearch();
   const q = queryTerms(query).length ? query : '';
   const name = (f: FieldDef) => (f.group ? `${T(f.group)}: ${T(f.label)}` : T(f.label));
-  const showTracks = !!tracks?.length && !!onTracks && TRACK_WIDGETS.includes(widget.type) && (q ? matchesQuery(i18n.t('web.ws.tracks'), q) : widget.type === 'TEXT' || widget.type === 'NOTATION' || advanced);
+  const showTracks = !!tracks?.length && !!onTracks && usesTracks(widget.type, P) && (q ? matchesQuery(i18n.t('web.ws.tracks'), q) : widget.type === 'TEXT' || widget.type === 'NOTATION' || advanced);
   const showRanges = showTracks && !!onTrackRanges && widget.type !== 'NOTATION' && (q ? matchesQuery(i18n.t('web.ws.ranges'), q) : advanced); // Bản nhạc bỏ qua trackRanges
   const changed = (f: FieldDef) => !disabled && fieldChanged(f, P, reference);
   // Một lần khôi phục là MỘT bước hoàn tác, không gộp với lần kéo/gõ trước đó.

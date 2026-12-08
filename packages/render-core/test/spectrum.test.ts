@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { analyzeMono, layoutFrame, sanitizeScene, SCENE_SCHEMA_VERSION, renderFrame, DEFAULT_SPECTRUM, spectrumLevels, spectrumPrims, poolBands, smoothedBands,
-  type RectPrim, type SceneDocument, type SpectrumProps } from '../src/index.ts';
+  styledPrims, noteColumnLevels, noteLevel, type TrackIndex, type RectPrim, type SceneDocument, type SpectrumProps } from '../src/index.ts';
 import { synthAst, derivedOf, recCtx } from './helpers.ts';
 
 const SR = 48000;
@@ -317,4 +317,90 @@ test('sanitizeScene 1.1: SPIRAL/PATH nhận; đường nền sai và sprite sai 
     assert.equal(r.warnings.length, 1, JSON.stringify(bad));
     assert.deepEqual({ path: q.path, sprite: q.sprite, spriteFit: q.spriteFit, shape: q.shape }, { path: DEFAULT_SPECTRUM.path, sprite: '', spriteFit: 'STRETCH', shape: 'LINE' });
   }
+});
+
+// ───────────── T-141: cột LED, cột rơi, nguồn nốt ─────────────
+const rects = (o: Partial<SpectrumProps>, t: number, tracks: TrackIndex[] = [], a: typeof audio | undefined = audio) =>
+  styledPrims(P(o), 800, 400, a, t, undefined, false, tracks) as RectPrim[];
+const bottom = (r: RectPrim) => r.y + r.h;
+
+test('T-141 mặc định: segments/barFall/source không đổi hình so với tài liệu thiếu các trường này', () => {
+  const old: Record<string, unknown> = { ...P({ peakCap: true }) };
+  for (const k of ['segments', 'segmentGap', 'segColorMode', 'segMid', 'segTop', 'barFall', 'barGravity', 'source', 'noteColumns']) delete old[k];
+  assert.deepEqual(rects({ peakCap: true }, 1.2), styledPrims(old as unknown as SpectrumProps, 800, 400, audio, 1.2));
+});
+
+test('T-141 cột LED: ô trên thang cố định, thẳng hàng giữa các cột; số ô theo mức; ô dưới cùng luôn sáng', () => {
+  const o = { segments: 10, segmentGap: 0.2, thickness: 200 }, out = rects(o, 0.5), lv = spectrumLevels(P(o), audio, 0.5);
+  assert.equal(out.length, [...lv].reduce((s, v) => s + Math.max(1, Math.ceil(v * 10 - 1e-9)), 0));
+  assert.ok(out.every((r) => Math.abs(r.h - 16) < 1e-9));
+  const rows = new Set(out.map((r) => Math.round((300 - bottom(r)) / 20 * 1e6) / 1e6)); // đáy đường nền ở y = 300
+  assert.ok([...rows].every((i) => Number.isInteger(i) && i >= 0 && i < 10));
+  assert.equal(rects(o, 2.5).length, 32, 'im lặng: mỗi cột một ô');
+});
+
+test('T-141 cột LED: đối xứng mỗi phía nửa thang; chạy với mọi hình; không dùng sprite', () => {
+  const o = { segments: 8, thickness: 160 }, one = rects(o, 0.5), two = rects({ ...o, mirror: true }, 0.5);
+  assert.equal(two.length, one.length * 2); assert.ok(two.every((r) => Math.abs(r.h - 8) < 1e-9));
+  for (const shape of ['CIRCLE', 'SPIRAL', 'PATH'] as const) for (const mirror of [false, true]) {
+    const out = rects({ ...o, shape, mirror }, 0.5);
+    assert.ok(out.length >= 32 && out.every((r) => r.kind === 'rect' && Number.isFinite(r.x + r.y + r.w + r.h)), shape);
+  }
+  const images = new Map([['sha256:x', { image: {}, width: 4, height: 4 }]]);
+  assert.ok(styledPrims(P({ ...o, sprite: 'sha256:x' }), 800, 400, audio, 0.5, images).every((q) => q.kind === 'rect'));
+});
+
+test('T-141 màu theo hàng: dưới color, giữa segMid, trên segTop; chấm đỉnh nằm trên ô cao nhất, màu theo hàng', () => {
+  const o = { segments: 5, segColorMode: 'ROWS' as const, color: '#000000', segMid: '#00ff00', segTop: '#ff0000', floorDb: -80, ceilDb: -60, peakCap: true, thickness: 200 };
+  const out = rects(o, 0.5), cells = out.filter((r) => r.h > 2);
+  const byRow = new Map(cells.map((r) => [Math.round((300 - bottom(r)) / 40), r.fill.toLowerCase()]));
+  assert.deepEqual([byRow.get(0), byRow.get(2), byRow.get(4)], ['#000000', '#00ff00', '#ff0000']);
+  const caps = out.filter((r) => r.h === 2);
+  assert.ok(caps.length > 0 && caps.some((c) => c.fill.toLowerCase() === '#ff0000'));
+});
+
+test('T-141 cột rơi: sau khi tắt tiếng, mức giảm theo barFall/barGravity thay cho release; tất định', () => {
+  const k = peakBar(spectrumLevels(P(), audio, 1.9)), top = spectrumLevels(P(), audio, 1.9)[k];
+  const at = (o: Partial<SpectrumProps>, t: number) => spectrumLevels(P(o), audio, t)[k];
+  const a = at({ barFall: 1 }, 2.1), b = at({ barFall: 1 }, 2.3);
+  assert.ok(Math.abs(a - b - 0.2) < 0.03, `rơi đều 1/giây: ${a} → ${b}`);
+  assert.ok(a < top && at({ barFall: 1, barGravity: 8 }, 2.3) < b);
+  assert.equal(at({ barFall: 1, releaseMs: 3000 }, 2.3), b, 'release không còn tác dụng');
+  const hi = peakBar(spectrumLevels(P(), audio, 1.5)), up = (attackMs: number) => spectrumLevels(P({ barFall: 1, attackMs }), audio, 1.05)[hi];
+  assert.ok(up(300) < up(0) - 0.05, 'attack vẫn làm mượt chiều lên');
+  assert.deepEqual(spectrumLevels(P({ barFall: 0.5 }), audio, 2.2), spectrumLevels(P({ barFall: 0.5 }), audio, 2.2));
+});
+
+const noteIdx = derivedOf(synthAst({ duration: 8, tracks: [
+  { name: 'A', color: '#ff0000', notes: [[60, 2, 2, 127]] }, { name: 'B', color: '#00ff00', notes: [[64, 4, 2, 64]] }, { name: 'Trống', color: '#0000ff', notes: [] }, // giây: A 1–2, B 2–3
+] })).index.tracks;
+
+test('T-141 đường bao nốt: lên theo attack, giữ, nhả hoặc rơi', () => {
+  const n = { startTimeSeconds: 1, endTimeSeconds: 2, velocity: 127 }, rel = { releaseSec: 0.5 };
+  assert.deepEqual([0.9, 1.05, 1.5, 2.25, 2.6].map((t) => +noteLevel(n, t, 0.1, rel).toFixed(6)), [0, 0.5, 1, 0.5, 0]);
+  assert.equal(+noteLevel(n, 2.25, 0, { fall: 1, gravity: 0 }).toFixed(6), 0.75);
+  assert.equal(noteLevel(n, 2.25, 0, { fall: 1, gravity: 0, hold: 1 }), 1);
+});
+
+test('T-141 nguồn nốt: mỗi track hoặc mỗi phím một cột, không cần âm thanh; đỉnh giữ sau nốt', () => {
+  const by = (noteColumns: 'TRACK' | 'PITCH', t: number) => [...noteColumnLevels(noteIdx, noteColumns, t, 0, { releaseSec: 0 })].map((v) => +v.toFixed(3));
+  assert.deepEqual(by('TRACK', 1.5), [1, 0], 'track không có nốt không có cột');
+  assert.deepEqual(by('PITCH', 2.5), [0, 0, 0, 0, +(64 / 127).toFixed(3)]);
+  const o = { source: 'NOTES' as const, minLen: 0, thickness: 100 };
+  assert.deepEqual(rects(o, 1.5, noteIdx, undefined).map((r) => r.h), [100, 0]);
+  assert.equal(rects({ ...o, noteColumns: 'PITCH' }, 1.5, noteIdx).length, 5);
+  assert.equal(rects(o, 1.5, []).length, 0);
+  const caps = rects({ ...o, peakCap: true, capFall: 0.5 }, 2.5, noteIdx, undefined).filter((r) => r.h === 2);
+  assert.equal(caps.length, 2);
+  assert.ok(Math.abs((200 + 100 / 2) - bottom(caps[0]) - (75 + 2 - 1)) < 1e-6, 'đỉnh track A còn 0,75 sau 0,5 s');
+  // kiểu không đọc theo cột bỏ qua nguồn nốt
+  assert.deepEqual(rects({ style: 'OSCILLOSCOPE', source: 'NOTES' }, 0.5, noteIdx), rects({ style: 'OSCILLOSCOPE' }, 0.5, noteIdx));
+});
+
+test('T-141 sanitize: kẹp giá trị, mặc định cho tài liệu cũ', () => {
+  const run = (properties: Record<string, unknown>) => sanitizeScene({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [{ id: 's', type: 'AUDIO_SPECTRUM', layout: { x: 0, y: 0, width: 600, height: 300 }, properties }] });
+  const bad = run({ segments: 99, segmentGap: 2, segTop: 'red', source: 'X', barFall: -1 }).scene.widgets[0].properties as SpectrumProps;
+  assert.deepEqual([bad.segments, bad.segmentGap, bad.segTop, bad.source, bad.barFall], [64, 0.9, '#ff4d4d', 'AUDIO', 0]);
+  const old = run({}).scene.widgets[0].properties as SpectrumProps;
+  assert.deepEqual([old.segments, old.barFall, old.source, old.noteColumns, old.segColorMode, old.segMid], [0, 0, 'AUDIO', 'TRACK', 'BAR', '']);
 });

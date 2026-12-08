@@ -13,6 +13,8 @@ import type { WidgetSpec } from './scene.ts';
 import { frameAt, u8ToDb, type AudioFeatures } from './audioFeatures.ts';
 import { mixHexRgb } from './color.ts';
 import { applyRough, roughAt, type RoughProps } from './rough.ts';
+import type { TrackIndex } from './notes.ts';
+import { fallDrop, noteColumnLevels, releaseSeconds, type NoteColumns, type NoteRelease } from './noteEnvelope.ts';
 
 /** Kiểu hiển thị (REQ-WIDGET-07, T-53): cột, vùng, đường, chấm (phổ tại t); dao động ký (sóng tức thời); sóng âm cả bài; đồng hồ đỉnh/RMS. */
 export type SpectrumStyle = 'BARS' | 'AREA' | 'LINE' | 'DOTS' | 'OSCILLOSCOPE' | 'WAVEFORM' | 'METER';
@@ -28,6 +30,12 @@ export const SPRITE_FITS = ['STRETCH', 'TILE'] as const;
 export type SpriteFit = typeof SPRITE_FITS[number];
 /** Đường nền mặc định của hình PATH: một đường cong chữ S qua khung (toạ độ 0..1 theo khung widget, như lớp Hình). */
 export const DEFAULT_SPECTRUM_PATH: Readonly<ShapePath> = Object.freeze({ d: [0.05, 0.75, 0.05, 0.75, 0.35, 0.15, 0.95, 0.45, 0.65, 1.05, 0.95, 0.45], closed: false });
+/** Màu các ô của cột LED (T-141): theo màu cột, hoặc dải theo hàng ô từ dưới lên. */
+export const SEG_COLOR_MODES = ['BAR', 'ROWS'] as const;
+export type SegColorMode = typeof SEG_COLOR_MODES[number];
+/** Nguồn mức của cột (T-141): phổ âm thanh, hoặc nốt của các track widget. */
+export const SPECTRUM_SOURCES = ['AUDIO', 'NOTES'] as const;
+export type SpectrumSource = typeof SPECTRUM_SOURCES[number];
 /** Thang tần số của trục cột. */
 export type FreqScale = 'LOG' | 'LINEAR' | 'MEL';
 /** Nét tay (T-94): `rough`/`boilFps`/`roughSeed` tuỳ chọn, chỉ áp cho kiểu Đường và Dao động ký. */
@@ -88,13 +96,26 @@ export interface SpectrumProps extends Partial<RoughProps> {
   opacity: number;
   /** 0 = không phát sáng. */
   glow: number;
+  /** Cột LED (T-141, chỉ kiểu Cột): số ô trên thang `thickness` (0 = cột liền, 1–64) và khe giữa hai ô (0–0.9, phần của một ô). */
+  segments: number; segmentGap: number;
+  /** `ROWS`: màu ô theo hàng, dải `color` → `segMid` ('' = chỉ hai màu) → `segTop`. */
+  segColorMode: SegColorMode; segMid: string; segTop: string;
+  /** Cột rơi: 0 = làm mượt theo `releaseMs` như cũ; > 0 = rơi (phần thang mỗi giây) với gia tốc `barGravity` (mỗi giây²). */
+  barFall: number; barGravity: number;
+  /** `NOTES` (chỉ Cột/Chấm/Đường/Vùng): mức = velocity × đường bao nốt (`attackMs` lên, `releaseMs` xuống), mỗi cột một track hoặc một phím. */
+  source: SpectrumSource; noteColumns: NoteColumns;
 }
 export const DEFAULT_SPECTRUM: Readonly<SpectrumProps> = Object.freeze<SpectrumProps>({
   style: 'BARS', scale: 'LOG', peakCap: false, capFall: 0.6, peakStyle: 'LINE', peakHold: 0, peakGravity: 0, peakColor: '', scopeMs: 30, playedColor: '#7aa2ff',
   shape: 'LINE', outerRadius: 300, turns: 3, path: DEFAULT_SPECTRUM_PATH, sprite: '', spriteFit: 'STRETCH', bars: 48, minHz: 40, maxHz: 14000, reverse: false, mirror: false, angle: 0, length: 800, radius: 120, startAngle: 0,
   thickness: 160, minLen: 2, barWidth: 0.6, roundness: 0, attackMs: 15, releaseMs: 180, floorDb: -70, ceilDb: -25,
   colorMode: 'SOLID', color: '#e6e6e6', colorB: '#7aa2ff', opacity: 1, glow: 0, rough: 0, boilFps: 0, roughSeed: 1,
+  segments: 0, segmentGap: 0.2, segColorMode: 'BAR', segMid: '', segTop: '#ff4d4d', barFall: 0, barGravity: 0, source: 'AUDIO', noteColumns: 'TRACK',
 });
+/** Kiểu đọc dải mức theo cột (chạy được với nguồn nốt). */
+const columnStyle = (s: SpectrumStyle) => s === 'BARS' || s === 'DOTS' || s === 'LINE' || s === 'AREA';
+const MIN_BAR_FALL = 0.1;
+const barRelease = (p: SpectrumProps): NoteRelease => (p.barFall > 0 ? { fall: Math.max(MIN_BAR_FALL, p.barFall), gravity: p.barGravity } : { releaseSec: p.releaseMs / 1000 });
 
 /** Bảng đặc trưng trong `Derived` + offset (giây; dương = âm thanh trễ so với dự án, như audioOffsetMs). */
 export interface DerivedAudio { features: AudioFeatures; offsetSec: number }
@@ -153,9 +174,27 @@ export function spectrumLevels(p: SpectrumProps, audio: Derived['audio'], t: num
   if (!audio) return out;
   const ft = audio.features, f = frameAt(ft, t - audio.offsetSec);
   if (f < 0) return out;
+  if (p.barFall > 0) return fallingLevels(p, ft, f);
   const pooled = poolBands(smoothedBands(ft, f, p.attackMs, p.releaseMs), ft, p.bars, p.minHz, p.maxHz, p.scale);
   const lo = p.floorDb, hi = Math.max(p.ceilDb, lo + 1);
   for (let j = 0; j < p.bars; j++) out[j] = pooled[j] <= 0 ? 0 : clamp01((u8ToDb(pooled[j]) - lo) / (hi - lo));
+  return out;
+}
+
+/** Mức cột rơi (T-141): lớn nhất của (mức tại khung trước đó − quãng đã rơi tới khung `f`); `attackMs` vẫn làm mượt chiều lên. */
+function fallingLevels(p: SpectrumProps, ft: AudioFeatures, f: number): Float64Array {
+  const out = new Float64Array(p.bars), fall = Math.max(MIN_BAR_FALL, p.barFall), hopMs = ft.hop * 1000;
+  const first = Math.max(0, f - Math.ceil(releaseSeconds({ fall, gravity: p.barGravity }) / ft.hop));
+  const warm = p.attackMs > 0 ? Math.ceil(6 * p.attackMs / hopMs) : 0, from = Math.max(0, first - warm), aA = p.attackMs <= 0 ? 1 : 1 - Math.exp(-hopMs / p.attackMs);
+  const y = new Float64Array(ft.bands), lo = p.floorDb, hi = Math.max(p.ceilDb, lo + 1);
+  for (let i = from; i <= f; i++) {
+    for (let b = 0; b < ft.bands; b++) { const x = ft.spectrum[i * ft.bands + b]; y[b] = i === from || x <= y[b] ? x : y[b] + (x - y[b]) * aA; }
+    if (i < first) continue;
+    const drop = fallDrop(fall, p.barGravity, 0, (f - i) * ft.hop);
+    if (drop >= 1) continue;
+    const pooled = poolBands(y, ft, p.bars, p.minHz, p.maxHz, p.scale);
+    for (let j = 0; j < p.bars; j++) { const v = (pooled[j] <= 0 ? 0 : clamp01((u8ToDb(pooled[j]) - lo) / (hi - lo))) - drop; if (v > out[j]) out[j] = v; }
+  }
   return out;
 }
 
@@ -289,8 +328,7 @@ function poly(pts: [number, number][], closed: boolean, fill: boolean, color: st
 }
 /** Quãng đỉnh đã rơi (phần thang) sau `dt` giây kể từ khi đạt: đứng yên `peakHold` giây, rồi rơi với vận tốc đầu `capFall` và gia tốc `peakGravity`. */
 export function peakDrop(p: Pick<SpectrumProps, 'capFall' | 'peakHold' | 'peakGravity'>, dt: number): number {
-  const s = dt - Math.max(0, p.peakHold || 0);
-  return s <= 0 ? 0 : p.capFall * s + 0.5 * Math.max(0, p.peakGravity || 0) * s * s;
+  return fallDrop(p.capFall, p.peakGravity, p.peakHold, dt);
 }
 /** Chấm đỉnh rơi chậm (tất định, không giữ trạng thái giữa các khung): đỉnh của từng cột là lớn nhất của (mức thô tại khung trước đó − quãng đã rơi từ khung đó tới t),
  *  xét trong cửa sổ ~1,5 s + `peakHold` trước t. Dùng mức thô (không làm mượt) của từng khung. Mặc định (giữ 0, gia tốc 0) đúng như trước T-130. */
@@ -346,22 +384,60 @@ export function meterLevels(p: SpectrumProps, audio: Derived['audio'], t: number
 
 /** Chấm đỉnh của kiểu Cột/Chấm (cả hình Thẳng lẫn Tròn): LINE = vạch dày 2 pt ngang bề rộng cột, nằm ngay trên đỉnh;
  *  DOT = chấm tròn đường kính bằng bề rộng cột, lơ lửng trên đỉnh. Màu `peakColor`, rỗng thì theo màu cột. */
-function capPrims(p: SpectrumProps, audio: Derived['audio'], t: number, g: ReturnType<typeof shapeGeom>, lenOf: (v: number) => number, colorOf: (j: number) => string, tag = false): RectPrim[] {
-  const N = p.bars, caps = peakCaps(p, audio, t), out: RectPrim[] = [], at = g.at;
+function capPrims(p: SpectrumProps, caps: Float64Array, g: ReturnType<typeof shapeGeom>, lenOf: (v: number) => number, colorOf: (j: number, v: number) => string, tag = false): RectPrim[] {
+  const N = p.bars, out: RectPrim[] = [], at = g.at;
   const w = Math.max(0.5, g.pitch * p.barWidth), dot = p.peakStyle === 'DOT';
   const ring = p.shape === 'CIRCLE' && p.mirror && p.style === 'BARS'; // khớp cách spectrumPrims soi gương cột quanh vòng
   for (let j = 0; j < N; j++) {
     const f0 = (j + 0.5) / N, idx = ring ? Math.min(N - 1, Math.floor((f0 < 0.5 ? f0 * 2 : (1 - f0) * 2) * N)) : j, k = p.reverse ? N - 1 - idx : idx;
     if (caps[k] <= 0) continue;
-    const fr = f0, [x, y] = at(fr, lenOf(caps[k]) + (dot ? w / 2 + 2 : 2)), fill = p.peakColor || colorOf(k);
+    const fr = f0, [x, y] = at(fr, lenOf(caps[k]) + (dot ? w / 2 + 2 : 2)), fill = p.peakColor || colorOf(k, caps[k]);
     const c = dot ? bar(x, y, w, w, 0, fill, { ...p, roundness: 1 }) : bar(x, y, w, 2, g.rot(fr), fill, { ...p, roundness: 0 });
     out.push(tag ? tagBar([c], k, N)[0] : c);
   }
   return out;
 }
 
+/** Cột LED (T-141): thang cố định chia `segments` ô, ô i sáng khi mức đạt tới nó (ô dưới cùng luôn sáng), nên các cột thẳng hàng.
+ *  Đối xứng (trừ hình Tròn): mỗi phía một nửa thang, hai phía sáng cùng nhau. Chấm đỉnh nằm ngay trên ô cao nhất mà đỉnh đạt tới. */
+function segmentPrims(p: SpectrumProps, W: number, H: number, levels: Float64Array, caps: Float64Array | null, colorOf: (j: number) => string, tag: boolean): Primitive[] {
+  const N = p.bars, n = p.segments, g = shapeGeom(p, W, H), both = p.mirror && p.shape !== 'CIRCLE';
+  const step = p.thickness / n / (both ? 2 : 1), h = step * (1 - p.segmentGap), w = Math.max(0.5, g.pitch * p.barWidth);
+  const lit = (v: number) => Math.min(n, Math.max(1, Math.ceil(v * n - 1e-9)));
+  const ramp = (u: number) => (!p.segMid ? mix(p.color, p.segTop, u) : u < 0.5 ? mix(p.color, p.segMid, u * 2) : mix(p.segMid, p.segTop, u * 2 - 1));
+  const rows = p.segColorMode === 'ROWS' ? Array.from({ length: n }, (_, i) => ramp(n > 1 ? i / (n - 1) : 0)) : null;
+  const out: Primitive[] = [];
+  for (let j = 0; j < N; j++) {
+    const fr = (j + 0.5) / N, ring = p.mirror && p.shape === 'CIRCLE';
+    const idx = ring ? Math.min(N - 1, Math.floor((fr < 0.5 ? fr * 2 : (1 - fr) * 2) * N)) : j, k = p.reverse ? N - 1 - idx : idx;
+    const cells: RectPrim[] = [], rot = g.rot(fr);
+    for (let i = 0, m = lit(levels[k]); i < m; i++) {
+      const fill = rows ? rows[i] : colorOf(k);
+      for (const side of both ? [1, -1] : [1]) { const [x, y] = g.at(fr, side * (i * step + h / 2)); cells.push(bar(x, y, w, h, rot, fill, p)); }
+    }
+    out.push(...(tag ? tagBar(cells, k, N) : cells));
+  }
+  if (caps) {
+    const capLen = (v: number) => (lit(v) - 1) * step + h;
+    out.push(...capPrims(p, caps, g, capLen, (k, v) => (rows ? rows[lit(v) - 1] : colorOf(k)), tag));
+  }
+  return out;
+}
+
 /** `tag`: gắn thẻ phần tử `bar` (D-66) cho cột (Cột, Chấm, Dạng sóng, chấm đỉnh); Vùng/Đường/Dao động ký/Đồng hồ không có cột riêng. */
-export function styledPrims(p: SpectrumProps, W: number, H: number, audio: Derived['audio'], t: number, images?: Derived['images'], tag = false): Primitive[] {
+export function styledPrims(props: SpectrumProps, W: number, H: number, audio: Derived['audio'], t: number, images?: Derived['images'], tag = false, tracks: readonly TrackIndex[] = []): Primitive[] {
+  // Nguồn nốt: số cột là số track/phím, không phải `bars`.
+  const notes = props.source === 'NOTES' && columnStyle(props.style);
+  const fromNotes = notes ? noteColumnLevels(tracks, props.noteColumns, t, props.attackMs / 1000, barRelease(props)) : null;
+  if (fromNotes && !fromNotes.length) return [];
+  const p = fromNotes ? { ...props, bars: fromNotes.length } : props;
+  const levelsAt = () => fromNotes ?? spectrumLevels(p, audio, t);
+  /** Đỉnh không bao giờ thấp hơn cột (cột rơi chậm hơn đỉnh, hoặc nguồn nốt). */
+  const capsAt = (lv: Float64Array) => {
+    const caps = notes ? noteColumnLevels(tracks, p.noteColumns, t, p.attackMs / 1000, { fall: p.capFall, gravity: p.peakGravity, hold: p.peakHold }) : peakCaps(p, audio, t);
+    if (notes || p.barFall > 0) for (let j = 0; j < caps.length; j++) caps[j] = Math.max(caps[j], lv[j]);
+    return caps;
+  };
   const N = p.bars, g = shapeGeom(p, W, H), at = g.at, lenOf = (v: number) => p.minLen + v * Math.max(0, p.thickness - p.minLen);
   const colorOf = (j: number) => (p.colorMode === 'GRADIENT' ? mix(p.color, p.colorB, N > 1 ? j / (N - 1) : 0) : p.color);
   const frac = (j: number) => (p.reverse ? 1 - (j + 0.5) / N : (j + 0.5) / N);
@@ -369,14 +445,14 @@ export function styledPrims(p: SpectrumProps, W: number, H: number, audio: Deriv
   const img = p.sprite ? images?.get(p.sprite) : undefined, sprite: SpriteInfo | undefined = img ? { asset: p.sprite, width: img.width, height: img.height } : undefined;
   switch (p.style) {
     case 'AREA': case 'LINE': case 'DOTS': {
-      const lv = spectrumLevels(p, audio, t), out: Primitive[] = [];
+      const lv = levelsAt(), out: Primitive[] = [];
       const pts: [number, number][] = Array.from({ length: N }, (_, j) => at(frac(j), lenOf(lv[j])));
       if (p.style === 'DOTS') {
         const d = Math.max(1, g.pitch * p.barWidth);
         const dot = (x: number, y: number, j: number) => { const q = bar(x, y, d, d, 0, colorOf(j), { ...p, roundness: 1 }); return tag ? tagBar([q], j, N)[0] : q; };
         pts.forEach(([x, y], j) => out.push(dot(x, y, j)));
         if (p.mirror && lineLike) lv.forEach((v, j) => { const [x, y] = at(frac(j), -lenOf(v)); out.push(dot(x, y, j)); });
-        if (p.peakCap) out.push(...capPrims(p, audio, t, g, lenOf, colorOf, tag));
+        if (p.peakCap) out.push(...capPrims(p, capsAt(lv), g, lenOf, colorOf, tag));
       } else if (p.style === 'LINE') {
         out.push(poly(pts, closed, false, p.color, p, lw));
         if (p.mirror && lineLike) out.push(poly(Array.from(lv, (v, j) => at(frac(j), -lenOf(v))), false, false, p.color, p, lw));
@@ -426,8 +502,10 @@ export function styledPrims(p: SpectrumProps, W: number, H: number, audio: Deriv
       return out;
     }
     default: {
-      const lv = spectrumLevels(p, audio, t), out = spectrumPrims(p, W, H, lv, sprite, tag);
-      if (p.peakCap) out.push(...capPrims(p, audio, t, g, lenOf, colorOf, tag));
+      const lv = levelsAt();
+      if (p.segments > 0) return segmentPrims(p, W, H, lv, p.peakCap ? capsAt(lv) : null, colorOf, tag);
+      const out = spectrumPrims(p, W, H, lv, sprite, tag);
+      if (p.peakCap) out.push(...capPrims(p, capsAt(lv), g, lenOf, colorOf, tag));
       return out;
     }
   }
@@ -435,8 +513,8 @@ export function styledPrims(p: SpectrumProps, W: number, H: number, audio: Deriv
 
 export const spectrumRenderer: WidgetRenderer<SpectrumProps> = {
   type: 'AUDIO_SPECTRUM',
-  layout({ derived }: LayoutCtx, spec: WidgetSpec<SpectrumProps>, t: number) {
-    const p = { ...DEFAULT_SPECTRUM, ...spec.properties }, out = styledPrims(p, spec.layout.width, spec.layout.height, derived.audio, t, derived.images, elKindsIn(spec.animate).has('bar'));
+  layout({ derived, tracks }: LayoutCtx, spec: WidgetSpec<SpectrumProps>, t: number) {
+    const p = { ...DEFAULT_SPECTRUM, ...spec.properties }, out = styledPrims(p, spec.layout.width, spec.layout.height, derived.audio, t, derived.images, elKindsIn(spec.animate).has('bar'), tracks);
     return p.style === 'LINE' || p.style === 'OSCILLOSCOPE' ? applyRough(out, roughAt(p, t, spec.id), (q) => q.kind === 'path') : out;
   },
 };
