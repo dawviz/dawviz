@@ -16,7 +16,7 @@ const vite = spawn(path.join(root, 'node_modules/.bin/vite'), ['--port', String(
 process.on('exit', () => vite.kill());
 await new Promise((ok) => { vite.stdout.on('data', (d) => { if (String(d).includes('Local')) ok(); }); setTimeout(ok, 20000); });
 
-const b = await chromium.launch();
+const b = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const results = [];
 const audit = async (pg, state) => {
   await pg.addScriptTag({ content: axeSource });
