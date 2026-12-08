@@ -10,7 +10,7 @@ Giống thẻ Chỉnh sửa: kéo đường ranh giữa cột **Phong cách vide
 
 ## Phát bài
 
-Thanh phát nằm dưới khung xem trước.
+Thanh phát nằm dưới khung xem trước. Đường sóng mảnh trên thanh tua chỉ hiện khi đã nạp âm thanh và dập dềnh theo độ to của âm thanh.
 
 | Nút | Việc |
 |---|---|

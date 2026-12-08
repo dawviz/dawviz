@@ -1,7 +1,7 @@
 // T-08: sóng âm tất định (không phụ thuộc cách chia khối), rút gọn, đặt lên trục có offset, client Worker.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PEAK_BUCKET, createPeaksAccumulator, downmixMono, peaksPath, placePeaks, reducePeaks } from './audioPeaks.ts';
+import { PEAK_BUCKET, createPeaksAccumulator, downmixMono, peaksPath, placePeaks, reducePeaks, envelopeForSpan } from './audioPeaks.ts';
 import { computePeaksSync, computePeaksViaWorker, type PeaksWorkerLike } from './peaksClient.ts';
 import type { PcmBuffer } from './audioAsset.ts';
 
@@ -65,4 +65,14 @@ test('client Worker: gửi theo khối có chờ ack, kết quả khớp bản �
   };
   const got = await computePeaksViaWorker(b, () => w, 1000);
   assert.equal(bits(got), bits(computePeaksSync(b))); assert.ok(terminated); assert.equal(chunks, Math.ceil(b.length / 1000)); assert.equal(maxInflight, 1);
+});
+
+test('envelopeForSpan: 0..1, offset dời đường bao, rỗng khi không có tiếng (D-86)', () => {
+  const base = new Float32Array(2 * 100).map((_, i) => (i % 2 ? 0.5 : -0.5));
+  const e0 = envelopeForSpan(base, 10, 0, 10, 100), e2 = envelopeForSpan(base, 10, 2, 10, 100);
+  assert.equal(e0.length, 100);
+  assert.ok(e0.every((v) => v >= 0 && v <= 1)); assert.equal(e0[0], 1);
+  assert.equal(e2[0], 0); assert.equal(e2[19], 0); assert.equal(e2[20], 1); // trễ 2 s = 20 cột
+  assert.equal(envelopeForSpan(new Float32Array(200), 10, 0, 10, 100).length, 0);
+  assert.equal(envelopeForSpan(base, 10, 0, 0, 100).length, 0);
 });
