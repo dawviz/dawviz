@@ -286,7 +286,7 @@ Còn lại (chưa làm): xem "Quyết định đã chốt" bên dưới; mục K
 | T-166 | ✅ **D-86 mục 2 và 4:** thước hai dòng (ô.phách + thời gian), nút › trên lớp precomp, vào precomp thì phóng theo khoảng của nó (chừa 20 %), chuyển động tắt khi giảm chuyển động. |
 | T-167 | ✅ **D-86 mục 3 và 6:** hàng Cảnh (gộp lớp precomp nối tiếp không chồng nhau) + nút Tách hàng; lệnh Cắt mỗi N phách/ô nhịp, Cảnh từ phase. | Xong: hàng Cảnh, Cắt mỗi, Cảnh từ phase (PR #191); kéo ô phong cách thả lên cảnh và dải Cảnh ở thẻ Xem trước (PR #192).
 | T-168 | ✅ **D-86 mục 5 và 7:** "Áp cho" rõ ràng theo cảnh đang chọn (thay D-69 mục 6), xem thử khi rê, kéo ô phong cách thả lên cảnh, tách comp dùng chung trước khi áp, Quay về preset trước; hàng Cảnh thu gọn ở thẻ Xem trước. | Xong: Áp cho + xem thử khi rê (PR #190); thả ô phong cách lên cảnh, dải Cảnh (PR #192).
-| T-169 | ✅ **D-86 mục 7:** gộp Xem trước + Chỉnh sửa thành thẻ Dựng (en Studio, `#tab-build`); Cơ bản mở Timeline đóng, Nâng cao mở; `setTab('preview'|'editor')` là bí danh của `'build'` (PR #PRNUM). |
+| T-169 | ✅ **D-86 mục 7:** gộp Xem trước + Chỉnh sửa thành thẻ Dựng (en Studio, `#tab-build`); Cơ bản mở Timeline đóng, Nâng cao mở; `setTab('preview'|'editor')` là bí danh của `'build'` (PR #195). |
 | T-170 | ⬜ **D-86 mục 8 (để sau):** chuyển cảnh tại điểm cắt; khớp độ dài precomp (vùng vào/ra); chế độ chỉ có âm thanh. Cần chủ dự án chốt bản. |
 
 ## 5. Đánh giá khả thi: làm hết trong 1 tuần với AI Agent?
