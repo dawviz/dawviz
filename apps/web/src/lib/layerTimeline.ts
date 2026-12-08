@@ -308,6 +308,9 @@ export function splitAtTimes(scene: SceneDocument, ids: readonly string[], times
   return { widgets: sc.widgets, copies, origin };
 }
 
+/** Xem thử khi rê ô phong cách: thời điểm vẽ khung. Có cảnh đích mà vạch phát `t` ở ngoài khoảng của nó thì giữa cảnh; ngược lại undefined (vẽ ở vạch phát). */
+export const previewAtTime = (span: { from: number; to: number } | null, t: number): number | undefined => (span && (t < span.from || t >= span.to) ? (span.from + span.to) / 2 : undefined);
+
 /** Bước của lưới nhạc cho "Cắt mỗi…": `n` phách hoặc `n` ô nhịp. */
 export interface GridStep { unit: 'beat' | 'bar'; n: number }
 /** Mốc lưới (giây) trong [0, duration] theo tempo/nhịp của bài: mỗi `n` phách (đếm từ phách đầu bài) hoặc mỗi `n` ô nhịp (đếm từ ô 1). Gồm cả mốc 0. */

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SCENE_SCHEMA_VERSION, sanitizeScene, type SceneDocument, type WidgetSpec } from '@dawviz/render-core';
-import { gridTimes, sceneGroup, splitAtTimes } from './layerTimeline.ts';
+import { gridTimes, previewAtTime, sceneGroup, splitAtTimes } from './layerTimeline.ts';
 
 const tm = [{ tick: 0, bpm: 120, timeSeconds: 0, timeSigNumerator: 4, timeSigDenominator: 4 }] as never;
 const base = sanitizeScene({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [] }).scene;
@@ -36,4 +36,13 @@ test('gridTimes: mỗi phách, hai phách, ô nhịp ở 120 bpm 4/4', () => {
   assert.deepEqual(gridTimes(tm, 4, { unit: 'beat', n: 2 }), [0, 1, 2, 3, 4]);
   assert.deepEqual(gridTimes(tm, 8, { unit: 'bar', n: 1 }), [0, 2, 4, 6, 8]);
   assert.deepEqual(gridTimes(tm, 16, { unit: 'bar', n: 4 }), [0, 8, 16]);
+});
+
+test('previewAtTime: cảnh đích ngoài vạch phát thì giữa cảnh; trong cảnh hoặc không có đích thì undefined', () => {
+  const span = { from: 24, to: 36 };
+  assert.equal(previewAtTime(span, 0), 30);
+  assert.equal(previewAtTime(span, 36), 30);
+  assert.equal(previewAtTime(span, 24), undefined);
+  assert.equal(previewAtTime(span, 30), undefined);
+  assert.equal(previewAtTime(null, 0), undefined);
 });

@@ -28,13 +28,14 @@ interface Props {
   /** Thanh phát, đặt ngay dưới khung. */
   children?: ReactNode;
   /** Đang xem thử một phong cách chưa áp (T-168): nhãn ở góc khung + viền nét đứt 1 px. Nằm ngoài video xuất. */
-  preview?: { label: string };
+  /** Xem thử khi rê ô phong cách; `atTime` (giây): vẽ khung đúng thời điểm đó thay vì vạch phát (cảnh đích nằm ngoài vạch phát), không dời vạch phát. */
+  preview?: { label: string; atTime?: number };
 }
 
 /** Canvas tự theo dõi `t`: chỉ phần này vẽ lại mỗi khung hình. */
-export function LiveCanvas({ scene, derived, ast, playback, fonts = 'ready', exprOff }: Pick<Props, 'scene' | 'derived' | 'ast' | 'playback' | 'fonts' | 'exprOff'>) {
+export function LiveCanvas({ scene, derived, ast, playback, fonts = 'ready', exprOff, atTime }: Pick<Props, 'scene' | 'derived' | 'ast' | 'playback' | 'fonts' | 'exprOff'> & { atTime?: number }) {
   const { i18n } = useI18n();
-  const t = usePlayback(playback, (s) => s.t);
+  const playT = usePlayback(playback, (s) => s.t), t = atTime ?? playT;
   // Watchdog Xem trước (T-30): một lần vẽ quá hạn thì dừng phát và báo mã lỗi; khung nhanh trở lại thì tắt báo.
   const [overdue, setOverdue] = useState(false);
   const onFrameTime = (ms: number) => {
@@ -68,7 +69,7 @@ export const Crop = ({ className }: { className: string }) => (
 export function Stage({ scene, derived, ast, playback, styleName, proof, width, fonts, exprOff, onAspect, children, preview }: Props) {
   const { i18n } = useI18n();
   const { designWidth: w, designHeight: h, aspectRatio } = scene.canvas;
-  const live = <LiveCanvas scene={scene} derived={derived} ast={ast} playback={playback} fonts={fonts} exprOff={exprOff} />;
+  const live = <LiveCanvas scene={scene} derived={derived} ast={ast} playback={playback} fonts={fonts} exprOff={exprOff} atTime={preview?.atTime} />;
   const canvas = !preview ? live : (
     <div className="relative">
       {live}

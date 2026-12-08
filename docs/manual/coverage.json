@@ -73,15 +73,15 @@
         "locales/en.json#web.comp.styleApplied",
         "locales/en.json#web.preset.paste"
       ],
-      "uiHash": "928964554d7b",
-      "viHash": "4bae14f29b4d",
-      "enHash": "62187570861d",
+      "uiHash": "7455076354ef",
+      "viHash": "8bc5a54f89a7",
+      "enHash": "b7b84c38131b",
       "coverHashes": {
         "apps/web/src/components/Transport.tsx": "6b686b283fec",
         "apps/web/src/components/VideoStyles.tsx": "0ba2ff1cadfb",
         "apps/web/src/components/AudioPanel.tsx": "11547f9d52e7",
         "apps/web/src/components/TrackPanel.tsx": "417598d0f8bf",
-        "apps/web/src/components/Stage.tsx": "223fa9527f73",
+        "apps/web/src/components/Stage.tsx": "d234a11ba9a6",
         "locales/en.json#web.audio.": "833abe622053",
         "locales/en.json#web.track": "c29d40bbda6a",
         "locales/en.json#web.brightness.": "0cf9c6022fb9",
@@ -141,7 +141,7 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "cde29a5fe20c",
+      "uiHash": "1a778c1d1b80",
       "viHash": "573e9e3aec59",
       "enHash": "8123728294e8",
       "coverHashes": {
@@ -178,7 +178,7 @@
         "apps/web/src/lib/sessionAssets.ts": "cc64f6455dfe",
         "locales/en.json#web.asset.": "d82a77f8e5eb",
         "apps/web/src/components/LayerTimeline.tsx": "1be23fd628d3",
-        "apps/web/src/lib/layerTimeline.ts": "78b7405aa31d",
+        "apps/web/src/lib/layerTimeline.ts": "1e5baa3dc9c7",
         "locales/en.json#web.layers.": "b570495f99b1",
         "locales/en.json#web.comp.": "e1706abf8437",
         "apps/web/src/components/DrawLayer.tsx": "ba1e9c0714d6",

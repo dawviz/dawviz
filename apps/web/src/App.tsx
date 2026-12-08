@@ -30,6 +30,7 @@ import { Crop, Stage } from './components/Stage.tsx';
 import { Transport } from './components/Transport.tsx';
 import { SceneStrip } from './components/SceneStrip.tsx';
 import { parsePresetPayload } from './lib/presetDrag.ts';
+import { previewAtTime } from './lib/layerTimeline.ts';
 import { TrackPanel, TrackLayoutBar, DEFAULT_TRACK_LAYOUT, isShown, type TrackLayout } from './components/TrackPanel.tsx';
 import { PalettePanel } from './components/PalettePanel.tsx';
 import { ADVANCED_STYLE_KEYS, StylePanel } from './components/StylePanel.tsx';
@@ -635,6 +636,8 @@ export function App() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [previewId, doc, target, userPresets]);
   const previewDraw = useMemo(() => (previewScene ? withoutDisabledExprs(previewScene, exprOffMap) : null), [previewScene, exprOffMap]);
+  // Cảnh đích nằm ngoài vạch phát thì xem thử vẽ ở giữa cảnh (vạch phát không dời), để thấy được phong cách khi rê ô.
+  const previewAt = previewDraw ? previewAtTime(target, playback.get().t) : undefined;
   const pickVideoStyle = (id: string) => {
     const src = srcFor(id); setPreviewId(null);
     if (target) { if (src) applyToTarget(target, src, tileName(id)); return; }
@@ -1048,13 +1051,13 @@ export function App() {
         {loaded && derived && renderAst && (
           <div ref={stageRef} className={aboveStage ? 'mt-4' : ''}>
             <Stage onAspect={(a) => run((d) => Cmds.setAspect(d, a))} scene={previewDraw ?? drawScene} exprOff={{ count: exprOffMap.size, onEnable: exprOff.onEnable }} derived={derived} ast={renderAst} playback={playback} proof={ui.proofFrame} width={stageWidth} fonts={fonts}
-              styleName={styleLabel} preview={previewDraw && previewId ? { label: i18n.t('web.target.preview', { name: tileName(previewId) }) } : undefined}>
+              styleName={styleLabel} preview={previewDraw && previewId ? { label: i18n.t(previewAt === undefined ? 'web.target.preview' : 'web.target.previewAt', { name: tileName(previewId), time: mmss(previewAt ?? 0) }), atTime: previewAt } : undefined}>
               <Transport playback={playback} duration={playDuration} offsetMs={offsetMs} ast={renderAst} wave={audio && peaks ? { peaks, durationSec: audio.durationSec } : null} />
             </Stage>
           </div>
         )}
         {loaded && derived && (
-          <SceneStrip widgets={doc.scene.widgets} duration={playDuration} selected={selIds} onSelect={requestSelect} onDropPreset={dropPreset}
+          <SceneStrip widgets={doc.scene.widgets} duration={playDuration} selected={selIds} onSelect={requestSelect} playback={playback} onDropPreset={dropPreset}
             onOpen={(id) => { setCompPath([id]); setTab('editor'); }} name={(w) => w.name ?? doc.scene.comps?.[compOf(w)?.comp ?? '']?.name ?? w.id} />
         )}
         {trackProps && trackLayout.mode === 'grid' && (
