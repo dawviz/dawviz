@@ -363,6 +363,7 @@ dawviz/
 │     │  ├─ exprOff.test.tsx
 │     │  ├─ frameTimeout.test.tsx
 │     │  ├─ graphHandles.test.tsx
+│     │  ├─ layerRangeSelect.test.tsx
 │     │  ├─ layerTimelineKeys.test.tsx
 │     │  ├─ library.test.tsx
 │     │  ├─ noteTransitionEditor.test.tsx
@@ -4319,6 +4320,7 @@ const MIN_CLIP   // Thanh ngắn nhất (giây): một khung hình ở 30 fps.
 interface Clip   // Một thanh trên hàng của lớp: khoảng thứ `i` của khoảng hiển thị; `to` đã thay `null` (tới hết bài) bằng `dura…
 function clipsOf(w: Pick<WidgetSpec, 'visibility'>, duration: number): Clip[]
 const clipAt = (w: Pick<WidgetSpec, 'visibility'>, t: number, duration: number) =>   // Thanh chứa `t` (đầu thanh tính, cuối thanh không), hoặc -1.
+function pickLayers(rows: readonly string[], selected: readonly string[], anchor: string | null, id: string, mod: { shift: boolean; toggle: boolean }):    // Chọn lớp bằng một lần bấm ở Timeline lớp, như trình quản lý tệp. `rows` là id theo thứ tự hàng đang hiển thị,…
 function moveLayers(widgets: readonly WidgetSpec[], ids: readonly string[], dt: number, tempoMap: readonly TempoPoint[]):    // Dời thanh của các lớp `ids` thêm `dt` giây (keyframe mốc giây và comp con dời theo). Kẹp để không mốc nào san…
 function trimLayer(w: WidgetSpec, i: number, edge: 'in' | 'out', t: number, duration: number): WidgetSpec   // Cắt mép thanh `i` của lớp: `in` = đầu thanh, `out` = cuối thanh, tới thời điểm `t` (keyframe đứng yên). Kẹp t…
 function splitLayer(scene: SceneDocument, id: string, t: number, duration: number):    // Tách lớp `id` tại `t` (Ctrl+K, kiểu After Effects): lớp gốc giữ phần trước `t`, bản sao (id mới, ngay trên lớ…
@@ -5700,6 +5702,7 @@ type SpectrumOut
 - `apps/web/test/exprOff.test.tsx`
 - `apps/web/test/frameTimeout.test.tsx`
 - `apps/web/test/graphHandles.test.tsx`
+- `apps/web/test/layerRangeSelect.test.tsx`
 - `apps/web/test/layerTimelineKeys.test.tsx`
 - `apps/web/test/library.test.tsx`
 - `apps/web/test/noteTransitionEditor.test.tsx`
@@ -5786,4 +5789,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2706 ký hiệu công khai -->
+<!-- 11 thư mục src, 2707 ký hiệu công khai -->

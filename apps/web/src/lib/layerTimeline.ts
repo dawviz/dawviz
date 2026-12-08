@@ -19,6 +19,18 @@ export function clipsOf(w: Pick<WidgetSpec, 'visibility'>, duration: number): Cl
 /** Thanh chứa `t` (đầu thanh tính, cuối thanh không), hoặc -1. */
 export const clipAt = (w: Pick<WidgetSpec, 'visibility'>, t: number, duration: number): number => clipsOf(w, duration).findIndex((c) => t >= c.from && t < c.to);
 
+/** Chọn lớp bằng một lần bấm ở Timeline lớp, như trình quản lý tệp. `rows` là id theo thứ tự hàng đang hiển thị, `anchor` là lớp neo hiện có.
+ * Thường: chỉ lớp đó. `toggle` (Ctrl/⌘): thêm/bớt lớp đó. `shift`: cả dãy từ neo tới lớp đó (thay vùng chọn; kèm `toggle` thì cộng thêm), neo giữ nguyên.
+ * Neo không còn thì lấy lớp đang chọn đầu tiên; không có gì chọn thì chỉ lớp bấm. Dãy xếp từ neo tới lớp bấm (lớp bấm đứng cuối). */
+export function pickLayers(rows: readonly string[], selected: readonly string[], anchor: string | null, id: string, mod: { shift: boolean; toggle: boolean }): { selected: string[]; anchor: string } {
+  if (!mod.shift) return { selected: !mod.toggle ? [id] : selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id], anchor: id };
+  const a = (anchor !== null && rows.includes(anchor) ? anchor : selected.find((x) => rows.includes(x))) ?? id;
+  const i = rows.indexOf(a), j = rows.indexOf(id);
+  const run = i < 0 || j < 0 ? [id] : rows.slice(Math.min(i, j), Math.max(i, j) + 1);
+  if (j < i) run.reverse();
+  return { selected: mod.toggle ? [...selected.filter((x) => !run.includes(x)), ...run] : run, anchor: a };
+}
+
 /** Mốc giây sớm nhất của widget (đầu thanh, keyframe mốc giây): dời sang trái không được qua 0. */
 function earliest(w: WidgetSpec, tempoMap: readonly TempoPoint[]): number {
   let m = Math.min(...(w.visibility ?? ALWAYS).ranges.map((r) => r.from));

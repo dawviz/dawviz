@@ -20,7 +20,8 @@ The screen has four parts: the **Video styles** column on the left, the frame in
 ## Selecting
 
 - Click a widget on the frame, click its name in the Timeline's layer column, or click its bar in the Timeline. A selected widget has a dashed outline in the accent colour on the frame.
-- Shift-click (or Ctrl/⌘-click) to add more widgets to the selection.
+- In the **Timeline** (layer name or layer bar): **Shift-click** selects the whole run of layers, from the layer you last clicked without Shift to this one, in the order of the rows on screen; the run replaces the previous selection. **Ctrl/⌘-click** adds or removes a single layer. **Ctrl/⌘+Shift-click** adds the run to the layers already selected. While the **Scenes** row is merged, the scenes count as coming first, in time order. With the keyboard: Tab to a layer name and press Shift+Enter or Shift+Space (after a mouse click, Space still plays/pauses).
+- On the **video frame**: Shift-click (or Ctrl/⌘-click) adds or removes one widget. The frame has no row order, so Shift does not select a run there.
 - Press and hold on a layer's name and drag up or down to select the whole run of layers you pass over. Hold Shift when you start the drag to add to the layers already selected.
 - Ctrl+A (⌘A on Mac) selects every layer.
 - Drag on an empty part of the frame to draw a selection box: every widget it touches is selected. Hold Shift to add to the current selection.

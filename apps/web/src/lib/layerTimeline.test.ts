@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { SCENE_SCHEMA_VERSION, compView, flattenScene, sanitizeScene, shiftWidgetTime, type SceneDocument, type WidgetSpec } from '@dawviz/render-core';
-import { clipAt, clipsOf, insertPhase, phaseSpans, sceneLayerFor, lengthTargets, markersToPhases, moveLayers, newCompName, precompose, setFade, splitLayer, trimLayer, trimMany, uncompose } from './layerTimeline.ts';
+import { clipAt, clipsOf, insertPhase, phaseSpans, pickLayers, sceneLayerFor, lengthTargets, markersToPhases, moveLayers, newCompName, precompose, setFade, splitLayer, trimLayer, trimMany, uncompose } from './layerTimeline.ts';
 import { compAt, liftCmd, putView, refKey, viewDoc } from './compLens.ts';
 import { createStore } from './store.ts';
 import * as C from './commands.ts';
@@ -268,4 +268,18 @@ test('addStyleScene (D-87): comp mới mang phong cách, lớp COMP phủ đúng
   assert.equal(C.addStyleScene(bare, src, { name: 'x', from: 5, to: 5 }), null);
   assert.equal(sceneLayerFor(d1.scene.widgets, 20, 40, 100), r.layerId);
   assert.equal(sceneLayerFor(d1.scene.widgets, 20, 41, 100), null);
+});
+
+test('pickLayers: thường = một lớp, Ctrl/⌘ = thêm/bớt, Shift = dãy từ neo, Ctrl+Shift = cộng dãy', () => {
+  const rows = ['a', 'b', 'c', 'd', 'e'];
+  const pick = (selected: string[], anchor: string | null, id: string, shift = false, toggle = false) => pickLayers(rows, selected, anchor, id, { shift, toggle });
+  assert.deepEqual(pick(['a', 'b'], 'a', 'c'), { selected: ['c'], anchor: 'c' });
+  assert.deepEqual(pick(['a'], 'a', 'c', false, true), { selected: ['a', 'c'], anchor: 'c' });
+  assert.deepEqual(pick(['a', 'c'], 'a', 'c', false, true), { selected: ['a'], anchor: 'c' }); // bớt cũng đặt neo
+  assert.deepEqual(pick(['b'], 'b', 'd', true), { selected: ['b', 'c', 'd'], anchor: 'b' });
+  assert.deepEqual(pick(['b', 'c', 'd'], 'b', 'a', true), { selected: ['b', 'a'], anchor: 'b' }); // Shift liên tiếp: giữ neo, thay vùng chọn
+  assert.deepEqual(pick(['e'], 'b', 'c', true, true), { selected: ['e', 'b', 'c'], anchor: 'b' });
+  assert.deepEqual(pick(['d', 'a'], null, 'b', true), { selected: ['d', 'c', 'b'], anchor: 'd' }); // chưa có neo: lớp đang chọn đầu tiên
+  assert.deepEqual(pick(['c'], 'gone', 'd', true), { selected: ['c', 'd'], anchor: 'c' }); // neo không còn
+  assert.deepEqual(pick([], null, 'd', true), { selected: ['d'], anchor: 'd' });
 });
