@@ -368,6 +368,7 @@ dawviz/
 │     │  ├─ optionField.test.tsx
 │     │  ├─ packPreviewDialog.test.tsx
 │     │  ├─ pianoRollLook.test.tsx
+│     │  ├─ previewAtTime.test.tsx
 │     │  ├─ sceneRow.test.tsx
 │     │  ├─ sceneStrip.test.tsx
 │     │  ├─ setup.ts
@@ -3043,7 +3044,7 @@ Dải Cảnh ở thẻ Xem trước (D-86 mục 3, T-167/T-168): một hàng dư
 
 ```text
 interface SceneStripProps
-function SceneStrip({ widgets, duration, selected, onSelect, onOpen, onDropPreset, name }: SceneStripProps)
+function SceneStrip({ widgets, duration, selected, onSelect, onOpen, onDropPreset, name, playback }: SceneStripProps)
 ```
 
 #### `apps/web/src/components/SchemaPanel.tsx`
@@ -3134,7 +3135,7 @@ Sân khấu (UI-DIRECTION 5.3, hướng E): khung video do Render Core vẽ, đ�
 
 ```text
 interface ExprOff   // Biểu thức lỗi đã tắt trong phiên (T-30, lib/exprGuard.ts): số lượng + nút bật lại.
-function LiveCanvas({ scene, derived, ast, playback, fonts = 'ready', exprOff }: Pick<Props, 'scene' | 'derived' | 'ast' | 'playback' | 'fonts' | 'exprOff'>)   // Canvas tự theo dõi `t`: chỉ phần này vẽ lại mỗi khung hình.
+function LiveCanvas({ scene, derived, ast, playback, fonts = 'ready', exprOff, atTime }: Pick<Props, 'scene' | 'derived' | 'ast' | 'playback' | 'fonts' | 'exprOff'> & { atTime?: number })   // Canvas tự theo dõi `t`: chỉ phần này vẽ lại mỗi khung hình.
 const Crop = ({ className }: { className: string }) =>
 function Stage({ scene, derived, ast, playback, styleName, proof, width, fonts, exprOff, onAspect, children, preview }: Props)
 ```
@@ -4250,6 +4251,7 @@ function uncompose(scene: SceneDocument, layerId: string, duration: number):    
 function markersToPhases(markers: readonly { name: string; timeSeconds: number }[], duration: number): Phase[]   // Phase từ marker của dự án (T-52, REQ-GRAPHICS-14): mỗi marker một phase cùng tên, bắt đầu tại thời điểm của m…
 function sceneGroup(layers: readonly WidgetSpec[], duration: number): string[]   // Nhóm "Cảnh": các lớp precomp (COMP) của khung nhìn đang mở mà mỗi lớp phủ dưới 90 % bài và các thanh không ch…
 function splitAtTimes(scene: SceneDocument, ids: readonly string[], times: readonly number[], duration: number):    // Cắt mỗi lớp trong `ids` tại mọi mốc của `times` nằm hẳn trong một thanh của nó, bằng chính `splitLayer` của C…
+const previewAtTime = (span: { from: number; to: number } | null, t: number) =>   // Xem thử khi rê ô phong cách: thời điểm vẽ khung. Có cảnh đích mà vạch phát `t` ở ngoài khoảng của nó thì giữa…
 interface GridStep   // Bước của lưới nhạc cho "Cắt mỗi…": `n` phách hoặc `n` ô nhịp.
 function gridTimes(tempoMap: readonly TempoPoint[], duration: number, step: GridStep): number[]   // Mốc lưới (giây) trong [0, duration] theo tempo/nhịp của bài: mỗi `n` phách (đếm từ phách đầu bài) hoặc mỗi `n…
 ```
@@ -5615,6 +5617,7 @@ type SpectrumOut
 - `apps/web/test/optionField.test.tsx`
 - `apps/web/test/packPreviewDialog.test.tsx`
 - `apps/web/test/pianoRollLook.test.tsx`
+- `apps/web/test/previewAtTime.test.tsx`
 - `apps/web/test/sceneRow.test.tsx`
 - `apps/web/test/sceneStrip.test.tsx`
 - `apps/web/test/sharePreset.test.tsx`
@@ -5691,4 +5694,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2651 ký hiệu công khai -->
+<!-- 11 thư mục src, 2652 ký hiệu công khai -->

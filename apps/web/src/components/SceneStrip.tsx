@@ -7,6 +7,7 @@ import { PRESET_MIME, carriesPreset } from '../lib/presetDrag.ts';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import { ChevronRight } from './Icons.tsx';
 import type { WidgetSpec } from '@dawviz/render-core';
+import type { Playback } from '../lib/playback.ts';
 
 /** Thanh rộng từ ngần này px thì có nút › mở precomp. */
 const WIDE = 72;
@@ -24,9 +25,11 @@ export interface SceneStripProps {
   /** Thả ô phong cách (`PRESET_MIME`) lên thanh của lớp `id`. */
   onDropPreset?(id: string, payload: string): void;
   name(w: WidgetSpec): string;
+  /** Chọn một cảnh mà vạch phát đang ngoài cảnh thì tua tới đầu cảnh (đang trong cảnh thì giữ nguyên). */
+  playback?: Pick<Playback, 'get' | 'seek'>;
 }
 
-export function SceneStrip({ widgets, duration, selected, onSelect, onOpen, onDropPreset, name }: SceneStripProps) {
+export function SceneStrip({ widgets, duration, selected, onSelect, onOpen, onDropPreset, name, playback }: SceneStripProps) {
   const { i18n } = useI18n();
   const ids = useMemo(() => sceneGroup(widgets, duration), [widgets, duration]);
   const box = useRef<HTMLDivElement>(null);
@@ -61,7 +64,7 @@ export function SceneStrip({ widgets, duration, selected, onSelect, onOpen, onDr
             <div key={`${id}:${c.i}`} className="absolute inset-y-0" style={{ left: `${left}%`, width: `${width}%` }}>
               <button type="button" aria-pressed={on} tabIndex={c.i === 0 ? 0 : -1} data-testid={`scene-strip-${id}`} data-drop={over === id || undefined}
                 title={i18n.t('web.scene.stripHint', { name: label })}
-                onClick={() => onSelect(on ? [] : [id])} onDoubleClick={() => onOpen(id)} onKeyDown={(e) => move(e, id)}
+                onClick={() => { onSelect(on ? [] : [id]); if (!on && playback) { const t = playback.get().t; if (!clipsOf(lw, duration).some((x) => t >= x.from && t < x.to)) playback.seek(Math.min(...clipsOf(lw, duration).map((x) => x.from))); } }} onDoubleClick={() => onOpen(id)} onKeyDown={(e) => move(e, id)}
                 {...(onDropPreset ? {
                   onDragOver: (e: DragEvent<HTMLElement>) => { if (!carriesPreset(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; if (over !== id) setOver(id); },
                   onDragLeave: () => setOver((o) => (o === id ? null : o)),

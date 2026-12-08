@@ -2655,6 +2655,7 @@
   "web.target.confirmMsg": "Replace the preset of {n} scenes with «{name}»? You can undo with Ctrl+Z.",
   "web.target.confirmOk": "Replace",
   "web.target.preview": "Preview · {name} · not applied",
+  "web.target.previewAt": "Preview · {name} · not applied · at {time}",
   "web.layers.all": "All layers",
   "web.agent.banner": "An AI agent can control this window (window.dawviz is on because the address has ?agent=1). Everything it does can be undone with Ctrl+Z.",
   "web.layers.fadeInChip": "Fade in {s} s",
