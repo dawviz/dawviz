@@ -12,6 +12,8 @@ For example `{title} - {bpm} BPM` becomes `Demo Song - 120 BPM`.
 
 Under each text box, the `{bpm}` and `{title}` buttons insert that name at the cursor with one click. Or type `{` and the app suggests the names; click one to insert it.
 
+For ready-made text, pick **Text…** in the **Add** menu: besides the usual templates there are **Section name** (`{section}`), **Countdown to the next section** (`→ {next_section}  {next_section_in:m:ss}`), **Key, major or minor** (`{key} {scale}`) and **Key with confidence** (adds a `{key_confidence}` line).
+
 ## In the built-in widgets
 
 Built-in widgets look the same as before. In **Advanced** mode, the text of every line (title, artist, clock labels, the "no chord" text, and the templates of the note counter, live notes, chord and progress bar) can be edited and can use any value below.

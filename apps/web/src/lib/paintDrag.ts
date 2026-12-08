@@ -2,6 +2,8 @@
 // Bấm xuống một nút có `data-paint="<loại>"` + `data-paint-id="<id>"` thì đặt giá trị mới (ngược hiện tại) cho nó; kéo qua các nút
 // cùng loại khác thì đặt cùng giá trị. Lấy mẫu dọc đường kéo nên kéo nhanh không bỏ sót dòng. Phím (Enter/Space) vẫn đi qua onClick
 // (detail 0); chuột/cảm ứng đi qua đây nên onClick của nút phải bỏ qua khi detail > 0 (xem `clickIsKeyboard`).
+import { isContextClick } from './contextMenu.ts';
+
 export interface PaintOptions {
   current(kind: string, id: string): boolean;
   apply(kind: string, id: string, on: boolean): void;
@@ -11,8 +13,8 @@ export interface PaintOptions {
 /** Nút chỉ nên xử lý onClick khi đến từ bàn phím; chuột/cảm ứng đã xử lý ở pointerdown. */
 export const clickIsKeyboard = (e: { detail: number }) => e.detail === 0;
 
-export function startPaintDrag(e: { button: number; isPrimary: boolean; target: EventTarget; clientX: number; clientY: number }, o: PaintOptions): void {
-  if ((e.button ?? 0) !== 0 || e.isPrimary === false) return; // (jsdom không có PointerEvent: trường thiếu coi như chuột trái, chính)
+export function startPaintDrag(e: { button: number; isPrimary: boolean; target: EventTarget; clientX: number; clientY: number; ctrlKey?: boolean }, o: PaintOptions): void {
+  if ((e.button ?? 0) !== 0 || e.isPrimary === false || isContextClick(e)) return; // (jsdom không có PointerEvent: trường thiếu coi như chuột trái, chính)
   const first = (e.target as HTMLElement).closest<HTMLElement>('[data-paint]');
   if (!first) return;
   const kind = first.dataset.paint!, on = !o.current(kind, first.dataset.paintId!);

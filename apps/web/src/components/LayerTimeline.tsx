@@ -10,13 +10,14 @@
 // thoi chọn được xuyên lớp (nhấp, Shift/Ctrl thêm, kéo khung trên chỗ trống), kéo để dời mọi keyframe đang chọn trong một bước hoàn tác (bắt dính như
 // thanh), Delete xoá, Ctrl+C/V sao chép/dán tại vạch phát, Alt+←/→ dời; nhấp đúp mở tầng 2 của lớp đó. Phép thuần ở lib/layerKeys.ts.
 import { createPortal } from 'react-dom';
-import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
+import { Fragment, memo, useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type KeyboardEvent, type MouseEvent as ReactMouseEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { PlayingBarcode } from './Barcode.tsx';
 import { buildBarGrid, MAX_PHASES, MAX_PHASE_NAME, compOf, isKeyAnim, type Animation, type ChordSeg, type NoteStyle, type Phase, type ProjectTrack, type SceneDocument, type TempoPoint, type TrackIndex, type TrackRange, type WidgetSpec } from '@dawviz/render-core';
 import { useI18n } from '../i18n/I18nProvider.tsx';
 import type { Playback } from '../lib/playback.ts';
 import type { Gesture } from '../lib/storeReact.ts';
 import { isTextEntry } from '../lib/a11y.ts';
+import { isContextClick } from '../lib/contextMenu.ts';
 import { clickIsKeyboard } from '../lib/paintDrag.ts';
 import { formatClock } from '../lib/timeFormat.ts';
 import { DRAG_SLOP, ROW_H, barTicks, beatTimes, clampPps, fitPps, rulerLabel, rulerStep, rulerTicks, snapTime, xToTime, zoomAround } from '../lib/timeline.ts';
@@ -68,6 +69,8 @@ export interface LayerTimelineProps {
   onTrackRanges?(id: string, ranges: TrackRange[]): void;
   selected: string[];
   onSelect(ids: string[]): void;
+  /** Chuột phải lên tên hoặc thanh của một lớp (T-138); `from` là nơi nhận lại tiêu điểm khi menu đóng. */
+  onLayerMenu?(id: string, at: { x: number; y: number }, from: HTMLElement): void;
   locked: ReadonlySet<string>;
   onLock(id: string): void;
   onLockAll(): void;
@@ -375,6 +378,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
   const startClip = (e: RPointerEvent<HTMLElement>, w: WidgetSpec, clip: Clip) => {
     if (e.button !== 0) return;
     e.stopPropagation();
+    if (isContextClick(e)) return; // macOS Ctrl+bấm: menu chuột phải lo việc chọn
     const add = e.shiftKey || e.ctrlKey || e.metaKey;
     const picked = pickLayer(w.id, e);
     const nextSel = !add && sel.has(w.id) ? selected : picked; // bấm thường lên lớp đang chọn: giữ cả vùng chọn để kéo dời
@@ -565,7 +569,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
   const [box, setBox] = useState<{ x0: number; y0: number; x1: number; y1: number } | null>(null);
   const startLanes = (e: RPointerEvent<HTMLDivElement>) => {
     const tgt = e.target as HTMLElement, empty = tgt === e.currentTarget;
-    if (e.button !== 0 || !lanesRef.current || !(empty || tgt.hasAttribute('data-lane') || tgt.hasAttribute('data-sublane'))) return;
+    if (e.button !== 0 || isContextClick(e) || !lanesRef.current || !(empty || tgt.hasAttribute('data-lane') || tgt.hasAttribute('data-sublane'))) return;
     const add = e.shiftKey || e.ctrlKey || e.metaKey;
     const r0 = lanesRef.current.getBoundingClientRect(), p0 = { x: e.clientX - r0.left, y: e.clientY - r0.top };
     const base = add ? live.current.keySel : [];
@@ -650,6 +654,15 @@ export function LayerTimeline(props: LayerTimelineProps) {
       if (focusedPhase !== undefined) { stop(); removePhase(Number(focusedPhase)); }
     }
   };
+  const onContextMenu = (e: ReactMouseEvent<HTMLElement>) => {
+    if (!props.onLayerMenu || isTextEntry(e.target)) return;
+    const hit = (e.target as HTMLElement).closest<HTMLElement>('li[data-layer], [data-clip-of], [data-ctx-layer]');
+    const id = hit?.dataset.layer ?? hit?.dataset.clipOf ?? hit?.dataset.ctxLayer;
+    if (!hit || !id) return; // không phải lớp: giữ menu của trình duyệt
+    e.preventDefault();
+    if (!sel.has(id)) { anchor.current = id; if (keySelRaw.length) setKeySel([]); }
+    props.onLayerMenu(id, { x: e.clientX, y: e.clientY }, hit.matches('button') ? hit : hit.querySelector<HTMLElement>('button[aria-pressed]') ?? hit);
+  };
   const open = (id: string) => { const w = byId.get(id); if (!w) return; if (compOf(w)) props.onOpenComp(id); else props.onOpenKeys(id); };
 
   // ── kéo thả đổi thứ tự lớp (tay nắm) ──
@@ -704,7 +717,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
   const orderRef = useRef(order); orderRef.current = order;
   const selRef = useRef(selected); selRef.current = selected;
   const startNameSelect = (e: RPointerEvent<HTMLElement>, startId: string) => {
-    if ((e.button ?? 0) !== 0 || e.isPrimary === false) return;
+    if ((e.button ?? 0) !== 0 || e.isPrimary === false || isContextClick(e)) return;
     const baseSel = e.shiftKey || e.metaKey || e.ctrlKey ? selRef.current : [];
     const from = orderRef.current.indexOf(startId); if (from < 0) return;
     const prevSelect = document.body.style.userSelect;
@@ -737,7 +750,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
   const outside = props.bounds ? gaps(props.bounds, duration) : [];
 
   return (
-    <div className="relative flex h-full min-h-0 flex-col outline-none" tabIndex={-1} onKeyDown={onKeys} data-testid="layer-timeline">
+    <div className="relative flex h-full min-h-0 flex-col outline-none" tabIndex={-1} onKeyDown={onKeys} onContextMenu={onContextMenu} data-testid="layer-timeline">
       <div ref={scroller} id="layer-scroller" className="tl-scroll relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain" data-testid="layer-scroller"
         {...(props.onDropStyleAt && !props.bounds ? {
           onDragOver: (e: DragEvent<HTMLElement>) => { const t = dropTime(e); if (t === null) { setStyleAt(null); return; } e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; setStyleAt(t); },
@@ -931,7 +944,7 @@ export function LayerTimeline(props: LayerTimelineProps) {
                             e.preventDefault(); e.stopPropagation(); props.onMoveLayer(w.id, i + (e.key === 'ArrowUp' ? -1 : 1));
                             requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-layer="${CSS.escape(w.id)}"] button[aria-pressed]`)?.focus());
                           }}
-                          onClick={(e) => { if (dragged.current) return; if (!(e.shiftKey || e.metaKey || e.ctrlKey) && keySelRaw.length) setKeySel([]); onSelect(pickLayer(w.id, e)); }}
+                          onClick={(e) => { if (dragged.current || isContextClick(e)) return; if (!(e.shiftKey || e.metaKey || e.ctrlKey) && keySelRaw.length) setKeySel([]); onSelect(pickLayer(w.id, e)); }}
                           className={`flex min-h-[var(--hit)] min-w-0 flex-1 items-center py-1 text-left text-sm ${on ? 'font-bold text-page' : 'text-muted hover:text-fg'}`}>
                           {sceneNo.has(w.id) && <span className={`mr-1.5 shrink-0 text-[11px] tabular-nums ${on ? 'text-page' : 'text-faint'}`} title={i18n.t('web.scene.no', { n: sceneNo.get(w.id)! })} data-testid={`scene-no-${w.id}`}>{sceneNo.get(w.id)}</span>}
                           <span className={`truncate ${w.visible ? '' : on ? 'line-through decoration-page/60' : 'line-through decoration-faint'}`}>{name(w.id)}</span>
@@ -1161,7 +1174,7 @@ const Bars = memo(function Bars({ w, name, pps, duration, tempoMap, on, locked, 
             ))}
           </button>
           {comp && clipW >= 44 && (
-            <button type="button" tabIndex={-1} aria-label={openLabel} title={openLabel} data-testid={`bar-open-${w.id}`}
+            <button type="button" tabIndex={-1} aria-label={openLabel} title={openLabel} data-testid={`bar-open-${w.id}`} data-ctx-layer={w.id}
               className={`absolute top-1 z-[1] grid w-5 place-items-center border-l border-control text-fg outline-none hover:bg-fg hover:text-page focus-visible:ring-2 focus-visible:ring-focus ${w.visible ? '' : 'opacity-50'}`}
               style={{ left: PAD + c.from * pps + clipW - 20, bottom: ranges ? RANGE_H + 4 : 4 }}
               onPointerDown={(e) => e.stopPropagation()} onDoubleClick={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onOpen(); }}>

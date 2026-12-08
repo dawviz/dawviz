@@ -40,7 +40,11 @@ test('ảnh xem trước: mỗi mẫu vẽ ra hình trên dự án mẫu; chữ 
   assert.match(texts.CHORD_DETECTION, /Am/);
   assert.match(texts.SECTION, /Verse/);
   assert.match(texts.LYRICS, /night|song/);
-  assert.doesNotMatch(Object.values(texts).join('|'), /\{(title|artist|bpm|chord|played|total|elapsed|key)\}/);
+  assert.equal(texts.sectionName, 'Verse');
+  assert.match(texts.nextSection, /Chorus.*0:01/);
+  assert.match(texts.keyScale, /^[A-G].* (major|minor)$/);
+  assert.match(texts.keyConfidence, /(major|minor)\|.*\d+%/);
+  assert.doesNotMatch(Object.values(texts).join('|'), /\{(title|artist|bpm|chord|played|total|elapsed|key|scale|key_confidence|section|next_section|next_section_in)[}:]/);
 });
 
 test('thêm theo mẫu: mốc ↺ là thuộc tính của mẫu (không phải mặc định của Ô chữ); không có mẫu thì vẫn là mặc định', () => {
