@@ -38,7 +38,11 @@ In the transport's musical position and current time boxes: Enter jumps to what 
 | F2 | Rename the selected layer |
 | Alt+click (Option+click on Mac) on a setting's label | Reset that setting to its original value (when it has been changed) |
 | Drag on an empty spot | Select with a box (hold Shift or Ctrl/⌘ to add) |
-| Shift-click or Ctrl/⌘-click | Add a widget to the selection (click a selected widget again to remove it) |
+| Shift-click or Ctrl/⌘-click (on the video frame) | Add a widget to the selection (click a selected widget again to remove it) |
+| Shift-click (layer name or bar in the Timeline) | Select the run of layers from the last clicked one to this one |
+| Ctrl/⌘-click (layer name or bar in the Timeline) | Add or remove one layer |
+| Ctrl/⌘+Shift-click (layer name or bar in the Timeline) | Add the run to the selection |
+| Shift+Enter, Shift+Space (on a layer name in the Timeline) | Select the run of layers up to this one |
 | Ctrl+] / Ctrl+[ | Bring forward / send backward |
 | Ctrl+Shift+] / Ctrl+Shift+[ | Bring to front / send to back |
 | Alt+Up / Alt+Down (on a layer name in the Timeline) | Reorder layers |
