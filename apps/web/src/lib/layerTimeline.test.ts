@@ -202,3 +202,33 @@ test('markersToPhases (T-52): marker thành phase cùng tên, sắp theo thời 
   assert.equal(many.length, 64);
   assert.deepEqual(markersToPhases([], 10), []);
 });
+
+test('applySceneToLayerComp (T-168): comp dùng chung thì lớp này được bản sao riêng, sao chép + áp là một bước; comp riêng áp thẳng; quay về preset trước', () => {
+  const compLayer = (id: string, comp: string): WidgetSpec => ({ ...text(id), type: 'COMP', properties: { comp, start: 0 } as never });
+  const inner = [text('a')];
+  const d0: C.Doc = { ...C.initialDoc('default'), scene: sc([compLayer('L1', 'k'), compLayer('L2', 'k')], { k: { name: 'K', widgets: inner } }) };
+  const src = C.initialDoc('default').scene;
+  assert.equal(C.compRefCount(d0.scene, 'k'), 2);
+  const r = C.applySceneToLayerComp(d0, ['L1'], src)!;
+  assert.equal(r.copied, true);
+  const d1 = r.cmd.redo(d0);
+  const comp1 = (d1.scene.widgets[0].properties as { comp: string }).comp;
+  assert.notEqual(comp1, 'k'); assert.equal((d1.scene.widgets[1].properties as { comp: string }).comp, 'k');
+  assert.deepEqual(d1.scene.comps!.k.widgets, inner, 'comp gốc không đổi');
+  assert.deepEqual(d1.scene.comps![comp1].widgets.map((w) => w.id), src.widgets.filter((w) => w.type !== 'COMP').map((w) => w.id));
+  assert.deepEqual(r.cmd.undo(d1).scene, d0.scene, 'một bước hoàn tác gỡ cả bản sao lẫn phần áp');
+  // Không dùng chung: áp thẳng vào comp, không sao chép.
+  const solo: C.Doc = { ...d0, scene: sc([compLayer('L1', 'k')], d0.scene.comps) };
+  const r2 = C.applySceneToLayerComp(solo, ['L1'], src)!;
+  assert.equal(r2.copied, false); assert.equal(r2.comp, 'k');
+  // Lớp trong comp khác (đường dẫn sâu 2 cấp).
+  const deep: C.Doc = { ...d0, scene: sc([compLayer('P', 'outer')], { outer: { name: 'O', widgets: [compLayer('C', 'k')] }, k: { name: 'K', widgets: inner } }) };
+  assert.equal(C.applySceneToLayerComp(deep, ['P', 'C'], src)!.comp, 'k');
+  assert.equal(C.applySceneToLayerComp(deep, ['X'], src), null);
+  // Quay về preset trước: nội dung cũ + mốc ↺ trở lại, một bước hoàn tác.
+  const before = C.compContentOf(solo, 'k')!;
+  const d3 = r2.cmd.redo(solo), back = C.restoreCompContent(d3, 'k', before, 'K')!, d4 = back.redo(d3);
+  assert.deepEqual(d4.scene.comps!.k.widgets, inner);
+  assert.deepEqual(back.undo(d4).scene, d3.scene);
+  assert.equal(C.restoreCompContent(d4, 'nope', before), null);
+});
