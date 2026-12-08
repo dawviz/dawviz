@@ -639,17 +639,17 @@ export function App() {
     try {
       if (/\.zip$/i.test(file.name)) { await openPresetPack(file, ask); return; }
       const r = await readPresetFile(file);
-      stashCurrent();
       const added = addUserPreset(userPresets, r.scene.presetName || r.fileName.replace(/\.json$/i, ''), r.scene);
-      setUserPresets(added.list); setActiveUser(added.preset.id);
-      run((d) => Cmds.loadPreset(d, added.preset.scene));
+      // T-168: cùng quy tắc với ô phong cách. Có đích thì chỉ cảnh đó đổi; không thì cả bài (từ 2 cảnh phải xác nhận; huỷ thì preset vẫn nằm trong danh sách).
+      if (target) { setUserPresets(added.list); applyToTarget(target, added.preset.scene, added.preset.name); }
+      else { setUserPresets(added.list); gateWhole(added.preset.name, () => { stashCurrent(); setActiveUser(added.preset.id); run((d) => Cmds.loadPreset(d, added.preset.scene)); }); }
       setPresetProblems(r.warnings.map((w) => describeProblem(i18n, 'warning', w.code, w.message, w.details as Record<string, unknown>)));
       setPresetOpened(r.scene.presetName || r.fileName);
     } catch (e) {
       const f = e as { code?: string; message?: string; details?: Record<string, unknown> };
       setPresetProblems([describeProblem(i18n, 'error', f.code?.startsWith('ERR_') ? f.code : 'ERR_PRESET_INVALID', f.message, f.details)]); setPresetOpened(null);
     }
-  }, [run, i18n, userPresets, tileId, working]);
+  }, [run, i18n, userPresets, tileId, working, target, rootScenes]);
   // Gói .dawviz-preset.zip (T-24): tài nguyên vào phiên trước, rồi áp theo loại; luôn ghi "chưa kiểm duyệt".
   const [pendingCollection, setPendingCollection] = useState<{ plan: ReturnType<typeof planCollectionImport>; warn: Problem[]; name: string } | null>(null);
   const finishCollection = (plan: ReturnType<typeof planCollectionImport>, choices: Record<string, 'overwrite' | 'rename'>, name: string) => {
@@ -708,7 +708,7 @@ export function App() {
       const added = addUserPreset(userPresets, r.info.name, { ...p.scene, presetName: r.info.name, author: r.info.author });
       const done = () => { setPresetProblems(warn); setPresetOpened(null); setPresetStatus(i18n.t('web.preset.openedUnreviewed', { name: r.info.name })); };
       if (target) { setUserPresets(added.list); applyToTarget(target, added.preset.scene, r.info.name); done(); } // T-168: đang chọn một cảnh thì chỉ cảnh đó đổi
-      else gateWhole(r.info.name, () => { stashCurrent(); setUserPresets(added.list); setActiveUser(added.preset.id); run((d) => Cmds.loadPreset(d, added.preset.scene)); done(); });
+      else { stashCurrent(); setUserPresets(added.list); setActiveUser(added.preset.id); run((d) => Cmds.loadPreset(d, added.preset.scene)); done(); } // hộp xem trước gói đã là bước xác nhận
     } else if (p.kind === 'note-style') {
       prun((d) => { const pr = Cmds.pianoOf(d.scene); return pr ? Cmds.applyNotePreset(d, { ...pr.properties.noteStyle.base, ...p.style }) : null; });
       setPresetProblems([]); setPresetOpened(null); setPresetStatus(i18n.t('web.preset.noteStyleApplied', { name: r.info.name }));
@@ -1182,7 +1182,7 @@ export function App() {
         cancelLabel={i18n.t('web.preset.deleteCancel')} confirmLabel={i18n.t('web.target.confirmOk')}
         onCancel={() => setAskWhole(null)} onConfirm={() => { const g = askWhole.go; setAskWhole(null); g(); }} />
     )}
-    {pendingPack && <PackPreviewDialog data={pendingPack} onApply={confirmPack} onCancel={cancelPack} />}
+    {pendingPack && <PackPreviewDialog data={pendingPack} destination={pendingPack.kind === 'scene' ? (target ? target.name : rootScenes > 0 ? i18n.t('web.target.whole', { n: rootScenes }) : i18n.t('web.target.wholeOnly')) : undefined} onApply={confirmPack} onCancel={cancelPack} />}
     {/* REQ-UI-13: lần đầu mở app thì hỏi Cơ bản hay Nâng cao (nhớ theo trình duyệt, không hỏi lại). Esc = Cơ bản. Không hỏi khi agent điều khiển (?agent=1). */}
     {!agent && !ui.modeChosen && <ConfirmDialog testId="mode-choice" title={i18n.t('web.modeChoice.title')} message={i18n.t('web.modeChoice.message')}
       cancelLabel={i18n.t('web.modeChoice.basic')} confirmLabel={i18n.t('web.modeChoice.advanced')}

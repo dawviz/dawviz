@@ -1219,6 +1219,39 @@ describe('thẻ Editor (T-68)', () => {
     fireEvent.click(screen.getByTestId('preset-paste-add'));
     await waitFor(() => expect(screen.getByTestId('video-styles').textContent).toMatch(/Dán thử/));
   });
+  it('Dán preset theo quy tắc ô phong cách (T-168): có cảnh đang chọn thì áp vào cảnh đó; không chọn mà từ 2 cảnh thì hỏi, huỷ vẫn giữ preset trong danh sách', async () => {
+    await openProject();
+    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(layerBtn(/Piano roll/));
+    fireEvent.keyDown(screen.getByTestId('layer-timeline'), { key: 'g', code: 'KeyG', ctrlKey: true });
+    await waitFor(() => expect(screen.getByTestId('layers').textContent).toMatch(/Precomp 1/));
+    fireEvent.click(layerBtn(/Precomp 1/));
+    fireEvent.click(screen.getByRole('tab', { name: /Preview|Xem trước/ }));
+    await waitFor(() => expect(screen.getByTestId('apply-scope-name').textContent).toMatch(/Precomp 1/));
+    const paste = async (name: string) => {
+      fireEvent.click(screen.getByTestId('preset-paste-open'));
+      const sc = { schemaVersion: '0.18.0', presetName: name, canvas: { designWidth: 1080, designHeight: 1080 }, widgets: [{ id: 't', type: 'TEXT', layout: { x: 0, y: 0, width: 500, height: 100 }, properties: { text: 'x' } }] };
+      fireEvent.change(screen.getByTestId('preset-paste-text'), { target: { value: JSON.stringify(sc) } });
+      fireEvent.click(screen.getByTestId('preset-paste-add'));
+      await waitFor(() => expect(screen.getByTestId('video-styles').textContent).toMatch(new RegExp(name)));
+    };
+    await paste('Dán đích');
+    await waitFor(() => expect(undoBtn().title).toMatch(/(Apply style to precomp|Áp phong cách vào precomp) Precomp 1/));
+    // Hai cảnh ở gốc, không chọn cảnh nào: hỏi trước khi thay.
+    fireEvent.click(screen.getByTestId('apply-whole'));
+    fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));
+    fireEvent.click(layerBtn(/Precomp 1/));
+    fireEvent.keyDown(screen.getByTestId('layer-timeline'), { key: 'd', code: 'KeyD', ctrlKey: true });
+    await waitFor(() => expect(screen.getByTestId('layers').textContent).toMatch(/Precomp 2/));
+    fireEvent.click(screen.getByRole('tab', { name: /Preview|Xem trước/ }));
+    fireEvent.click(screen.getByTestId('apply-whole'));
+    const t0 = undoBtn().title;
+    await paste('Dán cả bài');
+    await waitFor(() => expect(screen.getByTestId('whole-style-confirm')).toBeTruthy());
+    fireEvent.click(screen.getByTestId('whole-style-confirm-cancel'));
+    expect(undoBtn().title).toBe(t0);
+    expect(screen.getByTestId('video-styles').textContent).toMatch(/Dán cả bài/);
+  });
   it('chọn nhiều lớp: Ctrl+A; kéo trên tên lớp chọn một dãy', async () => {
     await openProject();
     fireEvent.click(screen.getByRole('tab', { name: /Editor|Chỉnh sửa/ }));

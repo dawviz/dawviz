@@ -15,7 +15,7 @@ export interface PackPreviewData {
   previewUrl?: string; embedded: boolean;
 }
 
-export function PackPreviewDialog({ data, onApply, onCancel }: { data: PackPreviewData; onApply(): void; onCancel(): void }) {
+export function PackPreviewDialog({ data, onApply, onCancel, destination }: { data: PackPreviewData; onApply(): void; onCancel(): void; /** Gói scene: nơi sẽ áp (tên cảnh đang chọn hoặc "Cả bài (n cảnh)", T-168). */ destination?: string }) {
   const { i18n } = useI18n();
   const box = useRef<HTMLDivElement>(null), cancel = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -46,6 +46,7 @@ export function PackPreviewDialog({ data, onApply, onCancel }: { data: PackPrevi
           <div className={row}><dt className="text-muted">{i18n.t('web.share.author')}</dt><dd className="min-w-0 break-words" data-testid="pack-preview-author">{info.author || '—'}</dd></div>
           <div className={row}><dt className="text-muted">{i18n.t('web.share.license')}</dt><dd data-testid="pack-preview-license">{info.license}</dd></div>
           <div className={row}><dt className="text-muted">{i18n.t('web.pack.kind')}</dt><dd data-testid="pack-preview-kind">{i18n.t(`web.pack.kind.${data.kind}`)}</dd></div>
+          {destination && <div className={row}><dt className="text-muted">{i18n.t('web.target.label')}</dt><dd className="min-w-0 break-words font-medium" data-testid="pack-preview-destination">{destination}</dd></div>}
           <div className={row}><dt className="text-muted">{i18n.t('web.pack.assets')}</dt><dd data-testid="pack-preview-assets">{data.assetCount}</dd></div>
           {info.description && <div className={row}><dt className="text-muted">{i18n.t('web.share.description')}</dt><dd className="min-w-0 break-words">{info.description}</dd></div>}
         </dl>

@@ -2977,7 +2977,7 @@ Hộp "xem trước khi áp" gói preset (T-31): mở gói bằng ô dấu cộn
 
 ```text
 interface PackPreviewData
-function PackPreviewDialog({ data, onApply, onCancel }: { data: PackPreviewData; onApply(): void; onCancel(): void })
+function PackPreviewDialog({ data, onApply, onCancel, destination }: { data: PackPreviewData; onApply(): void; onCancel(): void; /** Gói scene: nơi sẽ áp (tên cảnh đang chọn hoặc "Cả bài (n cảnh)", T-168). */ destination?: string })
 ```
 
 #### `apps/web/src/components/PalettePanel.tsx`

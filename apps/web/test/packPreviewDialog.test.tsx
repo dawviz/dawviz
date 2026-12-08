@@ -26,6 +26,12 @@ describe('PackPreviewDialog', () => {
     mk({ embedded: false });
     expect(t('pack-preview-caption')).toMatch(/dựng tại chỗ|drawn here/);
   });
+  it('gói scene hiện nơi sẽ áp (T-168); không truyền thì không có dòng đó', () => {
+    const { unmount } = render(<I18nProvider><PackPreviewDialog data={base} destination="Precomp 1" onApply={vi.fn()} onCancel={vi.fn()} /></I18nProvider>);
+    expect(t('pack-preview-destination')).toBe('Precomp 1');
+    unmount();
+    mk(); expect(screen.queryByTestId('pack-preview-destination')).toBeNull();
+  });
   it('không có ảnh: không hiện <img>', () => { mk({ previewUrl: undefined }); expect(screen.queryByTestId('pack-preview-image')).toBeNull(); });
   it('cảnh báo trùng băm, trùng tên, thiếu ảnh hiện kèm số lượng', () => {
     mk({ reused: 2, sameName: 1, missing: 4 });
