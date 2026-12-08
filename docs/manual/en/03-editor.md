@@ -1,17 +1,17 @@
-# The Editor tab
+# Studio: layers, timeline and keyframes
 
 [Contents](README.md) · [Tiếng Việt](../03-chinh-sua.md)
 
-The Editor tab is where you arrange the blocks on the video frame and change how notes and text look. Each block (a widget) does one job: piano roll, title and artist, note counter, live notes, time and bar, chord, progress bar.
+This page covers the other half of the **Studio** tab ([first half](02-preview.md): preview, video styles, song and tracks). The Studio tab is where you arrange the blocks on the video frame and change how notes and text look. Each block (a widget) does one job: piano roll, title and artist, note counter, live notes, time and bar, chord, progress bar.
 
-The screen has three parts: the frame in the middle, **Widget properties** on the right (full height), and the **Timeline & keyframes** panel under the frame. The Timeline holds the layer list too: each layer is a row and each stretch of time it appears is a bar, as in the timeline of Premiere Pro or After Effects.
+The screen has four parts: the **Video styles** column on the left, the frame in the middle, **Widget properties** on the right (full height), and the **Timeline & keyframes** panel under the frame. The Timeline holds the layer list too: each layer is a row and each stretch of time it appears is a bar, as in the timeline of Premiere Pro or After Effects. Basic opens with the Timeline closed; press Ctrl+J or the button at the start of the **Timeline & keyframes** bar to open it (Advanced opens it for you).
 
 ## Resize and collapse panels
 
 - **Resize:** drag the border between two panels (the pointer turns into a two-headed arrow). Double-click the border to go back to the default size. You can also Tab to the border and use the arrow keys (Shift: bigger steps).
-- **Collapse:** press the panel button at the top corner of Widget properties, or the button at the start of the **Timeline & keyframes** bar. A collapsed panel leaves a thin strip; click the strip to open it again. Shortcuts: Ctrl+Alt+B (Widget properties), Ctrl+J (Timeline).
+- **Collapse:** press the panel button at the top corner of Widget properties, or the button at the start of the **Timeline & keyframes** bar. A collapsed panel leaves a thin strip; click the strip to open it again. Shortcuts: Ctrl+B (Video styles), Ctrl+Alt+B (Widget properties), Ctrl+J (Timeline).
 - **Make the Timeline as tall as you like:** drag the border above the Timeline up or down; it goes up until only a small strip of the frame is left.
-- **Fold sections:** click a section title (for example **Position and size**) to fold it away when you don't need it, click again to open it. The right column gets much shorter. The app remembers which sections are folded, on the Preview tab too.
+- **Fold sections:** click a section title (for example **Position and size**) to fold it away when you don't need it, click again to open it. The right column gets much shorter. The app remembers which sections are folded, the Song and Tracks sections included.
 - **Shrinking the frame:** the video frame can shrink to about 200 px wide (it used to stop at 280 px), so a vertical 9:16 frame still gets smaller when you widen the Timeline or Widget properties.
 - **Find a setting:** type in the **Find a setting…** box at the top of Widget properties to keep only the sections and boxes whose names match, Advanced ones included while in Basic mode; folded sections open when they have a match (see [Contents](README.md)). Esc clears the text.
 - **Groups in Settings:** the settings of many widgets are split into named groups (for example **Tempo curve**, **Beat flash**, **Aura**, **Playhead**); click a group name to fold or unfold it, remembered per widget type. A tick box or list to the right of a group name switches the whole group: turn it off (or choose **Off**/**None**) and the boxes in the group hide, keeping their values. A box where 0 already means off (such as **Glow**) has no separate switch; its extra boxes show only when the value is above 0. A box that has no effect with the current choice is hidden altogether (for example **Circle radius** while the Spectrum is a Line); choose again and it returns with its value. A box with keyframes always shows. The keyframe Timeline uses the same groups.
@@ -38,7 +38,7 @@ All three can be undone with Ctrl+Z.
 
 ## Frame ratio
 
-The **9:16 · 1:1 · 16:9** switch sits above the frame, the same one as in the Preview tab. Changing the ratio scales every block; then fine-tune their positions here. It is a single Undo step. When the row above the frame is narrow, the switch shrinks to one button showing the current ratio (for example **16:9 ▾**): hover or click it to open the list; clicking again while it is open keeps it open, and picking an item or pressing Esc closes it.
+The **9:16 · 1:1 · 16:9** switch sits above the frame, the same one in both modes. Changing the ratio scales every block; then fine-tune their positions here. It is a single Undo step. When the row above the frame is narrow, the switch shrinks to one button showing the current ratio (for example **16:9 ▾**): hover or click it to open the list; clicking again while it is open keeps it open, and picking an item or pressing Esc closes it.
 
 In Advanced, with nothing selected, the **Frame size** part works like the Composition Settings box of After Effects:
 
@@ -50,7 +50,7 @@ In Advanced, with nothing selected, the **Frame size** part works like the Compo
 
 Each action is one Undo step, and every block scales along, as when you change the ratio with the switch.
 
-If an animation expression fails, a "Faulty expressions turned off…" strip appears along the top of the frame and the frame uses the set value, the same as the Preview tab and the exported video; press **Turn back on** to try again (see the Analysis widgets page, Expressions).
+If an animation expression fails, a "Faulty expressions turned off…" strip appears along the top of the frame and the frame uses the set value, the same as the exported video; press **Turn back on** to try again (see the Analysis widgets page, Expressions).
 
 ## Move, resize, rotate
 
@@ -124,7 +124,7 @@ With nothing selected, in **Advanced** mode, the Properties panel has a **Camera
 - **Drift from the start to the end (Ken Burns)**: turn it on, then set the pose it ends at. The camera moves slowly from the first pose to the last over **Drift length** (0 = the whole song), then holds. Good for a slowly zooming background picture.
 - **Shake on the beat**: every **Shake every** beats (or seconds) the camera jolts and settles. **Shake strength** goes from 0 to 100%.
 
-The **Edit** tab always draws the frame **without** the camera so the selection box and handles sit on the widgets. **Preview** and the exported video include it. Each change to a box is one **Undo** step.
+The Studio frame always draws **without** the camera so the selection box and handles sit on the widgets. The exported video includes it. Each change to a box is one **Undo** step.
 
 ## Image
 
@@ -150,7 +150,7 @@ Each stroke, each shape and each point drag is one undo step (Ctrl+Z).
 
 ## Spectrum
 
-The **Spectrum** widget draws bars that jump with the sound. You need to load audio in the Preview tab (after loading, the app takes a few seconds to analyse it; until then, and when there is no audio, the bars rest at their lowest height so you can still see where the widget is). The spectrum follows the project's **Audio offset**.
+The **Spectrum** widget draws bars that jump with the sound. You need to load audio in the **Song** section (after loading, the app takes a few seconds to analyse it; until then, and when there is no audio, the bars rest at their lowest height so you can still see where the widget is). The spectrum follows the project's **Audio offset**.
 
 Its settings are split into the groups **Style**, **Geometry**, **Bars**, **Peaks**, **Colour** and **Response**, and only the boxes that do something for the current style show: the **Meter** (peak/RMS) always lies along a line, so it has no **Shape**, **Circle radius** or **Start angle**; **Reverse frequencies**, **Frequency scale**, the frequency range and **Attack**/**Release** are only there for Bars, Area, Line and Dots; **Gradient** (by frequency) only for Bars, Dots and the meter; **Mirror** on the Circle only for Bars.
 
@@ -161,7 +161,7 @@ There are four shapes, chosen with **Shape** in the **Settings** section:
 - **Line:** the bars sit along a line, low frequencies at its start. **Angle** turns the line to any angle from -360° to 360° (0° is horizontal, increasing clockwise; 90° is upright with low frequencies on top). **Line length** and **Bar height** are the size of the shape; the whole shape always sits in the middle of the widget's frame.
 - **Circle:** the bars radiate from the centre of the frame. **Circle radius** is the radius of the inner ring and **Bar height** is the longest a bar can be. **Start angle** (Advanced) turns the first bar's position, measured from the top, clockwise.
 - **Spiral:** the bars sit on a spiral around the centre of the frame, low frequencies inside, high outside, evenly spaced along the spiral. **Circle radius** is where it starts (inside), **Outer radius** where it ends, **Turns** the number of turns (0.25 to 20). **Start angle** (Advanced) turns the whole spiral.
-- **Path:** the bars grow along a curve you draw. Draw it with the **Pen** in the Editor (it becomes a Shape layer), select the Spectrum widget again and choose that layer in **Baseline from layer** (just below Settings): the Spectrum copies the curve and puts its frame on the Shape layer's frame, so the bars sit exactly where you drew; you can then hide or delete the Shape layer. Once copied, editing the Shape layer does not change the Spectrum; choose it again to update. Until you pick a curve the Spectrum uses a sample curve. Bars grow to the left of the drawing direction (drawn left to right, they grow upwards).
+- **Path:** the bars grow along a curve you draw. Draw it with the **Pen** on the frame (it becomes a Shape layer), select the Spectrum widget again and choose that layer in **Baseline from layer** (just below Settings): the Spectrum copies the curve and puts its frame on the Shape layer's frame, so the bars sit exactly where you drew; you can then hide or delete the Shape layer. Once copied, editing the Shape layer does not change the Spectrum; choose it again to update. Until you pick a curve the Spectrum uses a sample curve. Bars grow to the left of the drawing direction (drawn left to right, they grow upwards).
 
 The **Peak/RMS meter** style always lies along a straight line. The other styles work with all four shapes; on the Spiral and the Path, **Mirror** makes bars grow on both sides of the curve.
 
@@ -189,7 +189,7 @@ With the same seed the preview and the exported video look exactly the same.
 
 ## Vectorscope (0.15.0)
 
-The **Vectorscope** widget draws the **left/right stereo picture** of the sound: each sample is one point, so mono music shows as an upright line, sound only in the left ear leans to the left, only in the right ear leans to the right, and the wider the sound the more the picture spreads sideways. You need to load stereo audio in the Preview tab (a mono file gives the upright line). With no audio the widget draws nothing except the **Square frame** and **Crosshair** if you turn them on. The picture follows the project's **Audio offset** and always sits in a square in the middle of the widget.
+The **Vectorscope** widget draws the **left/right stereo picture** of the sound: each sample is one point, so mono music shows as an upright line, sound only in the left ear leans to the left, only in the right ear leans to the right, and the wider the sound the more the picture spreads sideways. You need to load stereo audio in the **Song** section (a mono file gives the upright line). With no audio the widget draws nothing except the **Square frame** and **Crosshair** if you turn them on. The picture follows the project's **Audio offset** and always sits in a square in the middle of the widget.
 
 Its settings are split into the groups **Style**, **Colour** and **Frame**:
 
@@ -242,7 +242,7 @@ The layer column is on the left, the time ruler and the bars on the right. Each 
 - **Fade in / fade out:** drag the small squares at the top corners of a bar (they show on hover or when the layer is selected).
 - **Bar names stay in view:** when you scroll or zoom the Timeline and a bar's start is off screen, the layer's name stays at the left edge of the view until the bar ends.
 - **Snapping:** while you drag, bars stick to the playhead, the edges of other bars, phases, chord changes (while the Music lanes are open) and the beats of the song. When you trim, a bar also sticks to the **length** of other bars: the label "= Progress (0:12)" means both layers are the same length at that point. Hold Alt to turn it off.
-- **Music lanes:** when closed, the **Music** lane draws the notes of the whole song as thin bars (shown tracks only), so you can see where the music is busy or sparse. Press **Music** under the Phases lane to show a chord lane and one note lane per track, to line bars up with the music. Each track row works like the track list on the Preview tab, and changes here show up in Preview too:
+- **Music lanes:** when closed, the **Music** lane draws the notes of the whole song as thin bars (shown tracks only), so you can see where the music is busy or sparse. Press **Music** under the Phases lane to show a chord lane and one note lane per track, to line bars up with the music. Each track row works like the track list in the Tracks section of the Properties panel, and changes here show up there too:
   - **Reorder:** drag the six-dot handle up or down, or click the handle and press Alt+Up / Alt+Down.
   - **Change the color:** click the color dot to open the color picker. The track's notes in the lane change color too.
   - **Hide / solo:** click the eye to hide the track, click **S** to show only soloed tracks. A hidden track keeps its row (empty lane, name crossed out) so you can turn it back on.
@@ -251,7 +251,7 @@ The layer column is on the left, the time ruler and the bars on the right. Each 
   - **All tracks row** (right under the **Music** title): the eye shows everything first, then hides everything; **S** clears every solo (dimmed when nothing is soloed); the lock locks or unlocks every track. Locked tracks stay as they are.
   - **Undo:** each change is one undo step (Ctrl+Z).
 - **Rows slide when reordered:** when you reorder layers or tracks, the rows slide to their new place instead of jumping. If your system is set to reduce motion, rows switch places at once.
-- **Scenes row:** when there are two or more precomp layers (scenes) that each cover under 90% of the song and whose bars do not overlap, the timeline puts them on ONE row named **Scenes** (with the count) right under the Music row. The bars on it select, move, trim, open on double-click and open with › exactly as on their own rows; their separate rows are hidden. Click **Separate rows** to give each scene its own row again, **Merge rows** to put them back. The Up / Down keys still step through each scene in layer order. Drag a style tile from the Preview tab onto a scene's bar (on the Scenes row or on the precomp layer's own row) to apply that style to that scene; the bar under the pointer gets a dashed outline. A scene that overlaps another in time, or covers almost the whole song, stays on its own row.
+- **Scenes row:** when there are two or more precomp layers (scenes) that each cover under 90% of the song and whose bars do not overlap, the timeline puts them on ONE row named **Scenes** (with the count) right under the Music row. The bars on it select, move, trim, open on double-click and open with › exactly as on their own rows; their separate rows are hidden. Click **Separate rows** to give each scene its own row again, **Merge rows** to put them back. The Up / Down keys still step through each scene in layer order. Drag a style tile from the Video styles column onto a scene's bar (on the Scenes row or on the precomp layer's own row) to apply that style to that scene; the bar under the pointer gets a dashed outline. A scene that overlaps another in time, or covers almost the whole song, stays on its own row.
 - **Split every…:** the small arrow button next to the scissors. Select layers, then pick **1 beat**, **2 beats**, **1 bar**, **2 bars** or **4 bars**: each selected layer is cut at every music grid line inside its bars (like Ctrl+K at each line). Precomp layers keep using the same precomp, the copies keep their preset links like Ctrl+K and are selected afterwards; the whole command is one undo step.
 - **Scenes from phases:** the scissors button next to the "phases from markers" button in the Phase row. Every precomp layer is cut at each phase start inside it, so each phase begins a new scene. Available once there are phases and precomp layers; one undo step.
 - **Split a layer at the playhead:** put the playhead over the bar, select the layer and press Ctrl+K (or the scissors button at the top left). The layer becomes two layers that meet there: the original keeps the part before, the copy (just above it) keeps the part after. Each has its own keyframes and is edited on its own.
@@ -295,7 +295,7 @@ A precomp groups several layers into one layer, like a precomp in After Effects.
 - **Speed:** the **Speed** (%) field in the right-hand panel when a precomp layer is selected. 200% plays what is inside twice as fast, 50% at half speed. Only the keyframes and show times of the layers inside are stretched; notes, beats and chords still follow the song.
 - **Release a precomp:** select the precomp layer and press **Release precomp** in the right-hand panel (or Ctrl+Shift+G). The layers inside come back to the open timeline, in the same place on the frame and at the same times. The precomp layer's own keyframes, motion, scale and fades cannot be carried over; when the precomp layer has any, the app asks first (**Release anyway** to go ahead, **Cancel** or Esc to stop; Ctrl+Z still undoes it) and shows no further notice afterwards. With none, it is released at once without asking.
 - With every precomp opened up, there can be at most 512 layers. If an action would go over, the app tells you and does nothing.
-- Select a precomp layer here and on the Preview tab the **Apply to** block takes it as the target: clicking a **Video styles** tile applies that style to that precomp only, not the whole video (deselect to apply to the whole video). If the Piano roll is inside a precomp, the per-track colours on the Preview tab change the Piano roll of the precomp shown at the playhead. See [Preview](02-preview.md).
+- Select a precomp layer here and the **Apply to** block in the Video styles column takes it as the target: clicking a **Video styles** tile applies that style to that precomp only, not the whole video (deselect to apply to the whole video). If the Piano roll is inside a precomp, the per-track colours in the Tracks section change the Piano roll of the precomp shown at the playhead. See [Preview](02-preview.md).
 
 ## Colour picker and palettes
 
@@ -315,7 +315,7 @@ By default a widget is shown for the whole song. When it appears is shown by its
 - **Show it in several parts:** split the bar with Ctrl+K at the playhead and trim each part, or duplicate the layer (Ctrl+D) and move the copy.
 - **Fade in / fade out:** drag the small square at the top of the bar's start to the right (fade in), or the one at the top of its end to the left (fade out). A diagonal line on the bar shows how long the fade is. The fade applies to every bar of the layer, up to 30 seconds and never longer than the shortest bar.
 
-The display range only affects the video and Preview; in the Editor you can still select and drag the widget as usual.
+The display range only affects the video and playback; on the frame you can still select and drag the widget as usual.
 
 ## Phases
 

@@ -19,7 +19,7 @@ Bản demo này đang được thử trên nhiều máy, vì việc mã hoá vid
 
 ## Bước 3. Kiểm tra tiếng và hình (nếu có âm thanh)
 
-1. Nạp một bản mix ngắn có tiếng đập rõ (ví dụ trống ở phách đầu), ở mục Âm thanh trong thẻ Xem trước.
+1. Nạp một bản mix ngắn có tiếng đập rõ (ví dụ trống ở phách đầu), ở mục Âm thanh trong thẻ Dựng.
 2. Xuất video.
 3. Mở video: nghe tiếng đầu tiên và nhìn nốt đầu tiên chạm vạch phát. Hai thứ có cùng lúc không? Nếu lệch, tiếng sớm hay trễ?
 

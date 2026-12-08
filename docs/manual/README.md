@@ -9,8 +9,8 @@ Hướng dẫn này viết dần theo ứng dụng. Phần nào chưa có trong 
 ## Mục lục
 
 1. [Mở dự án](01-mo-du-an.md): tệp nào mở được, khi thiếu tệp `.mid`, đọc cảnh báo.
-2. [Thẻ Xem trước](02-xem-truoc.md): phát bài, chọn phong cách video, nạp âm thanh, ẩn hoặc solo track.
-3. [Thẻ Chỉnh sửa](03-chinh-sua.md): sắp xếp các khối trên khung video, đổi hình thức nốt.
+2. [Dựng: xem, phong cách và bài](02-xem-truoc.md): phát bài, chọn phong cách video, nạp âm thanh, ẩn hoặc solo track.
+3. [Dựng: lớp, timeline và keyframe](03-chinh-sua.md): sắp xếp các khối trên khung video, đổi hình thức nốt. Cả hai trang nói về cùng một thẻ **Dựng**: Cơ bản mở với Timeline đóng, Ctrl+J mở Timeline.
 4. [Thẻ Cài đặt](04-cai-dat.md): giao diện sáng/tối, màu nhấn, mở và lưu preset.
 5. [Phím tắt](05-phim-tat.md).
 6. [Xuất video](06-xuat-video.md): chọn kích thước và định dạng, theo dõi tiến độ, hủy.
@@ -24,7 +24,7 @@ Hướng dẫn này viết dần theo ứng dụng. Phần nào chưa có trong 
 ## Vài điều nên biết trước
 
 - **Cơ bản và Nâng cao.** Lần đầu mở ứng dụng, một hộp thoại hỏi bạn muốn bắt đầu thế nào: **Tôi mới dùng** (vào Cơ bản) hoặc **Tôi biết phần mềm dựng video** (vào Nâng cao); bấm Esc là Cơ bản. Ứng dụng nhớ lựa chọn và không hỏi lại. Sau đó dùng nút chuyển **Cơ bản · Nâng cao** ở góc trên bên phải. Cơ bản chỉ hiện những thứ hay dùng. Nâng cao hiện đủ mọi tuỳ chọn. Đổi qua lại lúc nào cũng được, thiết lập của bạn không mất.
-- **Tìm thiết lập.** Ô **Tìm thiết lập…** ở đầu bảng bên phải (inspector của Xem trước, Thuộc tính widget của Chỉnh sửa). Gõ một phần tên thiết lập, có dấu hay không dấu đều được (`mau vach` tìm ra **Màu vạch**): chỉ còn các mục và ô khớp. Ở Cơ bản, ô chỉ có ở Nâng cao vẫn hiện ra nếu khớp, không cần bấm **Thêm tuỳ chọn**. Gõ đúng tên mục (ví dụ `Thiết lập`) thì cả mục hiện ra. Bấm Esc hoặc xoá chữ để về như cũ.
+- **Tìm thiết lập.** Ô **Tìm thiết lập…** ở đầu bảng bên phải (bảng Thuộc tính của thẻ Dựng). Gõ một phần tên thiết lập, có dấu hay không dấu đều được (`mau vach` tìm ra **Màu vạch**): chỉ còn các mục và ô khớp. Ở Cơ bản, ô chỉ có ở Nâng cao vẫn hiện ra nếu khớp, không cần bấm **Thêm tuỳ chọn**. Gõ đúng tên mục (ví dụ `Thiết lập`) thì cả mục hiện ra. Bấm Esc hoặc xoá chữ để về như cũ.
 - **Hoàn tác.** Hầu hết mọi thay đổi đều hoàn tác được bằng Ctrl+Z (⌘Z trên Mac). Nút đồng hồ cạnh Hoàn tác/Làm lại (hai mũi tên cong ở thanh trên; màn hình hẹp chỉ hiện biểu tượng, rê chuột để xem tên) mở danh sách các bước đã làm; bấm vào một bước để quay về đúng lúc đó.
 - **Nút ↺.** Bên trái ô của mỗi thiết lập có nút ↺: mờ khi thiết lập đang là giá trị gốc, sáng lên khi bạn đã đổi nó, ở mọi mục (Vị trí, Thiết lập, Chữ, hình thức nốt…). Bấm để đưa thiết lập đó về giá trị gốc của phong cách video hoặc preset vừa áp; widget mới thêm thì về giá trị mặc định của loại đó. Cách nhanh hơn: giữ Alt (Option trên Mac) rồi bấm vào **chữ nhãn** của thiết lập (không bấm vào ô nhập). Mỗi lần khôi phục là một bước hoàn tác riêng.
 - **Rê chuột lên nút** để xem tên và phím tắt của nút.
@@ -46,7 +46,7 @@ Các ô số trong ứng dụng dùng chung một cách nhập:
 - **Âm thanh AAC** chưa kiểm trên Windows và macOS. Trên Linux, Chrome và Firefox không mã hoá được AAC nên ứng dụng tự dùng codec khác (xem [Xuất video](06-xuat-video.md)).
 - **Chưa lưu phiên làm việc:** đóng hoặc tải lại trang thì mất các chỉnh sửa. Hãy xuất video trước khi đóng.
 - **Không hỗ trợ điện thoại và máy tính bảng**; hãy dùng máy tính. Mở trên thiết bị cầm tay sẽ hiện thẻ vàng báo điều này ở đầu màn hình; bấm × để đóng (không hiện lại trong phiên đó).
-- **Thanh công cụ thu gọn.** Ở thẻ Chỉnh sửa, khi khung hẹp, các nút công cụ và tỉ lệ khung chỉ hiện mục đang chọn; rê chuột, bấm hoặc Tab vào để bung ra chọn mục khác.
+- **Thanh công cụ thu gọn.** Ở thẻ Dựng, khi khung hẹp, các nút công cụ và tỉ lệ khung chỉ hiện mục đang chọn; rê chuột, bấm hoặc Tab vào để bung ra chọn mục khác.
 - Chỉ một tab xuất video tại một thời điểm.
 
 ## Ghi công

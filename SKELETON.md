@@ -2710,7 +2710,7 @@ Thẻ Editor (T-68, UI-DIRECTION 5.3 mục 3, SRS 5.3 Edit Mode): bố cục wid
 ```text
 interface EditorActions
 function useWidgetNames(widgets: readonly WidgetSpec[]): (id: string) => string   // Tên hiển thị của widget: tên loại theo ngôn ngữ, đánh số khi có nhiều widget cùng loại.
-function Editor({ proof = true, holdStage = true, holdStageTimeline = false, styleName, scene, root, compPath, onCompPath, onSelectionChange, selectionReset = 0, selectRequest, onDropPreset, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props)
+function Editor({ proof = true, holdStage = true, holdStageTimeline = false, styleName, scene, root, compPath, onCompPath, onSelectionChange, selectionReset = 0, selectRequest, onDropPreset, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, bigTransport, belowStage, left, idleSections, above, emptyState, preview, timelineRequest, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props)
 function AddMenu({ onAdd, onText, onPsd }: { onAdd(type: WidgetType): void; onText(): void; onPsd(f: File): void })
 ```
 
@@ -4591,7 +4591,7 @@ const saveRecent = (colors: readonly string[]) =>
 
 #### `apps/web/src/lib/panelLayout.ts`
 
-Bố cục panel đổi cỡ (UI-DIRECTION 5.3, DESIGN.md "Panel đổi cỡ"). Thẻ Editor: cột Thiết lập, panel Timeline ở đáy và cột cây (cột lớp / cây thuộc tính)
+Bố cục panel đổi cỡ (UI-DIRECTION 5.3, DESIGN.md "Panel đổi cỡ"). Thẻ Dựng (T-169, D-86 mục 7; profile 'build'): cột Phong cách video bên trái (`layers`), cột Thuộc tính bên phải …
 
 ```text
 type PanelId
@@ -4599,17 +4599,17 @@ type CollapsibleId
 interface PanelLayout
 const PANEL_LIMITS
 const DEFAULT_LAYOUT
-interface Profile   // Cỡ mặc định và giới hạn theo thẻ. Xem trước: cột trái là Phong cách video (ảnh thu nhỏ co theo bề rộng), cột …
+interface Profile   // Cỡ mặc định và giới hạn. Cột trái là Phong cách video (ảnh thu nhỏ co theo bề rộng; 240 px: Datamatics FIRST …
 const PROFILES
 const RAIL   // Cỡ khi thu gọn: dải dọc chứa nút mở (cột) và thanh tiêu đề (timeline).
 const STAGE_MIN   // Sân khấu luôn còn tối thiểu chừng này (px) để khung preview không bị bóp mất. Chiều cao: Timeline kéo lên đượ…
-function parseLayout(raw: unknown, pf: Profile = PROFILES.editor): PanelLayout   // Đọc bố cục đã lưu; trường thiếu hoặc sai lấy mặc định, số ngoài giới hạn bị kẹp.
-const setSize = (l: PanelLayout, id: PanelId, v: number, pf: Profile = PROFILES.editor) =>   // Đặt cỡ một panel (kẹp trong giới hạn của nó).
+function parseLayout(raw: unknown, pf: Profile = PROFILES.build, timelineOpen?: boolean): PanelLayout   // Đọc bố cục đã lưu; trường thiếu hoặc sai lấy mặc định, số ngoài giới hạn bị kẹp. `timelineOpen`: mặc định của…
+const setSize = (l: PanelLayout, id: PanelId, v: number, pf: Profile = PROFILES.build) =>   // Đặt cỡ một panel (kẹp trong giới hạn của nó).
 const toggle = (l: PanelLayout, id: CollapsibleId, open: boolean) =>
-const resetSize = (l: PanelLayout, id: PanelId, pf: Profile = PROFILES.editor) =>
+const resetSize = (l: PanelLayout, id: PanelId, pf: Profile = PROFILES.build) =>
 function stageReserve(r: Pick<Resolved, 'props' | 'timeline'>, hold: { props: boolean; timeline: boolean }, base: PanelLayout['size'] = DEFAULT_LAYOUT.size):    // Phần chiều rộng/cao (px) cộng thêm cho phép tính cỡ khung để khung giữ nguyên khi kéo bảng to hơn mặc định (v…
 interface Resolved
-function resolveLayout(l: PanelLayout, view: { width: number; height: number }, _advanced: boolean, pf: Profile = PROFILES.editor): Resolved   // Cỡ thật để vẽ trong khung `view` (px): panel thu gọn còn dải RAIL/TIMELINE_BAR; nếu cửa sổ hẹp tới mức sân kh…
+function resolveLayout(l: PanelLayout, view: { width: number; height: number }, _advanced: boolean, pf: Profile = PROFILES.build): Resolved   // Cỡ thật để vẽ trong khung `view` (px): panel thu gọn còn dải RAIL/TIMELINE_BAR; nếu cửa sổ hẹp tới mức sân kh…
 ```
 
 #### `apps/web/src/lib/parseInWorker.ts`
@@ -5260,12 +5260,12 @@ function useMenuPlacement(open: boolean, menu: RefObject<HTMLElement | null>, op
 
 #### `apps/web/src/lib/usePanelLayout.ts`
 
-Trạng thái bố cục panel (thẻ Editor và thẻ Xem trước): đọc/ghi localStorage (lib/prefs.ts), đo vùng của thẻ để kẹp cỡ theo cửa sổ (lib/panelLayout.ts).
+Trạng thái bố cục panel của thẻ Dựng (T-169): đọc/ghi localStorage (lib/prefs.ts) riêng cho từng chế độ Cơ bản/Nâng cao, đo vùng của thẻ để kẹp cỡ theo cửa sổ (lib/panelLayout.ts).
 
 ```text
 interface PanelLayoutApi
-function usePanelLayout(advanced: boolean, which: 'editor' | 'preview' = 'editor'): PanelLayoutApi
-function usePanelShortcuts(panels: PanelLayoutApi, active: boolean, timeline: boolean, left = true): void   // Phím tắt thu gọn/mở panel khi thẻ đang mở và không gõ chữ. `timeline` = có panel Timeline (thẻ Editor); `left…
+function usePanelLayout(advanced: boolean): PanelLayoutApi
+function usePanelShortcuts(panels: PanelLayoutApi, active: boolean, timeline: boolean, left = true): void   // Phím tắt thu gọn/mở panel khi thẻ đang mở và không gõ chữ. `timeline` = có panel Timeline (thẻ Dựng); `left` …
 ```
 
 #### `apps/web/src/lib/usePref.ts`

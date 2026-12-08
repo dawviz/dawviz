@@ -1,6 +1,6 @@
 # Thư viện
 
-Thẻ **Thư viện** (cạnh Xem trước, Chỉnh sửa, Cài đặt) là nơi tìm phong cách video, kiểu nốt, đường cong easing, hạt, chuyển động nốt, phông và ảnh nền do cộng đồng đóng góp. Mọi tệp đều được kiểm trước khi dùng, nên bạn không cần lo tệp bị sửa giữa đường.
+Thẻ **Thư viện** (cạnh Dựng và Cài đặt) là nơi tìm phong cách video, kiểu nốt, đường cong easing, hạt, chuyển động nốt, phông và ảnh nền do cộng đồng đóng góp. Mọi tệp đều được kiểm trước khi dùng, nên bạn không cần lo tệp bị sửa giữa đường.
 
 ## Duyệt
 
@@ -29,7 +29,7 @@ Công tắc **Xem trên** ở trên lưới thẻ chọn bài dùng để vẽ �
 
 ## Cài và dùng
 
-- **Phong cách video:** bấm **Cài**. Phong cách xuất hiện ở cột **Phong cách video** của thẻ Xem trước, không cần tải lại trang. Bấm **Áp vào dự án** để dùng ngay; **Gỡ** để bỏ khỏi danh sách. Lỡ xoá phong cách đó ở cột **Phong cách video** thì Thư viện lại hiện nút **Cài** để cài lại.
+- **Phong cách video:** bấm **Cài**. Phong cách xuất hiện ở cột **Phong cách video** của thẻ Dựng, không cần tải lại trang. Bấm **Áp vào dự án** để dùng ngay; **Gỡ** để bỏ khỏi danh sách. Lỡ xoá phong cách đó ở cột **Phong cách video** thì Thư viện lại hiện nút **Cài** để cài lại.
 - **Kiểu nốt:** bấm **Áp vào dự án** để đổi hình nốt của Piano Roll trong dự án đang mở. Hoàn tác được như mọi thay đổi khác.
 - **Đường cong easing:** bấm **Cài**. Đường cong vào **Thư viện easing** của Timeline (chế độ Đồ thị), dùng được cho mọi keyframe. **Gỡ** bỏ đúng đường cong đó; nếu bạn đã sửa đường cong cùng tên thì bản của bạn được giữ.
 - **Hạt:** bấm **Áp vào dự án** để thêm một lớp Hạt mới vào dự án đang mở.

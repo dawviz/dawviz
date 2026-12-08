@@ -19,7 +19,7 @@ This demo is being tried on many computers, because video encoding depends a lot
 
 ## Step 3. Check sound against picture (if you have audio)
 
-1. Load a short mix with a clear hit (for example a drum on the first beat), in the Audio section of the Preview tab.
+1. Load a short mix with a clear hit (for example a drum on the first beat), in the Audio section of the Studio tab.
 2. Export the video.
 3. Play it: listen for the first sound and watch the first note touch the playhead. Do they happen together? If not, is the sound early or late?
 

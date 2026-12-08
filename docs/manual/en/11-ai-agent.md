@@ -11,8 +11,8 @@ Since 1.1 the skill also covers the Graph Editor, **Apply to: Whole widget / Ele
 ## Way 1: chat only
 
 1. Tell the AI about the song (length, the sections and when they start, track names) and the video you want (vertical 9:16, wide 16:9, square).
-2. The AI answers with a block of JSON. On the **Preview** tab, in the **Video styles** column, press **Paste preset**, paste the block, press **Add preset**.
-3. If warnings show under the column, send them back to the AI to fix. Check it in the **Editor** tab, then **Export video**.
+2. The AI answers with a block of JSON. On the **Studio** tab, in the **Video styles** column, press **Paste preset**, paste the block, press **Add preset**.
+3. If warnings show under the column, send them back to the AI to fix. Check it in the **Studio** tab (Ctrl+J opens the Timeline), then **Export video**.
 
 ## Way 2: the AI drives the browser (for example Claude in Chrome)
 

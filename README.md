@@ -59,7 +59,7 @@ Details and limits: [Opening a project](docs/manual/en/01-open-a-project.md).
 ## How it works
 
 1. **Open** your project file. No project at hand? Click **Try the sample project**.
-2. **Pick a style** in Preview, or arrange widgets yourself in the Editor. Add your mix to make audio widgets move.
+2. **Pick a style** in the left column of the Studio tab, or arrange widgets yourself on the frame and the Timeline. Add your mix to make audio widgets move.
 3. **Export video**, choosing size, aspect ratio (16:9, 9:16, 1:1…) and format.
 
 New here? Read the [user guide](https://dawviz.github.io/dawviz/).
@@ -68,14 +68,14 @@ New here? Read the [user guide](https://dawviz.github.io/dawviz/).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/preview-dark.webp" />
-  <img alt="The Preview tab" src="docs/images/readme/preview-light.webp" width="100%" />
+  <img alt="The Studio tab: video styles and song" src="docs/images/readme/preview-light.webp" width="100%" />
 </picture>
 
 <table>
   <tr>
     <td width="50%"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/editor-dark.webp" />
-  <img alt="The Editor tab: layers, timeline and keyframes" src="docs/images/readme/editor-light.webp" width="100%" />
+  <img alt="The Studio tab: layers, timeline and keyframes" src="docs/images/readme/editor-light.webp" width="100%" />
 </picture><br /><sub><b>Editor:</b> layers, timeline and keyframes</sub></td>
     <td width="50%"><picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/readme/library-dark.webp" />

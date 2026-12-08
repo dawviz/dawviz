@@ -1,17 +1,17 @@
-# Thẻ Chỉnh sửa
+# Dựng: lớp, timeline và keyframe
 
 [Mục lục](README.md) · [English](en/03-editor.md)
 
-Thẻ Chỉnh sửa dùng để sắp xếp các khối trên khung video, đổi hình thức nốt và chữ. Mỗi khối (gọi là widget) làm một việc: piano roll, tên bài và nghệ sĩ, bộ đếm nốt, nốt đang phát, thời gian và ô nhịp, hợp âm, thanh tiến độ.
+Trang này nói nửa còn lại của thẻ **Dựng** ([nửa đầu](02-xem-truoc.md): xem, phong cách video, bài và track). Thẻ Dựng dùng để sắp xếp các khối trên khung video, đổi hình thức nốt và chữ. Mỗi khối (gọi là widget) làm một việc: piano roll, tên bài và nghệ sĩ, bộ đếm nốt, nốt đang phát, thời gian và ô nhịp, hợp âm, thanh tiến độ.
 
-Màn hình có ba phần: khung video ở giữa, **Thuộc tính widget** bên phải (cao hết màn hình), và panel **Timeline và keyframe** ở dưới khung. Timeline chứa luôn danh sách lớp: mỗi lớp là một hàng, mỗi lúc lớp xuất hiện là một thanh, như timeline của Premiere Pro hay After Effects.
+Màn hình có bốn phần: cột **Phong cách video** bên trái, khung video ở giữa, **Thuộc tính widget** bên phải (cao hết màn hình), và panel **Timeline và keyframe** ở dưới khung. Cơ bản mở với Timeline đóng; bấm Ctrl+J hoặc nút ở đầu thanh **Timeline và keyframe** để mở (Nâng cao mở sẵn). Timeline chứa luôn danh sách lớp: mỗi lớp là một hàng, mỗi lúc lớp xuất hiện là một thanh, như timeline của Premiere Pro hay After Effects.
 
 ## Đổi cỡ và thu gọn panel
 
 - **Đổi cỡ:** kéo đường ranh giữa hai panel (con trỏ đổi thành mũi tên hai đầu). Nhấp đúp vào đường ranh để về cỡ mặc định. Cũng có thể bấm Tab tới đường ranh rồi dùng phím mũi tên (Shift: bước lớn hơn).
-- **Thu gọn:** bấm nút panel ở góc trên của Thuộc tính widget, hoặc nút ở đầu thanh **Timeline và keyframe**. Panel thu gọn còn một dải mỏng; bấm dải đó để mở lại. Phím tắt: Ctrl+Alt+B (Thuộc tính widget), Ctrl+J (Timeline).
+- **Thu gọn:** bấm nút panel ở góc trên của Thuộc tính widget, hoặc nút ở đầu thanh **Timeline và keyframe**. Panel thu gọn còn một dải mỏng; bấm dải đó để mở lại. Phím tắt: Ctrl+B (Phong cách video), Ctrl+Alt+B (Thuộc tính widget), Ctrl+J (Timeline).
 - **Timeline cao hay thấp tuỳ ý:** kéo đường ranh phía trên Timeline lên hoặc xuống; kéo được tới khi khung video còn một dải nhỏ.
-- **Gấp mục:** bấm tiêu đề một mục (ví dụ **Vị trí và kích thước**) để gấp lại khi không dùng tới, bấm lần nữa để mở. Cột bên phải ngắn đi rất nhiều. Ứng dụng nhớ mục nào đang gấp, cả ở thẻ Xem trước.
+- **Gấp mục:** bấm tiêu đề một mục (ví dụ **Vị trí và kích thước**) để gấp lại khi không dùng tới, bấm lần nữa để mở. Cột bên phải ngắn đi rất nhiều. Ứng dụng nhớ mục nào đang gấp, kể cả mục Bài và Track.
 - **Thu nhỏ khung:** khung xem trước thu nhỏ được tới khoảng 200 px chiều rộng (trước đây dừng ở 280 px), nên khung dọc 9:16 vẫn thu lại được khi bạn mở rộng Timeline hoặc Thuộc tính widget.
 - **Tìm thiết lập:** gõ vào ô **Tìm thiết lập…** ở đầu Thuộc tính widget để chỉ giữ các mục và ô có tên khớp, kể cả ô Nâng cao khi đang ở Cơ bản; mục đang gấp tự mở khi có kết quả (xem [Mục lục](README.md)). Esc xoá chữ.
 - **Nhóm trong Thiết lập:** thiết lập của nhiều widget được chia thành nhóm có tên (ví dụ **Đường tempo**, **Chớp theo phách**, **Quầng**, **Vạch phát**); bấm tên nhóm để gấp hoặc mở, máy nhớ theo từng loại widget. Nhóm có ô tick hoặc danh sách ở bên phải tên nhóm là công tắc của cả nhóm: tắt (hoặc chọn **Tắt**/**Không**) thì các ô trong nhóm ẩn đi, giá trị vẫn giữ. Ô mà giá trị 0 đã có nghĩa là tắt (như **Phát sáng**) không có công tắc riêng; các ô phụ của nó chỉ hiện khi giá trị lớn hơn 0. Ô không có tác dụng với lựa chọn đang có thì ẩn hẳn (ví dụ **Bán kính vòng** khi Phổ tần đang ở hình Thẳng); chọn lại là ô hiện ra, giá trị vẫn giữ. Ô đang có keyframe luôn hiện. Timeline keyframe dùng cùng các nhóm này.
@@ -38,7 +38,7 @@ Cả ba việc đều hoàn tác được bằng Ctrl+Z.
 
 ## Tỉ lệ khung
 
-Bộ chọn **9:16 · 1:1 · 16:9** nằm phía trên khung, cùng bộ chọn với thẻ Xem trước. Đổi tỉ lệ thì mọi khối co giãn theo; sau đó chỉnh lại vị trí ở đây. Là một bước Hoàn tác. Khi dòng phía trên khung hẹp, bộ chọn chỉ còn một nút ghi tỉ lệ đang dùng (ví dụ **16:9 ▾**): rê chuột hoặc bấm vào nút để mở bảng chọn, bấm lại khi bảng đang mở thì bảng vẫn giữ, chọn một mục hoặc nhấn Esc thì đóng.
+Bộ chọn **9:16 · 1:1 · 16:9** nằm phía trên khung, cùng một bộ chọn ở mọi chế độ. Đổi tỉ lệ thì mọi khối co giãn theo; sau đó chỉnh lại vị trí ở đây. Là một bước Hoàn tác. Khi dòng phía trên khung hẹp, bộ chọn chỉ còn một nút ghi tỉ lệ đang dùng (ví dụ **16:9 ▾**): rê chuột hoặc bấm vào nút để mở bảng chọn, bấm lại khi bảng đang mở thì bảng vẫn giữ, chọn một mục hoặc nhấn Esc thì đóng.
 
 Ở Nâng cao, khi không chọn widget nào, mục **Cỡ khung** làm giống hộp Cài đặt composition của After Effects:
 
@@ -50,7 +50,7 @@ Bộ chọn **9:16 · 1:1 · 16:9** nằm phía trên khung, cùng bộ chọn v
 
 Mỗi thao tác là một bước Hoàn tác, và mọi khối co giãn theo như khi đổi tỉ lệ ở bộ chọn.
 
-Nếu một biểu thức hoạt hình bị lỗi, dải "Đã tắt … biểu thức bị lỗi" hiện ở mép trên khung và khung dùng giá trị đang đặt, giống thẻ Xem trước và video xuất; bấm **Bật lại** để thử lại (xem trang Widget phân tích, mục Biểu thức).
+Nếu một biểu thức hoạt hình bị lỗi, dải "Đã tắt … biểu thức bị lỗi" hiện ở mép trên khung và khung dùng giá trị đang đặt, giống video xuất; bấm **Bật lại** để thử lại (xem trang Widget phân tích, mục Biểu thức).
 
 ## Di chuyển, đổi cỡ, xoay
 
@@ -122,7 +122,7 @@ Khi không chọn widget, ở chế độ **Nâng cao**, bảng Thuộc tính c�
 - **Trôi dần từ đầu đến cuối (Ken Burns)**: bật lên rồi đặt tư thế ở cuối. Camera đi chậm từ tư thế đầu sang tư thế cuối trong **Thời gian trôi** (0 là hết cả bài), rồi giữ nguyên. Hợp với ảnh nền phóng chậm.
 - **Rung theo nhịp**: mỗi **Rung mỗi** phách (hoặc giây), camera giật một cú rồi lắng dần. **Độ rung** từ 0 đến 100%.
 
-Thẻ **Chỉnh sửa** luôn vẽ khung **không** có camera, để khung chọn và tay nắm nằm đúng chỗ widget. **Xem trước** và video xuất có camera. Mỗi lần chỉnh một ô là một bước **Hoàn tác**.
+Khung ở thẻ **Dựng** luôn vẽ **không** có camera, để khung chọn và tay nắm nằm đúng chỗ widget. Video xuất có camera. Mỗi lần chỉnh một ô là một bước **Hoàn tác**.
 
 ## Ảnh
 
@@ -148,7 +148,7 @@ Mỗi nét, mỗi hình và mỗi lần kéo điểm là một bước hoàn tá
 
 ## Phổ tần (Spectrum)
 
-Widget **Phổ tần** vẽ các cột nhảy theo âm thanh. Cần nạp âm thanh ở thẻ Xem trước (sau khi nạp, ứng dụng mất vài giây để phân tích; trong lúc đó và khi chưa có âm thanh, các cột nằm ở độ cao thấp nhất để bạn vẫn thấy chỗ đặt). Phổ đi theo **Offset âm thanh** của dự án.
+Widget **Phổ tần** vẽ các cột nhảy theo âm thanh. Cần nạp âm thanh ở mục **Bài** (sau khi nạp, ứng dụng mất vài giây để phân tích; trong lúc đó và khi chưa có âm thanh, các cột nằm ở độ cao thấp nhất để bạn vẫn thấy chỗ đặt). Phổ đi theo **Offset âm thanh** của dự án.
 
 Thiết lập chia thành các nhóm **Kiểu**, **Hình học**, **Cột**, **Đỉnh**, **Màu** và **Phản hồi**, và chỉ hiện những ô có tác dụng với kiểu đang chọn: **Đồng hồ** (đỉnh/RMS) luôn nằm theo đường thẳng nên không có **Hình dạng**, **Bán kính vòng**, **Góc bắt đầu**; **Đảo chiều tần số**, **Thang tần số**, dải tần, **Bám lên** và **Rơi xuống** chỉ có ở Cột, Vùng, Đường, Chấm; **Chuyển màu** (theo tần số) chỉ có ở Cột, Chấm và Đồng hồ; **Đối xứng** của hình Tròn chỉ có ở kiểu Cột.
 
@@ -159,7 +159,7 @@ Có bốn hình dạng, chọn ở **Hình dạng** trong mục **Thiết lập*
 - **Thẳng:** các cột xếp dọc theo một đường, tần số thấp ở đầu đường. **Góc** xoay đường theo mọi góc từ -360° đến 360° (0° là nằm ngang, tăng theo chiều kim đồng hồ; 90° là đứng, tần số thấp ở trên). **Chiều dài đường** và **Độ cao cột** là kích thước của hình; cả hình luôn nằm giữa khung widget.
 - **Tròn:** các cột toả ra quanh tâm khung. **Bán kính vòng** là bán kính vòng trong, **Độ cao cột** là độ dài tối đa của cột. **Góc bắt đầu** (Nâng cao) xoay vị trí cột đầu tiên, tính từ đỉnh theo chiều kim đồng hồ.
 - **Xoắn ốc:** các cột nằm trên một đường xoắn quanh tâm khung, tần số thấp ở trong, cao ở ngoài, cách đều nhau theo đường xoắn. **Bán kính vòng** là bán kính chỗ bắt đầu (trong), **Bán kính ngoài** là chỗ kết thúc, **Số vòng** là số vòng xoắn (0,25 đến 20). **Góc bắt đầu** (Nâng cao) xoay cả đường xoắn.
-- **Đường vẽ:** các cột mọc dọc theo một đường cong do bạn vẽ. Vẽ đường bằng **Bút** trong Editor (thành một lớp Hình), chọn lại widget Phổ tần rồi chọn lớp đó ở **Lấy đường từ lớp** (ngay dưới phần Thiết lập): Phổ tần chép đường ấy và đặt khung trùng khung lớp Hình, nên cột nằm đúng chỗ bạn vẽ; sau đó có thể ẩn hoặc xoá lớp Hình. Chép xong, sửa lớp Hình không đổi Phổ tần; muốn cập nhật thì chọn lại. Chưa chọn đường thì Phổ tần dùng một đường cong mẫu. Cột mọc về phía bên trái theo chiều vẽ (vẽ từ trái sang phải thì cột mọc lên).
+- **Đường vẽ:** các cột mọc dọc theo một đường cong do bạn vẽ. Vẽ đường bằng **Bút** trên khung (thành một lớp Hình), chọn lại widget Phổ tần rồi chọn lớp đó ở **Lấy đường từ lớp** (ngay dưới phần Thiết lập): Phổ tần chép đường ấy và đặt khung trùng khung lớp Hình, nên cột nằm đúng chỗ bạn vẽ; sau đó có thể ẩn hoặc xoá lớp Hình. Chép xong, sửa lớp Hình không đổi Phổ tần; muốn cập nhật thì chọn lại. Chưa chọn đường thì Phổ tần dùng một đường cong mẫu. Cột mọc về phía bên trái theo chiều vẽ (vẽ từ trái sang phải thì cột mọc lên).
 
 Kiểu **Đồng hồ đỉnh/RMS** luôn vẽ theo đường thẳng. Các kiểu khác chạy được với cả bốn hình; ở Xoắn ốc và Đường vẽ, **Đối xứng** cho cột mọc về hai phía của đường.
 
@@ -183,11 +183,11 @@ Muốn một hình khác góc, kéo tay nắm xoay cả widget cũng được; *
 - **Nét run tay**: khung nốt, đường viền của hình, đường phổ và khung ô lượn nhẹ như vẽ tay; 0 là tắt. Nền và viền rung cùng nhau.
 - Ở Nâng cao: **Số lần nét đổi mỗi giây** (0 là đứng yên; 8 đến 12 cho cảm giác hình vẽ đang "sống") và **Hạt giống nét run** (đổi để có kiểu run khác).
 
-Cùng hạt giống thì Xem trước và video xuất giống hệt nhau.
+Cùng hạt giống thì khung và video xuất giống hệt nhau.
 
 ## Vectorscope (0.15.0)
 
-Widget **Vectorscope** vẽ hình **lập thể trái/phải** của âm thanh: mỗi mẫu là một điểm, nên nhạc mono hiện thành một đường thẳng đứng, tiếng chỉ ở tai trái nghiêng về trái, chỉ ở tai phải nghiêng về phải, và tiếng càng rộng thì hình càng toả ra hai bên. Cần nạp âm thanh stereo ở thẻ Xem trước (tệp mono cho đường thẳng đứng). Chưa có âm thanh thì widget không vẽ gì ngoài **Khung vuông** và **Trục chữ thập** nếu bạn bật. Hình đi theo **Offset âm thanh** của dự án và luôn nằm trong khung vuông ở giữa widget.
+Widget **Vectorscope** vẽ hình **lập thể trái/phải** của âm thanh: mỗi mẫu là một điểm, nên nhạc mono hiện thành một đường thẳng đứng, tiếng chỉ ở tai trái nghiêng về trái, chỉ ở tai phải nghiêng về phải, và tiếng càng rộng thì hình càng toả ra hai bên. Cần nạp âm thanh stereo ở mục **Bài** (tệp mono cho đường thẳng đứng). Chưa có âm thanh thì widget không vẽ gì ngoài **Khung vuông** và **Trục chữ thập** nếu bạn bật. Hình đi theo **Offset âm thanh** của dự án và luôn nằm trong khung vuông ở giữa widget.
 
 Thiết lập chia thành các nhóm **Kiểu**, **Màu** và **Khung**:
 
@@ -240,7 +240,7 @@ Bên trái là cột lớp, bên phải là thước thời gian và các thanh.
 - **Hiện dần / ẩn dần:** kéo ô vuông nhỏ ở góc trên đầu hoặc cuối thanh (hiện khi rê chuột hoặc khi lớp đang chọn).
 - **Tên thanh dính mép:** khi cuộn hoặc phóng to Timeline mà đầu thanh đã ra khỏi màn hình, tên lớp vẫn hiện ở mép trái vùng nhìn cho tới hết thanh.
 - **Bắt dính:** khi kéo, thanh bám vào vạch phát, mép các thanh khác, phase, chỗ đổi hợp âm (khi làn Nhạc đang mở) và phách của bài. Khi cắt mép, thanh còn bám vào **độ dài** của thanh khác: nhãn "= Tiến độ (0:12)" nghĩa là lúc đó hai lớp dài bằng nhau. Giữ Alt để tắt.
-- **Làn Nhạc:** khi đóng, làn **Nhạc** vẽ nốt của cả bài thành các vạch mảnh (chỉ track đang hiện), để thấy chỗ nào nhạc dày, chỗ nào thưa. Bấm **Nhạc** dưới làn Phase để hiện làn hợp âm và một làn nốt cho mỗi track, giúp căn thanh theo nhạc. Mỗi hàng track chỉnh được như danh sách Track ở thẻ Xem trước, và sửa ở đây thì Xem trước đổi theo:
+- **Làn Nhạc:** khi đóng, làn **Nhạc** vẽ nốt của cả bài thành các vạch mảnh (chỉ track đang hiện), để thấy chỗ nào nhạc dày, chỗ nào thưa. Bấm **Nhạc** dưới làn Phase để hiện làn hợp âm và một làn nốt cho mỗi track, giúp căn thanh theo nhạc. Mỗi hàng track chỉnh được như danh sách Track ở bảng Thuộc tính, và sửa ở đây thì danh sách đó đổi theo:
   - **Đổi thứ tự:** kéo tay nắm sáu chấm lên hoặc xuống, hoặc bấm vào tay nắm rồi Alt+Lên / Alt+Xuống.
   - **Đổi màu:** bấm chấm màu để mở bộ chọn màu. Nốt của track trên làn đổi màu theo.
   - **Ẩn / solo:** bấm mắt để ẩn track, bấm **S** để chỉ hiện các track solo. Track đang ẩn vẫn còn hàng (làn trống, tên gạch ngang) để bạn bật lại.
@@ -249,7 +249,7 @@ Bên trái là cột lớp, bên phải là thước thời gian và các thanh.
   - **Hàng Tất cả track** (ngay dưới tiêu đề **Nhạc**): mắt hiện hết trước rồi mới ẩn hết; **S** bỏ hết solo (mờ đi khi chưa có track nào solo); ổ khoá khoá hoặc mở khoá mọi track. Track đang khoá đứng yên.
   - **Hoàn tác:** mỗi lần đổi là một bước hoàn tác (Ctrl+Z).
 - **Hàng trượt khi đổi thứ tự:** khi bạn đổi thứ tự lớp hoặc track, các hàng trượt nhẹ tới chỗ mới thay vì nhảy. Nếu máy đặt chế độ giảm chuyển động thì các hàng đổi chỗ ngay.
-- **Hàng Cảnh:** khi có từ hai lớp precomp (cảnh) mà mỗi lớp phủ dưới 90 % bài và các thanh không chồng nhau, Timeline gộp chúng vào MỘT hàng tên **Cảnh** (kèm số cảnh) ngay dưới hàng Nhạc. Các thanh trong hàng đó chọn, dời, cắt mép, nhấp đúp để mở và nút › hoạt động y như khi mỗi cảnh một hàng; hàng riêng của chúng được ẩn đi. Bấm **Tách hàng** để mỗi cảnh về hàng riêng, bấm **Gộp hàng** để gộp lại. Phím ↑ / ↓ vẫn đi qua từng cảnh theo thứ tự lớp. Kéo một ô phong cách từ thẻ Xem trước thả lên thanh một cảnh (ở hàng Cảnh hoặc ở hàng riêng của lớp precomp) để áp phong cách đó cho cảnh ấy; thanh đang kéo qua có viền nét đứt. Cảnh nào chồng thời gian với cảnh khác, hoặc phủ gần cả bài, vẫn ở hàng riêng.
+- **Hàng Cảnh:** khi có từ hai lớp precomp (cảnh) mà mỗi lớp phủ dưới 90 % bài và các thanh không chồng nhau, Timeline gộp chúng vào MỘT hàng tên **Cảnh** (kèm số cảnh) ngay dưới hàng Nhạc. Các thanh trong hàng đó chọn, dời, cắt mép, nhấp đúp để mở và nút › hoạt động y như khi mỗi cảnh một hàng; hàng riêng của chúng được ẩn đi. Bấm **Tách hàng** để mỗi cảnh về hàng riêng, bấm **Gộp hàng** để gộp lại. Phím ↑ / ↓ vẫn đi qua từng cảnh theo thứ tự lớp. Kéo một ô phong cách từ cột Phong cách video thả lên thanh một cảnh (ở hàng Cảnh hoặc ở hàng riêng của lớp precomp) để áp phong cách đó cho cảnh ấy; thanh đang kéo qua có viền nét đứt. Cảnh nào chồng thời gian với cảnh khác, hoặc phủ gần cả bài, vẫn ở hàng riêng.
 - **Cắt mỗi…:** nút mũi tên nhỏ cạnh nút kéo cắt. Chọn lớp rồi chọn **1 phách**, **2 phách**, **1 ô nhịp**, **2 ô nhịp** hoặc **4 ô nhịp**: mỗi lớp đang chọn bị cắt tại mọi vạch lưới nhạc nằm trong thanh của nó (như Ctrl+K cho từng vạch). Lớp precomp vẫn dùng cùng precomp, bản sao giữ liên kết preset như Ctrl+K và được chọn sau khi cắt; cả lệnh là một bước hoàn tác.
 - **Cảnh từ phase:** nút kéo cắt cạnh nút tạo phase từ marker ở hàng Phase. Mọi lớp precomp được cắt tại mỗi mốc phase nằm trong chúng, để mỗi phase bắt đầu một cảnh. Bấm được khi đã có phase và có lớp precomp; một bước hoàn tác.
 - **Tách lớp tại vạch phát:** đặt vạch phát lên thanh, chọn lớp rồi bấm Ctrl+K (hoặc nút kéo cắt ở góc trên bên trái). Lớp thành hai lớp nối nhau: lớp gốc giữ phần trước, bản sao (nằm ngay trên) giữ phần sau. Mỗi lớp có keyframe riêng và chỉnh độc lập.
@@ -293,7 +293,7 @@ Precomp gom nhiều lớp thành một lớp, như precomp của After Effects. 
 - **Tốc độ:** ô **Tốc độ** (%) ở bảng bên phải khi chọn lớp precomp. 200% chạy nội dung nhanh gấp đôi, 50% chậm một nửa. Chỉ keyframe và lúc hiện của các lớp bên trong bị co giãn; nốt, nhịp và hợp âm vẫn theo bài.
 - **Gỡ precomp:** chọn lớp precomp rồi bấm **Gỡ precomp** ở bảng bên phải (hoặc Ctrl+Shift+G). Các lớp bên trong về lại timeline đang mở, đúng chỗ trên khung và đúng lúc hiện. Keyframe, chuyển động, tỉ lệ và hiện dần/ẩn dần của chính lớp precomp không chuyển sang được; khi lớp precomp có những thứ này, ứng dụng hỏi xác nhận trước (bấm **Vẫn gỡ** để làm, **Huỷ** hoặc Esc để thôi; vẫn hoàn tác được bằng Ctrl+Z) và không báo thêm sau đó. Không có thì gỡ ngay, không hỏi.
 - Tổng số lớp khi mở hết các precomp tối đa là 512. Vượt quá thì ứng dụng báo và không làm.
-- Chọn một lớp precomp ở đây thì ở thẻ Xem trước, khối **Áp cho** nhận nó làm đích: bấm một ô **Phong cách video** sẽ áp phong cách đó vào riêng precomp ấy, không thay cả video (bỏ chọn thì áp cho cả bài). Nếu Piano Roll nằm trong precomp, phần chỉnh màu theo track ở thẻ Xem trước chỉnh Piano Roll của precomp đang hiện ở vạch phát. Xem [Xem trước](02-xem-truoc.md).
+- Chọn một lớp precomp ở đây thì khối **Áp cho** ở cột Phong cách video nhận nó làm đích: bấm một ô **Phong cách video** sẽ áp phong cách đó vào riêng precomp ấy, không thay cả video (bỏ chọn thì áp cho cả bài). Nếu Piano Roll nằm trong precomp, phần chỉnh màu theo track ở mục **Track** chỉnh Piano Roll của precomp đang hiện ở vạch phát. Xem [Dựng: xem, phong cách và bài](02-xem-truoc.md).
 
 ## Chọn màu và bảng màu
 
@@ -313,7 +313,7 @@ Mặc định widget hiện suốt bài. Lúc widget xuất hiện là các than
 - **Hiện ở nhiều đoạn:** tách thanh bằng Ctrl+K tại vạch phát rồi cắt bớt từng phần, hoặc nhân bản lớp (Ctrl+D) rồi dời bản sao.
 - **Hiện dần / ẩn dần:** kéo ô vuông nhỏ ở góc trên đầu thanh sang phải (hiện dần) hoặc ở góc trên cuối thanh sang trái (ẩn dần). Thanh có đường chéo cho biết độ dài lúc mờ. Thời gian mờ áp cho mọi thanh của lớp, tối đa 30 giây và không dài hơn thanh ngắn nhất.
 
-Khoảng hiển thị chỉ ảnh hưởng video và Xem trước; trong Editor bạn vẫn chọn và kéo widget như bình thường.
+Khoảng hiển thị chỉ ảnh hưởng video và khung phát; trên khung bạn vẫn chọn và kéo widget như bình thường.
 
 ## Phase
 

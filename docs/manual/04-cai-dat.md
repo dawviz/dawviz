@@ -5,7 +5,7 @@
 ## Giao diện ứng dụng
 
 - **Sáng hoặc tối:** Sáng, Tối, hoặc Theo hệ thống (đổi theo cài đặt của máy). Nút mặt trăng/mặt trời ở góc trên cũng đổi nhanh được.
-- **Màu nhấn:** màu của thẻ đang mở, phần đã phát, vạch bên trái mục đang chọn và khung của widget đang chọn ở thẻ Chỉnh sửa. Nút đang bật và ô đã tick được tô bằng màu chữ (đảo nền), không dùng màu nhấn. Có bốn màu: **Đỏ tín hiệu** (mặc định), **Cam studio**, **Đồng**, **Hồng riso**. Nếu trước đây bạn chọn Bản in đỏ, ứng dụng chuyển sang Đỏ tín hiệu.
+- **Màu nhấn:** màu của thẻ đang mở, phần đã phát, vạch bên trái mục đang chọn và khung của widget đang chọn ở thẻ Dựng. Nút đang bật và ô đã tick được tô bằng màu chữ (đảo nền), không dùng màu nhấn. Có bốn màu: **Đỏ tín hiệu** (mặc định), **Cam studio**, **Đồng**, **Hồng riso**. Nếu trước đây bạn chọn Bản in đỏ, ứng dụng chuyển sang Đỏ tín hiệu.
 - **Mở DAW Visualizer 1.0 (giao diện cũ):** mở bản 1.0 ở một thẻ riêng. Hai bản lưu phiên riêng; muốn mang dự án qua lại, dùng **Lưu gói dự án** rồi **Mở gói dự án** ở bản kia.
 - **Cơ bản hoặc Nâng cao:** lần đầu mở ứng dụng có hộp hỏi bạn chọn một trong hai; về sau đổi bằng nút **Cơ bản · Nâng cao** ở thanh trên. Ô **Tìm thiết lập…** ở đầu bảng bên phải giúp tìm nhanh một thiết lập ở cả hai chế độ (xem [Mục lục](README.md)).
 
@@ -13,15 +13,15 @@ Hai mục này chỉ đổi giao diện của ứng dụng. Màu trong video do 
 
 ## Sân khấu
 
-**Khung bản in thử (dấu cắt quanh các khung):** bật để có dấu cắt ở bốn góc quanh khung xem trước, khung ở thẻ Chỉnh sửa, tờ Cài đặt và ô thả tệp, kèm dòng ghi kích thước trên khung xem trước, giống bản in thử. Tắt thì mất ở mọi nơi. Những thứ này không bao giờ có trong video xuất ra.
+**Khung bản in thử (dấu cắt quanh các khung):** bật để có dấu cắt ở bốn góc quanh khung xem trước, khung ở thẻ Dựng, tờ Cài đặt và ô thả tệp, kèm dòng ghi kích thước trên khung xem trước, giống bản in thử. Tắt thì mất ở mọi nơi. Những thứ này không bao giờ có trong video xuất ra.
 
-**Chỉnh sửa: giữ cỡ khung khi kéo rộng bảng thuộc tính:** bật (mặc định) thì kéo rộng bảng Thuộc tính ở thẻ Chỉnh sửa không làm khung nhỏ lại; phần vượt ra ngoài thì cuộn ngang ở vùng giữa. Tắt thì khung thu nhỏ theo chỗ còn lại.
+**Dựng: giữ cỡ khung khi kéo rộng bảng thuộc tính:** bật (mặc định) thì kéo rộng bảng Thuộc tính hoặc cột Phong cách video ở thẻ Dựng không làm khung nhỏ lại; phần vượt ra ngoài thì cuộn ngang ở vùng giữa. Tắt thì khung thu nhỏ theo chỗ còn lại.
 
-**Chỉnh sửa: giữ cỡ khung khi kéo cao timeline và keyframe:** bật thì kéo cao Timeline hoặc bảng keyframe ở thẻ Chỉnh sửa không làm khung nhỏ lại; phần vượt ra ngoài thì cuộn dọc ở vùng sân khấu. Tắt (mặc định) thì khung thu nhỏ theo chỗ còn lại. Hai ô giữ cỡ khung bật tắt độc lập. (0.15.0)
+**Dựng: giữ cỡ khung khi kéo cao timeline và keyframe:** bật thì kéo cao Timeline hoặc bảng keyframe ở thẻ Dựng không làm khung nhỏ lại; phần vượt ra ngoài thì cuộn dọc ở vùng sân khấu. Tắt (mặc định) thì khung thu nhỏ theo chỗ còn lại. Hai ô giữ cỡ khung bật tắt độc lập. (0.15.0)
 
 ## Độ trễ thiết bị
 
-Tiếng đi qua loa hoặc tai nghe luôn chậm hơn một chút, và trình duyệt chỉ đoán được độ chậm đó. Nếu hình trong Xem trước lệch tiếng (hay gặp với tai nghe không dây), hãy đo độ lệch của thiết bị bạn đang dùng.
+Tiếng đi qua loa hoặc tai nghe luôn chậm hơn một chút, và trình duyệt chỉ đoán được độ chậm đó. Nếu hình ở thẻ Dựng lệch tiếng (hay gặp với tai nghe không dây), hãy đo độ lệch của thiết bị bạn đang dùng.
 
 - Chọn **Đo**, đeo thiết bị bạn đang nghe, rồi **gõ vào nút lớn (hoặc bấm Space) ở phách 3 của mỗi ô**. Bài đo chạy ở 110 BPM, bốn ô, mỗi ô là kick, kick, một tiếng snare ở phách 3, rồi lặng. Gõ thêm theo kick cũng được, ứng dụng chỉ lấy lần gõ gần phách 3 nhất.
 - Kết quả là trung vị của bốn lần đo, cần ít nhất ba lần hợp lệ. Nếu các lần gõ chênh nhau quá 30 ms, ứng dụng báo kết quả có thể lệch và nên đo lại.
@@ -49,7 +49,7 @@ Kết quả là ước lượng: nó gồm cả độ chậm của bàn phím ho
 
 Preset là một tệp `.json` lưu cách bày video: phong cách, vị trí các widget, hình thức nốt, kiểu chữ. Preset không chứa dự án hay âm thanh của bạn, nên gửi cho người khác thoải mái.
 
-Preset nằm ở cột **Phong cách video** của thẻ Xem trước, ngay dưới Bản in và Tối, không còn ở Cài đặt.
+Preset nằm ở cột **Phong cách video** của thẻ Dựng, ngay dưới Bản in và Tối, không còn ở Cài đặt.
 
 - **Thêm preset từ tệp** (nút viền nét đứt): chọn một tệp preset `.json` (hoặc gói `.dawviz-preset.zip`, xem bên dưới). Preset được thêm thành ô mới, áp lên bài đang mở và nhớ trong trình duyệt này. Hoàn tác được nếu không ưng. Gói `.dawviz-preset.zip` thì ứng dụng hỏi trước bằng hộp **Mở gói preset** (xem bên dưới). Ảnh và phông kèm trong gói mà bạn đã có sẵn (cùng nội dung) được dùng lại, không thêm bản thứ hai; app báo cho bạn biết.
 - **Dán preset** (dưới nút Thêm preset từ tệp): dán thẳng nội dung JSON của một preset (ví dụ chatbot AI viết, xem [Dùng với AI agent](11-ai-agent.md)) rồi bấm **Thêm preset**. Kết quả như khi chọn tệp; Ctrl+Enter để thêm nhanh, Esc để đóng.

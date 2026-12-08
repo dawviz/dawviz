@@ -64,7 +64,7 @@ Nút **Kiểm tra máy này** ở cuối phần cấu hình thử mã hoá thậ
 3. **Hủy xuất** dừng ngay và không để lại tệp dở. Dự án của bạn không đổi.
 4. Nếu việc xuất đứng yên quá lâu (không khung nào xong trong khoảng 10 giây), ứng dụng tự dừng và báo "Việc xuất dừng vì quá lâu không vẽ xong khung nào". Dự án không đổi; thử lại với kích thước nhỏ hơn, ít lớp hơn hoặc một đoạn ngắn hơn. Tệp đang ghi dở có thể còn lại ở nơi bạn đã chọn; hãy xoá nó.
 
-Ở Xem trước, nếu một khung vẽ mất quá 2 giây thì phát bị dừng và hiện dòng báo ở cuối khung. Ẩn bớt lớp hoặc giảm hạt và phát sáng rồi bấm phát lại.
+Ở thẻ Dựng, nếu một khung vẽ mất quá 2 giây thì phát bị dừng và hiện dòng báo ở cuối khung. Ẩn bớt lớp hoặc giảm hạt và phát sáng rồi bấm phát lại.
 
 Bấm **Chi tiết kỹ thuật** dưới thanh tiến độ để xem tốc độ (ví dụ 2× nghĩa là nhanh gấp đôi thời gian thực), thời gian vẽ và mã hoá mỗi khung, số mặt phông và codec đang dùng. Dòng thời gian vẽ chuyển vàng và có lời nhắn khi việc vẽ đang chậm dần so với lúc đầu. Nút **Sao chép báo cáo xuất** chép một đoạn văn bản ngắn (không có tên tệp hay nội dung dự án) để bạn dán vào báo cáo lỗi.
 

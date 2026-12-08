@@ -1,6 +1,6 @@
 # Library
 
-The **Library** tab (next to Preview, Editor and Settings) is where you find video styles, note styles, easing curves, particles, note motions, fonts and backgrounds shared by the community. Every file is checked before it is used, so you don't have to worry about a file being changed on the way.
+The **Library** tab (next to Studio and Settings) is where you find video styles, note styles, easing curves, particles, note motions, fonts and backgrounds shared by the community. Every file is checked before it is used, so you don't have to worry about a file being changed on the way.
 
 ## Browse
 
@@ -29,7 +29,7 @@ The **Preview on** switch above the cards picks the song used for the pictures:
 
 ## Install and use
 
-- **Video style:** click **Install**. The style appears in the **Video styles** column of the Preview tab, without reloading the page. Click **Use in project** to use it now; **Remove** takes it off the list. If you delete that style in the **Video styles** column, the Library shows **Install** again so you can get it back.
+- **Video style:** click **Install**. The style appears in the **Video styles** column of the Studio tab, without reloading the page. Click **Use in project** to use it now; **Remove** takes it off the list. If you delete that style in the **Video styles** column, the Library shows **Install** again so you can get it back.
 - **Note style:** click **Use in project** to change how the Piano Roll draws notes in the open project. You can undo it like any other change.
 - **Easing curve:** click **Install**. The curve goes into the **Easing library** of the Timeline (Graph mode) and works on any keyframe. **Remove** takes out that curve only; if you changed a curve with the same name, your version is kept.
 - **Particles:** click **Use in project** to add a new Particles layer to the open project.

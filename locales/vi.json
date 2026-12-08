@@ -1259,7 +1259,7 @@
   "web.hist.camera": "Đổi camera",
   "web.hist.cameraOff": "Tắt camera",
   "web.camera.title": "Camera",
-  "web.camera.note": "Phóng, dời và nghiêng cả khung. Thẻ Chỉnh sửa vẽ khung không có camera để khung chọn khớp với lớp; Xem trước và video xuất có camera.",
+  "web.camera.note": "Phóng, dời và nghiêng cả khung. Khung ở thẻ Dựng vẽ không có camera để khung chọn khớp với lớp; video xuất có camera.",
   "web.camera.zoom": "Phóng to",
   "web.camera.x": "Dời ngang",
   "web.camera.y": "Dời lên xuống",

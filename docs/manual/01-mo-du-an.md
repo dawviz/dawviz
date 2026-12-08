@@ -6,7 +6,7 @@
 
 Kéo tệp dự án thả vào giữa màn hình, hoặc bấm vào đó để chọn tệp. Khi đã có dự án đang mở, bấm **Mở tệp** ở góc trên để mở tệp khác. Nếu tệp mới không mở được, dự án cũ vẫn giữ nguyên.
 
-Khi chưa mở dự án, thanh trên ghi **Chưa có dự án** ở chỗ tên tệp; nút **Xuất video** hiện mờ và chưa bấm được. Thẻ **Chỉnh sửa** vẫn mở được nhưng sẽ nhắc mở dự án trước; **Thư viện** và **Cài đặt** dùng bình thường.
+Khi chưa mở dự án, thanh trên ghi **Chưa có dự án** ở chỗ tên tệp; nút **Xuất video** hiện mờ và chưa bấm được. Thẻ **Dựng** hiện ô thả tệp lớn ở giữa; **Thư viện** và **Cài đặt** dùng bình thường.
 
 Ứng dụng đọc được:
 
@@ -23,7 +23,7 @@ Khi chưa mở dự án, thanh trên ghi **Chưa có dự án** ở chỗ tên t
 
 Chưa có tệp nhạc trong tay? Ở màn đầu tiên bấm **Thử với dự án mẫu** để mở một dự án có sẵn.
 
-**FL Studio:** mở thẳng được tệp `.flp` của bản 12 trở lên. Mỗi nhạc cụ trong Channel Rack là một track, và chỉ hiện nốt của các Pattern đã được xếp lên Playlist. Clip âm thanh và plugin không được đọc, automation chỉ đọc phần âm lượng và pan của track (các loại khác bị bỏ, có cảnh báo). Tempo lấy từ tempo ban đầu của dự án; nếu bài đổi tempo giữa chừng, hãy nhập tempo ở ô **BPM** hoặc dùng bảng điểm tempo của chế độ Nâng cao (xem [Xem trước](02-xem-truoc.md)). Bản cũ hơn 12, hoặc khi muốn hiện cả Pattern chưa xếp lên Playlist: trong FL Studio chọn File → Export → MIDI file, rồi mở tệp `.mid` vừa xuất.
+**FL Studio:** mở thẳng được tệp `.flp` của bản 12 trở lên. Mỗi nhạc cụ trong Channel Rack là một track, và chỉ hiện nốt của các Pattern đã được xếp lên Playlist. Clip âm thanh và plugin không được đọc, automation chỉ đọc phần âm lượng và pan của track (các loại khác bị bỏ, có cảnh báo). Tempo lấy từ tempo ban đầu của dự án; nếu bài đổi tempo giữa chừng, hãy nhập tempo ở ô **BPM** hoặc dùng bảng điểm tempo của chế độ Nâng cao (xem [Dựng: xem, phong cách và bài](02-xem-truoc.md)). Bản cũ hơn 12, hoặc khi muốn hiện cả Pattern chưa xếp lên Playlist: trong FL Studio chọn File → Export → MIDI file, rồi mở tệp `.mid` vừa xuất.
 
 **Logic Pro:** dự án Logic là một thư mục `.logicx` nên không thả thẳng được. Trong Finder bấm chuột phải vào dự án và chọn **Nén** rồi thả tệp `.zip`, hoặc chọn **Hiện nội dung gói**, mở `Alternatives`, một thư mục số và thả tệp `ProjectData`. Mỗi nhạc cụ có vùng MIDI là một track; hiện nốt của các vùng MIDI đã đặt lên timeline, tempo, nhịp và các marker. Chưa đọc: âm thanh, plugin, mixer, automation, vùng lặp (chỉ hiện một lần, có cảnh báo) và nốt đặt trước ô nhịp 1. Dự án có nhiều bản thay thế (Alternatives) thì chỉ đọc bản đầu tiên theo tên và có cảnh báo. Tệp này không có tài liệu công khai nên đọc theo cách dịch ngược và mới thử trên một số dự án Logic Pro 11 và 12; nếu kết quả sai, hãy xuất MIDI từ Logic (File → Export → Selection as MIDI File) rồi mở tệp `.mid`.
 **Pro Tools:** mở thẳng được tệp `.ptx` (bản 10 trở lên) và `.ptf` (bản 7 đến 9); chỉ đọc track MIDI và nốt của chúng. Ứng dụng chưa đọc được tempo và nhịp của Pro Tools nên dùng tempo dự phòng 120 BPM và có cảnh báo: hãy nhập tempo ở ô **BPM**. Audio, automation, marker và tệp `.pts` đời cũ (bản 5 và 6) chưa được đọc; khi cần, trong Pro Tools chọn File → Export → MIDI rồi mở tệp `.mid`. Bản đã thử là 8 và 12; các bản 2018 trở lên chưa có tệp để kiểm. DawViz không liên kết với Avid.
