@@ -72,7 +72,7 @@ export function Stage({ scene, derived, ast, playback, styleName, proof, width, 
   const canvas = !preview ? live : (
     <div className="relative">
       {live}
-      <span aria-hidden className="pointer-events-none absolute inset-0 border border-dashed border-accent" data-testid="stage-preview-outline" />
+      <span aria-hidden className="pointer-events-none absolute inset-0 border border-dashed border-fg" data-testid="stage-preview-outline" />
       <span role="status" data-testid="stage-preview" className="pointer-events-none absolute left-0 top-0 max-w-full truncate bg-fg px-2 py-1 text-xs font-bold text-page">{preview.label}</span>
     </div>
   );
