@@ -65,6 +65,12 @@ function sizeCanvas(c: HTMLCanvasElement, w: number, h: number, dpr0: number): C
   return ctx;
 }
 
+// Sin 1 px cùng màu với vạch sẽ chìm vào chỗ vạch dày: khoét một rãnh 3 px qua vạch trước (destination-out, không thêm màu) rồi mới vẽ nét.
+function strokeSine(ctx: CanvasRenderingContext2D, sp: Path2D, color: string) {
+  ctx.save(); ctx.globalCompositeOperation = 'destination-out'; ctx.lineWidth = 3; ctx.stroke(sp); ctx.restore();
+  ctx.strokeStyle = color; ctx.lineWidth = 1; ctx.stroke(sp);
+}
+
 export function Barcode({ ast, trackId, shown, shownKey, played, height = 16, dim = false, sine = false, envelope, pitch = 2, range, className }: BarcodeProps) {
   const box = useRef<HTMLDivElement>(null), base = useRef<HTMLCanvasElement>(null), over = useRef<HTMLCanvasElement>(null);
   const paths = useRef<{ bars: Path2D; sine: Path2D | null } | null>(null);
@@ -90,15 +96,15 @@ export function Barcode({ ast, trackId, shown, shownKey, played, height = 16, di
     }
     let sp: Path2D | null = null;
     if (sine && envelope && envelope.length > 0) {
-      // Sin mảnh nằm ở dải giữa (40 % chiều cao) để vạch nốt vẫn là lớp đọc trước; nó chỉ gợi nhịp, không phải dữ liệu chính.
-      const band = Math.round(height * 0.4), off = (height - band) / 2;
+      // Sin mảnh nằm ở dải giữa (40 % chiều cao, 70 % ở thanh thấp) để vạch nốt vẫn là lớp đọc trước; nó chỉ gợi nhịp, không phải dữ liệu chính.
+      const band = Math.round(height * (height < 32 ? 0.7 : 0.4)), off = (height - band) / 2; // thanh gọn (20 px): dải 70 % để sin vẫn đọc được
       const p = sinePoints(envelope, width, band); sp = new Path2D();
       for (let i = 0; i < p.length; i += 2) { if (i === 0) sp.moveTo(p[0], p[1] + off); else sp.lineTo(p[i], p[i + 1] + off); }
     }
     paths.current = { bars, sine: sp };
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = ink; ctx.fill(bars);
-    if (sp) { ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.stroke(sp); }
+    if (sp) strokeSine(ctx, sp, ink);
   }, [data, width, height, dpr, ink, sine, envelope, pitch]);
 
   // Lớp phủ: chỉ phần bên trái `played`, cắt bằng clip; không đụng lớp tĩnh.
@@ -109,7 +115,7 @@ export function Barcode({ ast, trackId, shown, shownKey, played, height = 16, di
     if (!p || !played || played <= 0) return;
     ctx.save(); ctx.beginPath(); ctx.rect(0, 0, Math.min(1, played) * width, height); ctx.clip();
     ctx.fillStyle = accent; ctx.fill(p.bars);
-    if (p.sine) { ctx.strokeStyle = accent; ctx.lineWidth = 1; ctx.stroke(p.sine); }
+    if (p.sine) strokeSine(ctx, p.sine, accent);
     ctx.restore();
   }, [data, played, width, height, dpr, accent, sine]);
 

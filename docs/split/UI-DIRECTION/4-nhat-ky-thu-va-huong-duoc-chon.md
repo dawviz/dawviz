@@ -5,7 +5,7 @@ section: "4. Nhật ký thử và hướng được chọn"
 path: "4. Nhật ký thử và hướng được chọn"
 chunk: 4-nhat-ky-thu-va-huong-duoc-chon.md
 source_lines: 287-310
-source_sha1: 46b1c2955e
+source_sha1: b8a1ebdf6e
 ids: [D-51, D-53, D-82]
 ---
 ## 4. Nhật ký thử và hướng được chọn

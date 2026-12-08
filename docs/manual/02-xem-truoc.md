@@ -28,7 +28,7 @@ Vị trí nhạc cũng gõ được: `12` là đầu ô nhịp 12, `12.3` là ph
 
 Đang phát mà nhấp vào một trong hai ô, số trong ô vẫn chạy cho tới khi bạn gõ phím. Nhấp ra ngoài khi chưa gõ gì thì bài vẫn phát tiếp, không nhảy về đâu cả. Đã gõ thì Enter hoặc nhấp ra ngoài để tua.
 
-Thanh tua vẽ nốt của cả bài thành các vạch mảnh: chỗ vạch dày là chỗ nhiều nốt. Phần đã phát đổi sang màu nhấn. Nếu dự án có marker (đoạn bài), tên đoạn hiện dưới thanh tua. Khi khung hẹp (ví dụ khung dọc 9:16), vị trí hiện tại và độ dài bài xuống hàng dưới các nút. Khi Timeline mở, thanh phát gọn thành một hàng trải hết bề rộng vùng sân khấu (cùng các nút, vị trí nhạc cỡ nhỏ và thanh tua, không có tên đoạn) để khung video và Timeline có thêm chỗ.
+Thanh tua vẽ nốt của cả bài thành các vạch mảnh: chỗ vạch dày là chỗ nhiều nốt. Phần đã phát đổi sang màu nhấn. Nếu dự án có marker (đoạn bài), tên đoạn hiện dưới thanh tua. Khi khung hẹp (ví dụ khung dọc 9:16), vị trí hiện tại và độ dài bài xuống hàng dưới các nút. Khi Timeline mở, thanh phát gọn thành một hàng trải hết bề rộng vùng sân khấu (cùng các nút, vị trí nhạc chữ to hơn thời gian, thanh tua có đường sóng mảnh khi đã nạp âm thanh, không có tên đoạn) để khung video và Timeline có thêm chỗ.
 
 ## Phong cách video
 

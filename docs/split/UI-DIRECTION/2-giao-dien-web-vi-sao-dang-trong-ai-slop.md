@@ -5,7 +5,7 @@ section: "2. Giao diện web: vì sao đang trông \"AI slop\""
 path: "2. Giao diện web: vì sao đang trông \"AI slop\""
 chunk: 2-giao-dien-web-vi-sao-dang-trong-ai-slop.md
 source_lines: 60-79
-source_sha1: 46b1c2955e
+source_sha1: b8a1ebdf6e
 ids: []
 ---
 ## 2. Giao diện web: vì sao đang trông "AI slop"

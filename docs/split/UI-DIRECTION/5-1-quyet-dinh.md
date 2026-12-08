@@ -5,7 +5,7 @@ section: "5.1 Quyết định"
 path: "5. Theme giao diện chỉ đổi màu (D-52) > 5.1 Quyết định"
 chunk: 5-1-quyet-dinh.md
 source_lines: 313-321
-source_sha1: 46b1c2955e
+source_sha1: b8a1ebdf6e
 ids: [NFR-SEC-05, REQ-UI-10]
 ---
 ### 5.1 Quyết định

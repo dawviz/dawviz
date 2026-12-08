@@ -84,7 +84,7 @@ describe('Transport', () => {
     expect(box.value).toBe('1:00'); fireEvent.blur(box);
     expect(pb.get().t).toBe(60);
   });
-  it('D-86: thanh tua lớn chỉ có đường sin khi đã nạp âm thanh; thanh gọn không bao giờ có', () => {
+  it('D-86: thanh tua (lớn và gọn) chỉ có đường sin khi đã nạp âm thanh', () => {
     const { pb } = liveClock(); pb.reset(100);
     const ast = synthAst({ duration: 100 }), wave = { peaks: Float32Array.from([-0.5, 0.5, -0.2, 0.9]), durationSec: 100 };
     const r = wrap(<Transport playback={pb} duration={100} ast={ast} />);
@@ -93,7 +93,10 @@ describe('Transport', () => {
     const r2 = wrap(<Transport playback={pb} duration={100} ast={ast} wave={wave} />);
     expect(screen.getByTestId('barcode')).toHaveAttribute('data-sine', 'on');
     r2.unmount();
-    wrap(<Transport compact playback={pb} duration={100} ast={ast} wave={wave} />);
+    const r3 = wrap(<Transport compact playback={pb} duration={100} ast={ast} wave={wave} />);
+    expect(screen.getByTestId('barcode')).toHaveAttribute('data-sine', 'on');
+    r3.unmount();
+    wrap(<Transport compact playback={pb} duration={100} ast={ast} />);
     expect(screen.getByTestId('barcode')).toHaveAttribute('data-sine', 'off');
   });
   it('chuyển tiêu điểm qua lại giữa ô thời gian và ô vị trí nhạc khi đang phát: không tua, kể cả khi bộ gõ bắn lại input với chuỗi cũ', () => {
