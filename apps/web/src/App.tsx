@@ -5,7 +5,7 @@
 // nên thành phần này không vẽ lại mỗi khung hình. Không có logic vẽ ở đây: khung hình = renderFrame của Render Core.
 import { Fragment, Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { LayoutGroup, MotionConfig } from 'framer-motion';
-import { MAX_FLAT_WIDGETS, cloneCompTree, type CompProps, type CompSpec, renderFrame, type RenderCtx, flatCount, flattenScene, compOf, compView, resolveCompPath, COMP_SEP, validCompPath, usesChordPlaceholder, widgetDefaults, DEFAULT_BRIGHTNESS, DEFAULT_KEYBOARD_STYLE, defaultStyleConfig, sanitizeBrightness, buildIndex, buildSceneHud, type AudioFeatures, type Derived, type SceneDocument, type BrightnessConfig, type NoteStyle, type StyleConfig, type KeyboardStyle, type UnifiedProjectAST, type WidgetSpec, DEFAULT_TEXT_STYLES, createWidget, duplicateWidget } from '@dawviz/render-core';
+import { MAX_FLAT_WIDGETS, buildBarGrid, cloneCompTree, type CompProps, type CompSpec, renderFrame, type RenderCtx, flatCount, flattenScene, compOf, compView, resolveCompPath, COMP_SEP, validCompPath, usesChordPlaceholder, widgetDefaults, DEFAULT_BRIGHTNESS, DEFAULT_KEYBOARD_STYLE, defaultStyleConfig, sanitizeBrightness, buildIndex, buildSceneHud, type AudioFeatures, type Derived, type SceneDocument, type BrightnessConfig, type NoteStyle, type StyleConfig, type KeyboardStyle, type UnifiedProjectAST, type WidgetSpec, DEFAULT_TEXT_STYLES, createWidget, duplicateWidget } from '@dawviz/render-core';
 import type { ParseWarning } from '@dawviz/parser';
 import { useI18n } from './i18n/I18nProvider.tsx';
 import { LanguageSelect } from './components/LanguageSelect.tsx';
@@ -30,7 +30,7 @@ import { Crop } from './components/Stage.tsx';
 import { Transport } from './components/Transport.tsx';
 import { SceneStrip } from './components/SceneStrip.tsx';
 import { parsePresetPayload } from './lib/presetDrag.ts';
-import { previewAtTime } from './lib/layerTimeline.ts';
+import { insertPhase, phaseSpans, previewAtTime, sceneLayerFor } from './lib/layerTimeline.ts';
 import { TrackPanel, TrackLayoutBar, DEFAULT_TRACK_LAYOUT, isShown, type TrackLayout } from './components/TrackPanel.tsx';
 import { PalettePanel } from './components/PalettePanel.tsx';
 import { ADVANCED_STYLE_KEYS, StylePanel } from './components/StylePanel.tsx';
@@ -75,6 +75,7 @@ import { mergeExtras, missingMidiLevel, type ExternalMidiInfo } from './lib/exte
 import { loadPref, savePref } from './lib/prefs.ts';
 import { usePref, DEFAULT_UI, sanitizeUi, type UiMode, type UiPrefs } from './lib/usePref.ts';
 import { ConfirmDialog } from './components/ConfirmDialog.tsx';
+import { PlaceStyleDialog, type PlaceChoice } from './components/PlaceStyleDialog.tsx';
 import { SongFold } from './components/SongFold.tsx';
 import { SearchEmpty, SettingsSearchBox, SettingsSearchContext } from './components/SettingsSearch.tsx';
 import { createPlayback, usePlayback } from './lib/playback.ts';
@@ -610,6 +611,40 @@ export function App() {
     const src = srcFor(p.id); if (!src) return;
     setPreviewId(null); applyToTarget(t, src, tileName(p.id)); requestSelect([fullId]);
   };
+  // Thả ô phong cách vào chỗ trống của Timeline / dải Cảnh / thanh tua (D-87): hỏi đoạn bài (phase có sẵn hoặc phase mới) rồi thêm cảnh mang phong cách đó.
+  const [placing, setPlacing] = useState<{ tile: string; at: number } | null>(null);
+  const tlDur = derived?.index.duration ?? duration;
+  const placeGrid = useMemo(() => (loaded ? buildBarGrid(loaded.ast.tempoMap, loaded.ast.meta.internalPPQ || 960) : null), [loaded]);
+  const rootPhases = doc.scene.phases ?? [];
+  const placeSpans = useMemo(() => phaseSpans(rootPhases, tlDur), [rootPhases, tlDur]);
+  const placeHas = useMemo(() => new Set(placeSpans.flatMap((p, i) => (sceneLayerFor(doc.scene.widgets, p.from, p.to, tlDur) ? [i] : []))), [placeSpans, doc.scene.widgets, tlDur]);
+  const dropStyleAt = (t: number, payload: string) => {
+    const p = parsePresetPayload(payload); if (!p || !srcFor(p.id)) return;
+    setPreviewId(null); setPlacing({ tile: p.id, at: t });
+  };
+  const placeStyle = (c: PlaceChoice) => {
+    const pl = placing; setPlacing(null); if (!pl) return;
+    const src = srcFor(pl.tile); if (!src) return;
+    const label = tileName(pl.tile), d = store.get(), phases = d.scene.phases ?? [];
+    let name: string, from: number, to: number, next: typeof phases | undefined;
+    if (c.kind === 'phase') {
+      const sp = phaseSpans(phases, tlDur)[c.index]; if (!sp) return;
+      ({ name, from, to } = sp);
+      const have = sceneLayerFor(d.scene.widgets, from, to, tlDur), t = have ? targetFor([have]) : null;
+      if (t) { applyToTarget(t, src, label); requestSelect([have!]); return; } // phase đã có cảnh: áp vào cảnh đó
+    } else {
+      ({ name, from, to } = c);
+      const list = insertPhase(phases, name, from, to, tlDur, i18n.t('web.phase.defaultName', { n: phases.length + 2 }));
+      if (!list) { say(i18n.t('web.place.full')); return; }
+      next = list;
+    }
+    const r = Cmds.addStyleScene(d, src, { name, from, to, ...(next ? { phases: next } : {}) });
+    if (!r) { say(i18n.t('web.place.full')); return; }
+    store.dispatch(r.cmd);
+    setCompHist((h) => ({ ...h, [r.comp]: { applied: label } }));
+    requestSelect([r.layerId]);
+    say(i18n.t('web.place.added', { name, from: mmss(from), to: mmss(to) }));
+  };
   const revertTarget = () => {
     const t = target, h = t && compHist[t.compId]; if (!t || !h?.prev) return;
     const cmd = Cmds.restoreCompContent(store.get(), t.compId, h.prev.content, t.name); if (!cmd) return;
@@ -1032,7 +1067,7 @@ export function App() {
   const buildIdle = trackProps ? { count: sectionOrder.length, render: (n: number) => sectionOrder.map((id, i) => sections[id](n + i)) } : undefined;
   const buildBelow = loaded && derived ? (
     <>
-      <SceneStrip widgets={doc.scene.widgets} duration={playDuration} selected={selIds} onSelect={requestSelect} playback={playback} onDropPreset={dropPreset}
+      <SceneStrip widgets={doc.scene.widgets} duration={playDuration} selected={selIds} onSelect={requestSelect} playback={playback} onDropPreset={dropPreset} onDropStyleAt={dropStyleAt}
         onOpen={(id) => { setCompPath([id]); setTlReq((n) => n + 1); }} name={(w) => w.name ?? doc.scene.comps?.[compOf(w)?.comp ?? '']?.name ?? w.id} />
       {trackProps && trackLayout.mode === 'grid' && (
         <section aria-label={i18n.t('web.section.tracks')} className="mt-6"><TrackPanel {...trackProps} /></section>
@@ -1096,13 +1131,13 @@ export function App() {
         file={<FileDrop onPick={onPick} busy={busy} compact />} theme={<ThemeToggle pref={theme} onChange={setTheme} />} />
       <main className="min-h-0 flex-1">
         <div role="tabpanel" id="panel-build" aria-labelledby="tab-build" hidden={tab !== 'build'} className="h-full">
-          <Editor proof={ui.proofFrame} holdStage={ui.holdStage} holdStageTimeline={ui.holdStageTimeline} styleName={styleLabel} scene={edoc.scene} root={scene} compPath={livePath} onCompPath={setCompPath} onSelectionChange={setSelIds} selectionReset={selReset} selectRequest={selReq} onDropPreset={dropPreset} flatFull={flatFull} derived={derived} ast={renderAst} playback={playback} fonts={fonts} exprOff={exprOff} advanced={advanced} actions={editorActions} active={tab === 'build'}
+          <Editor proof={ui.proofFrame} holdStage={ui.holdStage} holdStageTimeline={ui.holdStageTimeline} styleName={styleLabel} scene={edoc.scene} root={scene} compPath={livePath} onCompPath={setCompPath} onSelectionChange={setSelIds} selectionReset={selReset} selectRequest={selReq} onDropPreset={dropPreset} onDropStyleAt={dropStyleAt} flatFull={flatFull} derived={derived} ast={renderAst} playback={playback} fonts={fonts} exprOff={exprOff} advanced={advanced} actions={editorActions} active={tab === 'build'}
             layoutRef={edoc.layoutRef} trackLocks={trackLocks} onLockTrack={onLockTrack} trackEdit={trackEdit}
             left={buildLeft} idleSections={buildIdle} above={buildAbove} emptyState={buildEmpty} timelineRequest={tlReq}
             preview={previewDraw && previewId ? { scene: previewDraw, label: i18n.t(previewAt === undefined ? 'web.target.preview' : 'web.target.previewAt', { name: tileName(previewId), time: mmss(previewAt ?? 0) }), atTime: previewAt } : undefined}
             widgetSections={(w, n, lk) => (w.type === 'PIANO_ROLL' ? [w.id === epiano?.id ? lookSection(n) : null, settingsSection(w, n + (w.id === epiano?.id ? 1 : 0), lk)] : hasWidgetSettings(w.type) ? [settingsSection(w, n, lk), textSection(w, n + 1, lk)] : [textSection(w, n, lk)])}
-            transport={loaded ? <Transport compact playback={playback} duration={playDuration} offsetMs={offsetMs} ast={renderAst} wave={audio && peaks ? { peaks, durationSec: audio.durationSec } : null} /> : undefined}
-            bigTransport={loaded ? <Transport playback={playback} duration={playDuration} offsetMs={offsetMs} ast={renderAst} wave={audio && peaks ? { peaks, durationSec: audio.durationSec } : null} /> : undefined}
+            transport={loaded ? <Transport compact playback={playback} duration={playDuration} offsetMs={offsetMs} ast={renderAst} onDropStyleAt={dropStyleAt} wave={audio && peaks ? { peaks, durationSec: audio.durationSec } : null} /> : undefined}
+            bigTransport={loaded ? <Transport playback={playback} duration={playDuration} offsetMs={offsetMs} ast={renderAst} onDropStyleAt={dropStyleAt} wave={audio && peaks ? { peaks, durationSec: audio.durationSec } : null} /> : undefined}
             belowStage={buildBelow} />
         </div>
         <div role="tabpanel" id="panel-library" aria-labelledby="tab-library" hidden={tab !== 'library'} className="h-full">
@@ -1150,6 +1185,10 @@ export function App() {
         cancelLabel={i18n.t('web.preset.deleteCancel')} confirmLabel={i18n.t('web.preset.deleteOk')}
         onCancel={() => setConfirmDelete(null)} onConfirm={() => { deleteUserPreset(pr.id); setConfirmDelete(null); }} />
     ) : null; })()}
+    {placing && (
+      <PlaceStyleDialog styleName={tileName(placing.tile)} phases={rootPhases} duration={tlDur} grid={placeGrid} at={placing.at} hasScene={placeHas}
+        onCancel={() => setPlacing(null)} onConfirm={placeStyle} />
+    )}
     {askWhole && (
       <ConfirmDialog testId="whole-style-confirm" title={i18n.t('web.target.confirmTitle', { n: askWhole.n })} message={i18n.t('web.target.confirmMsg', { n: askWhole.n, name: askWhole.name })}
         cancelLabel={i18n.t('web.preset.deleteCancel')} confirmLabel={i18n.t('web.target.confirmOk')}

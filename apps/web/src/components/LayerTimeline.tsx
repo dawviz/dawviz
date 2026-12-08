@@ -89,6 +89,8 @@ export interface LayerTimelineProps {
   onSplitAt?(ids: string[], times: number[]): void;
   /** Thả một ô phong cách (`PRESET_MIME`, giá trị `style:<id>` / `user:<id>`) lên thanh của lớp precomp `layerId`. Vắng: thanh không nhận thả. */
   onDropPreset?(layerId: string, payload: string): void;
+  /** Thả ô phong cách vào chỗ trống của Timeline gốc (D-87): `t` = giây tại điểm thả. Chỉ dùng khi không mở precomp (`bounds` rỗng). */
+  onDropStyleAt?(t: number, payload: string): void;
   onPrecompose(): void;
   /** Đang ở trong precomp: các khoảng (thời gian toàn bài) mà lớp precomp đang hiện; ngoài đó làm mờ. */
   bounds: { from: number; to: number }[] | null;
@@ -197,7 +199,8 @@ export function LayerTimeline(props: LayerTimelineProps) {
   let bodyH = 0;
   // Hàng Cảnh (D-86 mục 3): các precomp không chồng nhau dùng chung MỘT hàng ở đầu danh sách lớp; mỗi thành viên có `top` của hàng đó và không có dòng animate.
   const [dropOver, setDropOver] = useState<string | null>(null); // thanh precomp đang có ô phong cách kéo qua (viền nét đứt)
-  const [apart, setApart] = useState(false); // "Tách hàng": mỗi cảnh một hàng như thường (giữ trong phiên làm việc của Timeline)
+  const [apart, setApart] = useState(false);
+  const [styleAt, setStyleAt] = useState<number | null>(null); // ô phong cách đang kéo qua chỗ trống: vạch dọc tại thời điểm thả (D-87) // "Tách hàng": mỗi cảnh một hàng như thường (giữ trong phiên làm việc của Timeline)
   const sceneIds = sceneGroup(layers, duration);
   const sceneSet: ReadonlySet<string> | null = sceneIds.length && !apart ? new Set(sceneIds) : null;
   const sceneTop = head;
@@ -456,6 +459,14 @@ export function LayerTimeline(props: LayerTimelineProps) {
     if (props.onSplitAt) { props.onSplitAt(compIds, times); return; }
     const r = splitAtTimes(scene, compIds, times, duration);
     if (r.copies.length) onLayers('splitLayer', { widgets: r.widgets });
+  };
+  // Thời điểm dưới con trỏ khi kéo ô phong cách qua làn (null: không mang ô phong cách, hoặc đang ở cột tên).
+  const dropTime = (e: DragEvent<HTMLElement>): number | null => {
+    const el = lanesRef.current; if (!el || !carriesPreset(e)) return null;
+    if ((e.target as Element | null)?.closest?.('[data-comp-drop]')) return null; // thanh precomp tự nhận thả (áp vào cảnh đó)
+    const sc = scroller.current?.getBoundingClientRect();
+    if (sc && e.clientX < sc.left + tree) return null;
+    return xToTime(e.clientX - el.getBoundingClientRect().left - PAD, pps, duration);
   };
   const nudge = (dt: number) => { if (movable.length) onLayers('moveClips', { widgets: moveLayers(scene.widgets, movable, dt, tempoMap).widgets }); };
 
@@ -717,7 +728,12 @@ export function LayerTimeline(props: LayerTimelineProps) {
 
   return (
     <div className="relative flex h-full min-h-0 flex-col outline-none" tabIndex={-1} onKeyDown={onKeys} data-testid="layer-timeline">
-      <div ref={scroller} id="layer-scroller" className="tl-scroll relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain" data-testid="layer-scroller">
+      <div ref={scroller} id="layer-scroller" className="tl-scroll relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain" data-testid="layer-scroller"
+        {...(props.onDropStyleAt && !props.bounds ? {
+          onDragOver: (e: DragEvent<HTMLElement>) => { const t = dropTime(e); if (t === null) { setStyleAt(null); return; } e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; setStyleAt(t); },
+          onDragLeave: (e: DragEvent<HTMLElement>) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setStyleAt(null); },
+          onDrop: (e: DragEvent<HTMLElement>) => { const t = dropTime(e); setStyleAt(null); if (t === null) return; e.preventDefault(); const pl = e.dataTransfer.getData(PRESET_MIME); if (pl) props.onDropStyleAt!(t, pl); },
+        } : {})}>
         <div className="relative flex flex-col" style={{ width: tree + contentW, minHeight: '100%', height }}>
           {/* Hàng thước: góc trái chứa Thêm, mắt/khoá tổng và thu phóng; bên phải là thước kéo để tua. */}
           <div className="sticky top-0 z-30 flex shrink-0" style={{ height: RULER_H }}>
@@ -1016,6 +1032,11 @@ export function LayerTimeline(props: LayerTimelineProps) {
                   style={{ left: Math.min(box.x0, box.x1), top: Math.min(box.y0, box.y1), width: Math.abs(box.x1 - box.x0), height: Math.abs(box.y1 - box.y0) }} />
               )}
               {outside.map((g) => <span key={`o${g.from}`} aria-hidden className="pointer-events-none absolute bottom-0 z-[5] bg-page/70" style={{ top: head, left: PAD + g.from * pps, width: (g.to - g.from) * pps }} data-testid="comp-outside" />)}
+              {styleAt !== null && (
+                <span aria-hidden className="pointer-events-none absolute inset-y-0 z-20 border-l-2 border-dashed border-fg" style={{ left: PAD + styleAt * pps - 1 }} data-testid="style-drop-at">
+                  <span className="absolute left-1 whitespace-nowrap border border-control bg-raised px-1.5 py-0.5 text-[11px] tabular-nums text-fg" style={{ top: view.top + RULER_H + 2 }}>{formatClock(styleAt)}</span>
+                </span>
+              )}
               {snapLine !== null && <span aria-hidden className="pointer-events-none absolute inset-y-0 z-20 w-px bg-guide" style={{ left: PAD + snapLine * pps }} data-testid="layers-snap" />}
               {chip && (
                 <div aria-hidden className="pointer-events-none absolute z-30 -translate-x-1/2 whitespace-nowrap rounded-sm border border-control bg-raised px-1.5 py-0.5 text-[11px] tabular-nums text-fg"
@@ -1101,9 +1122,9 @@ const Bars = memo(function Bars({ w, name, pps, duration, tempoMap, on, locked, 
             {...(comp && onPreset ? {
               onDragOver: (e: DragEvent<HTMLElement>) => { if (!carriesPreset(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; if (!dropOn) onPresetOver(true); },
               onDragLeave: () => onPresetOver(false),
-              onDrop: (e: DragEvent<HTMLElement>) => { if (!carriesPreset(e)) return; e.preventDefault(); const pl = e.dataTransfer.getData(PRESET_MIME); onPresetOver(false); if (pl) onPreset(pl); },
+              onDrop: (e: DragEvent<HTMLElement>) => { if (!carriesPreset(e)) return; e.preventDefault(); e.stopPropagation(); const pl = e.dataTransfer.getData(PRESET_MIME); onPresetOver(false); if (pl) onPreset(pl); },
             } : {})}
-            data-drop={dropOn || undefined}
+            data-drop={dropOn || undefined} data-comp-drop={comp && onPreset ? true : undefined}
             className={`group absolute flex items-center overflow-clip rounded-sm border text-left text-[11px] outline-none focus-visible:ring-2 focus-visible:ring-focus ${w.visible ? '' : 'opacity-50'} ${on ? 'border-line-strong bg-raised font-bold text-fg ring-1 ring-line-strong' : 'border-control bg-raised text-muted hover:border-line-strong'} ${locked ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'}`}
             style={{ left: PAD + c.from * pps, width: clipW, top: box?.top ?? 4, bottom: box?.bottom ?? (ranges ? RANGE_H + 4 : 4) }}>
             {dropOn && <span aria-hidden className="pointer-events-none absolute inset-0 z-10 border-2 border-dashed border-fg" data-testid="drop-outline" />}

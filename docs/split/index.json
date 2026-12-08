@@ -4,7 +4,7 @@
  "docs": {
   "BRD.md": {
    "title": "TÀI LIỆU YÊU CẦU NGHIỆP VỤ (BUSINESS REQUIREMENTS DOCUMENT - BRD)",
-   "sha1": "421d25f0c5",
+   "sha1": "8593d05ee7",
    "chunks": [
     {
      "n": 0,
@@ -342,10 +342,10 @@
      "path": [
       "7. NHẬT KÝ QUYẾT ĐỊNH (DECISION LOG)"
      ],
-     "chars": 58602,
+     "chars": 59998,
      "lines": [
       210,
-      305
+      306
      ],
      "ids": [
       "AD-07",
@@ -442,6 +442,7 @@
       "D-84",
       "D-85",
       "D-86",
+      "D-87",
       "KPI-04",
       "NFR-ACC-02",
       "NFR-SEC-01",
@@ -493,8 +494,8 @@
      ],
      "chars": 4423,
      "lines": [
-      306,
-      320
+      307,
+      321
      ],
      "ids": [
       "D-01",
@@ -5003,7 +5004,7 @@
   },
   "UI-DIRECTION.md": {
    "title": "Định hướng hình ảnh: khung preview và giao diện web",
-   "sha1": "ab5026ac49",
+   "sha1": "24224c9020",
    "chunks": [
     {
      "n": 0,
@@ -5483,13 +5484,14 @@
       "8. Thiết kế lại cho 1.1 (D-82)",
       "8.9 Không gian Dựng và timeline lồng cấp (D-86, 2026-12-08)"
      ],
-     "chars": 2774,
+     "chars": 3031,
      "lines": [
       557,
       568
      ],
      "ids": [
-      "D-86"
+      "D-86",
+      "D-87"
      ]
     }
    ]
@@ -9707,6 +9709,10 @@
   "D-86": [
    "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
    "UI-DIRECTION/8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md",
+   "UI-DIRECTION/8-9-khong-gian-dung-va-timeline-long-cap-d-86-20.md"
+  ],
+  "D-87": [
+   "BRD/7-nhat-ky-quyet-dinh-decision-log.md",
    "UI-DIRECTION/8-9-khong-gian-dung-va-timeline-long-cap-d-86-20.md"
   ],
   "NFR-ACC-02": [

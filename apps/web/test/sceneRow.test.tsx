@@ -82,6 +82,27 @@ describe('Hàng Cảnh (T-167)', () => {
     expect(bar('s3').style.top).toBe('4px'); // không chồng ai: cả hàng
   });
 
+  it('D-87: thả ô phong cách vào chỗ trống của làn → onDropStyleAt(t, payload); thả lên thanh precomp vẫn là áp vào cảnh đó; trong precomp không nhận', () => {
+    const onDropStyleAt = vi.fn(), onDropPreset = vi.fn();
+    const dt = { types: ['text/x-dawviz-preset'], getData: () => 'style:neon', dropEffect: 'none' };
+    const s = setup({ onDropStyleAt, onDropPreset });
+    const sc = screen.getByTestId('layer-scroller');
+    fireEvent.dragOver(sc, { dataTransfer: dt, clientX: 400 });
+    expect(screen.getByTestId('style-drop-at')).toBeInTheDocument();
+    fireEvent.drop(sc, { dataTransfer: dt, clientX: 400 });
+    expect(onDropStyleAt).toHaveBeenCalledTimes(1);
+    expect(onDropStyleAt.mock.calls[0][1]).toBe('style:neon');
+    expect(typeof onDropStyleAt.mock.calls[0][0]).toBe('number');
+    expect(screen.queryByTestId('style-drop-at')).toBeNull();
+    const bar = screen.getByTestId('scene-row-lane').querySelector<HTMLElement>('[data-clip-of="s2"]')!;
+    fireEvent.drop(bar, { dataTransfer: dt, clientX: 400 });
+    expect(onDropPreset).toHaveBeenCalledWith('s2', 'style:neon');
+    expect(onDropStyleAt).toHaveBeenCalledTimes(1);
+    s.rerender({ bounds: [{ from: 0, to: 10 }] });
+    fireEvent.drop(screen.getByTestId('layer-scroller'), { dataTransfer: dt, clientX: 400 });
+    expect(onDropStyleAt).toHaveBeenCalledTimes(1);
+  });
+
   it('không gộp khi các precomp chồng nhau hoặc chỉ có một', () => {
     const widgets = [comp('s1', 0, 10), comp('s2', 5, 20), text('t')];
     const sc = { ...sanitizeScene({ schemaVersion: SCENE_SCHEMA_VERSION, canvas: {}, widgets: [] }).scene, widgets };

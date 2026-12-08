@@ -90,6 +90,7 @@ dawviz/
 │     │  │  ├─ PalettePanel.tsx
 │     │  │  ├─ PanelChrome.tsx
 │     │  │  ├─ PitchField.tsx
+│     │  │  ├─ PlaceStyleDialog.tsx
 │     │  │  ├─ PsdDialog.tsx
 │     │  │  ├─ QuickMusic.tsx
 │     │  │  ├─ SceneCanvas.tsx
@@ -368,6 +369,7 @@ dawviz/
 │     │  ├─ optionField.test.tsx
 │     │  ├─ packPreviewDialog.test.tsx
 │     │  ├─ pianoRollLook.test.tsx
+│     │  ├─ placeStyle.test.tsx
 │     │  ├─ previewAtTime.test.tsx
 │     │  ├─ sceneRow.test.tsx
 │     │  ├─ sceneStrip.test.tsx
@@ -2710,7 +2712,7 @@ Thẻ Editor (T-68, UI-DIRECTION 5.3 mục 3, SRS 5.3 Edit Mode): bố cục wid
 ```text
 interface EditorActions
 function useWidgetNames(widgets: readonly WidgetSpec[]): (id: string) => string   // Tên hiển thị của widget: tên loại theo ngôn ngữ, đánh số khi có nhiều widget cùng loại.
-function Editor({ proof = true, holdStage = true, holdStageTimeline = false, styleName, scene, root, compPath, onCompPath, onSelectionChange, selectionReset = 0, selectRequest, onDropPreset, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, bigTransport, belowStage, left, idleSections, above, emptyState, preview, timelineRequest, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props)
+function Editor({ proof = true, holdStage = true, holdStageTimeline = false, styleName, scene, root, compPath, onCompPath, onSelectionChange, selectionReset = 0, selectRequest, onDropPreset, onDropStyleAt, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, bigTransport, belowStage, left, idleSections, above, emptyState, preview, timelineRequest, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props)
 function AddMenu({ onAdd, onText, onPsd }: { onAdd(type: WidgetType): void; onText(): void; onPsd(f: File): void })
 ```
 
@@ -3013,6 +3015,15 @@ function Rail({ side, label, title, onOpen, testId }: { side: 'left' | 'right'; 
 function PitchField({ id, label, value, onChange }: { id: string; label: string; value: number; onChange(v: number): void })
 ```
 
+#### `apps/web/src/components/PlaceStyleDialog.tsx`
+
+Hộp thoại "Đặt vào đoạn bài" (D-87, T-171): thả ô phong cách video vào chỗ trống của Timeline thì hỏi đoạn nào sẽ thành cảnh.
+
+```text
+type PlaceChoice
+function PlaceStyleDialog({ styleName, phases, duration, grid, at, hasScene, onCancel, onConfirm }: Props)
+```
+
 #### `apps/web/src/components/PsdDialog.tsx`
 
 Hộp thoại Nạp ảnh Photoshop (D-79, VISUAL-LAYERS §1.3): chọn Tách lớp (mỗi lớp một lớp Ảnh trong một precomp) hoặc Một ảnh (ảnh ghép);
@@ -3044,7 +3055,7 @@ Dải Cảnh ở thẻ Xem trước (D-86 mục 3, T-167/T-168): một hàng dư
 
 ```text
 interface SceneStripProps
-function SceneStrip({ widgets, duration, selected, onSelect, onOpen, onDropPreset, name, playback }: SceneStripProps)
+function SceneStrip({ widgets, duration, selected, onSelect, onOpen, onDropPreset, onDropStyleAt, name, playback }: SceneStripProps)
 ```
 
 #### `apps/web/src/components/SchemaPanel.tsx`
@@ -3247,7 +3258,7 @@ Thanh phát (Datamatics, UI-DIRECTION 8.7 mục 4): năm nút 32 px viền 1 px 
 ```text
 interface WaveData
 function musicPos(p: { bar: number; beat: number; beatPhase: number }): string   // Vị trí nhạc dạng `ô.phách.phần-tư-phách`, ô nhịp đệm 3 chữ số (`036.2.1`). Hàm thuần, xuất để test.
-function Transport({ playback, duration, wave, offsetMs = 0, ast, compact = false }: { playback: Playback; duration: number; wave?: WaveData | null; offsetMs?: number; /** Có thì lùi/tới theo ô nhịp, hiện vị trí nhạc và nhãn đoạn bài. */ ast?: UnifiedProjectAST | null; /** Thanh gọn một hàng cho thẻ Chỉnh sửa (phác thảo editor-*.webp): nút, thời gian, thanh tua mã vạch 20 px, độ dài, lặp. */ compact?: boolean })
+function Transport({ playback, duration, wave, offsetMs = 0, ast, compact = false, onDropStyleAt }: { playback: Playback; duration: number; wave?: WaveData | null; offsetMs?: number; /** Thả ô phong cách lên thanh tua (D-87): `t` = giây tại điểm thả. */ onDropStyleAt?(t: number, payload: string): void; /** Có thì lùi/tới theo ô nhịp, hiện vị trí nhạc và nhãn đoạn bài. */ ast?: UnifiedProjectAST | null; /** Thanh gọn một hàng cho thẻ Chỉnh sửa (phác thảo editor-*.webp): nút, thời gian, thanh tua mã vạch 20 px, độ dài, lặp. */ compact?: boolean })
 ```
 
 #### `apps/web/src/components/VideoStyles.tsx`
@@ -3685,6 +3696,7 @@ const renameComp = (d: Doc, comp: string, name: string) =>   // Đổi tên mộ
 const applySceneToComp = (d: Doc, comp: string, src: SceneDocument) =>   // Áp một scene dựng sẵn (phong cách video, preset) vào nội dung của precomp `comp` (thẻ Xem trước, D-69: precom…
 const compRefCount = (scene: SceneDocument, comp: string) =>   // Số lớp COMP (mọi độ sâu: gốc và trong mọi precomp) đang trỏ tới comp `comp`.
 const applySceneToLayerComp = (d: Doc, layerPath: readonly string[], src: SceneDocument) =>   // Áp scene `src` cho precomp mà lớp COMP ở `layerPath` (id lớp từ gốc vào trong, lớp cuối là lớp COMP) đang trỏ…
+const addStyleScene = (d: Doc, src: SceneDocument, o: { name: string; from: number; to: number; phases?: Phase[] }) =>   // Thêm một cảnh mang phong cách `src` cho đoạn [from, to) ở Timeline gốc (D-87): comp mới chứa các widget của `…
 interface CompContent   // Nội dung một precomp (widget + mốc ↺ của chúng) để nhớ lại trước khi áp preset và quay về sau đó (T-168).
 const compContentOf = (d: Doc, comp: string) =>
 const restoreCompContent = (d: Doc, comp: string, content: CompContent, name = '') =>   // Đặt lại nội dung precomp `comp` về bản đã nhớ (`compContentOf`): "Quay về preset trước". Một bước hoàn tác.
@@ -4256,6 +4268,9 @@ function splitAtTimes(scene: SceneDocument, ids: readonly string[], times: reado
 const previewAtTime = (span: { from: number; to: number } | null, t: number) =>   // Xem thử khi rê ô phong cách: thời điểm vẽ khung. Có cảnh đích mà vạch phát `t` ở ngoài khoảng của nó thì giữa…
 interface GridStep   // Bước của lưới nhạc cho "Cắt mỗi…": `n` phách hoặc `n` ô nhịp.
 function gridTimes(tempoMap: readonly TempoPoint[], duration: number, step: GridStep): number[]   // Mốc lưới (giây) trong [0, duration] theo tempo/nhịp của bài: mỗi `n` phách (đếm từ phách đầu bài) hoặc mỗi `n…
+function phaseSpans(phases: readonly Phase[], duration: number):    // Phase của danh sách (đã sắp theo `start`) kèm cuối của nó (đầu phase sau, hoặc cuối bài).
+function insertPhase(phases: readonly Phase[], name: string, from: number, to: number, duration: number, tail: string): Phase[] | null   // Chèn phase mới [from, to) vào danh sách: mốc `name` tại `from` (mốc trùng chỗ được đổi tên), bỏ các mốc nằm h…
+function sceneLayerFor(widgets: readonly WidgetSpec[], from: number, to: number, duration: number): string | null   // Lớp precomp duy nhất ở `widgets` có một thanh khớp đúng [from, to) (±1 ms): phase đã có cảnh thì áp vào đó th…
 ```
 
 #### `apps/web/src/lib/library.ts`
@@ -5619,6 +5634,7 @@ type SpectrumOut
 - `apps/web/test/optionField.test.tsx`
 - `apps/web/test/packPreviewDialog.test.tsx`
 - `apps/web/test/pianoRollLook.test.tsx`
+- `apps/web/test/placeStyle.test.tsx`
 - `apps/web/test/previewAtTime.test.tsx`
 - `apps/web/test/sceneRow.test.tsx`
 - `apps/web/test/sceneStrip.test.tsx`
@@ -5696,4 +5712,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2654 ký hiệu công khai -->
+<!-- 11 thư mục src, 2660 ký hiệu công khai -->

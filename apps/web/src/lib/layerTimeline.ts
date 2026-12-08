@@ -347,3 +347,35 @@ export function gridTimes(tempoMap: readonly TempoPoint[], duration: number, ste
   const picked = step.unit === 'beat' ? lines.filter((_, i) => i % n === 0) : lines.filter((l) => (l.bar - 1) % n === 0);
   return picked.map((l) => r6(l.sec));
 }
+
+// ── Kéo phong cách vào Timeline thành cảnh theo phase (D-87, T-171) ──
+
+/** Phase của danh sách (đã sắp theo `start`) kèm cuối của nó (đầu phase sau, hoặc cuối bài). */
+export function phaseSpans(phases: readonly Phase[], duration: number): { name: string; from: number; to: number }[] {
+  return phases.map((p, i) => ({ name: p.name, from: p.start, to: i + 1 < phases.length ? phases[i + 1].start : duration })).filter((p) => p.to > p.from);
+}
+
+/**
+ * Chèn phase mới [from, to) vào danh sách: mốc `name` tại `from` (mốc trùng chỗ được đổi tên), bỏ các mốc nằm hẳn bên trong, và khi `to` trước
+ * cuối bài mà chưa có mốc ở đó thì thêm mốc ranh giới để phase dừng đúng chỗ: tên của phase vốn chứa `to`, không có thì `tail`. Kẹp và làm tròn ms;
+ * vượt MAX_PHASES thì trả null.
+ */
+export function insertPhase(phases: readonly Phase[], name: string, from: number, to: number, duration: number, tail: string): Phase[] | null {
+  const r3 = (v: number) => Math.round(Math.min(Math.max(0, duration), Math.max(0, v)) * 1000) / 1000;
+  const a = r3(from), b = r3(to), nm = name.replace(/\s+/g, ' ').trim().slice(0, MAX_PHASE_NAME);
+  if (!(b > a) || !nm) return null;
+  const sorted = [...phases].sort((x, y) => x.start - y.start);
+  const near = (x: number, y: number) => Math.abs(x - y) < 1e-3;
+  const owner = [...sorted].reverse().find((p) => p.start <= b + 1e-9);
+  const out = sorted.filter((p) => !(p.start > a - 1e-3 && p.start < b - 1e-3)); // mốc tại from và bên trong (from, to) đi; mốc tại to ở lại
+  out.push({ name: nm, start: a });
+  if (b < duration - 1e-3 && !out.some((p) => near(p.start, b))) out.push({ name: owner && !near(owner.start, a) ? owner.name : tail, start: b });
+  out.sort((x, y) => x.start - y.start);
+  return out.length > MAX_PHASES ? null : out;
+}
+
+/** Lớp precomp duy nhất ở `widgets` có một thanh khớp đúng [from, to) (±1 ms): phase đã có cảnh thì áp vào đó thay vì thêm lớp. */
+export function sceneLayerFor(widgets: readonly WidgetSpec[], from: number, to: number, duration: number): string | null {
+  const hit = widgets.filter((w) => compOf(w) && (() => { const c = clipsOf(w, duration); return c.length === 1 && Math.abs(c[0].from - from) < 1e-3 && Math.abs(c[0].to - to) < 1e-3; })());
+  return hit.length === 1 ? hit[0].id : null;
+}

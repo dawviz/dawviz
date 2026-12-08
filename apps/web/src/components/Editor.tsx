@@ -164,6 +164,8 @@ interface Props {
   selectRequest?: { ids: string[]; seq: number };
   /** Thả ô phong cách lên thanh precomp: `fullId` là id đầy đủ từ gốc của lớp COMP. */
   onDropPreset?(fullId: string, payload: string): void;
+  /** Thả ô phong cách vào chỗ trống của Timeline gốc (D-87): App hỏi đoạn bài rồi thêm cảnh. */
+  onDropStyleAt?(t: number, payload: string): void;
   /** Tăng mỗi lần một lệnh bị chặn vì vượt trần số lớp sau khi trải precomp. */
   flatFull?: number;
   derived: Derived | null; ast: UnifiedProjectAST | null; playback: Playback; fonts: FontsStatus;
@@ -222,7 +224,7 @@ export function useWidgetNames(widgets: readonly WidgetSpec[]): (id: string) => 
   }, [widgets, i18n]);
 }
 
-export function Editor({ proof = true, holdStage = true, holdStageTimeline = false, styleName, scene, root, compPath, onCompPath, onSelectionChange, selectionReset = 0, selectRequest, onDropPreset, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, bigTransport, belowStage, left, idleSections, above, emptyState, preview, timelineRequest, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props) {
+export function Editor({ proof = true, holdStage = true, holdStageTimeline = false, styleName, scene, root, compPath, onCompPath, onSelectionChange, selectionReset = 0, selectRequest, onDropPreset, onDropStyleAt, flatFull, derived: derived0, ast, playback, fonts, exprOff, advanced, actions, transport, bigTransport, belowStage, left, idleSections, above, emptyState, preview, timelineRequest, active, widgetSections, layoutRef, background, trackLocks, onLockTrack, trackEdit }: Props) {
   const { i18n } = useI18n();
   const [selected, setSelected] = useState<string[]>([]);
   const [locked, setLocked] = useState<ReadonlySet<string>>(new Set());
@@ -677,7 +679,7 @@ export function Editor({ proof = true, holdStage = true, holdStageTimeline = fal
             <LayerTimeline scene={scene} order={order} duration={duration} tempoMap={ast.tempoMap} playback={playback} phases={root.phases ?? []} onPhases={actions.phases} onTrackRanges={actions.trackRanges}
               selected={live} onSelect={setSelected} locked={locked} onLock={toggleLock} onLockAll={lockAll} name={name} onVisible={actions.visible} onAllVisible={actions.allVisible} onPaint={paintLayers}
               onMoveLayer={move} onLayers={(kind, next, key) => actions.layers(kind, next, key)} onOpenKeys={openKeys} onOpenComp={openComp}
-              onOpenKey={(id, s) => { openKeys(id); setKeySel({ id, sel: s }); }} onAnimEdit={actions.animEdit} onSplit={splitSel} onSplitAt={splitAt} onDropPreset={onDropPreset ? (id, pl) => onDropPreset(prefix + id, pl) : undefined} onPrecompose={precomposeSel}
+              onOpenKey={(id, s) => { openKeys(id); setKeySel({ id, sel: s }); }} onAnimEdit={actions.animEdit} onSplit={splitSel} onSplitAt={splitAt} onDropPreset={onDropPreset ? (id, pl) => onDropPreset(prefix + id, pl) : undefined} onDropStyleAt={compPath.length ? undefined : onDropStyleAt} onPrecompose={precomposeSel}
               bounds={bounds} music={music} markers={ast.meta.markers} trackLocks={trackLocks} onLockTrack={onLockTrack} trackEdit={trackEdit} tree={r.tree} onTree={(v) => panels.resize('tree', v)} onTreeReset={() => panels.reset('tree')} gesture={gestureCtx} addMenu={<AddMenu onAdd={addWidget} onText={() => setTextDlg(true)} onPsd={setPsdFile} />}
               editing={editing} onEdit={setEditing}
               renameInput={(id) => <LayerNameInput initial={scene.widgets.find((w) => w.id === id)?.name ?? name(id)} label={i18n.t('web.editor.nameLabel')} onCommit={(v) => commitName(id, v)} onCancel={() => setEditing(null)} />} />

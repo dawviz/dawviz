@@ -5,7 +5,7 @@ section: "Định hướng hình ảnh: khung preview và giao diện web (mở 
 path: "Định hướng hình ảnh: khung preview và giao diện web (mở đầu)"
 chunk: dinh-huong-hinh-anh-khung-preview-va-giao-dien-w.md
 source_lines: 1-22
-source_sha1: ab5026ac49
+source_sha1: 24224c9020
 ids: [D-51, D-52, D-53, D-54, D-55, D-82, D-83, REQ-GRAPHICS-02, REQ-UI-10, REQ-UI-13]
 ---
 # Định hướng hình ảnh: khung preview và giao diện web

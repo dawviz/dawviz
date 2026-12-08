@@ -24,12 +24,14 @@ export interface SceneStripProps {
   onOpen(id: string): void;
   /** Thả ô phong cách (`PRESET_MIME`) lên thanh của lớp `id`. */
   onDropPreset?(id: string, payload: string): void;
+  /** Thả ô phong cách vào chỗ trống của dải (giữa các cảnh, D-87): `t` = giây tại điểm thả. */
+  onDropStyleAt?(t: number, payload: string): void;
   name(w: WidgetSpec): string;
   /** Chọn một cảnh mà vạch phát đang ngoài cảnh thì tua tới đầu cảnh (đang trong cảnh thì giữ nguyên). */
   playback?: Pick<Playback, 'get' | 'seek'>;
 }
 
-export function SceneStrip({ widgets, duration, selected, onSelect, onOpen, onDropPreset, name, playback }: SceneStripProps) {
+export function SceneStrip({ widgets, duration, selected, onSelect, onOpen, onDropPreset, onDropStyleAt, name, playback }: SceneStripProps) {
   const { i18n } = useI18n();
   const ids = useMemo(() => sceneGroup(widgets, duration), [widgets, duration]);
   const box = useRef<HTMLDivElement>(null);
@@ -54,7 +56,15 @@ export function SceneStrip({ widgets, duration, selected, onSelect, onOpen, onDr
     requestAnimationFrame(() => box.current?.querySelector<HTMLElement>(`[data-testid="scene-strip-${CSS.escape(ids[j])}"]`)?.focus());
   };
   return (
-    <div ref={box} role="group" aria-label={i18n.t('web.scene.strip')} className="relative mt-2 h-8 border border-line bg-surface" data-testid="scene-strip">
+    <div ref={box} role="group" aria-label={i18n.t('web.scene.strip')} className="relative mt-2 h-8 border border-line bg-surface" data-testid="scene-strip"
+      {...(onDropStyleAt ? {
+        onDragOver: (e: DragEvent<HTMLElement>) => { if (e.target !== e.currentTarget || !carriesPreset(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; },
+        onDrop: (e: DragEvent<HTMLElement>) => {
+          if (e.target !== e.currentTarget || !carriesPreset(e)) return; e.preventDefault();
+          const r = e.currentTarget.getBoundingClientRect(), pl = e.dataTransfer.getData(PRESET_MIME);
+          if (pl && r.width > 0) onDropStyleAt(Math.min(duration, Math.max(0, (e.clientX - r.left) / r.width * duration)), pl);
+        },
+      } : {})}>
       {/* Cảnh chồng ngắn ở chỗ chuyển cảnh: ô sau (theo thời gian) vẽ sau nên phủ đuôi ô trước; nền đặc để chữ không đè nhau. */}
       {ids.map((id) => {
         const lw = byId.get(id); if (!lw) return null;

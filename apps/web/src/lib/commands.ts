@@ -1,7 +1,7 @@
 // Tài liệu có hoàn tác và các lệnh (T-07, Technical Design §6.4). Hàm dựng lệnh nhận `doc` hiện tại để lấy giá trị "trước";
 // trả null khi không có gì đổi (không ghi mục lịch sử rỗng). `redo`/`undo` là hàm thuần trên Doc bất biến.
 import type { Animation, TrackRange, BrightnessConfig, CompSpec, NoteNaming, WidgetMotion, NoteStyle, KeyboardStyle, PianoRollProps, Phase, SceneDocument, TextRef, TextStyleSet, WidgetLayout, WidgetSpec, WidgetVisibility } from '@dawviz/render-core';
-import { ASPECTS, BLEND_MODES, isNeutralEffects, type CameraSpec, type WidgetEffects, DEFAULT_BACKGROUND, MATTE_MODES, hasMotion, matteCandidates, compOf, resolveCompPath, cloneCompTree, widgetDefaults, notationInkFor, type BackgroundImageSpec, type BlendMode, type WidgetMatte, type WidgetClone, type WidgetEcho } from '@dawviz/render-core';
+import { ASPECTS, BLEND_MODES, isNeutralEffects, type CameraSpec, type WidgetEffects, DEFAULT_BACKGROUND, MATTE_MODES, hasMotion, matteCandidates, compOf, resolveCompPath, cloneCompTree, newCompId, newWidgetId, MAX_COMPS, DEFAULT_ANCHOR, widgetDefaults, notationInkFor, type BackgroundImageSpec, type BlendMode, type WidgetMatte, type WidgetClone, type WidgetEcho } from '@dawviz/render-core';
 import type { Command } from './store.ts';
 import { clampOffsetMs } from './audioMap.ts';
 import { sceneForStyle, videoStyleBase, videoStyleKeyboard, withTrackOverrides } from './videoScenes.ts';
@@ -675,6 +675,41 @@ export const applySceneToLayerComp = (d: Doc, layerPath: readonly string[], src:
   const pick = (x: Doc): V => ({ videoStyle: x.videoStyle, scene: x.scene, layoutRef: x.layoutRef, propsRef: x.propsRef });
   const cmd = slice(d, inner.type, inner.label, pick, (x, v) => ({ ...x, ...v }), pick(inner.redo(d1)), undefined, inner.params);
   return cmd && { cmd, comp, copied };
+};
+
+/**
+ * Thêm một cảnh mang phong cách `src` cho đoạn [from, to) ở Timeline gốc (D-87): comp mới chứa các widget của `src` (thời gian trong comp trùng
+ * thời gian bài: start 0), lớp COMP tên `name` phủ đúng khoảng đó, đặt ngay trên các lớp precomp đang có (chưa có thì trên cùng); `phases` (nếu có)
+ * thay danh sách phase. Tất cả là MỘT bước hoàn tác. Trả null khi khoảng rỗng hoặc sổ comp đã đầy.
+ */
+export const addStyleScene = (d: Doc, src: SceneDocument, o: { name: string; from: number; to: number; phases?: Phase[] }): { cmd: Cmd; layerId: string; comp: string } | null => {
+  if (!(o.to > o.from) || Object.keys(d.scene.comps ?? {}).length >= MAX_COMPS) return null;
+  const comp = newCompId(d.scene), id = newWidgetId(d.scene, 'COMP'), pre = `${comp}/`;
+  const content = src.widgets.filter((w) => w.type !== 'COMP').map((w) => JSON.parse(JSON.stringify(w)) as WidgetSpec);
+  const { designWidth: W, designHeight: H } = d.scene.canvas;
+  const scenes = d.scene.widgets.filter((w) => compOf(w));
+  const z = scenes.length ? Math.max(...scenes.map((w) => w.zIndex)) : Math.max(0, ...d.scene.widgets.map((w) => w.zIndex));
+  const r6 = (v: number) => Math.round(v * 1e6) / 1e6;
+  const layer: WidgetSpec = {
+    id, type: 'COMP', name: o.name, zIndex: z, visible: true,
+    layout: { x: 0, y: 0, width: W, height: H, rotation: 0, anchor: { ...DEFAULT_ANCHOR } }, trackMappingMode: 'ALL', assignedTrackIndices: [],
+    properties: { comp, start: 0 }, visibility: { ranges: [{ from: r6(o.from), to: r6(o.to) }], fadeIn: 0, fadeOut: 0 },
+  } as WidgetSpec;
+  // cùng zIndex thì đứng sau trong tài liệu = vẽ sau: chèn ngay sau lớp precomp cuối (hoặc cuối danh sách)
+  const lastScene = d.scene.widgets.reduce((k, w, i) => (compOf(w) && w.zIndex === z ? i : k), -1);
+  const at = scenes.length && lastScene >= 0 ? lastScene + 1 : d.scene.widgets.length;
+  type V = Pick<Doc, 'videoStyle' | 'scene' | 'layoutRef' | 'propsRef'>;
+  const pick = (x: Doc): V => ({ videoStyle: x.videoStyle, scene: x.scene, layoutRef: x.layoutRef, propsRef: x.propsRef });
+  const { phases: _p, ...rest } = d.scene;
+  const phases = o.phases ?? d.scene.phases ?? [];
+  const after: V = {
+    videoStyle: CUSTOM_STYLE,
+    scene: { ...rest, ...(phases.length ? { phases } : {}), widgets: [...d.scene.widgets.slice(0, at), layer, ...d.scene.widgets.slice(at)], comps: { ...(d.scene.comps ?? {}), [comp]: { name: o.name, widgets: content } } },
+    layoutRef: { ...d.layoutRef, ...Object.fromEntries(content.map((w) => [pre + w.id, w.layout])) },
+    propsRef: { ...d.propsRef, ...Object.fromEntries(content.map((w) => [pre + w.id, w.properties as Record<string, unknown>])) },
+  };
+  const cmd = slice(d, 'addStyleScene', 'web.cmd.styleScene', pick, (x, v) => ({ ...x, ...v }), after, undefined, { name: o.name, widget: id });
+  return cmd && { cmd, layerId: id, comp };
 };
 
 /** Nội dung một precomp (widget + mốc ↺ của chúng) để nhớ lại trước khi áp preset và quay về sau đó (T-168). */

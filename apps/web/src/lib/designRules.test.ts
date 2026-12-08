@@ -10,10 +10,10 @@ const src = (f: string) => readFileSync(new URL(f, dir), 'utf8');
 const name = (f: string) => f.replace(/\\/g, '/');
 
 test('màu nhấn đặc (không tô nhạt) chỉ ở các tệp có một trong năm vai trò', () => {
-  // thẻ đang mở (App), vạch chọn 4 px (VideoStyles, LibraryPanel, LayerTimeline, SceneStrip, KeyframeTimeline, HistoryMenu, TextDialog),
+  // thẻ đang mở (App), vạch chọn 4 px (VideoStyles, LibraryPanel, LayerTimeline, SceneStrip, KeyframeTimeline, HistoryMenu, TextDialog, PlaceStyleDialog),
   // keyframe đang chọn (KeyframeTimeline, GraphEditor), phần đã phát (Transport), vùng thả (FileDrop), khung chọn trên canvas (EditorOverlay).
   const allowed = new Set(['App.tsx', 'VideoStyles.tsx', 'LibraryPanel.tsx', 'LayerTimeline.tsx', 'KeyframeTimeline.tsx', 'HistoryMenu.tsx', 'TextDialog.tsx',
-    'GraphEditor.tsx', 'Transport.tsx', 'FileDrop.tsx', 'EditorOverlay.tsx', 'Barcode.tsx', 'SceneStrip.tsx', 'index.css']);
+    'GraphEditor.tsx', 'Transport.tsx', 'FileDrop.tsx', 'EditorOverlay.tsx', 'Barcode.tsx', 'SceneStrip.tsx', 'PlaceStyleDialog.tsx', 'index.css']);
   const bad = files.filter((f) => /\b(?:bg|text|border|fill|stroke|outline|ring|before:bg)-accent\b(?!\/)|--accent\)/.test(src(f)) && !allowed.has(name(f).split('/').pop()!));
   assert.deepEqual(bad, []);
 });
