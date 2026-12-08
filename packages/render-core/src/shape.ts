@@ -194,6 +194,21 @@ export function repeaterCopies(R0: ShapeRepeater | undefined, W: number, H: numb
   return out;
 }
 
+/** Thuộc tính tô, nét, phát sáng dùng chung (Hình, Đường cong). */
+export type ShapePaint = Pick<ShapeProps, 'fill' | 'stroke' | 'glow' | 'glowColor' | 'glowRadius'>;
+/** Dựng PolyPrim theo thuộc tính tô/nét/nét đứt/phát sáng. `k`: tỉ lệ của bản sao (nét, nét đứt, độ toả co theo); `gbox`: hộp gradient. */
+export function shapePainter(p: ShapePaint, fillOn: boolean) {
+  const sw = p.stroke.color && p.stroke.width > 0 ? p.stroke.width : 0;
+  const glowColor = p.glow > 0 && p.glowRadius > 0 ? (p.glowColor || (sw ? p.stroke.color : p.fill.color || p.fill.gradient?.stops[0]?.color || '')) : '';
+  const dash = p.stroke.dash.filter((v) => v >= 0), dashOn = dash.length > 0 && dash.some((v) => v > 0), dOff = Number.isFinite(p.stroke.dashOffset) ? p.stroke.dashOffset : 0;
+  return (pts: readonly number[], closed: boolean, k: number, alpha: number, gbox: [number, number, number, number]): PolyPrim => ({
+    kind: 'poly', pts, closed, fill: fillOn ? p.fill.color : '', fillAlpha: 1, stroke: sw ? p.stroke.color : '', width: sw * k, alpha,
+    cap: p.stroke.cap, join: p.stroke.join,
+    ...(dashOn ? { dash: k === 1 ? dash : dash.map((v) => v * k), ...(dOff ? { dashOffset: dOff * k } : {}) } : {}),
+    ...(fillOn && p.fill.gradient ? { fillGradient: { ...p.fill.gradient, box: gbox } } : {}),
+    ...(glowColor ? { glowColor, glowBlur: p.glowRadius * Math.min(1, p.glow) * k } : {}) });
+}
+
 /** Primitive của lớp Hình trong khung W × H. */
 export function shapePrims(p: ShapeProps, W0: number, H0: number): Primitive[] {
   const pad = Math.min(shapeInset(p), Math.min(W0, H0) / 4);
@@ -207,10 +222,7 @@ export function shapePrims(p: ShapeProps, W0: number, H0: number): Primitive[] {
     for (let i = 0; i < n; i++) { const k = Math.pow(Math.max(0.05, p.falloff), i); boxes.push({ x: W / 2 - (s * k) / 2, y: H / 2 - Math.min(W, H) / 2 + (s * (1 - k)) / 2, w: s * k, h: s * k, rot: (360 * i) / n, k: 1, alpha: 1 }); }
   } else if (p.repeat === 'REPEATER') boxes = repeaterCopies(p.repeater, W, H);
   else boxes.push({ x: 0, y: 0, w: W, h: H, rot: 0, k: 1, alpha: 1 });
-  const sw = p.stroke.color && p.stroke.width > 0 ? p.stroke.width : 0;
-  const fillOn = !!(p.fill.color || p.fill.gradient) && p.kind !== 'LINE';
-  const glowColor = p.glow > 0 && p.glowRadius > 0 ? (p.glowColor || (sw ? p.stroke.color : p.fill.color || p.fill.gradient?.stops[0]?.color || '')) : '';
-  const dash = p.stroke.dash.filter((v) => v >= 0), dashOn = dash.length > 0 && dash.some((v) => v > 0), dOff = Number.isFinite(p.stroke.dashOffset) ? p.stroke.dashOffset : 0;
+  const paint = shapePainter(p, !!(p.fill.color || p.fill.gradient) && p.kind !== 'LINE');
   const out: Primitive[] = [];
   for (const b of boxes) {
     const m = b.m, k = b.k, apply = (q: readonly number[]) => (m ? q.map((v, i) => (i % 2 ? m[1] * q[i - 1] + m[3] * v + m[5] : m[0] * v + m[2] * q[i + 1] + m[4])) : q);
@@ -219,12 +231,7 @@ export function shapePrims(p: ShapeProps, W0: number, H0: number): Primitive[] {
     for (const c0 of shapeContours(p, b.x, b.y, b.w, b.h)) {
       for (const c of trimContour(c0, p.trim.start, p.trim.end, p.trim.offset)) {
         const pts = apply(rotPts(c.pts, b.rot, W / 2, H / 2)).map((v) => v + pad);
-        const prim: PolyPrim = { kind: 'poly', pts, closed: c.closed, fill: fillOn ? p.fill.color : '', fillAlpha: 1, stroke: sw ? p.stroke.color : '', width: sw * k, alpha: b.alpha,
-          cap: p.stroke.cap, join: p.stroke.join,
-          ...(dashOn ? { dash: k === 1 ? dash : dash.map((v) => v * k), ...(dOff ? { dashOffset: dOff * k } : {}) } : {}),
-          ...(fillOn && p.fill.gradient ? { fillGradient: { ...p.fill.gradient, box: gbox } } : {}),
-          ...(glowColor ? { glowColor, glowBlur: p.glowRadius * Math.min(1, p.glow) * k } : {}) };
-        out.push(prim);
+        out.push(paint(pts, c.closed, k, b.alpha, gbox));
       }
     }
   }

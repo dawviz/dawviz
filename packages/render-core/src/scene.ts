@@ -29,6 +29,7 @@ import { ROMAN_STYLES } from './degree.ts';
 import { DEFAULT_SPECTRUM, PEAK_STYLES, SEG_COLOR_MODES, SPECTRUM_SHAPES, SPECTRUM_SOURCES, SPECTRUM_STYLES, SPRITE_FITS, type SpectrumProps } from './spectrum.ts';
 import { NOTE_COLUMNS } from './noteEnvelope.ts';
 import { DEFAULT_KEY_HALL, KEY_HALL_COLOR_MODES, type KeyHallProps } from './keyHall.ts';
+import { CURVE_BREATHE_SOURCES, CURVE_EQUATIONS, CURVE_SAMPLES, CURVE_SOURCES, DEFAULT_CURVE, type CurveProps } from './curve.ts';
 import { DEFAULT_VECTORSCOPE, VECTORSCOPE_STYLES, type VectorscopeProps } from './vectorscope.ts';
 import { sanitizeAnimate, type Animation } from './animation.ts';
 import { DEFAULT_LOOP, DEFAULT_PHASE, LOOP_EFFECT_NAMES, WIDGET_EFFECT_NAMES, hasMotion, type MotionLoop, type MotionPhase, type WidgetMotion } from './widgetMotion.ts';
@@ -46,9 +47,9 @@ import { CAMERA_LIMITS, DEFAULT_CAMERA, DEFAULT_CAMERA_DRIFT, DEFAULT_CAMERA_SHA
 import { extraRendersOf, sanitizeClone, sanitizeEcho, MAX_EXTRA_RENDERS, type WidgetClone, type WidgetEcho } from './clone.ts';
 import { COMP_SEP, MAX_COMPS, MAX_COMP_DEPTH, MAX_COMP_ID, MAX_COMP_NAME, MAX_FLAT_WIDGETS, canPlaceComp, compOf, flatCount, type CompProps, type CompSpec } from './comp.ts';
 
-export const SCENE_SCHEMA_VERSION = '0.19.0';
+export const SCENE_SCHEMA_VERSION = '0.20.0';
 
-export const WIDGET_TYPES = ['TRACK_INFO', 'PIANO_ROLL', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'TIME_BAR', 'CHORD_DETECTION', 'AUDIO_SPECTRUM', 'VECTORSCOPE', 'KEY_HALL', 'PROGRESS_BAR', 'TEXT', 'PARTICLES', 'NOTATION', ...INSIGHT_TYPES, ...DASHBOARD_TYPES, 'IMAGE', 'SHAPE', 'COMP'] as const;
+export const WIDGET_TYPES = ['TRACK_INFO', 'PIANO_ROLL', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'TIME_BAR', 'CHORD_DETECTION', 'AUDIO_SPECTRUM', 'VECTORSCOPE', 'KEY_HALL', 'CURVE', 'PROGRESS_BAR', 'TEXT', 'PARTICLES', 'NOTATION', ...INSIGHT_TYPES, ...DASHBOARD_TYPES, 'IMAGE', 'SHAPE', 'COMP'] as const;
 export type WidgetType = typeof WIDGET_TYPES[number];
 
 /** `rotation`: độ, (−180, 180]. `anchor`: điểm neo xoay theo tỉ lệ khung widget (0..1), mặc định tâm (REQ-GRAPHICS-03). */
@@ -220,10 +221,10 @@ export function pianoRollWidget(layout: Omit<WidgetLayout, 'anchor'> & { anchor?
     properties: { ...clonePiano(DEFAULT_PIANO_ROLL), ...props } };
 }
 /** Loại widget người dùng thêm được từ Editor (có renderer). */
-export const ADDABLE_WIDGETS = ['PIANO_ROLL', 'TRACK_INFO', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'TIME_BAR', 'CHORD_DETECTION', 'AUDIO_SPECTRUM', 'VECTORSCOPE', 'KEY_HALL', 'PARTICLES', 'NOTATION', ...INSIGHT_TYPES, ...DASHBOARD_TYPES, 'PROGRESS_BAR', 'TEXT', 'IMAGE', 'SHAPE'] as const satisfies readonly WidgetType[];
+export const ADDABLE_WIDGETS = ['PIANO_ROLL', 'TRACK_INFO', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'TIME_BAR', 'CHORD_DETECTION', 'AUDIO_SPECTRUM', 'VECTORSCOPE', 'KEY_HALL', 'CURVE', 'PARTICLES', 'NOTATION', ...INSIGHT_TYPES, ...DASHBOARD_TYPES, 'PROGRESS_BAR', 'TEXT', 'IMAGE', 'SHAPE'] as const satisfies readonly WidgetType[];
 const HUD_DEFAULTS: Record<string, unknown> = {
   TRACK_INFO: DEFAULT_TRACK_INFO, EVENT_COUNTER: DEFAULT_EVENT_COUNTER, LIVE_TRIGGER: DEFAULT_LIVE_TRIGGER,
-  TIME_BAR: DEFAULT_TIME_BAR, CHORD_DETECTION: DEFAULT_CHORD, AUDIO_SPECTRUM: DEFAULT_SPECTRUM, VECTORSCOPE: DEFAULT_VECTORSCOPE, KEY_HALL: DEFAULT_KEY_HALL, PARTICLES: DEFAULT_PARTICLES, NOTATION: DEFAULT_NOTATION, PROGRESS_BAR: DEFAULT_PROGRESS_BAR, TEXT: DEFAULT_TEXT_BOX, IMAGE: DEFAULT_IMAGE, SHAPE: DEFAULT_SHAPE,
+  TIME_BAR: DEFAULT_TIME_BAR, CHORD_DETECTION: DEFAULT_CHORD, AUDIO_SPECTRUM: DEFAULT_SPECTRUM, VECTORSCOPE: DEFAULT_VECTORSCOPE, KEY_HALL: DEFAULT_KEY_HALL, CURVE: DEFAULT_CURVE, PARTICLES: DEFAULT_PARTICLES, NOTATION: DEFAULT_NOTATION, PROGRESS_BAR: DEFAULT_PROGRESS_BAR, TEXT: DEFAULT_TEXT_BOX, IMAGE: DEFAULT_IMAGE, SHAPE: DEFAULT_SHAPE,
   TEMPO_INFO: DEFAULT_TEMPO_INFO, BAR_BEAT: DEFAULT_BAR_BEAT, KEY_SCALE: DEFAULT_KEY_SCALE, VELOCITY: DEFAULT_VELOCITY, PITCH_WHEEL: DEFAULT_PITCH_WHEEL,
   DRUM_PAD: DEFAULT_DRUM_PAD, SECTION: DEFAULT_SECTION, LYRICS: DEFAULT_LYRICS, AUTOMATION: DEFAULT_AUTOMATION,
   PANEL: DEFAULT_PANEL, DEGREE: DEFAULT_DEGREE, NOTE_GRID: DEFAULT_NOTE_GRID, STEMS: DEFAULT_STEMS,
@@ -235,7 +236,7 @@ export function widgetDefaults(type: WidgetType): Record<string, unknown> {
 /** Cỡ mặc định khi thêm (tỉ lệ theo khung, hoặc pt cố định), kẹp trong khung. */
 const NEW_SIZE: Record<string, (W: number, H: number) => [number, number]> = {
   PIANO_ROLL: (W, H) => [W * 0.6, H * 0.4], TRACK_INFO: (W) => [W * 0.5, 130], EVENT_COUNTER: () => [480, 120], LIVE_TRIGGER: () => [480, 60],
-  TIME_BAR: () => [320, 100], CHORD_DETECTION: () => [400, 100], AUDIO_SPECTRUM: (W) => [W * 0.5, 240], VECTORSCOPE: (W, H) => [Math.min(W, H) * 0.3, Math.min(W, H) * 0.3], PARTICLES: (W, H) => [W * 0.5, H * 0.5], KEY_HALL: (W, H) => [W * 0.7, H * 0.45], NOTATION: (W, H) => [W * 0.8, H * 0.45], PROGRESS_BAR: (W) => [W * 0.8, 24], TEXT: () => [480, 100], SHAPE: (W, H) => [Math.min(W, H) * 0.3, Math.min(W, H) * 0.3], IMAGE: (W, H) => [Math.min(W, H) * 0.4, Math.min(W, H) * 0.4],
+  TIME_BAR: () => [320, 100], CHORD_DETECTION: () => [400, 100], AUDIO_SPECTRUM: (W) => [W * 0.5, 240], VECTORSCOPE: (W, H) => [Math.min(W, H) * 0.3, Math.min(W, H) * 0.3], PARTICLES: (W, H) => [W * 0.5, H * 0.5], KEY_HALL: (W, H) => [W * 0.7, H * 0.45], CURVE: (W, H) => [Math.min(W, H) * 0.55, Math.min(W, H) * 0.55], NOTATION: (W, H) => [W * 0.8, H * 0.45], PROGRESS_BAR: (W) => [W * 0.8, 24], TEXT: () => [480, 100], SHAPE: (W, H) => [Math.min(W, H) * 0.3, Math.min(W, H) * 0.3], IMAGE: (W, H) => [Math.min(W, H) * 0.4, Math.min(W, H) * 0.4],
   TEMPO_INFO: () => [360, 110], BAR_BEAT: () => [320, 110], KEY_SCALE: () => [320, 110], VELOCITY: () => [360, 160], PITCH_WHEEL: () => [320, 320],
   DRUM_PAD: () => [360, 360], SECTION: () => [420, 100], LYRICS: (W) => [W * 0.7, 120], AUTOMATION: (W) => [W * 0.5, 140],
   PANEL: (W, H) => [W * 0.4, H * 0.3], DEGREE: (W) => [W * 0.4, 150], NOTE_GRID: (W) => [W * 0.6, 180], STEMS: (W, H) => [W * 0.4, H * 0.4],
@@ -384,7 +385,8 @@ const parseVersion = (v: unknown): [number, number, number] | null => {
  *  mặt nạ thêm `matte.feather` (D-81 phần A, T-162). Preset cũ vẽ như cũ.
  *  0.16.x → 0.17.0: không đổi cấu trúc; lớp thêm `clone` (nhân bản cả lớp, stagger) và `echo` (vệt) (D-81 phần B, T-164). Preset cũ vẽ như cũ.
  *  0.17.x → 0.18.0: không đổi cấu trúc; `animate` nhận khoá phần tử `el:<loại>[…].<thuộc tính>` kèm `stagger` (D-66, T-22 bản 1.1). Preset cũ vẽ như cũ.
- *  0.18.x → 0.19.0: không đổi cấu trúc; thêm loại lớp `KEY_HALL` (Hành lang phím, T-142). Preset cũ vẽ như cũ. */
+ *  0.18.x → 0.19.0: không đổi cấu trúc; thêm loại lớp `KEY_HALL` (Hành lang phím, T-142). Preset cũ vẽ như cũ.
+ *  0.19.x → 0.20.0: không đổi cấu trúc; thêm loại lớp `CURVE` (Đường cong, T-143). Preset cũ vẽ như cũ. */
 export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   if (!isObj(raw)) throw new SceneError('preset không phải đối tượng JSON', '$');
   if (typeof raw.schemaVersion !== 'string') throw new SceneError('thiếu schemaVersion', '$.schemaVersion');
@@ -393,7 +395,7 @@ export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   const cur = parseVersion(SCENE_SCHEMA_VERSION)!;
   if (v[0] > cur[0] || (v[0] === cur[0] && v[1] > cur[1]))
     throw new SceneError(`preset phiên bản ${raw.schemaVersion} mới hơn ứng dụng (đọc được tới ${cur[0]}.${cur[1]}.x)`, '$.schemaVersion', 'ERR_SCHEMA_NEWER', { found: raw.schemaVersion, supported: SCENE_SCHEMA_VERSION });
-  if (v[0] !== 0 || v[1] < 3) throw new SceneError(`schemaVersion ${raw.schemaVersion} không đọc được (cần 0.3.x đến 0.19.x)`, '$.schemaVersion');
+  if (v[0] !== 0 || v[1] < 3) throw new SceneError(`schemaVersion ${raw.schemaVersion} không đọc được (cần 0.3.x đến 0.20.x)`, '$.schemaVersion');
   let out: Obj = structuredClone(raw);
   if (v[1] === 3) {
     if (Array.isArray(out.widgets)) for (const w of out.widgets) if (isObj(w) && isObj(w.layout) && w.layout.anchor === undefined) w.layout.anchor = { x: DEFAULT_ANCHOR.x, y: DEFAULT_ANCHOR.y };
@@ -413,6 +415,7 @@ export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   if (v[1] <= 16) out = { ...out, schemaVersion: '0.17.0' };
   if (v[1] <= 17) out = { ...out, schemaVersion: '0.18.0' };
   if (v[1] <= 18) out = { ...out, schemaVersion: '0.19.0' };
+  if (v[1] <= 19) out = { ...out, schemaVersion: '0.20.0' };
   return { raw: out, from: raw.schemaVersion };
 }
 
@@ -935,6 +938,27 @@ function sanitizeMotion(S: Sanitizer, v: unknown, path: string): WidgetMotion | 
 const hexp = (S: Sanitizer, v: unknown, d: string, path: string): string => S.str(v, d, path, (s) => HEX.test(s));
 const hexOpt = (S: Sanitizer, v: unknown, d: string, path: string): string => S.str(v, d, path, (s) => s === '' || HEX.test(s));
 /** Nét tay chung (T-94, REQ-GRAPHICS-20) cho Hình, Phổ tần, Khung ô: trường tuỳ chọn, vắng = tắt; bản cũ không biết thì bỏ qua (vẽ nét thẳng). */
+/** Tô, nét, nét đứt, cắt nét, phát sáng của lớp Hình; Đường cong dùng chung với mặc định riêng. */
+function paintOf(P: Obj, p: string, S: Sanitizer, d: Pick<ShapeProps, 'fill' | 'stroke' | 'trim' | 'glow' | 'glowColor' | 'glowRadius'>) {
+  const col = (v: unknown, dv: string, path: string) => S.str(v, dv, path, (x) => x === '' || HEX.test(x));
+  const F = isObj(P.fill) ? P.fill : {}, K = isObj(P.stroke) ? P.stroke : {}, T = isObj(P.trim) ? P.trim : {};
+  let gradient: ShapeProps['fill']['gradient'] = null;
+  if (F.gradient !== undefined && F.gradient !== null) {
+    const g = F.gradient, stops = isObj(g) && Array.isArray(g.stops) ? g.stops.slice(0, 8).filter((x): x is Obj => isObj(x) && typeof x.at === 'number' && Number.isFinite(x.at) && typeof x.color === 'string' && HEX.test(x.color))
+      .map((x) => ({ at: Math.min(1, Math.max(0, x.at as number)), color: x.color as string })).sort((a, b) => a.at - b.at) : [];
+    if (stops.length >= 2) gradient = { kind: (g as Obj).kind === 'radial' ? 'radial' : 'linear', angle: S.num((g as Obj).angle, 0, -360, 360, `${p}.fill.gradient.angle`), stops };
+    else S.warn(`${p}.fill.gradient`, F.gradient, 'gradient cần ít nhất 2 điểm màu hợp lệ; bỏ');
+  }
+  const dash = Array.isArray(K.dash) ? K.dash.slice(0, 8).filter((v): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1000) : [];
+  return {
+    fill: { color: col(F.color, d.fill.color, `${p}.fill.color`), gradient },
+    stroke: { width: S.num(K.width, d.stroke.width, 0, 200, `${p}.stroke.width`), color: col(K.color, d.stroke.color, `${p}.stroke.color`),
+      cap: S.oneOf(K.cap, STROKE_CAPS, d.stroke.cap, `${p}.stroke.cap`), join: S.oneOf(K.join, STROKE_JOINS, d.stroke.join, `${p}.stroke.join`), dash,
+      dashOffset: S.num(K.dashOffset, d.stroke.dashOffset, -100000, 100000, `${p}.stroke.dashOffset`) },
+    trim: { start: S.num(T.start, d.trim.start, 0, 1, `${p}.trim.start`), end: S.num(T.end, d.trim.end, 0, 1, `${p}.trim.end`), offset: S.num(T.offset, d.trim.offset, -1, 1, `${p}.trim.offset`) },
+    glow: S.num(P.glow, d.glow, 0, 1, `${p}.glow`), glowColor: col(P.glowColor, d.glowColor, `${p}.glowColor`), glowRadius: S.num(P.glowRadius, d.glowRadius, 0, 200, `${p}.glowRadius`),
+  };
+}
 const roughOf = (P: Obj, p: string, S: Sanitizer): RoughProps => ({ rough: S.num(P.rough, ROUGH_DEFAULTS.rough, 0, 6, `${p}.rough`), boilFps: S.num(P.boilFps, ROUGH_DEFAULTS.boilFps, 0, 24, `${p}.boilFps`),
   roughSeed: Math.round(S.num(P.roughSeed, ROUGH_DEFAULTS.roughSeed, 0, 999999, `${p}.roughSeed`)) });
 const HUD_SANITIZERS = {
@@ -982,31 +1006,18 @@ const HUD_SANITIZERS = {
       ...textLineStyles(S, P.lineStyles, `${p}.lineStyles`) };
   },
   SHAPE(P: Obj, p: string, S: Sanitizer): ShapeProps {
-    const d = DEFAULT_SHAPE, col = (v: unknown, dv: string, path: string) => S.str(v, dv, path, (x) => x === '' || HEX.test(x)), int = (v: unknown, dv: number, lo: number, hi: number, path: string) => Math.round(S.num(v, dv, lo, hi, path));
-    const F = isObj(P.fill) ? P.fill : {}, K = isObj(P.stroke) ? P.stroke : {}, T = isObj(P.trim) ? P.trim : {}, R = isObj(P.repeater) ? P.repeater : {}, RL = REPEATER_LIMITS, dr = d.repeater;
-    let gradient: ShapeProps['fill']['gradient'] = null;
-    if (F.gradient !== undefined && F.gradient !== null) {
-      const g = F.gradient, stops = isObj(g) && Array.isArray(g.stops) ? g.stops.slice(0, 8).filter((x): x is Obj => isObj(x) && typeof x.at === 'number' && Number.isFinite(x.at) && typeof x.color === 'string' && HEX.test(x.color))
-        .map((x) => ({ at: Math.min(1, Math.max(0, x.at as number)), color: x.color as string })).sort((a, b) => a.at - b.at) : [];
-      if (stops.length >= 2) gradient = { kind: (g as Obj).kind === 'radial' ? 'radial' : 'linear', angle: S.num((g as Obj).angle, 0, -360, 360, `${p}.fill.gradient.angle`), stops };
-      else S.warn(`${p}.fill.gradient`, F.gradient, 'gradient cần ít nhất 2 điểm màu hợp lệ; bỏ');
-    }
+    const d = DEFAULT_SHAPE, int = (v: unknown, dv: number, lo: number, hi: number, path: string) => Math.round(S.num(v, dv, lo, hi, path));
+    const R = isObj(P.repeater) ? P.repeater : {}, RL = REPEATER_LIMITS, dr = d.repeater;
     const paths: ShapePath[] = [];
     if (Array.isArray(P.paths)) for (const [i, q] of P.paths.slice(0, 64).entries()) {
       const dd = isObj(q) && Array.isArray(q.d) ? q.d : null;
       if (!dd || dd.length < 6 || dd.length % 6 || dd.length > 6 * 2000 || !dd.every((v) => typeof v === 'number' && Number.isFinite(v) && v >= -4 && v <= 5)) { S.warn(`${p}.paths[${i}]`, q, 'đường không hợp lệ (cần bội số 6 số trong khoảng −4…5); bỏ'); continue; }
       paths.push({ d: dd as number[], closed: !!(q as Obj).closed });
     }
-    const dash = Array.isArray(K.dash) ? K.dash.slice(0, 8).filter((v): v is number => typeof v === 'number' && Number.isFinite(v) && v >= 0 && v <= 1000) : [];
     return {
       kind: S.oneOf(P.kind, SHAPE_KINDS, d.kind, `${p}.kind`), radius: S.num(P.radius, d.radius, 0, 2000, `${p}.radius`), sides: int(P.sides, d.sides, 3, 24, `${p}.sides`),
       innerRatio: S.num(P.innerRatio, d.innerRatio, 0.05, 0.95, `${p}.innerRatio`), corner: S.num(P.corner, d.corner, 0, MAX_CORNER, `${p}.corner`), paths,
-      fill: { color: col(F.color, d.fill.color, `${p}.fill.color`), gradient },
-      stroke: { width: S.num(K.width, d.stroke.width, 0, 200, `${p}.stroke.width`), color: col(K.color, d.stroke.color, `${p}.stroke.color`),
-        cap: S.oneOf(K.cap, STROKE_CAPS, d.stroke.cap, `${p}.stroke.cap`), join: S.oneOf(K.join, STROKE_JOINS, d.stroke.join, `${p}.stroke.join`), dash,
-        dashOffset: S.num(K.dashOffset, d.stroke.dashOffset, -100000, 100000, `${p}.stroke.dashOffset`) },
-      trim: { start: S.num(T.start, d.trim.start, 0, 1, `${p}.trim.start`), end: S.num(T.end, d.trim.end, 0, 1, `${p}.trim.end`), offset: S.num(T.offset, d.trim.offset, -1, 1, `${p}.trim.offset`) },
-      glow: S.num(P.glow, d.glow, 0, 1, `${p}.glow`), glowColor: col(P.glowColor, d.glowColor, `${p}.glowColor`), glowRadius: S.num(P.glowRadius, d.glowRadius, 0, 200, `${p}.glowRadius`),
+      ...paintOf(P, p, S, d),
       repeat: S.oneOf(P.repeat, SHAPE_REPEATS, d.repeat, `${p}.repeat`), cols: int(P.cols, d.cols, 1, 32, `${p}.cols`), rows: int(P.rows, d.rows, 1, 32, `${p}.rows`), count: int(P.count, d.count, 1, 64, `${p}.count`),
       falloff: S.num(P.falloff, d.falloff, 0.5, 1, `${p}.falloff`),
       repeater: { copies: int(R.copies, dr.copies, RL.copies[0], RL.copies[1], `${p}.repeater.copies`), size: S.num(R.size, dr.size, RL.size[0], RL.size[1], `${p}.repeater.size`),
@@ -1062,6 +1073,16 @@ const HUD_SANITIZERS = {
       topColor: S.str(P.topColor, d.topColor, `${p}.topColor`, (x) => x === '' || HEX.test(x)), mirrorY: S.bool(P.mirrorY, d.mirrorY, `${p}.mirrorY`),
       copiesZ: Math.round(n('copiesZ', 1, 24)), depthScale: n('depthScale', 0.5, 0.98), vanishX: n('vanishX', 0, 1), vanishY: n('vanishY', 0, 1), depthFade: n('depthFade', 0, 1),
       wireframe: S.bool(P.wireframe, d.wireframe, `${p}.wireframe`), opacity: n('opacity', 0, 1), glow: n('glow', 0, 1) };
+  },
+  CURVE(P: Obj, p: string, S: Sanitizer): CurveProps {
+    const d = DEFAULT_CURVE, n = (k: keyof CurveProps, lo: number, hi: number) => S.num(P[k], d[k] as number, lo, hi, `${p}.${k}`);
+    const paint = paintOf(P, p, S, d), dash = paint.stroke.dash;
+    // Mẫu nét đứt luôn có ít nhất [vạch, khoảng] để hai ô Thiết lập có giá trị ([0, 0] = nét liền).
+    if (dash.length < 2) paint.stroke.dash = [dash[0] ?? 0, dash[0] ?? 0];
+    return { equation: S.oneOf(P.equation, CURVE_EQUATIONS, d.equation, `${p}.equation`), c1: n('c1', 0.1, 24), c2: n('c2', 0.1, 24), c3: n('c3', 0, 1), c4: n('c4', 0, 1),
+      samples: Math.round(n('samples', CURVE_SAMPLES[0], CURVE_SAMPLES[1])), source: S.oneOf(P.source, CURVE_SOURCES, d.source, `${p}.source`), morphMs: n('morphMs', 0, 5000),
+      ...paint, dashSpeed: n('dashSpeed', -2000, 2000), rotateSpeed: n('rotateSpeed', -360, 360), breathe: n('breathe', 0, 1),
+      breatheSource: S.oneOf(P.breatheSource, CURVE_BREATHE_SOURCES, d.breatheSource, `${p}.breatheSource`) };
   },
   PARTICLES(P: Obj, p: string, S: Sanitizer): ParticleProps {
     const d = DEFAULT_PARTICLES;

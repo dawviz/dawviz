@@ -23,7 +23,7 @@ const finite = (p: Primitive[]) => { for (const x of p) for (const v of Object.v
 test('loại cũ không còn trong danh sách loại và menu Thêm; Lưới nốt có', () => {
   for (const t of ['DENSITY', 'ARRANGEMENT', 'DOTS']) { assert.ok(!(WIDGET_TYPES as readonly string[]).includes(t), t); assert.ok(!(ADDABLE_WIDGETS as readonly string[]).includes(t), t); }
   assert.ok((ADDABLE_WIDGETS as readonly string[]).includes('NOTE_GRID'));
-  assert.equal(SCENE_SCHEMA_VERSION, '0.19.0');
+  assert.equal(SCENE_SCHEMA_VERSION, '0.20.0');
 });
 
 test('đọc preset cũ: DENSITY / ARRANGEMENT / DOTS thành NOTE_GRID với lựa chọn tương ứng, mặc định cũ cho khoá vắng, không cảnh báo lạ', () => {
@@ -31,7 +31,7 @@ test('đọc preset cũ: DENSITY / ARRANGEMENT / DOTS thành NOTE_GRID với l�
   const d = read({ id: 'd', type: 'DENSITY', layout: lay, properties: { minAlpha: 0.2 } });
   assert.deepEqual(codes(d), []);
   const dp = d.scene.widgets[0].properties as NoteGridProps;
-  assert.equal(d.scene.widgets[0].type, 'NOTE_GRID'); assert.equal(d.scene.schemaVersion, '0.19.0');
+  assert.equal(d.scene.widgets[0].type, 'NOTE_GRID'); assert.equal(d.scene.schemaVersion, '0.20.0');
   assert.deepEqual([dp.rows, dp.span, dp.light, dp.shape, dp.maxRows, dp.cols, dp.cellGap, dp.upcomingAlpha, dp.emptyColor, dp.emptyAlpha, dp.showPolyphony, dp.playheadMark, dp.playheadWidth],
     ['TRACK', 'SONG', 'DENSITY', 'FILL', 24, 96, 1, 1, '', 0.1, true, 'LINE', 1.5]);
   const a = read({ id: 'a', type: 'ARRANGEMENT', layout: lay, properties: { upcomingAlpha: 0.2, cols: 9999 } });

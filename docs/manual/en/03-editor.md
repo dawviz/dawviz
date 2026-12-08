@@ -217,6 +217,16 @@ The **Key hall** widget draws one column per piano key. A column rises when its 
 
 To use only some tracks, turn on Advanced and pick them under Tracks.
 
+## Curve
+
+The **Curve** widget draws one geometric curve and always scales it to fit the widget's box.
+
+- **Curve:** **Equation** offers **Rose**, **Lissajous**, **Harmonograph**, **Hypotrochoid**, **Epitrochoid**, **Spiral**, **Butterfly** and **Torus knot**. The fields below are named after the equation (for example **Petals**, **Frequency across**, **Pen distance**); fields the equation does not use are hidden. In Advanced: **Points** (more points give a smoother line).
+- **Shape from** (Rose, Lissajous and Harmonograph only): **Settings** follows the number fields; **Chord** changes the shape with the sounding chord. A rose gets one petal per different note name; Lissajous and Harmonograph take their two frequencies from the intervals of the first two notes above the bass. **Morph time (ms)** sets how fast the curve turns into the new shape. During silence the last shape stays; before the first note the curve follows the number fields. To use only some tracks, turn on Advanced and pick them under Tracks.
+- **Response:** **Rotation (°/s)**, **Breathing** and **Breathe with** **Beat** (swells at the start of each beat) or **Loudness** (needs audio).
+- **Fill and outline:** fill colour, outline colour and width, **Dash length** and **Dash gap** (both 0 is a solid line), **Dash speed** to make the dashes travel along the line.
+- **Trim path** and **Glow:** same as the Shape layer. Animate the trim to make the curve draw itself.
+
 ## Key
 
 When no widget is selected, the **Key** section lets you pick the song's key note (C to B). With a key set, `{bass}` shows the **scale degree** of the bass note (1, ♭2, 2, … 7); without one it shows note names.

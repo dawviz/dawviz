@@ -5,7 +5,7 @@ section: "7. Đặc tả mẫu và task (chốt vào kế hoạch 2026-11-29)"
 path: "7. Đặc tả mẫu và task (chốt vào kế hoạch 2026-11-29)"
 chunk: 7-dac-ta-mau-va-task-chot-vao-ke-hoach-2026-11-2.md
 source_lines: 83-110
-source_sha1: 7b09201f99
+source_sha1: 039b36d8f1
 ids: [AD-07, D-47, D-72, D-77, P-02, P-13]
 ---
 ## 7. Đặc tả mẫu và task (chốt vào kế hoạch 2026-11-29)
@@ -18,7 +18,7 @@ Mỗi mẫu dưới đây là widget hoặc lựa chọn mới của DawViz, đ�
 |---|---|---|
 | **T-141** | **Phổ tần kiểu LED** (mở rộng `SPECTRUM`) | `segments` (số ô mỗi cột, 0 = liền như hiện nay), `segmentGap`, màu theo hàng ô (dải hai/ba màu dưới → trên), kiểu rơi của cột (đã có `peakGravity` cho đỉnh, thêm cho cột), giữ đỉnh dùng lại `peakCap` (T-130). Nguồn `AUDIO` (FFT, như nay) hoặc `NOTES`: mỗi cột một track hoặc một phím, độ cao theo velocity nốt đang vang với tấn công/nhả tính từ thời điểm nốt (VU theo track/phím). |
 | **T-142** | **Hành lang phím** (`KEY_HALL`) | Cột theo phím đàn (dải cao độ như Piano Roll: Fit/Custom), độ cao = velocity × đường bao của nốt (tấn công/giữ/nhả, tất định theo thời điểm nốt); màu theo track/cao độ/cường độ (dải màu như T-129), màu đỉnh. `copiesY` soi gương trên/dưới; `copiesZ` + `depthScale` + `vanish` nhân bản lùi về điểm tụ (2D giả lập: thu nhỏ và mờ dần; bản chiếu thật dùng camera mức B, T-146); `wireframe` chỉ vẽ viền. |
-| **T-143** | **Đường cong** (`CURVE`) | Đường cong tham số vẽ bằng `PolyPrim`: `equation` (bản đầu: hoa hồng, Lissajous, harmonograph, hypotrochoid, epitrochoid, xoắn ốc, con bướm, nút xuyến chiếu 2D), tham số `c1…c4`, `samples`, nét/tô/phát sáng/**cắt nét** dùng lại thuộc tính của Hình (T-134), nét đứt chạy theo `t`, `breathe` (biên độ theo độ to/phách). `source`: `FIXED` (tham số tay) hoặc `CHORD`: tỉ lệ tần số giữa nốt trầm và các nốt của hợp âm đang vang thành tần số a:b của Lissajous/harmonograph, số cánh hoa hồng = số nốt; đổi hợp âm thì nội suy tham số trong `morphMs`. |
+| **T-143** | **Đường cong** (`CURVE`) | Đường cong tham số vẽ bằng `PolyPrim`: `equation` (bản đầu: hoa hồng, Lissajous, harmonograph, hypotrochoid, epitrochoid, xoắn ốc, con bướm, nút xuyến chiếu 2D), tham số `c1…c4`, `samples`, nét/tô/phát sáng/**cắt nét** dùng lại thuộc tính của Hình (T-134), nét đứt chạy theo `t`, `breathe` (biên độ theo độ to/phách). `source`: `FIXED` (tham số tay) hoặc `CHORD`: tỉ lệ tần số giữa nốt trầm và các nốt của hợp âm đang vang thành tần số a:b của Lissajous/harmonograph, số cánh hoa hồng = số nốt; đổi hợp âm thì nội suy vị trí điểm giữa đường cũ và mới trong `morphMs` (không nội suy tần số, để đường không rách). |
 | **T-144** | **Lưới nốt: ma trận chấm** (mở rộng `NOTE_GRID`, D-77) | `arrange`: `GRID` (như nay) / `MIRROR` (đối xứng trái-phải hoặc bốn phía) / `RADIAL` (hàng thành vòng đồng tâm, cột thành góc) / `SPIRAL`; ô không áp dụng ẩn (D-72). |
 | **T-145** | **Bảng âm thanh** | Phổ thời gian (spectrogram) có trục tần **theo phím** (hàng = nốt, khớp Piano Roll), dao động ký, vectorscope, đồng hồ LUFS (momentary/short-term/integrated). Cần phân tích âm thanh giữ mẫu L/R và K-weighting (`audioFeatures.ts`); bổ sung bảng phân tích P-02…P-13. |
 

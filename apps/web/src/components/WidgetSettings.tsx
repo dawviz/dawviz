@@ -72,7 +72,8 @@ export function WidgetSettings({ widget, advanced, disabled, reference, onProps,
   // Tìm thiết lập (T-60): đang tìm thì chỉ giữ ô có nhãn khớp, kể cả ô nâng cao (ở Cơ bản cũng hiện, không cần "Thêm tuỳ chọn").
   const { query } = useSettingsSearch();
   const q = queryTerms(query).length ? query : '';
-  const name = (f: FieldDef) => (f.group ? `${T(f.group)}: ${T(f.label)}` : T(f.label));
+  const text = (f: FieldDef) => T(f.labelFor?.(P) ?? f.label);
+  const name = (f: FieldDef) => (f.group ? `${T(f.group)}: ${text(f)}` : text(f));
   const showTracks = !!tracks?.length && !!onTracks && usesTracks(widget.type, P) && (q ? matchesQuery(i18n.t('web.ws.tracks'), q) : widget.type === 'TEXT' || widget.type === 'NOTATION' || advanced);
   const showRanges = showTracks && !!onTrackRanges && widget.type !== 'NOTATION' && (q ? matchesQuery(i18n.t('web.ws.ranges'), q) : advanced); // Bản nhạc bỏ qua trackRanges
   const changed = (f: FieldDef) => !disabled && fieldChanged(f, P, reference);
@@ -85,7 +86,7 @@ export function WidgetSettings({ widget, advanced, disabled, reference, onProps,
   const music = (f: FieldDef, label: string) => { const a = animByPath.get(f.path.join('.')); return a && onAnimate ? <QuickMusicButton widget={widget} field={a} label={label} disabled={disabled} onAnimate={onAnimate} /> : null; };
   /** Giải thích một lựa chọn (khoá `web.ws.hint.*`): dòng chữ mờ dưới ô và chú thích khi rê chuột. Không có khoá thì không có dòng. */
   const optHint = (f: FieldDef, o: string | number) => { if (f.raw || !f.prefix) return undefined; const k = optionHintKey(f.prefix, o); return i18n.has(k) ? i18n.t(k) : undefined; };
-  const labelCell = (f: FieldDef, label: string) => <span className="flex min-w-0 items-center justify-between gap-1"><span className="min-w-0 break-words leading-tight">{T(f.label)}</span>{music(f, label)}</span>;
+  const labelCell = (f: FieldDef, label: string) => <span className="flex min-w-0 items-center justify-between gap-1"><span className="min-w-0 break-words leading-tight">{text(f)}</span>{music(f, label)}</span>;
 
   const control = (f: FieldDef) => {
     const v = getIn(P, f.path);
@@ -94,7 +95,7 @@ export function WidgetSettings({ widget, advanced, disabled, reference, onProps,
       case 'check': return (
         <div key={f.path.join('.')} className="flex items-center gap-2">
           <label className="flex min-w-0 flex-1 items-center gap-2 text-xs text-muted" data-testid={f.testId}>
-            <input type="checkbox" checked={!!v} disabled={disabled} onChange={(e) => set(f)(e.target.checked)} />{T(f.label)}
+            <input type="checkbox" checked={!!v} disabled={disabled} onChange={(e) => set(f)(e.target.checked)} />{text(f)}
           </label>
           {resetBtn(f)}
         </div>);
@@ -130,11 +131,11 @@ export function WidgetSettings({ widget, advanced, disabled, reference, onProps,
             {resetBtn(f)}
           </div>);
       }
-      case 'font': return <FontField key={f.path.join('.')} label={label} text={T(f.label)} value={String(v ?? '')} disabled={disabled} onChange={set(f)} testId={f.testId} reset={resetBtn(f)} />;
+      case 'font': return <FontField key={f.path.join('.')} label={label} text={text(f)} value={String(v ?? '')} disabled={disabled} onChange={set(f)} testId={f.testId} reset={resetBtn(f)} />;
       case 'asset': return <AssetField key={f.path.join('.')} label={label} value={String(v ?? '')} disabled={disabled} onChange={set(f)} testId={f.testId} reset={resetBtn(f)} />;
       case 'fontAsset': return <AssetField fonts key={f.path.join('.')} label={label} value={String(v ?? '')} disabled={disabled} onChange={set(f)} testId={f.testId} reset={resetBtn(f)} />;
       case 'text': return (
-        <TextInput key={f.path.join('.')} label={T(f.label)} aria={label} value={String(v ?? '')} onCommit={set(f)} disabled={disabled}
+        <TextInput key={f.path.join('.')} label={text(f)} aria={label} value={String(v ?? '')} onCommit={set(f)} disabled={disabled}
           placeholder={f.text?.placeholder ? T(f.text.placeholder) : undefined} title={hint} max={f.text?.max ?? 200} names={names} multiline={f.text?.multiline}
           reset={resetBtn(f)} />);
     }

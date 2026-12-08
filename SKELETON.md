@@ -468,6 +468,7 @@ dawviz/
 │  │  │  ├─ clone.ts
 │  │  │  ├─ color.ts
 │  │  │  ├─ comp.ts
+│  │  │  ├─ curve.ts
 │  │  │  ├─ dashboard.ts
 │  │  │  ├─ degree.ts
 │  │  │  ├─ draw.ts
@@ -541,6 +542,7 @@ dawviz/
 │  │  │  ├─ clone.test.ts
 │  │  │  ├─ color.test.ts
 │  │  │  ├─ comp.test.ts
+│  │  │  ├─ curve.test.ts
 │  │  │  ├─ dashboard.test.ts
 │  │  │  ├─ effects.test.ts
 │  │  │  ├─ elements.test.ts
@@ -1277,6 +1279,30 @@ function flatCount(scene: SceneDocument): number   // Số widget sau khi trải
 function flattenScene(scene: SceneDocument): SceneDocument   // Scene phẳng để dựng khung: lớp COMP được thay bằng chính nó (làm cha, không vẽ) và ngay sau nó, theo thứ tự l…
 ```
 
+#### `packages/render-core/src/curve.ts`
+
+Đường cong (CURVE, T-143, VIZ-REFERENCE §7.1): đường cong tham số vẽ bằng PolyPrim, luôn co vừa khung widget. Nét, tô, phát sáng, cắt nét và
+
+```text
+const CURVE_EQUATIONS
+type CurveEquation
+const CURVE_SOURCES
+const CURVE_BREATHE_SOURCES
+type CurveParam
+const CURVE_PARAMS   // Tham số mà mỗi phương trình dùng (ô khác ẩn ở mục Thiết lập). Ý nghĩa: xem `curveContours`.
+const CURVE_CHORD_EQUATIONS
+const CURVE_SAMPLES
+interface CurveProps
+const DEFAULT_CURVE
+const curveUsesChord = (p: { source?: unknown; equation?: unknown }) =>   // Widget đang lấy hình từ hợp âm không (nguồn CHORD và phương trình hỗ trợ).
+interface CurveContour
+function curveContours(p: Params): CurveContour[]   // Các đường của phương trình ở toạ độ riêng của nó (chưa co khung; trục y hướng xuống). Mỗi đường đúng `samples…
+function fitContours(cs: CurveContour[], W: number, H: number, round = false): CurveContour[]   // Co các đường vừa hộp W × H, giữ tỉ lệ. `round` (đang xoay): co theo bán kính để cỡ không đổi và không tràn kh…
+const JUST_RATIOS   // Tỉ lệ tần số just intonation của quãng 0…11 nửa cung so với nốt trầm.
+function chordFigure(pitches: readonly number[]):    // Hình của một tập nốt (cao độ MIDI tăng dần): các lớp cao độ tính từ nốt trầm, trùng lớp chỉ tính một. `petals…
+const curveRenderer
+```
+
 #### `packages/render-core/src/dashboard.ts`
 
 Widget cho bảng phân tích nhạc kiểu "dashboard" (tham chiếu REFERENCE-VIDEOS video 3, T-107; video 2 dải lớp cao độ, T-109):
@@ -1566,6 +1592,7 @@ re-export * from './spectrum.ts'
 re-export * from './noteEnvelope.ts'
 re-export * from './vectorscope.ts'
 re-export * from './keyHall.ts'
+re-export * from './curve.ts'
 re-export * from './musicAnalysis.ts'
 re-export * from './background.ts'
 re-export * from './particles.ts'
@@ -2226,6 +2253,8 @@ function flattenPath(q: ShapePath, x: number, y: number, w: number, h: number, n
 function trimContour(c: Contour, start: number, end: number, offset: number): Contour[]   // Cắt nét: phần [start, end] của đường theo độ dài (đường kín dời vòng theo offset). Trả các đoạn hở (đường kín…
 function shapeInset(p: Pick<ShapeProps, 'stroke' | 'glow' | 'glowRadius'>): number   // Khoảng thu vào của hình so với mép widget (pt) trước khi kẹp: có phát sáng thì bằng độ toả, để quầng sáng khô…
 function repeaterCopies(R0: ShapeRepeater | undefined, W: number, H: number): ShapeCopy[]   // Các bản của Repeater (0.16.0) trong khung W × H: bản i = T^i (xem ShapeRepeater). Bản quá nhỏ (tỉ lệ &lt; 1e-…
+type ShapePaint   // Thuộc tính tô, nét, phát sáng dùng chung (Hình, Đường cong).
+function shapePainter(p: ShapePaint, fillOn: boolean)   // Dựng PolyPrim theo thuộc tính tô/nét/nét đứt/phát sáng. `k`: tỉ lệ của bản sao (nét, nét đứt, độ toả co theo)…
 function shapePrims(p: ShapeProps, W0: number, H0: number): Primitive[]   // Primitive của lớp Hình trong khung W × H.
 const shapeRenderer
 ```
@@ -5412,7 +5441,7 @@ function fieldChanged(f: FieldDef, P: Obj, R: Obj | undefined): boolean   // Gi�
 function resetPatch(f: FieldDef, P: Obj, R: Obj): Obj   // Bản vá `properties` đưa thiết lập về mốc tham chiếu (một khoá cấp trên cùng, đúng dạng `patchWidgetProps`).
 function advancedEdited(widget: Pick<WidgetSpec, 'type' | 'trackMappingMode'>, P: Obj, R: Obj | undefined): boolean   // Có thiết lập nâng cao nào của widget khác mốc không (không tính điều kiện hiện, để chấm báo "đã chỉnh nâng ca…
 const TRACK_WIDGETS   // Widget đọc số liệu từ các track nên có mục chọn track (Ô chữ ở Cơ bản, còn lại ở Nâng cao).
-const usesTracks = (type: WidgetType, P: Obj) =>   // Widget có đọc track với thiết lập đang chọn không: Phổ tần chỉ đọc track khi nguồn là Nốt (T-141).
+const usesTracks = (type: WidgetType, P: Obj) =>   // Widget có đọc track với thiết lập đang chọn không: Phổ tần chỉ đọc track khi nguồn là Nốt (T-141), Đường cong…
 ```
 
 #### `apps/web/src/lib/widgetPreviews.ts`
@@ -5699,6 +5728,7 @@ type SpectrumOut
 - `packages/render-core/test/clone.test.ts`
 - `packages/render-core/test/color.test.ts`
 - `packages/render-core/test/comp.test.ts`
+- `packages/render-core/test/curve.test.ts`
 - `packages/render-core/test/dashboard.test.ts`
 - `packages/render-core/test/effects.test.ts`
 - `packages/render-core/test/elements.test.ts`
@@ -5755,4 +5785,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2685 ký hiệu công khai -->
+<!-- 11 thư mục src, 2705 ký hiệu công khai -->

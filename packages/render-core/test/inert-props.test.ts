@@ -118,6 +118,14 @@ const CASES: Case[] = [
   { type: 'KEY_HALL', prop: 'color', values: ['#ff0000', '#00ff00'], hidden: [{ colorMode: 'TRACK', minLen: 0 }], shown: { colorMode: 'SOLID' } },
   { type: 'KEY_HALL', prop: 'colorB', values: ['#ff0000', '#00ff00'], hidden: [{ colorMode: 'TRACK' }, { colorMode: 'SOLID' }], shown: { colorMode: 'PITCH' } },
   ...(['depthScale', 'vanishX', 'vanishY', 'depthFade'] as const).map((prop): Case => ({ type: 'KEY_HALL', prop, values: NUM(0.6, 0.9), hidden: [{ copiesZ: 1 }], shown: { copiesZ: 4 } })),
+  // Đường cong (T-143)
+  ...([['c1', ['BUTTERFLY'], 'ROSE'], ['c2', ['ROSE', 'BUTTERFLY'], 'LISSAJOUS'], ['c3', ['ROSE'], 'SPIRAL'], ['c4', ['ROSE', 'LISSAJOUS', 'HYPOTROCHOID', 'EPITROCHOID', 'SPIRAL', 'BUTTERFLY'], 'TORUS_KNOT']] as const)
+    .map(([prop, off, on]): Case => ({ type: 'CURVE', prop, values: prop < 'c3' ? NUM(4, 7) : NUM(0.2, 0.8), hidden: off.map((equation) => ({ equation })), shown: { equation: on } })),
+  { type: 'CURVE', prop: 'source', values: ['FIXED', 'CHORD'], hidden: ['HYPOTROCHOID', 'EPITROCHOID', 'SPIRAL', 'BUTTERFLY', 'TORUS_KNOT'].map((equation) => ({ equation })), shown: { equation: 'ROSE' } },
+  { type: 'CURVE', prop: 'morphMs', values: NUM(0, 3000), hidden: [{ source: 'FIXED' }, { source: 'CHORD', equation: 'SPIRAL' }], shown: { source: 'CHORD' } },
+  { type: 'CURVE', prop: 'breatheSource', values: ['LOUDNESS', 'BEAT'], hidden: [{ breathe: 0 }], shown: { breathe: 0.5 } },
+  { type: 'CURVE', prop: 'dashSpeed', values: NUM(10, 33), hidden: [{ stroke: { dash: [0, 0] } }, { stroke: { width: 0, dash: [8, 8] } }], shown: { stroke: { dash: [8, 8] } } },
+  ...(['glowColor', 'glowRadius'] as const).map((prop): Case => ({ type: 'CURVE', prop, values: prop === 'glowColor' ? ['#ff0000', '#00ff00'] : NUM(10, 40), hidden: [{ glow: 0 }], shown: { glow: 0.5 } })),
   // Vòng quãng năm: màu phát sáng chỉ dùng khi có phát sáng
   { type: 'PITCH_WHEEL', prop: 'glowColor', values: ['#ff0000', '#00ff00'], hidden: [{ glow: 0 }], shown: { glow: 0.5 } },
 ];
