@@ -203,6 +203,18 @@ Thiết lập chia thành các nhóm **Kiểu**, **Màu** và **Khung**:
 
 Hai chỗ giữ mới dùng được trong mọi ô chữ: `{correlation}` (hệ số tương quan trái/phải trong 400 ms gần nhất, từ −1 tới 1: 1 là mono, 0 là hai kênh độc lập hoặc im lặng, −1 là ngược pha) và `{width}` (độ rộng stereo từ 0 tới 1: 0 là mono, 0,5 là chỉ một kênh, 1 là ngược pha), đều hai chữ số thập phân; xem [Chỗ giữ](08-cho-giu.md).
 
+## Hành lang phím
+
+Widget **Hành lang phím** vẽ mỗi phím đàn một cột. Nốt vang thì cột dâng lên, nốt càng mạnh cột càng cao; hết nốt thì cột hạ dần. Phía sau là các bản nhỏ và mờ dần lùi về một điểm, tạo cảm giác chiều sâu. Widget chỉ cần nốt của dự án, không cần âm thanh. Hai nốt cùng một phím thì nốt mạnh hơn quyết định độ cao và màu.
+
+- **Dải cao độ:** **Vừa các nốt** lấy đúng khoảng nốt có trong bài, **Tự đặt** chọn **Nốt thấp nhất (MIDI)** và **Nốt cao nhất (MIDI)**.
+- **Cột:** **Bề rộng cột**, **Soi gương trên dưới** (cột mọc cả lên và xuống từ đường giữa), **Chỉ vẽ viền**. Ở Nâng cao: **Độ cao khi lặng** (0 là phím lặng không vẽ).
+- **Màu:** **Tô màu theo** **Track**, **Cao độ**, **Cường độ** hoặc **Một màu**. Với Cao độ và Cường độ, màu chạy từ **Màu** tới **Màu hai**. **Màu mũ đỉnh** là vạch nhỏ ở đỉnh cột (bỏ chọn để tắt). Ở Nâng cao: **Độ đục**, **Phát sáng** (chỉ bản trước cùng).
+- **Chiều sâu:** **Số bản theo chiều sâu** (1 là phẳng, tối đa 24), **Cỡ mỗi bản tiếp theo**, **Điểm tụ, ngang** và **Điểm tụ, dọc** (0 là mép trái hoặc trên, 1 là mép phải hoặc dưới), **Mờ theo khoảng cách**.
+- **Phản hồi** (Nâng cao): **Bám lên** và **Rơi xuống** chỉnh cột lên và hạ nhanh hay chậm.
+
+Muốn chỉ lấy một số track thì mở Nâng cao và chọn ở phần Track.
+
 ## Nốt chủ
 
 Khi không chọn widget nào, mục **Nốt chủ** cho bạn chọn nốt chủ của bài (C đến B). Có nốt chủ thì số liệu `{bass}` hiện **bậc** của nốt bass (1, ♭2, 2, … 7); chưa đặt thì hiện tên nốt.

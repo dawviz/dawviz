@@ -484,6 +484,7 @@ dawviz/
 │  │  │  ├─ insight.ts
 │  │  │  ├─ keyDetect.ts
 │  │  │  ├─ keyframes.ts
+│  │  │  ├─ keyHall.ts
 │  │  │  ├─ loudness.ts
 │  │  │  ├─ matte.ts
 │  │  │  ├─ motion.ts
@@ -551,6 +552,7 @@ dawviz/
 │  │  │  ├─ hud.test.ts
 │  │  │  ├─ inert-props.test.ts
 │  │  │  ├─ insight.test.ts
+│  │  │  ├─ keyHall.test.ts
 │  │  │  ├─ legacy.test.ts
 │  │  │  ├─ lufs.test.ts
 │  │  │  ├─ matte.test.ts
@@ -1563,6 +1565,7 @@ re-export * from './audioFeatures.ts'
 re-export * from './spectrum.ts'
 re-export * from './noteEnvelope.ts'
 re-export * from './vectorscope.ts'
+re-export * from './keyHall.ts'
 re-export * from './musicAnalysis.ts'
 re-export * from './background.ts'
 re-export * from './particles.ts'
@@ -1680,6 +1683,22 @@ interface CompiledTrack   // ───────────── biên dịc
 function compileTrack(spec: TrackSpec, ctx: TimeCtx): CompiledTrack
 function sampleTrack(ct: CompiledTrack, t: number): KeyValue   // Giá trị tại t. Track rỗng → 0 (hoặc `#000000` với màu).
 function trackSpeed(ct: CompiledTrack, t: number, dt = 1 / 240): number   // Tốc độ thay đổi (đơn vị/giây) tại t, sai phân trung tâm: dữ liệu cho đồ thị tốc độ (speed graph) của Graph Ed…
+```
+
+#### `packages/render-core/src/keyHall.ts`
+
+Hành lang phím (KEY_HALL, T-142, VIZ-REFERENCE §7.1): mỗi phím đàn một cột, độ cao = velocity × đường bao của nốt (noteEnvelope.ts),
+
+```text
+type KeyHallColorMode
+const KEY_HALL_COLOR_MODES
+interface KeyHallProps
+const DEFAULT_KEY_HALL
+function keyHallPitchRange(p: Pick<KeyHallProps, 'pitchRangeMode' | 'pitchMin' | 'pitchMax'>, tracks: readonly TrackIndex[]): [number, number]   // Dải phím đang hiện (đóng hai đầu): như Piano Roll (render.ts pianoRollPitchRange).
+interface KeyHallColumn
+function keyHallColumns(p: KeyHallProps, tracks: readonly TrackIndex[], t: number): KeyHallColumn[]   // Mức (0..1) và màu của từng phím tại `t`; nhiều nốt cùng phím thì nốt mạnh nhất thắng (bằng nhau: nốt gặp trướ…
+function keyHallPrims(p: KeyHallProps, W: number, H: number, tracks: readonly TrackIndex[], t: number): Primitive[]   // Bản xa vẽ trước. Điểm tụ nằm trong khung thì mọi bản (tổ hợp lồi của điểm trong khung với điểm tụ) cũng nằm t…
+const keyHallRenderer
 ```
 
 #### `packages/render-core/src/loudness.ts`
@@ -5690,6 +5709,7 @@ type SpectrumOut
 - `packages/render-core/test/hud.test.ts`
 - `packages/render-core/test/inert-props.test.ts`
 - `packages/render-core/test/insight.test.ts`
+- `packages/render-core/test/keyHall.test.ts`
 - `packages/render-core/test/legacy.test.ts`
 - `packages/render-core/test/lufs.test.ts`
 - `packages/render-core/test/matte.test.ts`
@@ -5735,4 +5755,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2675 ký hiệu công khai -->
+<!-- 11 thư mục src, 2685 ký hiệu công khai -->

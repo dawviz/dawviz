@@ -180,6 +180,10 @@ const visible = (type: keyof typeof WIDGET_FIELDS, path: string, over: Obj): boo
 };
 test('T-125 (D-72): ô không có tác dụng với kiểu đang chọn thì ẩn, có tác dụng thì hiện', () => {
   const cases: [keyof typeof WIDGET_FIELDS, string, Obj[], Obj[]][] = [
+    ...(['pitchMin', 'pitchMax'] as const).map((p): [keyof typeof WIDGET_FIELDS, string, Obj[], Obj[]] => ['KEY_HALL', p, [{ pitchRangeMode: 'FIT_CONTENT' }], [{ pitchRangeMode: 'CUSTOM' }]]),
+    ['KEY_HALL', 'color', [{ colorMode: 'TRACK', minLen: 0 }], [{}, { colorMode: 'TRACK' }, { colorMode: 'SOLID', minLen: 0 }]],
+    ['KEY_HALL', 'colorB', [{ colorMode: 'TRACK' }, { colorMode: 'SOLID' }], [{}, { colorMode: 'VELOCITY' }]],
+    ...(['depthScale', 'vanishX', 'vanishY', 'depthFade'] as const).map((p): [keyof typeof WIDGET_FIELDS, string, Obj[], Obj[]] => ['KEY_HALL', p, [{ copiesZ: 1 }], [{}]]),
     ['AUDIO_SPECTRUM', 'shape', [{ style: 'METER' }], [{}]],
     ['AUDIO_SPECTRUM', 'radius', [{ style: 'METER', shape: 'CIRCLE' }, { shape: 'LINE' }], [{ shape: 'CIRCLE' }]],
     ['AUDIO_SPECTRUM', 'startAngle', [{ style: 'METER', shape: 'CIRCLE' }], [{ shape: 'CIRCLE' }]],

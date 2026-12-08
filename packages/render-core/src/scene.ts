@@ -28,6 +28,7 @@ import { CHORD_RESOLUTIONS, DASHBOARD_TYPES, DEFAULT_DEGREE, DEGREE_LABEL_ALIGNS
 import { ROMAN_STYLES } from './degree.ts';
 import { DEFAULT_SPECTRUM, PEAK_STYLES, SEG_COLOR_MODES, SPECTRUM_SHAPES, SPECTRUM_SOURCES, SPECTRUM_STYLES, SPRITE_FITS, type SpectrumProps } from './spectrum.ts';
 import { NOTE_COLUMNS } from './noteEnvelope.ts';
+import { DEFAULT_KEY_HALL, KEY_HALL_COLOR_MODES, type KeyHallProps } from './keyHall.ts';
 import { DEFAULT_VECTORSCOPE, VECTORSCOPE_STYLES, type VectorscopeProps } from './vectorscope.ts';
 import { sanitizeAnimate, type Animation } from './animation.ts';
 import { DEFAULT_LOOP, DEFAULT_PHASE, LOOP_EFFECT_NAMES, WIDGET_EFFECT_NAMES, hasMotion, type MotionLoop, type MotionPhase, type WidgetMotion } from './widgetMotion.ts';
@@ -45,9 +46,9 @@ import { CAMERA_LIMITS, DEFAULT_CAMERA, DEFAULT_CAMERA_DRIFT, DEFAULT_CAMERA_SHA
 import { extraRendersOf, sanitizeClone, sanitizeEcho, MAX_EXTRA_RENDERS, type WidgetClone, type WidgetEcho } from './clone.ts';
 import { COMP_SEP, MAX_COMPS, MAX_COMP_DEPTH, MAX_COMP_ID, MAX_COMP_NAME, MAX_FLAT_WIDGETS, canPlaceComp, compOf, flatCount, type CompProps, type CompSpec } from './comp.ts';
 
-export const SCENE_SCHEMA_VERSION = '0.18.0';
+export const SCENE_SCHEMA_VERSION = '0.19.0';
 
-export const WIDGET_TYPES = ['TRACK_INFO', 'PIANO_ROLL', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'TIME_BAR', 'CHORD_DETECTION', 'AUDIO_SPECTRUM', 'VECTORSCOPE', 'PROGRESS_BAR', 'TEXT', 'PARTICLES', 'NOTATION', ...INSIGHT_TYPES, ...DASHBOARD_TYPES, 'IMAGE', 'SHAPE', 'COMP'] as const;
+export const WIDGET_TYPES = ['TRACK_INFO', 'PIANO_ROLL', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'TIME_BAR', 'CHORD_DETECTION', 'AUDIO_SPECTRUM', 'VECTORSCOPE', 'KEY_HALL', 'PROGRESS_BAR', 'TEXT', 'PARTICLES', 'NOTATION', ...INSIGHT_TYPES, ...DASHBOARD_TYPES, 'IMAGE', 'SHAPE', 'COMP'] as const;
 export type WidgetType = typeof WIDGET_TYPES[number];
 
 /** `rotation`: độ, (−180, 180]. `anchor`: điểm neo xoay theo tỉ lệ khung widget (0..1), mặc định tâm (REQ-GRAPHICS-03). */
@@ -219,10 +220,10 @@ export function pianoRollWidget(layout: Omit<WidgetLayout, 'anchor'> & { anchor?
     properties: { ...clonePiano(DEFAULT_PIANO_ROLL), ...props } };
 }
 /** Loại widget người dùng thêm được từ Editor (có renderer). */
-export const ADDABLE_WIDGETS = ['PIANO_ROLL', 'TRACK_INFO', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'TIME_BAR', 'CHORD_DETECTION', 'AUDIO_SPECTRUM', 'VECTORSCOPE', 'PARTICLES', 'NOTATION', ...INSIGHT_TYPES, ...DASHBOARD_TYPES, 'PROGRESS_BAR', 'TEXT', 'IMAGE', 'SHAPE'] as const satisfies readonly WidgetType[];
+export const ADDABLE_WIDGETS = ['PIANO_ROLL', 'TRACK_INFO', 'EVENT_COUNTER', 'LIVE_TRIGGER', 'TIME_BAR', 'CHORD_DETECTION', 'AUDIO_SPECTRUM', 'VECTORSCOPE', 'KEY_HALL', 'PARTICLES', 'NOTATION', ...INSIGHT_TYPES, ...DASHBOARD_TYPES, 'PROGRESS_BAR', 'TEXT', 'IMAGE', 'SHAPE'] as const satisfies readonly WidgetType[];
 const HUD_DEFAULTS: Record<string, unknown> = {
   TRACK_INFO: DEFAULT_TRACK_INFO, EVENT_COUNTER: DEFAULT_EVENT_COUNTER, LIVE_TRIGGER: DEFAULT_LIVE_TRIGGER,
-  TIME_BAR: DEFAULT_TIME_BAR, CHORD_DETECTION: DEFAULT_CHORD, AUDIO_SPECTRUM: DEFAULT_SPECTRUM, VECTORSCOPE: DEFAULT_VECTORSCOPE, PARTICLES: DEFAULT_PARTICLES, NOTATION: DEFAULT_NOTATION, PROGRESS_BAR: DEFAULT_PROGRESS_BAR, TEXT: DEFAULT_TEXT_BOX, IMAGE: DEFAULT_IMAGE, SHAPE: DEFAULT_SHAPE,
+  TIME_BAR: DEFAULT_TIME_BAR, CHORD_DETECTION: DEFAULT_CHORD, AUDIO_SPECTRUM: DEFAULT_SPECTRUM, VECTORSCOPE: DEFAULT_VECTORSCOPE, KEY_HALL: DEFAULT_KEY_HALL, PARTICLES: DEFAULT_PARTICLES, NOTATION: DEFAULT_NOTATION, PROGRESS_BAR: DEFAULT_PROGRESS_BAR, TEXT: DEFAULT_TEXT_BOX, IMAGE: DEFAULT_IMAGE, SHAPE: DEFAULT_SHAPE,
   TEMPO_INFO: DEFAULT_TEMPO_INFO, BAR_BEAT: DEFAULT_BAR_BEAT, KEY_SCALE: DEFAULT_KEY_SCALE, VELOCITY: DEFAULT_VELOCITY, PITCH_WHEEL: DEFAULT_PITCH_WHEEL,
   DRUM_PAD: DEFAULT_DRUM_PAD, SECTION: DEFAULT_SECTION, LYRICS: DEFAULT_LYRICS, AUTOMATION: DEFAULT_AUTOMATION,
   PANEL: DEFAULT_PANEL, DEGREE: DEFAULT_DEGREE, NOTE_GRID: DEFAULT_NOTE_GRID, STEMS: DEFAULT_STEMS,
@@ -234,7 +235,7 @@ export function widgetDefaults(type: WidgetType): Record<string, unknown> {
 /** Cỡ mặc định khi thêm (tỉ lệ theo khung, hoặc pt cố định), kẹp trong khung. */
 const NEW_SIZE: Record<string, (W: number, H: number) => [number, number]> = {
   PIANO_ROLL: (W, H) => [W * 0.6, H * 0.4], TRACK_INFO: (W) => [W * 0.5, 130], EVENT_COUNTER: () => [480, 120], LIVE_TRIGGER: () => [480, 60],
-  TIME_BAR: () => [320, 100], CHORD_DETECTION: () => [400, 100], AUDIO_SPECTRUM: (W) => [W * 0.5, 240], VECTORSCOPE: (W, H) => [Math.min(W, H) * 0.3, Math.min(W, H) * 0.3], PARTICLES: (W, H) => [W * 0.5, H * 0.5], NOTATION: (W, H) => [W * 0.8, H * 0.45], PROGRESS_BAR: (W) => [W * 0.8, 24], TEXT: () => [480, 100], SHAPE: (W, H) => [Math.min(W, H) * 0.3, Math.min(W, H) * 0.3], IMAGE: (W, H) => [Math.min(W, H) * 0.4, Math.min(W, H) * 0.4],
+  TIME_BAR: () => [320, 100], CHORD_DETECTION: () => [400, 100], AUDIO_SPECTRUM: (W) => [W * 0.5, 240], VECTORSCOPE: (W, H) => [Math.min(W, H) * 0.3, Math.min(W, H) * 0.3], PARTICLES: (W, H) => [W * 0.5, H * 0.5], KEY_HALL: (W, H) => [W * 0.7, H * 0.45], NOTATION: (W, H) => [W * 0.8, H * 0.45], PROGRESS_BAR: (W) => [W * 0.8, 24], TEXT: () => [480, 100], SHAPE: (W, H) => [Math.min(W, H) * 0.3, Math.min(W, H) * 0.3], IMAGE: (W, H) => [Math.min(W, H) * 0.4, Math.min(W, H) * 0.4],
   TEMPO_INFO: () => [360, 110], BAR_BEAT: () => [320, 110], KEY_SCALE: () => [320, 110], VELOCITY: () => [360, 160], PITCH_WHEEL: () => [320, 320],
   DRUM_PAD: () => [360, 360], SECTION: () => [420, 100], LYRICS: (W) => [W * 0.7, 120], AUTOMATION: (W) => [W * 0.5, 140],
   PANEL: (W, H) => [W * 0.4, H * 0.3], DEGREE: (W) => [W * 0.4, 150], NOTE_GRID: (W) => [W * 0.6, 180], STEMS: (W, H) => [W * 0.4, H * 0.4],
@@ -382,7 +383,8 @@ const parseVersion = (v: unknown): [number, number, number] | null => {
  *  0.15.x → 0.16.0: không đổi cấu trúc; lớp Hình thêm `stroke.dashOffset`, `corner` (bo góc Đa giác/Sao/Đường kín), `repeat: 'REPEATER'` + `repeater`;
  *  mặt nạ thêm `matte.feather` (D-81 phần A, T-162). Preset cũ vẽ như cũ.
  *  0.16.x → 0.17.0: không đổi cấu trúc; lớp thêm `clone` (nhân bản cả lớp, stagger) và `echo` (vệt) (D-81 phần B, T-164). Preset cũ vẽ như cũ.
- *  0.17.x → 0.18.0: không đổi cấu trúc; `animate` nhận khoá phần tử `el:<loại>[…].<thuộc tính>` kèm `stagger` (D-66, T-22 bản 1.1). Preset cũ vẽ như cũ. */
+ *  0.17.x → 0.18.0: không đổi cấu trúc; `animate` nhận khoá phần tử `el:<loại>[…].<thuộc tính>` kèm `stagger` (D-66, T-22 bản 1.1). Preset cũ vẽ như cũ.
+ *  0.18.x → 0.19.0: không đổi cấu trúc; thêm loại lớp `KEY_HALL` (Hành lang phím, T-142). Preset cũ vẽ như cũ. */
 export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   if (!isObj(raw)) throw new SceneError('preset không phải đối tượng JSON', '$');
   if (typeof raw.schemaVersion !== 'string') throw new SceneError('thiếu schemaVersion', '$.schemaVersion');
@@ -391,7 +393,7 @@ export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   const cur = parseVersion(SCENE_SCHEMA_VERSION)!;
   if (v[0] > cur[0] || (v[0] === cur[0] && v[1] > cur[1]))
     throw new SceneError(`preset phiên bản ${raw.schemaVersion} mới hơn ứng dụng (đọc được tới ${cur[0]}.${cur[1]}.x)`, '$.schemaVersion', 'ERR_SCHEMA_NEWER', { found: raw.schemaVersion, supported: SCENE_SCHEMA_VERSION });
-  if (v[0] !== 0 || v[1] < 3) throw new SceneError(`schemaVersion ${raw.schemaVersion} không đọc được (cần 0.3.x đến 0.18.x)`, '$.schemaVersion');
+  if (v[0] !== 0 || v[1] < 3) throw new SceneError(`schemaVersion ${raw.schemaVersion} không đọc được (cần 0.3.x đến 0.19.x)`, '$.schemaVersion');
   let out: Obj = structuredClone(raw);
   if (v[1] === 3) {
     if (Array.isArray(out.widgets)) for (const w of out.widgets) if (isObj(w) && isObj(w.layout) && w.layout.anchor === undefined) w.layout.anchor = { x: DEFAULT_ANCHOR.x, y: DEFAULT_ANCHOR.y };
@@ -410,6 +412,7 @@ export function migrateScene(raw: unknown): { raw: Obj; from: string } {
   if (v[1] <= 15) out = { ...out, schemaVersion: '0.16.0' };
   if (v[1] <= 16) out = { ...out, schemaVersion: '0.17.0' };
   if (v[1] <= 17) out = { ...out, schemaVersion: '0.18.0' };
+  if (v[1] <= 18) out = { ...out, schemaVersion: '0.19.0' };
   return { raw: out, from: raw.schemaVersion };
 }
 
@@ -1048,6 +1051,17 @@ const HUD_SANITIZERS = {
     return { style: S.oneOf(P.style, VECTORSCOPE_STYLES, d.style, `${p}.style`), trailMs: S.num(P.trailMs, d.trailMs, 10, 500, `${p}.trailMs`), gain: S.num(P.gain, d.gain, 0.5, 8, `${p}.gain`),
       color: S.str(P.color, d.color, `${p}.color`, (x) => HEX.test(x)), opacity: S.num(P.opacity, d.opacity, 0, 1, `${p}.opacity`), lineWidth: S.num(P.lineWidth, d.lineWidth, 0.5, 12, `${p}.lineWidth`),
       glow: S.num(P.glow, d.glow, 0, 1, `${p}.glow`), frame: S.bool(P.frame, d.frame, `${p}.frame`), crosshair: S.bool(P.crosshair, d.crosshair, `${p}.crosshair`) };
+  },
+  KEY_HALL(P: Obj, p: string, S: Sanitizer): KeyHallProps {
+    const d = DEFAULT_KEY_HALL, n = (k: keyof KeyHallProps, lo: number, hi: number) => S.num(P[k], d[k] as number, lo, hi, `${p}.${k}`);
+    let lo = Math.round(n('pitchMin', 0, 127)), hi = Math.round(n('pitchMax', 0, 127));
+    if (lo > hi) { S.warn(`${p}.pitchMin`, lo, 'pitchMin > pitchMax; đổi chỗ'); [lo, hi] = [hi, lo]; }
+    return { pitchRangeMode: S.oneOf(P.pitchRangeMode, ['FIT_CONTENT', 'CUSTOM'] as const, d.pitchRangeMode, `${p}.pitchRangeMode`), pitchMin: lo, pitchMax: hi,
+      attackMs: n('attackMs', 0, 1000), releaseMs: n('releaseMs', 0, 3000), barWidth: n('barWidth', 0.1, 1), minLen: n('minLen', 0, 100),
+      colorMode: S.oneOf(P.colorMode, KEY_HALL_COLOR_MODES, d.colorMode, `${p}.colorMode`), color: S.str(P.color, d.color, `${p}.color`, (x) => HEX.test(x)), colorB: S.str(P.colorB, d.colorB, `${p}.colorB`, (x) => HEX.test(x)),
+      topColor: S.str(P.topColor, d.topColor, `${p}.topColor`, (x) => x === '' || HEX.test(x)), mirrorY: S.bool(P.mirrorY, d.mirrorY, `${p}.mirrorY`),
+      copiesZ: Math.round(n('copiesZ', 1, 24)), depthScale: n('depthScale', 0.5, 0.98), vanishX: n('vanishX', 0, 1), vanishY: n('vanishY', 0, 1), depthFade: n('depthFade', 0, 1),
+      wireframe: S.bool(P.wireframe, d.wireframe, `${p}.wireframe`), opacity: n('opacity', 0, 1), glow: n('glow', 0, 1) };
   },
   PARTICLES(P: Obj, p: string, S: Sanitizer): ParticleProps {
     const d = DEFAULT_PARTICLES;
