@@ -2,6 +2,7 @@
 // Hai lớp canvas: lớp tĩnh (mực) vẽ một lần khi đổi dữ liệu, bề rộng, theme; lớp phủ (màu nhấn) cắt theo `played` nên mỗi khung phát chỉ tô lại lớp này.
 // Hình trang trí có thông tin: aria-hidden, không nhận focus (số nốt vẫn có ở dạng chữ ở nơi dùng). Không chuyển động riêng nên prefers-reduced-motion
 // chỉ ảnh hưởng chuyển mờ của `dim` (tắt bằng motion-safe).
+// Đường sin mảnh (`sine`) chỉ vẽ khi có `envelope` từ sóng âm đã nạp (D-86 mục 1): không có âm thanh thì không vẽ, không lấy mật độ nốt thay thế.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { UnifiedProjectAST } from '@dawviz/render-core';
 import { barHeight, rangeBarcode, sinePoints, songBarcode, trackBarcode, type Barcode as BarcodeData, type ShownFn } from '../lib/barcode.ts';
@@ -20,8 +21,10 @@ export interface BarcodeProps {
   height?: number;
   /** Mờ lại khi một track/làn khác đang được chọn. */
   dim?: boolean;
-  /** Đường sin mảnh (thanh tua). */
+  /** Đường sin mảnh (thanh tua); chỉ vẽ khi có `envelope` không rỗng. */
   sine?: boolean;
+  /** Đường bao biên độ 0..1 của âm thanh, đã căn theo đúng khoảng thời gian của mã vạch. Không có = không vẽ sin (D-86). */
+  envelope?: ArrayLike<number>;
   /** Chỉ vẽ đoạn [from, to] giây của cả bài (Timeline phóng to): canvas rộng bằng phần đang thấy, không phải cả bài. */
   range?: { from: number; to: number };
   /** Bước cột (px CSS): vạch 1 px và khe `pitch − 1` px. Mặc định 2; thanh tua dùng 3 cho vạch mảnh như phác thảo. */
@@ -62,7 +65,7 @@ function sizeCanvas(c: HTMLCanvasElement, w: number, h: number, dpr0: number): C
   return ctx;
 }
 
-export function Barcode({ ast, trackId, shown, shownKey, played, height = 16, dim = false, sine = false, pitch = 2, range, className }: BarcodeProps) {
+export function Barcode({ ast, trackId, shown, shownKey, played, height = 16, dim = false, sine = false, envelope, pitch = 2, range, className }: BarcodeProps) {
   const box = useRef<HTMLDivElement>(null), base = useRef<HTMLCanvasElement>(null), over = useRef<HTMLCanvasElement>(null);
   const paths = useRef<{ bars: Path2D; sine: Path2D | null } | null>(null);
   const width = useElementWidth(box, null, 0), { ink, accent } = useInkColors();
@@ -86,17 +89,17 @@ export function Barcode({ ast, trackId, shown, shownKey, played, height = 16, di
       if (data.density[i] > 0) bars.rect(i * Math.max(1, pitch), height - h, 1, h);
     }
     let sp: Path2D | null = null;
-    if (sine) {
+    if (sine && envelope && envelope.length > 0) {
       // Sin mảnh nằm ở dải giữa (40 % chiều cao) để vạch nốt vẫn là lớp đọc trước; nó chỉ gợi nhịp, không phải dữ liệu chính.
       const band = Math.round(height * 0.4), off = (height - band) / 2;
-      const p = sinePoints(data.density, width, band); sp = new Path2D();
+      const p = sinePoints(envelope, width, band); sp = new Path2D();
       for (let i = 0; i < p.length; i += 2) { if (i === 0) sp.moveTo(p[0], p[1] + off); else sp.lineTo(p[i], p[i + 1] + off); }
     }
     paths.current = { bars, sine: sp };
     ctx.clearRect(0, 0, width, height);
     ctx.fillStyle = ink; ctx.fill(bars);
     if (sp) { ctx.strokeStyle = ink; ctx.lineWidth = 1; ctx.stroke(sp); }
-  }, [data, width, height, dpr, ink, sine, pitch]);
+  }, [data, width, height, dpr, ink, sine, envelope, pitch]);
 
   // Lớp phủ: chỉ phần bên trái `played`, cắt bằng clip; không đụng lớp tĩnh.
   useLayoutEffect(() => {
@@ -111,7 +114,7 @@ export function Barcode({ ast, trackId, shown, shownKey, played, height = 16, di
   }, [data, played, width, height, dpr, accent, sine]);
 
   return (
-    <div ref={box} aria-hidden="true" className={`relative w-full motion-safe:transition-opacity ${dim ? 'opacity-30' : ''} ${className ?? ''}`} style={{ height }} data-testid="barcode">
+    <div ref={box} aria-hidden="true" className={`relative w-full motion-safe:transition-opacity ${dim ? 'opacity-30' : ''} ${className ?? ''}`} style={{ height }} data-testid="barcode" data-sine={sine && envelope && envelope.length > 0 ? 'on' : 'off'}>
       <canvas ref={base} data-layer="base" className="absolute left-0 top-0" style={{ width, height }} tabIndex={-1} />
       <canvas ref={over} data-layer="played" className="absolute left-0 top-0" style={{ width, height }} tabIndex={-1} />
     </div>

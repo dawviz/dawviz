@@ -5001,7 +5001,7 @@
   },
   "UI-DIRECTION.md": {
    "title": "Định hướng hình ảnh: khung preview và giao diện web",
-   "sha1": "a3bb46b996",
+   "sha1": "9d22b0ca0e",
    "chunks": [
     {
      "n": 0,
@@ -5448,13 +5448,14 @@
       "8. Thiết kế lại cho 1.1 (D-82)",
       "8.7 Bốn việc còn mở: kết quả đo và quyết định (2026-12-01)"
      ],
-     "chars": 4219,
+     "chars": 4343,
      "lines": [
       516,
       552
      ],
      "ids": [
-      "D-84"
+      "D-84",
+      "D-86"
      ]
     },
     {
@@ -11248,6 +11249,9 @@
   "ERR_EXPR_CYCLE": [
    "EXPRESSIONS/0-trang-thai-cai-dat-2026-11-22.md",
    "EXPRESSIONS/3-ngon-ngu-bieu-thuc-ad-13.md"
+  ],
+  "D-86": [
+   "UI-DIRECTION/8-7-bon-viec-con-mo-ket-qua-do-va-quyet-dinh-202.md"
   ],
   "REQ-FMT-01": [
    "PARSER-SRS/2-dinh-dang-ho-tro.md",
