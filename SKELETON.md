@@ -490,6 +490,7 @@ dawviz/
 │  │  │  ├─ music.ts
 │  │  │  ├─ musicAnalysis.ts
 │  │  │  ├─ naming.ts
+│  │  │  ├─ noteEnvelope.ts
 │  │  │  ├─ noteGrid.ts
 │  │  │  ├─ notes.ts
 │  │  │  ├─ noteTransition.ts
@@ -1560,6 +1561,7 @@ re-export * from './placeholders.ts'
 re-export * from './visibility.ts'
 re-export * from './audioFeatures.ts'
 re-export * from './spectrum.ts'
+re-export * from './noteEnvelope.ts'
 re-export * from './vectorscope.ts'
 re-export * from './musicAnalysis.ts'
 re-export * from './background.ts'
@@ -1866,6 +1868,21 @@ const STAFF_SPLIT_Y   // Ranh giới dọc giữa khuông trên và khuông dư�
 const SCROLL_SMOOTH_SEC   // Cửa sổ làm trơn tốc độ cuộn (giây, nửa bề rộng).
 function notationPrims(lay: NotationLayout, p: NotationProps, W: number, H: number, t: number, trackColor: (track: number) => string | undefined, pos?: MusicPos, after?: (t: number, bars: number) => number): Primitive[]   // Primitive của một khung: mỗi phần tử của trang hiện tại thành một PathPrim (màu theo trạng thái nốt), nốt đan…
 const notationRenderer
+```
+
+#### `packages/render-core/src/noteEnvelope.ts`
+
+Đường bao của nốt (T-141, dùng lại ở T-142): mức 0..1 của một nốt tại t, chỉ tính từ thời điểm nốt và cường độ (tất định, không giữ
+
+```text
+type NoteRelease   // Cách mức đi xuống sau khi nốt dứt: nhả đều về 0 trong `releaseSec`, hoặc đứng `hold` giây rồi rơi `fall` (phầ…
+function fallDrop(fall: number, gravity: number, hold: number, dt: number): number   // Quãng đã rơi (phần thang) sau `dt` giây.
+function releaseSeconds(rel: NoteRelease): number   // Số giây (sau khi nốt dứt) để mức chắc chắn về 0; `fall` phải > 0 hoặc `gravity` > 0.
+function noteLevel(n: Pick<ASTNote, 'startTimeSeconds' | 'endTimeSeconds' | 'velocity'>, t: number, attackSec: number, rel: NoteRelease): number   // Mức 0..1 (velocity × đường bao) của một nốt tại `t`; trước khi nốt bắt đầu là 0.
+function forEachSoundingNote(ti: TrackIndex, t: number, attackSec: number, rel: NoteRelease, visit: (n: ASTNote, level: number) => void): void   // Gọi `visit` cho mọi nốt của track còn mức > 0 tại `t` (tìm nhị phân theo chỉ mục nốt, không quét cả bài).
+const NOTE_COLUMNS   // Cột của nguồn nốt: mỗi track một cột, hoặc mỗi phím một cột (dải phím phủ nốt của các track).
+type NoteColumns
+function noteColumnLevels(tracks: readonly TrackIndex[], by: NoteColumns, t: number, attackSec: number, rel: NoteRelease): Float64Array   // Mức từng cột tại `t` (lớn nhất trong các nốt của cột). Track ẩn hoặc không có nốt bị bỏ; không còn track nào …
 ```
 
 #### `packages/render-core/src/noteGrid.ts`
@@ -2230,6 +2247,10 @@ type SpectrumShape
 const SPRITE_FITS   // Cách đặt ảnh sprite vào thân cột: kéo giãn cả ảnh theo chiều cao cột, hoặc lặp ảnh (giữ tỉ lệ theo bề rộng cộ…
 type SpriteFit
 const DEFAULT_SPECTRUM_PATH   // Đường nền mặc định của hình PATH: một đường cong chữ S qua khung (toạ độ 0..1 theo khung widget, như lớp Hình…
+const SEG_COLOR_MODES   // Màu các ô của cột LED (T-141): theo màu cột, hoặc dải theo hàng ô từ dưới lên.
+type SegColorMode
+const SPECTRUM_SOURCES   // Nguồn mức của cột (T-141): phổ âm thanh, hoặc nốt của các track widget.
+type SpectrumSource
 type FreqScale   // Thang tần số của trục cột.
 interface SpectrumProps   // Nét tay (T-94): `rough`/`boilFps`/`roughSeed` tuỳ chọn, chỉ áp cho kiểu Đường và Dao động ký.
 const DEFAULT_SPECTRUM
@@ -2246,7 +2267,7 @@ function peakCaps(p: SpectrumProps, audio: Derived['audio'], t: number): Float64
 function scopeSamples(p: SpectrumProps, audio: Derived['audio'], t: number): Float64Array   // Mẫu dạng sóng (−1…1) trong cửa sổ `scopeMs` kết thúc tại t; bảng cũ không có `scope` → rỗng.
 function waveformColumns(ft: AudioFeatures, n: number): Float64Array   // Bao sóng cả bài chia `n` cột (biên độ tuyến tính 0..1 từ đỉnh mỗi khung), đệm theo bảng đặc trưng.
 function meterLevels(p: SpectrumProps, audio: Derived['audio'], t: number):    // Đồng hồ: đỉnh, RMS (0..1 theo sàn/trần dB) tại t và đỉnh giữ trong ~1,5 s.
-function styledPrims(p: SpectrumProps, W: number, H: number, audio: Derived['audio'], t: number, images?: Derived['images'], tag = false): Primitive[]   // `tag`: gắn thẻ phần tử `bar` (D-66) cho cột (Cột, Chấm, Dạng sóng, chấm đỉnh); Vùng/Đường/Dao động ký/Đồng hồ…
+function styledPrims(props: SpectrumProps, W: number, H: number, audio: Derived['audio'], t: number, images?: Derived['images'], tag = false, tracks: readonly TrackIndex[] = []): Primitive[]   // `tag`: gắn thẻ phần tử `bar` (D-66) cho cột (Cột, Chấm, Dạng sóng, chấm đỉnh); Vùng/Đường/Dao động ký/Đồng hồ…
 const spectrumRenderer
 ```
 
@@ -5372,6 +5393,7 @@ function fieldChanged(f: FieldDef, P: Obj, R: Obj | undefined): boolean   // Gi�
 function resetPatch(f: FieldDef, P: Obj, R: Obj): Obj   // Bản vá `properties` đưa thiết lập về mốc tham chiếu (một khoá cấp trên cùng, đúng dạng `patchWidgetProps`).
 function advancedEdited(widget: Pick<WidgetSpec, 'type' | 'trackMappingMode'>, P: Obj, R: Obj | undefined): boolean   // Có thiết lập nâng cao nào của widget khác mốc không (không tính điều kiện hiện, để chấm báo "đã chỉnh nâng ca…
 const TRACK_WIDGETS   // Widget đọc số liệu từ các track nên có mục chọn track (Ô chữ ở Cơ bản, còn lại ở Nâng cao).
+const usesTracks = (type: WidgetType, P: Obj) =>   // Widget có đọc track với thiết lập đang chọn không: Phổ tần chỉ đọc track khi nguồn là Nốt (T-141).
 ```
 
 #### `apps/web/src/lib/widgetPreviews.ts`
@@ -5713,4 +5735,4 @@ type SpectrumOut
 - `test/protools.test.js`
 - `test/rpp.test.js`
 
-<!-- 11 thư mục src, 2661 ký hiệu công khai -->
+<!-- 11 thư mục src, 2675 ký hiệu công khai -->

@@ -65,6 +65,23 @@ const CASES: Case[] = [
   { type: 'AUDIO_SPECTRUM', prop: 'maxHz', values: NUM(14000, 2000), hidden: ['OSCILLOSCOPE', 'WAVEFORM', 'METER'].map((style) => ({ style })), shown: {} },
   { type: 'AUDIO_SPECTRUM', prop: 'floorDb', values: NUM(-70, -40), hidden: [{ style: 'OSCILLOSCOPE' }, { style: 'WAVEFORM' }], shown: {} },
   { type: 'AUDIO_SPECTRUM', prop: 'ceilDb', values: NUM(-25, -50), hidden: [{ style: 'OSCILLOSCOPE' }, { style: 'WAVEFORM' }], shown: {} },
+  // T-141: cột LED, cột rơi, nguồn nốt
+  { type: 'AUDIO_SPECTRUM', prop: 'segments', values: NUM(0, 8, 16), hidden: ['AREA', 'LINE', 'DOTS', 'OSCILLOSCOPE', 'WAVEFORM', 'METER'].map((style) => ({ style })), shown: {} },
+  { type: 'AUDIO_SPECTRUM', prop: 'segmentGap', values: NUM(0, 0.5), hidden: [{}, { style: 'DOTS', segments: 8 }], shown: { segments: 8 } },
+  { type: 'AUDIO_SPECTRUM', prop: 'segColorMode', values: ['BAR', 'ROWS'], hidden: [{}, { style: 'DOTS', segments: 8 }], shown: { segments: 8 } },
+  ...['segMid', 'segTop'].map((prop): Case => ({ type: 'AUDIO_SPECTRUM', prop, values: ['#00ff00', '#0000ff'], hidden: [{}, { segments: 8 }, { segColorMode: 'ROWS' }], shown: { segments: 8, segColorMode: 'ROWS' } })),
+  { type: 'AUDIO_SPECTRUM', prop: 'colorMode', values: ['SOLID', 'GRADIENT'], hidden: [{ segments: 8, segColorMode: 'ROWS', colorB: '#ff0000', peakCap: true }], shown: { segments: 8, colorB: '#ff0000' } },
+  { type: 'AUDIO_SPECTRUM', prop: 'colorB', values: ['#7aa2ff', '#ff0000'], hidden: [{ segments: 8, segColorMode: 'ROWS', colorMode: 'GRADIENT', peakCap: true }], shown: { segments: 8, colorMode: 'GRADIENT' } },
+  { type: 'AUDIO_SPECTRUM', prop: 'minLen', values: NUM(0, 10), hidden: [{ segments: 8 }], shown: {} },
+  { type: 'AUDIO_SPECTRUM', prop: 'sprite', values: ['', SPRITE], hidden: [{ segments: 8 }], shown: {} },
+  { type: 'AUDIO_SPECTRUM', prop: 'spriteFit', values: ['STRETCH', 'TILE'], hidden: [{ segments: 8, sprite: SPRITE }], shown: { sprite: SPRITE } },
+  { type: 'AUDIO_SPECTRUM', prop: 'barFall', values: NUM(0, 0.5, 2), hidden: ['OSCILLOSCOPE', 'WAVEFORM', 'METER'].map((style) => ({ style })), shown: {} },
+  { type: 'AUDIO_SPECTRUM', prop: 'barGravity', values: NUM(0, 6), hidden: [{}, { style: 'METER', barFall: 1 }], shown: { barFall: 0.5 } },
+  { type: 'AUDIO_SPECTRUM', prop: 'releaseMs', values: NUM(0, 400), hidden: [{ barFall: 1 }, { barFall: 1, source: 'NOTES' }], shown: {} },
+  { type: 'AUDIO_SPECTRUM', prop: 'source', values: ['AUDIO', 'NOTES'], hidden: ['OSCILLOSCOPE', 'WAVEFORM', 'METER'].map((style) => ({ style })), shown: {} },
+  { type: 'AUDIO_SPECTRUM', prop: 'noteColumns', values: ['TRACK', 'PITCH'], hidden: [{}, { style: 'METER', source: 'NOTES' }], shown: { source: 'NOTES' } },
+  ...([['bars', NUM(16, 48)], ['scale', ['LOG', 'LINEAR']], ['minHz', NUM(40, 1000)], ['maxHz', NUM(14000, 2000)], ['floorDb', NUM(-70, -40)], ['ceilDb', NUM(-25, -50)]] as [string, unknown[]][])
+    .map(([prop, values]): Case => ({ type: 'AUDIO_SPECTRUM', prop, values, hidden: [{ source: 'NOTES' }, { source: 'NOTES', noteColumns: 'PITCH' }], shown: {} })),
   // Cường độ: biểu đồ phân bố một màu; một cột chung không có khe
   { type: 'VELOCITY', prop: 'colorMode', values: ['TRACK', 'SOLID'], hidden: [{ mode: 'HISTOGRAM' }], shown: { mode: 'LEVEL', perTrack: true } },
   { type: 'VELOCITY', prop: 'gap', values: NUM(0, 12), hidden: [{ mode: 'LEVEL', perTrack: false }], shown: { mode: 'LEVEL', perTrack: true } },

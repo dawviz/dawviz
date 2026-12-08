@@ -26,7 +26,8 @@ import { DEFAULT_STEMS, STEM_COLOR_MODES, STEM_LABELS, type StemsProps } from '.
 import { DEFAULT_NOTE_GRID, GRID_LIGHTS, GRID_MARKS, GRID_ROWS, GRID_SHAPES, GRID_SPANS, GRID_STEPS, isLegacyGridType, legacyGridProps, type NoteGridProps } from './noteGrid.ts';
 import { CHORD_RESOLUTIONS, DASHBOARD_TYPES, DEFAULT_DEGREE, DEGREE_LABEL_ALIGNS, DEFAULT_PANEL, MAX_PANEL_STATS, type DegreeProps, type PanelProps } from './dashboard.ts';
 import { ROMAN_STYLES } from './degree.ts';
-import { DEFAULT_SPECTRUM, PEAK_STYLES, SPECTRUM_SHAPES, SPECTRUM_STYLES, SPRITE_FITS, type SpectrumProps } from './spectrum.ts';
+import { DEFAULT_SPECTRUM, PEAK_STYLES, SEG_COLOR_MODES, SPECTRUM_SHAPES, SPECTRUM_SOURCES, SPECTRUM_STYLES, SPRITE_FITS, type SpectrumProps } from './spectrum.ts';
+import { NOTE_COLUMNS } from './noteEnvelope.ts';
 import { DEFAULT_VECTORSCOPE, VECTORSCOPE_STYLES, type VectorscopeProps } from './vectorscope.ts';
 import { sanitizeAnimate, type Animation } from './animation.ts';
 import { DEFAULT_LOOP, DEFAULT_PHASE, LOOP_EFFECT_NAMES, WIDGET_EFFECT_NAMES, hasMotion, type MotionLoop, type MotionPhase, type WidgetMotion } from './widgetMotion.ts';
@@ -1036,7 +1037,11 @@ const HUD_SANITIZERS = {
       thickness: S.num(P.thickness, d.thickness, 1, 4096, `${p}.thickness`), minLen: S.num(P.minLen, d.minLen, 0, 100, `${p}.minLen`), barWidth: S.num(P.barWidth, d.barWidth, 0.1, 1, `${p}.barWidth`),
       roundness: S.num(P.roundness, d.roundness, 0, 1, `${p}.roundness`), attackMs: S.num(P.attackMs, d.attackMs, 0, 1000, `${p}.attackMs`), releaseMs: S.num(P.releaseMs, d.releaseMs, 0, 3000, `${p}.releaseMs`),
       floorDb: fl, ceilDb: ce, colorMode: S.oneOf(P.colorMode, ['SOLID', 'GRADIENT'] as const, d.colorMode, `${p}.colorMode`), color: col(P.color, d.color, `${p}.color`), colorB: col(P.colorB, d.colorB, `${p}.colorB`),
-      opacity: S.num(P.opacity, d.opacity, 0, 1, `${p}.opacity`), glow: S.num(P.glow, d.glow, 0, 1, `${p}.glow`), ...roughOf(P, p, S) };
+      opacity: S.num(P.opacity, d.opacity, 0, 1, `${p}.opacity`), glow: S.num(P.glow, d.glow, 0, 1, `${p}.glow`), ...roughOf(P, p, S),
+      segments: Math.round(S.num(P.segments, d.segments, 0, 64, `${p}.segments`)), segmentGap: S.num(P.segmentGap, d.segmentGap, 0, 0.9, `${p}.segmentGap`),
+      segColorMode: S.oneOf(P.segColorMode, SEG_COLOR_MODES, d.segColorMode, `${p}.segColorMode`), segMid: S.str(P.segMid, d.segMid, `${p}.segMid`, (s) => s === '' || HEX.test(s)), segTop: col(P.segTop, d.segTop, `${p}.segTop`),
+      barFall: S.num(P.barFall, d.barFall, 0, 10, `${p}.barFall`), barGravity: S.num(P.barGravity, d.barGravity, 0, 20, `${p}.barGravity`),
+      source: S.oneOf(P.source, SPECTRUM_SOURCES, d.source, `${p}.source`), noteColumns: S.oneOf(P.noteColumns, NOTE_COLUMNS, d.noteColumns, `${p}.noteColumns`) };
   },
   VECTORSCOPE(P: Obj, p: string, S: Sanitizer): VectorscopeProps {
     const d = DEFAULT_VECTORSCOPE;

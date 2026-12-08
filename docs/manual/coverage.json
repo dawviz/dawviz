@@ -141,9 +141,9 @@
         "apps/web/src/components/PsdDialog.tsx",
         "locales/en.json#web.psd."
       ],
-      "uiHash": "3b0d96d8ba2a",
-      "viHash": "ad23e3b34b82",
-      "enHash": "7f1464ac5d37",
+      "uiHash": "1ec2eba00cd6",
+      "viHash": "2ce7d287469b",
+      "enHash": "e7d88767f9d7",
       "coverHashes": {
         "apps/web/src/components/Editor.tsx": "f285d64a5d88",
         "apps/web/src/components/EditorOverlay.tsx": "50b3187b2f3c",
@@ -155,8 +155,8 @@
         "locales/en.json#web.playhead.": "a9aab88bc783",
         "apps/web/src/components/TextPanel.tsx": "b2baf27a70e9",
         "locales/en.json#web.text.": "905c29be7e98",
-        "apps/web/src/components/WidgetSettings.tsx": "b3e71443331f",
-        "locales/en.json#web.ws.": "2e62bb3d1dd6",
+        "apps/web/src/components/WidgetSettings.tsx": "59fa3c3c1eb4",
+        "locales/en.json#web.ws.": "7be31971ea37",
         "apps/web/src/components/TimeSections.tsx": "6f827c84b8f6",
         "apps/web/src/components/TimeField.tsx": "e2e8189ef901",
         "locales/en.json#web.vis.": "97d170e1550e",
@@ -172,7 +172,7 @@
         "locales/en.json#web.section.": "8001c069c069",
         "apps/web/src/components/PanelChrome.tsx": "c223c6acc992",
         "apps/web/src/components/LiveLayout.tsx": "d6aa3d1cc674",
-        "packages/render-core/src/spectrum.ts": "9b3e14e12511",
+        "packages/render-core/src/spectrum.ts": "4e710846ca7b",
         "packages/render-core/src/textAnimator.ts": "2ccf6346077c",
         "packages/render-core/src/image.ts": "314b9694a52b",
         "apps/web/src/lib/sessionAssets.ts": "cc64f6455dfe",
@@ -300,12 +300,12 @@
         "locales/en.json#web.widget.",
         "locales/en.json#web.tonic."
       ],
-      "uiHash": "cea37883ebc6",
+      "uiHash": "419bcd08d3ac",
       "viHash": "06fac0bc2139",
       "enHash": "81560fe4d845",
       "coverHashes": {
-        "apps/web/src/components/WidgetSettings.tsx": "b3e71443331f",
-        "locales/en.json#web.ws.": "2e62bb3d1dd6",
+        "apps/web/src/components/WidgetSettings.tsx": "59fa3c3c1eb4",
+        "locales/en.json#web.ws.": "7be31971ea37",
         "locales/en.json#web.widget.": "331b9b16accd",
         "locales/en.json#web.tonic.": "2b1a6b41c82b"
       }
