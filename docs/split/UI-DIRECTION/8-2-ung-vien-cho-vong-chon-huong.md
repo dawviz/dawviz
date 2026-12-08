@@ -5,7 +5,7 @@ section: "8.2 Ứng viên cho vòng chọn hướng"
 path: "8. Thiết kế lại cho 1.1 (D-82) > 8.2 Ứng viên cho vòng chọn hướng"
 chunk: 8-2-ung-vien-cho-vong-chon-huong.md
 source_lines: 452-465
-source_sha1: a3bb46b996
+source_sha1: b42302aee0
 ids: []
 ---
 ### 8.2 Ứng viên cho vòng chọn hướng
